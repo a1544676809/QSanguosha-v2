@@ -266,7 +266,7 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 
     const Card *card = Sanguosha->getEngineCard(m_cardId);
     const Card *card_now = Sanguosha->getCard(m_cardId, false);
-	bool zhizhe = card_now && card->objectName().startsWith("_zhizhe_");
+	bool zhizhe = card_now && card->objectName().contains("_zhizhe_");
     if (_m_isUnknownGeneral)
         painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", "", true));
     else{
@@ -279,14 +279,14 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 		painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
 		painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
 		QStringList footnotes;
-		QString info = card->property("YingBianEffects").toString();
-		if (!info.isEmpty()) footnotes << Sanguosha->translate(":" + info);
         if (zhizhe) {
 			footnotes << Sanguosha->translate(card_now->getSkillName());
 			QString description = card_now->getDescription();
 			if (m_isShiny) description = QString("<font color=#FF0000>%1</font>").arg(description);
 			setToolTip(description);
         }
+		QString info = card->property("YingBianEffects").toString();
+		if (!info.isEmpty()) footnotes << Sanguosha->translate(":" + info);
 		foreach (QString tag, card->property("CharTag").toStringList())
 			footnotes << Sanguosha->translate(":" + tag);
         if (!footnotes.isEmpty()) {

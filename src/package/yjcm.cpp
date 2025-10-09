@@ -1652,7 +1652,6 @@ public:
 
 JieyueCard::JieyueCard()
 {
-
 }
 
 void JieyueCard::onEffect(CardEffectStruct &effect) const
@@ -2277,13 +2276,13 @@ YJCMPackage::YJCMPackage()
     masu->addSkill(new Huilei);
 
     General *ol_masu = new General(this, "ol_masu", "shu", 3);
-    ol_masu->addSkill(new Sanyao);
-    ol_masu->addSkill(new Zhiman);
+    ol_masu->addSkill(new OLSanyao);
+    ol_masu->addSkill(new OLZhiman);
     addMetaObject<SanyaoCard>();
 
     General *mobile_masu = new General(this, "mobile_masu", "shu", 3);
-    mobile_masu->addSkill(new OLSanyao);
-    mobile_masu->addSkill(new OLZhiman);
+    mobile_masu->addSkill(new Sanyao);
+    mobile_masu->addSkill(new Zhiman);
 
     General *wuguotai = new General(this, "wuguotai", "wu", 3, false); // YJ 007
     wuguotai->addSkill(new Ganlu);

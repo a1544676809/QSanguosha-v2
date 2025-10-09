@@ -636,18 +636,14 @@ public:
         player->setFlags("qinwangjijiang");
         try {
             bool t = jj->trigger(triggerEvent, room, player, data);
-            if (player->hasFlag("qinwangjijiang"))
-                player->setFlags("-qinwangjijiang");
-
+            player->setFlags("-qinwangjijiang");
             return t;
         }
         catch (TriggerEvent e) {
             if (e == TurnBroken || e == StageChange)
                 player->setFlags("-qinwangjijiang");
-
             throw e;
         }
-
         return false;
     }
 };
@@ -655,15 +651,11 @@ public:
 class QinwangDraw : public TriggerSkill
 {
 public:
-    QinwangDraw() : TriggerSkill("qinwang-draw")
+    QinwangDraw() : TriggerSkill("#qinwang-draw")
     {
         events << CardResponded;
+        global = true;
     }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
     bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
     {
         CardResponseStruct resp = data.value<CardResponseStruct>();
@@ -671,7 +663,6 @@ public:
             resp.m_who->setFlags("-qinwangjijiang");
             player->drawCards(1, "qinwang");
         }
-
         return false;
     }
 };
@@ -1623,15 +1614,7 @@ public:
     ZuodingRecord() : TriggerSkill("#zuoding")
     {
         events << DamageDone << EventPhaseChanging;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    int getPriority(TriggerEvent) const
-    {
-        return 0;
+        global = true;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -1641,19 +1624,13 @@ public:
             if (change.from == Player::Play)
                 room->setTag("zuoding", false);
         } else {
-            bool playphase = false;
             foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->getPhase() == Player::Play) {
-                    playphase = true;
+					room->setTag("zuoding", true);
                     break;
                 }
             }
-            if (!playphase)
-                return false;
-
-            room->setTag("zuoding", true);
         }
-
         return false;
     }
 };

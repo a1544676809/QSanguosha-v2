@@ -904,56 +904,44 @@ class Baonue : public TriggerSkill
 public:
     Baonue() : TriggerSkill("baonue$")
     {
-        events << Damage << DamageDone;
+        events << Damage;
     }
     bool triggerable(const ServerPlayer *target) const
     {
-        return target && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        DamageStruct damage = data.value<DamageStruct>();
-        if (triggerEvent == DamageDone && damage.from)
-            damage.from->tag["InvokeBaonue"] = damage.from->getKingdom() == "qun";
-        else if (triggerEvent == Damage && player->tag.value("InvokeBaonue", false).toBool()) {
+        if (player->getKingdom()=="qun") {
             QList<ServerPlayer *> dongzhuos;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (p->hasLordSkill(this))
-                    dongzhuos << p;
+                if (p->hasLordSkill(this)) dongzhuos << p;
             }
-
-            while (!dongzhuos.isEmpty()) {
+            while (!dongzhuos.isEmpty()&&player->isAlive()) {
                 ServerPlayer *dongzhuo = room->askForPlayerChosen(player, dongzhuos, objectName(), "@baonue-to", true);
-                if (dongzhuo) {
-                    dongzhuos.removeOne(dongzhuo);
-
-                    LogMessage log;
-                    log.type = "#InvokeOthersSkill";
-                    log.from = player;
-                    log.to << dongzhuo;
-                    log.arg = objectName();
-                    room->sendLog(log);
-                    room->notifySkillInvoked(dongzhuo, objectName());
-
-                    JudgeStruct judge;
-                    judge.pattern = ".|spade";
-                    judge.good = true;
-                    judge.reason = objectName();
-                    judge.who = player;
-
-                    room->judge(judge);
-
-                    if (judge.isGood()) {
-                        if (!dongzhuo->isLord() && dongzhuo->hasSkill("weidi"))
-                            room->broadcastSkillInvoke("weidi");
-                        else
-                            room->broadcastSkillInvoke(objectName());
-
-                        room->recover(dongzhuo, RecoverStruct("baonue", player));
-                    }
-                } else
-                    break;
+                if (!dongzhuo) continue;
+				dongzhuos.removeOne(dongzhuo);
+				LogMessage log;
+				log.type = "#InvokeOthersSkill";
+				log.from = player;
+				log.to << dongzhuo;
+				log.arg = objectName();
+				room->sendLog(log);
+				room->notifySkillInvoked(dongzhuo, objectName());
+				JudgeStruct judge;
+				judge.pattern = ".|spade";
+				judge.good = true;
+				judge.reason = objectName();
+				judge.who = player;
+				room->judge(judge);
+				if (judge.isGood()) {
+					if (!dongzhuo->isLord() && dongzhuo->hasSkill("weidi"))
+						room->broadcastSkillInvoke("weidi");
+					else
+						room->broadcastSkillInvoke(objectName());
+					room->recover(dongzhuo, RecoverStruct("baonue", player));
+				}
             }
         }
         return false;

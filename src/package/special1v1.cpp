@@ -812,28 +812,22 @@ class BotuCount : public TriggerSkill
 public:
     BotuCount() : TriggerSkill("#botu-count")
     {
-        events << PreCardUsed << CardResponded << TurnStart;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        events << PreCardUsed << CardResponded;
+        global = true;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
     {
-        if (player->getPhase() == Player::Play && (triggerEvent == PreCardUsed || triggerEvent == CardResponded)) {
+        if(player->getPhase() == Player::Play){
             const Card *c = nullptr;
             if (triggerEvent == PreCardUsed)
                 c = data.value<CardUseStruct>().card;
             else
                 c = data.value<CardResponseStruct>().m_card;
-            if (c && int(c->getSuit()) <= 3) {
-                player->setMark("botu", player->getMark("botu") | (1 << int(c->getSuit())));
+            if (c && c->getSuit() <= 3) {
+                player->setMark("botu_lun", player->getMark("botu_lun") | (1 << int(c->getSuit())));
             }
-        } else if (triggerEvent == TurnStart) {
-            player->setMark("botu", 0);
-        }
-
+		}
         return false;
     }
 };
@@ -854,7 +848,7 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         if (player->getPhase() == Player::NotActive) {
-            if (player->getMark("botu") != 0xF || !player->askForSkillInvoke("botu"))
+            if (player->getMark("botu_lun") != 0xF || !player->askForSkillInvoke("botu"))
                 return false;
             room->broadcastSkillInvoke(objectName());
             player->gainAnExtraTurn();
@@ -1030,34 +1024,23 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         if (player->getPhase() == Player::Finish) {
-            ServerPlayer *hansui = room->findPlayerBySkillName(objectName());
-            if (hansui && hansui != player && hansui->canSlash(player, false)
-                && (player->getHp() > hansui->getHp() || hansui->hasFlag("NiluanSlashTarget"))) {
-                if (hansui->isKongcheng()) {
-                    bool has_black = false;
-                    for (int i = 0; i < 4; i++) {
-                        const EquipCard *equip = hansui->getEquip(i);
-                        if (equip && equip->isBlack()) {
-                            has_black = true;
-                            break;
-                        }
-                    }
-                    if (!has_black) return false;
-                }
-
-                room->setPlayerFlag(hansui, "slashTargetFix");
-                room->setPlayerFlag(hansui, "slashNoDistanceLimit");
-                room->setPlayerFlag(hansui, "slashTargetFixToOne");
-                room->setPlayerFlag(player, "SlashAssignee");
-
-                const Card *slash = room->askForUseCard(hansui, "@@niluan", "@niluan-slash:" + player->objectName());
-                if (slash == nullptr) {
-                    room->setPlayerFlag(hansui, "-slashTargetFix");
-                    room->setPlayerFlag(hansui, "-slashNoDistanceLimit");
-                    room->setPlayerFlag(hansui, "-slashTargetFixToOne");
-                    room->setPlayerFlag(player, "-SlashAssignee");
-                }
-            }
+			foreach (ServerPlayer *hansui, room->getOtherPlayers(player)) {
+				if (hansui->isNude()||!hansui->hasSkill(this)) continue;
+				if (hansui->canSlash(player, false) && (player->getHp() > hansui->getHp() || hansui->getMark("NiluanSlashTarget-Clear")>0)) {
+	
+					room->setPlayerFlag(hansui, "slashTargetFix");
+					room->setPlayerFlag(hansui, "slashNoDistanceLimit");
+					room->setPlayerFlag(hansui, "slashTargetFixToOne");
+					room->setPlayerFlag(player, "SlashAssignee");
+	
+					if (!room->askForUseCard(hansui, "@@niluan", "@niluan-slash:" + player->objectName())) {
+						room->setPlayerFlag(hansui, "-slashTargetFix");
+						room->setPlayerFlag(hansui, "-slashNoDistanceLimit");
+						room->setPlayerFlag(hansui, "-slashTargetFixToOne");
+						room->setPlayerFlag(player, "-SlashAssignee");
+					}
+				}
+			}
         }
         return false;
     }
@@ -1068,31 +1051,18 @@ class NiluanRecord : public TriggerSkill
 public:
     NiluanRecord() : TriggerSkill("#niluan-record")
     {
-        events << TargetSpecified << EventPhaseStart;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        events << TargetSpecified;
+        global = true;
     }
 
-    int getPriority(TriggerEvent) const
-    {
-        return 4;
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *, QVariant &data) const
     {
         if (triggerEvent == TargetSpecified) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("Slash")) {
-                foreach (ServerPlayer *to, use.to) {
-                    if (!to->hasFlag("NiluanSlashTarget"))
-                        to->setFlags("NiluanSlashTarget");
-                }
+                foreach (ServerPlayer *to, use.to)
+                    to->addMark("NiluanSlashTarget-Clear");
             }
-        } else if (player->getPhase() == Player::RoundStart) {
-            foreach(ServerPlayer *p, room->getAlivePlayers())
-                p->setFlags("-NiluanSlashTarget");
         }
         return false;
     }

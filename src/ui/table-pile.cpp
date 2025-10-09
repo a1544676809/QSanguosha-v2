@@ -36,9 +36,9 @@ void TablePile::setSize(double width, double height)
 
 void TablePile::timerEvent(QTimerEvent *)
 {
+    m_currentTime++;
     QList<CardItem *> oldCards;
     _m_mutex_pileCards.lock();
-    m_currentTime++;
     foreach (CardItem *toRemove, m_visibleCards) {
         if (m_currentTime - toRemove->m_uiHelper.tablePileClearTimeStamp > S_CLEARANCE_DELAY_BUCKETS) {
             oldCards.append(toRemove);
@@ -46,11 +46,10 @@ void TablePile::timerEvent(QTimerEvent *)
         } else if (m_currentTime > toRemove->m_uiHelper.tablePileClearTimeStamp)
             toRemove->setEnabled(false); // @todo: this is a dirty trick. Use another property in the future
     }
+    _m_mutex_pileCards.unlock();
 
     if (oldCards.length()>0)
 		_fadeOutCardsLocked(oldCards);
-
-    _m_mutex_pileCards.unlock();
 
     adjustCards();
 }
@@ -95,18 +94,18 @@ void TablePile::showJudgeResult(int cardId, bool takeEffect)
 {
     _m_mutex_pileCards.lock();
     CardItem *judgeCard = nullptr;
-    QList<CardItem *> cardsToClear;
-    for (int i = m_visibleCards.size() - 1; i >= 0; i--) {
-        if (m_visibleCards[i]->getId() == cardId && judgeCard == nullptr)
-            judgeCard = m_visibleCards[i];
-        else
-            cardsToClear.append(m_visibleCards[i]);
-    }
+    foreach (CardItem *toRemove, m_visibleCards) {
+		if(toRemove->getId() == cardId){
+			m_visibleCards.removeOne(toRemove);
+            judgeCard = toRemove;
+			break;
+		}
+	}
     if (judgeCard == nullptr)
         judgeCard = _createCard(cardId);
+    _fadeOutCardsLocked(m_visibleCards);
     m_visibleCards.clear();
     m_visibleCards.append(judgeCard);
-    _fadeOutCardsLocked(cardsToClear);
     PixmapAnimation::GetPixmapAnimation(judgeCard, takeEffect ? "judgegood" : "judgebad");
     _m_mutex_pileCards.unlock();
     adjustCards();
@@ -115,14 +114,14 @@ void TablePile::showJudgeResult(int cardId, bool takeEffect)
 bool TablePile::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStruct &moveInfo)
 {
     if (card_items.isEmpty())
-        return false;
+        return false;/*
     else if (moveInfo.from_place == Player::PlaceDelayedTrick
         && moveInfo.reason.m_reason == CardMoveReason::S_REASON_NATURAL_ENTER) {
         foreach(CardItem *item, card_items)
             item->deleteLater();
         card_items.clear();
         return false;
-    }
+    }*/
 
     _m_mutex_pileCards.lock();
 
@@ -153,6 +152,7 @@ bool TablePile::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
 			PixmapAnimation::GetPixmapAnimation(card_item, "question");
 		}*/
         card_item->m_uiHelper.tablePileClearTimeStamp = INT_MAX;
+        card_item->setZValue(0);
     }
 
     _m_mutex_pileCards.unlock();

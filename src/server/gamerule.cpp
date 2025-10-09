@@ -496,8 +496,16 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		if (card_use.card->hasPreAction())
 			card_use.card->doPreAction(room, card_use);
 
+		const Card *ec = player->tag["ComboMovesCard"].value<const Card *>();
+		if(ec){
+			delete ec;
+			player->tag.remove("ComboMovesCard");
+		}
+		if(card_use.card->getTypeId()>0&&!card_use.card->hasFlag("ComboMoves"))
+			player->tag["ComboMovesCard"] = QVariant::fromValue(Sanguosha->cloneCard(card_use.card));
+
 		if (!card_use.card->isVirtualCard()) {
-			const Card *ec = Sanguosha->getEngineCard(card_use.card->getId());
+			ec = Sanguosha->getEngineCard(card_use.card->getId());
 			if(card_use.card->objectName()==ec->objectName()){
 				QString yingbian = ec->property("YingBianEffects").toString();
 				bool directly = player->getMark("YingBianDirectlyEffective") > 0;
@@ -1000,6 +1008,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->setTag("HpChangedData", data);
             room->setPlayerProperty(damage.to, "hp", damage.to->getHp()+hj);
 		}
+        room->getThread()->delay(Config.AIDelay/3);
         break;
     }
     case DamageComplete: {

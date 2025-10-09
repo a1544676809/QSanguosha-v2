@@ -3356,8 +3356,9 @@ public:
 	{
 		events << Damage << Damaged;
 		frequency = Compulsory;
-        global = true;
+        global = true;//
 	}
+
 	bool triggerable(const ServerPlayer *target) const
 	{
 		return target&&target->isAlive();
@@ -3367,6 +3368,10 @@ public:
 	{
 		DamageStruct damage = data.value<DamageStruct>();
 		ServerPlayer *last = player->tag["JinJianhuiDamageYou"].value<ServerPlayer *>();
+        if (player->getMark("mobilechengzhang")<1&&player->hasSkill("mobilechengzhang", true))
+            room->addPlayerMark(player, "&mobilechengzhang", damage.damage);
+        else
+            player->addMark("mobilechengzhang_num", damage.damage);
 		if (event == Damage) {
 			if (damage.to == last&&player->hasSkill(this)) {
 				room->sendCompulsoryTriggerLog(player, this);

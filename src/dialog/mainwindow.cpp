@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
 	ui->setupUi(this);
 
-	setWindowTitle(tr("Sanguosha")+" 大暑 "+Sanguosha->getVersionNumber());
+	setWindowTitle(tr("Sanguosha")+" 寒露 "+Sanguosha->getVersionNumber());
 
 	scene = nullptr;
 
@@ -467,12 +467,11 @@ void MainWindow::on_actionAbout_triggered()
 	content.append(QString("<p align='right'><i>%1</i></p>").arg(tr("\"A Short Song\" by Cao Cao")));
 	content.append(tr("QSanguosha to gamerule")+"<br/>");
 
-	QString email = "moligaloo@gmail.com";
 	content.append(tr("This is the open source clone of the popular <b>Sanguosha</b> game,"
 		"totally written in C++ Qt GUI framework <br/>"
 		"My Email: <a href='mailto:%1' style = \"color:#0072c1; \">%1</a> <br/>"
 		"My QQ: 365840793 <br/>"
-		"My Weibo: http://weibo.com/moligaloo <br/>").arg(email));
+		"My Weibo: http://weibo.com/moligaloo <br/>").arg("moligaloo@gmail.com"));
 
 	QString config = "debug";
 
@@ -487,11 +486,9 @@ void MainWindow::on_actionAbout_triggered()
 	const char *time = __TIME__;
 	content.append(tr("Compilation time: %1 %2 <br/>").arg(date).arg(time));
 
-	QString forum_url = "http://mogara.org";
-	content.append(tr("Forum: <a href='%1' style = \"color:#0072c1; \">%1</a> <br/>").arg(forum_url));
+	content.append(tr("Forum: <a href='%1' style = \"color:#0072c1; \">%1</a> <br/>").arg("http://mogara.org"));
 
-	QString project_url = "https://gitee.com/L-T-Y/QSanguosha-v2";
-	content.append(tr("Source code: <a href='%1' style = \"color:#0072c1; \">%1</a> <br/>").arg(project_url));
+	content.append(tr("Source code: <a href='%1' style = \"color:#0072c1; \">%1</a> <br/>").arg("https://gitee.com/L-T-Y/QSanguosha-v2"));
 
 	Window *window = new Window(tr("About QSanguosha"), QSize(420, 470));
 	window->setZValue(32766);

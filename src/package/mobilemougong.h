@@ -203,6 +203,18 @@ public:
     void use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
+class MobileMouShensuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileMouShensuCard();
+
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+
+    const Card *validate(CardUseStruct &use) const;
+};
+
 
 
 

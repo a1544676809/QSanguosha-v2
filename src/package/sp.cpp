@@ -126,15 +126,14 @@ ADD_PACKAGE(SPCard)
 HegemonySPPackage::HegemonySPPackage()
 : Package("hegemony_sp")
 {
-    General *sp_heg_zhouyu = new General(this, "sp_heg_zhouyu", "wu", 3, true, true); // GSP 001
+    General *sp_heg_zhouyu = new General(this, "sp_heg_zhouyu", "wu", 3, true); // GSP 001
     sp_heg_zhouyu->addSkill("nosyingzi");
     sp_heg_zhouyu->addSkill("nosfanjian");
 
-    General *sp_heg_xiaoqiao = new General(this, "sp_heg_xiaoqiao", "wu", 3, false, true); // GSP 002
+    General *sp_heg_xiaoqiao = new General(this, "sp_heg_xiaoqiao", "wu", 3, false); // GSP 002
     sp_heg_xiaoqiao->addSkill("tianxiang");
     sp_heg_xiaoqiao->addSkill("hongyan");
 }
-
 ADD_PACKAGE(HegemonySP)
 
 
@@ -1320,6 +1319,7 @@ public:
     FanghunDraw(const QString &fanghun_skill) : TriggerSkill("#" + fanghun_skill), fanghun_skill(fanghun_skill)
     {
         events << CardResponded << CardFinished << MarkChanged;
+        global = true;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1336,11 +1336,10 @@ public:
     {
         if (triggerEvent == CardResponded) {
             const Card *card = data.value<CardResponseStruct>().m_card;
-            int id = card->getEffectiveId();
             foreach(ServerPlayer *p, room->getAllPlayers()) {
                 int marks = p->getMark(fanghun_skill + "_id") - 1;
                 if (marks < 0) continue;
-                if (marks == id) {
+                if (marks == card->getEffectiveId()) {
                     room->setPlayerMark(player, fanghun_skill + "_id", 0);
                     p->drawCards(1, objectName());
                     break;
@@ -1348,11 +1347,10 @@ public:
             }
         } else if (triggerEvent == CardFinished) {
             const Card *card = data.value<CardUseStruct>().card;
-            int id = card->getEffectiveId();
             foreach(ServerPlayer *p, room->getAllPlayers()) {
                 int marks = p->getMark(fanghun_skill + "_id") - 1;
                 if (marks < 0) continue;
-                if (marks == id) {
+                if (marks == card->getEffectiveId()) {
                     room->setPlayerMark(player, fanghun_skill + "_id", 0);
                     p->drawCards(1, objectName());
                     break;
@@ -1361,12 +1359,10 @@ public:
         } else {
 			MarkStruct mark = data.value<MarkStruct>();
 			if (mark.name == "&meiying" && mark.gain < 0)
-				room->addPlayerMark(player, "meiying", -mark.gain);
-			return false;
+				player->addMark("meiying", -mark.gain);
 		}
         return false;
     }
-
 private:
     QString fanghun_skill;
 };
@@ -2165,7 +2161,7 @@ SPPackage::SPPackage()
 : Package("sp")
 {
 
-    General *sp_diaochan = new General(this, "sp_diaochan", "qun", 3, false, true); // SP 002
+    General *sp_diaochan = new General(this, "sp_diaochan", "qun", 3, false); // SP 002
     sp_diaochan->addSkill("noslijian");
     sp_diaochan->addSkill("biyue");
 
@@ -2174,39 +2170,39 @@ SPPackage::SPPackage()
     gongsunzan->addSkill(new YicongEffect);
     related_skills.insertMulti("yicong", "#yicong-effect");
 
-    General *ol_sp_gongsunzan = new General(this, "ol_sp_gongsunzan", "qun", 4, true, true);
+    General *ol_sp_gongsunzan = new General(this, "ol_sp_gongsunzan", "qun", 4, true);
     ol_sp_gongsunzan->addSkill("olyicong");
 
     General *yuanshu = new General(this, "yuanshu", "qun"); // SP 004
     yuanshu->addSkill(new Yongsi);
     yuanshu->addSkill(new Weidi);
 
-    General *sp_sunshangxiang = new General(this, "sp_sunshangxiang", "shu", 3, false, true); // SP 005
+    General *sp_sunshangxiang = new General(this, "sp_sunshangxiang", "shu", 3, false); // SP 005
     sp_sunshangxiang->addSkill("jieyin");
     sp_sunshangxiang->addSkill("xiaoji");
 
-    General *sp_pangde = new General(this, "sp_pangde", "wei", 4, true, true); // SP 006
+    General *sp_pangde = new General(this, "sp_pangde", "wei", 4, true); // SP 006
     sp_pangde->addSkill("mashu");
     sp_pangde->addSkill("mengjin");
 
-    General *sp_caiwenji = new General(this, "sp_caiwenji", "wei", 3, false, true); // SP 009
+    General *sp_caiwenji = new General(this, "sp_caiwenji", "wei", 3, false); // SP 009
     sp_caiwenji->addSkill("beige");
     sp_caiwenji->addSkill("duanchang");
 
-    General *sp_machao = new General(this, "sp_machao", "qun", 4, true, true); // SP 011
+    General *sp_machao = new General(this, "sp_machao", "qun", 4, true); // SP 011
     sp_machao->addSkill("mashu");
     sp_machao->addSkill("nostieji");
 
-    General *sp_jiaxu = new General(this, "sp_jiaxu", "wei", 3, true, true); // SP 012
+    General *sp_jiaxu = new General(this, "sp_jiaxu", "wei", 3, true); // SP 012
     sp_jiaxu->addSkill("wansha");
     sp_jiaxu->addSkill("luanwu");
     sp_jiaxu->addSkill("weimu");
 
-    General *sp_zhenji = new General(this, "sp_zhenji", "wei", 3, false, true); // SP 015
+    General *sp_zhenji = new General(this, "sp_zhenji", "wei", 3, false); // SP 015
     sp_zhenji->addSkill("qingguo");
     sp_zhenji->addSkill("luoshen");
 	
-    General *sp_shenlvbu = new General(this, "sp_shenlvbu", "god", 5, true, true); // SP 022
+    General *sp_shenlvbu = new General(this, "sp_shenlvbu", "god", 5, true); // SP 022
     sp_shenlvbu->addSkill("kuangbao");
     sp_shenlvbu->addSkill("wumou");
     sp_shenlvbu->addSkill("wuqian");
@@ -2233,7 +2229,7 @@ SPPackage::SPPackage()
     maliang->addSkill(new Xiemu);
     maliang->addSkill(new Naman);
 
-    General *sp_ganfuren = new General(this, "sp_ganfuren", "shu", 3, false, true); // SP 037
+    General *sp_ganfuren = new General(this, "sp_ganfuren", "shu", 3, false); // SP 037
     sp_ganfuren->addSkill("shushen");
     sp_ganfuren->addSkill("shenzhi");
 
@@ -2290,25 +2286,24 @@ SPPackage::SPPackage()
     addMetaObject<ShuliangCard>();
 
 }
-
 ADD_PACKAGE(SP)
 
 MiscellaneousPackage::MiscellaneousPackage()
 : Package("miscellaneous")
 {
-    General *wz_daqiao = new General(this, "wz_nos_daqiao", "wu", 3, false, true); // WZ 001
+    General *wz_daqiao = new General(this, "wz_nos_daqiao", "wu", 3, false); // WZ 001
     wz_daqiao->addSkill("nosguose");
     wz_daqiao->addSkill("liuli");
 
-    General *wz_xiaoqiao = new General(this, "wz_xiaoqiao", "wu", 3, false, true); // WZ 002
+    General *wz_xiaoqiao = new General(this, "wz_xiaoqiao", "wu", 3, false); // WZ 002
     wz_xiaoqiao->addSkill("tianxiang");
     wz_xiaoqiao->addSkill("hongyan");
 
-    General *pr_shencaocao = new General(this, "pr_shencaocao", "god", 3, true, true); // PR LE 005
+    General *pr_shencaocao = new General(this, "pr_shencaocao", "god", 3, true); // PR LE 005
     pr_shencaocao->addSkill("guixin");
     pr_shencaocao->addSkill("feiying");
 
-    General *pr_nos_simayi = new General(this, "pr_nos_simayi", "wei", 3, true, true); // PR WEI 002
+    General *pr_nos_simayi = new General(this, "pr_nos_simayi", "wei", 3, true); // PR WEI 002
     pr_nos_simayi->addSkill("nosfankui");
     pr_nos_simayi->addSkill("nosguicai");
 
@@ -2326,7 +2321,4 @@ MiscellaneousPackage::MiscellaneousPackage()
 
     addMetaObject<XintanCard>();
 }
-
 ADD_PACKAGE(Miscellaneous)
-
-

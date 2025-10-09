@@ -286,6 +286,11 @@ public:
 				}
 			}
 		}
+        if (player->getPhase() == Player::Play&&player->getMark("yongjue-PlayClear")<1) {
+            player->addMark("yongjue-PlayClear");
+            if (use.card->isKindOf("Slash"))
+                room->setCardFlag(use.card,"yongjueBf"+player->objectName());
+        }
         return false;
     }
 };

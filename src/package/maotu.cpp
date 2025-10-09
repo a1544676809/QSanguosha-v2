@@ -483,7 +483,6 @@ public:
     MTFuyiDamage() :TriggerSkill("#mtfuyi")
     {
         events << ConfirmDamage;
-        frequency = Wake;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -540,7 +539,6 @@ class MTFuyiTurn : public PhaseChangeSkill
 public:
     MTFuyiTurn() :PhaseChangeSkill("#mtfuyi-turn")
     {
-        frequency = Wake;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -577,7 +575,6 @@ public:
     MTZhongyi() :TriggerSkill("mtzhongyi")
     {
         events << TargetConfirming << EventPhaseStart;
-        waked_skills = "#mtzhongyi";
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -595,22 +592,17 @@ public:
 
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 foreach (ServerPlayer *pp, room->getAllPlayers()) {
-                    if (pp->getMark("mtzhongyi_dead-Keep") > 0) continue;
                     if (pp->getHp() != pp->getMark("mtzhongyi_hp-Keep")) continue;
                     int mark = pp->getMark("mtzhongyi_" + p->objectName() + "-Keep");
-                    //room->setPlayerMark(pp, "mtzhongyi_" + p->objectName() + "-Keep", 0);  //以防再给一个结束阶段
-                    if (mark <= 0) continue;
-                    if (p->isDead()) continue;
+                    if (mark<1||p->isDead()) continue;
 
                     for (int i = 0; i < mark; i++) {
                         if (current->isDead() || current->isNude()) break;
                         if (p == current && p->getEquips().isEmpty()) break;
                         if (!p->askForSkillInvoke(this, "current:" + current->objectName())) break;
-                        p->peiyin(this);
                         int card_id = room->askForCardChosen(p, current, p == current ? "e" : "he", "mtzhongyi");
                         CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, p->objectName());
-                        room->obtainCard(p, Sanguosha->getCard(card_id),
-                            reason, room->getCardPlace(card_id) != Player::PlaceHand);
+                        room->obtainCard(p, Sanguosha->getCard(card_id), reason, false);
                     }
 
                 }
@@ -621,12 +613,11 @@ public:
             if (use.card->isKindOf("Slash") || (use.card->isDamageCard() && !use.card->isKindOf("DelayedTrick"))) {
                 ServerPlayer *t = use.to.first();
                 foreach (ServerPlayer *p, room->getAllPlayers()) {
-                    if (p->isDead() || !p->hasSkill(this)) continue;
-                    if (t->isDead() || !use.to.contains(t) || use.to.length() != 1) continue;
+                    if (t->isDead()||p->isDead()||!p->hasSkill(this)) continue;
                     if (t == p || t->getHandcardNum() < p->getHandcardNum()) {
                         if (!p->askForSkillInvoke(this, "draw:" + t->objectName())) continue;
                         p->peiyin(this);
-                        room->addPlayerMark(t, "mtzhongyi_" + p->objectName() + "-Keep");
+                        t->addMark("mtzhongyi_" + p->objectName() + "-Keep");
                         t->drawCards(1, objectName());
                     }
                 }
@@ -636,40 +627,6 @@ public:
     }
 };
 
-class MTZhongyiRecord : public TriggerSkill
-{
-public:
-    MTZhongyiRecord() :TriggerSkill("#mtzhongyi")
-    {
-        events << EventPhaseStart << EventPhaseChanging;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (event == EventPhaseStart) {
-            if (player->getPhase() != Player::RoundStart) return false;
-            foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-                if (p->isDead())
-                    room->addPlayerMark(p, "mtzhongyi_dead-Keep");  //复活后应该没有记录，只能这么处理了
-                int hp = p->getHp();
-                room->setPlayerMark(p, "mtzhongyi_hp-Keep", hp);
-            }
-        } else {
-            if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-            foreach (ServerPlayer *p, room->getAllPlayers(true)) {
-                foreach (QString mark, p->getMarkNames()) {
-                    if (!mark.startsWith("mtzhongyi_") || !mark.endsWith("-Keep")) continue;
-                    room->setPlayerMark(p, mark, 0);
-                }
-            }
-        }
-        return false;
-    }
-};
 
 MTWeiqieCard::MTWeiqieCard()
 {
@@ -925,7 +882,7 @@ public:
     {
         events << CardUsed << EventPhaseStart;
         frequency = Compulsory;
-        waked_skills = "#mtchuanjiu,#mtchuanjiu-mark";
+        waked_skills = "#mtchuanjiu";
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -945,51 +902,13 @@ public:
         } else {
             if (player->getPhase() != Player::Finish) return false;
             if (!player->isWounded() || player->getMark("mtchuanjiu_Analeptic-Clear") <= 1) return false;
-            room->sendCompulsoryTriggerLog(player, this);
+            room->sendCompulsoryTriggerLog(player, objectName());
             room->loseHp(HpLostStruct(player, 1, objectName(), player));
         }
         return false;
     }
 };
 
-class MTChuanjiuMark : public TriggerSkill
-{
-public:
-    MTChuanjiuMark() :TriggerSkill("#mtchuanjiu-mark")
-    {
-        events << PreCardUsed;
-        frequency = Compulsory;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (!room->hasCurrent()) return false;
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (!use.card->isKindOf("Analeptic")) return false;
-        room->addPlayerMark(player, "mtchuanjiu_Analeptic-Clear");
-        return false;
-    }
-};
-
-class MTChuanjiuTargetMod : public TargetModSkill
-{
-public:
-    MTChuanjiuTargetMod() : TargetModSkill("#mtchuanjiu")
-    {
-        pattern = "Analeptic";
-    }
-
-    int getResidueNum(const Player *from, const Card *card, const Player *) const
-    {
-        if (card->getSkillName() == "mtchuanjiu"&&from->isWounded())
-            return 1000;
-        return 0;
-    }
-};
 
 class MTDianpei : public PhaseChangeSkill
 {
@@ -1257,7 +1176,6 @@ public:
     {
         events << CardFinished;
         view_as_skill = new MTFeirenVS;
-        waked_skills = "#mtfeiren";
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1313,7 +1231,7 @@ public:
     int getDistanceLimit(const Player *, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "mtfeiren")
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -1323,7 +1241,6 @@ class MTFuzhan : public PhaseChangeSkill
 public:
     MTFuzhan() :PhaseChangeSkill("mtfuzhan")
     {
-        waked_skills = "#mtfuzhan";
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -1343,7 +1260,6 @@ public:
                 if (!p->canPindian(q)) continue;
                 targets << q;
             }
-            if (targets.isEmpty()) continue;
 
             ServerPlayer *t = room->askForPlayerChosen(p, targets, objectName(), "@mtfuzhan-pindian", true, true);
             if (!t) continue;
@@ -1389,28 +1305,6 @@ public:
     }
 };
 
-class MTFuzhanDamage : public TriggerSkill
-{
-public:
-    MTFuzhanDamage() :TriggerSkill("#mtfuzhan")
-    {
-        events << DamageDone;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
-    {
-        if (!room->hasCurrent()) return false;
-        DamageStruct damage = data.value<DamageStruct>();
-        if (!damage.from || !damage.to) return false;
-        room->addPlayerMark(damage.from, "mtfuzhanDamage_" + damage.to->objectName() + "-Clear");
-        room->addPlayerMark(damage.to, "mtfuzhanDamage_" + damage.from->objectName() + "-Clear");
-        return false;
-    }
-};
 
 class MTRenyu : public TriggerSkill
 {
@@ -1912,7 +1806,6 @@ class MTGuqu : public PhaseChangeSkill
 public:
     MTGuqu() :PhaseChangeSkill("mtguqu")
     {
-        waked_skills = "#mtguqu";
         view_as_skill = new MTGuquVS;
     }
 
@@ -1926,66 +1819,28 @@ public:
         QStringList all_suits;
         all_suits << "heart" << "diamond" << "spade" << "club";
 
-        QString record = player->tag["MTGuquRecord"].toString();
+        QStringList records = player->tag["MTGuquRecord"].toStringList();
         player->tag.remove("MTGuquRecord");
-        QStringList records = record.isEmpty() ? QStringList() : record.split("+");
         foreach (QString suit, records)
             all_suits.removeOne(suit);
         if (all_suits.isEmpty()) return false;
 
-        QStringList all_suits_char;
+        records.clear();
+		records << QString("@mtguqu-discard1%1").arg(all_suits.length());
         foreach (QString suit, all_suits)
-            all_suits_char << "<img src='image/system/cardsuit/" + suit + ".png' height=17/>";
-
-        QString prompt;
-        if (all_suits_char.length() == 1)
-            prompt = "@mtguqu-discard1:" + all_suits_char.first();
-        else if (all_suits_char.length() == 2)
-            prompt = QString("@mtguqu-discard2:%1:%2").arg(all_suits_char.first()).arg(all_suits_char.last());
-        else if (all_suits_char.length() == 3)
-            prompt = QString("@mtguqu-discard3:%1:%2:%3").arg(all_suits_char.first()).arg(all_suits_char.at(1)).arg(all_suits_char.last());
-        else
-            prompt = QString("@mtguqu-discard4:%1:%2:%3:%4").arg(all_suits_char.first()).arg(all_suits_char.at(1))
-                                                             .arg(all_suits_char.at(2)).arg(all_suits_char.last());
+            records << "<img src='image/system/cardsuit/" + suit + ".png' height=17/>";
 
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->isDead() || !p->hasSkill(this)) continue;
-            if (p->getCardCount() < all_suits_char.length()) continue;
+            if (p->getCardCount() < all_suits.length()) continue;
 
             room->setPlayerProperty(p, "MTGuquSuits", all_suits.join("+"));
-            const Card *c = room->askForCard(p, "@@mtguqu", prompt, QVariant(), objectName());
-            room->setPlayerProperty(p, "MTGuquSuits", "");
+            const Card *c = room->askForCard(p, "@@mtguqu", records.join(""), QVariant(), objectName());
 
             if (!c || p->isDead()) continue;
             p->peiyin(this);
             p->gainAnExtraTurn();
         }
-        return false;
-    }
-};
-
-class MTGuquRecord : public TriggerSkill
-{
-public:
-    MTGuquRecord() :TriggerSkill("#mtguqu")
-    {
-        events << CardFinished;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
-    {
-        if (player->getPhase() == Player::NotActive) return false;
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("SkillCard") || !use.card->hasSuit()) return false;
-        QString suit = use.card->getSuitString(), record = player->tag["MTGuquRecord"].toString();
-        QStringList records = record.isEmpty() ? QStringList() : record.split("+");
-        if (records.contains(suit)) return false;
-        records << suit;
-        player->tag["MTGuquRecord"] = records.join("+");
         return false;
     }
 };
@@ -2624,7 +2479,6 @@ MaotuPackage::MaotuPackage()
 
     General *mt_luoxian = new General(this, "mt_luoxian", "shu", 4);
     mt_luoxian->addSkill(new MTZhongyi);
-    mt_luoxian->addSkill(new MTZhongyiRecord);
 
     General *mt_zhaoshuang = new General(this, "mt_zhaoshuang", "wu", 3);
     mt_zhaoshuang->addSkill(new MTWeiqie);
@@ -2633,8 +2487,6 @@ MaotuPackage::MaotuPackage()
     General *mt_weizhao = new General(this, "mt_weizhao", "wu", 3);
     mt_weizhao->addSkill(new MTZhilie);
     mt_weizhao->addSkill(new MTChuanjiu);
-    mt_weizhao->addSkill(new MTChuanjiuMark);
-    mt_weizhao->addSkill(new MTChuanjiuTargetMod);
 
     General *mt_liubei = new General(this, "mt_liubei", "qun", 3);
     mt_liubei->addSkill(new MTDianpei);
@@ -2645,7 +2497,6 @@ MaotuPackage::MaotuPackage()
     mt_zhurong->addSkill(new MTFeiren);
     mt_zhurong->addSkill(new MTFeirenTargetMod);
     mt_zhurong->addSkill(new MTFuzhan);
-    mt_zhurong->addSkill(new MTFuzhanDamage);
 
     General *mt_simayan = new General(this, "mt_simayan$", "jin", 4);
     mt_simayan->addSkill(new MTRenyu);
@@ -2659,7 +2510,6 @@ MaotuPackage::MaotuPackage()
 
     General *mt_shenzhouyu = new General(this, "mt_shenzhouyu", "god", 4);
     mt_shenzhouyu->addSkill(new MTGuqu);
-    mt_shenzhouyu->addSkill(new MTGuquRecord);
     mt_shenzhouyu->addSkill(new MTLunhuan);
     mt_shenzhouyu->addSkill(new MTLunhuanDamage);
     mt_shenzhouyu->addSkill("yingzi");

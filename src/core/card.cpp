@@ -410,29 +410,31 @@ void Card::addCharTag(QString tag)
 QString Card::getDescription() const
 {
 	QString desc = Sanguosha->translate(":" + objectName());
-	QString yingbian = property("YingBianEffects").toString();
-	if(!yingbian.isEmpty())
-		desc.append(QString("<br/><font color=red><b>%1</b></font>").arg(Sanguosha->translate(":" + yingbian)));
+	QString schar = property("YingBianEffects").toString();
+	if(!schar.isEmpty())
+		desc.append(QString("<br/><font color=red><b>%1</b></font>").arg(Sanguosha->translate(":" + schar)));
 	foreach (QString t, property("CharTag").toStringList())
 		desc.append(QString("<br/><font color=red><b>%1</b></font>").arg(Sanguosha->translate(":" + t)));
+	if (m_id>0&&Sanguosha->getEngineCard(m_id)->objectName().contains("_zhizhe_"))
+		desc.append("<br/><br/>").append(Sanguosha->translate("zhizhe_card"));
 	if (desc.startsWith("[NoAutoRep]"))
 		desc = desc.mid(11);
 	else {
 		if (Config.value("AutoSkillTypeColorReplacement").toBool()) {
 			QMap<QString, QColor> color_map = Sanguosha->getSkillTypeColorMap();
 			foreach (QString skill_type, color_map.keys()) {
-				QString type_name = Sanguosha->translate(skill_type);
-				desc.replace(type_name, QString("<font color=%1><b>%2</b></font>").arg(color_map[skill_type].name()).arg(type_name));
+				schar = Sanguosha->translate(skill_type);
+				desc.replace(schar, QString("<font color=%1><b>%2</b></font>").arg(color_map[skill_type].name()).arg(schar));
 			}
 		}
 		if (Config.value("AutoSuitReplacement").toBool()) {
 			for (int i = 0; i < 4; i++) {
 				QString suit = Suit2String((Suit)i);
-				QString suit_char = Sanguosha->translate(suit + "_char");
-				QString red_char = suit_char;
-				if (i > 1) red_char = QString("<font color=red>%1</font>").arg(suit_char);
+				schar = Sanguosha->translate(suit + "_char");
+				QString red_char = schar;
+				if (i > 1) red_char = QString("<font color=red>%1</font>").arg(schar);
 				desc.replace(Sanguosha->translate(suit), red_char);
-				desc.replace(suit_char, red_char);
+				desc.replace(schar, red_char);
 			}
 		}
 	}

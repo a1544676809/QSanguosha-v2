@@ -125,37 +125,6 @@ public:
     }
 };
 
-class JingceRecord : public TriggerSkill
-{
-public:
-    JingceRecord() : TriggerSkill("#jingce-record")
-    {
-        events << PreCardUsed << PreCardResponded << EventPhaseStart;
-    }
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if ((triggerEvent == PreCardUsed || triggerEvent == PreCardResponded) && player->getPhase() <= Player::Play) {
-            const Card *card = nullptr;
-            if (triggerEvent == PreCardUsed)
-                card = data.value<CardUseStruct>().card;
-            else {
-                CardResponseStruct response = data.value<CardResponseStruct>();
-                if (response.m_isUse)
-                    card = response.m_card;
-            }
-            if (card && card->getTypeId() != Card::TypeSkill) {
-                player->addMark("jingce");
-                if (player->getPhase() == Player::Play) {
-                    room->addPlayerMark(player, "zuojian_num-PlayClear");
-                }
-            }
-        } else if (triggerEvent == EventPhaseStart && player->getPhase() == Player::NotActive) {
-            player->setMark("jingce", 0);
-        }
-        return false;
-    }
-};
-
 JunxingCard::JunxingCard()
 {
 }
@@ -1383,31 +1352,27 @@ public:
     {
         events << PreCardUsed << PreCardResponded << EventPhaseEnd << EventPhaseChanging;
         frequency = Frequent;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        global = true;
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == EventPhaseEnd) {
             if (player->getPhase() != Player::Play) return false;
-            int n = player->tag["oljingce_type"].toList().length();
-            if (n <= 0) return false;
+            QStringList list = player->tag["oljingce_type"].toStringList();
+            if (list.isEmpty()) return false;
             player->tag.remove("oljingce_type");
             if (!player->hasSkill(this) || !player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
-            player->drawCards(n, objectName());
+            player->drawCards(list.length(), objectName());
         } else if (event == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive) return false;
+            player->tag.remove("oljingce_suits");
             player->tag.remove("oljingce_type");
-            room->setPlayerProperty(player, "oljingce_suits", QStringList());
         }else {
             if (player->getPhase() != Player::Play) return false;
-            const Card *card = nullptr;
-            const Card *used_card = nullptr;
+            const Card *card = nullptr,*used_card = nullptr;
             if (event == PreCardUsed) {
                 CardUseStruct use = data.value<CardUseStruct>();
                 if (use.card->isKindOf("SkillCard")) return false;
@@ -1416,29 +1381,26 @@ public:
                 used_card = use.card;
             } else {
                 CardResponseStruct res = data.value<CardResponseStruct>();
-                if (res.m_card->isKindOf("SkillCard")) return false;
+                if (res.m_card->isKindOf("SkillCard")||!res.m_isUse) return false;
                 if (res.m_isHandcard)
                     card = res.m_card;
                 used_card = res.m_card;
             }
             if (used_card != nullptr) {
-                QVariantList list = player->tag["oljingce_type"].toList();
-                int n = used_card->getTypeId();
-                if (!list.contains(QVariant(n))) {
-                    list << n;
+                QStringList list = player->tag["oljingce_type"].toStringList();
+                if (!list.contains(used_card->getType())) {
+                    list << used_card->getType();
                     player->tag["oljingce_type"] = list;
                 }
             }
             if (card != nullptr) {
-                QString suit = card->getSuitString();
-                QStringList list = player->property("oljingce_suits").toStringList();
-                if (!list.contains(suit)) {
-                    list << suit;
-                    room->setPlayerProperty(player, "oljingce_suits", list);
+                QStringList list = player->tag["oljingce_suits"].toStringList();
+                if (!list.contains(card->getSuitString())) {
+                    list << card->getSuitString();
+                    player->tag["oljingce_suits"] = list;
                     room->addPlayerMark(player, "oljingce_maxcard-Clear");
                 }
             }
-
         }
         return false;
     }
@@ -1449,7 +1411,6 @@ class OLJingceKeep : public MaxCardsSkill
 public:
     OLJingceKeep() : MaxCardsSkill("#oljingce-keep")
     {
-        frequency = Frequent;
     }
 
     int getExtra(const Player *target) const
@@ -1848,8 +1809,6 @@ YJCM2013Package::YJCM2013Package()
 
     General *guohuai = new General(this, "guohuai", "wei"); // YJ 203
     guohuai->addSkill(new Jingce);
-    guohuai->addSkill(new JingceRecord);
-    related_skills.insertMulti("jingce", "#jingce-record");
 
     General *ol_guohuai = new General(this, "ol_guohuai", "wei", 3);
     ol_guohuai->addSkill(new OLJingce);

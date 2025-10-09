@@ -2112,22 +2112,18 @@ public:
 	YHBoben() : TriggerSkill("yhboben")
 	{
 		events << CardFinished;
-	}
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target && target->isAlive();
+        global = true;
 	}
 
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
-		if (!room->hasCurrent()) return false;
 		CardUseStruct use = data.value<CardUseStruct>();
 		if (!use.card->isKindOf("Slash")) return false;
-		room->addPlayerMark(player, "yhboben_slash-Clear");
+		player->addMark("yhboben_slash-Clear");
 		int dis_num = 2 - player->getMark("yhboben_slash-Clear");
 
 		foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-			if (p->isDead() || !p->hasSkill(this) || p->getMark("yhboben_used-Clear") > 0) continue;
+			if (p->isDead() || p->getMark("yhboben_used-Clear") > 0 || !p->hasSkill(this)) continue;
 			if (dis_num > 0 && !p->canDiscard(p, "he")) continue;
 
 			Duel *duel = new Duel(Card::NoSuit, 0);
@@ -2149,8 +2145,8 @@ public:
 				if (player->isDead() || !p->canUse(duel, player, true)) continue;
 				foreach (int id, card->getSubcards()) {
 					if (Sanguosha->getCard(id)->isKindOf("BasicCard")) {
-					room->setCardFlag(duel, "yhboben_basic_" + p->objectName());
-					break;
+						room->setCardFlag(duel, "yhboben_basic_" + p->objectName());
+						break;
 					}
 				}
 				room->useCard(CardUseStruct(duel, p, player), true);
@@ -2370,17 +2366,14 @@ public:
 	YHJuantuNumber() : TriggerSkill("#yhjuantu")
 	{
 		events << CardFinished;
-	}
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target && target->isAlive();
+        global = true;
 	}
 
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		const Card *card = data.value<CardUseStruct>().card;
 		if (!card || card->isKindOf("SkillCard") || card->getNumber() <= 0) return false;
-		room->setPlayerMark(player, "yhjuantu_num", card->getNumber());
+		player->setMark("yhjuantu_num", card->getNumber());
 		if (player->hasSkill("yhjuantu", true))
 			room->setPlayerMark(player, "&yhjuantu", card->getNumber());
 		return false;
@@ -3039,10 +3032,7 @@ public:
 	YHChuzhuMark() : TriggerSkill("#yhchuzhu")
 	{
 		events << ChoiceMade << EventAcquireSkill;
-	}
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target && target->isAlive();
+        global = true;
 	}
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3052,14 +3042,12 @@ public:
 			if (decisionString.isEmpty()) return false;
 			QStringList decisionStrings = decisionString.split(":");
 			if (decisionStrings.first() != "skillInvoke" || decisionStrings[1] != "yhqingsi" || decisionStrings.last() != "yes") return false;
-			int mark = player->tag["YHQingsiNum"].toInt();
-			mark++;
+			int mark = player->tag["YHQingsiNum"].toInt()+1;
 			player->tag["YHQingsiNum"] = mark;
 			if (player->hasSkill("yhqingsi", true))
 				room->addPlayerMark(player, "&yhqingsi_num");
 		} else {
-			QString skill = data.toString();
-			if (skill != "yhqingsi" || !player->hasSkill("yhqingsi", true)) return false;
+			if (data.toString() != "yhqingsi" || !player->hasSkill("yhqingsi", true)) return false;
 			int mark = player->tag["YHQingsiNum"].toInt();
 			if (mark > 0)
 				room->setPlayerMark(player, "&yhqingsi_num", mark);
@@ -3972,10 +3960,7 @@ public:
 	YHBozhiRecord() : TriggerSkill("#yhbozhi")
 	{
 		events << PreCardUsed << EventPhaseChanging;
-	}
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target && target->isAlive();
+        global = true;
 	}
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3984,11 +3969,10 @@ public:
 			if (player->getPhase() == Player::NotActive) return false;
 			CardUseStruct use = data.value<CardUseStruct>();
 			if (use.card->isKindOf("TrickCard"))
-				room->addPlayerMark(player, "yhbozhi_trick-Clear");
+				player->addMark("yhbozhi_trick-Clear");
 			if (use.card->isNDTrick()) {
-				QString name = player->property("YHBozhiRecordTrick").toString();
-				if (!name.isEmpty()) return false;
-				room->setPlayerProperty(player, "YHBozhiRecordTrick", use.card->objectName());
+				if (player->property("YHBozhiRecordTrick").toString().isEmpty())
+					room->setPlayerProperty(player, "YHBozhiRecordTrick", use.card->objectName());
 			}
 		} else {
 			if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;

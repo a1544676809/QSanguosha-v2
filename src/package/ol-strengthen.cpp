@@ -1401,7 +1401,7 @@ public:
 		return index;
 	}
 
-	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if (triggerEvent == CardEffected) {
 			CardEffectStruct effect = data.value<CardEffectStruct>();
@@ -1409,29 +1409,28 @@ public:
 				if (effect.nullified) {
 					LogMessage log;
 					log.type = "#CardNullified";
-					log.from = effect.to;
+					log.from = player;
 					log.card_str = effect.card->toString();
 					room->sendLog(log);
 					return true;
 				}
-				effect.to->setFlags("Global_NonSkillNullify");
+				player->setFlags("Global_NonSkillNullify");
 				if (!effect.offset_card)
 					effect.offset_card = room->isCanceled(effect);
 				if (effect.offset_card) {
 					data.setValue(effect);
-					if (!room->getThread()->trigger(CardOffset, room, effect.from, data)){
+					if (!room->getThread()->trigger(CardOffset, room, effect.from, data))
 						return true;
-					}
 				}
-				room->getThread()->trigger(CardOnEffect, room, effect.to, data);
-				if (effect.to->getHandcardNum()>0&&effect.from->isAlive()){
+				room->getThread()->trigger(CardOnEffect, room, player, data);
+				if (player->getHandcardNum()>0&&effect.from->isAlive()){
 					room->sendCompulsoryTriggerLog(effect.from,objectName(),true,!effect.card->getSkillName().contains("huoji"));
-					const Card*c = effect.to->getRandomHandCard();
-					room->showCard(effect.to,c->getId());
-					if(room->askForCard(effect.from,".|"+c->getColorString()+"|.|hand","olhuoji0:"+effect.to->objectName()+"::"+c->getColorString(),data)){
-						room->damage(DamageStruct(effect.card,effect.from,effect.to,1,DamageStruct::Fire));
+					const Card*c = player->getRandomHandCard();
+					room->showCard(player,c->getId());
+					if(room->askForCard(effect.from,".|"+c->getColorString()+"|.|hand","olhuoji0:"+player->objectName()+"::"+c->getColorString(),data)){
+						room->damage(DamageStruct(effect.card,effect.from,player,1,DamageStruct::Fire));
 					}else
-						effect.from->setFlags("FireAttackFailed_" + effect.to->objectName()); // For AI
+						effect.from->setFlags("FireAttackFailed_" + player->objectName()); // For AI
 				}
 				return true;
 			}
@@ -1528,27 +1527,6 @@ public:
 		if (tricks.isEmpty()) return false;
 		room->sendCompulsoryTriggerLog(player, objectName(), true, true);
 		room->ignoreCards(player, tricks);
-		return false;
-	}
-};
-
-class OLCangzhuoRecord : public TriggerSkill
-{
-public:
-	OLCangzhuoRecord() : TriggerSkill("#olcangzhuo-record")
-	{
-		events << PreCardUsed;
-		frequency = Compulsory;
-	}
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target && target->isAlive();
-	}
-	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-	{
-		CardUseStruct use = data.value<CardUseStruct>();
-		if (!use.card->isKindOf("TrickCard")) return false;
-		room->addPlayerMark(player, "olcangzhuo_usedtrick-Clear");
 		return false;
 	}
 };
@@ -2723,7 +2701,7 @@ public:
 	int getResidueNum(const Player *from, const Card *, const Player *) const
 	{
 		if (from->hasSkill("oljiuchi"))
-			return 1000;
+			return 999;
 		return 0;
 	}
 };
@@ -2829,20 +2807,15 @@ public:
 		frequency = Frequent;
 	}
 
-	int getPriority(TriggerEvent) const
-	{
-		return 1;
-	}
-
 	bool onPhaseChange(ServerPlayer *player, Room *room) const
 	{
 		if (player->getPhase() != Player::NotActive) return false;
 		QStringList botu_str = player->property("olbotu_suit").toStringList();
-		room->setPlayerProperty(player, "olbotu_suit", QStringList());
 		if (botu_str.length() < 4) return false;
-		if (!player->askForSkillInvoke(this)) return false;
-		room->broadcastSkillInvoke(objectName());
-		player->gainAnExtraTurn();
+		if (player->askForSkillInvoke(this)){
+			room->broadcastSkillInvoke(objectName());
+			player->gainAnExtraTurn();
+		}
 		return false;
 	}
 };
@@ -2853,10 +2826,11 @@ public:
 	OLBotuMark() : TriggerSkill("#olbotu-mark")
 	{
 		events << CardFinished << EventPhaseStart;
+        global = true;
 	}
-	bool triggerable(const ServerPlayer *target) const
+	int getPriority(TriggerEvent) const
 	{
-		return target && target->isAlive();
+		return 1;
 	}
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -2873,28 +2847,22 @@ public:
 			QStringList botu_str = player->property("olbotu_suit").toStringList();
 			if (botu_str.contains(suit)) return false;
 			botu_str << suit;
-			room->setPlayerProperty(player, "olbotu_suit", botu_str);
+			player->setProperty("olbotu_suit", botu_str);
 
-			if (!player->hasSkill("olbotu", true)) return false;
-
-			foreach (QString m, player->getMarkNames()) {
-				if (m.startsWith("&olbotu") && player->getMark(m) > 0) {
-					room->setPlayerMark(player, m, 0);
+			if (player->hasSkill("olbotu", true)){
+				foreach (QString m, player->getMarkNames()) {
+					if (m.startsWith("&olbotu"))
+						room->setPlayerMark(player, m, 0);
 				}
+				botu_str.prepend("&olbotu");
+				room->setPlayerMark(player, botu_str.join("+"), 1);
 			}
-			QString mark = "&olbotu";
-			foreach (QString str, botu_str) {
-				if (mark.contains(str)) continue;
-				mark = mark + "+" + str;
-			}
-			if (mark == "&olbotu") return false;
-			room->setPlayerMark(player, mark, 1);
 		} else {
 			if (player->getPhase() != Player::NotActive) return false;
+			room->setPlayerProperty(player, "olbotu_suit", QStringList());
 			foreach (QString m, player->getMarkNames()) {
-				if (m.startsWith("&olbotu") && player->getMark(m) > 0) {
+				if (m.startsWith("&olbotu"))
 					room->setPlayerMark(player, m, 0);
-				}
 			}
 		}
 		return false;
@@ -3548,18 +3516,18 @@ class OLQiaobianMark : public PhaseChangeSkill
 public:
 	OLQiaobianMark() : PhaseChangeSkill("#olqiaobian-mark")
 	{
+        global = true;
 	}
+
 	bool onPhaseChange(ServerPlayer *player, Room *room) const
 	{
 		if (player->getPhase() != Player::Finish) return false;
-		int n = player->getHandcardNum();
-		QStringList records;
-		QString record = player->property("SkillDescriptionRecord_olqiaobian").toString(), hand = QString::number(n);
-		if (!record.isEmpty()) records = record.split("+");
+		QStringList records = player->property("SkillDescriptionRecord_olqiaobian").toStringList();
+		QString hand = QString::number(player->getHandcardNum());
 		if (records.contains(hand)) return false;
 		bool empty = records.isEmpty();
 		records << hand;
-		room->setPlayerProperty(player, "SkillDescriptionRecord_olqiaobian", records.join("+"));
+		player->setProperty("SkillDescriptionRecord_olqiaobian", records);
 		player->setSkillDescriptionSwap("olqiaobian","%arg11",records.join(","));
 		room->changeTranslation(player, "olqiaobian", 1);
 		if (!empty && player->hasSkill("olqiaobian")) {
@@ -3755,25 +3723,21 @@ public:
 	OLNinge() : MasochismSkill("olninge")
 	{
 		frequency = Compulsory;
-	}
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target && target->isAlive();
+        global = true;
 	}
 
 	void onDamaged(ServerPlayer *player, const DamageStruct &damage) const
 	{
 		Room *room = player->getRoom();
 		if (!room->hasCurrent()) return;
-		room->addPlayerMark(player, "olningeTimes-Clear");
+		player->addMark("olningeTimes-Clear");
 
 		int mark = player->getMark("olningeTimes-Clear");
 		if (mark != 2) return;
 
-		ServerPlayer *from = damage.from;
 		foreach (ServerPlayer *p, room->getAllPlayers()) {
 			if (p->isDead() || !p->hasSkill(this)) continue;
-			if (p == player || from == p) {
+			if (p == player || damage.from == p) {
 				room->sendCompulsoryTriggerLog(p, this);
 				p->drawCards(1, objectName());
 				if (p->isAlive() && player->isAlive() && p->canDiscard(player, "ej")) {
@@ -5739,9 +5703,7 @@ OLStFirePackage::OLStFirePackage()
 	ol_wolong->addSkill("bazhen");
 	ol_wolong->addSkill(new OLHuoji);
 	ol_wolong->addSkill(new OLKanpo);
-	ol_wolong->addSkill(new OLCangzhuo);
-	ol_wolong->addSkill(new OLCangzhuoRecord);
-	related_skills.insertMulti("olcangzhuo", "#olcangzhuo-record");/*
+	ol_wolong->addSkill(new OLCangzhuo);/*
 
 	General *ol2_wolong = new General(this, "ol2_wolong", "shu", 3);
 	ol2_wolong->addSkill("bazhen");

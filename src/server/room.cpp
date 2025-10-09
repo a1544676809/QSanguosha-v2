@@ -464,11 +464,21 @@ void Room::sendJudgeResult(const JudgeStruct *judge)
 	doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, arg);
 }
 
+static QList<int> intReverse(QList<int> &ids)
+{
+	QList<int> ids2;
+	while(ids.length()>0)
+		ids2 << ids.takeLast();
+	ids = ids2;
+	return ids2;
+}
+
 QList<int> Room::getNCards(int n, bool update_pile_number, bool isTop)
 {
 	QList<int> card_ids;
 	for (int i = 0; i < n; i++)
 		card_ids << drawCard(isTop);
+	if(!isTop) intReverse(card_ids);
 
 	if (update_pile_number)
 		doBroadcastNotify(S_COMMAND_UPDATE_PILE, m_drawPile->length());
@@ -548,10 +558,10 @@ void Room::slashEffect(const SlashEffectStruct &effect)
 {
 	QVariant data = QVariant::fromValue(effect);
 	if (thread->trigger(SlashEffected, this, effect.to, data)){
-		if (!effect.to->hasFlag("Global_NonSkillNullify"))
-			setEmotion(effect.to, "skill_nullify");
-		else
+		if (effect.to->hasFlag("Global_NonSkillNullify"))
 			effect.to->setFlags("-Global_NonSkillNullify");
+		else
+			setEmotion(effect.to, "skill_nullify");
 		if (effect.slash)
 			effect.to->removeQinggangTag(effect.slash);
 	}
@@ -4757,7 +4767,7 @@ void Room::moveCardsAtomic(CardsMoveStruct cards_move, bool visible, bool guanxi
 void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool visible, bool guanxing)
 {
 	cards_moves = _breakDownCardMoves(cards_moves);
-	if(cards_moves.length()<1) return;
+	if(cards_moves.isEmpty()) return;
 	QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(cards_moves);
 	for (int i = 0; i < moveOneTimes.length(); i++){
 		QVariant data = QVariant::fromValue(moveOneTimes[i]);
@@ -4771,7 +4781,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool visible, boo
 		moveOneTimes[i] = data.value<CardsMoveOneTimeStruct>();
 	}*/
 	cards_moves = _separateMoves(moveOneTimes);
-	if(cards_moves.length()<1) return;
+	if(cards_moves.isEmpty()) return;
 	notifyMoveCards(true, cards_moves, visible);
 	// First, process remove card
 	foreach(CardsMoveStruct move, cards_moves){
@@ -4789,7 +4799,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool visible, boo
 	}
 	notifyMoveCards(false, cards_moves, visible);
 	foreach(CardsMoveStruct move, cards_moves){
-		foreach(int id, move.card_ids){
+		foreach(int id, intReverse(move.card_ids)){
 			clearCardTip(id);
 			if (visible) setCardFlag(id, "visible");
 			else if(move.from_place!=Player::DrawPile) setCardFlag(id, "-visible");
@@ -4812,7 +4822,7 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool visible, boo
 	}
 	if(cards_moves.first().reason.m_skillName=="InitialHandCards"&&cards_moves.first().reason.m_reason==CardMoveReason::S_REASON_DRAW)
 		askForLuckCard(cards_moves);
-	moveOneTimes = _mergeMoves(cards_moves);
+	//moveOneTimes = _mergeMoves(cards_moves);
 	foreach(CardsMoveOneTimeStruct moveOneTime, moveOneTimes){
 		QVariant data = QVariant::fromValue(moveOneTime);
 		foreach(ServerPlayer *p, getAllPlayers())
@@ -4829,7 +4839,7 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
 	QList<CardsMoveStruct> moves;
 	moves << CardsMoveStruct(card_ids, nullptr, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_PUT_END, player->objectName(), skill_name, ""));
 	moves = _breakDownCardMoves(moves);
-	if(moves.length()<1) return;
+	if(moves.isEmpty()) return;
 	QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(moves);
 	for (int i = 0; i < moveOneTimes.length(); i++){
 		QVariant data = QVariant::fromValue(moveOneTimes[i]);
@@ -4843,7 +4853,7 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
 		moveOneTimes[i] = data.value<CardsMoveOneTimeStruct>();
 	}*/
 	moves = _separateMoves(moveOneTimes);
-	if(moves.length()<1) return;
+	if(moves.isEmpty()) return;
 	notifyMoveCards(true, moves, visible);
 	// First, process remove card
 	foreach(CardsMoveStruct move, moves){
@@ -4863,8 +4873,10 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
 	foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
 			clearCardTip(id);
-			if (visible) setCardFlag(id, "visible");
-			else if(move.from_place!=Player::DrawPile) setCardFlag(id, "-visible");
+			if (visible)
+				setCardFlag(id, "visible");
+			else if(move.from_place!=Player::DrawPile)
+				setCardFlag(id, "-visible");
 			if (move.to) move.to->addCard(id, move.to_place);
 			switch (move.to_place){
 			case Player::DiscardPile: m_discardPile->prepend(id); break;
@@ -4882,8 +4894,7 @@ void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, c
 			}
 		}
 	}
-	//trigger event
-	moveOneTimes = _mergeMoves(moves);
+	//moveOneTimes = _mergeMoves(moves);
 	foreach(CardsMoveOneTimeStruct moveOneTime, moveOneTimes){
 		QVariant data = QVariant::fromValue(moveOneTime);
 		foreach(ServerPlayer *p, getAllPlayers())
@@ -4918,7 +4929,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
 	QList<CardsMoveStruct> moves;
 	moves << CardsMoveStruct(card_ids, nullptr, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_SHUFFLE, player->objectName(), skill_name, ""));
 	moves = _breakDownCardMoves(moves);
-	if(moves.length()<1) return;
+	if(moves.isEmpty()) return;
 	QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(moves);
 	for (int i = 0; i < moveOneTimes.length(); i++){
 		QVariant data = QVariant::fromValue(moveOneTimes[i]);
@@ -4932,7 +4943,7 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
 		moveOneTimes[i] = data.value<CardsMoveOneTimeStruct>();
 	}*/
 	moves = _separateMoves(moveOneTimes);
-	if(moves.length()<1) return;
+	if(moves.isEmpty()) return;
 	notifyMoveCards(true, moves, visible);
 	// First, process remove card
 	foreach(CardsMoveStruct move, moves){
@@ -4957,16 +4968,22 @@ void Room::moveCardsInToDrawpile(ServerPlayer *player, QList<int> card_ids, cons
 	foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
 			//m_drawPile->prepend(id);
-			m_drawPile->insert(n-1,id);
 			clearCardTip(id);
-			if (visible) setCardFlag(id, "visible");
-			else if(move.from_place!=Player::DrawPile) setCardFlag(id, "-visible");
+			if (visible)
+				setCardFlag(id, "visible");
+			else if(move.from_place!=Player::DrawPile)
+				setCardFlag(id, "-visible");
+			switch (move.to_place){
+			case Player::DiscardPile: m_discardPile->prepend(id); break;
+			case Player::DrawPile: m_drawPile->insert(n-1,id); break;
+			case Player::PlaceSpecial: table_cards.append(id); break;
+			default: break;
+			}
 		}
 	}
 	doBroadcastNotify(S_COMMAND_UPDATE_PILE, m_drawPile->length());
 	//returnToTopDrawPile(ncards);
-	// trigger event
-	moveOneTimes = _mergeMoves(moves);
+	//moveOneTimes = _mergeMoves(moves);
 	foreach(CardsMoveOneTimeStruct moveOneTime, moveOneTimes){
 		QVariant data = QVariant::fromValue(moveOneTime);
 		foreach(ServerPlayer *p, getAllPlayers())
@@ -4979,7 +4996,7 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
 	QList<CardsMoveStruct> moves;
 	moves << CardsMoveStruct(card_ids, nullptr, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_SHUFFLE, player ? player->objectName() : "", skill_name, ""));
 	moves = _breakDownCardMoves(moves);
-	if(moves.length()<1) return;
+	if(moves.isEmpty()) return;
 	QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(moves);
 	for (int i = 0; i < moveOneTimes.length(); i++){
 		QVariant data = QVariant::fromValue(moveOneTimes[i]);
@@ -4993,7 +5010,7 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
 		moveOneTimes[i] = data.value<CardsMoveOneTimeStruct>();
 	}*/
 	moves = _separateMoves(moveOneTimes);
-	if(moves.length()<1) return;
+	if(moves.isEmpty()) return;
 	notifyMoveCards(true, moves, visible);
 	// First, process remove card
 	foreach(CardsMoveStruct move, moves){
@@ -5014,10 +5031,18 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
 	// Now, process add cards
 	foreach(CardsMoveStruct move, moves){
 		foreach(int id, move.card_ids){
-			m_drawPile->insert(qrand()%m_drawPile->length(),id);
 			clearCardTip(id);
-			if (visible) setCardFlag(id, "visible");
-			else if(move.from_place!=Player::DrawPile) setCardFlag(id, "-visible");/*
+			if (visible)
+				setCardFlag(id, "visible");
+			else if(move.from_place!=Player::DrawPile)
+				setCardFlag(id, "-visible");
+			if (move.to) move.to->addCard(id, move.to_place);
+			switch (move.to_place){
+			case Player::DiscardPile: m_discardPile->prepend(id); break;
+			case Player::DrawPile: m_drawPile->insert(qrand()%m_drawPile->length(),id); break;
+			case Player::PlaceSpecial: table_cards.append(id); break;
+			default: break;
+			}/*
 			QList<int> ncards;
 			int n = m_drawPile->length();
 			if(n>0){
@@ -5030,8 +5055,7 @@ void Room::shuffleIntoDrawPile(ServerPlayer *player, QList<int> card_ids, const 
 		}
 	}
 	doBroadcastNotify(S_COMMAND_UPDATE_PILE, m_drawPile->length());
-	//trigger event
-	moveOneTimes = _mergeMoves(moves);
+	//moveOneTimes = _mergeMoves(moves);
 	foreach(CardsMoveOneTimeStruct moveOneTime, moveOneTimes){
 		QVariant data = QVariant::fromValue(moveOneTime);
 		foreach(ServerPlayer *p, getAllPlayers())
@@ -5119,7 +5143,7 @@ void Room::updateCardsChange(const CardsMoveStruct &move)
 	}
 }
 
-bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool forceVisible, QList<ServerPlayer *> players)
+bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool visible, QList<ServerPlayer *> players)
 {
 	// Notify clients
 	int moveId;
@@ -5132,10 +5156,8 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool
 		JsonArray arg;
 		arg << moveId;
 		for (int i = 0; i < moves.length(); i++){
-			moves[i].open = forceVisible || moves[i].isRelevant(player)
-				// forceVisible will override cards to be visible
+			moves[i].open = visible || moves[i].isRelevant(player)
 				|| player->hasFlag("Global_GongxinOperator");
-			// the player put someone's cards to the drawpile
 			arg << moves[i].toVariant();
 		}
 		doNotify(player, isLostPhase ? S_COMMAND_LOSE_CARD : S_COMMAND_GET_CARD, arg);
@@ -6840,10 +6862,10 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
 	if (cards.isEmpty() || max_num == 0) return move;
 	if (players.isEmpty()) players = getOtherPlayers(guojia);
 	if (reason.m_reason == CardMoveReason::S_REASON_UNKNOWN){
-		reason.m_playerId = guojia->objectName();
 		// when we use ? : here, compiling error occurs under debug mode...
 		if (is_preview) reason.m_reason = CardMoveReason::S_REASON_PREVIEWGIVE;
 		else reason.m_reason = CardMoveReason::S_REASON_GIVE;
+		reason.m_playerId = guojia->objectName();
 		reason.m_skillName = skill_name;
 	}
 	tryPause();

@@ -447,12 +447,9 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        bool invoke = player->tag.value("InvokeKuanggu", false).toBool();
-        player->tag["InvokeKuanggu"] = false;
-        if (invoke && player->isWounded()) {
+        if (player->tag.value("InvokeKuanggu").toBool() && player->isWounded()) {
             room->broadcastSkillInvoke(objectName());
             room->sendCompulsoryTriggerLog(player, objectName());
-
             room->recover(player, RecoverStruct(player, nullptr, damage.damage, "kuanggu"));
         }
         return false;
@@ -465,17 +462,13 @@ public:
     KuangguRecord() : TriggerSkill("#kuanggu-record")
     {
         events << DamageDone;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        global = true;
     }
 
     bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-		if (damage.from)
-			damage.from->tag["InvokeKuanggu"] = (damage.from->distanceTo(damage.to) <= 1);
+		if (damage.from) damage.from->tag["InvokeKuanggu"] = (damage.from->distanceTo(damage.to) <= 1);
         return false;
     }
 };

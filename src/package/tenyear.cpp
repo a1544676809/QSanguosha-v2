@@ -836,47 +836,32 @@ public:
     }
 };
 
-class Zhukou : public PhaseChangeSkill
+class Zhukou : public TriggerSkill
 {
 public:
-    Zhukou() : PhaseChangeSkill("zhukou")
+    Zhukou() : TriggerSkill("zhukou")
     {
+        events << Damage << EventPhaseStart;
         view_as_skill = new ZhukouVS;
+        global = true;
     }
 
-    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (player->getPhase() != Player::Finish || player->getMark("damage_point_round") > 0) return false;
-        if (room->alivePlayerCount() < 3) return false;
-        room->askForUseCard(player, "@@zhukou", "@zhukou");
-        return false;
-    }
-};
-
-class ZhukouDamage : public TriggerSkill
-{
-public:
-    ZhukouDamage() : TriggerSkill("#zhukou")
-    {
-        events << Damage;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
-    {
-        if (!room->hasCurrent() || !player->hasSkill("zhukou")) return false;
-        ServerPlayer *current = room->getCurrent();
-        if (current->getPhase() != Player::Play) return false;
-        bool first = player->getMark("zhukou-PlayClear") == 0;
-        room->addPlayerMark(player, "zhukou-PlayClear");
-        if (!first) return false;
-        int used = player->getMark("jingce");
-        if (!player->askForSkillInvoke("zhukou", "zhukou_draw:" + QString::number(used))) return false;
-        room->broadcastSkillInvoke("zhukou");
-        player->drawCards(used, "zhukou");
+        if(event==Damage){
+			ServerPlayer *current = room->getCurrent();
+			if (!current||current->getPhase() != Player::Play) return false;
+			player->addMark("zhukou-PlayClear");
+			if (player->getMark("zhukou-PlayClear")>1||!player->hasSkill(this)) return false;
+			int used = player->getMark("jingce-Clear");
+			if (!player->askForSkillInvoke("zhukou", "zhukou_draw:" + QString::number(used))) return false;
+			room->broadcastSkillInvoke("zhukou");
+			player->drawCards(used, "zhukou");
+		}else{
+			if (player->getPhase()!=Player::Finish||player->getMark("damage_point_round")>0) return false;
+			if (room->alivePlayerCount()<3||!player->isAlive()||!player->hasSkill(this)) return false;
+			room->askForUseCard(player, "@@zhukou", "@zhukou");
+		}
         return false;
     }
 };
@@ -4069,10 +4054,8 @@ TenyearXdPackage::TenyearXdPackage()
 //隐山之玉
     General *zhouyi = new General(this, "zhouyi*xd_yinyu", "wu", 3, false);
     zhouyi->addSkill(new Zhukou);
-    zhouyi->addSkill(new ZhukouDamage);
     zhouyi->addSkill(new Mengqing);
     zhouyi->addRelateSkill("yuyun");
-    related_skills.insertMulti("zhukou", "#zhukou");
     zhouyi->addSkill("#jingce-record");
     related_skills.insertMulti("zhukou", "#jingce-record");
     related_skills.insertMulti("yuyun", "#yuyun");
@@ -4293,8 +4276,9 @@ class Anji : public TriggerSkill
 public:
     Anji() :TriggerSkill("anji")
     {
-        events << CardUsed;
+        events << CardFinished;
         frequency = Compulsory;
+		global = true;
     }
     bool triggerable(const ServerPlayer *target) const
     {
@@ -4302,7 +4286,7 @@ public:
     }
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
     {
-        if (event == CardUsed) {
+        if (event == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0){
 				foreach (ServerPlayer *p, room->getAllPlayers()){
@@ -4747,7 +4731,7 @@ void ShimouCard::onUse(Room *room, CardUseStruct &use) const
 			}
 			room->setChangeSkillState(use.from, "shimou", 1);
 			if(use.from->getGeneralName().endsWith("xunyu"))
-				use.from->setAvatarIcon("thmou_xunyu");
+				use.from->setAvatarIcon("");
 		}
 		SkillCard::onUse(room,use);
 	}else{
@@ -5422,12 +5406,13 @@ public:
     {
         if(event == CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->getTypeId()>1){
-				int t = player->tag["juchuiType"].toInt();
-				if(t==3&&use.card->getTypeId()==2&&player->hasSkill(this)){
+			if(use.card->getTypeId()==2){
+				const Card *cmc = player->tag["ComboMovesCard"].value<const Card *>();
+				if(cmc&&cmc->getTypeId()==3&&player->hasSkill(this)){
 					ServerPlayer *tp = room->askForPlayerChosen(player,use.to,objectName(),"juchui0",false,true);
 					if(tp){
 						player->peiyin(this);
+						use.card->setFlags("ComboMoves");
 						if(tp->getMaxHp()<=player->getMaxHp()){
 							QString choice = "juchui1+cancel";
 							if(tp->isWounded()) choice = "juchui1+juchui2+cancel";
@@ -5450,7 +5435,6 @@ public:
 						}
 					}
 				}
-				player->tag["juchuiType"] = use.card->getTypeId();
 			}
 		}else{
 			if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;

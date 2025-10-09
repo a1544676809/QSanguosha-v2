@@ -2523,10 +2523,9 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        QString bei = player->property("second_mobilexin_wangling_bei").toString();
         QStringList beis;
-        if (!bei.isEmpty())
-            beis = bei.split("+");
+        QString bei = player->property("second_mobilexin_wangling_bei").toString();
+        if (!bei.isEmpty()) beis = bei.split("+");
 
         if (event == EventPhaseStart) {
             if (player->getPhase() != Player::Finish) return false;
@@ -2535,7 +2534,7 @@ public:
             room->broadcastSkillInvoke(this);
             QString choice = room->askForChoice(player, objectName(), bei);
             beis.removeOne(choice);
-            room->setPlayerProperty(player, "second_mobilexin_wangling_bei", beis.isEmpty() ? "" : beis.join("+"));
+            room->setPlayerProperty(player, "second_mobilexin_wangling_bei", beis.join("+"));
 
             LogMessage log;
             log.type = "#SecondMobileXinXingqiRemove";
@@ -2545,9 +2544,8 @@ public:
 
             QList<int> ids;
             foreach (int id, room->getDrawPile()) {
-                const Card *card = Sanguosha->getCard(id);
-                if (!card->sameNameWith(choice)) continue;
-                ids << id;
+                if (Sanguosha->getCard(id)->sameNameWith(choice))
+					ids << id;
             }
             if (ids.isEmpty()) return false;
 
@@ -2569,7 +2567,7 @@ public:
             log.from = player;
             log.arg = name;
             room->sendLog(log);
-            room->broadcastSkillInvoke(this);
+            //room->broadcastSkillInvoke(this);
             room->notifySkillInvoked(player, objectName());
 
             beis << name;
@@ -2595,42 +2593,6 @@ public:
         room->sendCompulsoryTriggerLog(player, this);
         room->addMaxCards(player, -1);
         room->setPlayerProperty(player, "second_mobilexin_wangling_bei", "");
-        return false;
-    }
-};
-
-class SecondMobileXinZifuRecord : public TriggerSkill
-{
-public:
-    SecondMobileXinZifuRecord() : TriggerSkill("#secondmobilexinzifu-record")
-    {
-        events << EventPhaseStart << PreCardUsed;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    /*int getPriority(TriggerEvent triggerEvent) const
-    {
-        if (triggerEvent == EventPhaseEnd)
-            return TriggerSkill::getPriority(triggerEvent) - 1;
-        return TriggerSkill::getPriority(triggerEvent);
-    }*/
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (event == PreCardUsed) {
-            if (player->getPhase() != Player::Play) return false;
-            CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("SkillCard")) return false;
-            room->setPlayerMark(player, "secondmobilexinzifu-PlayClear", 1);
-        } else {
-            if (player->getPhase() != Player::Start) return false;
-            QString bei = player->property("second_mobilexin_wangling_bei").toString();
-            if (!bei.isEmpty()) return false;
-            room->setPlayerMark(player, "secondmobilexinmibei-Clear", 1);
-        }
         return false;
     }
 };
@@ -2667,46 +2629,23 @@ public:
             QHash<QString, int> hash;
             foreach (QString name, beis) {
                 const Card *card = Sanguosha->findChild<const Card *>(name);
-                if (!card) continue;
-                int num = hash[card->getType()];
-                num++;
-                hash[card->getType()] = num;
+                if (card) hash[card->getType()]++;
             }
 
             int basic = hash["basic"], equip = hash["equip"], trick = hash["trick"];
             if (basic < 2 || equip < 2 || trick < 2) return false;
 
             room->sendShimingLog(player, this, true, 1);
-
-            QList<int> basics, tricks, equips;
+            DummyCard *dummy = new DummyCard();
             foreach (int id, room->getDrawPile()) {
                 const Card *card = Sanguosha->getCard(id);
-                if (card->isKindOf("BasicCard"))
-                    basics << id;
-                else if (card->isKindOf("TrickCard"))
-                    tricks << id;
-                else if (card->isKindOf("EquipCard"))
-                    equips << id;
+                if(hash[card->getType()]>1){
+					dummy->addSubcard(id);
+					hash[card->getType()] = 0;
+				}
             }
-
-            DummyCard *dummy = new DummyCard();
+            room->obtainCard(player, dummy);
             dummy->deleteLater();
-
-            if (!basics.isEmpty()) {
-                int id = basics.at(qrand() % basics.length());
-                dummy->addSubcard(id);
-            }
-            if (!tricks.isEmpty()) {
-                int id = tricks.at(qrand() % tricks.length());
-                dummy->addSubcard(id);
-            }
-            if (!equips.isEmpty()) {
-                int id = equips.at(qrand() % equips.length());
-                dummy->addSubcard(id);
-            }
-
-            if (dummy->subcardsLength() > 0)
-                room->obtainCard(player, dummy);
 
             room->acquireSkill(player, "secondmobilexinmouli");
         }
@@ -2730,7 +2669,7 @@ void SecondMobileXinMouliCard::onEffect(CardEffectStruct &effect) const
 
     QString choice = room->askForChoice(to, "secondmobilexinmouli", bei);
     beis.removeOne(choice);
-    room->setPlayerProperty(from, "second_mobilexin_wangling_bei", beis.isEmpty() ? "" : beis.join("+"));
+    room->setPlayerProperty(from, "second_mobilexin_wangling_bei", beis.join("+"));
 
     LogMessage log;
     log.type = "#SecondMobileXinXingqiRemove";
@@ -2738,16 +2677,12 @@ void SecondMobileXinMouliCard::onEffect(CardEffectStruct &effect) const
     log.arg = choice;
     room->sendLog(log);
 
-    QList<int> ids;
     foreach (int id, room->getDrawPile()) {
-        const Card *card = Sanguosha->getCard(id);
-        if (!card->sameNameWith(choice)) continue;
-        ids << id;
+        if (Sanguosha->getCard(id)->sameNameWith(choice)){
+			room->obtainCard(to, id);
+			break;
+		}
     }
-    if (ids.isEmpty()) return;
-
-    int id = ids.at(qrand() % ids.length());
-    room->obtainCard(to, id);
 }
 
 class SecondMobileXinMouli : public ZeroCardViewAsSkill
@@ -2965,10 +2900,8 @@ MobileXinPackage::MobileXinPackage()
     General *second_mobilexin_wangling = new General(this, "second_mobilexin_wangling", "wei", 4);
     second_mobilexin_wangling->addSkill(new SecondMobileXinXingqi);
     second_mobilexin_wangling->addSkill(new SecondMobileXinZifu);
-    second_mobilexin_wangling->addSkill(new SecondMobileXinZifuRecord);
     second_mobilexin_wangling->addSkill(new SecondMobileXinMibei);
     second_mobilexin_wangling->addRelateSkill("secondmobilexinmouli");
-    related_skills.insertMulti("secondmobilexinzifu", "#secondmobilexinzifu-record");
 
     General *mobilexin_wangfuzhaolei = new General(this, "mobilexin_wangfuzhaolei", "shu", 4);
     mobilexin_wangfuzhaolei->addSkill(new MobileXinXunyi);
@@ -3813,29 +3746,6 @@ public:
     }
 };
 
-class MobileYongXiangzhenRecord : public TriggerSkill
-{
-public:
-    MobileYongXiangzhenRecord() : TriggerSkill("#mobileyongxiangzhen-record")
-    {
-        events << DamageDone;
-        frequency = Compulsory;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
-    {
-        DamageStruct damage = data.value<DamageStruct>();
-        if (!damage.card || !damage.card->isKindOf("SavageAssault")) return false;
-        if (!damage.from) return false;
-        room->setCardFlag(damage.card, "MobileYongXiangzhen_SavageAssault_DamageFrom_" + damage.from->objectName());
-        return false;
-    }
-};
-
 class MobileYongXiangzhenNullify : public TriggerSkill
 {
 public:
@@ -4235,12 +4145,10 @@ MobileYongPackage::MobileYongPackage()
 {
     General *mobileyong_huaman = new General(this, "mobileyong_huaman", "shu", 4, false);
     mobileyong_huaman->addSkill(new MobileYongXiangzhen);
-    mobileyong_huaman->addSkill(new MobileYongXiangzhenRecord);
     mobileyong_huaman->addSkill(new MobileYongXiangzhenNullify);
     mobileyong_huaman->addSkill(new MobileYongFangzong);
     mobileyong_huaman->addSkill(new MobileYongFangzongDraw);
     mobileyong_huaman->addSkill(new MobileYongXizhan);
-    related_skills.insertMulti("mobileyongxiangzhen", "#mobileyongxiangzhen-record");
     related_skills.insertMulti("mobileyongxiangzhen", "#mobileyongxiangzhen");
     related_skills.insertMulti("mobileyongfangzong", "#mobileyongfangzong");
 
@@ -4712,32 +4620,6 @@ public:
 		room->removeTag("MobileYanJianyiRecord");
         return false;
     }
-
-};
-
-class MobileYanJianyiRecord : public TriggerSkill
-{
-public:
-    MobileYanJianyiRecord() : TriggerSkill("#mobileyanjianyi-record")
-    {
-        events << CardsMoveOneTime;
-        global = true;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
-    {
-        CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
-            QVariantList armors = room->getTag("MobileYanJianyiRecord").toList();
-            foreach (int id, move.card_ids) {
-                const Card *card = Sanguosha->getCard(id);
-                if (!card->isKindOf("Armor") || armors.contains(QVariant::fromValue(id))) continue;
-                armors << id;
-            }
-            room->setTag("MobileYanJianyiRecord", armors);
-        }
-        return false;
-    }
 };
 
 MobileYanShangyiCard::MobileYanShangyiCard()
@@ -4804,9 +4686,7 @@ MobileYanPackage::MobileYanPackage()
 
     General *mobileyan_jiangqin = new General(this, "mobileyan_jiangqin", "wu", 4);
     mobileyan_jiangqin->addSkill(new MobileYanJianyi);
-    mobileyan_jiangqin->addSkill(new MobileYanJianyiRecord);
     mobileyan_jiangqin->addSkill(new MobileYanShangyi);
-    related_skills.insertMulti("mobileyanjianyi", "#mobileyanjianyi-record");
 
     addMetaObject<MobileYanYajunCard>();
     addMetaObject<MobileYanYajunPutCard>();

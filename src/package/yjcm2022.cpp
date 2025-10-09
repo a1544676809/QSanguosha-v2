@@ -37,15 +37,17 @@ public:
         if (!card || card->isKindOf("SkillCard")) return false;
 
         ServerPlayer *last = room->getTag("ChongwangLastUser").value<ServerPlayer *>();
+        if (!last||player==last||!last->isAlive()) return false;
 
-        if (player != last && last && last->isAlive() && player->hasSkill(this)) {
+        if (player->hasSkill(this)) {
             if (player->askForSkillInvoke(this, "liandui:" + last->objectName())) {
                 player->peiyin(this);
                 last->drawCards(2, objectName());
+				if (!last->isAlive()) return false;
             }
         }
 
-        if (last && player != last && last->hasSkill(this) && last->isAlive()) {
+        if (last->hasSkill(this)) {
             if (player->askForSkillInvoke("lianduiother", "lianduiother:" + last->objectName())) {
                 LogMessage log;
                 log.type = "#InvokeOthersSkill";
@@ -163,8 +165,8 @@ public:
     {
         if (!room->hasCurrent()) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.to == player && move.to_place == Player::PlaceHand &&
-                   move.reason.m_reason == CardMoveReason::S_REASON_GIVE && move.reason.m_skillName == "biejun") {
+        if (move.to == player && move.to_place == Player::PlaceHand
+		&& move.reason.m_reason == CardMoveReason::S_REASON_GIVE && move.reason.m_skillName == "biejun") {
             QList<int> hands = player->handCards();
             foreach (int id, move.card_ids) {
                 if (hands.contains(id))
@@ -181,28 +183,24 @@ public:
     BiejunDamage() : TriggerSkill("#biejun-damage")
     {
         events << DamageInflicted;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        global = true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (!room->hasCurrent()) return false;
-        room->addPlayerMark(player, "biejunDamage-Clear");
+        player->addMark("biejunDamage-Clear");
 
-        int mark = player->getMark("biejunDamage-Clear");
-        if (mark != 1 || !player->hasSkill("biejun")) return false;
+        if (player->getMark("biejunDamage-Clear") != 1) return false;
 
         bool has = false;
-        foreach (int id, player->handCards()) {
-            if (Sanguosha->getCard(id)->hasTip("biejun")) {
+        foreach (const Card*h, player->getHandcards()) {
+            if (h->hasTip("biejun")) {
                 has = true;
                 break;
             }
         }
-        if (!has && player->askForSkillInvoke("biejun", data)) {
+        if (!has && player->hasSkill("biejun") && player->askForSkillInvoke("biejun", data)) {
             player->peiyin("biejun");
             player->turnOver();
 
@@ -225,6 +223,7 @@ public:
     Sangu() : TriggerSkill("sangu")
     {
         events << EventPhaseStart << CardUsed << EventPhaseChanging << CardsMoveOneTime << EventPhaseEnd;
+        global = true;
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -234,21 +233,19 @@ public:
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        QStringList sangus = player->tag["SanguCards"].toStringList();
 
         if (event == EventPhaseStart) {
+			QStringList sangus = player->tag["SanguCards"].toStringList();
             if (player->getPhase() != Player::Play || sangus.isEmpty()) return false;
 
-            int i = 1;
-            foreach (QString name, sangus) {
-                LogMessage log;
-                log.from = player;
-                log.type = "#SanguCard2";
+			LogMessage log;
+			log.from = player;
+			log.type = "#SanguCard2";
+			log.arg3 = "sangu";
+			for (int i = 1; i <= sangus.length(); i++) {
                 log.arg = QString::number(i);
-                log.arg2 = name;
-                log.arg3 = "sangu";
+                log.arg2 = sangus[i-1];
                 room->sendLog(log);
-                i++;
             }
             foreach (const Card *h, player->getHandcards()) {
                 Card *c = Sanguosha->cloneCard(sangus.first(), h->getSuit(), h->getNumber());
@@ -269,7 +266,7 @@ public:
 				if (!ids.contains(i)) continue;
 				const Card *c = Sanguosha->getEngineCard(i);
 				if (names.contains(c->objectName())) continue;
-				if (c->objectName() == "slash") {
+				if (c->isKindOf("Slash")) {
 					if (names.contains("slash")) continue;
 					names << "slash";
 					cards << i;
@@ -307,12 +304,13 @@ public:
 				}
 			}
         } else if (event == CardUsed) {
-            if (sangus.isEmpty() || player->getPhase() != Player::Play) return false;
+            if (player->getPhase() != Player::Play) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("SkillCard")) return false;
 			QString name = use.card->objectName();
 			if (use.card->isKindOf("Slash")) name = "slash";
-			room->addPlayerMark(player, "SanguRecord_" + name + "-PlayClear");
+			player->addMark("SanguRecord_" + name + "-PlayClear");
+			QStringList sangus = player->tag["SanguCards"].toStringList();
 
             if (sangus.isEmpty()) return false;
 
@@ -321,7 +319,7 @@ public:
 			player->tag["SanguCards"] = sangus;
 
             if (sangus.isEmpty())
-                room->filterCards(player, player->getCards("he"), true);
+                room->filterCards(player, player->getHandcards(), true);
             else {
 				foreach (const Card *h, player->getHandcards()) {
                     Card *c = Sanguosha->cloneCard(sangus.first(), h->getSuit(), h->getNumber());
@@ -340,9 +338,10 @@ public:
 			}
             room->filterCards(player, fc, true);
         } else if (event == CardsMoveOneTime) {
-            if (sangus.isEmpty()) return false;
+			QStringList sangus = player->tag["SanguCards"].toStringList();
+            if (sangus.isEmpty()||player->getPhase()!=Player::Play) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.to == player && move.to_place == Player::PlaceHand && player->getPhase() == Player::Play) {
+            if (move.to == player && move.to_place == Player::PlaceHand) {
 				foreach (const Card *h, player->getHandcards()) {
                     Card *c = Sanguosha->cloneCard(sangus.first(), h->getSuit(), h->getNumber());
                     c->setSkillName("sangu");

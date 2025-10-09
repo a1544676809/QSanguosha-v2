@@ -18,7 +18,7 @@ DingpinCard::DingpinCard()
 
 bool DingpinCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
 {
-    return targets.isEmpty() && to_select->isWounded() && !to_select->hasFlag("dingpin");
+    return targets.isEmpty() && to_select->isWounded() && to_select->getMark("dingpin-Clear")<1;
 }
 
 void DingpinCard::onEffect(CardEffectStruct &effect) const
@@ -34,7 +34,7 @@ void DingpinCard::onEffect(CardEffectStruct &effect) const
     room->judge(judge);
 
     if (judge.isGood()) {
-        room->setPlayerFlag(effect.to, "dingpin");
+        room->addPlayerMark(effect.to, "dingpin-Clear");
         effect.to->drawCards(effect.to->getLostHp(), "dingpin");
     } else {
         effect.from->turnOver();
@@ -50,18 +50,16 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        //if (!player->canDiscard(player, "h") || player->getMark("dingpin") == 0xE) return false;
         if (!player->canDiscard(player, "h")) return false;
-        if (!player->hasFlag("dingpin") && player->isWounded()) return true;
+        if (player->getMark("dingpin-Clear")<1 && player->isWounded()) return true;
         foreach (const Player *p, player->getAliveSiblings()) {
-            if (!p->hasFlag("dingpin") && p->isWounded()) return true;
+            if (p->getMark("dingpin-Clear")<1 && p->isWounded()) return true;
         }
         return false;
     }
 
     bool viewFilter(const Card *to_select) const
     {
-        //return !to_select->isEquipped() && (Self->getMark("dingpin") & (1 << int(to_select->getTypeId()))) == 0;
         return !to_select->isEquipped() && Self->getMark("dingpin_" + to_select->getType() + "-Clear") == 0;
     }
 
@@ -78,45 +76,28 @@ class DingpinBf : public TriggerSkill
 public:
     DingpinBf() : TriggerSkill("#dingpinbf")
     {
-        events << EventPhaseChanging << PreCardUsed << CardResponded << BeforeCardsMove;
-        //view_as_skill = new DingpinViewAsSkill;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        events << PreCardUsed << CardResponded << BeforeCardsMove;
+        global = true;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == EventPhaseChanging) {
-            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to == Player::NotActive) {
-                foreach (ServerPlayer *p, room->getAllPlayers()) {
-                    if (p->hasFlag("dingpin"))
-                        room->setPlayerFlag(p, "-dingpin");
-                }
-                /*if (player->getMark("dingpin") > 0)
-                    room->setPlayerMark(player, "dingpin", 0);*/
-            }
-        } else {
-            if (!player->isAlive() || player->getPhase() == Player::NotActive) return false;
-            if (triggerEvent == PreCardUsed || triggerEvent == CardResponded) {
-                const Card *card = nullptr;
-                if (triggerEvent == PreCardUsed) {
-                    card = data.value<CardUseStruct>().card;
-                } else {
-                    CardResponseStruct resp = data.value<CardResponseStruct>();
-                    if (resp.m_isUse) card = resp.m_card;
-                }
-                if (!card || card->getTypeId() == Card::TypeSkill) return false;
-                recordDingpinCardType(room, player, card, true);
-            } else if (triggerEvent == BeforeCardsMove) {
-                CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-                if (player==move.from&&(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_DISCARD){
-					foreach (int id, move.card_ids) {
-						recordDingpinCardType(room, player, Sanguosha->getCard(id), false);
-					}
-				}
+        if (!player->isAlive() || player->getPhase() == Player::NotActive) return false;
+		if (triggerEvent == PreCardUsed || triggerEvent == CardResponded) {
+			const Card *card = nullptr;
+			if (triggerEvent == PreCardUsed) {
+				card = data.value<CardUseStruct>().card;
+			} else {
+				CardResponseStruct resp = data.value<CardResponseStruct>();
+				if (resp.m_isUse) card = resp.m_card;
+			}
+			if (!card || card->getTypeId() == Card::TypeSkill) return false;
+			recordDingpinCardType(room, player, card, true);
+		} else if (triggerEvent == BeforeCardsMove) {
+			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if (player==move.from&&(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_DISCARD){
+				foreach (int id, move.card_ids)
+					recordDingpinCardType(room, player, Sanguosha->getCard(id), false);
             }
         }
         return false;
@@ -125,15 +106,10 @@ public:
 private:
     void recordDingpinCardType(Room *room, ServerPlayer *player, const Card *card, bool isUse) const
     {
-        /*if (player->getMark("dingpin") == 0xE) return;
-        int typeID = (1 << int(card->getTypeId()));
-        int mark = player->getMark("dingpin");
-        if ((mark & typeID) == 0)
-            room->setPlayerMark(player, "dingpin", mark | typeID);*/
         room->addPlayerMark(player, "dingpin_" + card->getType() + "-Clear");
-        if (isUse && player->getPhase() == Player::Play && card->getTypeId() != Card::TypeSkill)
+        if (isUse && player->getPhase() == Player::Play)
             room->addPlayerMark(player, "langmie_" + QString::number(card->getTypeId()) + "-PlayClear");
-        if (isUse && player->getPhase() != Player::NotActive && card->getTypeId() != Card::TypeSkill)
+        if (isUse && player->getPhase() != Player::NotActive)
             room->addPlayerMark(player, "secondlangmie_" + QString::number(card->getTypeId()) + "-Clear");
     }
 };

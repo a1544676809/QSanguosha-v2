@@ -992,36 +992,6 @@ public:
     }
 };
 
-class DevZhuajiMark : public TriggerSkill
-{
-public:
-    DevZhuajiMark() : TriggerSkill("#dev_zhuaji-mark")
-    {
-        frequency = Compulsory;
-        events << PreCardUsed << PreCardResponded;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (event == PreCardUsed) {
-            if (data.value<CardUseStruct>().card->isKindOf("SkillCard"))
-                return false;
-        } else {
-            CardResponseStruct res = data.value<CardResponseStruct>();
-            if (!res.m_isUse || res.m_card->isKindOf("SkillCard"))
-                return false;
-        }
-        if (player->isDead() || player->getPhase() != Player::Play)
-            return false;
-        room->addPlayerMark(player, "dev_zhuaji_use-Clear");
-        return false;
-    }
-};
-
 class Dev110 : public TriggerSkill
 {
 public:
@@ -1029,10 +999,7 @@ public:
     {
         frequency = Compulsory;
         events << EventPhaseStart << DamageInflicted;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        global = true;
     }
 
     int getPriority(TriggerEvent event) const
@@ -1045,13 +1012,13 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == EventPhaseStart) {
-            if (player->getPhase() != Player::RoundStart || player->isDead()) return false;
-            room->setPlayerMark(player, "dev_110_first_time", 0);
-            room->setPlayerMark(player, "dev_119_first_time", 0);
+            if (player->getPhase() != Player::RoundStart) return false;
+            player->setMark("dev_110_first_time", 0);
+            player->setMark("dev_119_first_time", 0);
         } else {
-            if (player->getMark("dev_110_first_time") > 0 || player->isDead() || !player->hasSkill(this) ||
-                    player == room->getCurrent()) return false;
-            room->addPlayerMark(player, "dev_110_first_time");
+            if (player->getMark("dev_110_first_time") > 0 || player->isDead()
+			|| player == room->getCurrent() || !player->hasSkill(this)) return false;
+            player->addMark("dev_110_first_time");
 
             DamageStruct damage = data.value<DamageStruct>();
             if (!damage.from || damage.from->isDead()) return false;
@@ -1069,10 +1036,7 @@ public:
     {
         frequency = Compulsory;
         events << DamageInflicted;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        global = true;
     }
 
     int getPriority(TriggerEvent) const
@@ -1082,11 +1046,11 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!player->hasSkill(this) || player == room->getCurrent()) return false;
+        if (player->getMark("dev_119_first_time") > 0 || player->isDead()) return false;
+        if (player == room->getCurrent()||!player->hasSkill(this)) return false;
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.nature == DamageStruct::Normal) return false;
-        if (player->getMark("dev_119_first_time") > 0 || player->isDead()) return false;
-        room->addPlayerMark(player, "dev_119_first_time");
+        player->addMark("dev_119_first_time");
 
         LogMessage log;
         log.type = "#YinshiPrevent";
@@ -2626,10 +2590,7 @@ public:
     {
         events << CardFinished << EventAcquireSkill << EventLoseSkill << PreCardUsed << EventPhaseChanging;
         view_as_skill = new DevJuanlaoVS;
-    }
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target && target->isAlive();
+        global = true;
     }
 
     int getPriority(TriggerEvent triggerEvent) const
@@ -2644,8 +2605,8 @@ public:
         if (event == PreCardUsed) {
             CardUseStruct use = data.value<CardUseStruct>();
             if (player->hasFlag("CurrentPlayer") && use.card->isNDTrick()) {
-                int n = player->tag["dev_yegeng_num"].toInt();
-                player->tag["dev_yegeng_num"] = ++n;
+                int n = player->tag["dev_yegeng_num"].toInt()+1;
+                player->tag["dev_yegeng_num"] = n;
                 if (player->hasSkill("dev_yegeng", true))
                     room->addPlayerMark(player, "&dev_yegeng");
             }
@@ -2659,8 +2620,8 @@ public:
             room->setPlayerProperty(player, "dev_juanlao_card", name);
             if (player->hasSkill(this, true)) {
                 foreach (QString mark, player->getMarkNames()) {
-                    if (!mark.startsWith("&dev_juanlao+:+") || player->getMark(mark) <= 0) continue;
-                    room->setPlayerMark(player, mark, 0);
+                    if (mark.startsWith("&dev_juanlao+:+"))
+						room->setPlayerMark(player, mark, 0);
                 }
                 room->addPlayerMark(player, "&dev_juanlao+:+" + name);
             }
@@ -2669,8 +2630,8 @@ public:
                 QString name = player->property("dev_juanlao_card").toString();
                 if (!name.isEmpty()) {
                     foreach (QString mark, player->getMarkNames()) {
-                        if (!mark.startsWith("&dev_juanlao+:+") || player->getMark(mark) <= 0) continue;
-                        room->setPlayerMark(player, mark, 0);
+                        if (mark.startsWith("&dev_juanlao+:+"))
+							room->setPlayerMark(player, mark, 0);
                     }
                     room->addPlayerMark(player, "&dev_juanlao+:+" + name);
                 }
@@ -2681,15 +2642,15 @@ public:
         } else if (event == EventLoseSkill) {
             if (data.toString() != objectName() || player->hasSkill(this, true)) return false;
             foreach (QString mark, player->getMarkNames()) {
-                if (!mark.startsWith("&dev_juanlao+:+") || player->getMark(mark) <= 0) continue;
-                room->setPlayerMark(player, mark, 0);
+                if (mark.startsWith("&dev_juanlao+:+"))
+					room->setPlayerMark(player, mark, 0);
             }
         } else if (event == EventPhaseChanging) {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             room->setPlayerProperty(player, "dev_juanlao_card", "");
             foreach (QString mark, player->getMarkNames()) {
-                if (!mark.startsWith("&dev_juanlao+:+") || player->getMark(mark) <= 0) continue;
-                room->setPlayerMark(player, mark, 0);
+                if (mark.startsWith("&dev_juanlao+:+"))
+					room->setPlayerMark(player, mark, 0);
             }
         }
         return false;
@@ -2702,6 +2663,7 @@ public:
     DevYegeng() : PhaseChangeSkill("dev_yegeng")
     {
         frequency = Compulsory;
+        global = true;
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -2710,7 +2672,7 @@ public:
         room->setPlayerMark(player, "&dev_yegeng", 0);
         int n = player->tag["dev_yegeng_num"].toInt();
         player->tag["dev_yegeng_num"] = 0;
-        if (player->hasSkill(this) && n >= 3) {
+        if (n >= 3&&player->hasSkill(this)) {
             room->sendCompulsoryTriggerLog(player, this);
             player->gainAnExtraTurn();
         }
@@ -3163,12 +3125,10 @@ ChallengeDeveloperScenario::ChallengeDeveloperScenario()
     dev_db->addSkill(new DevSaiche);
     dev_db->addSkill(new DevSaichePro);
     dev_db->addSkill(new DevZhuaji);
-    dev_db->addSkill(new DevZhuajiMark);
     dev_db->addRelateSkill("dev_110");
     dev_db->addRelateSkill("dev_119");
     dev_db->addRelateSkill("dev_120");
     related_skills.insertMulti("dev_saiche", "#dev_saiche");
-    related_skills.insertMulti("dev_zhuaji", "#dev_zhuaji-mark");
 
     General *dev_amira = new General(this, "dev_amira", "qun", 3, false, true, true);
     dev_amira->addSkill(new DevJiayao);

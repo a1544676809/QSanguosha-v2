@@ -795,10 +795,10 @@ public:
 HegemonyPackage::HegemonyPackage()
     : Package("hegemony")
 {
-    General *yuejin = new General(this, "yuejin", "wei", 4, true, true); // WEI 016
+    General *yuejin = new General(this, "yuejin", "wei", 4, true); // WEI 016
     yuejin->addSkill(new Xiaoguo);
 
-    General *ganfuren = new General(this, "ganfuren", "shu", 3, false, true); // SHU 016
+    General *ganfuren = new General(this, "ganfuren", "shu", 3, false); // SHU 016
     ganfuren->addSkill(new Shushen);
     ganfuren->addSkill(new Shenzhi);
 
@@ -806,7 +806,7 @@ HegemonyPackage::HegemonyPackage()
     heg_luxun->addSkill("nosqianxun");
     heg_luxun->addSkill(new Duoshi);
 
-    General *dingfeng = new General(this, "dingfeng", "wu", 4, true, true); // WU 016
+    General *dingfeng = new General(this, "dingfeng", "wu", 4, true); // WU 016
     dingfeng->addSkill(new Skill("duanbing", Skill::NotCompulsory));
     dingfeng->addSkill(new Fenxun);
 
@@ -827,7 +827,7 @@ HegemonyPackage::HegemonyPackage()
     tianfeng->addSkill(new Sijian);
     tianfeng->addSkill(new Suishi);
 
-    General *panfeng = new General(this, "panfeng", "qun", 4, true, true); // QUN 017
+    General *panfeng = new General(this, "panfeng", "qun", 4, true); // QUN 017
     panfeng->addSkill(new Kuangfu);
 
     General *zoushi = new General(this, "zoushi", "qun", 3, false); // QUN 018
@@ -838,35 +838,35 @@ HegemonyPackage::HegemonyPackage()
     related_skills.insertMulti("huoshui", "#huoshui-inv");
     related_skills.insertMulti("qingcheng", "#qingcheng-inv");
 
-    General *heg_caopi = new General(this, "heg_caopi$", "wei", 3, true, true); // WEI 014 G
+    General *heg_caopi = new General(this, "heg_caopi$", "wei", 3, true); // WEI 014 G
     heg_caopi->addSkill("fangzhu");
     heg_caopi->addSkill("xingshang");
     heg_caopi->addSkill("songwei");
 
-    General *heg_zhenji = new General(this, "heg_zhenji", "wei", 3, false, true); // WEI 007 G
+    General *heg_zhenji = new General(this, "heg_zhenji", "wei", 3, false); // WEI 007 G
     heg_zhenji->addSkill("qingguo");
     heg_zhenji->addSkill("luoshen");
 
-    General *heg_zhugeliang = new General(this, "heg_zhugeliang", "shu", 3, true, true); // SHU 004 G
+    General *heg_zhugeliang = new General(this, "heg_zhugeliang", "shu", 3, true); // SHU 004 G
     heg_zhugeliang->addSkill("guanxing");
     heg_zhugeliang->addSkill("kongcheng");
 
-    General *heg_huangyueying = new General(this, "heg_huangyueying", "shu", 3, false, true); // SHU 007 G
+    General *heg_huangyueying = new General(this, "heg_huangyueying", "shu", 3, false); // SHU 007 G
     heg_huangyueying->addSkill("nosjizhi");
     heg_huangyueying->addSkill("nosqicai");
 
-    General *heg_zhouyu = new General(this, "heg_zhouyu", "wu", 3, true, true); // WU 005 G
+    General *heg_zhouyu = new General(this, "heg_zhouyu", "wu", 3, true); // WU 005 G
     heg_zhouyu->addSkill("nosyingzi");
     heg_zhouyu->addSkill("nosfanjian");
 
-    General *heg_xiaoqiao = new General(this, "heg_xiaoqiao", "wu", 3, false, true); // WU 011 G
+    General *heg_xiaoqiao = new General(this, "heg_xiaoqiao", "wu", 3, false); // WU 011 G
     heg_xiaoqiao->addSkill("tianxiang");
     heg_xiaoqiao->addSkill("hongyan");
 
-    General *heg_lvbu = new General(this, "heg_lvbu", "qun", 4, true, true); // QUN 002 G
+    General *heg_lvbu = new General(this, "heg_lvbu", "qun", 4, true); // QUN 002 G
     heg_lvbu->addSkill("wushuang");
 
-    General *heg_diaochan = new General(this, "heg_diaochan", "qun", 3, false, true); // QUN 003 G
+    General *heg_diaochan = new General(this, "heg_diaochan", "qun", 3, false); // QUN 003 G
     heg_diaochan->addSkill("lijian");
     heg_diaochan->addSkill("biyue");
 
@@ -876,6 +876,4 @@ HegemonyPackage::HegemonyPackage()
     addMetaObject<XiongyiCard>();
     addMetaObject<QingchengCard>();
 }
-
 ADD_PACKAGE(Hegemony)
-

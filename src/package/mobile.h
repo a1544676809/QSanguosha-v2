@@ -958,7 +958,27 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class JingtuCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE JingtuCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &m) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class JiebianCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE JiebianCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
 
 

@@ -878,6 +878,7 @@ public:
     YinShicai() : TriggerSkill("yinshicai")
     {
         events << CardFinished;
+        global = true;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -885,35 +886,20 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("SkillCard")) return false;
 
-        QString n = QString::number(use.card->getTypeId());
-        if (!room->getCurrent() || room->getCurrent()->getPhase() == Player::NotActive) return false;
-        if (player->getMark("yinshicai" + n + "-Clear") > 0) return false;
-        room->addPlayerMark(player, "yinshicai" + n + "-Clear");
-        if (use.card->isKindOf("DelayedTrick")) return false;
-        if (use.card->isVirtualCard() && use.card->subcardsLength() == 0) return false;
+        if (player->getMark("yinshicai" + use.card->getType() + "-Clear") > 0) return false;
+        player->addMark("yinshicai" + use.card->getType() + "-Clear");
+        if (use.card->getEffectiveId()<0) return false;
 
-        bool invoke = false;
-        QList<int> ids;
-        if (use.card->isKindOf("EquipCard")) {
-            if (room->getCardOwner(use.card->getEffectiveId()) == player && room->getCardPlace(use.card->getEffectiveId()) == Player::PlaceEquip) {
-                ids << use.card->getEffectiveId();
-                invoke = true;
-            }
-        } else {
-            if (use.card->isVirtualCard())
-                ids = use.card->getSubcards();
-            else
-                ids << use.card->getEffectiveId();
-            foreach (int id, ids) {
-                if (room->getCardPlace(id) != Player::DiscardPile)
-                    return false;
-            }
-            invoke = true;
-        }
-        if (!invoke) return false;
+        bool invoke = player->hasCard(use.card)||room->getCardOwner(use.card->getEffectiveId())==nullptr;
+        if (!invoke||!player->hasSkill(this)) return false;
 
         if (!player->askForSkillInvoke(this, QString("yinshicai_invoke:%1").arg(use.card->objectName()))) return false;
         room->broadcastSkillInvoke(objectName());
+        QList<int> ids;
+		if (use.card->isVirtualCard())
+			ids = use.card->getSubcards();
+		else
+			ids << use.card->getEffectiveId();
         if (room->getCardOwner(ids.first()) == nullptr) {
             LogMessage log;
             log.type = "$YinshicaiPut";

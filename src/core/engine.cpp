@@ -1069,7 +1069,7 @@ SkillCard*Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20250722";
+    return "20251008";
 }
 #endif
 
@@ -1351,35 +1351,36 @@ QStringList Engine::getLords(bool contain_banned) const
 
 QStringList Engine::getRandomLords() const
 {
-	QStringList lords,gns = getLimitedGeneralNames();
+	QStringList lords = getLords(true),gns = getLimitedGeneralNames();
     godLottery(gns);
     qShuffle(gns);
 	bool ban = false;
     int n = Config.value("LordMaxChoice", -1).toInt();
-	if(n<0) lords = getLords(true);
-    else if (n>0) {
-		foreach (QString alord, getLords(true)) {
-			if(gns.contains(alord)){
+	if (n>0) {
+		QStringList _lords = lords;
+		lords.clear();
+		foreach (QString g, gns) {
+			if(_lords.contains(g)){
 				foreach (QString bn, lords){
-					ban = sameNameWith(bn,alord);
+					ban = sameNameWith(bn,g);
 					if(ban) break;
 				}
+				gns.removeOne(g);
 				if(ban) continue;
-				lords << alord;
-				gns.removeOne(alord);
+				lords << g;
 				if(lords.length()>=n)
 					break;
 			}
 		}
     }
     n = Config.value("NonLordMaxChoice", 2).toInt()+lords.length();
-    foreach (QString nolord, gns) {
+    foreach (QString g, gns) {
 		foreach (QString bn, lords){
-			ban = sameNameWith(bn,nolord);
+			ban = sameNameWith(bn,g);
 			if(ban) break;
 		}
 		if(ban) continue;
-        lords << nolord;
+        lords << g;
 		if(lords.length()>=n)
 			break;
 	}

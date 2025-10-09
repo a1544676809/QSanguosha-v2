@@ -137,3 +137,4 @@ DummyCard* dummyCard(const QList<const Card*> &cards)
     return dc;
 }
 
+

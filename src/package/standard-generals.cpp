@@ -2122,19 +2122,16 @@ public:
     {
         events << PreCardUsed << CardResponded << EventPhaseChanging;
         frequency = Frequent;
+        global = true;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *lvmeng, QVariant &data) const
     {
         if (triggerEvent == EventPhaseChanging) {
-            bool can_trigger = true;
-            if (lvmeng->hasFlag("KejiSlashInPlayPhase")) {
-                can_trigger = false;
-                lvmeng->setFlags("-KejiSlashInPlayPhase");
-            }
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to == Player::Discard) {
-                if (can_trigger && lvmeng->askForSkillInvoke(this)) {
+                if (lvmeng->getMark("KejiSlashInPlayPhase-Clear")<1&&lvmeng->isAlive()
+				&&lvmeng->hasSkill(this)&&lvmeng->askForSkillInvoke(this)) {
                     if (lvmeng->getHandcardNum() > lvmeng->getMaxCards()) {
                         int index = qrand() % 2 + 1;
                         if (!lvmeng->hasInnateSkill(this) && lvmeng->hasSkill("mouduan"))
@@ -2153,7 +2150,7 @@ public:
             else
                 card = data.value<CardResponseStruct>().m_card;
             if (card && card->isKindOf("Slash"))
-                lvmeng->setFlags("KejiSlashInPlayPhase");
+                lvmeng->addMark("KejiSlashInPlayPhase-Clear");
         }
         return false;
     }

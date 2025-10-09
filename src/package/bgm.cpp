@@ -2276,24 +2276,6 @@ public:
     }
 };
 
-class FuluanForbid : public TriggerSkill
-{
-public:
-    FuluanForbid() : TriggerSkill("#fuluan-forbid")
-    {
-        events << PreCardUsed;
-        global = true;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("Slash") && player->getPhase() == Player::Play && !player->hasFlag("ForbidFuluan"))
-            room->setPlayerFlag(player, "ForbidFuluan");
-        return false;
-    }
-};
-
 class Shude : public TriggerSkill
 {
 public:
@@ -2953,9 +2935,7 @@ BGMDIYPackage::BGMDIYPackage()
 
     General *diy_wangyuanji = new General(this, "diy_wangyuanji", "wei", 3, false); // DIY 002
     diy_wangyuanji->addSkill(new Fuluan);
-    diy_wangyuanji->addSkill(new FuluanForbid);
     diy_wangyuanji->addSkill(new Shude);
-    related_skills.insertMulti("fuluan", "#fuluan-forbid");
 
     General *diy_liuxie = new General(this, "diy_liuxie", "qun"); // DIY 003
     diy_liuxie->addSkill(new Huangen);
@@ -2974,7 +2954,7 @@ BGMDIYPackage::BGMDIYPackage()
     related_skills.insertMulti("diyyicong", "#diyyicong-dist");
     related_skills.insertMulti("tuqi", "#tuqi-dist");
 
-    General *diy_zhugeke = new General(this, "diy_zhugeke", "wu", 3, true, true);
+    General *diy_zhugeke = new General(this, "diy_zhugeke", "wu", 3, true);
     diy_zhugeke->addSkill("aocai");
     diy_zhugeke->addSkill("duwu");
 

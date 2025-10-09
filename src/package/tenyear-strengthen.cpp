@@ -495,30 +495,6 @@ public:
 	}
 };
 
-class TenyearPaoxiaoMark : public TriggerSkill
-{
-public:
-	TenyearPaoxiaoMark() : TriggerSkill("#tenyearpaoxiaomark")
-	{
-		frequency = Compulsory;
-		events << CardFinished;
-        global = true;
-	}
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target && target->isAlive();
-	}
-
-	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-	{
-		if (player->getPhase() != Player::Play) return false;
-		CardUseStruct use = data.value<CardUseStruct>();
-		if (use.card->isKindOf("Slash"))
-			room->addPlayerMark(player, "tenyearpaoxiao-PlayClear");
-		return false;
-	}
-};
-
 class TenyearTishen : public TriggerSkill
 {
 public:
@@ -1336,8 +1312,7 @@ public:
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		DamageStruct damage = data.value<DamageStruct>();
-		if (damage.to->tag["InvokeTenyearKuanggu"].toBool()) {
-			damage.to->tag["InvokeTenyearKuanggu"] = false;
+		if (player->tag["InvokeKuanggu"].toBool()) {
 			for (int i = 0; i < damage.damage; i++) {
 				if (!player->isAlive()||!player->askForSkillInvoke(this)) break;
 				int index = qrand() % 2 + 1;
@@ -1359,28 +1334,6 @@ public:
 				if (choice!="recover") player->drawCards(1, objectName());
 			}
 		}
-		return false;
-	}
-};
-
-class TenyearKuangguRecord : public TriggerSkill
-{
-public:
-	TenyearKuangguRecord() : TriggerSkill("#tenyearkuanggu-record")
-	{
-		events << DamageDone;
-        global = true;
-	}
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target && target->isAlive();
-	}
-
-	bool trigger(TriggerEvent , Room *, ServerPlayer *player, QVariant &data) const
-	{
-		DamageStruct damage = data.value<DamageStruct>();
-		if (damage.from && damage.from->isAlive())
-			player->tag["InvokeTenyearKuanggu"] = (damage.from->distanceTo(player) <= 1);
 		return false;
 	}
 };
@@ -1894,35 +1847,6 @@ public:
 	}
 };
 
-class TenyearJingceRecord : public TriggerSkill
-{
-public:
-	TenyearJingceRecord() : TriggerSkill("#tenyearjingce-record")
-	{
-		events << PreCardUsed;
-        global = true;
-	}
-
-    bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
-	{
-		if (triggerEvent == PreCardUsed && player->getPhase() != Player::NotActive) {
-			const Card *card = data.value<CardUseStruct>().card;
-			if (card && card->getTypeId() != Card::TypeSkill) {
-				player->addMark("tenyearjingce-Clear");
-
-				player->addMark("mobilerentianyin_" + card->getType() + "-Clear");
-
-				QString s = card->getSuitString();
-				if (s == "no_suit_black" || s == "no_suit_red")
-					s = "no_suit";
-
-				player->setMark("secondtenyearjingce" + s + "-Clear", 1);
-			}
-		}
-		return false;
-	}
-};
-
 class SecondTenyearJingce : public PhaseChangeSkill
 {
 public:
@@ -2284,26 +2208,6 @@ public:
 			room->broadcastSkillInvoke(objectName());
 			player->addToPile("wine", use.card);
 		}
-		return false;
-	}
-};
-
-class SecondTenyearLihuoRecord : public TriggerSkill
-{
-public:
-	SecondTenyearLihuoRecord() : TriggerSkill("#secondtenyearlihuo-record")
-	{
-		events << PreCardUsed;
-        global = true;
-	}
-
-	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-	{
-		const Card *card = data.value<CardUseStruct>().card;
-		if (card->isKindOf("SkillCard")||!room->hasCurrent()) return false;
-		if (player->getMark("secondtenyearlihuo-Clear") > 0 ) return false;
-		room->setCardFlag(card, "first_card_in_one_turn");
-		player->addMark("secondtenyearlihuo-Clear");
 		return false;
 	}
 };
@@ -7588,9 +7492,7 @@ TenyearStStandardPackage::TenyearStStandardPackage()
 
 	General *tenyear_zhangfei = new General(this, "tenyear_zhangfei", "shu", 4);
 	tenyear_zhangfei->addSkill(new TenyearPaoxiao);
-	tenyear_zhangfei->addSkill(new TenyearPaoxiaoMark);
 	tenyear_zhangfei->addSkill(new TenyearTishen);
-	related_skills.insertMulti("tenyearpaoxiao", "#tenyearpaoxiaomark");
 
 	General *tenyear_zhugeliang = new General(this, "tenyear_zhugeliang", "shu", 3);
 	tenyear_zhugeliang->addSkill(new TenyearGuanxing);
@@ -7717,9 +7619,7 @@ TenyearStWindPackage::TenyearStWindPackage()
 
 	General *tenyear_weiyan = new General(this, "tenyear_weiyan", "shu", 4);
 	tenyear_weiyan->addSkill(new TenyearKuanggu);
-	tenyear_weiyan->addSkill(new TenyearKuangguRecord);
 	tenyear_weiyan->addSkill(new TenyearQimou);
-	related_skills.insertMulti("tenyearkuanggu", "#tenyearkuanggu-record");
 
 	General *tenyear_xiahouyuan = new General(this, "tenyear_xiahouyuan", "wei", 4);
 	tenyear_xiahouyuan->addSkill(new TenyearShensu);
@@ -7842,10 +7742,8 @@ TenyearStYJ2012Package::TenyearStYJ2012Package()
 
 	General *second_tenyear_chengpu = new General(this, "second_tenyear_chengpu", "wu", 4);
 	second_tenyear_chengpu->addSkill(new SecondTenyearLihuo);
-	second_tenyear_chengpu->addSkill(new SecondTenyearLihuoRecord);
 	second_tenyear_chengpu->addSkill(new SecondTenyearLihuoTargetMod);
 	second_tenyear_chengpu->addSkill(new SecondTenyearChunlao);
-	related_skills.insertMulti("secondtenyearlihuo", "#secondtenyearlihuo-record");
 	related_skills.insertMulti("secondtenyearlihuo", "#secondtenyearlihuo-target");
 
 	General *tenyear_handang = new General(this, "tenyear_handang", "wu", 4);
@@ -7886,8 +7784,6 @@ TenyearStYJ2013Package::TenyearStYJ2013Package()
 
 	General *tenyear_guohuai = new General(this, "tenyear_guohuai", "wei", 4);
 	tenyear_guohuai->addSkill(new TenyearJingce);
-	tenyear_guohuai->addSkill(new TenyearJingceRecord);
-	related_skills.insertMulti("tenyearjingce", "#tenyearjingce-record");
 
 	General *second_tenyear_guohuai = new General(this, "second_tenyear_guohuai", "wei", 4);
 	second_tenyear_guohuai->addSkill(new SecondTenyearJingce);

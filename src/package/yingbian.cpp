@@ -876,5 +876,4 @@ YingbianPackage::YingbianPackage()
     skills << new WuxinghelingshanSkill << new WutiesuolianSkill << new HeiguangkaiSkill 
 		<< new HuxinjingSkill << new TaigongyinfuSkill << new TianjituSkill;
 }
-
 ADD_PACKAGE(Yingbian)

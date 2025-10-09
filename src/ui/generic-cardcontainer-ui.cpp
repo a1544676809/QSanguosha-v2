@@ -205,7 +205,7 @@ void PlayerCardContainer::updateAvatar()
         QString name = m_player->property("avatarIcon").toString();
         if (name.isEmpty()) name = general->objectName();
         QPixmap avatarIcon;
-		if(m_player->property("avatarIcon2").isNull()) avatarIcon = _getAvatarIcon(name);
+		if(m_player->property("avatarIcon2").toString().isEmpty()) avatarIcon = _getAvatarIcon(name);
 		else avatarIcon = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::GeneralIconSize(_m_layout->m_primaryAvatarSize));
         _paintPixmap(avatarIconTmp, _m_layout->m_avatarArea, avatarIcon, _getAvatarParent());
         // this is just avatar general, perhaps game has not started yet.
@@ -217,7 +217,7 @@ void PlayerCardContainer::updateAvatar()
                 G_ROOM_SKIN.getPixmap(key, m_player->getKingdom()), _getAvatarParent());
             _paintPixmap(_m_handCardBg, _m_layout->m_handCardArea,
                 _getPixmap(QSanRoomSkin::S_SKIN_KEY_HANDCARDNUM, m_player->getKingdom()), _getAvatarParent());
-			if(m_player->property("avatarIcon").isNull()) name = general->getBriefName();
+			if(name==general->objectName()) name = general->getBriefName();
 			else name = Sanguosha->translate(name);
             _m_layout->m_avatarNameFont.paintText(_m_avatarNameItem, _m_layout->m_avatarNameArea, Qt::AlignLeft | Qt::AlignJustify, name);
         } else {
@@ -541,10 +541,7 @@ void PlayerCardContainer::_updateEquips()
 				const Card *card = _m_equipCards[i]->getCard();
 				_m_equipLabel[i]->setPixmap(_getEquipPixmap(card));
 				_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
-				QString description = card->getDescription();
-				if (Sanguosha->getEngineCard(card->getEffectiveId())->objectName().contains("_zhizhe_"))
-					description.append("<br/><br/>").append(Sanguosha->translate("zhizhe_card"));
-				_m_equipRegions[i]->setToolTip(description);
+				_m_equipRegions[i]->setToolTip(card->getDescription());
 			}else
 				_m_equipRegions[i]->setOpacity(0);
 			//_m_equipRegions[i]->setEnabled(true);
@@ -802,8 +799,6 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         equip->setHomeOpacity(0.0);
         _m_equipCards[index] = equip;
         QString description = card->getDescription();
-        if (Sanguosha->getEngineCard(card->getEffectiveId())->objectName().contains("_zhizhe_"))
-            description.append("<br/><br/>").append(Sanguosha->translate("zhizhe_card"));
         _m_equipRegions[index]->setToolTip(description);
 		
         QPixmap pixmap = _getEquipPixmap(card);
@@ -1026,7 +1021,7 @@ void PlayerCardContainer::updateAvatarTooltip()
     if (m_player) {
         QString description = m_player->getSkillDescription();
         _m_avatarArea->setToolTip(description);
-        if (m_player->getGeneral2()||!m_player->property("avatarIcon2").isNull())
+        if (m_player->getGeneral2()||!m_player->property("avatarIcon2").toString().isEmpty())
             _m_smallAvatarArea->setToolTip(description);
     }
 }

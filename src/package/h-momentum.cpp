@@ -245,31 +245,6 @@ public:
     }
 };
 
-class YongjueRecord : public TriggerSkill
-{
-public:
-    YongjueRecord() : TriggerSkill("#yongjue-record")
-    {
-        events << CardUsed;
-        global = true;
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == CardUsed && player->getPhase() == Player::Play) {
-            const Card *card = data.value<CardUseStruct>().card;
-            if (card && player->getMark("yongjue-PlayClear")<1) {
-                player->addMark("yongjue-PlayClear");
-                if (card->isKindOf("Slash")) {
-                    room->setCardFlag(card,"yongjueBf"+player->objectName());
-                }
-            }
-        }
-
-        return false;
-    }
-};
-
 DuanxieCard::DuanxieCard()
 {
 }
@@ -583,7 +558,7 @@ HMomentumPackage::HMomentumPackage()
     related_skills.insertMulti("hengjiang", "#hengjiang-draw");
     related_skills.insertMulti("hengjiang", "#hengjiang-maxcard");
 
-    General *heg_madai = new General(this, "heg_madai", "shu", 4, true, true); // SHU 019
+    General *heg_madai = new General(this, "heg_madai", "shu", 4, true); // SHU 019
     heg_madai->addSkill("mashu");
     heg_madai->addSkill("qianxi");
 
@@ -611,12 +586,10 @@ HMomentumPackage::HMomentumPackage()
     zhangren->addSkill(new Chuanxin);
     zhangren->addSkill(new Fengshi);
 
-    skills << new Yongjue << new YongjueRecord;
-    related_skills.insertMulti("yongjue", "#yongjue-record");
+    skills << new Yongjue;
 
     addMetaObject<GuixiuCard>();
     addMetaObject<CunsiCard>();
     addMetaObject<DuanxieCard>();
 }
-
 ADD_PACKAGE(HMomentum)
