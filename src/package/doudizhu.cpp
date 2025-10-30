@@ -126,7 +126,7 @@ public:
         view_as_skill = new FeiyangVS;
         attached_lord_skill = true;
     }
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Judge&&!target->hasFlag(objectName())
 		&&owner->isAlive()&&target->canDiscard(target,"j")&&target->canDiscard(target,"h")&&owner->hasSkill(this);
@@ -195,7 +195,7 @@ public:
         attached_lord_skill = true;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(this);
     }
@@ -283,7 +283,7 @@ public:
         events << CardsMoveOneTime << EventAcquireSkill << EventLoseSkill;
         frequency = Compulsory;
     }
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==CardsMoveOneTime)
 			return owner->isAlive()&&owner->hasSkill(this);
@@ -380,7 +380,7 @@ public:
     {
         events << DamageCaused;
     }
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==DamageCaused){
 			DamageStruct damage = data.value<DamageStruct>();
@@ -480,7 +480,7 @@ public:
         events << Predamage << CardUsed;
 		view_as_skill = new JingubangVs;
     }
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==Predamage){
 			DamageStruct damage = data.value<DamageStruct>();
@@ -554,7 +554,7 @@ public:
     {
         events << DamageInflicted;
     }
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
 		if(event==DamageInflicted){
 			if(owner==target&&owner->isAlive()&&owner->getMark("longgongUse-Clear")<1){
@@ -712,7 +712,7 @@ public:
     {
         events << CardUsed;
     }
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==CardUsed){
             CardUseStruct use = data.value<CardUseStruct>();
@@ -773,7 +773,7 @@ public:
         events << TargetSpecifying;
         frequency = Compulsory;
     }
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==TargetSpecifying){
             CardUseStruct use = data.value<CardUseStruct>();
@@ -805,7 +805,7 @@ public:
         events << Damage;
         frequency = Compulsory;
     }
-    bool triggerable(ServerPlayer*player,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*player,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==Damage){
             DamageStruct damage = data.value<DamageStruct>();
@@ -938,7 +938,7 @@ public:
     {
         events << CardUsed;
     }
-    bool triggerable(ServerPlayer*player,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*player,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==CardUsed){
             CardUseStruct use = data.value<CardUseStruct>();
@@ -998,7 +998,7 @@ public:
         if (event==CardUsed) return 0;
         return TriggerSkill::getPriority(event);
     }
-    bool triggerable(ServerPlayer*player,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*player,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==CardUsed){
             CardUseStruct use = data.value<CardUseStruct>();
@@ -1144,7 +1144,7 @@ public:
         events << CardFinished;
 		view_as_skill = new FaqiVs;
     }
-    bool triggerable(ServerPlayer*player,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*player,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==CardFinished){
             CardUseStruct use = data.value<CardUseStruct>();
@@ -1214,7 +1214,7 @@ public:
     {
         events << EventPhaseStart;
     }
-    bool triggerable(ServerPlayer*player,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*player,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
 		if(event==EventPhaseStart){
 			if(player->getPhase()==Player::Start&&player->isAlive()){
@@ -1316,7 +1316,7 @@ public:
         frequency = Compulsory;
 		change_skill = true;
     }
-    bool triggerable(ServerPlayer*,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==CardsMoveOneTime){
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
@@ -1512,7 +1512,7 @@ public:
         events << CardUsed << DamageInflicted;
 		view_as_skill = new LisaoVs;
     }
-    bool triggerable(ServerPlayer*player,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*player,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==CardUsed){
             CardUseStruct use = data.value<CardUseStruct>();

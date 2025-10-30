@@ -225,16 +225,17 @@ int Player::getAttackRange(bool include_weapon) const
 			view_as_equips << card->objectName();
 		foreach (QString skill_name, skills + acquired_skills) {
 			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
-			if (vaes) view_as_equips << vaes->viewAsEquip(this).split(",");
+			if (vaes==nullptr) continue;
+			QString cns = vaes->viewAsEquip(this);
+			if (cns.isEmpty()) continue;
+			view_as_equips << cns.split(",");
 		}
-		if (view_as_equips.length()>0){
+		if (view_as_equips.length()>1){
 			static QList<const Weapon *> weapons = Sanguosha->findChildren<const Weapon *>();
 			foreach (const Weapon *w, weapons) {
-				if (view_as_equips.contains(w->objectName()) || view_as_equips.contains(w->getClassName())){
-					if(hasWeapon(w->objectName(),false)){
-						if (range==1) range = w->getRange();
-						else range = qMax(range,w->getRange());
-					}
+				if (view_as_equips.contains(w->objectName())&&hasWeapon(w->objectName(),false)){
+					if (range==1) range = w->getRange();
+					else range = qMax(range,w->getRange());
 				}
 			}
 		}
@@ -435,16 +436,14 @@ bool Player::isLord() const
 
 bool Player::hasSkill(const QString &skill_name, bool include_lose) const
 {
-    if(skills.contains(skill_name)||acquired_skills.contains(skill_name)
-		||(skill_name!=""&&property("pingjian_triggerskill").toString()==skill_name)){
-		if(include_lose||hasEquipSkill(skill_name))
-			return true;
-		else{
-			const Skill *skill = Sanguosha->getSkill(skill_name);
-			if(skill) return !skill->isVisible()||skill->isAttachedLordSkill()
-					||skill->property("IgnoreInvalidity").toBool()
-					||Sanguosha->correctSkillValidity(this,skill);
-		}
+    if(skill_name.isEmpty()) return false;
+	if(skills.contains(skill_name)||acquired_skills.contains(skill_name)
+		||property("pingjian_triggerskill").toString()==skill_name){
+		if(include_lose) return true;//||hasEquipSkill(skill_name)
+		const Skill *skill = Sanguosha->getSkill(skill_name);
+		if(skill)
+			return skill->isAttachedLordSkill()||skill->property("IgnoreInvalidity").toBool()
+				||!skill->isVisible()||Sanguosha->correctSkillValidity(this,skill);
 	}
     return false;
 }
@@ -736,24 +735,20 @@ const EquipCard *Player::getEquip(int index) const
 
 bool Player::viewAsEquip(const QString &equip_name) const
 {
-    QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
-    if (view_as_equips.contains(equip_name)) return true;
+    QString view = property("View_As_Equips_List").toString();
+    if (view!=""&&view.split("+").contains(equip_name)) return true;
     foreach (QString skill_name, skills + acquired_skills) {
 		const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
-		if(vaes&&hasSkill(skill_name)){
-			QString names = vaes->viewAsEquip(this);
-			if(names.isEmpty()) continue;
-			view_as_equips << names.split(",");
-			if (view_as_equips.contains(equip_name)) return true;
-		}
-    }
+		if(vaes==nullptr) continue;
+		view = vaes->viewAsEquip(this);
+		if(view!=""&&view.split(",").contains(equip_name)&&hasSkill(skill_name))
+			return true;
+    }/*
 	static QList<const EquipCard *> Equips = Sanguosha->findChildren<const EquipCard *>();
 	foreach (const EquipCard *equip, Equips) {
-		if (equip->getClassName()==equip_name)
-			return view_as_equips.contains(equip->objectName());
-		if (equip->objectName()==equip_name)
-			return view_as_equips.contains(equip->getClassName());
-	}
+		if (equip->objectName()==equip_name||equip->getClassName()==equip_name)
+			return view_as_equips.contains(equip->getClassName())||view_as_equips.contains(equip->objectName());
+	}*/
     return false;
 }
 
@@ -789,10 +784,15 @@ bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 		if(w->objectName()==weapon_name||w->isKindOf(weapon_name.toStdString().c_str()))
 			return !isEquipsNullified(w);
 	}
-	Card *wc = Sanguosha->cloneCard(weapon_name);
-	if (wc){
+	static QStringList w_equips;
+	if(w_equips.isEmpty()){
+		foreach (const Weapon*w, Sanguosha->findChildren<const Weapon*>())
+			w_equips << w->objectName();
+	}
+	if(w_equips.contains(weapon_name)&&viewAsEquip(weapon_name)){
+		Card *wc = Sanguosha->cloneCard(weapon_name);
 		wc->deleteLater();
-		return wc->isKindOf("Weapon")&&viewAsEquip(weapon_name)&&!isEquipsNullified(wc);
+		return !isEquipsNullified(wc);
 	}
 	return false;
 }
@@ -801,6 +801,11 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 {
 	if (!alive||(need_area&&getMark("IgnoreArea1")<1&&!hasEquipArea(1))||getMark("Armor_Nullified")>0)
         return false;
+	static QStringList a_equips;
+	if(a_equips.isEmpty()){
+		foreach (const Armor*a, Sanguosha->findChildren<const Armor*>())
+			a_equips << a->objectName();
+	}
     if (armor_name.isEmpty()) {
 		foreach (const Card *a, getEquips(1)) {
 			if(!isEquipsNullified(a))
@@ -809,13 +814,16 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 		QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
 		foreach (QString skill_name, skills + acquired_skills) {
 			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
-			if(vaes&&hasSkill(skill_name)) view_as_equips << vaes->viewAsEquip(this).split(",");
+			if(vaes==nullptr) continue;
+			QString cns = vaes->viewAsEquip(this);
+			if(cns!=""&&hasSkill(skill_name))
+				view_as_equips << cns.split(",");
 		}
 		foreach (QString an, view_as_equips) {
-			Card *ac = Sanguosha->cloneCard(an);
-			if (ac){
+			if (a_equips.contains(an)){
+				Card *ac = Sanguosha->cloneCard(an);
 				ac->deleteLater();
-				if (ac->isKindOf("Armor")&&!isEquipsNullified(ac))
+				if (!isEquipsNullified(ac))
 					return true;
 			}
 		}
@@ -824,10 +832,10 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 			if(a->objectName()==armor_name||a->isKindOf(armor_name.toStdString().c_str()))
 				return !isEquipsNullified(a);
 		}
-		Card *ac = Sanguosha->cloneCard(armor_name);
-		if (ac){
-			ac->deleteLater();
-			return ac->isKindOf("Armor")&&viewAsEquip(armor_name)&&!isEquipsNullified(ac);
+		if(a_equips.contains(armor_name)&&viewAsEquip(armor_name)){
+			Card *wc = Sanguosha->cloneCard(armor_name);
+			wc->deleteLater();
+			return !isEquipsNullified(wc);
 		}
     }
 	return false;
@@ -840,10 +848,15 @@ bool Player::hasDefensiveHorse(const QString &horse_name, bool need_area) const
 		if(h->objectName()==horse_name||h->isKindOf(horse_name.toStdString().c_str()))
 			return !isEquipsNullified(h);
 	}
-	Card *hc = Sanguosha->cloneCard(horse_name);
-	if (hc){
-		hc->deleteLater();
-		return hc->isKindOf("DefensiveHorse")&&viewAsEquip(horse_name)&&!isEquipsNullified(hc);
+	static QStringList d_equips;
+	if(d_equips.isEmpty()){
+		foreach (const DefensiveHorse*d, Sanguosha->findChildren<const DefensiveHorse*>())
+			d_equips << d->objectName();
+	}
+	if(d_equips.contains(horse_name)&&viewAsEquip(horse_name)){
+		Card *wc = Sanguosha->cloneCard(horse_name);
+		wc->deleteLater();
+		return !isEquipsNullified(wc);
 	}
 	return false;
 }
@@ -855,10 +868,15 @@ bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
 		if(h->objectName()==horse_name||h->isKindOf(horse_name.toStdString().c_str()))
 			return !isEquipsNullified(h);
 	}
-	Card *hc = Sanguosha->cloneCard(horse_name);
-	if (hc){
-		hc->deleteLater();
-		return hc->isKindOf("OffensiveHorse")&&viewAsEquip(horse_name)&&!isEquipsNullified(hc);
+	static QStringList o_equips;
+	if(o_equips.isEmpty()){
+		foreach (const OffensiveHorse*o, Sanguosha->findChildren<const OffensiveHorse*>())
+			o_equips << o->objectName();
+	}
+	if(o_equips.contains(horse_name)&&viewAsEquip(horse_name)){
+		Card *wc = Sanguosha->cloneCard(horse_name);
+		wc->deleteLater();
+		return !isEquipsNullified(wc);
 	}
 	return false;
 }
@@ -870,10 +888,15 @@ bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 		if(t->objectName()==treasure_name||t->isKindOf(treasure_name.toStdString().c_str()))
 			return !isEquipsNullified(t);
 	}
-	Card *tc = Sanguosha->cloneCard(treasure_name);
-	if (tc){
-		tc->deleteLater();
-		return tc->isKindOf("Treasure")&&viewAsEquip(treasure_name)&&!isEquipsNullified(tc);
+	static QStringList t_equips;
+	if(t_equips.isEmpty()){
+		foreach (const Treasure*t, Sanguosha->findChildren<const Treasure*>())
+			t_equips << t->objectName();
+	}
+	if(t_equips.contains(treasure_name)&&viewAsEquip(treasure_name)){
+		Card *wc = Sanguosha->cloneCard(treasure_name);
+		wc->deleteLater();
+		return !isEquipsNullified(wc);
 	}
 	return false;
 }
@@ -1180,8 +1203,8 @@ bool Player::hasEquipSkill(const QString &skill_name) const
 	static QStringList equipsName;
 	if(equipsName.isEmpty()){
 		foreach (const EquipCard*ec, Sanguosha->findChildren<const EquipCard*>()){
-			if(!equipsName.contains(ec->objectName())&&Sanguosha->getSkill(ec))
-				equipsName.append(ec->objectName());
+			if(equipsName.contains(ec->objectName())||Sanguosha->getSkill(ec)==nullptr) continue;
+			equipsName.append(ec->objectName());
 		}
 	}
     return equipsName.contains(skill_name)&&(acquired_skills.contains(skill_name)||viewAsEquip(skill_name));
@@ -1191,9 +1214,10 @@ QSet<const TriggerSkill *> Player::getTriggerSkills() const
 {
     QSet<const TriggerSkill *> skillList;
     foreach (QString skill_name, skills + acquired_skills) {
-        const TriggerSkill *skill = Sanguosha->getTriggerSkill(skill_name);
-        if (skill && !hasEquipSkill(skill_name))
-            skillList << skill;
+        if(hasEquipSkill(skill_name)) continue;
+		const TriggerSkill *skill = Sanguosha->getTriggerSkill(skill_name);
+        if (skill==nullptr||skillList.contains(skill)) continue;
+		skillList << skill;
     }
     return skillList;
 }
@@ -1208,9 +1232,11 @@ QList<const Skill *> Player::getSkillList(bool include_equip, bool visible_only)
 {
     QList<const Skill *> skillList;
     foreach (QString skill_name, skills + acquired_skills) {
-        const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (skill&&!skillList.contains(skill)&&(include_equip||!hasEquipSkill(skill_name))&&(!visible_only||skill->isVisible()))
-            skillList << skill;
+        if(!include_equip&&hasEquipSkill(skill_name)) continue;
+		const Skill *skill = Sanguosha->getSkill(skill_name);
+		if(skill==nullptr||skillList.contains(skill)) continue;
+		if(visible_only&&!skill->isVisible()) continue;
+        skillList << skill;
     }
     return skillList;
 }
@@ -1409,7 +1435,8 @@ QList<const Player *> Player::getSiblings(bool include_self) const
     QList<const Player *> siblings;
     if (parent()) {
         siblings = parent()->findChildren<const Player *>();
-        if(!include_self) siblings.removeOne(this);
+        if (include_self) return siblings;
+		siblings.removeOne(this);
     }
     return siblings;
 }
@@ -1418,8 +1445,8 @@ QList<const Player *> Player::getAliveSiblings(bool include_self) const
 {
     QList<const Player *> siblings = getSiblings(include_self);
     foreach (const Player *p, siblings) {
-        if (!p->isAlive())
-            siblings.removeOne(p);
+        if (p->isAlive()) continue;
+		siblings.removeOne(p);
     }
     return siblings;
 }

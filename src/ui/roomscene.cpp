@@ -699,9 +699,8 @@ void RoomScene::handleGameEvent(const QVariant &args)
 		if (skill && (skill->isAttachedLordSkill() || skill->inherits("SPConvertSkill"))) return;*/
 
 		ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
-		if (player && player!=Self && (player->hasSkill(skill_name, true)||player->hasEquipSkill(skill_name))) {
-			PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
-			Photo *photo = qobject_cast<Photo *>(container);
+		if (player&&player!=Self&&(player->hasEquipSkill(skill_name)||player->hasSkill(skill_name,true))) {
+			Photo *photo = (Photo *)_getGenericCardContainer(Player::PlaceHand, player);
 			if (photo) photo->showSkillName(skill_name);
 		}
 		break;
@@ -1637,26 +1636,24 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
 
 void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 {
-	QGraphicsScene::contextMenuEvent(event);
 	QTransform transform;
+	QGraphicsScene::contextMenuEvent(event);
 	QGraphicsItem *item = itemAt(event->scenePos(), transform);
 	if (!item || item->zValue() < 0) {
 		miscellaneous_menu->clear();
 		miscellaneous_menu->setTitle(tr("Miscellaneous"));
 
-		QMenu *private_pile = miscellaneous_menu->addMenu(tr("Private Piles"));
-
-		private_pile->setEnabled(false);
+		QMenu *pile = miscellaneous_menu->addMenu(tr("Private Piles"));
+		pile->setEnabled(false);
 		foreach (const ClientPlayer *player, item2player.values()) {
 			foreach (QString pile_name, player->getPileNames()) {
 				if(pile_name.startsWith("#")) continue;
 				foreach (int id, player->getPile(pile_name)) {
 					if (id != Card::S_UNKNOWN_CARD_ID) {
-						QAction *action = private_pile->addAction(QString("%1 %2")
-							.arg(player->getLogName()).arg(Sanguosha->translate(pile_name)));
+						QAction *action = pile->addAction(QString("%1 %2").arg(player->getLogName()).arg(Sanguosha->translate(pile_name)));
 						action->setData(QString("%1.%2").arg(player->objectName()).arg(pile_name));
 						connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
-						private_pile->setEnabled(true);
+						pile->setEnabled(true);
 						break;
 					}
 				}
@@ -1664,8 +1661,7 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 		}
 		miscellaneous_menu->addSeparator();
 
-		QMenu *known_cards = miscellaneous_menu->addMenu(tr("Known cards"));
-
+		pile = miscellaneous_menu->addMenu(tr("Known cards"));
 		foreach (const ClientPlayer *player, item2player.values()) {
 			if (player == Self) continue;
 			QList<const Card *> known = player->getKnownCards();
@@ -1679,9 +1675,9 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 
 			QPixmap ap = G_ROOM_SKIN.getCardAvatarPixmap(player->getGeneralName());
 			if (known.isEmpty()) {
-				known_cards->addAction(ap,player->getLogName())->setEnabled(false);
+				pile->addAction(ap,player->getLogName())->setEnabled(false);
 			} else {
-				QMenu *submenu = known_cards->addMenu(ap,player->getLogName());
+				QMenu *submenu = pile->addMenu(ap,player->getLogName());
 				QAction *action = submenu->addAction(ap,tr("View in new dialog"));
 				action->setData(player->objectName());
 				connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
@@ -1695,18 +1691,17 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 		}
 		miscellaneous_menu->addSeparator();
 
+		pile = miscellaneous_menu->addMenu(tr("View Maxcards"));
+		foreach (const ClientPlayer *player, item2player.values()) {
+			pile->addAction(G_ROOM_SKIN.getCardAvatarPixmap(player->getGeneralName()),QString("%1：%2").arg(player->getLogName()).arg(player->getMaxCards()));
+		}
+		//QAction *maxcards = miscellaneous_menu->addAction(tr("View Maxcards"));
+		//connect(maxcards, SIGNAL(triggered()), this, SLOT(viewMaxCards()));
 		QAction *distance = miscellaneous_menu->addAction(tr("View distance"));
 		connect(distance, SIGNAL(triggered()), this, SLOT(viewDistance()));
 		QAction *discard = miscellaneous_menu->addAction(tr("View Discard pile"));
 		connect(discard, SIGNAL(triggered()), this, SLOT(toggleDiscards()));
-		//QAction *maxcards = miscellaneous_menu->addAction(tr("View Maxcards"));
-		//connect(maxcards, SIGNAL(triggered()), this, SLOT(viewMaxCards()));
 
-		known_cards = miscellaneous_menu->addMenu(tr("View Maxcards"));
-
-		foreach (const ClientPlayer *player, item2player.values()) {
-			known_cards->addAction(G_ROOM_SKIN.getCardAvatarPixmap(player->getGeneralName()),QString(player->getLogName()+"：%1").arg(player->getMaxCards()));
-		}
 		miscellaneous_menu->addSeparator();
 
 		miscellaneous_menu->popup(event->screenPos());
@@ -4229,12 +4224,12 @@ void RoomScene::changeTableBg(const QString &tableBg)
 
 void RoomScene::showSkillInvocation(const QString &who, const QString &skill_name)
 {
-	const ClientPlayer *player = ClientInstance->findChild<const ClientPlayer *>(who);
-	if (player->hasSkill(skill_name,true)||player->hasEquipSkill(skill_name)){
+	//ClientPlayer *player = ClientInstance->getPlayer(who);
+	//if (player&&(player->hasEquipSkill(skill_name)||player->hasSkill(skill_name,true))){
 		//const Skill *skill = Sanguosha->getSkill(skill_name);
 		//if (skill && skill->inherits("SPConvertSkill")) return;
 		log_box->appendLog("#InvokeSkill", who, QStringList(), "", skill_name);
-	}
+	//}
 }
 
 void RoomScene::removeLightBox()

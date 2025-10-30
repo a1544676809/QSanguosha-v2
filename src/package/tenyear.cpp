@@ -5017,8 +5017,8 @@ public:
 			DamageStruct damage = data.value<DamageStruct>();
 			if(damage.card&&damage.card->getTypeId()>0&&player->getMark("baojiaDamage-Clear")<1){
 				player->addMark("baojiaDamage-Clear");
-				foreach (ServerPlayer *p, room->getOtherPlayers(player)){
-					if(player->getMark("&baojia+#"+p->objectName())>0&&p->hasSkill(this)
+				foreach (ServerPlayer *p, room->getAllPlayers()){
+					if((player->getMark("&baojia+#"+p->objectName())>0||player==p)&&p->hasSkill(this)
 						&&p->hasEquipArea()&&p->askForSkillInvoke(this,data)){
 						p->peiyin(this);
 						QStringList choices;

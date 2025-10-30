@@ -363,7 +363,7 @@ public:
 
     inline QString getClassName() const
     {
-        return class_name.split("|").first();
+		return class_names.first();
     }
     inline QString getSubtype() const
     {
@@ -371,9 +371,9 @@ public:
     }
     inline bool isKindOf(const char *cardType) const
     {
-		return strcmp(cardType, "LuaCard") == 0
-			|| class_name.split("|").contains(QString(cardType))
-			|| BasicCard::isKindOf(cardType);
+		return strcmp(cardType,"LuaCard")==0
+		||class_names.contains(QString(cardType))
+		||BasicCard::isKindOf(cardType);
     }
     const Card *validate(CardUseStruct &cardUse) const;
     const Card *validateInResponse(ServerPlayer *user) const;
@@ -389,7 +389,8 @@ public:
     LuaFunction on_validate_in_response;
 
 private:
-    QString class_name, subtype;
+    QStringList class_names;
+	QString class_name, subtype;
 };
 
 class LuaTrickCard : public TrickCard
@@ -428,7 +429,7 @@ public:
 
     inline QString getClassName() const
     {
-        return class_name.split("|").first();
+        return class_names.first();
     }
     inline void setSubtype(const char *subtype)
     {
@@ -448,7 +449,7 @@ public:
     }
     inline bool isKindOf(const char *cardType) const
     {
-		if(strcmp(cardType, "LuaCard") == 0 || class_name.split("|").contains(QString(cardType)) || TrickCard::isKindOf(cardType))
+		if(strcmp(cardType, "LuaCard") == 0 || class_names.contains(QString(cardType)) || TrickCard::isKindOf(cardType))
 			return true;
 		switch (subclass) {
 		case TypeSingleTargetTrick: return strcmp(cardType, "SingleTargetTrick") == 0; break;
@@ -478,6 +479,7 @@ public:
 
 private:
     SubClass subclass;
+    QStringList class_names;
     QString class_name, subtype;
 };
 
@@ -500,7 +502,7 @@ public:
 
     inline QString getClassName() const
     {
-        return class_name.split("|").first();
+        return class_names.first();
     }
     inline int getRange() const
     {
@@ -509,7 +511,7 @@ public:
     inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
-			|| class_name.split("|").contains(QString(cardType))
+			|| class_names.contains(QString(cardType))
 			|| Weapon::isKindOf(cardType);
     }
     inline void setTargetFixed(bool target_fixed)
@@ -525,6 +527,7 @@ public:
     LuaFunction on_uninstall;
 
 private:
+    QStringList class_names;
     QString class_name;
 };
 
@@ -547,12 +550,12 @@ public:
 
     inline QString getClassName() const
     {
-        return class_name.split("|").first();
+        return class_names.first();
     }
     inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
-			|| class_name.split("|").contains(QString(cardType))
+			|| class_names.contains(QString(cardType))
 			|| Armor::isKindOf(cardType);
     }
     inline void setTargetFixed(bool target_fixed)
@@ -568,6 +571,7 @@ public:
     LuaFunction on_uninstall;
 
 private:
+    QStringList class_names;
     QString class_name;
 };
 
@@ -590,7 +594,7 @@ public:
 
     inline QString getClassName() const
     {
-        return class_name.split("|").first();
+        return class_names.first();
     }/*
     inline int getCorrect() const
     {
@@ -599,7 +603,7 @@ public:
     inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
-			|| class_name.split("|").contains(QString(cardType))
+			|| class_names.contains(QString(cardType))
 			|| Horse::isKindOf(cardType);
     }
     inline void setTargetFixed(bool target_fixed)
@@ -615,6 +619,7 @@ public:
     LuaFunction on_uninstall;
 
 private:
+    QStringList class_names;
     QString class_name;
 };
 
@@ -637,7 +642,7 @@ public:
 
     inline QString getClassName() const
     {
-        return class_name.split("|").first();
+        return class_names.first();
     }/*
     inline int getCorrect() const
     {
@@ -646,7 +651,7 @@ public:
     inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
-			|| class_name.split("|").contains(QString(cardType))
+			|| class_names.contains(QString(cardType))
 			|| OffensiveHorse::isKindOf(cardType);
     }
     inline void setTargetFixed(bool target_fixed)
@@ -662,6 +667,7 @@ public:
     LuaFunction on_uninstall;
 
 private:
+    QStringList class_names;
     QString class_name;
 };
 
@@ -684,7 +690,7 @@ public:
 
     inline QString getClassName() const
     {
-        return class_name.split("|").first();
+        return class_names.first();
     }/*
     inline int getCorrect() const
     {
@@ -693,7 +699,7 @@ public:
     inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
-			|| class_name.split("|").contains(QString(cardType))
+			|| class_names.contains(QString(cardType))
 			|| DefensiveHorse::isKindOf(cardType);
     }
     inline void setTargetFixed(bool target_fixed)
@@ -709,6 +715,7 @@ public:
     LuaFunction on_uninstall;
 
 private:
+    QStringList class_names;
     QString class_name;
 };
 
@@ -731,12 +738,12 @@ public:
 
     inline QString getClassName() const
     {
-        return class_name.split("|").first();
+        return class_names.first();
     }
     inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
-			|| class_name.split("|").contains(QString(cardType))
+			|| class_names.contains(QString(cardType))
 			|| Treasure::isKindOf(cardType);
     }
     inline void setTargetFixed(bool target_fixed)
@@ -752,6 +759,7 @@ public:
     LuaFunction on_uninstall;
 
 private:
+    QStringList class_names;
     QString class_name;
 };
 

@@ -15,7 +15,7 @@ public:
         events << TargetSpecified << CardOffset;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==TargetSpecified){
             CardUseStruct use = data.value<CardUseStruct>();
@@ -136,7 +136,7 @@ public:
         events << TargetConfirming;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==TargetConfirming){
             CardUseStruct use = data.value<CardUseStruct>();
@@ -303,7 +303,7 @@ public:
         events << DamageCaused << DamageInflicted;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==DamageCaused){
 			DamageStruct damage = data.value<DamageStruct>();
@@ -419,7 +419,7 @@ public:
         limit_mark = "@burnheart";
     }
 
-    bool triggerable(ServerPlayer*,Room*room,TriggerEvent,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*,Room*room,TriggerEvent,ServerPlayer*owner,QVariant data) const
     {
 		DeathStruct death = data.value<DeathStruct>();
 		if (death.damage&&death.damage->from==owner&&isNormalGameMode(room->getMode()))
@@ -563,7 +563,7 @@ public:
         events << EventPhaseStart;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event==EventPhaseStart){
             if (target->getPhase() == Player::Discard)
@@ -599,7 +599,7 @@ public:
         events << CardsMoveOneTime;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if (event==CardsMoveOneTime&&!owner->faceUp()&&target!=owner&&target->isAlive()) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
@@ -885,7 +885,7 @@ public:
     {
         events << TargetConfirmed;
     }
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==TargetConfirmed){
 			CardUseStruct use = data.value<CardUseStruct>();
@@ -956,7 +956,7 @@ public:
         events << EventPhaseChanging;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==EventPhaseChanging){
             if (data.value<PhaseChangeStruct>().to==Player::Start)
@@ -1022,7 +1022,7 @@ public:
     {
         events << Death;
     }
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==Death){
             if (data.value<DeathStruct>().who==target)

@@ -11626,7 +11626,11 @@ public:
 			if(h->hasTip("pinglu"))
 				return false;
 		}
-		return true;
+		foreach (const Player *p, player->getAliveSiblings()) {
+			if(player->inMyAttackRange(p)&&p->getHandcardNum()>0)
+				return true;
+		}
+		return false;
     }
 
     const Card *viewAs() const

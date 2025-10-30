@@ -604,9 +604,8 @@ void Engine::addBanPackage(const QString &package_name)
 
 QStringList Engine::getBanPackages() const
 {
-    if (qApp->arguments().contains("-server"))
-        return Config.BanPackages;
-    return Config.BanPackages+ban_package.values();
+    if (qApp->arguments().contains("-server")) return Config.BanPackages;
+    return ban_package.values()+Config.BanPackages;
 }
 
 QList<const Package*> Engine::getPackages() const

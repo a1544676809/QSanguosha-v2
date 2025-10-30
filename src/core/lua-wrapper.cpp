@@ -229,6 +229,7 @@ LuaBasicCard::LuaBasicCard(Card::Suit suit, int number, const char *obj_name, co
 {
     setObjectName(obj_name);
     this->class_name = class_name;
+    this->class_names = QString(class_name).split("|");
     this->subtype = subtype;
 }
 
@@ -263,6 +264,7 @@ LuaTrickCard::LuaTrickCard(Card::Suit suit, int number, const char *obj_name, co
 {
     setObjectName(obj_name);
     this->class_name = class_name;
+    this->class_names = QString(class_name).split("|");
     this->subtype = subtype;
 }
 
@@ -299,6 +301,7 @@ LuaWeapon::LuaWeapon(Card::Suit suit, int number, int range, const char *obj_nam
 {
     setObjectName(obj_name);
     this->class_name = class_name;
+    this->class_names = QString(class_name).split("|");
     //this->is_gift = is_gift;
     //this->target_fixed = target_fixed;
 }
@@ -325,6 +328,7 @@ LuaArmor::LuaArmor(Card::Suit suit, int number, const char *obj_name, const char
 {
     setObjectName(obj_name);
     this->class_name = class_name;
+    this->class_names = QString(class_name).split("|");
     //this->is_gift = is_gift;
     //this->target_fixed = target_fixed;
 }
@@ -351,6 +355,7 @@ LuaHorse::LuaHorse(Card::Suit suit, int number, int correct, const char *obj_nam
 {
     setObjectName(obj_name);
     this->class_name = class_name;
+    this->class_names = QString(class_name).split("|");
     //this->is_gift = is_gift;
     //this->target_fixed = target_fixed;
 }
@@ -377,6 +382,7 @@ LuaOffensiveHorse::LuaOffensiveHorse(Card::Suit suit, int number, int correct, c
 {
     setObjectName(obj_name);
     this->class_name = class_name;
+    this->class_names = QString(class_name).split("|");
     //this->is_gift = is_gift;
     //this->target_fixed = target_fixed;
 }
@@ -403,6 +409,7 @@ LuaDefensiveHorse::LuaDefensiveHorse(Card::Suit suit, int number, int correct, c
 {
     setObjectName(obj_name);
     this->class_name = class_name;
+    this->class_names = QString(class_name).split("|");
     //this->is_gift = is_gift;
     //this->target_fixed = target_fixed;
 }
@@ -429,6 +436,7 @@ LuaTreasure::LuaTreasure(Card::Suit suit, int number, const char *obj_name, cons
 {
     setObjectName(obj_name);
     this->class_name = class_name;
+    this->class_names = QString(class_name).split("|");
     //this->is_gift = is_gift;
     //this->target_fixed = target_fixed;
 }

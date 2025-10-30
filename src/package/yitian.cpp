@@ -686,29 +686,45 @@ public:
 	void onDamaged(ServerPlayer *target, const DamageStruct &damage) const
 	{
 		Room *room = target->getRoom();
-		ServerPlayer *xiahoujuan = room->findPlayerBySkillName(objectName());
-		ServerPlayer *zhangfei = nullptr;
-		if (target == xiahoujuan) {
-			QList<ServerPlayer *> players = room->getOtherPlayers(xiahoujuan);
-			foreach (ServerPlayer *player, players) {
-				if (player->getMark("@tied") > 0) {
-					zhangfei = player;
-					break;
+		if(target->hasSkill(this)){
+			foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
+				if (p->getMark("@tied")>0) {
+					bool has = false;
+					for (int i = 0; i < damage.damage; i++) {
+						if(target->askForSkillInvoke(this,QVariant::fromValue(damage))){
+							room->broadcastSkillInvoke(objectName());
+							QList<ServerPlayer *>aps;
+							aps << p << target;
+							room->sortByActionOrder(aps);
+							room->drawCards(aps,1,objectName());
+							has = true;
+						}else
+							break;
+					}
+					if(has)
+						break;
 				}
 			}
-		} else
-			zhangfei = target;
-		for (int i = 0; i < damage.damage; i++) {
-			if (xiahoujuan && xiahoujuan->askForSkillInvoke(this, QVariant::fromValue(damage))) {
-				room->broadcastSkillInvoke(objectName());
-				room->notifySkillInvoked(xiahoujuan, objectName());
-				xiahoujuan->drawCards(1,objectName());
-				if (zhangfei)
-					zhangfei->drawCards(1,objectName());
-			} else
-				break;
+		}else{
+			foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
+				if (p->getMark("@tied")>0&&p->hasSkill(this)) {
+					bool has = false;
+					for (int i = 0; i < damage.damage; i++) {
+						if(p->askForSkillInvoke(this,QVariant::fromValue(damage))){
+							room->broadcastSkillInvoke(objectName());
+							QList<ServerPlayer *>aps;
+							aps << p << target;
+							room->sortByActionOrder(aps);
+							room->drawCards(aps,1,objectName());
+							has = true;
+						}else
+							break;
+					}
+					if(has)
+						break;
+				}
+			}
 		}
-
 	}
 };
 

@@ -59,7 +59,7 @@ class LuaProhibitSkill: public ProhibitSkill {
 public:
 	LuaProhibitSkill(const char *name, Frequency frequency);
 
-	bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
+	virtual bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
 
 	LuaFunction is_prohibited;
 };
@@ -75,7 +75,7 @@ class LuaProhibitPindianSkill: public ProhibitPindianSkill {
 public:
 	LuaProhibitPindianSkill(const char *name, Frequency frequency);
 
-	bool isPindianProhibited(const Player *from, const Player *to) const;
+	virtual bool isPindianProhibited(const Player *from, const Player *to) const;
 
 	LuaFunction is_pindianprohibited;
 };
@@ -92,8 +92,8 @@ class LuaDistanceSkill: public DistanceSkill {
 public:
 	LuaDistanceSkill(const char *name, Frequency frequency);
 
-	int getCorrect(const Player *from, const Player *to) const;
-	int getFixed(const Player *from, const Player *to) const;
+	virtual int getCorrect(const Player *from, const Player *to) const;
+	virtual int getFixed(const Player *from, const Player *to) const;
 
 	LuaFunction correct_func;
 	LuaFunction fixed_func;
@@ -111,8 +111,8 @@ class LuaMaxCardsSkill: public MaxCardsSkill {
 public:
 	LuaMaxCardsSkill(const char *name, Frequency frequency);
 
-	int getExtra(const Player *target) const;
-	int getFixed(const Player *target) const;
+	virtual int getExtra(const Player *target) const;
+	virtual int getFixed(const Player *target) const;
 
 	LuaFunction extra_func;
 	LuaFunction fixed_func;
@@ -141,9 +141,9 @@ class LuaTargetModSkill: public TargetModSkill {
 public:
 	LuaTargetModSkill(const char *name, const char *pattern, Frequency frequency);
 
-	int getResidueNum(const Player *from, const Card *card, const Player *to) const;
-	int getDistanceLimit(const Player *from, const Card *card, const Player *to) const;
-	int getExtraTargetNum(const Player *from, const Card *card) const;
+	virtual int getResidueNum(const Player *from, const Card *card, const Player *to) const;
+	virtual int getDistanceLimit(const Player *from, const Card *card, const Player *to) const;
+	virtual int getExtraTargetNum(const Player *from, const Card *card) const;
 
 	LuaFunction residue_func;
 	LuaFunction distance_limit_func;
@@ -161,7 +161,7 @@ class LuaInvaliditySkill: public InvaliditySkill {
 public:
 	LuaInvaliditySkill(const char *name, Frequency frequency);
 
-	bool isSkillValid(const Player *player, const Skill *skill) const;
+	virtual bool isSkillValid(const Player *player, const Skill *skill) const;
 
 	LuaFunction skill_valid;
 };
@@ -178,8 +178,8 @@ class LuaAttackRangeSkill: public AttackRangeSkill {
 public:
 	LuaAttackRangeSkill(const char *name, Frequency frequency);
 
-	int getExtra(const Player *target, bool include_weapon) const;
-	int getFixed(const Player *target, bool include_weapon) const;
+	virtual int getExtra(const Player *target, bool include_weapon) const;
+	virtual int getFixed(const Player *target, bool include_weapon) const;
 
 	LuaFunction extra_func;
 	LuaFunction fixed_func;
@@ -196,7 +196,7 @@ class LuaViewAsEquipSkill : public ViewAsEquipSkill {
 public:
 	LuaViewAsEquipSkill(const char *name, Frequency frequency);
 
-	QString viewAsEquip(const Player *target) const;
+	virtual QString viewAsEquip(const Player *target) const;
 
 	LuaFunction view_as_equip;
 };
@@ -215,10 +215,10 @@ class LuaCardLimitSkill : public CardLimitSkill {
 public:
 	LuaCardLimitSkill(const char *name, Frequency frequency);
 
-	QString limitList(const Player *target) const;
-	QString limitPattern(const Player *target) const;
-	QString limitList(const Player *target, const Card *card) const;
-	QString limitPattern(const Player *target, const Card *card) const;
+	virtual QString limitList(const Player *target) const;
+	virtual QString limitPattern(const Player *target) const;
+	virtual QString limitList(const Player *target, const Card *card) const;
+	virtual QString limitPattern(const Player *target, const Card *card) const;
 
 	LuaFunction limit_list;
 	LuaFunction limit_pattern;
@@ -799,7 +799,7 @@ bool LuaProhibitPindianSkill::isPindianProhibited(const Player *from, const Play
 int LuaDistanceSkill::getCorrect(const Player *from, const Player *to) const
 {
 	if (correct_func == 0)
-		return 0;
+		return DistanceSkill::getCorrect(from,to);
 
 	lua_State*L = Sanguosha->getLuaState();
 
@@ -811,7 +811,7 @@ int LuaDistanceSkill::getCorrect(const Player *from, const Player *to) const
 	int error = lua_pcall(L, 3, 1, 0);
 	if (error) {
 		Error(L);
-		return 0;
+		return DistanceSkill::getCorrect(from,to);
 	}
 
 	int correct = lua_tointeger(L, -1);
@@ -823,7 +823,7 @@ int LuaDistanceSkill::getCorrect(const Player *from, const Player *to) const
 int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
 {
 	if (fixed_func == 0)
-		return 0;//DistanceSkill::getFixed(from,to);
+		return DistanceSkill::getFixed(from,to);
 
 	lua_State*L = Sanguosha->getLuaState();
 
@@ -835,7 +835,7 @@ int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
 	int error = lua_pcall(L, 3, 1, 0);
 	if (error) {
 		Error(L);
-		return 0;//DistanceSkill::getFixed(from,to);
+		return DistanceSkill::getFixed(from,to);
 	}
 
 	int extra = lua_tointeger(L, -1);
@@ -847,7 +847,7 @@ int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
 int LuaMaxCardsSkill::getExtra(const Player *target) const
 {
 	if (extra_func == 0)
-		return 0;//MaxCardsSkill::getExtra(target);
+		return MaxCardsSkill::getExtra(target);
 
 	lua_State*L = Sanguosha->getLuaState();
 
@@ -858,7 +858,7 @@ int LuaMaxCardsSkill::getExtra(const Player *target) const
 	int error = lua_pcall(L, 2, 1, 0);
 	if (error) {
 		Error(L);
-		return 0;//MaxCardsSkill::getExtra(target);
+		return MaxCardsSkill::getExtra(target);
 	}
 
 	int extra = lua_tointeger(L, -1);
@@ -870,7 +870,7 @@ int LuaMaxCardsSkill::getExtra(const Player *target) const
 int LuaMaxCardsSkill::getFixed(const Player *target) const
 {
 	if (fixed_func == 0)
-		return -1;//MaxCardsSkill::getFixed(target);
+		return MaxCardsSkill::getFixed(target);
 
 	lua_State*L = Sanguosha->getLuaState();
 
@@ -881,7 +881,7 @@ int LuaMaxCardsSkill::getFixed(const Player *target) const
 	int error = lua_pcall(L, 2, 1, 0);
 	if (error) {
 		Error(L);
-		return -1;//MaxCardsSkill::getFixed(target);
+		return MaxCardsSkill::getFixed(target);
 	}
 
 	int extra = lua_tointeger(L, -1);
@@ -893,7 +893,7 @@ int LuaMaxCardsSkill::getFixed(const Player *target) const
 int LuaTargetModSkill::getResidueNum(const Player *from, const Card *card, const Player *to) const
 {
 	if (residue_func == 0)
-		return 0;
+		return TargetModSkill::getResidueNum(from,card,to);
 
 	lua_State*L = Sanguosha->getLuaState();
 
@@ -906,7 +906,7 @@ int LuaTargetModSkill::getResidueNum(const Player *from, const Card *card, const
 	int error = lua_pcall(L, 4, 1, 0);
 	if (error) {
 		Error(L);
-		return 0;
+		return TargetModSkill::getResidueNum(from,card,to);
 	}
 
 	int residue = lua_tointeger(L, -1);
@@ -918,7 +918,7 @@ int LuaTargetModSkill::getResidueNum(const Player *from, const Card *card, const
 int LuaTargetModSkill::getDistanceLimit(const Player *from, const Card *card, const Player *to) const
 {
 	if (distance_limit_func == 0)
-		return 0;
+		return TargetModSkill::getDistanceLimit(from,card,to);
 
 	lua_State*L = Sanguosha->getLuaState();
 
@@ -931,7 +931,7 @@ int LuaTargetModSkill::getDistanceLimit(const Player *from, const Card *card, co
 	int error = lua_pcall(L, 4, 1, 0);
 	if (error) {
 		Error(L);
-		return 0;
+		return TargetModSkill::getDistanceLimit(from,card,to);
 	}
 
 	int distance_limit = lua_tointeger(L, -1);
@@ -943,7 +943,7 @@ int LuaTargetModSkill::getDistanceLimit(const Player *from, const Card *card, co
 int LuaTargetModSkill::getExtraTargetNum(const Player *from, const Card *card) const
 {
 	if (extra_target_func == 0)
-		return 0;
+		return TargetModSkill::getExtraTargetNum(from,card);
 
 	lua_State*L = Sanguosha->getLuaState();
 
@@ -955,7 +955,7 @@ int LuaTargetModSkill::getExtraTargetNum(const Player *from, const Card *card) c
 	int error = lua_pcall(L, 3, 1, 0);
 	if (error) {
 		Error(L);
-		return 0;
+		return TargetModSkill::getExtraTargetNum(from,card);
 	}
 
 	int extra = lua_tointeger(L, -1);
@@ -967,7 +967,7 @@ int LuaTargetModSkill::getExtraTargetNum(const Player *from, const Card *card) c
 int LuaAttackRangeSkill::getExtra(const Player *target, bool include_weapon) const
 {
 	if (extra_func == 0)
-		return 0;//AttackRangeSkill::getExtra(target, include_weapon);
+		return AttackRangeSkill::getExtra(target, include_weapon);
 
 	lua_State*L = Sanguosha->getLuaState();
 
@@ -979,7 +979,7 @@ int LuaAttackRangeSkill::getExtra(const Player *target, bool include_weapon) con
 	int error = lua_pcall(L, 3, 1, 0);
 	if (error) {
 		Error(L);
-		return 0;//AttackRangeSkill::getExtra(target, include_weapon);
+		return AttackRangeSkill::getExtra(target, include_weapon);
 	}
 
 	int extra = lua_tointeger(L, -1);
@@ -991,7 +991,7 @@ int LuaAttackRangeSkill::getExtra(const Player *target, bool include_weapon) con
 int LuaAttackRangeSkill::getFixed(const Player *target, bool include_weapon) const
 {
 	if (fixed_func == 0)
-		return -1;//AttackRangeSkill::getFixed(target, include_weapon);
+		return AttackRangeSkill::getFixed(target, include_weapon);
 
 	lua_State*L = Sanguosha->getLuaState();
 
@@ -1003,7 +1003,7 @@ int LuaAttackRangeSkill::getFixed(const Player *target, bool include_weapon) con
 	int error = lua_pcall(L, 3, 1, 0);
 	if (error) {
 		Error(L);
-		return -1;//AttackRangeSkill::getFixed(target, include_weapon);
+		return AttackRangeSkill::getFixed(target, include_weapon);
 	}
 
 	int extra = lua_tointeger(L, -1);

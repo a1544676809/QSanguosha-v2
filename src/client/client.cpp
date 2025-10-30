@@ -1176,11 +1176,8 @@ void Client::setCardMark(const QVariant &pattern_str)
     JsonArray pattern = pattern_str.value<JsonArray>();
     if (pattern.length() < 3) return;
 
-    int id = pattern[0].toInt();
-
-    Card *card = Sanguosha->getCard(id);
-    if (card != nullptr)
-		card->setMark(pattern[1].toString(), pattern[2].toInt());
+    Card *card = Sanguosha->getCard(pattern[0].toInt());
+    if (card != nullptr) card->setMark(pattern[1].toString(), pattern[2].toInt());
 }
 
 void Client::setCardFlag(const QVariant &pattern_str)
@@ -1189,10 +1186,21 @@ void Client::setCardFlag(const QVariant &pattern_str)
     if (pattern.length() < 2) return;
 
     int id = pattern[0].toInt();
-
-    Card *card = Sanguosha->getCard(id);
-    if (card != nullptr)
-		card->setFlags(pattern[1].toString());
+	Card *card = Sanguosha->getCard(id);
+    if (card != nullptr){
+		QString flag = pattern[1].toString();
+		card->setFlags(flag);
+		if(flag=="visible")
+			Self->addKnownHandCard(card);
+		else if(flag=="-visible"){
+			QList<int> ids;
+			foreach (const Card *kc, Self->getKnownCards()) {
+				if(kc->getId()==id) continue;
+				ids << kc->getId();
+			}
+			Self->setKnownCards(ids);
+		}
+	}
 }
 
 void Client::updatePileNum()
@@ -1864,7 +1872,7 @@ void Client::log(const QVariant &log_str)
 {
     QStringList log;
 
-    if (JsonUtils::tryParse(log_str, log) && log.size() >= 9) {
+    if (JsonUtils::tryParse(log_str,log)&&log.size()>8) {
         if (log.first().contains("#BasaraReveal"))
             Sanguosha->playSystemAudioEffect("choose-item");
         else if (log.first() == "#Zombify") {
@@ -1875,8 +1883,8 @@ void Client::log(const QVariant &log_str)
             if (from && from != Self)
                 from->setHandcardNum(0);
         }*/
+		emit log_received(log);
     }
-	emit log_received(log);
 }
 
 void Client::speak(const QVariant &speak)

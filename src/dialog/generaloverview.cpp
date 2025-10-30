@@ -577,14 +577,16 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
 	QList<const Skill *> skills = general->getVisibleSkillList();
 
 	foreach (const Skill *skill, skills) {
-		foreach (QString sk, skill->getWakedSkills().split(",")) {
-			const Skill *ski = Sanguosha->getSkill(sk);
-			if (ski && ski->isVisible() && !skills.contains(ski)) skills << ski;
+        QString ws = skill->getWakedSkills();
+		if(ws.isEmpty()) continue;
+		foreach (QString skn, ws.split(",")) {
+			const Skill *sk = Sanguosha->getSkill(skn);
+			if (sk && sk->isVisible() && !skills.contains(sk)) skills << sk;
 		}
 	}
 
-	foreach (QString skill_name, general->getRelatedSkillNames()) {
-		const Skill *skill = Sanguosha->getSkill(skill_name);
+	foreach (QString skn, general->getRelatedSkillNames()) {
+		const Skill *skill = Sanguosha->getSkill(skn);
 		if (skill && skill->isVisible() && !skills.contains(skill)) skills << skill;
 	}
 

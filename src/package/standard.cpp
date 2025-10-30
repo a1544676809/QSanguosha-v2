@@ -58,8 +58,10 @@ Card::CardType EquipCard::getTypeId() const
 
 bool EquipCard::isAvailable(const Player *player) const
 {
-    if (targetFixed())
-        return player->hasEquipArea(location())&&Card::isAvailable(player)&&!player->isProhibited(player,this);
+    if (targetFixed()){
+		if(!player->hasEquipArea(location())||player->isProhibited(player,this))
+			return false;
+	}
     return Card::isAvailable(player);
 }
 

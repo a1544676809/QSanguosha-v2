@@ -3477,6 +3477,15 @@ NosRendeCard::NosRendeCard()
     handling_method = Card::MethodNone;
 }
 
+bool NosRendeCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+	if(Self->getAcquiredSkills().contains("nosrende")){
+		QString ww = Self->property("manweiwoFrom").toString();
+		if(!ww.isEmpty()&&to_select->objectName()!=ww) return false;
+	}
+    return to_select!=Self&&targets.isEmpty();
+}
+
 void NosRendeCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
     ServerPlayer *target = targets.first();
@@ -3795,20 +3804,27 @@ QingnangCard::QingnangCard()
 {
 }
 
-bool QingnangCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
+bool QingnangCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
+	if(Self->getAcquiredSkills().contains("qingnang")){
+		QString ww = Self->property("manweiwoFrom").toString();
+		if(!ww.isEmpty()&&to_select->objectName()!=ww) return false;
+	}
     return targets.isEmpty() && to_select->isWounded();
 }
 
 bool QingnangCard::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
+	if(Self->getAcquiredSkills().contains("qingnang")){
+		QString ww = Self->property("manweiwoFrom").toString();
+		if(!ww.isEmpty()&&(targets.isEmpty()||targets.first()->objectName()!=ww)) return false;
+	}
     return targets.value(0, Self)->isWounded();
 }
 
 void QingnangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    ServerPlayer *target = targets.value(0, source);
-    room->cardEffect(this, source, target);
+    room->cardEffect(this, source, targets.value(0, source));
 }
 
 void QingnangCard::onEffect(CardEffectStruct &effect) const

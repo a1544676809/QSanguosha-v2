@@ -352,14 +352,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		//ServerPlayer *current = room->getCurrent();
         if (change.to == Player::RoundStart) {
             QStringList lose;
-			foreach (QString str, player->property("NextTurnSkill").toStringList()) {
-				QString st = "NextTurnSkill_" + str;
-				foreach (QString strr, player->property(st.toStdString().c_str()).toStringList()) {
-					if (player->hasSkill(strr, true)) lose << "-" + strr;
+			foreach (QString str, player->tag["NextTurnSkill"].toStringList()) {
+				foreach (QString sk, player->tag[str].toStringList()) {
+					if (player->hasSkill(sk, true)) lose << "-" + sk;
 				}
-				room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
+				player->tag.remove(str);
 			}
-			room->setPlayerProperty(player, "NextTurnSkill", QVariant());
+			player->tag.remove("NextTurnSkill");
             if (lose.length()>0) room->handleAcquireDetachSkills(player, lose);
 		}else if (change.to == Player::NotActive) {
             room->setPlayerFlag(player, ".");
@@ -399,13 +398,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			player->tag.remove("god_speelSkills");
 			
 			QStringList lose;
-			foreach (QString str, player->property("OneTurnSkill").toStringList()) {
-				QString st = "OneTurnSkill_" + str;
-				foreach (QString strr, player->property(st.toStdString().c_str()).toStringList())
-					if (player->hasSkill(strr, true)) lose << "-" + strr;
-				room->setPlayerProperty(player, st.toStdString().c_str(), QVariant());
+			foreach (QString str, player->tag["OneTurnSkill"].toStringList()) {
+				foreach (QString sk, player->tag[str].toStringList())
+					if (player->hasSkill(sk, true)) lose << "-" + sk;
+				player->tag.remove(str);
 			}
-			room->setPlayerProperty(player, "OneTurnSkill", QVariant());
+			player->tag.remove("OneTurnSkill");
 			if (lose.length()>0) room->handleAcquireDetachSkills(player, lose);
         } else if (change.from==Player::Play||change.to==Player::Play) {
             int ana = player->usedTimes("Analeptic");
@@ -820,13 +818,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				room->filterCards(player, QList<const Card*>() << c, true);
 		}
 		QString st = Sanguosha->getSkill(skill_name)->getLimitMark();
-		if(!st.isEmpty()) room->removePlayerMark(player,st);
+		if(!st.isEmpty()) room->setPlayerMark(player,st,0);
 		QStringList lose, skilllist = player->property("OneTurnSkill").toStringList();
 		if (skilllist.contains(skill_name)) {
 			st = "OneTurnSkill_" + skill_name;
 			foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
-				if (player->hasSkill(str, true) && !lose.contains("-" + str))
-					lose << "-" + str;
+				if (player->hasSkill(str, true)) lose << "-" + str;
 			}
 			skilllist.removeOne(skill_name);
 			room->setPlayerProperty(player, "OneTurnSkill", skilllist);
@@ -836,8 +833,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		if (skilllist.contains(skill_name)) {
 			st = "NextTurnSkill_" + skill_name;
 			foreach (QString str, player->property(st.toStdString().c_str()).toStringList()) {
-				if (player->hasSkill(str, true) && !lose.contains("-" + str))
-					lose << "-" + str;
+				if (player->hasSkill(str, true)) lose << "-" + str;
 			}
 			skilllist.removeOne(skill_name);
 			room->setPlayerProperty(player, "NextTurnSkill", skilllist);

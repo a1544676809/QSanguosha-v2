@@ -239,7 +239,11 @@ public:
         if (use.card->isKindOf("Slash")) {
             foreach (ServerPlayer *p, room->getAllPlayers()) {
                 if (p->isDead() || !p->hasSkill(this) || !p->canDiscard(p, "he")) continue;
-                if (!room->askForCard(p, "..", "@longyin", data, objectName())) continue;
+				if (p->getAcquiredSkills().contains(objectName())){
+					QString ww = p->property("manweiwoFrom").toString();
+					if(!ww.isEmpty()&&use.from->objectName()!=ww) continue;
+				}
+				if (!room->askForCard(p, "..", "@longyin", data, objectName())) continue;
                 room->broadcastSkillInvoke(objectName(), use.card->isRed() ? 2 : 1);
                 use.m_addHistory = false;
                 data = QVariant::fromValue(use);
@@ -769,6 +773,7 @@ public:
     ZongxuanViewAsSkill() : ViewAsSkill("zongxuan")
     {
         response_pattern = "@@zongxuan";
+		expand_pile = "#zongxuan";
     }
 
     bool viewFilter(const QList<const Card *> &, const Card *to_select) const

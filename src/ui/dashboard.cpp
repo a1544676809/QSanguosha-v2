@@ -1115,7 +1115,7 @@ void Dashboard::startPending(const ViewAsSkill *skill)
 
     if (skill && !skill->getExpandPile().isEmpty()) {
         foreach(const QString &pile_name, skill->getExpandPile().split(",")) {
-            if ((pile_name == "wooden_ox" || pile_name.startsWith("&")) && expand) continue;
+            if (expand&&(pile_name == "wooden_ox" || pile_name.startsWith("&"))) continue;
             expandPileCards(pile_name);
         }
     }
@@ -1179,7 +1179,6 @@ void Dashboard::expandPileCards(const QString &pile_name)
         new_name = new_name.mid(1);
 
         QString equip = new_name.split("/").first();
-        new_name = new_name.split("/").last();
 
         foreach(const Player *p, Self->getAliveSiblings()) {
             foreach (const Card *card, p->getEquips()) {
@@ -1187,6 +1186,7 @@ void Dashboard::expandPileCards(const QString &pile_name)
                     pile << card->getEffectiveId();
             }
         }
+        new_name = new_name.split("/").last();
     } else if (new_name.startsWith("%")) {
         new_name = new_name.mid(1);
         foreach(const Player *p, Self->getAliveSiblings())
@@ -1198,9 +1198,8 @@ void Dashboard::expandPileCards(const QString &pile_name)
     foreach (CardItem *card_item, card_items) {
         card_item->setPos(mapFromScene(card_item->scenePos()));
         card_item->setParentItem(this);
-    }
-    foreach(CardItem *card_item, card_items)
         _addHandCard(card_item, true, Sanguosha->translate(new_name));
+    }
     adjustCards();
     _playMoveCardsAnimation(card_items, false);
     update();
@@ -1209,10 +1208,8 @@ void Dashboard::expandPileCards(const QString &pile_name)
 
 void Dashboard::retractPileCards(const QString &pile_name)
 {
-    QList<int> pile = _m_pile_expanded.value(pile_name);
-    _m_pile_expanded.remove(pile_name);
-    foreach (int card_id, pile) {
-        CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
+    foreach (int id, _m_pile_expanded.value(pile_name)) {
+        CardItem *card_item = CardItem::FindItem(m_handCards, id);
         if (card_item == selected) selected = nullptr;
         Q_ASSERT(card_item);
         if (card_item) {
@@ -1222,6 +1219,7 @@ void Dashboard::retractPileCards(const QString &pile_name)
             card_item = nullptr;
         }
     }
+    _m_pile_expanded.remove(pile_name);
     adjustCards();
     update();
 }
@@ -1229,7 +1227,7 @@ void Dashboard::retractPileCards(const QString &pile_name)
 void Dashboard::retractAllSkillPileCards()
 {
     foreach (const QString &pileName, _m_pile_expanded.keys()) {
-        if (pileName == "wooden_ox" || pileName.startsWith("&"))
+        //if (pileName == "wooden_ox" || pileName.startsWith("&"))
             retractPileCards(pileName);
     }
 }

@@ -2102,7 +2102,6 @@ LeiPackage::LeiPackage()
     lei_lukang->addSkill(new Jueyan);
     lei_lukang->addSkill(new JueyanTargetMod);
     lei_lukang->addSkill(new Poshi);
-    lei_lukang->addRelateSkill("huairou");
     related_skills.insertMulti("qianjie", "#qianjie-chain");
     related_skills.insertMulti("qianjie", "#qianjiepindianpro");
     related_skills.insertMulti("jueyan", "#jueyantargetmod");
@@ -2115,17 +2114,14 @@ LeiPackage::LeiPackage()
     General *guanqiujian = new General(this, "guanqiujian", "wei", 4);
     guanqiujian->addSkill(new Zhengrong);
     guanqiujian->addSkill(new Hongju);
-    guanqiujian->addRelateSkill("qingce");
 
     General *ol_guanqiujian = new General(this, "ol_guanqiujian", "wei", 4);
     ol_guanqiujian->addSkill(new OLZhengrong);
     ol_guanqiujian->addSkill(new OLHongju);
-    ol_guanqiujian->addRelateSkill("olqingce");
 
     General *mobile_guanqiujian = new General(this, "mobile_guanqiujian", "wei", 4);
     mobile_guanqiujian->addSkill(new MobileZhengrong);
     mobile_guanqiujian->addSkill(new MobileHongju);
-    mobile_guanqiujian->addRelateSkill("qingce");
 
     General *lei_yuanshu = new General(this, "lei_yuanshu$", "qun", 4);
     lei_yuanshu->addSkill(new Leiyongsi);
@@ -2183,5 +2179,4 @@ LeiPackage::LeiPackage()
 
     skills << new Huairou << new Qingce << new OLQingce;
 }
-
 ADD_PACKAGE(Lei)

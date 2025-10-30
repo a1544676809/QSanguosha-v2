@@ -180,6 +180,7 @@ QSet<const TriggerSkill *> General::getTriggerSkills() const
 
 void General::addRelateSkill(const QString &skill_name)
 {
+    if(related_skills.contains(skill_name)) return;
     related_skills << skill_name;
 }
 
@@ -200,11 +201,12 @@ QString General::getSkillDescription(bool include_name) const
     QString description;
 	QStringList relateds = getRelatedSkillNames();
     foreach (const Skill *skill, getVisibleSkillList()) {
-		description.append("<b>"+Sanguosha->translate(skill->objectName())+"</b>："+skill->getDescription()+"<br/><br/>");
+		description += QString("<b>%1</b>：%2<br/><br/>").arg(Sanguosha->translate(skill->objectName())).arg(skill->getDescription());
         QString ws = skill->getWakedSkills();
 		if(ws.isEmpty()) continue;
 		foreach (QString sk, ws.split(",")) {
-            if (!relateds.contains(sk)) relateds << sk;
+            if (relateds.contains(sk)) continue;
+			relateds << sk;
         }
     }
 
@@ -212,7 +214,7 @@ QString General::getSkillDescription(bool include_name) const
 		if(hasSkill(skill_name)) continue;
 		const Skill *skill = Sanguosha->getSkill(skill_name);
         if (skill && skill->isVisible())
-			description.append("<font color=\"#01A5AF\"><b>"+Sanguosha->translate(skill_name)+"</b>："+skill->getDescription()+"</font><br/><br/>");
+			description += QString("<font color=\"#01A5AF\"><b>%1</b>：%2</font><br/><br/>").arg(Sanguosha->translate(skill_name)).arg(skill->getDescription());
     }
 
     if (include_name) {

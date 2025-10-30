@@ -83,7 +83,7 @@ public:
         return n;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event==EventPhaseStart){
             if (target->getPhase()==Player::Finish)
@@ -225,7 +225,7 @@ public:
         events << BeforeCardsMove;
         frequency = Frequent;
     }
-    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==BeforeCardsMove){
             if (owner->hasFlag("ManjuanInvoke")||room->getTag("FirstRound").toBool()){
@@ -427,7 +427,7 @@ public:
         }
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==EventPhaseStart){
             if (owner->getPhase() == Player::Start&&owner->getMark("zuixiangHasTrigger")<1){
@@ -539,7 +539,7 @@ public:
         events << DamageCaused;
         frequency = Compulsory;
     }
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==DamageCaused){
 			DamageStruct damage = data.value<DamageStruct>();
@@ -667,7 +667,7 @@ public:
         events << CardUsed;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
@@ -897,7 +897,7 @@ public:
         events << EventPhaseStart << CardsMoveOneTime << GameStart;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event==GameStart){
 			return target==owner&&owner->isAlive()&&owner->hasSkill(this);
@@ -1051,7 +1051,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant data) const
     {
 		DrawStruct draw = data.value<DrawStruct>();
 		return draw.reason=="draw_phase"&&target==owner&&owner->isAlive()&&owner->hasSkill(this);;
@@ -1207,7 +1207,7 @@ public:
         view_as_skill = new ShichouViewAsSkill;
     }
 
-    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event==EventPhaseStart){
             if(target->getPhase()==Player::Start&&target==owner&&owner->getMark("@hate")>0
@@ -1237,7 +1237,7 @@ public:
         events << DamageInflicted << Dying << DamageComplete;
     }
 
-    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==DamageInflicted){
             if(target==owner&&owner->isAlive()&&owner->hasLordSkill(this)){
@@ -1386,7 +1386,7 @@ public:
         view_as_skill = new YanxiaoViewAsSkill;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*,QVariant) const
     {
         return target && target->getPhase() == Player::Judge && target->containsTrick("YanxiaoCard");
     }
@@ -1465,7 +1465,7 @@ public:
         events << DamageCaused << TargetConfirming;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event==DamageCaused){
             DamageStruct damage = data.value<DamageStruct>();
@@ -1682,7 +1682,7 @@ public:
         events << EventPhaseChanging;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*,QVariant data) const
     {
         if(event==EventPhaseChanging){
 			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
@@ -1775,7 +1775,7 @@ public:
         frequency = Frequent;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event==Damaged){
 			return target==owner&&target->getMark("@fenyong")<1&&owner->isAlive()&&owner->hasSkill(this);
@@ -1801,7 +1801,7 @@ public:
         events << EventLoseSkill << DamageInflicted << EventPhaseStart;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event == DamageInflicted){
 			return target==owner&&target->getMark("@fenyong")>0&&owner->hasSkill(this);
@@ -2043,7 +2043,7 @@ public:
         view_as_skill = new ZhaoxinViewAsSkill;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event == EventPhaseEnd){
 			return target==owner&&target->getPhase()==Player::Draw&&owner->isAlive()
@@ -2153,7 +2153,7 @@ public:
         events << Damaged << AskForRetrial;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event == Damaged){
 			return target==owner&&target->isAlive()&&owner->hasSkill(this);
@@ -2306,7 +2306,7 @@ public:
         frequency = Frequent;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event == EventPhaseStart){
 			return target==owner&&target->getPhase()==Player::Finish&&owner->isAlive()
@@ -2394,7 +2394,7 @@ public:
         view_as_skill = new HuangenViewAsSkill;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event == TargetConfirmed){
 			CardUseStruct use = data.value<CardUseStruct>();
@@ -2491,7 +2491,7 @@ public:
         view_as_skill = new HantongViewAsSkill;
     }
 
-    bool triggerable(ServerPlayer*,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event == CardsMoveOneTime){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
@@ -2550,7 +2550,7 @@ public:
         room->throwCard(Sanguosha->getCard(card_id), reason, nullptr);
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event == EventPhaseChanging){
 			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
@@ -2813,7 +2813,7 @@ public:
         view_as_skill = new DIYYicongViewAsSkill;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event == EventPhaseEnd){
 			return target->getPhase()==Player::Discard&&!target->isNude()
@@ -2886,7 +2886,7 @@ public:
         frequency = Compulsory;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event == EventPhaseStart){
 			return target->getPhase()==Player::Start&&target->getPile("retinue").length() > 0

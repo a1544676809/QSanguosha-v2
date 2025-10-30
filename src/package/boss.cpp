@@ -49,7 +49,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		if (target->getPhase()==Player::Finish)
 			return owner==target&&owner->isAlive()&&owner->hasSkill(this);
@@ -108,7 +108,7 @@ public:
         frequency = Compulsory;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if (event==Death){
 			DeathStruct death = data.value<DeathStruct>();
@@ -179,7 +179,7 @@ public:
         frequency = Compulsory;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if (event==Death){
 			DeathStruct death = data.value<DeathStruct>();
@@ -234,7 +234,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(this);
     }
@@ -329,7 +329,7 @@ public:
         frequency = Compulsory;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if (event==Death){
 			DeathStruct death = data.value<DeathStruct>();
@@ -375,7 +375,7 @@ public:
         frequency = Compulsory;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()&&owner->hasSkill(this);
     }
@@ -436,7 +436,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
         if(owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()){
 			foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -495,7 +495,7 @@ public:
         frequency = Compulsory;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
 		if (event==EventPhaseEnd){
 			return owner==target&&target->getPhase()==Player::Start&&!target->getJudgingArea().isEmpty()&&owner->hasSkill(this);
@@ -540,7 +540,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()&&owner->hasSkill(this);
     }
@@ -607,7 +607,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
         if(owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()){
 			foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -674,7 +674,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
         if(owner==target&&target->getPhase()==Player::Start&&owner->isAlive()){
 			foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -745,7 +745,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
         if(owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()){
 			foreach (ServerPlayer *p, room->getAlivePlayers()) {
@@ -814,7 +814,7 @@ public:
         frequency = Compulsory;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if (event==ConfirmDamage){
 			DamageStruct damage = data.value<DamageStruct>();
@@ -868,7 +868,7 @@ public:
         frequency = Compulsory;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(this);
     }
@@ -910,7 +910,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Play&&owner->isAlive()&&owner->hasSkill(this);
     }
@@ -955,7 +955,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Play&&owner->isAlive()&&owner->hasSkill(this);
     }
@@ -1009,7 +1009,7 @@ public:
         events << CardsMoveOneTime;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if (event==CardsMoveOneTime){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
@@ -1151,7 +1151,7 @@ public:
         frequency = Frequent;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
 		if (event==EventPhaseStart){
 			return target->getPhase()==Player::RoundStart&&owner->getHandcardNum()<=owner->getMaxHp()&&owner->isAlive()&&owner->hasSkill(this);
@@ -1284,7 +1284,7 @@ public:
     {
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Start&&target->canDiscard(target, "h")
 		&&hasDelayedTrick(target)&&owner->isAlive()&&owner->hasSkill(this);
@@ -1476,7 +1476,7 @@ public:
         frequency = Compulsory;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if (event==DamageForseen){
 			DamageStruct damage = data.value<DamageStruct>();
@@ -1578,7 +1578,7 @@ public:
         events << Damage;
     }
 
-    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*room,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if (event==Damage){
 			DamageStruct damage = data.value<DamageStruct>();
@@ -1639,7 +1639,7 @@ public:
         frequency = Compulsory;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if (event==DamageInflicted){
 			DamageStruct damage = data.value<DamageStruct>();
@@ -1706,7 +1706,7 @@ public:
         events << TargetSpecified;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&data) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if (event==TargetSpecified){
 			CardUseStruct use = data.value<CardUseStruct>();
@@ -1768,7 +1768,7 @@ public:
         events << EventPhaseStart;
     }
 
-    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant&) const
+    bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
 		if (event==EventPhaseStart){
 			if(target->getPhase()==Player::Start&&target==owner&&owner->isAlive()){

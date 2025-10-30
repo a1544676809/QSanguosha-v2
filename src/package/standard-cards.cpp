@@ -742,6 +742,7 @@ void AmazingGrace::clearRestCards(Room *room) const
 	room->clearAG();
     QVariantList ag_list = room->getTag("AmazingGrace"+toString()).toList();
     if (ag_list.isEmpty()) return;
+	room->removeTag("AmazingGrace"+toString());
     room->throwCard(ListV2I(ag_list), CardMoveReason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "amazing_grace", ""), nullptr);
 }
 
@@ -754,9 +755,9 @@ void AmazingGrace::clearRestCards(Room *room) const
 
 void AmazingGrace::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    int length = targets.length();
-    if (length <= 0) return;
-    QList<int> card_ids = room->getNCards(length);
+    if (targets.isEmpty()) return;
+    QList<int> card_ids = ListV2I(room->getTag("AmazingGrace"+toString()).toList());
+	if(card_ids.isEmpty()) card_ids = room->getNCards(targets.length());
     room->fillAG(card_ids);
     room->setTag("AmazingGrace"+toString(), ListI2V(card_ids));
     try {

@@ -434,7 +434,7 @@ public:
 			}
 		}else{
 			DamageStruct damage = data.value<DamageStruct>();
-			if (damage.damage <= 0) return false;
+			if (damage.damage<1||player->getMark("&jinxuanmu-Clear")<1) return false;
 			room->broadcastSkillInvoke(objectName());
 			LogMessage log;
 			log.type = "#MobilejinjiuPrevent";
