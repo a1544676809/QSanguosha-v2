@@ -201,11 +201,15 @@ void MainWindow::on_actionStart_Server_triggered()
 	}
 }
 
-void MainWindow::checkVersion(const QString &server_version, const QString &server_mod)
+void MainWindow::checkVersion(const QString &server_version, const QString &server_mod, int card_num)
 {
-	QString client_mod = Sanguosha->getMODName();
-	if (client_mod != server_mod) {
+	if (Sanguosha->getMODName() != server_mod) {
 		QMessageBox::warning(this, tr("Warning"), tr("Client MOD name is not same as the server!"));
+		return;
+	}
+
+	if (Sanguosha->getCardCount() != card_num) {
+		QMessageBox::warning(this, tr("Warning"), "你与服务器的卡牌数或将包数不同，无法加入游戏！");
 		return;
 	}
 
@@ -220,12 +224,13 @@ void MainWindow::checkVersion(const QString &server_version, const QString &serv
 
 	client->disconnectFromHost();
 
-	static QString link = "https://gitee.com/L-T-Y/QSanguosha-v2";
 	QString text = tr("Server version is %1, client version is %2 <br/>").arg(server_version).arg(client_version);
 	if (server_version > client_version)
 		text.append(tr("Your client version is older than the server's, please update it <br/>"));
 	else
 		text.append(tr("The server version is older than your client version, please ask the server to update<br/>"));
+
+	static QString link = "https://gitee.com/L-T-Y/QSanguosha-v2";
 
 	text.append(tr("Download link : <a href='%1'>%1</a> <br/>").arg(link));
 	QMessageBox::warning(this, tr("Warning"), text);
@@ -235,7 +240,7 @@ void MainWindow::startConnection()
 {
 	Client *client = new Client(this);
 
-	connect(client, SIGNAL(version_checked(QString, QString)), SLOT(checkVersion(QString, QString)));
+	connect(client, SIGNAL(version_checked(QString, QString, int)), SLOT(checkVersion(QString, QString, int)));
 	connect(client, SIGNAL(error_message(QString)), SLOT(networkError(QString)));
 }
 

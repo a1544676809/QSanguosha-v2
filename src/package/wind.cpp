@@ -1087,7 +1087,7 @@ const Card *GuhuoCard::validate(CardUseStruct &card_use) const
 		static QList<const Slash *>cards = Sanguosha->findChildren<const Slash *>();
         foreach (const Slash *slash, cards) {
             QString name = slash->objectName();
-            if (guhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + slash->getPackage())) continue;
+            if (guhuo_list.contains(name) || ServerInfo.BanPackages.contains(slash->getPackage())) continue;
             guhuo_list << name;
         }
 
@@ -1175,14 +1175,14 @@ const Card *GuhuoCard::validateInResponse(ServerPlayer *yuji) const
 		static QList<const Peach *>Peachs = Sanguosha->findChildren<const Peach *>();
         foreach (const Peach *peach, Peachs) {
             QString name = peach->objectName();
-            if (guhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + peach->getPackage())) continue;
+            if (guhuo_list.contains(name) || ServerInfo.BanPackages.contains(peach->getPackage())) continue;
             guhuo_list << name;
             break;
         }
 		static QList<const Analeptic *> anas = Sanguosha->findChildren<const Analeptic *>();
         foreach (const Analeptic *ana, anas) {
             QString name = ana->objectName();
-            if (guhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + ana->getPackage())) continue;
+            if (guhuo_list.contains(name) || ServerInfo.BanPackages.contains(ana->getPackage())) continue;
             guhuo_list << name;
             break;
         }
@@ -1196,7 +1196,7 @@ const Card *GuhuoCard::validateInResponse(ServerPlayer *yuji) const
 		static QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
         foreach (const Slash *slash, slashs) {
             QString name = slash->objectName();
-            if (guhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + slash->getPackage())) continue;
+            if (guhuo_list.contains(name) || ServerInfo.BanPackages.contains(slash->getPackage())) continue;
             guhuo_list << name;
         }
 
@@ -1763,7 +1763,7 @@ const Card *NosGuhuoCard::validate(CardUseStruct &card_use) const
 		static QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
         foreach (const Slash *slash, slashs) {
             QString name = slash->objectName();
-            if (nosguhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + slash->getPackage())) continue;
+            if (nosguhuo_list.contains(name) || ServerInfo.BanPackages.contains(slash->getPackage())) continue;
             nosguhuo_list << name;
         }
 
@@ -1814,14 +1814,14 @@ const Card *NosGuhuoCard::validateInResponse(ServerPlayer *yuji) const
         static QList<const Peach *> peachs = Sanguosha->findChildren<const Peach *>();
         foreach (const Peach *peach, peachs) {
             QString name = peach->objectName();
-            if (nosguhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + peach->getPackage())) continue;
+            if (nosguhuo_list.contains(name) || ServerInfo.BanPackages.contains(peach->getPackage())) continue;
             nosguhuo_list << name;
             break;
         }
         static QList<const Analeptic *> anas = Sanguosha->findChildren<const Analeptic *>();
         foreach (const Analeptic *ana, anas) {
             QString name = ana->objectName();
-            if (nosguhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + ana->getPackage())) continue;
+            if (nosguhuo_list.contains(name) || ServerInfo.BanPackages.contains(ana->getPackage())) continue;
             nosguhuo_list << name;
             break;
         }
@@ -1835,7 +1835,7 @@ const Card *NosGuhuoCard::validateInResponse(ServerPlayer *yuji) const
         static QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
         foreach (const Slash *slash, slashs) {
             QString name = slash->objectName();
-            if (nosguhuo_list.contains(name) || ServerInfo.Extensions.contains("!" + slash->getPackage())) continue;
+            if (nosguhuo_list.contains(name) || ServerInfo.BanPackages.contains(slash->getPackage())) continue;
             nosguhuo_list << name;
         }
 

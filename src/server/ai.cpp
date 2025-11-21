@@ -213,12 +213,43 @@ Card::Suit TrustAI::askForSuit(const QString &)
     return Card::AllSuits[qrand() % 4];
 }
 
-QString TrustAI::askForKingdom()
+QString TrustAI::askForKingdom(QStringList kingdoms)
 {
     ServerPlayer *lord = room->getLord();
-    QStringList kingdoms = Sanguosha->getKingdoms();
-    kingdoms.removeOne("god");
-    if (!lord) return kingdoms.at(qrand() % kingdoms.length());
+    if (lord&&lord!=self){
+		if(isEnemy(lord)){
+			foreach (QString k, kingdoms) {
+				if(k!=lord->getKingdom())
+					return k;
+			}
+		}else{
+			foreach (const Skill *s, lord->getVisibleSkillList()) {
+				if(s->isLordSkill()){
+					foreach (QString k, kingdoms) {
+						if(k==lord->getKingdom())
+							return k;
+					}
+				}
+			}
+		}
+	}
+	qShuffle(kingdoms);
+	foreach (ServerPlayer *p, room->getAlivePlayers()) {
+		foreach (const Skill *s, p->getVisibleSkillList()) {
+			if(s->getDescription(p).contains("势力数")){
+				foreach (QString k, kingdoms) {
+					if(k==p->getKingdom()){
+						if(isEnemy(p))
+							return k;
+					}else{
+						if(isFriend(p))
+							return k;
+					}
+				}
+			}
+		}
+	}
+	return kingdoms.first();/*
     QString role;
 
     switch (self->getRoleEnum()) {
@@ -246,7 +277,7 @@ QString TrustAI::askForKingdom()
         break;
     }
 
-    return role;
+    return role;*/
 }
 
 bool TrustAI::askForSkillInvoke(const QString &, const QVariant &)

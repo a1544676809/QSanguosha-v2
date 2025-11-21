@@ -320,7 +320,7 @@ public:
             QList<ServerPlayer *> jiangweis = room->findPlayersBySkillName(objectName());
             foreach (ServerPlayer *jiangwei, jiangweis) {
                 if (jiangwei->isAlive() && (player == jiangwei || player->isAdjacentTo(jiangwei))
-                    && room->askForSkillInvoke(player, objectName(), QVariant::fromValue(jiangwei))) {
+                    && player->askForSkillInvoke(objectName(),jiangwei,player==jiangwei)) {
                     if (player != jiangwei) {
                         LogMessage log;
                         log.type = "#InvokeOthersSkill";
@@ -594,7 +594,7 @@ public:
     {
         if (triggerEvent == Damaged && player->isAlive()) {
             ServerPlayer *yuji = room->findPlayerBySkillName(objectName());
-            if (yuji && room->askForSkillInvoke(player, objectName(), "choice:" + yuji->objectName())) {
+            if (yuji && player->askForSkillInvoke(objectName(),"choice:"+yuji->objectName(),yuji==player)) {
                 room->broadcastSkillInvoke(objectName());
                 if (yuji != player) {
                     LogMessage log;
@@ -607,18 +607,14 @@ public:
                 }
 
                 int id = room->drawCard();
+                yuji->addToPile("sorcery", id);
                 Card::Suit suit = Sanguosha->getCard(id)->getSuit();
-                bool duplicate = false;
                 foreach (int card_id, yuji->getPile("sorcery")) {
-                    if (Sanguosha->getCard(card_id)->getSuit() == suit) {
-                        duplicate = true;
+                    if (card_id!=id&&Sanguosha->getCard(card_id)->getSuit()==suit) {
+						CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", objectName(), "");
+						room->throwCard(Sanguosha->getCard(id), reason, nullptr);
                         break;
                     }
-                }
-                yuji->addToPile("sorcery", id);
-                if (duplicate) {
-                    CardMoveReason reason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, "", objectName(), "");
-                    room->throwCard(Sanguosha->getCard(id), reason, nullptr);
                 }
             }
         } else if (triggerEvent == TargetConfirming) {

@@ -83,7 +83,7 @@ void CardContainer::fillCards(const QList<int> &card_ids, const QList<int> &disa
         items[i]->setOpacity(1.0);
         items[i]->setHomeOpacity(1.0);
         items[i]->setFlag(QGraphicsItem::ItemIsFocusable);
-        items[i]->setEnabled(!disabled_ids.contains(items[i]->getCard()->getEffectiveId()));
+        items[i]->setEnabled(!disabled_ids.contains(items[i]->getId()));
         items[i]->show();
     }
 }
@@ -131,7 +131,7 @@ QList<CardItem *> CardContainer::removeCardItems(const QList<int> &card_ids, Pla
     foreach (int card_id, card_ids) {
         CardItem *to_take = nullptr;
         foreach (CardItem *item, items) {
-            if (item->getCard()->getId() == card_id) {
+            if (item->getId() == card_id) {
                 to_take = item;
                 break;
             }
@@ -150,10 +150,9 @@ QList<CardItem *> CardContainer::removeCardItems(const QList<int> &card_ids, Pla
             //to_take->showAvatar(m_currentPlayer->getGeneralName());
     }*/
 	foreach (CardItem *item, items) {
-        const Card *card = item->getCard();
-        if (card&&card_ids.contains(card->getId())){
+        if (card_ids.contains(item->getId())){
 			item->setEnabled(false);
-			CardItem *copy = new CardItem(card);
+			CardItem *copy = new CardItem(item->getCard());
 			copy->setPos(mapToScene(item->pos()));
 			copy->setEnabled(false);
 			result.append(copy);
@@ -170,7 +169,7 @@ int CardContainer::getFirstEnabled() const
 {
     foreach (CardItem *card, items) {
         if (card->isEnabled())
-            return card->getCard()->getId();
+            return card->getId();
     }
     return -1;
 }
@@ -188,8 +187,7 @@ void CardContainer::startGongxin(const QList<int> &enabled_ids)
 {
     if (enabled_ids.isEmpty()) return;
     foreach (CardItem *item, items) {
-        const Card *card = item->getCard();
-        if (card && enabled_ids.contains(card->getEffectiveId()))
+        if (enabled_ids.contains(item->getId()))
             connect(item, SIGNAL(double_clicked()), this, SLOT(gongxinItem()));
         else
             item->setEnabled(false);
@@ -206,7 +204,7 @@ void CardContainer::grabItem()
     CardItem *card_item = qobject_cast<CardItem *>(sender());
     if (card_item && !collidesWithItem(card_item)) {
         card_item->disconnect(this);
-        emit item_chosen(card_item->getCard()->getId());
+        emit item_chosen(card_item->getId());
     }
 }
 
@@ -215,7 +213,7 @@ void CardContainer::chooseItem()
     CardItem *card_item = qobject_cast<CardItem *>(sender());
     if (card_item) {
         card_item->disconnect(this);
-        emit item_chosen(card_item->getCard()->getId());
+        emit item_chosen(card_item->getId());
     }
 }
 
@@ -223,7 +221,7 @@ void CardContainer::gongxinItem()
 {
     CardItem *card_item = qobject_cast<CardItem *>(sender());
     if (card_item) {
-        emit item_gongxined(card_item->getCard()->getId());
+        emit item_gongxined(card_item->getId());
         clear();
     }
 }
@@ -358,10 +356,10 @@ void GuanxingBox::reply()
 {
     QList<int> up_cards, down_cards;
     foreach(CardItem *card_item, up_items)
-        up_cards << card_item->getCard()->getId();
+        up_cards << card_item->getId();
 
     foreach(CardItem *card_item, down_items)
-        down_cards << card_item->getCard()->getId();
+        down_cards << card_item->getId();
 
     ClientInstance->onPlayerReplyGuanxing(up_cards, down_cards);
     clear();

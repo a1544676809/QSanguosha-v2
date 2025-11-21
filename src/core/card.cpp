@@ -90,8 +90,8 @@ int Card::getNumber() const
 	if(isVirtualCard()&&subcards.size() == 1)
 		return Sanguosha->getCard(subcards.first())->getNumber();
 	if(objectName().contains("_zhizhe_")){
-		const Card*c = Sanguosha->getCard(m_id);
-		if(c) return c->getNumber();
+		const Card*zhizhe = Sanguosha->getCard(m_id);
+		if(zhizhe) return zhizhe->getNumber();
 	}
 	return 0;
 }
@@ -136,8 +136,8 @@ Card::Suit Card::getSuit() const
 		else if(color == Black) return NoSuitBlack;
 	}
 	if(objectName().contains("_zhizhe_")){
-		const Card*c = Sanguosha->getCard(m_id);
-		if(c) return c->getSuit();
+		const Card*zhizhe = Sanguosha->getCard(m_id);
+		if(zhizhe) return zhizhe->getSuit();
 	}
 	return NoSuit;
 }

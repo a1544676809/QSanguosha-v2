@@ -28,7 +28,7 @@ QList<CardItem *> GenericCardContainer::_createCards(QList<int> card_ids)
 
 CardItem *GenericCardContainer::_createCard(int card_id)
 {
-    CardItem *item = new CardItem(Sanguosha->getCard(card_id));
+    CardItem *item = new CardItem(Sanguosha->getEngineCard(card_id));
     item->setParentItem(this);
     item->setOpacity(0);
     return item;

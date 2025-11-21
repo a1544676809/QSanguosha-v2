@@ -64,10 +64,12 @@ void ClientPlayer::removeCard(int id, Place place)
 	Player::removeCard(id,place);
 	if(place==PlaceHand){
 		hand_ids.removeAll(id);
-		if(hand_ids.isEmpty()&&!hasFlag("S_REASON_SWAP")) known_cards.clear();
+		if(hand_ids.isEmpty()&&!hasFlag("S_REASON_SWAP"))
+			known_cards.clear();
 		else{
 			foreach (const Card *kc, known_cards) {
-				if(kc->getId()==id) known_cards.removeOne(kc);
+				if(kc->getId()==id)
+					known_cards.removeOne(kc);
 			}
 		}
 	}

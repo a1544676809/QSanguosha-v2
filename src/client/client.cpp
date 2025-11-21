@@ -207,7 +207,7 @@ void Client::signup()
         replayer->start();
     else {
         JsonArray arg;
-        arg << Config.value("EnableReconnection", false).toBool();
+        arg << Config.value("EnableReconnection").toBool();
         arg << QString(Config.UserName.toUtf8().toBase64());
         arg << Config.UserAvatar;
         notifyServer(S_COMMAND_SIGNUP, arg);
@@ -255,13 +255,19 @@ void Client::notifyServer(CommandType command, const QVariant &arg)
 void Client::checkVersion(const QVariant &server_version)
 {
     QString version = server_version.toString(), mod_name = "official";
+	int cn = Sanguosha->getCardCount();
     if (version.contains(":")) {
         QStringList texts = version.split(":");
         version = texts.first();
-        mod_name = texts.last();
-    }
+		if(texts.length()>2)
+			mod_name = texts.at(1);
+		cn = texts.last().toInt();
+    }/*
+	QStringList ps;
+	foreach (const Package*p, Sanguosha->getPackages())
+		ps << p->objectName();*/
 
-    emit version_checked(version, mod_name);
+    emit version_checked(version, mod_name, cn);
 }
 
 void Client::setup(const QVariant &setup_json)
@@ -670,7 +676,7 @@ void Client::maxhpChange(const QVariant &change_str)
 {
     JsonArray change = change_str.value<JsonArray>();
     if (change.size() != 2) return;
-    if (!JsonUtils::isString(change[0]) || !JsonUtils::isNumber(change[1])) return;
+    //if (!JsonUtils::isString(change[0]) || !JsonUtils::isNumber(change[1])) return;
 
     QString who = change[0].toString();
     int delta = change[1].toInt();
@@ -702,13 +708,12 @@ void Client::cardLimitation(const QVariant &limit)
     JsonArray args = limit.value<JsonArray>();
     if (args.size() != 4) return;
 
+	QString limit_list = args[1].toString();
+	QString pattern = args[2].toString();
     bool single_turn = args[3].toBool();
-    if (args[1].isNull() && args[2].isNull()) {
+    if (limit_list.isEmpty() && pattern.isEmpty()) {
         Self->clearCardLimitation(single_turn);
     } else {
-        if (!JsonUtils::isString(args[1]) || !JsonUtils::isString(args[2])) return;
-        QString limit_list = args[1].toString();
-        QString pattern = args[2].toString();
         if (args[0].toBool())
             Self->setCardLimitation(limit_list, pattern, single_turn);
         else
@@ -743,7 +748,7 @@ void Client::enableSurrender(const QVariant &enabled)
 void Client::exchangeKnownCards(const QVariant &players)
 {
     JsonArray args = players.value<JsonArray>();
-    if (args.size() != 2 || !JsonUtils::isString(args[0]) || !JsonUtils::isString(args[1])) return;
+    if (args.size() != 2/* || !JsonUtils::isString(args[0]) || !JsonUtils::isString(args[1])*/) return;
     ClientPlayer *a = getPlayer(args[0].toString()), *b = getPlayer(args[1].toString());
     QList<int> a_known, b_known;
     foreach (const Card *card, a->getKnownCards())
@@ -768,7 +773,7 @@ void Client::setKnownCards(const QVariant &set_str)
 void Client::viewGenerals(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (args.size() != 2 || !JsonUtils::isString(args[0])) return;
+    if (args.size() != 2/* || !JsonUtils::isString(args[0])*/) return;
     QStringList names;
     if (!JsonUtils::tryParse(args[1], names)) return;
     QString reason = args[0].toString();
@@ -851,7 +856,7 @@ QString Client::_processCardPattern(const QString &pattern)
 void Client::askForCardOrUseCard(const QVariant &cardUsage)
 {
     JsonArray usage = cardUsage.value<JsonArray>();
-    if (usage.size() < 2 || !JsonUtils::isString(usage[0]) || !JsonUtils::isString(usage[1]))
+    if (usage.size() < 2/* || !JsonUtils::isString(usage[0]) || !JsonUtils::isString(usage[1])*/)
         return;
     QString card_pattern = usage[0].toString();
     _m_roomState.setCurrentCardUsePattern(card_pattern);
@@ -1060,7 +1065,7 @@ void Client::speakToServer(const QString &text)
 void Client::addHistory(const QVariant &history)
 {
     JsonArray args = history.value<JsonArray>();
-    if (args.size() != 2 || !JsonUtils::isString(args[0]) || !JsonUtils::isNumber(args[1])) return;
+    if (args.size() != 2/* || !JsonUtils::isString(args[0]) || !JsonUtils::isNumber(args[1])*/) return;
 
     QString add_str = args[0].toString();
     if (add_str == "pushPile")
@@ -1216,8 +1221,8 @@ void Client::updatePileNum()
 void Client::askForDiscard(const QVariant &reqvar)
 {
     JsonArray req = reqvar.value<JsonArray>();
-    if (req.size() != 6 || !JsonUtils::isNumber(req[0]) || !JsonUtils::isNumber(req[1]) || !JsonUtils::isBool(req[2])
-        || !JsonUtils::isBool(req[3]) || !JsonUtils::isString(req[4]) || !JsonUtils::isString(req[5]))
+    if (req.size() != 6/* || !JsonUtils::isNumber(req[0]) || !JsonUtils::isNumber(req[1]) || !JsonUtils::isBool(req[2])
+        || !JsonUtils::isBool(req[3]) || !JsonUtils::isString(req[4]) || !JsonUtils::isString(req[5])*/)
         return;
 
     discard_num = req[0].toInt();
@@ -1255,8 +1260,8 @@ void Client::askForDiscard(const QVariant &reqvar)
 void Client::askForExchange(const QVariant &exchange)
 {
     JsonArray args = exchange.value<JsonArray>();
-    if (args.size() != 6 || !JsonUtils::isNumber(args[0]) || !JsonUtils::isNumber(args[1]) || !JsonUtils::isBool(args[2])
-        || !JsonUtils::isString(args[3]) || !JsonUtils::isBool(args[4]) || !JsonUtils::isString(args[5]))
+    if (args.size() != 6/* || !JsonUtils::isNumber(args[0]) || !JsonUtils::isNumber(args[1]) || !JsonUtils::isBool(args[2])
+        || !JsonUtils::isString(args[3]) || !JsonUtils::isBool(args[4]) || !JsonUtils::isString(args[5])*/)
         return;
 
     discard_num = args[0].toInt();
@@ -1387,7 +1392,7 @@ void Client::askForSuit(const QVariant &)
 void Client::askForKingdom(const QVariant &arg)
 {
     JsonArray ask = arg.value<JsonArray>();
-    if (ask.length() != 1 || !JsonUtils::isString(ask[0])) return;
+    if (ask.length() != 1/* || !JsonUtils::isString(ask[0])*/) return;
     QString kin = ask[0].toString();
     QStringList kingdoms = kin.isEmpty() ? Sanguosha->getKingdoms() : kin.split("+");
     kingdoms.removeOne("god"); // god kingdom does not really exist
@@ -1398,7 +1403,7 @@ void Client::askForKingdom(const QVariant &arg)
 void Client::askForChoice(const QVariant &ask_str)
 {
     JsonArray ask = ask_str.value<JsonArray>();
-    if (!JsonUtils::isStringArray(ask, 0, 1) || !JsonUtils::isString(ask[2]) || !JsonUtils::isString(ask[3])) return;
+    if (!JsonUtils::isStringArray(ask, 0, 3)) return;
     QString skill_name = ask[0].toString();
     QStringList options = ask[1].toString().split("+");
     QStringList except_options = ask[2].toString().isEmpty() ? QStringList() : ask[2].toString().split("+");
@@ -1410,8 +1415,8 @@ void Client::askForChoice(const QVariant &ask_str)
 void Client::askForCardChosen(const QVariant &ask_str)
 {
     JsonArray ask = ask_str.value<JsonArray>();
-    if (ask.size() != 7 || !JsonUtils::isStringArray(ask, 0, 2)
-        || !JsonUtils::isBool(ask[3]) || !JsonUtils::isNumber(ask[4]) || !JsonUtils::isBool(ask[6]))
+    if (ask.size() != 7/* || !JsonUtils::isStringArray(ask, 0, 2)
+        || !JsonUtils::isBool(ask[3]) || !JsonUtils::isNumber(ask[4]) || !JsonUtils::isBool(ask[6])*/)
         return;
     QString player_name = ask[0].toString();
     QString flags = ask[1].toString();
@@ -1460,7 +1465,7 @@ void Client::setMark(const QVariant &mark_var)
 {
     JsonArray mark_str = mark_var.value<JsonArray>();
     if (mark_str.size() != 3) return;
-    if (!JsonUtils::isString(mark_str[0]) || !JsonUtils::isString(mark_str[1]) || !JsonUtils::isNumber(mark_str[2])) return;
+    //if (!JsonUtils::isString(mark_str[0]) || !JsonUtils::isString(mark_str[1]) || !JsonUtils::isNumber(mark_str[2])) return;
 
     QString who = mark_str[0].toString();
     QString mark = mark_str[1].toString();
@@ -1523,7 +1528,7 @@ void Client::takeAG(const QVariant &take_var)
 {
     JsonArray take = take_var.value<JsonArray>();
     if (take.size() != 3) return;
-    if (!JsonUtils::isNumber(take[1]) || !JsonUtils::isBool(take[2])) return;
+    //if (!JsonUtils::isNumber(take[1]) || !JsonUtils::isBool(take[2])) return;
 
     int card_id = take[1].toInt();
     bool move_cards = take[2].toBool();
@@ -1550,7 +1555,7 @@ void Client::clearAG(const QVariant &)
 void Client::askForSinglePeach(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (args.size() != 2 || !JsonUtils::isString(args[0]) || !JsonUtils::isNumber(args[1])) return;
+    if (args.size() != 2/* || !JsonUtils::isString(args[0]) || !JsonUtils::isNumber(args[1])*/) return;
     ClientPlayer *dying = getPlayer(args[0].toString());
     int peaches = args[1].toInt();
     // @todo: anti-cheating of askForSinglePeach is not done yet!!!
@@ -1601,7 +1606,7 @@ void Client::askForCardShow(const QVariant &requestor)
 void Client::askForAG(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (args.size() != 3 || !JsonUtils::isBool(args[0]) || !JsonUtils::isString(args[1]) || !JsonUtils::isString(args[2])) return;
+    if (args.size() != 3/* || !JsonUtils::isBool(args[0]) || !JsonUtils::isString(args[1]) || !JsonUtils::isString(args[2])*/) return;
     bool refusable = args[0].toBool();
     m_isDiscardActionRefusable = refusable;
 
@@ -1658,7 +1663,7 @@ void Client::alertFocus()
 void Client::showCard(const QVariant &show_str)
 {
     JsonArray show = show_str.value<JsonArray>();
-    if (show.size() != 2 || !JsonUtils::isString(show[0]) || !JsonUtils::isString(show[1]))
+    if (show.size() != 2/* || !JsonUtils::isString(show[0]) || !JsonUtils::isString(show[1])*/)
         return;
 
     QString player_name = show[0].toString();
@@ -1713,7 +1718,7 @@ void Client::askForGuanxing(const QVariant &arg)
 void Client::showAllCards(const QVariant &arg)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (args.size() != 3 || !JsonUtils::isString(args[0]) || !JsonUtils::isBool(args[1]))
+    if (args.size() != 3/* || !JsonUtils::isString(args[0]) || !JsonUtils::isBool(args[1])*/)
         return;
 
     QList<int> card_ids;
@@ -1728,7 +1733,7 @@ void Client::showAllCards(const QVariant &arg)
 void Client::askForGongxin(const QVariant &args)
 {
     JsonArray arg = args.value<JsonArray>();
-    if (arg.size() != 4 || !JsonUtils::isString(arg[0]) || !JsonUtils::isBool(arg[1]))
+    if (arg.size() != 4/* || !JsonUtils::isString(arg[0]) || !JsonUtils::isBool(arg[1])*/)
         return;
 
     QList<int> card_ids;
@@ -1787,8 +1792,7 @@ void Client::askForYiji(const QVariant &ask_str)
         setPromptList(texts);
     } else {
         prompt_doc->setHtml(tr("Please distribute %1 cards %2 as you wish")
-            .arg(count)
-            .arg(m_isDiscardActionRefusable ? "" : tr("to another player")));
+            .arg(count).arg(m_isDiscardActionRefusable ? "" : tr("to another player")));
     }
 
     //@todo: use cards directly rather than the QString
@@ -1807,9 +1811,9 @@ void Client::askForYiji(const QVariant &ask_str)
 void Client::askForPlayerChosen(const QVariant &players)
 {
     JsonArray args = players.value<JsonArray>();
-    if (args.size() != 5) return;
+    if (args.size() != 5) return;/*
     if (!JsonUtils::isString(args[1]) || !args[0].canConvert<JsonArray>()
-		|| !JsonUtils::isNumber(args[3]) || !JsonUtils::isNumber(args[4])) return;
+		|| !JsonUtils::isNumber(args[3]) || !JsonUtils::isNumber(args[4])) return;*/
 
     JsonArray choices = args[0].value<JsonArray>();
     if (choices.size() == 0) return;
@@ -1941,7 +1945,7 @@ void Client::moveFocus(const QVariant &focus)
 void Client::setEmotion(const QVariant &set_str)
 {
     JsonArray set = set_str.value<JsonArray>();
-    if (set.size() != 2 || !JsonUtils::isStringArray(set, 0, 1)) return;
+    if (!JsonUtils::isStringArray(set, 0, 1)) return;
 
     emit emotion_set(set[0].toString(), set[1].toString());
 }
@@ -1964,7 +1968,7 @@ void Client::skillInvoked(const QVariant &arg)
 void Client::animate(const QVariant &animate_str)
 {
 	JsonArray animate = animate_str.value<JsonArray>();
-	if (animate.size() != 3 || !JsonUtils::isNumber(animate[0]) || !JsonUtils::isString(animate[1]) || !JsonUtils::isString(animate[2]))
+	if (animate.size() != 3/* || !JsonUtils::isNumber(animate[0]) || !JsonUtils::isString(animate[1]) || !JsonUtils::isString(animate[2])*/)
 		return;
 	QString arg1 = animate[1].toString();
 	if(arg1.contains(":@sgs")){
@@ -1986,11 +1990,11 @@ void Client::animate(const QVariant &animate_str)
 void Client::setFixedDistance(const QVariant &set_str)
 {
     JsonArray set = set_str.value<JsonArray>();
-    if (set.size() != 4
+    if (set.size() != 4/*
         || !JsonUtils::isString(set[0])
         || !JsonUtils::isString(set[1])
         || !JsonUtils::isNumber(set[2])
-        || !JsonUtils::isBool(set[3])) return;
+        || !JsonUtils::isBool(set[3])*/) return;
 
     ClientPlayer *from = getPlayer(set[0].toString());
     ClientPlayer *to = getPlayer(set[1].toString());
@@ -2008,7 +2012,7 @@ void Client::setFixedDistance(const QVariant &set_str)
 void Client::setAttackRangePair(const QVariant &set_arg)
 {
     JsonArray set = set_arg.value<JsonArray>();
-    if (!JsonUtils::isString(set[0]) || !JsonUtils::isString(set[1]) || !JsonUtils::isBool(set[2]))
+    if (set.size() != 3/*||!JsonUtils::isString(set[0]) || !JsonUtils::isString(set[1]) || !JsonUtils::isBool(set[2])*/)
         return;
 
     ClientPlayer *from = getPlayer(set[0].toString());
@@ -2081,7 +2085,7 @@ void Client::recoverGeneral(const QVariant &recover)
 void Client::revealGeneral(const QVariant &reveal)
 {
     JsonArray args = reveal.value<JsonArray>();
-    if (args.size() != 2 || !JsonUtils::isString(args[0]) || !JsonUtils::isString(args[1])) return;
+    if (args.size() != 2/* || !JsonUtils::isString(args[0]) || !JsonUtils::isString(args[1])*/) return;
     bool self = (args[0].toString() == Self->objectName());
     QString general = args[1].toString();
 

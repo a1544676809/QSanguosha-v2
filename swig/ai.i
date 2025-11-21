@@ -18,7 +18,7 @@ public:
 
 	virtual void activate(CardUseStruct &card_use) = 0;
 	virtual Card::Suit askForSuit(const QString&) = 0;
-	virtual QString askForKingdom() = 0;
+	virtual QString askForKingdom(QStringList kingdoms) = 0;
 	virtual bool askForSkillInvoke(const char *skill_name, const QVariant &data) = 0;
 	virtual QString askForChoice(const char *skill_name, const char *choices, const QVariant &data) = 0;
 	virtual QList<int> askForDiscard(const char *reason, int discard_num, int min_num, bool optional, bool include_equip, const char *pattern = ".") = 0;
@@ -40,7 +40,7 @@ public:
 
 	virtual void activate(CardUseStruct &card_use);
 	virtual Card::Suit askForSuit(const QString&);
-	virtual QString askForKingdom();
+	virtual QString askForKingdom(QStringList kingdoms);
 	virtual bool askForSkillInvoke(const char *skill_name, const QVariant &data);
 	virtual QString askForChoice(const char *skill_name, const char *choices, const QVariant &data);
 	virtual QList<int> askForDiscard(const char *reason, int discard_num, int min_num, bool optional, bool include_equip, const char *pattern = ".");

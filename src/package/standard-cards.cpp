@@ -1205,8 +1205,7 @@ void Dismantlement::onEffect(CardEffectStruct &effect) const
         return;
 
     int card_id = -1;
-    AI *ai = effect.from->getAI();
-    if (!using_2013 || ai)
+    if (!using_2013 || effect.from->getAI())
         card_id = room->askForCardChosen(effect.from, effect.to, flag, objectName(), false, Card::MethodDiscard);
     else {
         if (!effect.to->getEquips().isEmpty())

@@ -16,7 +16,7 @@ struct ServerInfoStruct
     QString GameRuleMode;
     int OperationTimeout;
     int NullificationCountDown;
-    QStringList Extensions;
+    QStringList BanPackages;
     bool RandomSeat;
     bool EnableCheat;
     bool FreeChoose;

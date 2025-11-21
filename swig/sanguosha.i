@@ -4,7 +4,6 @@
 
 //#include "structs.h"
 #include "engine.h"
-//#include "client.h"
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
@@ -276,8 +275,8 @@ public:
 	void setTreasureArea(bool flag);
 	bool hasJudgeArea() const;
 	void setJudgeArea(bool flag);
-	bool canPindian(const Player *target, bool except_self = true) const;
-	bool canPindian(bool except_self = true) const;
+	bool canPindian(const Player *target = nullptr, bool except_self = true) const;
+	/*bool canPindian(bool except_self = true) const;*/
 	bool canBePindianed(bool except_self = true) const;
 	bool isYourFriend(const Player *fri) const;
 	bool isWeidi() const;
@@ -619,6 +618,7 @@ struct CardEffectStruct {
 	bool nullified;
 	bool no_respond;
 	bool no_offset;
+    int extra_effect;
 };
 
 struct SlashEffectStruct {
@@ -671,6 +671,7 @@ struct CardUseStruct {
 	ServerPlayer *who;  //令你使用牌的角色
 	QStringList no_respond_list; //不能被响应
 	QStringList no_offset_list; //不能被抵消
+    int extra_use;
 };
 
 struct CardsMoveStruct {
@@ -1587,9 +1588,9 @@ public:
 	bool askForSkillInvoke(ServerPlayer *player, const char *skill_name, const QVariant &data = QVariant(), bool notify = true);
 	QString askForChoice(ServerPlayer *player, const char *skill_name, const char *choices, const QVariant &data = QVariant(),
 						const char *except_choices = nullptr, const char *tip = nullptr);
-	const Card *askForDiscard(ServerPlayer *target, const char *reason, int discard_num, int min_num,
+	Card *askForDiscard(ServerPlayer *target, const char *reason, int discard_num, int min_num,
 					bool optional = false, bool include_equip = false, const char *prompt = nullptr, const char *pattern = ".", const char *skill_name = nullptr);
-	const Card *askForExchange(ServerPlayer *player, const char *reason, int exchange_num, int min_num,
+	Card *askForExchange(ServerPlayer *player, const char *reason, int exchange_num, int min_num,
 							bool include_equip = false, const char *prompt = nullptr, bool optional = false, const char *pattern = ".");
 	bool askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive);
 	bool useNullified(const Card *use_card);

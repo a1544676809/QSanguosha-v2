@@ -11,7 +11,7 @@ ClientLogBox::ClientLogBox(QWidget *parent)
     setReadOnly(true);
 
     QScrollBar *bar = verticalScrollBar();
-    QFile file("qss/scroll.qss");
+    static QFile file("qss/scroll.qss");
     if (file.open(QIODevice::ReadOnly)) {
         QTextStream stream(&file);
         bar->setStyleSheet(stream.readAll());

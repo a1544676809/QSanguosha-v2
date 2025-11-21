@@ -1516,18 +1516,124 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
+class JieshiCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE JieshiCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
+class BizuCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE BizuCard();
+    void onUse(Room *room, CardUseStruct &use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tos) const;
+};
 
+class JilieCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE JilieCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
+class ShugangCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ShugangCard();
+    void onUse(Room *room, CardUseStruct &use) const;
+};
 
+class DianlunCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE DianlunCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
+class ThJiweiCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ThJiweiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
+class QiaoduiCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE QiaoduiCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
+class JunheCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE JunheCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
+class QuxianCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE QuxianCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
+class ZuoyiCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ZuoyiCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
+class ZhanyanCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ZhanyanCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
+class FuhuiCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE FuhuiCard();
+    bool targetFixed() const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    const Card *validate(CardUseStruct &card_use) const;
+    const Card *validateInResponse(ServerPlayer *player) const;
+};
+
+class MohuaCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MohuaCard();
+    bool targetFixed() const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    const Card *validate(CardUseStruct &card_use) const;
+    const Card *validateInResponse(ServerPlayer *player) const;
+};
 
 
 

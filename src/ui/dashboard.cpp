@@ -747,7 +747,7 @@ void Dashboard::sortHandCards(QList<int>hands)
 	QList<CardItem *>m_hands;
 	foreach(int id, hands){
 		foreach(CardItem *h, m_handCards){
-			if(h->getCard()->getId()==id)
+			if(h->getId()==id)
 				m_hands << h;
 		}
 	}

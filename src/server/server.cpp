@@ -1084,8 +1084,7 @@ QLayout *ServerDialog::createButtonLayout()
 void ServerDialog::onDetectButtonClicked()
 {
 	QHostInfo vHostInfo = QHostInfo::fromName(QHostInfo::localHostName());
-	QList<QHostAddress> vAddressList = vHostInfo.addresses();
-	foreach (QHostAddress address, vAddressList) {
+	foreach (QHostAddress address, vHostInfo.addresses()) {
 		if (!address.isNull() && address != QHostAddress::LocalHost
 			&& address.protocol() == QAbstractSocket::IPv4Protocol) {
 			address_edit->setText(address.toString());
@@ -1464,23 +1463,19 @@ int ServerDialog::config()
 	Config.setValue("RoleChooseX", role_choose_xmode_ComboBox->itemData(role_choose_xmode_ComboBox->currentIndex()).toString());
 	Config.endGroup();
 
-	QSet<QString> ban_packages;
+	Config.BanPackages.clear();
 	foreach (QAbstractButton *checkbox, extension_group->buttons()) {
-		if (!checkbox->isChecked()) {
-			QString package_name = checkbox->objectName();
-			Sanguosha->addBanPackage(package_name);
-			ban_packages.insert(package_name);
-		}
+		if (checkbox->isChecked()) continue;
+		Sanguosha->addBanPackage(checkbox->objectName());
+		Config.BanPackages << checkbox->objectName();
 	}
-
-	Config.BanPackages = ban_packages.values();
 	Config.setValue("BanPackages", Config.BanPackages);
 
 	return accept_type;
 }
 
 Server::Server(QObject *parent)
-	: QObject(parent), created_successfully(true)
+	: QObject(parent)//, created_successfully(true)
 {
 	server = new NativeServerSocket;
 	server->setParent(this);
@@ -1493,7 +1488,7 @@ Server::Server(QObject *parent)
 	//synchronize ServerInfo on the server side to avoid ambiguous usage of Config and ServerInfo
 	ServerInfo.parse(Sanguosha->getSetupString());
 
-	if (!createNewRoom()) created_successfully = false;
+	created_successfully = createNewRoom()!=nullptr;
 
 	connect(server, SIGNAL(new_connection(ClientSocket *)), this, SLOT(processNewConnection(ClientSocket *)));
 }
@@ -1550,21 +1545,19 @@ void Server::processNewConnection(ClientSocket *socket)
 			socket->disconnectFromHost();
 			emit server_message(tr("Forbid the connection of address %1").arg(addr));
 			return;
-		}else
-			addresses.insert(addr);
+		}
+		addresses.insert(addr);
 	}
 
 	connect(socket, SIGNAL(disconnected()), this, SLOT(cleanup()));
-	
+
 	Packet packet(S_SRC_ROOM | S_TYPE_NOTIFICATION | S_DEST_CLIENT, S_COMMAND_CHECK_VERSION);
-	packet.setMessageBody(Sanguosha->getVersion());
+	packet.setMessageBody(QString("%1:%2").arg(Sanguosha->getVersion()).arg(Sanguosha->getCardCount()));
 	socket->send(packet.toString());
 
 	Packet packet2(S_SRC_ROOM | S_TYPE_NOTIFICATION | S_DEST_CLIENT, S_COMMAND_SETUP);
-	QString s = Sanguosha->getSetupString();
-	s.append(QString(":%1").arg(playerCount));
-	packet2.setMessageBody(s);
-	socket->send((packet2.toString()));
+	packet2.setMessageBody(QString("%1:%2").arg(Sanguosha->getSetupString()).arg(playerCount));
+	socket->send(packet2.toString());
 	playerCount++;
 
 	emit server_message(tr("%1 connected").arg(socket->peerName()));
@@ -1616,9 +1609,10 @@ void Server::processRequest(const char *request)
 void Server::cleanup()
 {
 	playerCount--;
-	const ClientSocket *socket = qobject_cast<const ClientSocket *>(sender());
-	if (Config.ForbidSIMC)
+	if (Config.ForbidSIMC){
+		const ClientSocket *socket = qobject_cast<const ClientSocket *>(sender());
 		addresses.remove(socket->peerAddress());
+	}
 }
 
 void Server::signupPlayer(ServerPlayer *player)

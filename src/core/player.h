@@ -200,6 +200,8 @@ public:
 
     bool canDiscard(const Player *to, const QString &flags) const;
     bool canDiscard(const Player *to, int card_id) const;
+    bool canDiscard(const QString &flags, const Player *to = nullptr) const;
+    bool canDiscard(int card_id, const Player *to = nullptr) const;
 
     void addMark(const QString &mark, int add_num = 1);
     void removeMark(const QString &mark, int remove_num = 1);
@@ -259,8 +261,8 @@ public:
     void setTreasureArea(bool flag);
     bool hasJudgeArea() const;
     void setJudgeArea(bool flag);
-    bool canPindian(const Player *target, bool except_self = true) const;
-    bool canPindian(bool except_self = true) const;
+    bool canPindian(const Player *target = nullptr, bool except_self = true) const;
+    //bool canPindian(bool except_self = true) const;
     bool canBePindianed(bool except_self = true) const;
     bool isYourFriend(const Player *fri) const;
     int getChangeSkillState(const QString &skill_name) const;

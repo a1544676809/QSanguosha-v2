@@ -855,7 +855,8 @@ public:
     {
         if (triggerEvent == BeforeGameOverJudge) {
             DeathStruct death = data.value<DeathStruct>();
-			if(death.who==player&&player->getMaxHp()>0&&player->hasSkill(this)&&!player->tag["ChangshiCards"].toStringList().isEmpty()){
+			if(death.who==player&&player->getMaxHp()>0&&player->hasSkill(this)
+				&&!player->tag["ChangshiCards"].toStringList().isEmpty()){
 				room->sendCompulsoryTriggerLog(player,this);
 				room->setPlayerProperty(player,"RestPlayer",true);
 				room->broadcastProperty(player, "alive");
@@ -870,10 +871,10 @@ public:
 				return true;
 			}
         } else if (triggerEvent == EventPhaseStart) {
-            if (player->getPhase() != Player::NotActive || player->isDead()) return false;
+            if (player->getPhase() != Player::NotActive) return false;
 			foreach (ServerPlayer *p, room->getOtherPlayers(player,true)) {
 				if(p->isAlive()) break;
-				else if(p->property("RestPlayer").toBool()&&p->tag["RestTurn"].toInt()<room->getTag("TurnLengthCount").toInt()){
+				if(p->property("RestPlayer").toBool()&&p->tag["RestTurn"].toInt()<room->getTag("TurnLengthCount").toInt()){
 					room->setPlayerProperty(p,"RestPlayer",false);
 					room->sendCompulsoryTriggerLog(p,this);
 					room->revivePlayer(p);
@@ -17998,6 +17999,7 @@ public:
 
     static void BsHaoshiMove(QList<int> ids, bool movein, ServerPlayer *target)
     {
+		if(ids.isEmpty()) return;
 		QList<CardsMoveStruct> moves;
         Room *room = target->getRoom();
         if (movein) {

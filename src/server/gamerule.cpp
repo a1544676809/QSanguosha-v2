@@ -271,7 +271,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}
 		//room->getThread()->trigger(GameStart, room, room->getCurrent());
 		foreach (int id, room->getDrawPile())
-			Sanguosha->getCard(id)->setFlags("-visible");
+			room->setCardFlag(id,"-visible");
         break;
     }
     case TurnStart: {
@@ -646,7 +646,15 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			card_use = data.value<CardUseStruct>();
 		}
 		room->setTag("UseHistory"+card_use.card->toString(),data);
-		card_use.card->use(room, card_use.from, card_use.to);
+		for (int i=0;i<=card_use.extra_use;i++){
+			card_use.card->use(room, card_use.from, card_use.to);
+			foreach(ServerPlayer *p, card_use.to){
+				if(p->isAlive()) continue;
+				card_use.to.removeOne(p);
+			}
+			if(card_use.to.isEmpty()) break;
+		}
+		
         break;
     }
     case TargetSpecifying: {
@@ -1067,8 +1075,12 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			}
 			room->getThread()->trigger(CardOnEffect, room, effect.to, data);
 		}
-		if (effect.to->isAlive())
-			effect.card->onEffect(effect);
+		for (int i=0;i<=effect.extra_effect;i++){
+			if (effect.to->isAlive())
+				effect.card->onEffect(effect);
+			else
+				break;
+		}
         break;
     }
     case SlashEffected: {
@@ -1222,11 +1234,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             room->sendJudgeResult(judge);
             room->getThread()->delay(Config.S_JUDGE_LONG_DELAY);
         }
-		Card*card = Sanguosha->cloneCard(judge->card);
-		card->setId(-1);//克隆判定牌以达到保留判定牌信息
-		judge->card = card;
-		data.setValue(judge);
-		card->deleteLater();
+		judge->card = Sanguosha->cloneCard(judge->card);
+		data.setValue(judge);//克隆判定牌以达到保留判定牌信息
         break;
     }
     case FinishJudge: {
@@ -1237,6 +1246,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             reason.m_useStruct.card = judge->card;//这样可以知道这是生效后的判定牌
             room->moveCardTo(judge->card, nullptr, Player::DiscardPile, reason, true);
         }
+		if(judge->card->parent()) break;
+		((Card*)judge->card)->deleteLater();
         break;
     }
     case ChoiceMade: {
@@ -1264,15 +1275,14 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		if (move.to == player && move.to_place == Player::PlaceHand){
 			QString name = player->property("Suijiyingbian").toString();
 			if(name.isEmpty()) break;
-			foreach (int id, move.card_ids) {
-				if(!player->handCards().contains(id)) continue;
-				const Card *c = Sanguosha->getCard(id);
-				if (c->isKindOf("Suijiyingbian")||c->getSkillName()=="suijiyingbian"){
-					Card *clone = Sanguosha->cloneCard(name,c->getSuit(),c->getNumber());
+			foreach (const Card *h, player->getHandcards()) {
+				if(!move.card_ids.contains(h->getId())) continue;
+				if (h->isKindOf("Suijiyingbian")||h->getSkillName()=="suijiyingbian"){
+					Card *clone = Sanguosha->cloneCard(name,h->getSuit(),h->getNumber());
 					clone->setSkillName("suijiyingbian");
-					WrappedCard *w_card = Sanguosha->getWrappedCard(id);
+					WrappedCard *w_card = Sanguosha->getWrappedCard(h->getId());
 					w_card->takeOver(clone);
-					room->notifyUpdateCard(player,id,w_card);
+					room->notifyUpdateCard(player,h->getId(),w_card);
 				}
 			}
 		}else if (move.from == player && move.from_places.contains(Player::PlaceHand)) {

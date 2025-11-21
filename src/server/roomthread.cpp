@@ -55,7 +55,7 @@ QString DamageStruct::getReason() const
 
 CardEffectStruct::CardEffectStruct()
 	: card(nullptr), offset_card(nullptr), offset_num(1), from(nullptr), to(nullptr), multiple(false),
-	nullified(false), no_respond(false), no_offset(false)
+	nullified(false), no_respond(false), no_offset(false), extra_effect(0)
 {
 }
 
@@ -174,19 +174,19 @@ PhaseChangeStruct::PhaseChangeStruct()
 
 CardUseStruct::CardUseStruct()
 	: card(nullptr), from(nullptr), m_isOwnerUse(true),
-	m_addHistory(true), whocard(nullptr), who(nullptr)
+	m_addHistory(true), whocard(nullptr), who(nullptr), extra_use(0)
 {
 }
 
 CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, QList<ServerPlayer *> to, bool isOwnerUse, const Card *whocard, ServerPlayer *who)
 	: card(card), from(from), to(to), m_isOwnerUse(isOwnerUse),
-	m_addHistory(true), whocard(whocard), who(who)
+	m_addHistory(true), whocard(whocard), who(who), extra_use(0)
 {
 }
 
 CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer *target, bool isOwnerUse, const Card *whocard, ServerPlayer *who)
 	: card(card), from(from), m_isOwnerUse(isOwnerUse),
-	m_addHistory(true), whocard(whocard), who(who)
+	m_addHistory(true), whocard(whocard), who(who), extra_use(0)
 {
 	if (target) this->to << target;
 }

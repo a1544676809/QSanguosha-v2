@@ -466,11 +466,11 @@ void Room::sendJudgeResult(const JudgeStruct *judge)
 
 static QList<int> intReverse(QList<int> &ids)
 {
-	QList<int> ids2;
-	while(ids.length()>0)
-		ids2 << ids.takeLast();
-	ids = ids2;
-	return ids2;
+	QList<int> ids2 = ids;
+	ids.clear();
+	while(ids2.length()>0)
+		ids << ids2.takeLast();
+	return ids;
 }
 
 QList<int> Room::getNCards(int n, bool update_pile_number, bool isTop)
@@ -478,7 +478,7 @@ QList<int> Room::getNCards(int n, bool update_pile_number, bool isTop)
 	QList<int> card_ids;
 	for (int i = 0; i < n; i++)
 		card_ids << drawCard(isTop);
-	if(!isTop) intReverse(card_ids);
+	if(!isTop&&n>1) intReverse(card_ids);
 
 	if (update_pile_number)
 		doBroadcastNotify(S_COMMAND_UPDATE_PILE, m_drawPile->length());
@@ -4826,10 +4826,10 @@ void Room::moveCardsAtomic(QList<CardsMoveStruct> cards_moves, bool visible, boo
 
 void Room::moveCardsToEndOfDrawpile(ServerPlayer *player, QList<int> card_ids, const QString &skill_name, bool visible, bool guanxing)
 {
+	if(card_ids.isEmpty()) return;
 	QList<CardsMoveStruct> moves;
 	moves << CardsMoveStruct(card_ids, nullptr, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_PUT_END, player->objectName(), skill_name, ""));
 	moves = _breakDownCardMoves(moves);
-	if(moves.isEmpty()) return;
 	QList<CardsMoveOneTimeStruct> moveOneTimes = _mergeMoves(moves);
 	for (int i = 0; i < moveOneTimes.length(); i++){
 		QVariant data = QVariant::fromValue(moveOneTimes[i]);
@@ -5764,7 +5764,7 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason, QString
 	if (ai){
 		if (ends) result = ai->askForChoice(reason, gkd, QVariant());
 		else if (!reason.isEmpty()) result = ai->askForChoice(reason, kingdoms.join("+"), QVariant());
-		else result = ai->askForKingdom();
+		else result = ai->askForKingdom(_all);
 	} else {
 		JsonArray arg;
 		if (ends) arg << gkd;
@@ -5781,7 +5781,7 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason, QString
 			if(ai){
 				if (ends) result = ai->askForChoice(reason, gkd, QVariant());
 				else if (!reason.isEmpty()) result = ai->askForChoice(reason, kingdoms.join("+"), QVariant());
-				else result = ai->askForKingdom();
+				else result = ai->askForKingdom(_all);
 			}
 		}
 	}
@@ -5800,7 +5800,7 @@ QString Room::askForKingdom(ServerPlayer *player, const QString &reason, const Q
 	return askForKingdom(player,reason,kingdoms.split("+"),send_log);
 }
 
-const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int discard_num, int min_num,
+Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int discard_num, int min_num,
 	bool optional, bool include_equip, const QString &prompt, const QString &pattern, const QString &skill_name)
 {
 	if (!player->isAlive())
@@ -5834,10 +5834,10 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 			if (Config.AIDelay>timer.elapsed())
 				thread->delay(Config.AIDelay-timer.elapsed());
 		} else {
+			to_discard.clear();
 			JsonArray ask_str;
 			ask_str << discard_num << min_num << optional << include_equip << prompt << pattern;
 			if(doRequest(player, S_COMMAND_DISCARD_CARD, ask_str, true)){
-				to_discard.clear();
 				JsonUtils::tryParse(player->getClientReply(),to_discard);
 			}else{
 				ai = player->getAI();
@@ -5880,9 +5880,8 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 		log.card_str = ListI2S(to_discard).join("+");
 		sendLog(log);
 		//player->peiyin(skill_name);
-		CardsMoveStruct move(to_discard, nullptr, Player::DiscardPile, mreason);
 		notifySkillInvoked(player, skill_name);
-		moveCardsAtomic(move, true);
+		moveCardsAtomic(CardsMoveStruct(to_discard, nullptr, Player::DiscardPile, mreason), true);
 	}
 	DummyCard *dummy_card = new DummyCard(to_discard);
 	QVariant data = QString("cardDiscard:%1:%2").arg(reason).arg(dummy_card->toString());
@@ -5891,7 +5890,7 @@ const Card *Room::askForDiscard(ServerPlayer *player, const QString &reason, int
 	return dummy_card;
 }
 
-const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, int exchange_num, int min_num,
+Card *Room::askForExchange(ServerPlayer *player, const QString &reason, int exchange_num, int min_num,
 	bool include_equip, const QString &prompt, bool optional, const QString &pattern)
 {
 	if (!player->isAlive())
@@ -5902,15 +5901,25 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
 	int num = player->getCardCount(include_equip);
 	if(num<1) return nullptr;
 	min_num = qMin(min_num, exchange_num);
+	QList<const Card *> cards = player->getHandcards();
+	if (include_equip) cards << player->getEquips();
+	QList<int> to_exchange;
 
-	if (!optional && num <= min_num){
-		DummyCard *card = new DummyCard;
-		card->addSubcards(player->getCards(include_equip?"he":"h"));
-		card->deleteLater();
-		return card;
+	if (!optional){
+		foreach(const Card *card, cards){
+			if(Sanguosha->matchExpPattern(pattern,player,card)){
+				to_exchange << card->getId();
+				if(to_exchange.length()>min_num) break;
+			}
+		}
+		if(to_exchange.length()<=min_num){
+			if(to_exchange.isEmpty()) return nullptr;
+			DummyCard *card = new DummyCard(to_exchange);
+			card->deleteLater();
+			return card;
+		}
 	}
 
-	QList<int> to_exchange;
 	AI *ai = player->getAI();
 	player->setFlags("Global_AIDiscardExchanging");
 	if (ai){// share the same callback interface
@@ -5920,6 +5929,7 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
 		if (Config.AIDelay>timer.elapsed())
 			thread->delay(Config.AIDelay-timer.elapsed());
 	} else {
+		to_exchange.clear();
 		JsonArray exchange_str;
 		exchange_str << exchange_num << min_num << include_equip << prompt << optional << pattern;
 		if (doRequest(player, S_COMMAND_EXCHANGE_CARD, exchange_str, true))
@@ -5932,11 +5942,9 @@ const Card *Room::askForExchange(ServerPlayer *player, const QString &reason, in
 	}
 	player->setFlags("-Global_AIDiscardExchanging");
 	if (to_exchange.length()<min_num&&!optional){
-		QList<const Card *> cards = player->getHandcards();
-		if (include_equip) cards << player->getEquips();
 		foreach(const Card *card, cards){
 			if(to_exchange.contains(card->getId())) continue;
-			if(Sanguosha->matchExpPattern(pattern,player, card)){
+			if(Sanguosha->matchExpPattern(pattern,player,card)){
 				to_exchange << card->getId();
 				if(to_exchange.length()>=min_num) break;
 			}
@@ -7108,6 +7116,7 @@ bool Room::moveField(ServerPlayer *player, const QString &reason, bool optional,
 					continue;
 			}
 			has = false;
+			break;
 		}
 		if (has)
 			disabled_ids << c->getId();
@@ -7242,9 +7251,7 @@ void Room::ignoreCards(ServerPlayer *player, QList<int> ids)
 
 void Room::ignoreCards(ServerPlayer *player, int id)
 {
-	QList<int> ids;
-	ids << id;
-	return ignoreCards(player, ids);
+	return ignoreCards(player, QList<int>() << id);
 }
 
 void Room::ignoreCards(ServerPlayer *player, const Card *card)

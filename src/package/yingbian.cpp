@@ -212,7 +212,7 @@ public:
         foreach (const NatureSlash *slash, slashs) {
             QString name = slash->objectName();
             if (name.startsWith("_") || name == use.card->objectName()) continue;
-            if (!ServerInfo.Extensions.contains("!" + slash->getPackage()) && !choices.contains(slash->objectName())) {
+            if (!ServerInfo.BanPackages.contains(slash->getPackage()) && !choices.contains(slash->objectName())) {
                 bool can_use = true;
 
                 Card *card = Sanguosha->cloneCard(name);

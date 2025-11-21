@@ -115,9 +115,9 @@ void GongqiaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	QStringList info;
 	info << choice << getSuitString() << QString::number(getNumber());
 	room->setTag("ZhizheFilter_" + QString::number(getEffectiveId()), info.join("+"));
+	source->addMark("gongqiaoEquip"+QString::number(getEffectiveId()));
 
-	foreach (ServerPlayer *p, room->getPlayers())
-		room->acquireSkill(p, "#zhizhe");
+    room->acquireSkill(source, "#zhizhe");
 	room->moveCardsAtomic(exchangeMove, true);
 }
 
@@ -152,7 +152,7 @@ class Gongqiao : public TriggerSkill
 public:
 	Gongqiao() : TriggerSkill("gongqiao")
 	{
-		events << PreHpRecover << ConfirmDamage << CardFinished;
+		events << PreHpRecover << ConfirmDamage << CardFinished << CardsMoveOneTime;
 		view_as_skill = new GongqiaoVs;
 	}
 	bool triggerable(const ServerPlayer *target) const
@@ -171,6 +171,16 @@ public:
 						recover.recover++;
 						data.setValue(recover);
 						break;
+					}
+				}
+			}
+		}else if(event==CardsMoveOneTime){
+			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.from_places.contains(Player::PlaceEquip)&&move.from==player){
+				foreach (int id, move.card_ids){
+					if(player->getMark("gongqiaoEquip"+QString::number(id))>0){
+						player->setMark("gongqiaoEquip"+QString::number(id),0);
+						room->removeTag("ZhizheFilter_"+QString::number(id));
 					}
 				}
 			}

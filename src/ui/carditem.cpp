@@ -47,11 +47,13 @@ void CardItem::setCard(const Card *card)
 {
     if (!card) return;
 	m_cardId = card->getId();
-    if (card->isKindOf("Xumou")) return;
-	const Card *engineCard = Sanguosha->getEngineCard(m_cardId);
-	if (engineCard->objectName().contains("_zhizhe_")) engineCard = card;
-	setObjectName(engineCard->objectName());
-	QString description = engineCard->getDescription();
+	const Card *c = Sanguosha->getCard(m_cardId);
+	if(c){
+		if(c->isKindOf("Xumou")) return;
+		if(card->objectName().contains("_zhizhe_")) card = c;
+	}
+	setObjectName(card->objectName());
+	QString description = card->getDescription();
 	if (m_isShiny) description = QString("<font color=#FF0000>%1</font>").arg(description);
 	setToolTip(description);
 }

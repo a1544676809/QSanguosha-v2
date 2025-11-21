@@ -611,10 +611,8 @@ void Player::removeEquip(const Card *equip)
     //const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
     //Q_ASSERT(card != nullptr);
     foreach (const EquipCard *e, equips) {
-        if (e->getEffectiveId()==equip->getEffectiveId()){
+        if (e->getId()==equip->getId())
 			equips.removeAll(e);
-			break;
-		}
     }
 	/*switch (card->location()) {
     case EquipCard::WeaponLocation: weapon = nullptr; break;
@@ -910,7 +908,7 @@ QList<int> Player::getJudgingAreaID() const
 {
     QList<int>ids;
     foreach(const Card *j, judging_area)
-        ids << j->getEffectiveId();
+        ids << j->getId();
     return ids;
 }
 
@@ -992,8 +990,8 @@ bool Player::canDiscard(const Player *to, const QString &flags) const
 {
     if (!to || isDead() || to->isDead()) return false;
     if (flags.contains("h")){
-		foreach (const Card *card, to->getHandcards())
-			if (canDiscard(to,card->getEffectiveId())) return true;
+		foreach (const Card *h, to->getHandcards())
+			if (canDiscard(to,h->getId())) return true;
 	}
     if (flags.contains("e")){
 		foreach (int id, to->getEquipsId())
@@ -1012,6 +1010,18 @@ bool Player::canDiscard(const Player *to, int card_id) const
 	return Sanguosha->isCardLimited(this,Sanguosha->getCard(card_id),Card::MethodDiscard)==nullptr;
 }
 
+bool Player::canDiscard(const QString &flags, const Player *to) const
+{
+	if(to==nullptr) to = this;
+	return canDiscard(to,flags);
+}
+
+bool Player::canDiscard(int card_id, const Player *to) const
+{
+	if(to==nullptr) to = this;
+	return canDiscard(to,card_id);
+}
+
 void Player::addDelayedTrick(const Card *trick)
 {
     judging_area << trick;
@@ -1020,7 +1030,7 @@ void Player::addDelayedTrick(const Card *trick)
 void Player::removeDelayedTrick(const Card *trick)
 {
     foreach (const Card *j, judging_area) {
-        if (j->getEffectiveId() == trick->getEffectiveId())
+        if (j->getId() == trick->getId())
             judging_area.removeOne(j);
     }
 }
@@ -1140,8 +1150,7 @@ bool Player::pileOpen(const QString &pile_name, const QString &player) const
 void Player::setPileOpen(const QString &pile_name, const QString &player)
 {
     if(player==".") pile_open[pile_name].clear();
-	else if (!pile_open[pile_name].contains(player))
-		pile_open[pile_name].append(player);
+	else pile_open[pile_name].append(player);
 }
 
 QList<int> Player::getHandPile() const
@@ -1165,15 +1174,16 @@ int Player::getSlashCount() const
         + history.value("ThunderSlash", 0)
         + history.value("FireSlash", 0)
         + history.value("IceSlash", 0);*/
+    static QStringList classnames;
+	if(classnames.isEmpty()){
+		foreach (const Slash *slash, Sanguosha->findChildren<const Slash *>()) {
+			if (classnames.contains(slash->getClassName())) continue;
+			classnames << slash->getClassName();
+		}
+	}
     int count = 0;
-    QStringList classnames;
-	static QList<const Slash *> slashs = Sanguosha->findChildren<const Slash *>();
-    foreach (const Slash *slash, slashs) {
-        QString classname = slash->getClassName();
-        if (classnames.contains(classname)) continue;
+    foreach (QString classname, classnames)
         count += history.value(classname, 0);
-        classnames << classname;
-    }
     return count;
 }
 
@@ -1341,8 +1351,9 @@ void Player::removeCardLimitation(const QString &limit_list, const QString &patt
 
 void Player::clearCardLimitation(bool single_turn)
 {
-    QList<Card::HandlingMethod> limit_type;
-    limit_type << Card::MethodUse << Card::MethodResponse << Card::MethodDiscard
+    static QList<Card::HandlingMethod> limit_type;
+	if(limit_type.isEmpty())
+		limit_type << Card::MethodUse << Card::MethodResponse << Card::MethodDiscard
         << Card::MethodRecast << Card::MethodPindian << Card::MethodIgnore << Card::MethodEffect;
     foreach(Card::HandlingMethod method, limit_type){
         foreach (QString pattern, card_limitation[method]) {
@@ -1396,38 +1407,35 @@ void Player::removeQinggangTag(const Card *card)
 
 void Player::copyFrom(Player *p)
 {
-    Player *b = this;
-    Player *a = p;
+    marks = QMap<QString, int>(p->marks);
+    piles = QMap<QString, QList<int> >(p->piles);
+    acquired_skills = QStringList(p->acquired_skills);
+    flags = QSet<QString>(p->flags);
+    history = QHash<QString, int>(p->history);
+    m_gender = p->m_gender;
 
-    b->marks = QMap<QString, int>(a->marks);
-    b->piles = QMap<QString, QList<int> >(a->piles);
-    b->acquired_skills = QStringList(a->acquired_skills);
-    b->flags = QSet<QString>(a->flags);
-    b->history = QHash<QString, int>(a->history);
-    b->m_gender = a->m_gender;
+    hp = p->hp;
+    max_hp = p->max_hp;
+    kingdom = p->kingdom;
+    role = p->role;
+    seat = p->seat;
+    alive = p->alive;
 
-    b->hp = a->hp;
-    b->max_hp = a->max_hp;
-    b->kingdom = a->kingdom;
-    b->role = a->role;
-    b->seat = a->seat;
-    b->alive = a->alive;
+    phase = p->phase;/*
+    weapon = p->weapon;
+    armor = p->armor;
+    defensive_horse = p->defensive_horse;
+    offensive_horse = p->offensive_horse;
+    treasure = p->treasure;*/
+    equip_area = p->equip_area;
+    equips = p->equips;
+    face_up = p->face_up;
+    chained = p->chained;
+    judging_area = QList<const Card*>(p->judging_area);
+    fixed_distance = QMultiHash<const Player *, int>(p->fixed_distance);
+    card_limitation = QMap<Card::HandlingMethod, QStringList>(p->card_limitation);
 
-    b->phase = a->phase;/*
-    b->weapon = a->weapon;
-    b->armor = a->armor;
-    b->defensive_horse = a->defensive_horse;
-    b->offensive_horse = a->offensive_horse;
-    b->treasure = a->treasure;*/
-    b->equip_area = a->equip_area;
-    b->equips = a->equips;
-    b->face_up = a->face_up;
-    b->chained = a->chained;
-    b->judging_area = QList<const Card*>(a->judging_area);
-    b->fixed_distance = QMultiHash<const Player *, int>(a->fixed_distance);
-    b->card_limitation = QMap<Card::HandlingMethod, QStringList>(a->card_limitation);
-
-    b->tag = QVariantMap(a->tag);
+    tag = QVariantMap(p->tag);
 }
 
 QList<const Player *> Player::getSiblings(bool include_self) const
@@ -1572,11 +1580,20 @@ void Player::setJudgeArea(bool flag)
 
 bool Player::canPindian(const Player *target, bool except_self) const
 {
-    if (isDead() || isKongcheng() || !target || target->isDead() || target->isKongcheng()) return false;
-    if (except_self && this == target) return false;
-    return !isPindianProhibited(target);
+    if (isKongcheng()) return false;
+    if(target){
+		if (except_self && this == target) return false;
+		if (target->isKongcheng()) return false;
+		return !isPindianProhibited(target);
+	}else{
+		foreach (const Player *p, getAliveSiblings(!except_self)) {
+			if (canPindian(p))
+				return true;
+		}
+	}
+    return false;
 }
-
+/*
 bool Player::canPindian(bool except_self) const
 {
     if (isDead() || isKongcheng()) return false;
@@ -1585,13 +1602,13 @@ bool Player::canPindian(bool except_self) const
             return true;
     }
     return false;
-}
+}*/
 
 bool Player::canBePindianed(bool except_self) const
 {
-    if (isDead() || isKongcheng()) return false;
+    if (isKongcheng()) return false;
     foreach (const Player *p, getAliveSiblings(!except_self)) {
-        if (p->canPindian(this, except_self))
+        if (p->canPindian(this))
             return true;
     }
     return false;
@@ -1732,7 +1749,7 @@ void Player::removeCard(int id, Place place)
     switch (place) {
     case PlaceHand: {
 		foreach (const Card *h, handcards) {
-			if(h->getEffectiveId()==id)
+			if(h->getId()==id)
 				handcards.removeOne(h);
 		}
         break;
@@ -1766,7 +1783,7 @@ void Player::addCard(int id, Place place)
     switch (place) {
     case PlaceHand: {
 		foreach (const Card *h, handcards) {
-			if(h->getEffectiveId()==id)
+			if(h->getId()==id)
 				return;
 		}
         handcards << Sanguosha->getCard(id);
@@ -1808,12 +1825,12 @@ bool Player::isLastHandCard(const Card *card, bool contain) const
 
 int Player::getHandcardNum() const
 {
-    return handcards.size();
+    return handcards.length();
 }
 
 int Player::getRandomHandCardId() const
 {
-    const Card * c = getRandomHandCard();
+    const Card *c = getRandomHandCard();
 	if (c) return c->getEffectiveId();
 	return -1;
 }
@@ -1836,7 +1853,7 @@ void Player::sortHandCards(const QString &hands)
 
 void Player::sortHandCards(QList<int>hands)
 {
-    if(hands.isEmpty()) return;
+    if(hands.length()!=handcards.length()) return;
 	handcards.clear();
 	foreach (int id, hands)
 		handcards << Sanguosha->getCard(id);

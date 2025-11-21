@@ -3277,7 +3277,7 @@ public:
 			if (c->isKindOf("Slash"))
 				name = "slash";
 
-			int guess = p->askForSkillInvoke("jinxiongshu_guess", QString("jinxiongshu_guess:%1::%2").arg(player->objectName()).arg(name)) ? 2 : 1;
+			int guess = p->askForSkillInvoke("jinxiongshu_guess", QString("jinxiongshu_guess:%1::%2").arg(player->objectName()).arg(name),false) ? 2 : 1;
 			room->setPlayerMark(p, "jinxiongshu_show_" + name + "-PlayClear", guess);
 		}
 		return false;

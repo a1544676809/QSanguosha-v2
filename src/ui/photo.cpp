@@ -220,7 +220,7 @@ bool Photo::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStruct &
         addEquips(card_items);
     } else if (moveInfo.to_place == Player::PlaceDelayedTrick) {
         addDelayedTricks(card_items);
-    } else if (moveInfo.to_place == Player::PlaceHand) {
+    } else if (moveInfo.to_place==Player::PlaceHand||moveInfo.to_place==Player::PlaceSpecial) {
         updateHandcardNum();
 		return true;
     }

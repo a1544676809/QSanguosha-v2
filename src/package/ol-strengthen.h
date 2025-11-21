@@ -80,6 +80,13 @@ public:
     OLStYJ2014Package();
 };
 
+class OLStYC2016Package : public Package
+{
+    Q_OBJECT
+
+public:
+    OLStYC2016Package();
+};
 
 
 
@@ -318,14 +325,34 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
-class OlQingjianCard : public SkillCard
+class OLQingjianCard : public SkillCard
 {
     Q_OBJECT
 
 public:
-    Q_INVOKABLE OlQingjianCard();
+    Q_INVOKABLE OLQingjianCard();
     void onUse(Room *room, CardUseStruct &card_use) const;
 };
+
+class OLJiaozhaoCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OLJiaozhaoCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+
+
+
+
+
+
+
+
+
+
 
 
 #endif

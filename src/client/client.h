@@ -303,7 +303,7 @@ private slots:
     void onPlayerChooseRole3v3();
 
 signals:
-    void version_checked(const QString &version_number, const QString &mod_name);
+    void version_checked(const QString &version_number, const QString &mod_name, int card_num);
     void server_connected();
     void error_message(const QString &msg);
     void player_added(ClientPlayer *new_player);

@@ -1414,15 +1414,10 @@ void ServerPlayer::gainAnExtraTurn(QList<Phase> phases)
 
 void ServerPlayer::copyFrom(ServerPlayer *sp)
 {
-	ServerPlayer *b = this;
-	ServerPlayer *a = sp;
-
-	//b->handcards = QList<const Card *>(a->handcards);
-	b->phases = QList<ServerPlayer::Phase>(a->phases);
-	b->selected = QStringList(a->selected);
-
-	Player *c = b;
-	c->copyFrom(a);
+	Player::copyFrom(sp);
+	//handcards = QList<const Card *>(sp->handcards);
+	phases = QList<ServerPlayer::Phase>(sp->phases);
+	selected = QStringList(sp->selected);
 }
 
 bool ServerPlayer::CompareByActionOrder(ServerPlayer *a, ServerPlayer *b)
@@ -1709,24 +1704,22 @@ void ServerPlayer::enterYinniState(int type)
 int ServerPlayer::getDerivativeCard(const QString &card_name, Place place, bool visible) const
 {
 	foreach (int id, Sanguosha->getRandomCards(true)) {
-		const Card *card = Sanguosha->getCard(id);
+		const Card *card = Sanguosha->getEngineCard(id);
 		if (card->objectName() != card_name || room->getCardOwner(id)) continue;
 		if (place == PlaceTable) return id;
 		CardMoveReason reason(CardMoveReason::S_REASON_EXCLUSIVE, objectName());
 		QList<CardsMoveStruct> moves;
-		if (card->isKindOf("EquipCard")) {
-			if (place == PlaceEquip){
-				reason.m_reason = CardMoveReason::S_REASON_PUT;
+		if(place == PlaceEquip){
+			if(card->isKindOf("EquipCard")){
 				const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
 				if(!hasEquipArea(equip->location())) return id;
 				equip = getEquip(equip->location());
-				if(equip) moves << CardsMoveStruct(equip->getEffectiveId(), nullptr, DiscardPile, reason);
-			}
-			moves << CardsMoveStruct(id, (Player *)this, place, reason);
-		} else {
-			if (place == PlaceEquip) return id;
-			moves << CardsMoveStruct(id, (Player *)this, place, reason);
+				reason.m_reason = CardMoveReason::S_REASON_PUT;
+				if(equip) moves << CardsMoveStruct(equip->getId(), nullptr, DiscardPile, reason);
+			}else
+				return id;
 		}
+		moves << CardsMoveStruct(id, (Player *)this, place, reason);
 		room->moveCardsAtomic(moves, visible);
 		return id;
 	}

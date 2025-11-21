@@ -4998,7 +4998,7 @@ void RoomScene::showPindianBox(const QString &from_name, int from_id, const QStr
 		pindian_to_card = nullptr;
 	}
 
-	pindian_from_card = new CardItem(Sanguosha->getCard(from_id));
+	pindian_from_card = new CardItem(Sanguosha->getEngineCard(from_id));
 	pindian_from_card->setParentItem(pindian_box);
 	pindian_from_card->setPos(QPointF(28 + pindian_from_card->boundingRect().width() / 2, 44 + pindian_from_card->boundingRect().height() / 2));
 	//pindian_from_card->setFlag(QGraphicsItem::ItemIsMovable, false);
@@ -5006,7 +5006,7 @@ void RoomScene::showPindianBox(const QString &from_name, int from_id, const QStr
 	pindian_from_card->setFootnote(ClientInstance->getPlayerName(from_name));
 	//pindian_to_card->showAvatar(ClientInstance->getPlayer(from_name)->getGeneralName());
 
-	pindian_to_card = new CardItem(Sanguosha->getCard(to_id));
+	pindian_to_card = new CardItem(Sanguosha->getEngineCard(to_id));
 	pindian_to_card->setParentItem(pindian_box);
 	pindian_to_card->setPos(QPointF(126 + pindian_to_card->boundingRect().width() / 2, 44 + pindian_to_card->boundingRect().height() / 2));
 	//pindian_to_card->setFlag(QGraphicsItem::ItemIsMovable, false);

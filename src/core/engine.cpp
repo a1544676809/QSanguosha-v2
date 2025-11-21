@@ -532,6 +532,7 @@ void Engine::addPackage(Package*package)
         cards << card;
 		if(name2cards.contains(card->objectName())) continue;
 		name2cards.insert(card->objectName(), card);
+		if(card->objectName()=="slash") name2cards.insert("normal_slash", card);
 		if(name2cards.contains(card->getClassName())) continue;
 		name2cards.insert(card->getClassName(), card);/*
         if (card->inherits("LuaBasicCard")) {
@@ -599,13 +600,13 @@ void Engine::addPackage(Package*package)
 
 void Engine::addBanPackage(const QString &package_name)
 {
-    ban_package.insert(package_name);
+    ban_package << package_name;
 }
 
 QStringList Engine::getBanPackages() const
 {
     if (qApp->arguments().contains("-server")) return Config.BanPackages;
-    return ban_package.values()+Config.BanPackages;
+    return ban_package;//+Config.BanPackages;
 }
 
 QList<const Package*> Engine::getPackages() const
@@ -816,7 +817,7 @@ const General*Engine::getGeneral(const QString &name) const
 int Engine::getGeneralCount(bool include_banned, const QString &kingdom) const
 {
     int total = 0;
-	QStringList banPackages = getBanPackages();
+	QStringList banPackages = ServerInfo.BanPackages;
 	if (ServerInfo.GameMode == "03_1v2")
 		banPackages << Config.value("Banlist/Doudizhu").toStringList();
 	else if (ServerInfo.GameMode == "04_2v2")
@@ -1001,10 +1002,8 @@ Card*Engine::cloneCard(const Card*card) const
 Card*Engine::cloneCard(const QString &name, Card::Suit suit, int number, const QStringList &flags) const
 {
     Card*card = nullptr;
-	QString new_name = name;
-	if(name=="normal_slash") new_name = "slash";
-	if(name2cards.contains(new_name)){
-		const Card*lcard = name2cards.value(new_name);
+	if(name2cards.contains(name)){
+		const Card*lcard = name2cards.value(name);
 		if(lcard->inherits("LuaBasicCard"))
 			card = qobject_cast<const LuaBasicCard*>(lcard)->clone(suit,number);
 		else if(lcard->inherits("LuaTrickCard"))
@@ -1022,38 +1021,38 @@ Card*Engine::cloneCard(const QString &name, Card::Suit suit, int number, const Q
 		else
 			card = qobject_cast<Card*>(lcard->metaObject()->newInstance(Q_ARG(Card::Suit,suit),Q_ARG(int,number)));
 	}/*
-	if (metaobjects.contains(new_name)){
-		QObject*card_obj = metaobjects.value(new_name)->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
-		card_obj->setObjectName(className2objectName.value(new_name, new_name));
+	if (metaobjects.contains(name)){
+		QObject*card_obj = metaobjects.value(name)->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
+		card_obj->setObjectName(className2objectName.value(name, name));
 		card = qobject_cast<Card*>(card_obj);
-	}else if (luaBasicCards.contains(new_name)) {
-		const LuaBasicCard*lcard = qobject_cast<const LuaBasicCard*>(luaBasicCards.value(new_name));
+	}else if (luaBasicCards.contains(name)) {
+		const LuaBasicCard*lcard = qobject_cast<const LuaBasicCard*>(luaBasicCards.value(name));
 		if (lcard) card = lcard->clone(suit, number);
-	} else if (luaTrickCards.contains(new_name)) {
-		const LuaTrickCard*lcard = qobject_cast<const LuaTrickCard*>(luaTrickCards.value(new_name));
+	} else if (luaTrickCards.contains(name)) {
+		const LuaTrickCard*lcard = qobject_cast<const LuaTrickCard*>(luaTrickCards.value(name));
 		if (lcard) card = lcard->clone(suit, number);
-	} else if (luaWeapons.contains(new_name)) {
-		const LuaWeapon*lcard = qobject_cast<const LuaWeapon*>(luaWeapons.value(new_name));
+	} else if (luaWeapons.contains(name)) {
+		const LuaWeapon*lcard = qobject_cast<const LuaWeapon*>(luaWeapons.value(name));
 		if (lcard) card = lcard->clone(suit, number);
-	} else if (luaArmors.contains(new_name)) {
-		const LuaArmor*lcard = qobject_cast<const LuaArmor*>(luaArmors.value(new_name));
+	} else if (luaArmors.contains(name)) {
+		const LuaArmor*lcard = qobject_cast<const LuaArmor*>(luaArmors.value(name));
 		if (lcard) card = lcard->clone(suit, number);
-	} else if (LuaOffensiveHorses.contains(new_name)) {
-		const LuaOffensiveHorse*lcard = qobject_cast<const LuaOffensiveHorse*>(LuaOffensiveHorses.value(new_name));
+	} else if (LuaOffensiveHorses.contains(name)) {
+		const LuaOffensiveHorse*lcard = qobject_cast<const LuaOffensiveHorse*>(LuaOffensiveHorses.value(name));
 		if (lcard) card = lcard->clone(suit, number);
-	} else if (LuaDefensiveHorses.contains(new_name)) {
-		const LuaDefensiveHorse*lcard = qobject_cast<const LuaDefensiveHorse*>(LuaDefensiveHorses.value(new_name));
+	} else if (LuaDefensiveHorses.contains(name)) {
+		const LuaDefensiveHorse*lcard = qobject_cast<const LuaDefensiveHorse*>(LuaDefensiveHorses.value(name));
 		if (lcard) card = lcard->clone(suit, number);
-	} else if (luaTreasures.contains(new_name)) {
-		const LuaTreasure*lcard = qobject_cast<const LuaTreasure*>(luaTreasures.value(new_name));
+	} else if (luaTreasures.contains(name)) {
+		const LuaTreasure*lcard = qobject_cast<const LuaTreasure*>(luaTreasures.value(name));
 		if (lcard) card = lcard->clone(suit, number);
     }*/
     if (card){
 		card->clearFlags();
 		foreach(QString flag, flags)
 			card->setFlags(flag);
-		if(new_name!=card->getClassName())
-			card->setObjectName(new_name);
+		if(name!=card->getClassName())
+			card->setObjectName(name);
 	}
     return card;
 }
@@ -1388,7 +1387,7 @@ QStringList Engine::getRandomLords() const
 
 QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool available) const
 {
-	QStringList general_names, ban = getBanPackages();
+	QStringList general_names, ban = ServerInfo.BanPackages;
 	if (ServerInfo.GameMode == "03_1v2")
 		ban << Config.value("Banlist/Doudizhu").toStringList();
 	else if (ServerInfo.GameMode == "04_2v2")
@@ -1401,7 +1400,7 @@ QStringList Engine::getLimitedGeneralNames(const QString &kingdom, bool availabl
 		ban << Config.value("Banlist/05_ol").toStringList();
     else if (ServerInfo.GameMode == "06_ol")
 		ban << Config.value("Banlist/06_ol").toStringList();
-	else if (isNormalGameMode(ServerInfo.GameMode)||ServerInfo.GameMode.contains("_mini_")||ServerInfo.GameMode=="custom_scenario")
+	else if (ServerInfo.GameMode=="custom_scenario"||ServerInfo.GameMode.contains("_mini_")||isNormalGameMode(ServerInfo.GameMode))
 		ban << Config.value("Banlist/Roles").toStringList();
 	if (ServerInfo.EnableBasara)
 		ban << Config.value("Banlist/Basara").toStringList();
@@ -1515,7 +1514,6 @@ QList<int> Engine::getRandomCards(bool derivative) const
         exclude_disaters = !Config.value("3v3/UsingExtension").toBool() || Config.value("3v3/ExcludeDisasters", true).toBool();
     }
     QList<int> list;
-	QStringList banPackages = getBanPackages();
     foreach (Card*card, cards) {
 		if(card->objectName().startsWith("_")){
 			if(!derivative||card->objectName().startsWith("__")) continue;
@@ -1537,7 +1535,7 @@ QList<int> Engine::getRandomCards(bool derivative) const
                 list << card->getId();
         }else if (Config.GameMode == "06_3v3" && !Config.value("3v3/UsingExtension").toBool()
             && card->getPackage() != "standard_cards" && card->getPackage() != "standard_ex_cards"){}
-		else if (!banPackages.contains(card->getPackage()))
+		else if (!ServerInfo.BanPackages.contains(card->getPackage()))
             list << card->getId();
     }
     if (using_2012_3v3 || using_2013_3v3)

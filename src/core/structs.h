@@ -64,6 +64,7 @@ struct CardEffectStruct {
     bool nullified;
     bool no_respond;
     bool no_offset;
+    int extra_effect;
 };
 
 struct SlashEffectStruct {
@@ -118,6 +119,7 @@ struct CardUseStruct {
     ServerPlayer *who;
     QStringList no_respond_list;
     QStringList no_offset_list;
+    int extra_use;
 };
 
 class CardMoveReason {
