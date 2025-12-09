@@ -76,12 +76,9 @@ void Settings::init()
         } else
             QMessageBox::warning(nullptr, tr("Warning"), tr("Font file %1 could not be loaded!").arg(font_path));
 
-        int big_font = GetConfigFromLuaState(lua, "big_font").toInt();
-        int small_font = GetConfigFromLuaState(lua, "small_font").toInt();
-        int tiny_font = GetConfigFromLuaState(lua, "tiny_font").toInt();
-        BigFont.setPixelSize(big_font);
-        SmallFont.setPixelSize(small_font);
-        TinyFont.setPixelSize(tiny_font);
+		BigFont.setPixelSize(GetConfigFromLuaState(lua, "big_font").toInt());
+        SmallFont.setPixelSize(GetConfigFromLuaState(lua, "small_font").toInt());
+        TinyFont.setPixelSize(GetConfigFromLuaState(lua, "tiny_font").toInt());
 
         SmallFont.setWeight(QFont::Bold);
 
@@ -93,9 +90,9 @@ void Settings::init()
     CountDownSeconds = value("CountDownSeconds", 3).toInt();
     GameMode = value("GameMode", "02p").toString();
 
-    QStringList banpackagelist = value("BanPackages").toStringList();
-    if (banpackagelist.isEmpty()) {
-        banpackagelist << "ling" << "nostalgia"
+    BanPackages = value("BanPackages").toStringList();
+    if (BanPackages.isEmpty()) {
+        BanPackages << "ling" << "nostalgia"
             << "nostal_standard" << "nostal_general" << "nostal_wind"
             << "nostal_yjcm" << "nostal_yjcm2012" << "nostal_yjcm2013"
             << "Special3v3" << "Special1v1"
@@ -104,10 +101,8 @@ void Settings::init()
             << "New3v3Card" << "New3v3_2013Card" << "New1v1Card"
             << "yitian" << "wisdom" << "BGM" << "BGMDIY"
             << "hegemony" << "h_formation" << "h_momentum";
+		setValue("BanPackages", BanPackages);
     }
-    setValue("BanPackages", banpackagelist);
-
-    BanPackages = value("BanPackages").toStringList();
 
     RandomSeat = value("RandomSeat", true).toBool();
     EnableCheat = value("EnableCheat", false).toBool();
@@ -172,108 +167,61 @@ void Settings::init()
 
     BubbleChatBoxKeepTime = value("BubbleChatboxKeepTime", 2000).toInt();
 
-    QStringList roles_ban, kof_ban, doudizhu_ban, happy2v2_ban, hulao_ban, xmode_ban, god_ban, bossmode_ban, basara_ban, hegemony_ban, pairs_ban;
 
-    roles_ban = GetConfigFromLuaState(lua, "roles_ban").toStringList();
-    kof_ban = GetConfigFromLuaState(lua, "kof_ban").toStringList();
-    doudizhu_ban = GetConfigFromLuaState(lua, "doudizhu_ban").toStringList();
-    happy2v2_ban = GetConfigFromLuaState(lua, "happy2v2_ban").toStringList();
-    hulao_ban = GetConfigFromLuaState(lua, "hulao_ban").toStringList();
-    xmode_ban = GetConfigFromLuaState(lua, "xmode_ban").toStringList();
-    bossmode_ban = GetConfigFromLuaState(lua, "bossmode_ban").toStringList();
-    god_ban = GetConfigFromLuaState(lua, "god_ban").toStringList();
-    basara_ban = GetConfigFromLuaState(lua, "basara_ban").toStringList();
-    hegemony_ban = GetConfigFromLuaState(lua, "hegemony_ban").toStringList();
-    hegemony_ban.append(basara_ban);
-    foreach (QString general, Sanguosha->getLimitedGeneralNames()) {
-        if (Sanguosha->getGeneral(general)->getKingdom() == "god" && !hegemony_ban.contains(general))
-            hegemony_ban << general;
-    }
-    pairs_ban = GetConfigFromLuaState(lua, "pairs_ban").toStringList();
+    //hulao_ban = GetConfigFromLuaState(lua, "hulao_ban").toStringList();
+    //xmode_ban = GetConfigFromLuaState(lua, "xmode_ban").toStringList();
 
-    QStringList banlist = value("Banlist/Roles").toStringList();
-    if (banlist.isEmpty()) {
-        foreach(QString ban_general, roles_ban)
-            banlist << ban_general;
-
-        setValue("Banlist/Roles", banlist);
+    if (value("Banlist/Roles").toStringList().isEmpty()) {
+        setValue("Banlist/Roles", GetConfigFromLuaState(lua, "roles_ban").toStringList());
     }
 
-    banlist = value("Banlist/1v1").toStringList();
-    if (banlist.isEmpty()) {
-        foreach(QString ban_general, kof_ban)
-            banlist << ban_general;
-
-        setValue("Banlist/1v1", banlist);
+    if (value("Banlist/1v1").toStringList().isEmpty()) {
+        setValue("Banlist/1v1", GetConfigFromLuaState(lua, "kof_ban").toStringList());
     }
 
-    banlist = value("Banlist/Doudizhu").toStringList();
-    if (banlist.isEmpty()) {
-        foreach(QString ban_general, doudizhu_ban)
-            banlist << ban_general;
-
-        setValue("Banlist/Doudizhu", banlist);
+    if (value("Banlist/Doudizhu").toStringList().isEmpty()) {
+        setValue("Banlist/Doudizhu", GetConfigFromLuaState(lua, "doudizhu_ban").toStringList());
     }
 
-    banlist = value("Banlist/Happy2v2").toStringList();
-    if (banlist.isEmpty()) {
-        foreach(QString ban_general, happy2v2_ban)
-            banlist << ban_general;
-
-        setValue("Banlist/Happy2v2", banlist);
+    if (value("Banlist/Happy2v2").toStringList().isEmpty()) {
+        setValue("Banlist/Happy2v2", GetConfigFromLuaState(lua, "happy2v2_ban").toStringList());
     }
 
-    banlist = value("Banlist/BossMode").toStringList();
-    if (banlist.isEmpty()) {
-        foreach(QString ban_general, bossmode_ban)
-            banlist << ban_general;
-
-        setValue("Banlist/BossMode", banlist);
+    if (value("Banlist/BossMode").toStringList().isEmpty()) {
+        setValue("Banlist/BossMode", GetConfigFromLuaState(lua, "bossmode_ban").toStringList());
     }
 
-    banlist = value("Banlist/05_ol").toStringList();
-    if (banlist.isEmpty()) {
-        foreach (const QString &ban_general, god_ban)
-            banlist << ban_general;
-
-        setValue("Banlist/05_ol", banlist);
+    if (value("Banlist/05_ol").toStringList().isEmpty()) {
+        setValue("Banlist/05_ol", GetConfigFromLuaState(lua, "god_ban").toStringList());
     }
 
-    banlist = value("Banlist/06_ol").toStringList();
-    if (banlist.isEmpty()) {
-        foreach (const QString &ban_general, god_ban)
-            banlist << ban_general;
-
-        setValue("Banlist/06_ol", banlist);
+    if (value("Banlist/06_ol").toStringList().isEmpty()) {
+        setValue("Banlist/06_ol", GetConfigFromLuaState(lua, "god_ban").toStringList());
     }
 
-    banlist = value("Banlist/Basara").toStringList();
-    if (banlist.isEmpty()) {
-        foreach(QString ban_general, basara_ban)
-            banlist << ban_general;
-
-        setValue("Banlist/Basara", banlist);
+    QStringList basara_ban = value("Banlist/Basara").toStringList();
+    if (basara_ban.isEmpty()) {
+		basara_ban = GetConfigFromLuaState(lua, "basara_ban").toStringList();
+        setValue("Banlist/Basara", basara_ban);
     }
 
-    banlist = value("Banlist/Hegemony").toStringList();
-    if (banlist.isEmpty()) {
-        foreach(QString ban_general, hegemony_ban)
-            banlist << ban_general;
-        setValue("Banlist/Hegemony", banlist);
+    if (value("Banlist/Hegemony").toStringList().isEmpty()) {
+		basara_ban << GetConfigFromLuaState(lua, "hegemony_ban").toStringList();
+		foreach (QString general, Sanguosha->getLimitedGeneralNames()) {
+			if (!basara_ban.contains(general)&&Sanguosha->getGeneral(general)->getKingdom() == "god")
+				basara_ban << general;
+		}
+		setValue("Banlist/Hegemony", basara_ban);
     }
 
-    banlist = value("Banlist/Pairs").toStringList();
-    if (banlist.isEmpty()) {
-        foreach(QString ban_general, pairs_ban)
-            banlist << ban_general;
-
-        setValue("Banlist/Pairs", banlist);
+    if (value("Banlist/Pairs").toStringList().isEmpty()) {
+        setValue("Banlist/Pairs", GetConfigFromLuaState(lua, "pairs_ban").toStringList());
     }
 
-    /*QStringList forbid_packages = value("ForbidPackages").toStringList();
-    if (forbid_packages.isEmpty()) {
-        forbid_packages << "New3v3Card" << "New3v3_2013Card" << "New1v1Card" << "BossMode" << "JianGeDefense" << "test";
-        setValue("ForbidPackages", forbid_packages);
+    /*basara_ban = value("ForbidPackages").toStringList();
+    if (basara_ban.isEmpty()) {
+        basara_ban << "New3v3Card" << "New3v3_2013Card" << "New1v1Card" << "BossMode" << "JianGeDefense" << "test";
+        setValue("ForbidPackages", basara_ban);
     }*/
 
     Config.BossGenerals = GetConfigFromLuaState(lua, "bossmode_default_boss").toStringList();
@@ -292,9 +240,8 @@ void Settings::init()
 
     QMap<QString, int> exp_skill_map;
     foreach (QString skill, GetConfigFromLuaState(lua, "bossmode_exp_skills").toStringList()) {
-        QString name = skill.split(":").first();
-        int cost = skill.split(":").last().toInt();
-        exp_skill_map.insert(name, cost);
+        basara_ban = skill.split(":");
+		exp_skill_map.insert(basara_ban.first(), basara_ban.last().toInt());
     }
     Config.BossExpSkills = exp_skill_map;
 }

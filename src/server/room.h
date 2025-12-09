@@ -137,9 +137,12 @@ public:
     void sendCompulsoryTriggerLog(ServerPlayer *player, const Skill *skill, int type = -1);
     void sendShimingLog(ServerPlayer *player, const QString &skill_name, bool finish_or_failed = true, int index = -1);
     void sendShimingLog(ServerPlayer *player, const Skill *skill, bool finish_or_failed = true, int index = -1);
-    void showCard(ServerPlayer *player, QList<int> card_ids, ServerPlayer *only_viewer = nullptr , bool self_can_see = true);
-    void showCard(ServerPlayer *player, int card_id, ServerPlayer *only_viewer = nullptr , bool self_can_see = true);
-    void showAllCards(ServerPlayer *player, ServerPlayer *to = nullptr);
+    void showCard(ServerPlayer *player, QList<int> card_ids, ServerPlayer *only_viewer , bool self_can_see = true);
+    void showCard(ServerPlayer *player, int card_id, ServerPlayer *only_viewer , bool self_can_see = true);
+    void showCard(ServerPlayer *player, int card_id, QList<ServerPlayer *> players = QList<ServerPlayer *>());
+    void showCard(ServerPlayer *player, QList<int> card_ids, QList<ServerPlayer *> players = QList<ServerPlayer *>());
+    void showAllCards(ServerPlayer *player, ServerPlayer *to);
+    void showAllCards(ServerPlayer *player, QList<ServerPlayer *> players = QList<ServerPlayer *>());
     void retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, const QString &skill_name, bool exchange = false);
 
     // Ask a player to send a server request and returns the client response. Call is blocking until client

@@ -100,7 +100,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->getHandcardNum()>0;
+        return player->getHandcardNum()>0&&player->usedTimes("BiejunCard")<1;
     }
 
     const Card *viewAs(const Card *c) const

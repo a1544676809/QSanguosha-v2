@@ -31,51 +31,47 @@ bool ExpPattern::match(const Player *player, const Card *card) const
 // if it is neigher "hand" nor "equipped", it stands for the pile the card is in.
 bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_exp) const
 {
-    bool checkpoint = false;
     QStringList factors = one_exp.split('|');
-    foreach (QString or_name, factors[0].split(',')) {
-        checkpoint = false;
-        foreach (QString name, or_name.split('+')) {
-            if (name == ".")
-				checkpoint = true;
-			else {
-                bool positive = name.startsWith('^');
-                if (positive) name = name.mid(1);
-                if (card->getType()==name||card->toString()==name||"%"+card->objectName()==name||card->isKindOf(name.toLocal8Bit().data()))
-                    checkpoint = !positive;
-                else
-                    checkpoint = positive;
-            }
-            if (!checkpoint) break;
-        }
-        if (checkpoint) break;
-    }
-	if(checkpoint){
-		if (factors.length() < 2) return true;
-	}else return false;
-
-    checkpoint = false;
-    foreach (QString suit, factors[1].split(',')) {
-        if (suit == ".")
-            checkpoint = true;
-        else{
+	if(factors[0]!="."){
+		bool checkpoint = false;
+		foreach (QString or_name, factors[0].split(',')) {
+			foreach (QString name, or_name.split('+')) {
+				bool positive = name.startsWith('^');
+				if (positive) name = name.mid(1);
+				if (card->getType()==name||card->toString()==name||"%"+card->objectName()==name||card->isKindOf(name.toLocal8Bit().data()))
+					checkpoint = !positive;
+				else
+					checkpoint = positive;
+				if (!checkpoint) break;
+			}
+			if (checkpoint) break;
+		}
+		if (!checkpoint)
+			return false;
+	}
+	if(factors.length()<2)
+		return true;
+	
+	if(factors[1]!="."){
+		bool checkpoint = false;
+		foreach (QString suit, factors[1].split(',')) {
 			bool positive = suit.startsWith('^');
 			if (positive) suit = suit.mid(1);
-			checkpoint = positive;
 			if (card->getSuitString() == suit || card->getColorString() == suit)
 				checkpoint = !positive;
+			else
+				checkpoint = positive;
+			if (checkpoint) break;
 		}
-        if (checkpoint) break;
-    }
-	if(checkpoint){
-		if (factors.length() < 3) return true;
-	}else return false;
-
-    checkpoint = false;
-    foreach (QString number, factors[2].split(',')) {
-        if (number == ".")
-            checkpoint = true;
-        else{
+		if (!checkpoint)
+			return false;
+	}
+	if(factors.length()<3)
+		return true;
+	
+	if(factors[2]!="."){
+		bool checkpoint = false;
+		foreach (QString number, factors[2].split(',')) {
 			bool positive = number.startsWith('^');
 			if (positive) number = number.mid(1);
 			checkpoint = positive;
@@ -95,20 +91,53 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 				}else if(number==card->getNumberString())
 					checkpoint = !positive;
 			}
+			if (checkpoint) break;
 		}
-        if (checkpoint) break;
-    }
-	if(checkpoint){
-		if (factors.length() < 4) return true;
-	}else return false;
+		if (!checkpoint)
+			return false;
+	}
+	if(factors.length()<4)
+		return true;
+	
+	if(factors[3]!="."&&player){
+		bool checkpoint = false;
+		foreach (QString place, factors[3].split(',')) {
+			bool positive = place.startsWith('^');
+			if (positive) place = place.mid(1);
+			foreach (int id, card->getSubcards()) {
+				checkpoint = positive;
+				if (place == "equipped"){
+					if(player->getEquipsId().contains(id))
+						checkpoint = !positive;
+				}else if (place == "hand"){
+					if(player->handCards().contains(id))
+						checkpoint = !positive;
+				}else if (place.startsWith("%")) {
+					QString place2 = place.mid(1);
+					foreach(const Player *as, player->getAliveSiblings()){
+						if (as->getPile(place2).contains(id)) {
+							checkpoint = !positive;
+							break;
+						}
+					}
+				} else {
+					if(player->getPile(place).contains(id))
+						checkpoint = !positive;
+				}
+				if(!checkpoint)
+					break;
+			}
+			if(checkpoint)
+				return true;
+		}
+		return false;
+	}
+	return true;/*
 
 	checkpoint = factors[3] == "." || !player;
     if (!checkpoint){
-        QList<int> ids;
-        if (card->isVirtualCard()) ids = card->getSubcards();
-        else ids << card->getEffectiveId();
 		QStringList places = factors[3].split(',');
-		foreach (int id, ids) {
+		foreach (int id, card->getSubcards()) {
 			checkpoint = false;
 			foreach (QString place, places) {
 				bool positive = place.startsWith('^');
@@ -139,5 +168,5 @@ bool ExpPattern::matchOne(const Player *player, const Card *card, QString one_ex
 				break;
         }
     }
-    return checkpoint;
+    return checkpoint;*/
 }

@@ -918,9 +918,9 @@ public:
 		foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 			if (p->hasLordSkill(objectName())) dongzhuos << p;
 		}
-		while (!dongzhuos.isEmpty()&&player->isAlive()) {
+		while (player->isAlive()) {
 			ServerPlayer *dongzhuo = room->askForPlayerChosen(player, dongzhuos, objectName(), "@baonue-to", true);
-			if (!dongzhuo) continue;
+			if (!dongzhuo) break;
 			dongzhuos.removeOne(dongzhuo);
 			LogMessage log;
 			log.type = "#InvokeOthersSkill";

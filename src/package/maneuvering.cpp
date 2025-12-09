@@ -366,9 +366,7 @@ QString IronChain::getSubtype() const
 
 bool IronChain::isAvailable(const Player *player) const
 {
-    QList<const Player *> targets = player->getAliveSiblings();
-	targets << player;
-	foreach (const Player *p, targets) {
+	foreach (const Player *p, player->getAliveSiblings(true)) {
 		if(targetFilter(QList<const Player *>(), p, player))
 			return TrickCard::isAvailable(player);
 	}
@@ -377,27 +375,25 @@ bool IronChain::isAvailable(const Player *player) const
 
 bool IronChain::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return targets.length() < 2 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
-	&& !Self->isCardLimited(this, Card::MethodUse) && !Self->isProhibited(to_select, this, targets);
+    if(Self->isCardLimited(this, Card::MethodUse) || Self->isProhibited(to_select, this, targets)) return false;
+	return targets.length() < 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
 bool IronChain::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    bool rec = (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY)
+    bool rec = (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY)
 			&& can_recast && getSkillName() != "sangu"; //暂时先这样解决吧
-    QList<int> sub;
-    if (isVirtualCard()) sub = subcards;
-    else sub << getEffectiveId();
-    foreach (int id, sub) {
-        if (Self->getHandPile().contains(id)) {
+    foreach (int id, Self->getHandPile()) {
+        if (subcards.contains(id)) {
             rec = false;
             break;
         }
     }
-    if (rec && Self->isCardLimited(this, Card::MethodUse)) return targets.length() == 0;
-    int total_num = 2 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    if (!rec) return targets.length() > 0 && targets.length() <= total_num;
-    else return targets.length() <= total_num;
+    if (rec){
+		if(Self->isCardLimited(this, Card::MethodUse)) return targets.isEmpty();
+		return targets.length() <= 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+	}
+	return targets.length() > 0 && targets.length() <= 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
 void IronChain::onUse(Room *room, CardUseStruct &card_use) const

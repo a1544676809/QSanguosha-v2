@@ -517,14 +517,13 @@ bool ServerPlayer::hasNullification() const
 			return true;
 	}
 	foreach (const Skill *skill, getVisibleSkillList(true)) {
-		if (!hasSkill(skill)) continue;
 		if (skill->inherits("ViewAsSkill")) {
 			const ViewAsSkill *vsskill = qobject_cast<const ViewAsSkill *>(skill);
-			if (vsskill->isEnabledAtResponse(this, "nullification")) return true;
+			if(hasSkill(skill->objectName())&&vsskill->isEnabledAtResponse(this,"nullification")) return true;
 			//if (vsskill->isEnabledAtNullification(this)) return true;
 		} else if (skill->inherits("TriggerSkill")) {
 			const ViewAsSkill *vsskill = qobject_cast<const TriggerSkill *>(skill)->getViewAsSkill();
-			if (vsskill && vsskill->isEnabledAtResponse(this, "nullification")) return true;
+			if(vsskill&&hasSkill(skill->objectName())&&vsskill->isEnabledAtResponse(this,"nullification")) return true;
 			//if (vsskill && vsskill->isEnabledAtNullification(this)) return true;
 		}
 	}
@@ -1232,9 +1231,7 @@ void ServerPlayer::addToPile(const QString &pile_name, const Card *card, bool op
 
 void ServerPlayer::addToPile(const QString &pile_name, int card_id, bool open, QList<ServerPlayer *> open_players)
 {
-	QList<int> card_ids;
-	card_ids << card_id;
-	return addToPile(pile_name, card_ids, open, open_players);
+	return addToPile(pile_name, QList<int>()<<card_id, open, open_players);
 }
 
 void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids, bool open, QList<ServerPlayer *> open_players)
@@ -1802,11 +1799,14 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 	}
 	int n = 0;
 	QString prompt1 = prompt, prompt2;
-	if (prompt.contains("|")) prompt2 = prompt.split("|")[1];
+	if (prompt.contains("|")){
+		prompt1 = prompt.split("|").first();
+		prompt2 = prompt.split("|").last();
+	}
 	while (isAlive()&&n<max_num) {
 		bool optional = n>=min_num;
 		if (min_num<0&&n>0) optional = false;
-		CardsMoveStruct yiji = room->askForYijiStruct(this, cards, prompt1.split("=").first(),
+		CardsMoveStruct yiji = room->askForYijiStruct(this, cards, prompt1,
 			true, visible, optional||players.contains(this), max_num-n, players, CardMoveReason(), prompt2, false, false);
 		if (!yiji.to || yiji.card_ids.isEmpty()) break;
 		ServerPlayer *to = (ServerPlayer *)yiji.to;
@@ -1869,7 +1869,7 @@ void ServerPlayer::skillInvoked(const QString &skill_name, int type, ServerPlaye
 		owner = this;
 	room->sendLog(log);
 	room->broadcastSkillInvoke(skill_name,type,owner);
-	room->notifySkillInvoked(owner, skill_name);
+	room->notifySkillInvoked(owner,skill_name);
 }
 
 void ServerPlayer::skillInvoked(const Skill* skill, int type, ServerPlayer *owner)

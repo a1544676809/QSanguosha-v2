@@ -1635,6 +1635,49 @@ public:
     const Card *validateInResponse(ServerPlayer *player) const;
 };
 
+class JutaoCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE JutaoCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
+
+class ChouxiCard : public SkillCard
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE ChouxiCard();
+    void onUse(Room *room, CardUseStruct &use) const;
+};
+
+class JichaoCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE JichaoCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class ShurenCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ShurenCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+
+
+
+
+
 
 
 

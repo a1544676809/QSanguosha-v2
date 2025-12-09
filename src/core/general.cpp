@@ -114,9 +114,8 @@ void General::addSkill(Skill *skill)
 		if(skillname_list.contains(skill->objectName())) return;
 		skillname_list << skill->objectName();
 		skill->setParent(this);
-		QString ws = skill->getWakedSkills();
-		if(ws.isEmpty()) return;
-		related_skills << ws.split(",");
+		if(skill->getWakedSkills().isEmpty()) return;
+		related_skills << skill->getWakedSkills().split(",");
     }else
         QMessageBox::warning(nullptr, "", tr("Invalid skill added to general %1").arg(objectName()));
 }
@@ -141,13 +140,10 @@ QList<const Skill *> General::getSkillList() const
         if (skill_name == "mashu" && ServerInfo.DuringGame && ServerInfo.GameMode == "02_1v1"
 			&& ServerInfo.GameRuleMode != "Classical") skill_name = "xiaoxi";
         const Skill *skill = Sanguosha->getSkill(skill_name);
-		if(skill){
+		if(skill&&!skills.contains(skill)){
 			skills << skill;
-			if(skill->isVisible()){
-				foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill_name)) {
-					if (!skills.contains(rs)) skills << rs;
-				}
-			}
+			if(skill->isVisible())
+				skills << Sanguosha->getRelatedSkills(skill_name);
 		}
     }
     return skills;
@@ -202,9 +198,8 @@ QString General::getSkillDescription(bool include_name) const
 	QStringList relateds = getRelatedSkillNames();
     foreach (const Skill *skill, getVisibleSkillList()) {
 		description += QString("<b>%1</b>：%2<br/><br/>").arg(Sanguosha->translate(skill->objectName())).arg(skill->getDescription());
-        QString ws = skill->getWakedSkills();
-		if(ws.isEmpty()) continue;
-		foreach (QString sk, ws.split(",")) {
+		if(skill->getWakedSkills().isEmpty()) continue;
+		foreach (QString sk, skill->getWakedSkills().split(",")) {
             if (relateds.contains(sk)) continue;
 			relateds << sk;
         }

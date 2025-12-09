@@ -4062,7 +4062,7 @@ public:
 	{
 		if (triggerEvent == CardsMoveOneTime) {
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if (!move.reason.m_playerId.isEmpty()&&move.from&&(move.from==player||player->isAdjacentTo(move.from))
+			if (!move.reason.m_playerId.isEmpty()&&move.from&&move.from->isAlive()&&(move.from==player||player->isAdjacentTo(move.from))
 				&&(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_DISCARD) {
 				QList<int>ids;
 				foreach (int id, move.card_ids) {
@@ -5630,15 +5630,20 @@ public:
 		if (triggerEvent == TargetSpecifying) {
 			CardUseStruct use = data.value<CardUseStruct>();
 			if (use.card->isKindOf("Slash")||(use.card->isNDTrick()&&!use.card->isKindOf("Collateral"))) {
+				if(player->getMark("olzenhui1-PlayClear")>0&&player->getMark("olzenhui2-PlayClear")>0) return false;
 				QList<ServerPlayer *>tps = room->getCardTargets(player,use.card,use.to);
 				ServerPlayer *tp = room->askForPlayerChosen(player,tps,objectName(),"olzenhui0",true,true);
 				if(tp){
 					player->peiyin(objectName());
-                    const Card*dc = room->askForExchange(tp,objectName(),1,1,true,"olzenhui1:"+player->objectName(),true);
+                    const Card*dc = nullptr;
+					if(player->getMark("olzenhui1-PlayClear")<1)
+						dc = room->askForExchange(tp,objectName(),1,1,true,"olzenhui1:"+player->objectName(),true);
 					if(dc){
+						player->addMark("olzenhui1-PlayClear");
 						player->obtainCard(dc,false);
-						use.m_addHistory = false;
+						use.from = tp;
 					}else{
+						player->addMark("olzenhui2-PlayClear");
 						use.to << tp;
 						room->sortByActionOrder(use.to);
 					}
@@ -5884,9 +5889,9 @@ public:
 			if (player->askForSkillInvoke(objectName(),data)) {
 				player->peiyin(objectName());
 				player->drawCards(1,objectName());
-				int x = player->property("oljiaozhaoUp").toInt();
-				x++;
+				int x = player->property("oljiaozhaoUp").toInt()+1;
 				room->setPlayerProperty(player,"oljiaozhaoUp",x);
+				if(x<3) room->changeTranslation(player,"oljiaozhao",x);
 			}
 		}
 		return false;

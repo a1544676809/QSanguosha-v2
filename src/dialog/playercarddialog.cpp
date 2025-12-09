@@ -36,7 +36,7 @@ PlayerCardDialog::PlayerCardDialog(const ClientPlayer *player, const QString &fl
     layout->addLayout(vlayout1);
 
     if (can_cancel) {
-		QPushButton *cancel_button = new QPushButton("取消");
+		QPushButton *cancel_button = new QPushButton(tr("Cancel"));
         connect(cancel_button, SIGNAL(clicked()), this, SLOT(reject()));
         layout->addWidget(cancel_button);
     }
@@ -121,6 +121,12 @@ QWidget *PlayerCardDialog::createHandcardButton()
 		foreach (int id, player->handCards()) {
 			PlayerCardButton *button = new PlayerCardButton(tr("Handcard"));
 			button->setIcon(QIcon("image/system/card-back.png"));
+			if(Sanguosha->getCard(id)->hasTip("mingzhi")&&!player->hasSkill("xichang")){
+				const Card *card = Sanguosha->getEngineCard(id);
+				delete button;
+				button = new PlayerCardButton(card->getFullName());
+				button->setIcon(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
+			}
 			button->setEnabled(!disabled_ids.contains(id)&&(method!=Card::MethodDiscard||Self->canDiscard(player,id)));
 			connect(button, SIGNAL(clicked()), this, SLOT(emitId()));
 			button->setScale(0.4);

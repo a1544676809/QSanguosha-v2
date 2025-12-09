@@ -351,7 +351,7 @@ public:
             if (dying.damage && dying.damage->from)
                 target = dying.damage->from;
             if (dying.who != player && target
-                && room->askForSkillInvoke(target, objectName(), QString("draw:%1").arg(player->objectName()))) {
+                && target->askForSkillInvoke(this,QString("draw:%1").arg(player->objectName()),target==player)) {
                 room->broadcastSkillInvoke(objectName(), 1);
                 if (target != player) {
                     LogMessage log;
@@ -362,14 +362,13 @@ public:
                     room->sendLog(log);
                     room->notifySkillInvoked(player, objectName());
                 }
-
                 player->drawCards(1, objectName());
             }
         } else if (triggerEvent == Death) {
             DeathStruct death = data.value<DeathStruct>();
             if (death.damage && death.damage->from)
                 target = death.damage->from;
-            if (target && room->askForSkillInvoke(target, objectName(), QString("losehp:%1").arg(player->objectName()))) {
+            if (target && target->askForSkillInvoke(this, QString("losehp:%1").arg(player->objectName()),target==player)) {
                 room->broadcastSkillInvoke(objectName(), 2);
                 if (target != player) {
                     LogMessage log;
@@ -380,7 +379,6 @@ public:
                     room->sendLog(log);
                     room->notifySkillInvoked(player, objectName());
                 }
-
                 room->loseHp(HpLostStruct(player, 1, "suishi", player));
             }
         }

@@ -44,9 +44,8 @@ void BanPair::loadBanPairs()
 
     // special cases
     foreach (QString line, Config.value("Banlist/Pairs").toStringList()) {
+        if (line.isEmpty()) continue;
         QStringList names = line.split("+");
-        if (names.isEmpty())
-            continue;
 
         QString first = names.at(0).trimmed();
         if (names.length() == 2) {

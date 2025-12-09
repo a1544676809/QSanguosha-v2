@@ -1128,8 +1128,8 @@ public:
     const Card *viewAs(const Card *originalCard) const
     {
         Jink *jink = new Jink(originalCard->getSuit(), originalCard->getNumber());
-        jink->setSkillName(objectName());
         jink->addSubcard(originalCard->getId());
+        jink->setSkillName(objectName());
         return jink;
     }
 

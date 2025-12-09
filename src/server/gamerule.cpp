@@ -239,7 +239,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
 		kof_mode = Config.value("EnableSPConvert", true).toBool()&&isNormalGameMode(Config.GameMode);
 		foreach (ServerPlayer *p, room->getAlivePlayers()){
-			p->setProperty("InitialHandCards", ListI2V(p->handCards()));
+			//p->setProperty("InitialHandCards", ListI2V(p->handCards()));
 			if(kof_mode&&Sanguosha->spConvertPairs().contains(p->getGeneralName())){
 				QStringList choicelist;
 				foreach (QString to_gen, Sanguosha->spConvertPairs().values(p->getGeneralName())) {
@@ -494,16 +494,17 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		if (card_use.card->hasPreAction())
 			card_use.card->doPreAction(room, card_use);
 
-		const Card *ec = player->tag["ComboMovesCard"].value<const Card *>();
-		if(ec){
-			delete ec;
-			player->tag.remove("ComboMovesCard");
+		if(card_use.card->getTypeId()>0){
+			if(player->tag.contains("ComboMovesCard")){
+				player->tag["ComboMovesCard"].value<Card*>()->deleteLater();
+				player->tag.remove("ComboMovesCard");
+			}
+			if(!card_use.card->hasFlag("ComboMoves"))
+				player->tag["ComboMovesCard"] = QVariant::fromValue(Sanguosha->cloneCard(card_use.card));
 		}
-		if(card_use.card->getTypeId()>0&&!card_use.card->hasFlag("ComboMoves"))
-			player->tag["ComboMovesCard"] = QVariant::fromValue(Sanguosha->cloneCard(card_use.card));
 
 		if (!card_use.card->isVirtualCard()) {
-			ec = Sanguosha->getEngineCard(card_use.card->getId());
+			const Card *ec = Sanguosha->getEngineCard(card_use.card->getId());
 			if(card_use.card->objectName()==ec->objectName()){
 				QString yingbian = ec->property("YingBianEffects").toString();
 				bool directly = player->getMark("YingBianDirectlyEffective") > 0;
@@ -654,7 +655,6 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			}
 			if(card_use.to.isEmpty()) break;
 		}
-		
         break;
     }
     case TargetSpecifying: {
@@ -1064,10 +1064,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			room->sendLog(log);
 			return true;
 		}else if(effect.card->getTypeId()>0){
-			if (!effect.offset_card)
+			if (effect.offset_card==nullptr){
 				effect.offset_card = room->isCanceled(effect);
-			if (effect.offset_card) {
 				data.setValue(effect);
+			}
+			if (effect.offset_card) {
 				if (!room->getThread()->trigger(CardOffset, room, effect.from, data)){
 					effect.to->setFlags("Global_NonSkillNullify");
 					return true;
@@ -1361,7 +1362,7 @@ void GameRule::changeGeneral1v1(ServerPlayer *player) const
     try {
         player->drawCards(draw_num, "InitialHandCards");
         room->setTag("FirstRound", false);
-        player->setProperty("InitialHandCards", ListI2V(player->handCards()));
+        //player->setProperty("InitialHandCards", ListI2V(player->handCards()));
     }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
             room->setTag("FirstRound", false);
@@ -1421,7 +1422,7 @@ void GameRule::changeGeneralXMode(ServerPlayer *player) const
     try {
         player->drawCards(4,"InitialHandCards");
         room->setTag("FirstRound", false);
-        player->setProperty("InitialHandCards", ListI2V(player->handCards()));
+        //player->setProperty("InitialHandCards", ListI2V(player->handCards()));
     }catch (TriggerEvent triggerEvent) {
         if (triggerEvent == TurnBroken || triggerEvent == StageChange)
             room->setTag("FirstRound", false);
@@ -1500,7 +1501,7 @@ void GameRule::changeGeneralBossMode(ServerPlayer *player, Room *room) const
 	try {
 		player->drawCards(4,"InitialHandCards");
 		room->setTag("FirstRound", false);
-		player->setProperty("InitialHandCards", ListI2V(player->handCards()));
+		//player->setProperty("InitialHandCards", ListI2V(player->handCards()));
 	}catch (TriggerEvent triggerEvent) {
 		if (triggerEvent == TurnBroken || triggerEvent == StageChange)
 			room->setTag("FirstRound", false);
@@ -1912,9 +1913,9 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
                 if (p->isLord()) n_list << 8;
 				else n_list << p->getSeat()+1;
             }
-			room->drawCards(room->getAlivePlayers(),n_list, "InitialHandCards");
+			room->drawCards(room->getAlivePlayers(),n_list, "InitialHandCards");/*
 			foreach(ServerPlayer *p, room->getAlivePlayers())
-				p->setProperty("InitialHandCards", ListI2V(p->handCards()));
+				p->setProperty("InitialHandCards", ListI2V(p->handCards()));*/
 
 			room->setTag("FirstRound", false);
 			foreach(ServerPlayer *p, room->getAllPlayers()){

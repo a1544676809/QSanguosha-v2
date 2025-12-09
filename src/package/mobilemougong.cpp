@@ -2573,6 +2573,16 @@ public:
 	}
 };
 
+	static int getChargeMax(const Player *player)
+	{
+		int n = 0;
+		foreach (const Skill *s, player->getVisibleSkillList()){
+			QString cn = s->property("ChargeNum").toString();
+			if(cn.contains("/")) n += cn.split("/").last().toInt();
+		}
+		return n;
+	}
+
 class MobileMouTiaoxin : public TriggerSkill
 {
 public:
@@ -2582,22 +2592,13 @@ public:
 		view_as_skill = new MobileMouTiaoxinvs;
 		setProperty("ChargeNum","4/4");
 	}
-	int getChargeNum(const Player *player) const
-	{
-		int n = 0;
-		foreach (const Skill *s, player->getVisibleSkillList()){
-			QString cn = s->property("ChargeNum").toString();
-			if(cn.contains("/")) n += cn.split("/").last().toInt();
-		}
-		return n;
-	}
 	bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *player, QVariant &data) const
 	{
 		if (triggerEvent == CardsMoveOneTime) {
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			if(move.from==player&&player->getPhase()==Player::Discard
 			&&(move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD){
-				int n = getChargeNum(player)-player->getMark("&charge_num");
+				int n = getChargeMax(player)-player->getMark("&charge_num");
 				if(n>0) player->gainMark("&charge_num",qMin(move.card_ids.length(),n));
 			}
 		}
@@ -2749,21 +2750,12 @@ public:
 	{
 		events << Damage;
 	}
-	int getChargeNum(const Player *player) const
-	{
-		int n = 0;
-		foreach (const Skill *s, player->getVisibleSkillList()){
-			QString cn = s->property("ChargeNum").toString();
-			if(cn.contains("/")) n += cn.split("/").last().toInt();
-		}
-		return n;
-	}
 	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if (triggerEvent == Damage) {
 			DamageStruct damage = data.value<DamageStruct>();
 			if(damage.card&&damage.card->isKindOf("Slash")&&player->hasSkill("mobilemouyicong",true)){
-				int n = getChargeNum(player)-player->getMark("&charge_num");
+				int n = getChargeMax(player)-player->getMark("&charge_num");
 				if(n>0||player->canDiscard(damage.to,"hej")){
 					if(player->askForSkillInvoke(this)){
 						player->peiyin(this);
@@ -3165,19 +3157,23 @@ public:
 		if(event==CardsMoveOneTime){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			if(move.to_place==Player::DiscardPile&&move.reason.m_reason!=CardMoveReason::S_REASON_USE){
+				QList<int>ids;
+				int n = qMax(1,player->getHp())-player->getPile("mobilemouqingjian").length();
 				foreach (int id, move.card_ids) {
-					if(room->getCardPlace(id)==Player::DiscardPile
-						&&player->getPile("mobilemouqingjian").length()<=qMax(1,player->getHp()-1)){
-						room->sendCompulsoryTriggerLog(player, this);
-						player->addToPile("mobilemouqingjian",id);
+					if(n>0&&room->getCardPlace(id)==Player::DiscardPile){
+						ids << id;
+						n--;
 					}
+				}
+				if(ids.length()>0){
+					room->sendCompulsoryTriggerLog(player, this);
+					player->addToPile("mobilemouqingjian",ids);
 				}
 			}
 		}else if(player->getPhase()==Player::Play){
 			QList<int> ids = player->getPile("mobilemouqingjian");
-			if(ids.length()>0){
-				player->assignmentCards(ids,"mobilemouqingjian|mobilemouqingjian0:",room->getAlivePlayers(),ids.length(),ids.length());
-			}
+			if(ids.length()>0)
+				player->assignmentCards(ids,objectName()+"|mobilemouqingjian0:",room->getAlivePlayers(),ids.length(),ids.length());
 		}
 		return false;
 	}

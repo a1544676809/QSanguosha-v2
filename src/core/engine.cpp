@@ -325,9 +325,8 @@ Engine::Engine(bool isManualMode)
 			<< "Mantianguohai" << "Tiaojiyanmei" << "Binglinchengxia";//添加初始智囊牌名
 	available_generals = generals;
     foreach (Card*c, cards) {
-		if(patterns.contains(c->objectName())) continue;
-		if(c->isKindOf("BasicCard")||c->isNDTrick())
-			patterns[c->objectName()] = new ExpPattern(c->getClassName());
+		if(patterns.contains(c->objectName())||c->getTypeId()>2) continue;
+		patterns[c->objectName()] = new ExpPattern(c->getClassName());
 	}
 }
 
@@ -574,14 +573,14 @@ void Engine::addPackage(Package*package)
 	QList<const Skill*> sks = package->getSkills();
 	sks << package->findChildren<const Skill*>();
     foreach (const Skill*skill, sks) {
-		QString ws = skill->getWakedSkills();
-		if(ws.isEmpty()) continue;
-        foreach (QString sk_name, ws.split(",")) {
+		if(skill->getWakedSkills().isEmpty()) continue;
+        foreach (QString sk_name, skill->getWakedSkills().split(",")) {
             if (sk_name.startsWith("#"))
 				related_skills.insertMulti(skill->objectName(), sk_name);
         }
     }
 	addSkills(sks);
+
     foreach (General*general, package->findChildren<General*>()) {
         foreach (QString skill_name, general->getExtraSkillSet()) {
             if (skill_name.startsWith("#")) continue;
@@ -591,6 +590,7 @@ void Engine::addPackage(Package*package)
         }
         generals.insert(general->objectName(), general);
     }
+
     foreach(const QMetaObject*meta, package->getMetaObjects()){
 		if(name2cards.contains(meta->className())) continue;
 		name2cards.insert(meta->className(),(const Card*)meta->newInstance());
@@ -676,9 +676,8 @@ void Engine::setPackage(Package*package)
 		if (skills.contains(skill->objectName())) continue;
 		//const_cast<Skill*>(skill)->setParent(this);
 		skills.insert(skill->objectName(), skill);
-		QString ws = skill->getWakedSkills();
-		if(ws.isEmpty()) continue;
-        foreach (QString sk_name, ws.split(",")) {
+		if(skill->getWakedSkills().isEmpty()) continue;
+        foreach (QString sk_name, skill->getWakedSkills().split(",")) {
             if (sk_name.startsWith("#"))
 				related_skills.insertMulti(skill->objectName(), sk_name);
         }
@@ -694,6 +693,7 @@ void Engine::setPackage(Package*package)
         }
         generals.insert(general->objectName(), general);
     }
+
     foreach(const QMetaObject*meta, package->getMetaObjects()){
 		if(name2cards.contains(meta->className())) continue;
 		name2cards.insert(meta->className(),(const Card*)meta->newInstance());

@@ -11,7 +11,7 @@ ClientLogBox::ClientLogBox(QWidget *parent)
     setReadOnly(true);
 
     QScrollBar *bar = verticalScrollBar();
-    static QFile file("qss/scroll.qss");
+    QFile file("qss/scroll.qss");
     if (file.open(QIODevice::ReadOnly)) {
         QTextStream stream(&file);
         bar->setStyleSheet(stream.readAll());
@@ -150,9 +150,9 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
     if (log.contains("%arg"))
         log.replace("%arg", bold(Sanguosha->translate(arg), Qt::yellow));
 
-    QString final_log = append(QString("<font color='%2'>%1</font>").arg(log).arg(Config.TextEditColor.name()));
-    if (type == "#Guhuo" || type == "#GuhuoQuery")
-        RoomSceneInstance->setGuhuoLog(final_log);
+    log = append(QString("<font color='%2'>%1</font>").arg(log).arg(Config.TextEditColor.name()));
+    if (type.contains("#Guhuo"))
+        RoomSceneInstance->setGuhuoLog(log);
 }
 
 QString ClientLogBox::bold(const QString &str, QColor color) const

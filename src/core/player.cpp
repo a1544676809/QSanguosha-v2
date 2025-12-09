@@ -78,12 +78,12 @@ int Player::getMaxHp() const
 
 void Player::setMaxHp(int max_hp)
 {
-    if (this->max_hp == max_hp)
-        return;
-    this->max_hp = max_hp;
-    if (hp > max_hp)
-        hp = max_hp;
-    emit hp_changed();
+    if (this->max_hp != max_hp){
+		this->max_hp = max_hp;
+		if (hp > max_hp)
+			hp = max_hp;
+		emit hp_changed();
+	}
 }
 
 int Player::getLostHp() const
@@ -994,12 +994,12 @@ bool Player::canDiscard(const Player *to, const QString &flags) const
 			if (canDiscard(to,h->getId())) return true;
 	}
     if (flags.contains("e")){
-		foreach (int id, to->getEquipsId())
-			if (canDiscard(to,id)) return true;
+		foreach (const Card *e, to->getEquips())
+			if (canDiscard(to,e->getId())) return true;
 	}
     if (flags.contains("j")){
-		foreach (int id, to->getJudgingAreaID())
-			if (canDiscard(to,id)) return true;
+		foreach (const Card *j, to->getJudgingArea())
+			if (canDiscard(to,j->getId())) return true;
 	}
     return false;
 }
@@ -1616,7 +1616,8 @@ bool Player::canBePindianed(bool except_self) const
 
 bool Player::isYourFriend(const Player *fri) const
 {
-    if (role == "renegade") return this == fri;
+    if (role=="renegade"||fri->getRole()=="renegade") return this == fri;
+    if (role.isEmpty()||fri->getRole().isEmpty()) return false;
     return fri->getRole().startsWith(role.at(0));
 }
 
@@ -1821,6 +1822,14 @@ bool Player::isLastHandCard(const Card *card, bool contain) const
 		}
 	}
     return hids.length()==1&&hids.contains(card->getEffectiveId());
+}
+
+bool Player::hasTurn() const
+{
+	foreach (const Player*p, getAliveSiblings(true)) {
+		if(p->hasFlag("CurrentPlayer")) return true;
+	}
+    return false;
 }
 
 int Player::getHandcardNum() const

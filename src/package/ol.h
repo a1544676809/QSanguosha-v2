@@ -1412,8 +1412,40 @@ public:
     const Card *validate(CardUseStruct &cardUse) const;
 };
 
+class DinglunCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE DinglunCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
+class OLJinjinCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OLJinjinCard();
+
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    const Card *validateInResponse(ServerPlayer *user) const;
+    const Card *validate(CardUseStruct &cardUse) const;
+};
+
+class QiangangCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE QiangangCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
 
 

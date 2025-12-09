@@ -82,18 +82,15 @@ MainWindow::MainWindow(QWidget *parent)
 
 	StartScene *start_scene = new StartScene;
 
-	QList<QAction *> actions;
-	actions << ui->actionStart_Game
-		<< ui->actionStart_Server
-		<< ui->actionReplay
-		<< ui->actionConfigure
-		<< ui->actionGeneral_Overview
-		<< ui->actionCard_Overview
-		<< ui->actionScenario_Overview
-		<< ui->actionAbout;
+	start_scene->addButton(ui->actionStart_Game);
+	start_scene->addButton(ui->actionStart_Server);
+	start_scene->addButton(ui->actionReplay);
+	start_scene->addButton(ui->actionConfigure);
+	start_scene->addButton(ui->actionGeneral_Overview);
+	start_scene->addButton(ui->actionCard_Overview);
+	start_scene->addButton(ui->actionScenario_Overview);
+	start_scene->addButton(ui->actionAbout);
 
-	foreach(QAction *action, actions)
-		start_scene->addButton(action);
 	view = new FitView(scene);
 
 	setCentralWidget(view);
@@ -115,7 +112,7 @@ void MainWindow::restoreFromConfig()
 {
 	resize(Config.value("WindowSize", QSize(1366, 706)).toSize());
 	move(Config.value("WindowPosition", QPoint(-8, -8)).toPoint());
-	Qt::WindowStates window_state = (Qt::WindowStates)(Config.value("WindowState", 0).toInt());
+	Qt::WindowStates window_state = (Qt::WindowStates)Config.value("WindowState").toInt();
 	if (window_state != Qt::WindowMinimized)
 		setWindowState(window_state);
 
@@ -361,24 +358,20 @@ void MainWindow::gotoStartScene()
 
 	StartScene *start_scene = new StartScene;
 
-	QList<QAction *> actions;
-	actions << ui->actionStart_Game
-		<< ui->actionStart_Server
-		<< ui->actionReplay
-		<< ui->actionConfigure
-		<< ui->actionGeneral_Overview
-		<< ui->actionCard_Overview
-		<< ui->actionScenario_Overview
-		<< ui->actionAbout;
-
 	ui->actionStart_Game->setEnabled(true);
 	ui->actionStart_Server->setEnabled(true);
 	ui->actionReplay->setEnabled(true);
 	ui->actionRestart_Game->setEnabled(false);
 	ui->actionReturn_to_Main_Menu->setEnabled(false);
-
-	foreach(QAction *action, actions)
-		start_scene->addButton(action);
+	
+	start_scene->addButton(ui->actionStart_Game);
+	start_scene->addButton(ui->actionStart_Server);
+	start_scene->addButton(ui->actionReplay);
+	start_scene->addButton(ui->actionConfigure);
+	start_scene->addButton(ui->actionGeneral_Overview);
+	start_scene->addButton(ui->actionCard_Overview);
+	start_scene->addButton(ui->actionScenario_Overview);
+	start_scene->addButton(ui->actionAbout);
 
 	setCentralWidget(view);
 

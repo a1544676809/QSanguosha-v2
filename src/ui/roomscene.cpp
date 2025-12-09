@@ -259,7 +259,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 		this, SLOT(showBubbleChatBox(const QString &, const QString &)));
 
 	QScrollBar *bar = chat_box->verticalScrollBar();
-	static QFile file("qss/scroll.qss");
+	QFile file("qss/scroll.qss");
 	if (file.open(QIODevice::ReadOnly)) {
 		QTextStream stream(&file);
 		bar->setStyleSheet(stream.readAll());
@@ -1397,10 +1397,9 @@ void RoomScene::enableTargets(const Card *card)
 			unselectAllTargets();
 			foreach (Photo *photo, photos) {
 				if (photo->flags() & QGraphicsItem::ItemIsSelectable){
-					if (!photo->isSelected()) {
-						photo->setSelected(true);
-						break;
-					}
+					if (photo->isSelected()) continue;
+					photo->setSelected(true);
+					break;
 				}
 			}
 		} else if (Config.EnableAutoTarget) {
@@ -1422,7 +1421,7 @@ void RoomScene::enableTargets(const Card *card)
 
 void RoomScene::updateTargetsEnablity(const Card *card)
 {
-	QMapIterator<PlayerCardContainer *, const ClientPlayer *> itor(item2player);
+	/*QMapIterator<PlayerCardContainer *, const ClientPlayer *> itor(item2player);
 	while (itor.hasNext()) {
 		itor.next();
 		PlayerCardContainer *item = itor.key();
@@ -1439,6 +1438,21 @@ void RoomScene::updateTargetsEnablity(const Card *card)
 			animations->sendBack(animationTarget);
 		if (card)
 			item->setFlag(QGraphicsItem::ItemIsSelectable, !card || maxVotes > 0);
+	}*/
+	foreach (PlayerCardContainer *item, item2player.keys()) {
+		int maxVotes = 0;
+		if (card) {
+			card->targetFilter(selected_targets, item2player[item], Self, maxVotes);
+			item->setMaxVotes(maxVotes);
+		}
+		if (item->isSelected()) continue;
+		QGraphicsItem *animationTarget = item->getMouseClickReceiver();
+		if (!card || maxVotes > 0)
+			animations->effectOut(animationTarget);
+		else if (!animationTarget->graphicsEffect() || !animationTarget->graphicsEffect()->inherits("SentbackEffect"))
+			animations->sendBack(animationTarget);
+		if (card)
+			item->setFlag(QGraphicsItem::ItemIsSelectable, maxVotes > 0);
 	}
 }
 
@@ -1456,11 +1470,10 @@ void RoomScene::updateSelectedTargets()
 			foreach (const Player *cp, selected_targets) {
 				QList<const Player *> tempPlayers = QList<const Player *>(selected_targets);
 				tempPlayers.removeAll(cp);
-				if (!card->targetFilter(tempPlayers, cp, Self)) {
-					selected_targets.clear();
-					unselectAllTargets();
-					return;
-				}
+				if (card->targetFilter(tempPlayers, cp, Self)) continue;
+				selected_targets.clear();
+				unselectAllTargets();
+				return;
 			}
 		}
 		ok_button->setEnabled(card->targetsFeasible(selected_targets, Self));
@@ -2582,9 +2595,7 @@ void RoomScene::useCard(const Card *card)
 void RoomScene::callViewAsSkill()
 {
 	const Card *card = dashboard->pendingCard();
-	if (card == nullptr) return;
-
-	if (card->isAvailable(Self)) {
+	if (card&&card->isAvailable(Self)) {
 		// use card
 		dashboard->stopPending();
 		useCard(card);
@@ -2733,9 +2744,21 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 	foreach (QSanSkillButton *button, m_skillButtons) {
 		const ViewAsSkill *vsSkill = button->getViewAsSkill();
 		if (vsSkill) {
-			QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+			QString pattern = Sanguosha->getCurrentCardUsePattern();
 			CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
-			if ((newStatus & Client::ClientStatusBasicMask) == Client::Responding) {
+			if (newStatus == Client::Playing){
+				reason = CardUseStruct::CARD_USE_REASON_PLAY;
+				QDialog *dialog = button->getSkill()->getDialog();
+				if (dialog&&dialog->parent()!=main_window) {
+					dialog->setParent(main_window, Qt::Dialog);
+					connect(button, SIGNAL(skill_activated()), dialog, SLOT(popup()));
+					connect(button, SIGNAL(skill_deactivated()), dialog, SLOT(reject()));
+					disconnect(button, SIGNAL(skill_activated()), this, SLOT(onSkillActivated()));
+					connect(dialog, SIGNAL(onButtonClick()), this, SLOT(onSkillActivated()));
+					if (dialog->objectName() == "qice")
+						connect(dialog, SIGNAL(onButtonClick()), dashboard, SLOT(selectAll()));
+				}
+			} else if ((newStatus & Client::ClientStatusBasicMask) == Client::Responding) {
 				if (newStatus == Client::RespondingUse)
 					reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
 				else{
@@ -2743,8 +2766,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 					if (rx.exactMatch(pattern) || newStatus == Client::Responding)
 						reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
 				}
-			} else if (newStatus == Client::Playing)
-				reason = CardUseStruct::CARD_USE_REASON_PLAY;
+			}
 			button->setEnabled(!pattern.endsWith("!")&&vsSkill->isAvailable(Self, reason, pattern));
 		} else {
 			const Skill *skill = button->getSkill();
@@ -2813,6 +2835,16 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 					foreach (QSanSkillButton *button, m_skillButtons) {
 						if (button->getViewAsSkill() == skill && skill->isAvailable(Self, reason, pattern)){
 							button->click();
+							QDialog *dialog = button->getSkill()->getDialog();
+							if (dialog&&dialog->parent()!=main_window) {
+								dialog->setParent(main_window, Qt::Dialog);
+								connect(button, SIGNAL(skill_activated()), dialog, SLOT(popup()));
+								connect(button, SIGNAL(skill_deactivated()), dialog, SLOT(reject()));
+								disconnect(button, SIGNAL(skill_activated()), this, SLOT(onSkillActivated()));
+								connect(dialog, SIGNAL(onButtonClick()), this, SLOT(onSkillActivated()));
+								if (dialog->objectName() == "qice")
+									connect(dialog, SIGNAL(onButtonClick()), dashboard, SLOT(selectAll()));
+							}
 							break;
 						}
 					}
@@ -2999,8 +3031,7 @@ void RoomScene::onSkillActivated()
 		skill = button->getViewAsSkill();
 	else {
 		QDialog *dialog = qobject_cast<QDialog *>(sender());
-		if (dialog)
-			skill = Sanguosha->getViewAsSkill(dialog->objectName());
+		if (dialog) skill = Sanguosha->getViewAsSkill(dialog->objectName());
 	}
 
 	if (skill && !skill->inherits("FilterSkill")) {
@@ -3028,7 +3059,7 @@ void RoomScene::onSkillActivated()
 			}
 			if (instance_use)
 				useSelectedCard();
-		} else if (skill->inherits("OneCardViewAsSkill") && !skill->getDialog() && Config.EnableIntellectualSelection)
+		} else if (skill->inherits("OneCardViewAsSkill") && Config.EnableIntellectualSelection && !skill->getDialog())
 			dashboard->selectOnlyCard(ClientInstance->getStatus() == Client::Playing);
 	}
 }
@@ -3120,6 +3151,11 @@ void RoomScene::doCancelButton()
 		prompt_box->disappear();
 		break;
 	}
+	case Client::AskForAG: {
+		prompt_box->disappear();
+		ClientInstance->onPlayerChooseAG(-1);
+		break;
+	}
 	default:
 		break;
 	}
@@ -3194,7 +3230,7 @@ void RoomScene::changeMaxHp(const QString &who, int delta)
 
 	ClientPlayer *player = ClientInstance->getPlayer(who);
 
-	log_box->appendLog("#GetHp", player->objectName(), QStringList(), "", QString::number(player->getHp()), QString::number(player->getMaxHp()));
+	log_box->appendLog("#GetHp", who, QStringList(), "", QString::number(player->getHp()), QString::number(player->getMaxHp()));
 }
 
 void RoomScene::onStandoff()
@@ -3992,8 +4028,10 @@ void RoomScene::doGongxin(const QList<int> &card_ids, bool enable_heart, QList<i
 	fillCards(card_ids);
 	if (enable_heart)
 		card_container->startGongxin(enabled_ids);
-	else
+	else{
 		card_container->addCloseButton();
+		//QTimer::singleShot(6666, card_container, SLOT(card_container->hide()));
+	}
 }
 
 void RoomScene::showOwnerButtons(bool owner)

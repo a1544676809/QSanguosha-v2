@@ -81,20 +81,19 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 		room->setCardFlag(use.card, "drank");
 		room->setPlayerMark(use.from, "drank", 0);
 	}
-    if (!use.from->hasFlag("slashDisableExtraTarget")&&this!=use.card) {
+	if(use.from->hasFlag("slashDisableExtraTarget"))
+		room->setPlayerFlag(use.from, "-slashDisableExtraTarget");
+	else if(this!=use.card){
 		n = 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, use.from, use.card)-use.to.length();
         if (n>0) {
 			QList<ServerPlayer *> targets;
             foreach(ServerPlayer *p, room->getAlivePlayers())
                 if (!use.to.contains(p) && use.from->canSlash(p, use.card, !use.from->hasFlag("slashNoDistanceLimit")))
                     targets << p;
-            targets = room->askForPlayersChosen(use.from, targets, "slash_extra_targets", 0, n, "@slash_extra_targets", false, false);
-            if (targets.length()>0) use.to << targets;
+            use.to << room->askForPlayersChosen(use.from, targets, "slash_extra_targets", 0, n, "@slash_extra_targets", false, false);
         }
-    }
-
+	}
     room->setPlayerFlag(use.from, "-slashNoDistanceLimit");
-    room->setPlayerFlag(use.from, "-slashDisableExtraTarget");
 
     if (use.from->getPhase() == Player::Play && use.from->getSlashCount() > 1) {
         QString name;

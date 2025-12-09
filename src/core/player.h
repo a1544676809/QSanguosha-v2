@@ -279,6 +279,7 @@ public:
     void addEquipsNullified(const QString &pattern, bool single_turn = true);
     void removeEquipsNullified(const QString &pattern, bool single_turn = true);
     bool isEquipsNullified(const Card *card) const;
+    bool hasTurn() const;
 
     inline bool isJilei(const Card *card, bool isHandcard = false) const
     {

@@ -358,6 +358,7 @@ public:
 
     virtual int getExtra(const Player *target, bool include_weapon) const;
     virtual int getFixed(const Player *target, bool include_weapon) const;
+    //virtual bool inRange(const Player *from, const Player *to) const;
 };
 
 class ViewAsEquipSkill : public Skill

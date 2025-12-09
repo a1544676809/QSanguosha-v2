@@ -371,9 +371,9 @@ public:
     }
     inline bool isKindOf(const char *cardType) const
     {
-		return strcmp(cardType,"LuaCard")==0
-		||class_names.contains(QString(cardType))
-		||BasicCard::isKindOf(cardType);
+		return strcmp(cardType,"LuaCard") == 0
+		|| class_names.contains(QString(cardType))
+		|| BasicCard::isKindOf(cardType);
     }
     const Card *validate(CardUseStruct &cardUse) const;
     const Card *validateInResponse(ServerPlayer *user) const;
