@@ -349,8 +349,8 @@ public:
     const Card *viewAs(const Card *originalCard) const
     {
         IronChain *chain = new IronChain(originalCard->getSuit(), originalCard->getNumber());
-        chain->addSubcard(originalCard);
         chain->setSkillName(objectName());
+        chain->addSubcard(originalCard);
         return chain;
     }
 };

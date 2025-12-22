@@ -256,15 +256,15 @@ public:
     }
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-		if(player->hasSkill(this)){
-			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if(player->getMark("huoyan"+p->objectName())<1){
+		if(player->hasSkill(objectName())){
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
+				if(p!=player&&player->getMark("huoyan"+p->objectName())<1){
 					player->addMark("huoyan"+p->objectName());
 					room->addPlayerMark(player,"HandcardVisible_"+p->objectName());
 				}
 			}
 		}else{
-			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
 				if(player->getMark("huoyan"+p->objectName())>0){
 					player->removeMark("huoyan"+p->objectName());
 					room->removePlayerMark(player,"HandcardVisible_"+p->objectName());
@@ -525,12 +525,12 @@ public:
     {
         events << DamageInflicted;
     }
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-		if(event==DamageInflicted){
-			DamageStruct damage = data.value<DamageStruct>();
+		if(player->hasTurn()){
 			if(player->getMark("longgongUse-Clear")<1&&player->askForSkillInvoke(objectName()+"$-1",data)){
 				player->addMark("longgongUse-Clear");
+				DamageStruct damage = data.value<DamageStruct>();
 				player->damageRevises(data,-damage.damage);
 				if(damage.from&&damage.from->isAlive()){
 					foreach (int id, room->getDrawPile()) {

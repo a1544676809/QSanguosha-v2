@@ -453,9 +453,9 @@ public:
 					log.arg = objectName();
 					room->sendLog(log);
 					room->setEmotion(player, "treasure/tianjitu");
-					room->notifySkillInvoked(player, "tianjitu");
+					room->notifySkillInvoked(player, objectName());
 					player->tag["TianjituDiscardForAI"] = move.card_ids[i];
-					room->askForDiscard(player, objectName(), 1, 1, false, true, "", "^" + QString::number(move.card_ids[i]));
+					room->askForDiscard(player, objectName(), 1, 1, false, true, "", "^" + card->toString());
                 }
             }
         }
@@ -471,7 +471,7 @@ public:
                     log.arg = objectName();
                     room->sendLog(log);
                     room->setEmotion(player, "treasure/tianjitu");
-                    room->notifySkillInvoked(player, "tianjitu");
+                    room->notifySkillInvoked(player, objectName());
                     player->drawCards(5 - player->getHandcardNum(), objectName());
                 }
 			}

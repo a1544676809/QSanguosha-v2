@@ -2404,6 +2404,7 @@ public:
 
     void onDamaged(ServerPlayer *player, const DamageStruct &damage) const
     {
+        if (!player->hasTurn()) return;
         ServerPlayer *from = damage.from, *to = damage.to;
         if (!from || from == to) return;
 

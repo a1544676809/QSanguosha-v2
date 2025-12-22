@@ -104,7 +104,7 @@ public:
     CardUseStruct getUseStruct(const Card *card);
     bool useCard(const CardUseStruct &use, bool add_history = false);
     bool useCard(CardUseStruct &use, bool add_history = false);
-    void damage(const DamageStruct &damage_struct);
+    void damage(DamageStruct damage);
     void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = true, ServerPlayer *from = nullptr, const QString &reason = "");
     void loseHp(const HpLostStruct &lost_data);
     void changePlayerMaxHp(ServerPlayer *player, int change = 1, const QString &reason = "");
@@ -252,19 +252,19 @@ public:
     //        If true, all players will be able to see the face of card regardless of whether the movement is
     //        relevant or not.
     bool notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &move, bool forceVisible, QList<ServerPlayer *> players = QList<ServerPlayer *>());
-    bool notifyProperty(ServerPlayer *playerToNotify, const ServerPlayer *propertyOwner, const char *propertyName, const QString &value = "");
+    bool notifyProperty(ServerPlayer *player, const ServerPlayer *owner, const char *property_name, const QString &value = "");
     bool notifyUpdateCard(ServerPlayer *player, int cardId, const Card *newCard);
     bool broadcastUpdateCard(const QList<ServerPlayer *> &players, int cardId, const Card *newCard);
     bool notifyResetCard(ServerPlayer *player, int cardId);
     bool broadcastResetCard(const QList<ServerPlayer *> &players, int cardId);
 
-    bool broadcastProperty(ServerPlayer *player, const char *property_name, const QString &value = "");
+    bool broadcastProperty(ServerPlayer *owner, const char *property_name, const QString &value = "");
     void notifySkillInvoked(ServerPlayer *player, const QString &skill_name);
-    void broadcastSkillInvoke(const QString &skillName, ServerPlayer *player = nullptr);
+    void broadcastSkillInvoke(const QString &skillName, const ServerPlayer *player = nullptr);
     void broadcastSkillInvoke(const QString &skillName, const QString &category);
-    void broadcastSkillInvoke(const QString &skillName, int type, ServerPlayer *player = nullptr);
+    void broadcastSkillInvoke(const QString &skillName, int type, const ServerPlayer *player = nullptr);
     void broadcastSkillInvoke(const QString &skillName, bool isMale, int type);
-    void broadcastSkillInvoke(const Skill *skill, int type = -1, ServerPlayer *player = nullptr);
+    void broadcastSkillInvoke(const Skill *skill, int type = -1, const ServerPlayer *player = nullptr);
     void doLightbox(const QString &lightboxName, int duration = 2000, int pixelSize = 0);
     void doSuperLightbox(const QString &heroName, const QString &skillName, bool delay = true);
     void doSuperLightbox(ServerPlayer *player, const QString &skillName, bool delay = true);

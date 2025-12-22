@@ -6,61 +6,62 @@
 ClientPlayer *Self = nullptr;
 
 ClientPlayer::ClientPlayer(Client *client)
-    : Player(client)//, handcard_num(0)
+	: Player(client)//, handcard_num(0)
 {
-    mark_doc = new QTextDocument(this);
+	mark_doc = new QTextDocument(this);
 }
 
 int ClientPlayer::aliveCount() const
 {
-    return ClientInstance->alivePlayerCount();
+	return ClientInstance->alivePlayerCount();
 }
 
 void ClientPlayer::addKnownHandCard(const Card *card)
 {
-    if (!known_cards.contains(card))
-        known_cards << card;
+	foreach (const Card *kc, known_cards) {
+		if(kc->getId()==card->getId())
+			return;
+	}
+	known_cards << card;
 }
 
 void ClientPlayer::addCard(int id, Place place)
 {
-    if(id<0) return;
+	if(id<0) return;
 	Player::addCard(id, place);
-    if(place==PlaceHand){
+	if(place==PlaceHand){
 		known_cards << Sanguosha->getCard(id);
-		if(!hand_ids.contains(id))
-			hand_ids << id;
-		if(hand_ids.size()>1)
-			qShuffle(hand_ids);
+		if(!hand_ids.contains(id)) hand_ids << id;
+		if(hand_ids.size()>1) qShuffle(hand_ids);
 	}
 	/*switch (place) {
-    case PlaceHand: {
-        handcard_num++;
-        if (card){
+	case PlaceHand: {
+		handcard_num++;
+		if (card){
 			known_cards << card;
 			if(!hand_ids.contains(card->getId())){
 				hand_ids << card->getId();
 				if (hand_ids.size()>1) qShuffle(hand_ids);
 			}
 		}
-        break;
-    }
-    case PlaceEquip: {
-        setEquip(card);
-        break;
-    }
-    case PlaceDelayedTrick: {
-        addDelayedTrick(card);
-        break;
-    }
-    default:
-        break;
-    }*/
+		break;
+	}
+	case PlaceEquip: {
+		setEquip(card);
+		break;
+	}
+	case PlaceDelayedTrick: {
+		addDelayedTrick(card);
+		break;
+	}
+	default:
+		break;
+	}*/
 }
 
 void ClientPlayer::removeCard(int id, Place place)
 {
-    if(id<0) return;
+	if(id<0) return;
 	Player::removeCard(id,place);
 	if(place==PlaceHand){
 		hand_ids.removeAll(id);
@@ -68,31 +69,30 @@ void ClientPlayer::removeCard(int id, Place place)
 			known_cards.clear();
 		else{
 			foreach (const Card *kc, known_cards) {
-				if(kc->getId()==id)
-					known_cards.removeOne(kc);
+				if(kc->getId()==id) known_cards.removeAll(kc);
 			}
 		}
 	}
 	/*switch (place) {
-    case PlaceHand: {
-        handcard_num--;
-        if (card){
+	case PlaceHand: {
+		handcard_num--;
+		if (card){
 			known_cards.removeAll(card);
 			hand_ids.removeAll(card->getId());
 		}
-        break;
-    }
-    case PlaceEquip:{
-        removeEquip(card);
-        break;
-    }
-    case PlaceDelayedTrick:{
-        removeDelayedTrick(card);
-        break;
-    }
-    default:
-        break;
-    }*/
+		break;
+	}
+	case PlaceEquip:{
+		removeEquip(card);
+		break;
+	}
+	case PlaceDelayedTrick:{
+		removeDelayedTrick(card);
+		break;
+	}
+	default:
+		break;
+	}*/
 }
 
 /*
@@ -117,7 +117,7 @@ bool ClientPlayer::isLastHandCard(const Card *card, bool contain) const
 		}
 	}else if(hand_ids.length()==1)
 		return hand_ids.contains(card->getId());
-    return false;
+	return false;
 }
 
 QList<const Card *> ClientPlayer::getHandcards() const
@@ -131,7 +131,7 @@ QList<const Card *> ClientPlayer::getHandcards() const
 
 int ClientPlayer::getHandcardNum() const
 {
-    return hand_ids.size();
+	return hand_ids.size();
 }*/
 
 QList<int> ClientPlayer::handCards() const
@@ -152,7 +152,8 @@ void ClientPlayer::addHandIds(JsonArray args)
 		Player::addCard(id,PlaceHand);
 		hand_ids << id;
 	}
-	if (hand_ids.size()>1) qShuffle(hand_ids);
+	if (hand_ids.size()>1)
+		qShuffle(hand_ids);
 }
 
 void ClientPlayer::removeHandIds(JsonArray args)
@@ -167,115 +168,121 @@ void ClientPlayer::removeHandIds(JsonArray args)
 		known_cards.clear();
 }
 
-void ClientPlayer::setKnownCards(const QList<int> &card_ids)
+void ClientPlayer::setKnownCards(QList<int> card_ids)
 {
-    known_cards.clear();
-    foreach(int cardId, card_ids){
-        if(cardId < 0) continue;
+	known_cards.clear();
+	foreach(int cardId, card_ids){
+		if(cardId < 0) continue;
 		known_cards << Sanguosha->getCard(cardId);
 	}
 }
 
+void ClientPlayer::setKnownCards(QList<const Card*> cards)
+{
+	known_cards = cards;
+}
+
 QTextDocument *ClientPlayer::getMarkDoc() const
 {
-    return mark_doc;
+	return mark_doc;
 }
 
 void ClientPlayer::changePile(const QString &name, bool add, QList<int> card_ids)
 {
-    if (add)
-        piles[name].append(card_ids);
-    else {
-        foreach (int id, card_ids) {
-            if (piles[name].contains(id))
-                piles[name].removeOne(id);
+	if (add)
+		piles[name].append(card_ids);
+	else {
+		foreach (int id, card_ids) {
+			if (piles[name].contains(id))
+				piles[name].removeOne(id);
 			else if(piles[name].contains(Card::S_UNKNOWN_CARD_ID))
-                piles[name].removeOne(Card::S_UNKNOWN_CARD_ID);
+				piles[name].removeOne(Card::S_UNKNOWN_CARD_ID);
 			else
 				piles[name].removeAt(0);
-        }
-    }
-    if (!name.startsWith("#"))
-        emit pile_changed(name);
+		}
+		if(piles[name].isEmpty())
+			piles.remove(name);
+	}
+	if (name.startsWith("#")) return;
+	emit pile_changed(name);
 }
 
 QString ClientPlayer::getDeathPixmapPath() const
 {
-    QString basename = getRole();
-    if (ServerInfo.GameMode == "06_3v3" || ServerInfo.GameMode == "06_XMode") {
-        if (basename == "lord" || basename == "renegade")
-            basename = "marshal";
-        else
-            basename = "guard";
-    }
+	QString basename = getRole();
+	if (ServerInfo.GameMode == "06_3v3" || ServerInfo.GameMode == "06_XMode") {
+		if (basename == "lord" || basename == "renegade")
+			basename = "marshal";
+		else
+			basename = "guard";
+	}
 
-    if (ServerInfo.EnableHegemony||property("RestPlayer").toBool())
-        basename = "unknown";
+	if (ServerInfo.EnableHegemony||property("RestPlayer").toBool())
+		basename = "unknown";
 
-    return QString("image/system/death/%1.png").arg(basename);
+	return QString("image/system/death/%1.png").arg(basename);
 }
 
 /*void ClientPlayer::setHandcardNum(int n)
 {
-    handcard_num = n;
+	handcard_num = n;
 }*/
 
 QString ClientPlayer::getGameMode() const
 {
-    return ServerInfo.GameMode;
+	return ServerInfo.GameMode;
 }
 
 void ClientPlayer::setFlags(const QString &flag)
 {
-    Player::setFlags(flag);
+	Player::setFlags(flag);
 
-    if (flag.endsWith("actioned"))
-        emit action_taken();
+	if (flag.endsWith("actioned"))
+		emit action_taken();
 }
 
 void ClientPlayer::setMark(const QString &mark, int value)
 {
-    if (marks[mark] == value && mark != "@substitute")
-        return;
-    marks[mark] = value;
+	if (marks[mark] == value && mark != "@substitute")
+		return;
+	if(value==0) marks.remove(mark);
+	else marks[mark] = value;
 
-    if (mark == "drank")
-        emit drank_changed();
-    else if (mark.startsWith("@")) {
-        // @todo: consider move all the codes below to PlayerCardContainerUI.cpp
-        // set mark doc
-        static QStringList marklist;
-        if (marklist.isEmpty())
-            marklist << "@huashen" << "@yongsi_test" << "@jushou_test"
-            << "@max_cards_test" << "@defensive_distance_test" << "@offensive_distance_test"
-            << "@bossExp" << "@HuJia";
-        QStringList keys = marks.keys();
-        foreach (QString key, marklist) {
-            if (keys.contains(key)) {
-                keys.removeAll(key);
-                keys.prepend(key);
-            }
-        }
-        QString text = "";
-        foreach (QString key, keys) {
-            if (key.startsWith("@") && marks[key] > 0) {
-                QString mark_text = QString("<img src='image/mark/%1.png' />").arg(key);
-                if (marks[key] != 1) mark_text.append(QString("%1").arg(marks[key]));
-                if (this != Self) mark_text.append("<br>");
-                text.append(mark_text);
-                if (key == "@substitute") {
-                    QString hp_str = property("tishen_hp").toString();
-                    if (hp_str.isEmpty()) continue;
-                    mark_text = QString("<img src='image/mark/@substitute_hp.png' />%1").arg(hp_str);
-                    if (this != Self) mark_text.append("<br>");
-                    text.append(mark_text);
-                }
-            }
-        }
-        mark_doc->setHtml(text);
-        if (mark == "@duanchang")
-            emit duanchang_invoked();
-    } else if (mark.startsWith("&"))
-        emit Mark_changed(mark, value);
+	if (mark == "drank")
+		emit drank_changed();
+	else if (mark.startsWith("@")) {
+		// @todo: consider move all the codes below to PlayerCardContainerUI.cpp
+		// set mark doc
+		static QStringList marklist;
+		if (marklist.isEmpty())
+			marklist << "@huashen" << "@yongsi_test" << "@jushou_test"
+			<< "@max_cards_test" << "@defensive_distance_test" << "@offensive_distance_test"
+			<< "@bossExp" << "@HuJia";
+		QStringList keys = marks.keys();
+		foreach (QString key, marklist) {
+			if (keys.contains(key)) {
+				keys.removeOne(key);
+				keys.prepend(key);
+			}
+		}
+		QString text;
+		foreach (QString key, keys) {
+			if (key.startsWith("@")&&marks[key]>0) {
+				text.append(QString("<img src='image/mark/%1.png' />").arg(key));
+				if (marks[key]>1) text.append(QString("%1").arg(marks[key]));
+				if (this != Self) text.append("<br>");
+				if (key == "@substitute") {
+					QString hp_str = property("tishen_hp").toString();
+					if (hp_str.isEmpty()) continue;
+					text.append(QString("<img src='image/mark/@substitute_hp.png' />%1").arg(hp_str));
+					if (this != Self) text.append("<br>");
+				}
+			}
+		}
+		mark_doc->setHtml(text);
+		if (mark == "@duanchang")
+			emit duanchang_invoked();
+	} else if (mark.startsWith("&"))
+		emit Mark_changed(mark, value);
 }
 

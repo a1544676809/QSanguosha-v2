@@ -154,6 +154,7 @@ public slots:
     void skillButtonDeactivated();
     void selectAll();
     void controlNullificationButton(bool show);
+    void cardTip();
 
 protected:
     void _createExtraButtons();

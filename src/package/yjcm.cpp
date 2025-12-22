@@ -1505,13 +1505,23 @@ public:
         return target != nullptr;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *, QVariant &data) const
     {
-        CardEffectStruct effect = data.value<CardEffectStruct>();
+        if(event==CardUsed){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isNDTrick()){
+				if(use.from->hasSkill(objectName())){
+					
+				}
+			}
+            return false;
+		}
+		CardEffectStruct effect = data.value<CardEffectStruct>();
         if (effect.to == effect.from)
             return false;
         if (effect.card->isNDTrick()) {
             if (effect.from && effect.from->hasSkill(this)) {
+                room->broadcastSkillInvoke("noswuyan");
                 LogMessage log;
                 log.type = "#WuyanBaD";
                 log.from = effect.from;
@@ -1519,11 +1529,11 @@ public:
                 log.arg = effect.card->objectName();
                 log.arg2 = objectName();
                 room->sendLog(log);
-                room->broadcastSkillInvoke("noswuyan");
                 room->notifySkillInvoked(effect.from, objectName());
                 return true;
             }
             if (effect.to->hasSkill(this) && effect.from) {
+                room->broadcastSkillInvoke("noswuyan");
                 LogMessage log;
                 log.type = "#WuyanGooD";
                 log.from = effect.to;
@@ -1531,7 +1541,6 @@ public:
                 log.arg = effect.card->objectName();
                 log.arg2 = objectName();
                 room->sendLog(log);
-                room->broadcastSkillInvoke("noswuyan");
                 room->notifySkillInvoked(effect.to, objectName());
                 return true;
             }

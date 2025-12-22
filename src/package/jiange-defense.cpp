@@ -645,7 +645,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->getMark("jghanjunUse-Clear")<1;
+        return player->getMark("jghanjunUse-Clear")<1&&player->hasTurn();
     }
 };
 

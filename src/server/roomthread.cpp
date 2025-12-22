@@ -152,7 +152,7 @@ void JudgeStruct::updateResult()
 
 bool JudgeStruct::isGood() const
 {
-	Q_ASSERT(_m_result != TRIAL_RESULT_UNKNOWN);
+	//Q_ASSERT(_m_result != TRIAL_RESULT_UNKNOWN);
 	return _m_result == TRIAL_RESULT_GOOD;
 }
 
@@ -163,7 +163,7 @@ bool JudgeStruct::isBad() const
 
 bool JudgeStruct::isGood(const Card *card) const
 {
-	Q_ASSERT(card);
+	//Q_ASSERT(card);
 	return good == Sanguosha->matchExpPattern(pattern,who,card);
 }
 
@@ -173,20 +173,17 @@ PhaseChangeStruct::PhaseChangeStruct()
 }
 
 CardUseStruct::CardUseStruct()
-	: card(nullptr), from(nullptr), m_isOwnerUse(true),
-	m_addHistory(true), whocard(nullptr), who(nullptr), extra_use(0)
+	: card(nullptr), from(nullptr), m_isOwnerUse(true), m_addHistory(true), whocard(nullptr), who(nullptr), extra_use(0)
 {
 }
 
 CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, QList<ServerPlayer *> to, bool isOwnerUse, const Card *whocard, ServerPlayer *who)
-	: card(card), from(from), to(to), m_isOwnerUse(isOwnerUse),
-	m_addHistory(true), whocard(whocard), who(who), extra_use(0)
+	: card(card), from(from), to(to), m_isOwnerUse(isOwnerUse), m_addHistory(true), whocard(whocard), who(who), extra_use(0)
 {
 }
 
 CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer *target, bool isOwnerUse, const Card *whocard, ServerPlayer *who)
-	: card(card), from(from), m_isOwnerUse(isOwnerUse),
-	m_addHistory(true), whocard(whocard), who(who), extra_use(0)
+	: card(card), from(from), m_isOwnerUse(isOwnerUse), m_addHistory(true), whocard(whocard), who(who), extra_use(0)
 {
 	if (target) this->to << target;
 }
@@ -280,9 +277,7 @@ void CardUseStruct::changeCard(Card *newcard)
 	QVariantMap tag = newcard->tag;
 	tag.unite(card->tag);
 	newcard->tag = tag;
-	QStringList flags = newcard->getFlags();
-	flags << card->getFlags();
-	newcard->setFlags(flags);
+	newcard->setFlags(newcard->getFlags()+card->getFlags());
 	newcard->change_cards << card;
 	card = newcard;
 }
@@ -292,9 +287,7 @@ void CardResponseStruct::changeCard(Card *newcard)
 	QVariantMap tag = newcard->tag;
 	tag.unite(m_card->tag);
 	newcard->tag = tag;
-	QStringList flags = newcard->getFlags();
-	flags << m_card->getFlags();
-	newcard->setFlags(flags);
+	newcard->setFlags(newcard->getFlags()+m_card->getFlags());
 	newcard->change_cards << m_card;
 	m_card = newcard;
 }
@@ -736,6 +729,13 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 		}
 		std::stable_sort(skill_table[triggerEvent].begin(), skill_table[triggerEvent].end(), CompareByPriority);
 	}
+		/*foreach(ServerPlayer *p, room->getAlivePlayers()){
+			p->setProperty("handMax",p->getMaxCards());
+			foreach (ServerPlayer*q, room->getPlayers()){
+				if (q->isOffline()) continue;
+				room->notifyProperty(q,p,"handMax");
+			}
+		}*/
 	try {
 		QList<TriggerSkill*>triggered;
 		for (int i = 0; i < skill_table[triggerEvent].length(); i++) {

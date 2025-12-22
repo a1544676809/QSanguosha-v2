@@ -32,8 +32,7 @@ Settings::Settings()
 QString Settings::getAndroidConfigPath()
 {
     // Fallback to standard Android path
-    QString standardPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/config.ini";
-    return standardPath;
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/config.ini";
 }
 
 void Settings::reinitializeConfigFile()
@@ -46,11 +45,8 @@ void Settings::reinitializeConfigFile()
         QSettings userSettings(userConfig, QSettings::IniFormat);
 
         // Copy all values from the user settings to this object
-        QStringList keys = userSettings.allKeys();
-        for (const QString &key : keys) {
-            QVariant userValue = userSettings.value(key);
-            setValue(key, userValue);
-        }
+        for (const QString &key : userSettings.allKeys())
+            setValue(key, userSettings.value(key));
 
         // Force sync to ensure values are saved
         sync();
@@ -224,25 +220,25 @@ void Settings::init()
         setValue("ForbidPackages", basara_ban);
     }*/
 
-    Config.BossGenerals = GetConfigFromLuaState(lua, "bossmode_default_boss").toStringList();
-    Config.BossLevel = Config.BossGenerals.length();
-    Config.BossEndlessSkills = GetConfigFromLuaState(lua, "bossmode_endless_skills").toStringList();
+    BossGenerals = GetConfigFromLuaState(lua, "bossmode_default_boss").toStringList();
+    BossLevel = BossGenerals.length();
+    BossEndlessSkills = GetConfigFromLuaState(lua, "bossmode_endless_skills").toStringList();
 
     QVariantMap jiange_defense_kingdoms = GetConfigFromLuaState(lua, "jiange_defense_kingdoms").toMap();
     foreach(QString key, jiange_defense_kingdoms.keys())
-        Config.JianGeDefenseKingdoms[key] = jiange_defense_kingdoms[key].toString();
+        JianGeDefenseKingdoms[key] = jiange_defense_kingdoms[key].toString();
     QVariantMap jiange_defense_machine = GetConfigFromLuaState(lua, "jiange_defense_machine").toMap();
     foreach(QString key, jiange_defense_machine.keys())
-        Config.JianGeDefenseMachine[key] = jiange_defense_machine[key].toString().split("+");
+        JianGeDefenseMachine[key] = jiange_defense_machine[key].toString().split("+");
     QVariantMap jiange_defense_soul = GetConfigFromLuaState(lua, "jiange_defense_soul").toMap();
     foreach(QString key, jiange_defense_soul.keys())
-        Config.JianGeDefenseSoul[key] = jiange_defense_soul[key].toString().split("+");
+        JianGeDefenseSoul[key] = jiange_defense_soul[key].toString().split("+");
 
     QMap<QString, int> exp_skill_map;
     foreach (QString skill, GetConfigFromLuaState(lua, "bossmode_exp_skills").toStringList()) {
         basara_ban = skill.split(":");
 		exp_skill_map.insert(basara_ban.first(), basara_ban.last().toInt());
     }
-    Config.BossExpSkills = exp_skill_map;
+    BossExpSkills = exp_skill_map;
 }
 

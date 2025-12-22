@@ -662,10 +662,10 @@ public:
     {
         Room *room = player->getRoom();
 		if(n==1){
-			if(player->canDiscard(player,"he")&&room->askForCard(player,"..","diezhang0:1:"+to->objectName(),QVariant(),objectName())){
+			if(player->canDiscard(player,"he")
+			&&room->askForCard(player,"..","diezhang0:1:"+to->objectName(),QVariant(),objectName()+"%-1")){
 				if(x==1) room->setChangeSkillState(player, objectName(), 2);
 				else player->addMark("diezhangUse-Clear");
-				player->peiyin(this);
 				Card*dc = Sanguosha->cloneCard("slash");
 				dc->setSkillName("_diezhang");
 				for (int i = 0; i < x; i++) {
@@ -694,8 +694,8 @@ public:
         if (event == CardOffset) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
             CardUseStruct use = room->getUseStruct(effect.offset_card);
-            if (use.from!=player&&use.from->isAlive()){
-				if(player->hasSkill(this)){
+            if (use.from!=player&&use.from->isAlive()&&player->hasTurn()){
+				if(player->hasSkill(objectName())){
 					if(player->getMark("diezhang")<1){
 						if(player->getChangeSkillState(objectName()) == 1)
 							diezhangEffect(player,use.from,1,1);
@@ -704,7 +704,7 @@ public:
 							diezhangEffect(player,use.from,1,2);
 					}
 				}
-				if(use.from->hasSkill(this)){
+				if(use.from->hasSkill(objectName())){
 					if(use.from->getMark("diezhang")<1){
 						if(use.from->getChangeSkillState(objectName()) == 2)
 							diezhangEffect(use.from,player,2,1);

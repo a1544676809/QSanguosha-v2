@@ -236,20 +236,20 @@ public:
 			room->broadcastSkillInvoke(objectName(), index+3);
 			QStringList lords = Sanguosha->getLords();
 			foreach (ServerPlayer *player, room->getAlivePlayers()) {
-				QString name = player->getGeneralName();
+				QString name = player->getGeneralName();/*
 				if (Sanguosha->isGeneralHidden(name)) {
 					QString fname = Sanguosha->findConvertFrom(name);
 					if (!fname.isEmpty()) name = fname;
-				}
+				}*/
 				lords.removeOne(name);
 
 				if (!player->getGeneral2()) continue;
 
-				name = player->getGeneral2Name();
+				name = player->getGeneral2Name();/*
 				if (Sanguosha->isGeneralHidden(name)) {
 					QString fname = Sanguosha->findConvertFrom(name);
 					if (!fname.isEmpty()) name = fname;
-				}
+				}*/
 				lords.removeOne(name);
 			}
 

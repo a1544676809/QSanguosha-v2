@@ -9,10 +9,10 @@ QList<CardItem *> TablePile::removeCardItems(const QList<int> &card_ids, Player:
     _m_mutex_pileCards.lock();
     QList<CardItem *> result = _createCards(card_ids);
     _disperseCards(result, m_cardsDisplayRegion, Qt::AlignCenter, false, true);
-    foreach (CardItem *card, result) {
-        for (int i = m_visibleCards.size() - 1; i >= 0; i--) {
-            if (m_visibleCards[i]->getId() == card->getId()) {
-                card->setPos(m_visibleCards[i]->pos());
+    foreach (CardItem *card, m_visibleCards) {
+        for (int i = 0; i < result.size(); i++) {
+            if (result[i]->getId() == card->getId()) {
+                result[i]->setPos(card->pos());
                 break;
             }
         }

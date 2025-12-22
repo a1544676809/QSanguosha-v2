@@ -1148,7 +1148,8 @@ public:
 	{
 		if (triggerEvent == Damaged) {
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
-				if (p->getMark("mobilemouxingshangUse-Clear")>0||!p->hasSkill(this)||p->getMark("&mobilemouxingshang_song")>8) continue;
+				if (p->getMark("mobilemouxingshangUse-Clear")>0||!player->hasTurn()
+				||!p->hasSkill(this)||p->getMark("&mobilemouxingshang_song")>8) continue;
 				p->addMark("mobilemouxingshangUse-Clear");
 				room->sendCompulsoryTriggerLog(p, objectName());
 				p->gainMark("&mobilemouxingshang_song", qMin(2,9-p->getMark("&mobilemouxingshang_song")));
@@ -1327,8 +1328,8 @@ public:
 		if (triggerEvent == EventPhaseChanging) {
 			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
 			if(change.to>Player::Start&&change.to<Player::Discard&&!player->isSkipped(change.to)){
-				if(player->getMark("mobilemouqiaobianUse-Clear")<1&&player->askForSkillInvoke(this,QString::number(change.to))){
-					player->peiyin(this);
+				if(player->getMark("mobilemouqiaobianUse-Clear")<1
+				&&player->askForSkillInvoke(objectName()+"$-1",QString("b%1").arg(change.to))){
 					player->skip(change.to);
 					player->addMark("mobilemouqiaobianUse-Clear");
 					if(change.to==Player::Judge){

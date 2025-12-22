@@ -238,22 +238,20 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.from) {
-            if (damage.from->getEquips().length() <= qMin(2, player->getEquips().length())) {
-                room->broadcastSkillInvoke(objectName());
+        if (damage.from&&damage.from->getEquips().length() <= qMin(2, player->getEquips().length())) {
+			room->broadcastSkillInvoke(objectName());
 
-                LogMessage log;
-                log.type = "#Mingshi";
-                log.from = player;
-                log.arg = QString::number(damage.damage);
-                log.arg2 = QString::number(--damage.damage);
-                room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
+			LogMessage log;
+			log.type = "#Mingshi";
+			log.from = player;
+			log.arg = QString::number(damage.damage);
+			log.arg2 = QString::number(--damage.damage);
+			room->sendLog(log);
+			room->notifySkillInvoked(player, objectName());
+			data = QVariant::fromValue(damage);
 
-                if (damage.damage < 1)
-                    return true;
-                data = QVariant::fromValue(damage);
-            }
+			if (damage.damage < 1)
+				return true;
         }
         return false;
     }

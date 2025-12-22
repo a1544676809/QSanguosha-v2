@@ -1442,7 +1442,7 @@ public:
 	void clearCardTip(int card_id);
 	CardUseStruct getUseStruct(const Card *card);
 	bool useCard(CardUseStruct &use, bool add_history = false);
-	void damage(const DamageStruct &data);
+	void damage(DamageStruct damage);
 	void loseHp(ServerPlayer *victim, int lose = 1, bool ignore_hujia = true, ServerPlayer *from = nullptr, const char *reason = nullptr);
 	void loseHp(const HpLostStruct &data);
 	void changePlayerMaxHp(ServerPlayer *player, int change = 1, const char *reason = nullptr);
@@ -1483,11 +1483,11 @@ public:
     void showAllCards(ServerPlayer *player, QList<ServerPlayer *> players = QList<ServerPlayer *>());
 	void retrial(const Card *card, ServerPlayer *player, JudgeStruct *judge, const char *skill_name, bool exchange = false);
 	void notifySkillInvoked(ServerPlayer *player, const char *skill_name);
-	void broadcastSkillInvoke(const char *skillName, ServerPlayer *player = nullptr);
+	void broadcastSkillInvoke(const char *skillName, const ServerPlayer *player = nullptr);
 	void broadcastSkillInvoke(const char *skillName, const char *category);
-	void broadcastSkillInvoke(const char *skillName, int type, ServerPlayer *player = nullptr);
+	void broadcastSkillInvoke(const char *skillName, int type, const ServerPlayer *player = nullptr);
 	void broadcastSkillInvoke(const char *skillName, bool isMale, int type);
-	void broadcastSkillInvoke(const Skill *skill, int type = -1, ServerPlayer *player = nullptr);
+	void broadcastSkillInvoke(const Skill *skill, int type = -1, const ServerPlayer *player = nullptr);
 	void doLightbox(const char *lightboxName, int duration = 2000, int pixelSize = 0);
 	void doAnimate(int type, const char *arg1 = nullptr, const char *arg2 = nullptr, QList<ServerPlayer *> players = QList<ServerPlayer *>());
 	void setPlayerChained(ServerPlayer *player);

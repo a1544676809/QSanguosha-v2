@@ -19,7 +19,8 @@ public:
     QList<int> handCards() const;
     void addHandIds(JsonArray args);
     void removeHandIds(JsonArray args);
-    void setKnownCards(const QList<int> &card_ids);
+    void setKnownCards(QList<int> card_ids);
+    void setKnownCards(QList<const Card*> cards);
     QList<const Card *> getKnownCards() const;
     QTextDocument *getMarkDoc() const;
     void changePile(const QString &name, bool add, QList<int> card_ids);

@@ -228,7 +228,7 @@ public:
 	{
 		if(event==CardsMoveOneTime){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if(move.to_place==Player::PlaceEquip&&move.to==player){
+			if(move.to_place==Player::PlaceEquip&&move.to==player&&player->hasTurn()){
 				foreach(int id, move.card_ids){
 					const Card*c = Sanguosha->getCard(id);
 					int n = qobject_cast<const EquipCard *>(c->getRealCard())->location();
@@ -296,9 +296,8 @@ public:
 	{
 		if (event == TargetConfirmed) {
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->getTypeId()>0&&use.to.contains(player)&&player!=use.from
-			&&player->getMark("duchiUse-Clear")<1&&player->askForSkillInvoke(this,data)){
-				player->peiyin(this);
+			if(use.card->getTypeId()>0&&use.to.contains(player)&&player!=use.from&&player->hasTurn()
+			&&player->getMark("duchiUse-Clear")<1&&player->askForSkillInvoke(objectName()+"$-1",data)){
 				player->addMark("duchiUse-Clear");
 				player->drawCards(1,objectName(),false);
 				room->showAllCards(player);

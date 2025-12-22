@@ -978,7 +978,7 @@ bool Player::isKongcheng() const
 
 bool Player::isNude() const
 {
-    return isKongcheng() && !hasEquip();
+    return isKongcheng() && equips.isEmpty();
 }
 
 bool Player::isAllNude() const
@@ -1115,7 +1115,7 @@ bool Player::canSlash(const Player *other, bool distance_limit, int rangefix, co
 int Player::getCardCount(bool include_equip, bool include_judging) const
 {
     int count = getHandcardNum();
-    if (include_equip) count += getEquips().length();
+    if (include_equip) count += equips.length();
     if (include_judging) count += judging_area.length();
     return count;
 }
@@ -1637,7 +1637,7 @@ bool Player::hasCard(const Card *card) const
 bool Player::hasCard(int id) const
 {
 	foreach (const Card *card, getHandcards())
-		if (card->getEffectiveId() == id) return true;
+		if (card->getId() == id) return true;
 	return getEquipsId().contains(id);
 }
 
@@ -1645,7 +1645,7 @@ QList<int> Player::handCards() const
 {
     QList<int> cardIds;
     foreach(const Card *card, getHandcards())
-        cardIds << card->getEffectiveId();
+        cardIds << card->getId();
     return cardIds;
 }
 

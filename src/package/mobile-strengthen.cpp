@@ -4337,8 +4337,8 @@ public:
     {
 		if (triggerEvent == DamageCaused) {
 			DamageStruct damage = data.value<DamageStruct>();
-			if(player!=damage.to&&player->getMark("mobileqingxiUse-Clear")<1&&player->askForSkillInvoke(this,damage.to)){
-				player->peiyin(this);
+			if(player!=damage.to&&player->getMark("mobileqingxiUse-Clear")<1
+			&&player->hasTurn()&&player->askForSkillInvoke(objectName()+"$-1",damage.to)){
 				player->addMark("mobileqingxiUse-Clear");
 				int n = qMax(1,4-player->distanceTo(damage.to));
 				if(damage.to->canDiscard(damage.to,"h")&&room->askForDiscard(damage.to,objectName(),n,n,true,false,"mobileqingxi0:"+QString::number(n)))

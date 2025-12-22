@@ -1934,13 +1934,12 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (player->getMark("yaoming-Clear") > 0) return false;
+        if (player->getMark("yaoming-Clear")>0||!player->hasTurn()) return false;
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if ((p->getHandcardNum() > player->getHandcardNum() && player->canDiscard(p, "h")) || p->getHandcardNum() < player->getHandcardNum())
                 targets << p;
         }
-        if (targets.isEmpty()) return false;
         ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@yaoming-invoke", true, true);
         if (!target) return false;
         room->broadcastSkillInvoke(objectName());

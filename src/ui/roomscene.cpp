@@ -68,7 +68,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	recorder_eventsave = Config.value("recorder/eventsave").toBool();
 
 	// create photos
-	for (int i = 0; i < Sanguosha->getPlayerCount(ServerInfo.GameMode) - 1; i++) {
+	for (int i = 1; i < Sanguosha->getPlayerCount(ServerInfo.GameMode); i++) {
 		Photo *photo = new Photo;
 		photo->setZValue(1);
 		photos << photo;
@@ -154,7 +154,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	connect(ClientInstance, SIGNAL(player_revived(QString)), this, SLOT(revivePlayer(QString)));
 	connect(ClientInstance, SIGNAL(card_shown(QString, QList<int>)), this, SLOT(showCard(QString, QList<int>)));
 	connect(ClientInstance, SIGNAL(gongxin(QList<int>, bool, QList<int>)), this, SLOT(doGongxin(QList<int>, bool, QList<int>)));
-	connect(ClientInstance, SIGNAL(focus_moved(QStringList, QSanProtocol::Countdown)), this, SLOT(moveFocus(QStringList, QSanProtocol::Countdown)));
+	connect(ClientInstance, SIGNAL(focus_moved(QStringList, QSanProtocol::Countdown, int)), this, SLOT(moveFocus(QStringList, QSanProtocol::Countdown, int)));
 	connect(ClientInstance, SIGNAL(emotion_set(QString, QString)), this, SLOT(setEmotion(QString, QString)));
 	connect(ClientInstance, SIGNAL(change_table_bg(QString)), this, SLOT(changeTableBg(QString)));
 	connect(ClientInstance, SIGNAL(skill_invoked(QString, QString)), this, SLOT(showSkillInvocation(QString, QString)));
@@ -171,6 +171,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	connect(ClientInstance, SIGNAL(move_cards_got(int, QList<CardsMoveStruct>)), this, SLOT(getCards(int, QList<CardsMoveStruct>)));
 
 	connect(ClientInstance, SIGNAL(nullification_asked(bool)), dashboard, SLOT(controlNullificationButton(bool)));
+	connect(ClientInstance, SIGNAL(card_tip()), dashboard, SLOT(cardTip()));
 
 	connect(ClientInstance, SIGNAL(assign_asked()), this, SLOT(startAssign()));
 	connect(ClientInstance, SIGNAL(start_in_xs()), this, SLOT(startInXs()));
@@ -699,7 +700,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
 		if (skill && (skill->isAttachedLordSkill() || skill->inherits("SPConvertSkill"))) return;*/
 
 		ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
-		if (player&&player!=Self&&(player->hasEquipSkill(skill_name)||player->hasSkill(skill_name,true))) {
+		if (player&&player!=Self) {
 			Photo *photo = (Photo *)_getGenericCardContainer(Player::PlaceHand, player);
 			if (photo) photo->showSkillName(skill_name);
 		}
@@ -1510,7 +1511,7 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
 		break;
 	}
 	case Qt::Key_F12: {
-		if (Self->hasSkill("huashen",true) || Self->hasSkill("olhuashen",true)) {
+		if (Self->hasSkills("huashen|olhuashen",true)) {
 			const Skill *huashen_skill = Sanguosha->getSkill("huashen");
 			if (!huashen_skill)
 				huashen_skill = Sanguosha->getSkill("olhuashen");
@@ -2815,7 +2816,7 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 		cancel_button->setEnabled(ClientInstance->m_isDiscardActionRefusable);
 		discard_button->setEnabled(false);
 
-		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+		QString pattern = Sanguosha->getCurrentCardUsePattern();
 		static QRegExp rx("@@?([_A-Za-z]+)(\\d+)?!?");
 		if (rx.exactMatch(pattern)) {
 			QString skill_name = rx.capturedTexts().at(1);
@@ -2831,23 +2832,22 @@ void RoomScene::updateStatus(Client::Status oldStatus, Client::Status newStatus)
 					ClientInstance->onPlayerResponseCard(nullptr);
 					return;
 				}
-				if (Self->hasSkill(skill_name)) {
-					foreach (QSanSkillButton *button, m_skillButtons) {
-						if (button->getViewAsSkill() == skill && skill->isAvailable(Self, reason, pattern)){
-							button->click();
-							QDialog *dialog = button->getSkill()->getDialog();
-							if (dialog&&dialog->parent()!=main_window) {
-								dialog->setParent(main_window, Qt::Dialog);
-								connect(button, SIGNAL(skill_activated()), dialog, SLOT(popup()));
-								connect(button, SIGNAL(skill_deactivated()), dialog, SLOT(reject()));
-								disconnect(button, SIGNAL(skill_activated()), this, SLOT(onSkillActivated()));
-								connect(dialog, SIGNAL(onButtonClick()), this, SLOT(onSkillActivated()));
-								if (dialog->objectName() == "qice")
-									connect(dialog, SIGNAL(onButtonClick()), dashboard, SLOT(selectAll()));
-							}
-							break;
+				foreach (QSanSkillButton *button, m_skillButtons) {
+					if(button->getViewAsSkill()!=skill) continue;
+					if(skill->isAvailable(Self,reason,pattern)){
+						button->click();
+						QDialog *dialog = button->getSkill()->getDialog();
+						if (dialog&&dialog->parent()!=main_window) {
+							dialog->setParent(main_window, Qt::Dialog);
+							connect(button, SIGNAL(skill_activated()), dialog, SLOT(popup()));
+							connect(button, SIGNAL(skill_deactivated()), dialog, SLOT(reject()));
+							disconnect(button, SIGNAL(skill_activated()), this, SLOT(onSkillActivated()));
+							connect(dialog, SIGNAL(onButtonClick()), this, SLOT(onSkillActivated()));
+							if (dialog->objectName() == "qice")
+								connect(dialog, SIGNAL(onButtonClick()), dashboard, SLOT(selectAll()));
 						}
 					}
+					break;
 				}
 				dashboard->startPending(skill);
 				if (skill->inherits("OneCardViewAsSkill") && Config.EnableIntellectualSelection)
@@ -3034,31 +3034,30 @@ void RoomScene::onSkillActivated()
 		if (dialog) skill = Sanguosha->getViewAsSkill(dialog->objectName());
 	}
 
-	if (skill && !skill->inherits("FilterSkill")) {
+	if (skill) {
 		dashboard->startPending(skill);
 		//ok_button->setEnabled(false);
 		cancel_button->setEnabled(true);
 
 		const Card *card = dashboard->pendingCard();
 		if (card && card->targetFixed() && card->isAvailable(Self)) {
-			bool instance_use = skill->inherits("ZeroCardViewAsSkill");
-			if (!instance_use) {
-				QList<const Card *> cards = Self->getKnownCards();
-				cards << Self->getEquips();
-
-				foreach (const QString &name, dashboard->getPileExpanded()) {
-					foreach(int id, Self->getPile(name))
-						cards << Sanguosha->getCard(id);
-				}
-
-				foreach (const Card *c, cards) {
+			if (!skill->inherits("ZeroCardViewAsSkill")) {
+				foreach (const Card *c, Self->getKnownCards()) {
 					if (skill->viewFilter(QList<const Card *>(), c))
 						return;
 				}
-				instance_use = true;
+				foreach (const Card *c, Self->getEquips()) {
+					if (skill->viewFilter(QList<const Card *>(), c))
+						return;
+				}
+				foreach (const QString &name, dashboard->getPileExpanded()) {
+					foreach(int id, Self->getPile(name)){
+						if (skill->viewFilter(QList<const Card *>(), Sanguosha->getCard(id)))
+							return;
+					}
+				}
 			}
-			if (instance_use)
-				useSelectedCard();
+			useSelectedCard();
 		} else if (skill->inherits("OneCardViewAsSkill") && Config.EnableIntellectualSelection && !skill->getDialog())
 			dashboard->selectOnlyCard(ClientInstance->getStatus() == Client::Playing);
 	}
@@ -3215,8 +3214,8 @@ void RoomScene::changeHp(const QString &who, int delta, int nature, int losthj)
 				photo->tremble();
 			}
 		}
-	} else{
-		if(nature != DamageStruct::Normal)
+	} else {
+		if (nature != DamageStruct::Normal)
 			Sanguosha->playSystemAudioEffect("recover");
 		log_box->appendLog("#Recover", who, QStringList(), "", QString::number(delta));
 	}
@@ -4211,13 +4210,13 @@ void RoomScene::_cancelAllFocus()
 	}
 }
 
-void RoomScene::moveFocus(const QStringList &players, Countdown countdown)
+void RoomScene::moveFocus(const QStringList &players, Countdown countdown, int command)
 {
 	_cancelAllFocus();
 	foreach (QString player, players) {
 		Photo *photo = name2photo[player];
 		if (photo) {
-			if (ServerInfo.OperationTimeout>0)
+			if (ServerInfo.OperationTimeout>0&&command!=S_COMMAND_NULLIFICATION)
 				photo->showProgressBar(countdown);
 			else if (photo->getPlayer()->getPhase() == Player::NotActive)
 				photo->setFrame(Photo::S_FRAME_RESPONDING);
@@ -4263,7 +4262,7 @@ void RoomScene::changeTableBg(const QString &tableBg)
 void RoomScene::showSkillInvocation(const QString &who, const QString &skill_name)
 {
 	//ClientPlayer *player = ClientInstance->getPlayer(who);
-	//if (player&&(player->hasEquipSkill(skill_name)||player->hasSkill(skill_name,true))){
+	//if (player&&(player->hasSkill(skill_name,true)||player->hasEquipSkill(skill_name))){
 		//const Skill *skill = Sanguosha->getSkill(skill_name);
 		//if (skill && skill->inherits("SPConvertSkill")) return;
 		log_box->appendLog("#InvokeSkill", who, QStringList(), "", skill_name);

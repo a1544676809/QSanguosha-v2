@@ -65,7 +65,7 @@ void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillR
             continue;
         if (useHomePos) cards[i]->setHomePos(QPointF(w, fillRegion.center().y()));
         else cards[i]->setPos(QPointF(w, fillRegion.center().y()));
-		cards[i]->setZValue(11+_m_highestZ*0.01);
+		cards[i]->setZValue(11.0+_m_highestZ*0.01);
 		_m_highestZ++;
     }
 }
@@ -325,8 +325,8 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
 	foreach(const Card *e, player->getEquips())
 		treasureNames << e->objectName();
 
-    const QList<int> &pile = player->getPile(pile_name);
-    if (pile.length()<1) {
+    QList<int> pile = player->getPile(pile_name);
+    if (pile.isEmpty()) {
         if (_m_privatePiles.contains(pile_name)) {
             delete _m_privatePiles[pile_name];
             _m_privatePiles.remove(pile_name);
@@ -350,15 +350,8 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
             _m_privatePiles[pile_name]->setObjectName(pile_name);
             _m_privatePiles[pile_name]->setWidget(button);
         }
-        QMenu* menu = new QMenu(button);
 
-        QString text = Sanguosha->translate(pile_name);
-		text.append(QString("(%1)").arg(pile.length()));
-        button->setText(text);
-        if (treasureNames.contains(pile_name))
-            menu->setProperty("treasure", "true");
-        else
-            menu->setProperty("private_pile", "true");
+        button->setText(QString("%1(%2)").arg(Sanguosha->translate(pile_name)).arg(pile.length()));
 
         //Sort the cards in pile by number can let players know what is in this pile more clear.
         //If someone has "buqu", we can got which card he need or which he hate easier.
@@ -367,25 +360,25 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
             const Card *card = Sanguosha->getEngineCard(id);
 			if(card) cards << card;
 		}
-        std::sort(cards.begin(), cards.end(), CompareByNumber);
-        foreach(const Card *card, cards)
-            menu->addAction(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()), card->getFullName());
-        if(cards.length()>0)
-			button->setMenu(menu);
-		else{
-			delete menu;
+        if(cards.isEmpty()){
 			button->setMenu(nullptr);
+		}else{
+			QMenu* menu = new QMenu(button);
+			std::sort(cards.begin(), cards.end(), CompareByNumber);
+			foreach(const Card *card, cards)
+				menu->addAction(G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()), card->getFullName());
+			if (treasureNames.contains(pile_name)) menu->setProperty("treasure", "true");
+			else menu->setProperty("private_pile", "true");
+			button->setMenu(menu);
 		}
     }
 
-    QList<QGraphicsProxyWidget *> widgets_t, widgets_p, widgets = _m_privatePiles.values();
-    foreach (QGraphicsProxyWidget *widget, widgets) {
-        if (treasureNames.contains(widget->objectName()))
-            widgets_t << widget;
-        else
-            widgets_p << widget;
+    QList<QGraphicsProxyWidget *> widgets, widgets_p;
+    foreach (QGraphicsProxyWidget *widget, _m_privatePiles.values()) {
+        if (treasureNames.contains(widget->objectName())) widgets << widget;
+        else widgets_p << widget;
     }
-    widgets = widgets_t + widgets_p;
+    widgets << widgets_p;
     for (int i = 0; i < widgets.length(); i++) {
         //widgets[i]->resize(_m_layout->m_privatePileButtonSize);
         widgets[i]->setPos(_m_layout->m_privatePileStartPos + i * _m_layout->m_privatePileStep);
@@ -417,7 +410,7 @@ void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
 					if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
                         dest = dest.split("-").first();
                     else if (name.endsWith("_lun"))
-                        dest = dest.split("_lun").first();
+                        dest.remove("_lun");
                 }
             }else if (name.startsWith("arg:")) {
                 if (arg.isEmpty()) {
@@ -425,7 +418,7 @@ void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
 					if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
                         arg = arg.split("-").first();
                     else if (name.endsWith("_lun"))
-                        arg = arg.split("_lun").first();
+                        arg.remove("_lun");
                 }
             }else if (name.startsWith("arg2:")) {
                 if (arg2.isEmpty()) {
@@ -433,7 +426,7 @@ void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
 					if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
                         arg2 = arg2.split("-").first();
                     else if (name.endsWith("_lun"))
-                        arg2 = arg2.split("_lun").first();
+                        arg2.remove("_lun");
                 }
             }else if (name.startsWith("arg3:")) {
                 if (arg3.isEmpty()) {
@@ -441,16 +434,16 @@ void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
 					if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep"))
                         arg3 = arg3.split("-").first();
                     else if (name.endsWith("_lun"))
-                        arg3 = arg3.split("_lun").first();
+                        arg3.remove("_lun");
                 }
             }else if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep")) {
-                QString f_name = name.split("-").first();
-                text.append(Sanguosha->translate(f_name));
-                new_mark.append(f_name).append("+");
+                name = name.split("-").first();
+                text.append(Sanguosha->translate(name));
+                new_mark.append(name).append("+");
             } else if (name.endsWith("_lun")) {
-                QString f_name = name.split("_lun").first();
-                text.append(Sanguosha->translate(f_name));
-                new_mark.append(f_name).append("+");
+                name.remove("_lun");
+                text.append(Sanguosha->translate(name));
+                new_mark.append(name).append("+");
             } else {
                 text.append(Sanguosha->translate(name));
                 new_mark.append(name).append("+");
@@ -461,12 +454,11 @@ void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
             text.append(QString("[%1]").arg(mark_num));
         button->setText(text);
 
-        if (new_mark.endsWith("+"))
-            new_mark.chop(1);
-
         if (mark_name.endsWith("+#tuoyu"))
             button->setToolTip(Sanguosha->translate(":tuoyuarea"));
         else{
+			if (new_mark.endsWith("+"))
+				new_mark.chop(1);
 			text = Sanguosha->translate(":&" + new_mark);
 			if (text != ":&" + new_mark) {
 				if (!dest.isEmpty()) text.replace("%dest", ClientInstance->getPlayerName(dest));
@@ -513,9 +505,10 @@ void PlayerCardContainer::updateDuanchang()
 
 void PlayerCardContainer::updateHandcardNum()
 {
+    //QString num = "0 /  0";
+    //if (m_player) num = QString("%1 /  %2").arg(m_player->getHandcardNum()).arg(m_player->property("handMax").toInt());
     QString num = "0";
-    if (m_player && m_player->getGeneral())
-		num = QString("%1").arg(m_player->getHandcardNum());
+    if (m_player) num = QString::number(m_player->getHandcardNum());
     _m_layout->m_handCardFont.paintText(_m_handCardNumText, _m_layout->m_handCardArea, Qt::AlignCenter, num);
     _m_handCardNumText->setVisible(true);
 }

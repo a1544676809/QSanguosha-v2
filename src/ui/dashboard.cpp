@@ -329,7 +329,7 @@ void Dashboard::_addHandCard(CardItem *card_item, bool prepend, const QString &f
     card_item->setHomeOpacity(1.0);
     card_item->setRotation(0.0);
     card_item->setFlag(ItemIsFocusable);
-    if (Config.EnableSuperDrag)
+    //if (Config.EnableSuperDrag)
         card_item->setFlag(ItemIsMovable);
 
     if (!footnote.isEmpty()) {
@@ -393,39 +393,36 @@ void Dashboard::selectOnlyCard(bool need_only)
     if (selected && selected->isSelected())
         selected->clickItem();
 
-    int count = 0;
-
     QList<CardItem *> items;
     foreach (CardItem *card_item, m_handCards) {
         if (card_item->isEnabled()) {
             items << card_item;
-            count++;
-            if (need_only && count > 1) {
-                unselectAll();
-                return;
+            if (need_only&&items.length()>0) {
+				unselectAll();
+				return;
             }
         }
     }
+	if(items.length()>0){
+		selected = items.first();
+		selected->clickItem();
+		adjustCards();
+		return;
+	}
 
     QList<int> equip_pos;
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (_m_equipCards[i] && _m_equipCards[i]->isMarkable()) {
             equip_pos << i;
-            count++;
-            if (need_only && count > 1) return;
+            if (need_only && equip_pos.length()>1)
+				return;
         }
     }
-    if (count == 0) return;
-    if (!items.isEmpty()) {
-        CardItem *item = items.first();
-        item->clickItem();
-        selected = item;
-        adjustCards();
-    } else if (!equip_pos.isEmpty()) {
-        int pos = equip_pos.first();
-        _m_equipCards[pos]->mark(!_m_equipCards[pos]->isMarked());
-        update();
-    }
+	if(equip_pos.length()>0){
+		int pos = equip_pos.first();
+		_m_equipCards[pos]->mark(!_m_equipCards[pos]->isMarked());
+		update();
+	}
 }
 
 const Card *Dashboard::getSelected() const
@@ -439,13 +436,11 @@ const Card *Dashboard::getSelected() const
 
 void Dashboard::selectCard(CardItem *item, bool isSelected)
 {
-    bool oldState = item->isSelected();
-    if (oldState == isSelected) return;
+    if (item->isSelected() == isSelected) return;
     m_mutex.lock();
 
     item->setSelected(isSelected);
-    QPointF oldPos = item->homePos();
-    QPointF newPos = oldPos;
+    QPointF newPos = item->homePos();
     newPos.setY(newPos.y() + (isSelected ? 1 : -1) * S_PENDING_OFFSET_Y);
     item->setHomePos(newPos);
     selected = item;
@@ -632,6 +627,31 @@ void Dashboard::selectAll()
     adjustCards(true);
 }
 
+void Dashboard::cardTip()
+{
+    m_mutexEnableCards.lock();
+	//qShuffle(m_handCards);
+	QList<int>hids = Self->handCards();
+    foreach(CardItem *card_item, m_handCards){
+		if(hids.contains(card_item->getId())){
+			QStringList footnotes;
+			const Card*c = card_item->getCard();
+            foreach (QString tip, c->getTips())
+                footnotes << Sanguosha->translate(tip);
+            if (!(c->getSkillName().isEmpty()||Sanguosha->getEngineCard(c->getId())->objectName().contains("_zhizhe_"))) {
+				QString info = Sanguosha->translate(c->objectName());
+				info.append(Sanguosha->translate(c->getSuitString()));
+				info.append(c->getNumberString());
+				footnotes << info;
+            }
+			card_item->hideFootnote();
+			card_item->setFootnote(footnotes.join(","));
+			card_item->showFootnote();
+		}
+	}
+    m_mutexEnableCards.unlock();
+}
+
 void Dashboard::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
     painter->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
@@ -772,8 +792,8 @@ void Dashboard::_adjustCards()
     else if (maxCards <= (n - 1) / 2 + 1)
         maxCards = (n - 1) / 2 + 1;
     QList<CardItem *> row;
-    QSanRoomSkin::DashboardLayout *layout = (QSanRoomSkin::DashboardLayout *)_m_layout;
     int cardHeight = G_COMMON_LAYOUT.m_cardNormalHeight;
+    QSanRoomSkin::DashboardLayout *layout = (QSanRoomSkin::DashboardLayout *)_m_layout;
     int middleWidth = _m_width - layout->m_leftWidth - layout->m_rightWidth - getButtonWidgetWidth();
     QRect rowRect = QRect(layout->m_leftWidth, layout->m_normalHeight - cardHeight - 3, middleWidth, cardHeight);
     for (int i = 0; i < maxCards; i++)
@@ -782,13 +802,15 @@ void Dashboard::_adjustCards()
     _m_highestZ = n;
     _disperseCards(row, rowRect, Qt::AlignLeft, true, true);
 
-    row.clear();
-    rowRect.translate(0, 1.5 * S_PENDING_OFFSET_Y);
-    for (int i = maxCards; i < n; i++)
-        row.push_back(m_handCards[i]);
+    if(maxCards<n){
+		row.clear();
+		rowRect.translate(0, 1.5 * S_PENDING_OFFSET_Y);
+		for (int i = maxCards; i < n; i++)
+			row.push_back(m_handCards[i]);
 
-    _m_highestZ = 0;
-    _disperseCards(row, rowRect, Qt::AlignLeft, true, true);
+		_m_highestZ = 0;
+		_disperseCards(row, rowRect, Qt::AlignLeft, true, true);
+	}
 
     for (int i = 0; i < n; i++) {
         if (m_handCards[i]->isSelected()) {
@@ -1080,7 +1102,20 @@ void Dashboard::enableCards()
             expandPileCards(pile);
     }
     foreach(CardItem *card_item, m_handCards)
-        card_item->setEnabled(card_item->getCard()->isAvailable(Self));
+        card_item->setEnabled(card_item->getCard()->isAvailable(Self));/*
+    for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
+        if (_m_equipCards[i]&&_m_equipSkillBtns[i]) {
+            const ViewAsSkill*vs = Sanguosha->getViewAsSkill(_m_equipCards[i]->objectName());
+			_m_equipCards[i]->setMarkable(vs&&vs->isEnabledAtPlay(Self));
+            _m_equipCards[i]->setEnabled(_m_equipCards[i]->isMarkable());
+			_m_equipSkillBtns[i]->setEnabled(_m_equipCards[i]->isMarkable());
+
+			if(_m_equipCards[i]->isMarkable())
+                _m_equipRegions[i]->setOpacity(1.0);
+			else
+                _m_equipRegions[i]->setOpacity(0.7);
+        }
+    }*/
     m_mutexEnableCards.unlock();
 }
 
@@ -1274,21 +1309,20 @@ void Dashboard::updatePending()
         pended = cards;
     foreach (CardItem *item, m_handCards) {
         if (!item->isSelected() || pendings.isEmpty())
-            item->setEnabled(!item->getCard()->hasFlag("using")&&view_as_skill->viewFilter(pended,item->getCard()));
+            item->setEnabled(view_as_skill->viewFilter(pended,item->getCard()));
         if (!item->isEnabled())
             animations->effectOut(item);
     }
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        CardItem *equip = _m_equipCards[i];
-        if (equip) {
-            if(!equip->isMarked())
-				equip->setMarkable(!equip->getCard()->hasFlag("using")&&view_as_skill->viewFilter(pended,equip->getCard()));
+        if (_m_equipCards[i]) {
+            if(!_m_equipCards[i]->isMarked())
+				_m_equipCards[i]->setMarkable(view_as_skill->viewFilter(pended,_m_equipCards[i]->getCard()));
 
-			if (!equip->isMarkable() && (!_m_equipSkillBtns[i] || !_m_equipSkillBtns[i]->isEnabled()))
-                _m_equipRegions[i]->setOpacity(0.7);
-            else
+			if(_m_equipCards[i]->isMarkable()||(_m_equipSkillBtns[i]&&_m_equipSkillBtns[i]->isEnabled()))
                 _m_equipRegions[i]->setOpacity(1.0);
+			else
+                _m_equipRegions[i]->setOpacity(0.7);
         }
     }
 
@@ -1296,11 +1330,11 @@ void Dashboard::updatePending()
     if (pending_card != new_pending_card) {
         if (pending_card && !pending_card->parent() && pending_card->isVirtualCard())
             delete pending_card;/*
-        if (view_as_skill->objectName().contains("guhuo")
-            && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
+        if (view_as_skill->objectName().contains("guhuo")&&new_pending_card
+            && Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
             foreach (CardItem *item, m_handCards) {
-                item->hideFootnote();
-                if (new_pending_card && item->getCard() == cards.first()) {
+                if (item->getCard() == cards.first()) {
+					item->hideFootnote();
                     const SkillCard *guhuo = qobject_cast<const SkillCard *>(new_pending_card);
                     item->setFootnote(Sanguosha->translate(guhuo->getUserString()));
                     item->showFootnote();

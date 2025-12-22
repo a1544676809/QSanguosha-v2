@@ -3192,6 +3192,11 @@
 <context>
     <name>PlayerCardDialog</name>
     <message>
+        <location filename="../src/server/playercarddialog.cpp" line="39"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
         <location filename="../src/dialog/playercarddialog.cpp" line="70"/>
         <source>Handcard area</source>
         <translation>手牌区域</translation>

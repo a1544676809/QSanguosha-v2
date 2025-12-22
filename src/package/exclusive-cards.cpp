@@ -20,6 +20,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (player->getMark("_hongduanqiang-Clear") > 0) return false;
+        if (!player->hasTurn()) return false;
 
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.card && damage.card->isKindOf("Slash")
@@ -112,7 +113,8 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!room->hasCurrent() || player->getMark("_liecuidao-Clear") >= 2) return false;
+        if (!player->hasTurn()) return false;
+        if (player->getMark("_liecuidao-Clear") >= 2) return false;
         DamageStruct damage = data.value<DamageStruct>();
         if (!damage.card || !damage.card->isKindOf("Slash") || damage.chain || damage.transfer) return false;
         if (!player->canDiscard(player, "he")) return false;
@@ -196,7 +198,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == PreCardUsed && WeaponSkill::triggerable(player)) {
-            if (!room->hasCurrent()) return false;
+			if (!player->hasTurn()) return false;
             CardUseStruct use = data.value<CardUseStruct>();
             int n = player->getMark("_shuibojian-Clear");
             if (n >= 2 || use.to.isEmpty()) return false;
@@ -427,7 +429,7 @@ Xiaolicangdao::Xiaolicangdao(Suit suit, int number)
 
 bool Xiaolicangdao::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return to_select != Self && targets.length() < 1+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+    return to_select != Self && targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
 	&& !Self->isProhibited(to_select, this);
 }
 
@@ -1235,12 +1237,12 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
         cards << new ZhizheSuijiyingbian(Card::NoSuit, 0);
         cards << new ZhizheWeapon(Card::NoSuit, 0);
         cards << new ZhizheArmor(Card::NoSuit, 0);
-        DefensiveHorse *zhizhedh = new DefensiveHorse(Card::NoSuit, 0, 0);
-        zhizhedh->setObjectName("_zhizhe_defensivehorse");
-        cards << zhizhedh;
-        OffensiveHorse *zhizheoh = new OffensiveHorse(Card::NoSuit, 0, 0);
-        zhizheoh->setObjectName("_zhizhe_offensivehorse");
-        cards << zhizheoh;
+        Horse *horse = new DefensiveHorse(Card::NoSuit, 0, 0);
+        horse->setObjectName("_zhizhe_defensivehorse");
+        cards << horse;
+        horse = new OffensiveHorse(Card::NoSuit, 0, 0);
+        horse->setObjectName("_zhizhe_offensivehorse");
+        cards << horse;
         cards << new ZhizheTreasure(Card::NoSuit, 0);
     }
 

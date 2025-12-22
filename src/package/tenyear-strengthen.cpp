@@ -52,6 +52,7 @@ class TenyearZhiheng : public ViewAsSkill
 public:
 	TenyearZhiheng() : ViewAsSkill("tenyearzhiheng")
 	{
+		response_pattern = "@@tenyearzhiheng";
 	}
 
 	bool viewFilter(const QList<const Card *> &, const Card *to_select) const
@@ -72,11 +73,6 @@ public:
 	bool isEnabledAtPlay(const Player *player) const
 	{
 		return player->canDiscard(player, "he") && !player->hasUsed("TenyearZhihengCard");
-	}
-
-	bool isEnabledAtResponse(const Player *, const QString &pattern) const
-	{
-		return pattern == "@tenyearzhiheng";
 	}
 };
 

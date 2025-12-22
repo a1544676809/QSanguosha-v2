@@ -1098,11 +1098,11 @@ public:
     static void AcquireGenerals(ServerPlayer *zuoci, int n)
     {
         Room *room = zuoci->getRoom();
-        QVariantList huashens = zuoci->tag["Huashens"].toList();
         QStringList list = GetAvailableGenerals(zuoci);
-        qShuffle(list);
         if (list.isEmpty()) return;
+        qShuffle(list);
         n = qMin(n, list.length());
+        QStringList huashens = zuoci->tag["Huashens"].toStringList();
 
         QStringList acquired = list.mid(0, n);
         foreach (QString name, acquired) {
@@ -1148,23 +1148,23 @@ public:
                 all << p->tag["1v1Arrange"].toStringList();
         }
         QSet<QString> huashen_set, room_set;
-        foreach(QVariant huashen, zuoci->tag["Huashens"].toList())
-            huashen_set << huashen.toString();
+        foreach(QString huashen, zuoci->tag["Huashens"].toStringList())
+            huashen_set << huashen;
         foreach (ServerPlayer *player, room->getAlivePlayers()) {
-            QString name = player->getGeneralName();
+            QString name = player->getGeneralName();/*
             if (Sanguosha->isGeneralHidden(name)) {
                 QString fname = Sanguosha->findConvertFrom(name);
                 if (!fname.isEmpty()) name = fname;
-            }
+            }*/
             room_set << name;
 
             if (!player->getGeneral2()) continue;
 
-            name = player->getGeneral2Name();
+            name = player->getGeneral2Name();/*
             if (Sanguosha->isGeneralHidden(name)) {
                 QString fname = Sanguosha->findConvertFrom(name);
                 if (!fname.isEmpty()) name = fname;
-            }
+            }*/
             room_set << name;
         }
 
@@ -1186,12 +1186,8 @@ public:
         if (!huashen_skill.isEmpty())
             ac_dt_list.append("-" + huashen_skill);
 
-        QVariantList huashens = zuoci->tag["Huashens"].toList();
+        QStringList huashens = zuoci->tag["Huashens"].toStringList();
         if (huashens.isEmpty()) return;
-
-        QStringList huashen_generals;
-        foreach(QVariant huashen, huashens)
-            huashen_generals << huashen.toString();
 
         QStringList skill_names;
         QString skill_name;
@@ -1199,7 +1195,7 @@ public:
         AI* ai = zuoci->getAI();
         if (ai) {
             QHash<QString, const General *> hash;
-            foreach (QString general_name, huashen_generals) {
+            foreach (QString general_name, huashens) {
                 const General *general = Sanguosha->getGeneral(general_name);
                 foreach (const Skill *skill, general->getVisibleSkillList()) {
                     if (skill->isLordSkill()
@@ -1219,7 +1215,7 @@ public:
             general = hash[skill_name];
             Q_ASSERT(general != nullptr);
         } else {
-            QString general_name = room->askForGeneral(zuoci, huashen_generals);
+            QString general_name = room->askForGeneral(zuoci, huashens);
             general = Sanguosha->getGeneral(general_name);
 
             foreach (const Skill *skill, general->getVisibleSkillList()) {
@@ -1286,8 +1282,8 @@ HuashenDialog::HuashenDialog()
 void HuashenDialog::popup()
 {
     QList<const General *> huashens;
-    foreach(QVariant huashen, Self->tag["Huashens"].toList())
-        huashens << Sanguosha->getGeneral(huashen.toString());
+    foreach(QString huashen, Self->tag["Huashens"].toStringList())
+        huashens << Sanguosha->getGeneral(huashen);
 
     fillGenerals(huashens);
     show();
@@ -1460,7 +1456,7 @@ void JilveCard::onUse(Room *room, CardUseStruct &card_use) const
 			if(zhiheng&&zhiheng->isEnabledAtResponse(shensimayi,"@"+s))
 				choices << s;
 		}
-		if(s.endsWith("wansha")&&!s.contains("#")){
+		if(s.endsWith("wansha")&&!s.contains("#")&&!shensimayi->hasFlag("JilveWansha")){
 			const TriggerSkill* wansha = Sanguosha->getTriggerSkill(s);
 			if(wansha&&wansha->hasEvent(Dying))
 				choices << s;
@@ -1484,7 +1480,7 @@ void JilveCard::onUse(Room *room, CardUseStruct &card_use) const
         room->acquireSkill(shensimayi, choice);
     } else {
         room->setPlayerFlag(shensimayi, "JilveZhiheng");
-        room->askForUseCard(shensimayi, "@"+choice, "@jilve-"+choice, -1, Card::MethodDiscard);
+        room->askForUseCard(shensimayi, "@@"+choice, "@jilve-zhiheng", -1, Card::MethodDiscard);
     }
 }
 

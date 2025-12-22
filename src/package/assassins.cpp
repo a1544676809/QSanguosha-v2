@@ -706,9 +706,9 @@ public:
                 if (move.to_place == Player::PlaceHand || move.to_place == Player::PlaceEquip) {
                     room->setPlayerFlag(player, "cangniget");    //for AI
 
-                    if (!target->hasFlag("cangni_used") && player->askForSkillInvoke(objectName()+"$2")) {
+                    if (target->getMark("cangni_used-Clear")<1 && player->askForSkillInvoke(objectName()+"$2")) {
                         room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
-                        room->setPlayerFlag(target, "cangni_used");
+                        target->addMark("cangni_used-Clear");
                         target->drawCards(1,objectName());
                     }
 

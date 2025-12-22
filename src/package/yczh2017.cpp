@@ -1123,47 +1123,33 @@ public:
 			who = res.m_who;
 		}
 		if (card == nullptr || tocard == nullptr || card->isKindOf("SkillCard") || tocard->isKindOf("SkillCard")) return false;
-		if (!who || who->isDead() || who == player || !who->hasSkill(this)) return false;
+		if (!who || who->isDead() || who == player || !who->hasSkill(objectName())) return false;
 
-		ServerPlayer *user = room->getCardUser(tocard);
-		if (!user || user != who) return false;
+		if (room->getCardUser(tocard) != who) return false;
 
-		Player::Place place = Player::PlaceTable;
-		if (tocard->isKindOf("Nullification"))
-			place = Player::DiscardPile;
-
-		if (!room->CardInPlace(tocard, place)) return false;
 		who->tag["FunanCard"] = QVariant::fromValue(tocard);
-		bool invoke = who->askForSkillInvoke(this, player);
-		who->tag.remove("FunanCard");
-		if (!invoke) return false;
-		room->broadcastSkillInvoke(objectName());
 
-		bool level_up = who->property("funan_level_up").toBool();
-		if (!level_up) {
-			player->obtainCard(tocard, true);
+		if (who->property("funan_level_up").toBool()) {
+			if (room->getCardOwner(card->getEffectiveId())) return false;
+			if (!who->askForSkillInvoke(objectName()+"$-1", player)) return false;
+		}else{
+			if (room->getCardOwner(tocard->getEffectiveId())) return false;
+			if (!who->askForSkillInvoke(objectName()+"$-1", player)) return false;
 			QStringList list;
 			if (tocard->isVirtualCard()) {
 				foreach (int id, tocard->getSubcards()) {
 					list << Sanguosha->getCard(id)->toString();
-					room->setPlayerCardLimitation(player, "use,response", Sanguosha->getCard(id)->toString(), true);
+					room->setPlayerCardLimitation(player, "use,response", list.last(), true);
 				}
 			} else {
 				list << tocard->toString();
 				room->setPlayerCardLimitation(player, "use,response", tocard->toString(), true);
 			}
-			room->setPlayerProperty(player, "funan_limitlist", list);
+			player->setProperty("funan_limitlist", list);
+			player->obtainCard(tocard, true);
+			if (room->getCardOwner(card->getEffectiveId())||who->isDead()) return false;
 		}
 
-		if (event == CardUsed) {
-			if (!room->CardInPlace(card, Player::PlaceTable)) return false;
-		} else {
-			if (data.value<CardResponseStruct>().m_isUse) {
-				if (!room->CardInPlace(card, Player::PlaceTable)) return false;
-			} else {
-				if (!room->CardInPlace(card, Player::DiscardPile)) return false;
-			}
-		}
 		who->obtainCard(card);
 		return false;
 	}
@@ -1191,12 +1177,10 @@ public:
 			DeathStruct death = data.value<DeathStruct>();
 			if (death.who != player || player != room->getCurrent()) return false;
 		}
-		foreach(ServerPlayer *p, room->getAllPlayers(true)) {
-			QStringList list = p->property("funan_limitlist").toStringList();
-			if (list.isEmpty()) continue;
-			foreach (QString str, list) {
+		foreach(ServerPlayer *p, room->getPlayers()) {
+			foreach (QString str, p->property("funan_limitlist").toStringList())
 				room->removePlayerCardLimitation(p, "use,response", str + "$1");
-			}
+			p->setProperty("funan_limitlist", QVariant());
 		}
 		return false;
 	}
@@ -1207,18 +1191,9 @@ class Jiexun : public TriggerSkill
 public:
 	Jiexun() : TriggerSkill("jiexun")
 	{
-		events << EventPhaseStart << CardsMoveOneTime;
+		events << EventPhaseStart;
 	}
-
-	int getPriority(TriggerEvent event) const
-	{
-		if (event == EventPhaseStart)
-			return TriggerSkill::getPriority(event);
-		else
-			return 5;
-	}
-
-	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
 	{
 		if (event == EventPhaseStart) {
 			if (player->getPhase() != Player::Finish) return false;
@@ -1229,19 +1204,18 @@ public:
 						num++;
 				}
 			}
-			//if (num <= 0) return false;
-			ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@jiexun-invoke:" + QString::number(num), true, true);
+			ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName()+"$-1", "@jiexun-invoke:" + QString::number(num), true, true);
 			if (!target) return false;
-			room->broadcastSkillInvoke(objectName());
 			int n = player->getMark("&jiexun-Keep");
 			room->addPlayerMark(player, "&jiexun-Keep");
-			if (num > 0)
-				target->drawCards(num, objectName());
-			if (n > 0)
-				room->askForDiscard(target, objectName(), n, n, false, true);
-			if (!target->hasFlag("jiexun")) return false;
-			room->setPlayerFlag(target, "-jiexun");
-			room->handleAcquireDetachSkills(player, "-jiexun");
+			if (num > 0) target->drawCards(num, objectName());
+			if (n > 0){
+				num = target->getCardCount();
+				Card *dc = room->askForDiscard(target, objectName(), n, n, false, true);
+				if(dc&&dc->subcardsLength()>=num) n = -1;
+			}
+			if (n!=-1) return false;
+			room->detachSkillFromPlayer(player, "jiexun");
 			if (player->hasSkill("funan", true)) {
 				LogMessage log;
 				log.type = "#JiexunChange";
@@ -1249,19 +1223,9 @@ public:
 				log.arg = "funan";
 				room->sendLog(log);
 			}
-			room->setPlayerProperty(player, "funan_level_up", true);
 			room->setPlayerMark(player, "&funan", 1);
-			QString translate = Sanguosha->translate(":funan2");
-			Sanguosha->addTranslationEntry(":funan", translate.toStdString().c_str());
-			room->doNotify(player, QSanProtocol::S_COMMAND_UPDATE_SKILL, QVariant("funan"));
-		} else {
-			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if (move.reason.m_skillName != objectName()) return false;
-			if (move.from && (move.from_places.contains(Player::PlaceEquip) || move.from_places.contains(Player::PlaceHand))) {
-				ServerPlayer *from = room->findPlayerByObjectName(move.from->objectName());
-				if (from && from->getCards("he").isEmpty())
-					room->setPlayerFlag(from, "jiexun");
-			}
+			player->setProperty("funan_level_up", true);
+			room->changeTranslation(player,"funan", 2);
 		}
 		return false;
 	}

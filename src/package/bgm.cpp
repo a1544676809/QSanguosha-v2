@@ -2582,26 +2582,26 @@ public:
             QString pattern = data.toStringList().first();
 			if (pattern == "jink") {
                 liuxie->tag["HantongOriginData"] = data; // For AI
-                if (room->askForSkillInvoke(liuxie, "hantong_acquire", "hujia")) {
+                if (room->askForSkillInvoke(liuxie, "hantong_acquire", "hujia",false)) {
                     RemoveEdict(liuxie);
                     room->acquireSkill(liuxie, "hujia");
                 }
             }else{
                 liuxie->tag["HantongOriginData"] = data; // For AI
-                if (room->askForSkillInvoke(liuxie, "hantong_acquire", "jijiang")) {
+                if (room->askForSkillInvoke(liuxie, "hantong_acquire", "jijiang",false)) {
                     RemoveEdict(liuxie);
                     room->acquireSkill(liuxie, "jijiang");
                 }
 			}
             break;
         }case TargetConfirmed: {
-            if (room->askForSkillInvoke(liuxie, "hantong_acquire", "jiuyuan")) {
+            if (room->askForSkillInvoke(liuxie, "hantong_acquire", "jiuyuan",false)) {
                 RemoveEdict(liuxie);
                 room->acquireSkill(liuxie, "jiuyuan");
             }
             break;
         }case EventPhaseStart: {
-            if (room->askForSkillInvoke(liuxie, "hantong_acquire", "xueyi")) {
+            if (room->askForSkillInvoke(liuxie, "hantong_acquire", "xueyi",false)) {
                 RemoveEdict(liuxie);
                 room->acquireSkill(liuxie, "xueyi");
             }
@@ -2664,13 +2664,13 @@ public:
             QString pattern = data.toStringList().first();
             if ((pattern.contains("slash") || pattern.contains("Slash")) && !liuxie->hasFlag("Global_JijiangFailed")) {
                 liuxie->tag["HantongOriginData"] = data; // For AI
-                if (room->askForSkillInvoke(liuxie, "hantong_acquire", "jijiang")) {
+                if (room->askForSkillInvoke(liuxie, "hantong_acquire", "jijiang",false)) {
                     RemoveEdict(liuxie);
                     room->acquireSkill(liuxie, "jijiang");
                 }
             } else if (pattern == "jink") {
                 liuxie->tag["HantongOriginData"] = data; // For AI
-                if (room->askForSkillInvoke(liuxie, "hantong_acquire", "hujia")) {
+                if (room->askForSkillInvoke(liuxie, "hantong_acquire", "hujia",false)) {
                     RemoveEdict(liuxie);
                     room->acquireSkill(liuxie, "hujia");
                 }
@@ -2682,7 +2682,7 @@ public:
                 || liuxie == use.from || !liuxie->hasFlag("Global_Dying"))
                 return false;
 
-            if (room->askForSkillInvoke(liuxie, "hantong_acquire", "jiuyuan")) {
+            if (room->askForSkillInvoke(liuxie, "hantong_acquire", "jiuyuan", false)) {
                 RemoveEdict(liuxie);
                 room->acquireSkill(liuxie, "jiuyuan");
             }
@@ -2690,7 +2690,7 @@ public:
         }case EventPhaseStart: {
             if (liuxie->getPhase() != Player::Discard)
                 return false;
-            if (room->askForSkillInvoke(liuxie, "hantong_acquire", "xueyi")) {
+            if (room->askForSkillInvoke(liuxie, "hantong_acquire", "xueyi",false)) {
                 RemoveEdict(liuxie);
                 room->acquireSkill(liuxie, "xueyi");
             }

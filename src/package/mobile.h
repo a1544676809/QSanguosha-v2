@@ -1097,6 +1097,14 @@ public:
     const Card *validateInResponse(ServerPlayer *player) const;
 };
 
+class ChongchaCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ChongchaCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
 
 

@@ -389,11 +389,12 @@ bool IronChain::targetsFeasible(const QList<const Player *> &targets, const Play
             break;
         }
     }
+	return rec||targets.length()>0;/*
     if (rec){
 		if(Self->isCardLimited(this, Card::MethodUse)) return targets.isEmpty();
 		return targets.length() <= 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 	}
-	return targets.length() > 0 && targets.length() <= 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+	return targets.length() > 0 && targets.length() <= 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);*/
 }
 
 void IronChain::onUse(Room *room, CardUseStruct &card_use) const

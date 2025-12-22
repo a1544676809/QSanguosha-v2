@@ -1250,7 +1250,7 @@ public:
 
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
-		if (!room->hasCurrent() || room->getCurrent()->isDead() || player->getMark("jinyishi-Clear") > 0) return false;
+		if (!player->hasTurn() || player->getMark("jinyishi-Clear") > 0) return false;
 		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 		if (!move.from || move.from == player || move.from->getPhase() != Player::Play || !move.from_places.contains(Player::PlaceHand))
 			return false;
@@ -1371,7 +1371,7 @@ public:
 
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
-		if (player->getMark("jinyimie-Clear") > 0) return false;
+		if (!player->hasTurn()||player->getMark("jinyimie-Clear") > 0) return false;
 		DamageStruct damage = data.value<DamageStruct>();
 		if (damage.to == player || damage.to->isDead()) return false;
 		int n = damage.to->getHp() - damage.damage;
@@ -2531,7 +2531,7 @@ public:
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
-		if (!room->hasCurrent()) return false;
+        if (!player->hasTurn()) return false;
 		if (event == Damaged || event == HpRecover) {
 			if (player->getMark("jinzhongyun_hp-Clear") > 0 || player->getHp() != player->getHandcardNum()) return false;
 			QStringList choices;

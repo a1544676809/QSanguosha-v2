@@ -402,9 +402,9 @@ bool Card::isZhinangCard() const
 
 void Card::addCharTag(QString tag)
 {
-	QStringList flags = property("CharTag").toStringList();
-	flags << tag;
-	setProperty("CharTag", flags);
+	QStringList CharTag = property("CharTag").toStringList();
+	CharTag << tag;
+	setProperty("CharTag", CharTag);
 }
 
 QString Card::getDescription() const
@@ -653,21 +653,17 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 	log.card_str = card_use.card->toString(card_use.card->getTypeId()<1&&!card_use.card->willThrow());
 	room->sendLog(log);
 
-	QList<int> used_cards;
-	if (card_use.card->isVirtualCard()) used_cards << card_use.card->getSubcards();
-	else used_cards << card_use.card->getId();
-
 	CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), "");
 	if (card_use.to.size()==1&&card_use.to.first()!=card_use.from) reason.m_targetId = card_use.to.first()->objectName();
 	reason.m_extraData = QVariant::fromValue(card_use.card);
 	reason.m_useStruct = card_use;
-	if (used_cards.length()>0){
+	if (card_use.card->subcardsLength()>0){
 		if (card_use.card->getTypeId()!=TypeSkill) {
-			CardsMoveStruct move(used_cards, nullptr, Player::PlaceTable, reason);
+			CardsMoveStruct move(card_use.card->getSubcards(), nullptr, Player::PlaceTable, reason);
 			room->moveCardsAtomic(move, true);
 		} else if (card_use.card->willThrow()){
 			reason.m_reason = CardMoveReason::S_REASON_THROW;
-			CardsMoveStruct move(used_cards, nullptr, Player::DiscardPile, reason);
+			CardsMoveStruct move(card_use.card->getSubcards(), nullptr, Player::DiscardPile, reason);
 			room->moveCardsAtomic(move, true);
 		}
 	}
@@ -675,11 +671,14 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 	room->getThread()->trigger(CardUsed, room, card_use.from, data);
 	card_use = data.value<CardUseStruct>();
 
-	if (reason.m_reason!=CardMoveReason::S_REASON_THROW){
+	QList<int> used_cards = card_use.card->getSubcards();
+	if (used_cards.length()>0&&reason.m_reason!=CardMoveReason::S_REASON_THROW){
 		foreach (int id, used_cards) {
 			if (room->getCardPlace(id)!=Player::PlaceTable)
 				used_cards.removeAll(id);
 		}
+		reason.m_extraData = QVariant::fromValue(card_use.card);
+		reason.m_useStruct = card_use;
 		CardsMoveStruct move(used_cards, card_use.from, nullptr, Player::PlaceTable, Player::DiscardPile, reason);
 		room->moveCardsAtomic(move, true);
 	}
@@ -809,7 +808,7 @@ void Card::removeMark(const QString &mark, int remove_num) const
 void Card::setMark(const QString &mark, int value) const
 {
 	QString m = "cardMark:"+mark+":";
-	foreach (const QString &flag, flags) {
+	foreach (QString flag, flags) {
 		if (flag.contains(m)){
 			flags.removeAll(flag);
 			if(value==0) return;
@@ -826,7 +825,7 @@ void Card::setMark(const QString &mark, int value) const
 int Card::getMark(const QString &mark) const
 {
 	QString m = "cardMark:"+mark+":";
-	foreach (const QString &flag, flags) {
+	foreach (QString flag, flags) {
 		if (flag.contains(m))
 			return flag.split(":").last().toInt();
 	}
@@ -836,7 +835,7 @@ int Card::getMark(const QString &mark) const
 QStringList Card::getMarkNames() const
 {
 	QStringList ms;
-	foreach (const QString &flag, flags) {
+	foreach (QString flag, flags) {
 		if (flag.contains("cardMark:"))
 			ms << flag.split(":")[1];
 	}
@@ -881,16 +880,16 @@ void Card::clearFlags() const
 QStringList Card::getTips(bool split) const
 {
 	QStringList tips;
-	foreach (const QString &flag, flags) {
+	foreach (QString flag, flags) {
 		if (flag.contains("cardTip:")){
-			QString last_flag = flag.split(":").last();
-			if (last_flag.endsWith("Clear")) {
-				if (split) tips << last_flag.split("-").first();
-				else tips << last_flag;
-			} else if (last_flag.endsWith("_lun")) {
-				if (split) tips << last_flag.split("_lun").first();
-				else tips << last_flag;
-			} else tips << last_flag;
+			flag = flag.split(":").last();
+			if(split){
+				if (flag.endsWith("Clear"))
+					flag = flag.split("-").first();
+				else if (flag.endsWith("_lun"))
+					flag.remove("_lun");
+			}
+			tips << flag;
 		}
 	}
 	return tips;

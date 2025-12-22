@@ -1148,31 +1148,13 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        bool current = false;
-        QList<const Player *> players = player->getAliveSiblings();
-        players.append(player);
-        foreach (const Player *p, players) {
-            if (p->getPhase() != Player::NotActive) {
-                current = true;
-                break;
-            }
-        }
-        if (!current) return false;
+        if (!player->hasTurn()) return false;
         return player->getMark("&mobilezhiwuku") > 0 && player->getMark("mobilezhimiewu-Clear") <= 0;
     }
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-        bool current = false;
-        QList<const Player *> players = player->getAliveSiblings();
-        players.append(player);
-        foreach (const Player *p, players) {
-            if (p->getPhase() != Player::NotActive) {
-                current = true;
-                break;
-            }
-        }
-        if (!current) return false;
+        if (!player->hasTurn()) return false;
         if (player->getMark("&mobilezhiwuku") <= 0 || player->getMark("mobilezhimiewu-Clear") > 0) return false;
         if (pattern.startsWith(".") || pattern.startsWith("@")) return false;
         if (pattern == "peach" && player->getMark("Global_PreventPeach") > 0) return false;
@@ -1407,7 +1389,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (!room->hasCurrent()) return false;
+        if (!player->hasTurn()) return false;
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("SkillCard")) return false;
         if (use.to.length() != 1 || use.from == player || player->getMark("mobilexinchijie-Clear") > 0) return false;
@@ -3326,7 +3308,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == CardsMoveOneTime) {
-            if (!room->hasCurrent(true)) return false;
+			if (!player->hasTurn()) return false;
             if (player->getMark("mobilerenguying-Clear") > 0 || player->getPhase() != Player::NotActive) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.from != player || move.card_ids.length() != 1) return false;

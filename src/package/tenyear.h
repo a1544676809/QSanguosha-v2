@@ -1635,11 +1635,11 @@ public:
     const Card *validateInResponse(ServerPlayer *player) const;
 };
 
-class JutaoCard : public SkillCard
+class ZongtaoCard : public SkillCard
 {
     Q_OBJECT
 public:
-    Q_INVOKABLE JutaoCard();
+    Q_INVOKABLE ZongtaoCard();
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 

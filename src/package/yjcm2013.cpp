@@ -1186,16 +1186,18 @@ FenchengCard::FenchengCard()
 
 void FenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
+	int n = qrand()%2+1;
+	if(source->getGeneralName().contains("dongzhuo"))
+		n = 3;
+    room->broadcastSkillInvoke("fencheng",n,source);
     room->removePlayerMark(source, "@burn");
-    room->broadcastSkillInvoke("fencheng");
     //room->doLightbox("$FenchengAnimate", 3000);
     room->doSuperLightbox(source, "fencheng");
     room->setTag("FenchengDiscard", 0);
 
-    QList<ServerPlayer *> players = room->getOtherPlayers(source);
     source->setFlags("FenchengUsing");
     try {
-        foreach (ServerPlayer *player, players) {
+        foreach (ServerPlayer *player, room->getOtherPlayers(source)) {
             if (player->isAlive()) {
                 room->cardEffect(this, source, player);
                 room->getThread()->delay();
@@ -1216,7 +1218,7 @@ void FenchengCard::onEffect(CardEffectStruct &effect) const
 
     int length = room->getTag("FenchengDiscard").toInt() + 1;
     if (!effect.to->canDiscard(effect.to, "he") || effect.to->getCardCount(true) < length
-        || !room->askForDiscard(effect.to, "fencheng", 1000, length, true, true, "@fencheng:::" + QString::number(length))) {
+        || !room->askForDiscard(effect.to, "fencheng", 999, length, true, true, "@fencheng:::" + QString::number(length))) {
         room->setTag("FenchengDiscard", 0);
         room->damage(DamageStruct("fencheng", effect.from, effect.to, 2, DamageStruct::Fire));
     }

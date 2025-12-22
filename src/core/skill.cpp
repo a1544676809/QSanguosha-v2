@@ -289,7 +289,8 @@ ViewAsSkill::ViewAsSkill(const QString &name)
 bool ViewAsSkill::isAvailable(const Player *invoker,
     CardUseStruct::CardUseReason reason, const QString &pattern) const
 {
-    if(invoker->getMark("ViewAsSkill_"+objectName()+"Effect")>0// For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
+    if(invoker->getMark("ViewAsSkill_"+objectName()+"Effect")>0
+	// For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
 	||invoker->hasSkill(objectName())||invoker->hasLordSkill(objectName())){
 		switch (reason) {
 		case CardUseStruct::CARD_USE_REASON_PLAY: return isEnabledAtPlay(invoker);
@@ -360,12 +361,12 @@ bool OneCardViewAsSkill::viewFilter(const QList<const Card *> &selected, const C
 
 bool OneCardViewAsSkill::viewFilter(const Card *to_select) const
 {
-    if(inherits("FilterSkill")||filter_pattern.isEmpty()) return false;
+    if(filter_pattern.isEmpty()||to_select->hasFlag("using")) return false;
 	QString pat = filter_pattern;
 	if (pat.endsWith("!")) {
 		if (Self->isJilei(to_select)) return false;
 		pat.chop(1);
-	} else if (response_or_use && pat.contains("hand")) {
+	} else if (isResponseOrUse() && pat.contains("hand")) {
 		QStringList handlist;
 		handlist.append("hand");
 		foreach (const QString &pile, Self->getPileNames()) {
@@ -374,8 +375,6 @@ bool OneCardViewAsSkill::viewFilter(const Card *to_select) const
 		}
 		pat.replace("hand", handlist.join(","));
 	}
-	//ExpPattern pattern(pat);
-	//return pattern.match(Self, to_select);
 	return Sanguosha->matchExpPattern(pat,Self,to_select);
 }
 
@@ -390,6 +389,7 @@ FilterSkill::FilterSkill(const QString &name)
     : OneCardViewAsSkill(name)
 {
     frequency = Compulsory;
+	response_pattern = "..";
 }
 
 TriggerSkill::TriggerSkill(const QString &name)

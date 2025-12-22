@@ -83,7 +83,7 @@ void ServerPlayer::broadcastSkillInvoke(const Card *card) const
 				if (skill_name.isEmpty()) broadcastSkillInvoke(card->objectName());
 				else room->broadcastSkillInvoke(skill_name, "common");
 			} else
-				room->broadcastSkillInvoke(skill_name, index, (ServerPlayer *)this);
+				room->broadcastSkillInvoke(skill_name, index, this);
 		}else if(QFile::exists("audio/card/male/"+skill_name+".ogg"))
 			broadcastSkillInvoke(skill_name);
 		else
@@ -143,18 +143,19 @@ void ServerPlayer::throwAllMarks(bool visible_only)
 {
 	// throw all marks
 	foreach (QString m, marks.keys()) {
-		if (m == "@bossExp" || (visible_only && !m.startsWith("@") && !m.startsWith("&")) || m.endsWith("-Keep"))
-			continue;
+		if(m=="@bossExp"||m.endsWith("-Keep")) continue;
+		if(visible_only){
+			if(m.startsWith("@")||m.startsWith("&")){
+			}else continue;
+		}
 		room->setPlayerMark(this, m, 0);
 	}
 }
 
 void ServerPlayer::clearOnePrivatePile(const QString &pile_name)
 {
-	if (piles.contains(pile_name)){
+	if (piles.contains(pile_name))
 		room->throwCard(piles[pile_name], CardMoveReason(CardMoveReason::S_REASON_REMOVE_FROM_PILE, objectName()), nullptr);
-		piles.remove(pile_name);
-	}
 }
 
 void ServerPlayer::clearPrivatePiles()
@@ -214,21 +215,19 @@ bool ServerPlayer::askForSkillInvoke(const Skill *skill, ServerPlayer *player, b
 
 QList<int> ServerPlayer::forceToDiscard(int discard_num, bool include_equip, bool is_discard, const QString &pattern)
 {
-	QString flags = "h";
-	if (include_equip)
-		flags.append("e");
-
-	QList<const Card *> all_cards = getCards(flags);
+	QList<const Card *> all_cards = getHandcards();
+	if (include_equip) all_cards << getEquips();
 	qShuffle(all_cards);
-	ExpPattern exp_pattern(pattern);
 
 	QList<int> to_discard;
+	ExpPattern exp_pattern(pattern);
 	foreach (const Card *c, all_cards){
-		if ((is_discard&&isJilei(c))||!exp_pattern.match(this, c))
-			continue;
-		to_discard << c->getId();
-		if (to_discard.length() >= discard_num)
-			break;
+		if(exp_pattern.match(this, c)){
+			if(is_discard&&isJilei(c)) continue;
+			to_discard << c->getId();
+			if (to_discard.length() >= discard_num)
+				break;
+		}
 	}
 	return to_discard;
 }
@@ -1141,6 +1140,9 @@ void ServerPlayer::marshal(ServerPlayer *player) const
 	if (isChained())
 		room->notifyProperty(player, this, "chained");
 
+	foreach(const char *property_name, propertys)
+		room->notifyProperty(player, this, property_name);
+
 	QList<CardsMoveStruct> moves;
 
 	CardsMoveStruct move;
@@ -1216,8 +1218,8 @@ void ServerPlayer::marshal(ServerPlayer *player) const
 		room->doNotify(player, S_COMMAND_ADD_HISTORY, arg);
 	}
 
-	if (hasShownRole())
-		room->notifyProperty(player, this, "role");
+	/*if (hasShownRole())
+		room->notifyProperty(player, this, "role");*/
 }
 
 void ServerPlayer::addToPile(const QString &pile_name, const Card *card, bool open, QList<ServerPlayer *> open_players)

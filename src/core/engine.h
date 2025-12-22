@@ -156,7 +156,7 @@ private:
     QMutex m_mutex;
     QHash<QString, QString> translations, engine_translations;
     QHash<QString, const General *> generals, available_generals;
-    //QHash<QString, const QMetaObject *> metaobjects;
+    QHash<QString, const QMetaObject *> metaobjects;
     //QHash<QString, QString> className2objectName;
     QHash<QString, const Skill *> skills;
     QHash<QThread *, QObject *> m_rooms;

@@ -667,7 +667,11 @@ static QHash<QString,GuhuoDialog *> GuhuoDialogs;
 GuhuoDialog *GuhuoDialog::getInstance(const QString &object, bool left, bool right, bool play_only, bool slash_combined, bool delayed_tricks, bool update)
 {
     if(GuhuoDialogs[object]==nullptr||update){
-		if(GuhuoDialogs[object]) delete GuhuoDialogs[object];
+		if(GuhuoDialogs[object]){
+			foreach (Card *c, GuhuoDialogs[object]->findChildren<Card *>())
+				delete c;
+			delete GuhuoDialogs[object];
+		}
 		GuhuoDialogs[object] = new GuhuoDialog(object,left,right,play_only,slash_combined,delayed_tricks);
 	}
 	/*static GuhuoDialog *instance;
@@ -696,7 +700,7 @@ bool GuhuoDialog::isButtonEnabled(const QString &button_name) const
 {
     QString str = objectName()+"_guhuo_remove_"+button_name;
 	foreach (QString m, Self->getMarkNames()) {
-		if (m.contains(str))
+		if (Self->getMark(m)>0&&m.contains(str))
 			return false;
 	}
 	if (play_only||Sanguosha->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_PLAY){

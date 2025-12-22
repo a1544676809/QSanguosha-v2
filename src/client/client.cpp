@@ -385,14 +385,6 @@ void Client::removePlayer(const QVariant &player_name)
     }
 }
 
-bool Client::_loseSingleCard(int card_id, CardsMoveStruct move)
-{
-	if (move.from_place == Player::DiscardPile) discarded_list.removeOne(card_id);
-	else if (move.from_place == Player::DrawPile && !Self->hasFlag("marshalling")) pile_num--;
-    if (move.from) move.from->removeCard(card_id, move.from_place);
-    return true;
-}
-
 bool Client::_getSingleCard(int card_id, CardsMoveStruct move)
 {
 	if (move.to_place == Player::DrawPile) pile_num++;
@@ -417,8 +409,12 @@ void Client::getCards(const QVariant &arg)
 			else {
 				if(move.to_place == Player::PlaceHand)
 					to->addHandIds(args[i].value<JsonArray>());
-				foreach(int card_id, move.card_ids)
-					_getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
+				foreach(int card_id, move.card_ids){
+					if (move.to_place == Player::DrawPile) pile_num++;
+					else if (move.to_place == Player::DiscardPile) discarded_list.prepend(card_id);
+					else if (move.to) to->addCard(card_id, move.to_place);
+				}
+					//_getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
 			}
 			moves.append(move);
 			QList<int> card_ids;
@@ -431,6 +427,18 @@ void Client::getCards(const QVariant &arg)
     }
     updatePileNum();
     emit move_cards_got(args[0].toInt(), moves);
+}
+
+bool Client::_loseSingleCard(int card_id, CardsMoveStruct move)
+{
+	if (move.from_place == Player::DiscardPile)
+		discarded_list.removeOne(card_id);
+	else if (move.from_place == Player::DrawPile){
+		if(!Self->hasFlag("marshalling"))
+			pile_num--;
+	}else if (move.from)
+		move.from->removeCard(card_id, move.from_place);
+    return true;
 }
 
 void Client::loseCards(const QVariant &arg)
@@ -452,17 +460,21 @@ void Client::loseCards(const QVariant &arg)
 				if(SWAP){
 					from->setFlags("S_REASON_SWAP");
 					if(i==1){
-						QList<int>idsf,idst;
-						foreach (const Card*kc, from->getKnownCards())
-							idsf << kc->getId();
-						foreach (const Card*kc, to->getKnownCards())
-							idst << kc->getId();
-						from->setKnownCards(idst);
-						to->setKnownCards(idsf);
+						QList<const Card*>fcards = from->getKnownCards(),tcards = to->getKnownCards();
+						from->setKnownCards(tcards);
+						to->setKnownCards(fcards);
 					}
 				}
-				foreach (int card_id, move.card_ids)
-					_loseSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
+				foreach (int card_id, move.card_ids){
+					if (move.from_place == Player::DiscardPile)
+						discarded_list.removeOne(card_id);
+					else if (move.from_place == Player::DrawPile){
+						if(!Self->hasFlag("marshalling"))
+							pile_num--;
+					}else if (move.from)
+						from->removeCard(card_id, move.from_place);
+				}
+					//_loseSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
 				if(move.from_place == Player::PlaceHand)
 					from->removeHandIds(args[i].value<JsonArray>());
 				if(SWAP) from->setFlags("-S_REASON_SWAP");
@@ -750,11 +762,7 @@ void Client::exchangeKnownCards(const QVariant &players)
     JsonArray args = players.value<JsonArray>();
     if (args.size() != 2/* || !JsonUtils::isString(args[0]) || !JsonUtils::isString(args[1])*/) return;
     ClientPlayer *a = getPlayer(args[0].toString()), *b = getPlayer(args[1].toString());
-    QList<int> a_known, b_known;
-    foreach (const Card *card, a->getKnownCards())
-        a_known << card->getId();
-    foreach (const Card *card, b->getKnownCards())
-        b_known << card->getId();
+    QList<const Card *> a_known = a->getKnownCards(), b_known = b->getKnownCards();
     a->setKnownCards(b_known);
     b->setKnownCards(a_known);
 }
@@ -789,7 +797,7 @@ QString Client::getPlayerName(const QString &str)
 {
     static QRegExp rx("sgs\\d+");
     if (rx.exactMatch(str)) {
-        ClientPlayer *player = getPlayer(str);
+        const ClientPlayer *player = getPlayer(str);
         if (player) return player->getLogName();
     }
 	return Sanguosha->translate(str);
@@ -966,7 +974,7 @@ void Client::askForNullification(const QVariant &arg)
     JsonArray args = arg.value<JsonArray>();
     if (args.size() != 3) return;
 
-    ClientPlayer *target_player = getPlayer(args[2].toString());
+    const ClientPlayer *target_player = getPlayer(args[2].toString());
 
     if (!target_player || !target_player->getGeneral()) return;
 
@@ -1195,15 +1203,17 @@ void Client::setCardFlag(const QVariant &pattern_str)
     if (card != nullptr){
 		QString flag = pattern[1].toString();
 		card->setFlags(flag);
-		if(flag=="visible")
-			Self->addKnownHandCard(card);
-		else if(flag=="-visible"){
-			QList<int> ids;
-			foreach (const Card *kc, Self->getKnownCards()) {
-				if(kc->getId()==id) continue;
-				ids << kc->getId();
-			}
-			Self->setKnownCards(ids);
+		if(flag.contains("-cardTip:")){
+			emit card_tip();
+		}else if(flag.endsWith("visible")){
+			if(flag.startsWith("-")){
+				QList<const Card *> cards;
+				foreach (const Card *kc, Self->getKnownCards()) {
+					if(kc->getId()!=id) cards << kc;
+				}
+				Self->setKnownCards(cards);
+			}else
+				Self->addKnownHandCard(card);
 		}
 	}
 }
@@ -1307,10 +1317,8 @@ void Client::gameOver(const QVariant &arg)
 
     //Q_ASSERT(roles.length() == m_players.length());
 
-    for (int i = 0; i < roles.length(); i++) {
-        QString name = m_players.at(i)->objectName();
-        getPlayer(name)->setRole(roles.at(i));
-    }
+    for (int i = 0; i < roles.length(); i++)
+        getPlayer(m_players.at(i)->objectName())->setRole(roles.at(i));
 
     if (winner == ".") {
         emit standoff();
@@ -1932,14 +1940,18 @@ void Client::moveFocus(const QVariant &focus)
     } else
         JsonUtils::tryParse(json_players, players);
 
-    Countdown countdown;
+    int command = -1;
+	Countdown countdown;
     if (args.size() == 1) {//default countdown
         countdown.current = 0;
         countdown.type = Countdown::S_COUNTDOWN_USE_SPECIFIED;
         countdown.max = ServerInfo.getCommandTimeout(S_COMMAND_UNKNOWN, S_CLIENT_INSTANCE);
-    } else // focus[1] is the moveFocus reason, which is unused for now.
+    } else{
+		command = args[1].toInt();
+		// focus[1] is the moveFocus reason, which is unused for now.
         countdown.tryParse(args[2]);
-    emit focus_moved(players, countdown);
+	}
+    emit focus_moved(players, countdown, command);
 }
 
 void Client::setEmotion(const QVariant &set_str)

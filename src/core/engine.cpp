@@ -189,11 +189,11 @@ Engine::Engine(bool isManualMode)
     lua = CreateLuaState();
     if (!DoLuaScript(lua, "lua/config.lua")) exit(1);
 
-    foreach (QString cv_pair, GetConfigFromLuaState(lua, "convert_pairs").toStringList()) {
+    /*foreach (QString cv_pair, GetConfigFromLuaState(lua, "convert_pairs").toStringList()) {
         QStringList pairs = cv_pair.split("->");
         foreach (QString to, pairs[1].split("|"))
             sp_convert_pairs.insertMulti(pairs[0], to);
-    }
+    }*/
 
     extra_hidden_generals = GetConfigFromLuaState(lua, "extra_hidden_generals").toStringList();
     removed_hidden_generals = GetConfigFromLuaState(lua, "removed_hidden_generals").toStringList();
@@ -522,7 +522,7 @@ void Engine::addPackage(Package*package)
         return;
 
     package->setParent(this);
-    sp_convert_pairs.unite(package->getConvertPairs());
+    //sp_convert_pairs.unite(package->getConvertPairs());
     patterns.unite(package->getPatterns());
     related_skills.unite(package->getRelatedSkills());
 
@@ -592,7 +592,7 @@ void Engine::addPackage(Package*package)
     }
 
     foreach(const QMetaObject*meta, package->getMetaObjects()){
-		if(name2cards.contains(meta->className())) continue;
+		//if(metaobjects.contains(meta->className())) continue;
 		name2cards.insert(meta->className(),(const Card*)meta->newInstance());
 		//metaobjects.insert(meta->className(), meta);
 	}
@@ -621,10 +621,10 @@ Package*Engine::getPackage(const QString &package_name)
 
 void Engine::setPackage(Package*package)
 {
-    package->setParent(this);
-    patterns.unite(package->getPatterns());
+    //package->setParent(this);
+    //patterns.unite(package->getPatterns());
     related_skills.unite(package->getRelatedSkills());
-    sp_convert_pairs.unite(package->getConvertPairs());
+    //sp_convert_pairs.unite(package->getConvertPairs());
 
     foreach (Card*card, package->findChildren<Card*>()) {
         if (card->getId()>=0||cards.contains(card)) continue;
@@ -670,9 +670,7 @@ void Engine::setPackage(Package*package)
         }*/
     }
 
-	QList<const Skill*> sks = package->getSkills();
-	sks << package->findChildren<const Skill*>();
-    foreach (const Skill*skill, sks) {
+    foreach (const Skill*skill, package->getSkills()+package->findChildren<const Skill*>()) {
 		if (skills.contains(skill->objectName())) continue;
 		//const_cast<Skill*>(skill)->setParent(this);
 		skills.insert(skill->objectName(), skill);
@@ -692,13 +690,13 @@ void Engine::setPackage(Package*package)
 			}
         }
         generals.insert(general->objectName(), general);
-    }
+    }/*
 
     foreach(const QMetaObject*meta, package->getMetaObjects()){
-		if(name2cards.contains(meta->className())) continue;
+		//if(metaobjects.contains(meta->className())) continue;
 		name2cards.insert(meta->className(),(const Card*)meta->newInstance());
 		//metaobjects.insert(meta->className(), meta);
-	}
+	}*/
 }
 
 QStringList Engine::getZhinangCards() const
@@ -984,9 +982,7 @@ Card*Engine::getCard(int cardId, bool)
 
 const Card*Engine::getEngineCard(int cardId) const
 {
-    if (cardId > -1 && cardId < cards.length())
-        return cards[cardId];
-    return nullptr;
+    return cards.value(cardId,nullptr);
 }
 
 Card*Engine::cloneCard(const Card*card) const
@@ -1020,7 +1016,9 @@ Card*Engine::cloneCard(const QString &name, Card::Suit suit, int number, const Q
 			card = qobject_cast<const LuaTreasure*>(lcard)->clone(suit,number);
 		else
 			card = qobject_cast<Card*>(lcard->metaObject()->newInstance(Q_ARG(Card::Suit,suit),Q_ARG(int,number)));
-	}/*
+	}else if(metaobjects.contains(name))
+		card = qobject_cast<Card*>(metaobjects.value(name)->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number)));
+	/*
 	if (metaobjects.contains(name)){
 		QObject*card_obj = metaobjects.value(name)->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
 		card_obj->setObjectName(className2objectName.value(name, name));
@@ -1059,8 +1057,10 @@ Card*Engine::cloneCard(const QString &name, Card::Suit suit, int number, const Q
 
 SkillCard*Engine::cloneSkillCard(const QString &name) const
 {
-    const Card*meta = name2cards.value(name, nullptr);
-    if (meta) return qobject_cast<SkillCard*>(meta->metaObject()->newInstance());
+	if(metaobjects.contains(name))
+		return qobject_cast<SkillCard*>(metaobjects.value(name)->newInstance());
+    if (name2cards.contains(name))
+		return qobject_cast<SkillCard*>(name2cards.value(name)->metaObject()->newInstance());
 	return nullptr;
 }
 
@@ -1326,8 +1326,7 @@ QStringList Engine::getLords(bool contain_banned) const
 	if(lordList.isEmpty()){
 		foreach (QString generalName, generals.keys()) {
 			if (!translations.contains(generalName)||isGeneralHidden(generalName)) continue;
-			if ((!removed_default_lords.contains(generalName)&&generals[generalName]->isLord())
-				||extra_default_lords.contains(generalName))
+			if (extra_default_lords.contains(generalName)||(!removed_default_lords.contains(generalName)&&generals[generalName]->isLord()))
 				lordList << generalName;
 		}
 	}

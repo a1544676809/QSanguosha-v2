@@ -41,9 +41,8 @@ public:
 	QList<ServerPlayer *> getCaocaos(ServerPlayer *player) const
 	{
 		QList<ServerPlayer *> caocaos;
-		Room *room = player->getRoom();
-		foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-			if (p->isDead() || !p->hasLordSkill("olhujia") || p->getMark("olhujia-Clear") > 0) continue;
+		foreach (ServerPlayer *p, player->getRoom()->getOtherPlayers(player)) {
+			if (!p->hasLordSkill("olhujia") || p->getMark("olhujia-Clear") > 0) continue;
 			caocaos << p;
 		}
 		return caocaos;
@@ -63,7 +62,7 @@ public:
 			ServerPlayer *drawer = room->askForPlayerChosen(player, caocaos, objectName(), "@olhujia-draw", true);
 			if (!drawer) break;
 			room->doAnimate(1, player->objectName(), drawer->objectName());
-			room->addPlayerMark(drawer, "olhujia-Clear");
+			drawer->addMark("olhujia-Clear");
 			LogMessage log;
 			log.type = "#InvokeOthersSkill";
 			log.from = player;
@@ -2365,7 +2364,7 @@ public:
 	static void AcquireGenerals(ServerPlayer *zuoci, int n, QStringList remove_list)
 	{
 		Room *room = zuoci->getRoom();
-		QVariantList huashens = zuoci->tag["Huashens"].toList();
+		QStringList huashens = zuoci->tag["Huashens"].toStringList();
 		QStringList list = GetAvailableGenerals(zuoci, remove_list);
 		qShuffle(list);
 		if (list.isEmpty()) return;
@@ -2415,24 +2414,23 @@ public:
 				all << p->tag["1v1Arrange"].toStringList();
 		}
 		QSet<QString> huashen_set, room_set;
-		QVariantList huashens = zuoci->tag["Huashens"].toList();
-		foreach(QVariant huashen, huashens)
-			huashen_set << huashen.toString();
+		foreach(QString huashen, zuoci->tag["Huashens"].toStringList())
+			huashen_set << huashen;
 		foreach (ServerPlayer *player, room->getAlivePlayers()) {
-			QString name = player->getGeneralName();
+			QString name = player->getGeneralName();/*
 			if (Sanguosha->isGeneralHidden(name)) {
 				QString fname = Sanguosha->findConvertFrom(name);
 				if (!fname.isEmpty()) name = fname;
-			}
+			}*/
 			room_set << name;
 
 			if (!player->getGeneral2()) continue;
 
-			name = player->getGeneral2Name();
+			name = player->getGeneral2Name();/*
 			if (Sanguosha->isGeneralHidden(name)) {
 				QString fname = Sanguosha->findConvertFrom(name);
 				if (!fname.isEmpty()) name = fname;
-			}
+			}*/
 			room_set << name;
 		}
 
@@ -2454,7 +2452,7 @@ public:
 		if (!huashen_skill.isEmpty())
 			ac_dt_list.append("-" + huashen_skill);
 
-		QVariantList huashens = zuoci->tag["Huashens"].toList();
+		QStringList huashens = zuoci->tag["Huashens"].toStringList();
 		if (huashens.isEmpty()) return;
 
 		QStringList huashen_generals;
@@ -2570,7 +2568,8 @@ public:
 		if (zuoci->hasSkill("olhuashen") && zuoci->askForSkillInvoke("olhuashen")) {
 			QStringList choices;
 			choices << "change" << "exchangeone";
-			if (zuoci->tag["Huashens"].toList().length() > 1)
+			QStringList huashens = zuoci->tag["Huashens"].toStringList();
+			if (huashens.length() > 1)
 				choices << "exchangetwo";
 			QString choice = room->askForChoice(zuoci, "olhuashen", choices.join("+"));
 			if (choice == "change")
@@ -2581,14 +2580,8 @@ public:
 					n = 2;
 				QStringList remove_list;
 				for (int i = 1; i <= n; i++) {
-					QVariantList huashens = zuoci->tag["Huashens"].toList();
 					if (huashens.isEmpty()) break;
-
-					QStringList huashen_generals;
-					foreach(QVariant huashen, huashens)
-						huashen_generals << huashen.toString();
-
-					QString general_name = room->askForGeneral(zuoci, huashen_generals);
+					QString general_name = room->askForGeneral(zuoci, huashens);
 					remove_list << general_name;
 					huashens.removeOne(general_name);
 					zuoci->tag["Huashens"] = huashens;
@@ -4682,12 +4675,12 @@ public:
 					room->sendLog(log);
 					return true;
 				}
+				effect.to->setFlags("Global_NonSkillNullify");
 				if (!effect.offset_card)
 					effect.offset_card = room->isCanceled(effect);
 				if (effect.offset_card) {
 					data.setValue(effect);
 					if (!room->getThread()->trigger(CardOffset, room, effect.from, data)){
-						effect.to->setFlags("Global_NonSkillNullify");
 						return true;
 					}
 				}

@@ -440,7 +440,7 @@ private slots:
     void hideAvatars();
     void changeHp(const QString &who, int delta, int nature, int losthj);
     void changeMaxHp(const QString &who, int delta);
-    void moveFocus(const QStringList &who, QSanProtocol::Countdown);
+    void moveFocus(const QStringList &who, QSanProtocol::Countdown, int command);
     void setEmotion(const QString &who, const QString &emotion);
     void changeTableBg(const QString &tableBg);
     void showSkillInvocation(const QString &who, const QString &skill_name);

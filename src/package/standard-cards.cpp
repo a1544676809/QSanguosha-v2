@@ -1207,7 +1207,7 @@ void Dismantlement::onEffect(CardEffectStruct &effect) const
     if (!using_2013 || effect.from->getAI())
         card_id = room->askForCardChosen(effect.from, effect.to, flag, objectName(), false, Card::MethodDiscard);
     else {
-        if (!effect.to->getEquips().isEmpty())
+        if (effect.to->hasEquip())
             card_id = room->askForCardChosen(effect.from, effect.to, flag, objectName(), false, Card::MethodDiscard);
         if (card_id == -1 || effect.to->handCards().contains(card_id)) {
             LogMessage log;
