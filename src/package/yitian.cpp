@@ -27,7 +27,8 @@ public:
 	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if (triggerEvent == DamageComplete) {
-			if (player!=room->getCurrent()&&WeaponSkill::triggerable(player))
+			DamageStruct damage = data.value<DamageStruct>();
+			if (!damage.prevented&&player!=room->getCurrent()&&WeaponSkill::triggerable(player))
 				room->askForUseCard(player, "slash", "@YitianSword-slash");
 		} else {
 			if (player->hasFlag("YitianSwordDamage")) {

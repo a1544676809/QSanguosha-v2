@@ -273,8 +273,7 @@ Engine::Engine(bool isManualMode)
                 stream << translate("Manual_Head").arg(upper).arg(info).arg(getVersion())
 						<< endl;
 
-                for (QList<ManualSkill*>::iterator it = list.begin();
-                    it < list.end(); ++it) {
+                for (QList<ManualSkill*>::iterator it = list.begin(); it < list.end(); ++it) {
                     ManualSkill*skill =*it;
                     QStringList generals;
 
@@ -1067,7 +1066,7 @@ SkillCard*Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20251008";
+    return "20251231";
 }
 #endif
 

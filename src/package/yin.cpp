@@ -877,23 +877,27 @@ class YinShicai : public TriggerSkill
 public:
     YinShicai() : TriggerSkill("yinshicai")
     {
-        events << CardFinished;
+        events << CardFinished << CardUsed;
         global = true;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("SkillCard")) return false;
+		if (event==CardUsed){
+			if (player->getMark(use.card->getType()+"yinshicai-Clear") > 0) return false;
+			player->addMark(use.card->getType()+"yinshicai-Clear");
+			room->setCardFlag(use.card,"yinshicaiBf");
+			return false;
+		}
 
-        if (player->getMark("yinshicai" + use.card->getType() + "-Clear") > 0) return false;
-        player->addMark("yinshicai" + use.card->getType() + "-Clear");
-        if (use.card->getEffectiveId()<0) return false;
+        if (use.card->getEffectiveId()<0||!use.card->hasFlag("yinshicaiBf")) return false;
 
         bool invoke = player->hasCard(use.card)||room->getCardOwner(use.card->getEffectiveId())==nullptr;
-        if (!invoke||!player->hasSkill(this)) return false;
+        if (!invoke||!player->hasSkill(objectName())) return false;
 
-        if (!player->askForSkillInvoke(this, QString("yinshicai_invoke:%1").arg(use.card->objectName()))) return false;
+        if (!player->askForSkillInvoke(objectName(), QString("yinshicai_invoke:%1").arg(use.card->objectName()))) return false;
         room->broadcastSkillInvoke(objectName());
         QList<int> ids;
 		if (use.card->isVirtualCard())

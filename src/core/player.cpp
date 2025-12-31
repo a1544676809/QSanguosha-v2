@@ -612,7 +612,7 @@ void Player::removeEquip(const Card *equip)
     //Q_ASSERT(card != nullptr);
     foreach (const EquipCard *e, equips) {
         if (e->getId()==equip->getId())
-			equips.removeAll(e);
+			equips.removeOne(e);
     }
 	/*switch (card->location()) {
     case EquipCard::WeaponLocation: weapon = nullptr; break;
@@ -1358,7 +1358,7 @@ void Player::clearCardLimitation(bool single_turn)
     foreach(Card::HandlingMethod method, limit_type){
         foreach (QString pattern, card_limitation[method]) {
             if (!single_turn || pattern.endsWith("$1"))
-                card_limitation[method].removeAll(pattern);
+                card_limitation[method].removeOne(pattern);
         }
     }
 }

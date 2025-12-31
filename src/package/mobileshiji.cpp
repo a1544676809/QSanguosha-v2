@@ -2817,7 +2817,7 @@ class XinShenzhuo : public TriggerSkill
 public:
     XinShenzhuo() : TriggerSkill("xinshenzhuo")
     {
-        events << CardFinished << EventPhaseChanging;
+        events << CardFinished << EventPhaseChanging << CardUsed;
         frequency = Compulsory;
     }
     bool triggerable(const ServerPlayer *target) const
@@ -2828,9 +2828,8 @@ public:
     {
         if (event == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card->isKindOf("Slash")&&!use.card->isVirtualCard()&&player->hasSkill(this)){
-				room->sendCompulsoryTriggerLog(player,objectName());
-				player->peiyin("shenzhuo");
+            if (use.card->hasFlag("xinshenzhuoBf")&&player->hasSkill(objectName())){
+				room->sendCompulsoryTriggerLog(player,this);
 				if(room->askForChoice(player,objectName(),"xinshenzhuo1+xinshenzhuo2",data)=="xinshenzhuo1"){
 					player->drawCards(1,objectName());
 					room->addSlashCishu(player,1);
@@ -2839,6 +2838,11 @@ public:
 					room->setPlayerCardLimitation(player,"use","Slash",false);
 					player->addMark("xinshenzhuoBan-Clear");
 				}
+			}
+        }else if (event == CardUsed) {
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (use.card->isKindOf("Slash")&&!use.card->isVirtualCard()){
+				room->setCardFlag(use.card,"xinshenzhuoBf");
 			}
         }else{
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
@@ -4078,7 +4082,7 @@ public:
 
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
-        if(from->getMark("huitianTurn-SelfClear")>0)
+        if(from->getMark("huitianUse_lun")==2)
             return 999;
         return 0;
     }
@@ -4586,10 +4590,9 @@ public:
     {
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (p->isDead() || !p->hasSkill(this)) continue;
-            QVariantList armors = room->getTag("MobileYanJianyiRecord").toList();
             QList<int> ids;
-            foreach (QVariant id, armors) {
-                if (room->getCardPlace(id.toInt()) == Player::DiscardPile)
+            foreach (QVariant id, room->getTag("MobileYanJianyiRecord").toList()) {
+                if (!ids.contains(id.toInt())&&room->getCardPlace(id.toInt()) == Player::DiscardPile)
                     ids << id.toInt();
             }
             if (ids.isEmpty()) return false;
@@ -4660,8 +4663,7 @@ public:
     {
         CardUseStruct use = data.value<CardUseStruct>();
 		if(use.card->isKindOf("TrickCard")&&use.from&&use.from!=player&&use.to.contains(player)
-		&&player->canDiscard("hej")&&player->askForSkillInvoke(objectName(),data)){
-			player->peiyin(objectName());
+		&&player->canDiscard("hej")&&player->askForSkillInvoke(objectName()+"$-1",data)){
 			QStringList choices;
 			if(player->canDiscard("h"))
 				choices << "guxuan0=hand_area";
@@ -4711,6 +4713,7 @@ void JuejinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
     room->doSuperLightbox(source, "juejin");
 	int n = source->getMark("juejinDying");
 	if(n<1) return;
+	n = qMin(n,4);
 	QStringList choices;
 	if(source->isWounded())
 		choices << "juejin1="+QString::number(n);
@@ -4731,9 +4734,8 @@ void JuejinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
 		if(choices.isEmpty()) break;
 		if(source->isDead()) return;
 	}
-	if(source->hasSkill("huitian")&&source->askForSkillInvoke("huitian")){
-		source->peiyin("huitian");
-		source->addMark("huitianUse_lun");
+	if(source->hasSkill("huitian")&&source->askForSkillInvoke("huitian$-1")){
+		room->setPlayerMark(source,"huitianUse_lun",1);
 		source->addMark("huitianBf");
 		room->addPlayerMark(source,"&huitian+num");
 	}
@@ -4780,7 +4782,7 @@ public:
         DyingStruct dying = data.value<DyingStruct>();
 		if(dying.who==player){
 			player->addMark("juejinDying");
-			if(player->getMark("@juejin")>0&&player->askForSkillInvoke(objectName(),data)){
+			if(player->getMark("@juejin")>0&&player->askForSkillInvoke(objectName(),data,false)){
 				Card*dc = new JuejinCard;
 				room->useCard(CardUseStruct(dc,player));
 				dc->deleteLater();
@@ -4808,7 +4810,7 @@ public:
     {
         if (event == DrawNCards) {
             DrawStruct draw = data.value<DrawStruct>();
-			if(draw.reason!="draw_phase"||player->getMark("huitianTurn-SelfClear")<1) return false;
+			if(draw.reason!="draw_phase"||player->getMark("huitianUse_lun")!=2) return false;
 			draw.num += 2;
             data.setValue(draw);
         } else if(event == Damage){
@@ -4817,7 +4819,7 @@ public:
 				player->addMark("huitianSlash-Clear");
         } else if(event == ConfirmDamage){
             DamageStruct damage = data.value<DamageStruct>();
-			if(damage.card&&damage.card->isKindOf("Slash")&&player->getMark("huitianTurn-SelfClear")>0)
+			if(damage.card&&damage.card->isKindOf("Slash")&&player->getMark("huitianUse_lun")==2)
 				player->damageRevises(data,1);
         } else if(event == RoundStart){
             if(player->getMark("&huitian+num")>2&&player->hasSkill(objectName())){
@@ -4827,17 +4829,15 @@ public:
         } else if(event == EventPhaseStart){
             if(player->getPhase()==Player::NotActive){
 				foreach(ServerPlayer *p, room->getAllPlayers()){
-					if(p->getMark("huitianBf")>0){
-						p->setMark("huitianBf",0);
-						room->setPlayerMark(p,"huitianTurn-SelfClear",1);
+					if(p->getMark("huitianUse_lun")==1){
+						room->addPlayerMark(p,"huitianUse_lun");
 						p->gainAnExtraTurn();
+						room->setPlayerMark(p,"huitianUse_lun",3);
 					}
 				}
 			}else if(player->getPhase()==Player::Finish&&player->getMark("huitianSlash-Clear")>0&&player->getHp()<3
-			&&player->getMark("huitianUse_lun")<1&&player->hasSkill(objectName())&&player->askForSkillInvoke(objectName())){
-				player->peiyin(objectName());
-				player->addMark("huitianUse_lun");
-				player->addMark("huitianBf");
+			&&player->getMark("huitianUse_lun")<1&&player->hasSkill(objectName())&&player->askForSkillInvoke(objectName()+"$-1")){
+				room->addPlayerMark(player,"huitianUse_lun");
 				room->addPlayerMark(player,"&huitian+num");
 			}
         }

@@ -1401,10 +1401,7 @@ void Client::askForKingdom(const QVariant &arg)
 {
     JsonArray ask = arg.value<JsonArray>();
     if (ask.length() != 1/* || !JsonUtils::isString(ask[0])*/) return;
-    QString kin = ask[0].toString();
-    QStringList kingdoms = kin.isEmpty() ? Sanguosha->getKingdoms() : kin.split("+");
-    kingdoms.removeOne("god"); // god kingdom does not really exist
-    emit kingdoms_got(kingdoms);
+    emit kingdoms_got(ask[0].toString().split("+"));
     setStatus(ExecDialog);
 }
 

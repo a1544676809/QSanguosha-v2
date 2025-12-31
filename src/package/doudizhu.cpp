@@ -2387,12 +2387,12 @@ public:
     {
 		if(event==CardFinished){
             CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->isKindOf("Slash")){
-				if(player->hasSkill(this)&&player->getHandcardNum()>0){
+			if(use.card->hasFlag("ddzfuluBf")){
+				if(player->hasSkill(objectName())&&player->getHandcardNum()>0){
 					QList<int>ids = player->handCards();
 					ServerPlayer *tp = room->askForYiji(player,ids,objectName(),false,false,true,1,use.to,CardMoveReason(),"ddzfulu0",true);
 					if(tp&&tp->isAlive()&&player->isAlive()){
-						player->peiyin(this);
+						player->peiyin(objectName());
 						Card*dc = new DummyCard;
 						for (int i = 0; i < 2; i++) {
 							if(dc->subcardsLength()>=tp->getHandcardNum()) break;
@@ -2405,10 +2405,10 @@ public:
 					}
 				}
 				foreach (ServerPlayer *p, use.to) {
-					if(p->isAlive()&&use.card->hasFlag("ddzfuluTo"+p->objectName())&&p->hasSkill(this)&&player->getHandcardNum()>0){
+					if(p->isAlive()&&use.card->hasFlag("ddzfuluTo"+p->objectName())&&p->hasSkill(objectName())&&player->getHandcardNum()>0){
 						const Card*sc = room->askForExchange(player,objectName(),1,1,false,"ddzfulu1:"+p->objectName(),true);
 						if(sc){
-							p->peiyin(this);
+							p->peiyin(objectName());
 							p->obtainCard(sc,false);
 							if(!player->isAlive()) return false;
 							Card*dc = new DummyCard;
@@ -2427,8 +2427,9 @@ public:
 		}else{
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->isKindOf("Slash")){
+				room->setCardFlag(use.card,"ddzfuluBf");
 				foreach (ServerPlayer *p, use.to) {
-					if(player->getHp()<p->getHp()&&p->hasSkill(this,true)){
+					if(player->getHp()<p->getHp()&&p->hasSkill(objectName(),true)){
 						use.card->setFlags("ddzfuluTo"+p->objectName());
 					}
 				}

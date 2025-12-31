@@ -711,8 +711,9 @@ void PlayerCardContainer::addDelayedTricks(QList<CardItem *> &tricks)
         _paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap(tc->objectName()));
         trick->setHomeOpacity(0);
         trick->setHomePos(start.center());
-        QString toolTip = Sanguosha->getEngineCard(tc->getEffectiveId())->getLogName();
+        QString toolTip = Sanguosha->getEngineCard(tc->getId())->getLogName();
 		toolTip.append("<br/>").append(tc->getDescription());
+		if(tc->isKindOf("Xumou")) toolTip = "";
         item->setToolTip(toolTip);
         _m_judgeCards.append(trick);
         _m_judgeIcons.append(item);

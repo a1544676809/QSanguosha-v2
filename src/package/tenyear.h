@@ -1592,11 +1592,11 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class ZuoyiCard : public SkillCard
+class ZouyiCard : public SkillCard
 {
     Q_OBJECT
 public:
-    Q_INVOKABLE ZuoyiCard();
+    Q_INVOKABLE ZouyiCard();
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 

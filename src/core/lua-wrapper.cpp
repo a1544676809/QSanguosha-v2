@@ -218,7 +218,8 @@ LuaSkillCard *LuaSkillCard::Parse(const QString &str)
 
 QString LuaSkillCard::toString(bool hidden) const
 {
-    Q_UNUSED(hidden);
+    //Q_UNUSED(hidden);
+	if(hidden) return QString("#%1[no_suit:0]:.:").arg(objectName());
     return QString("#%1[%2:%3]:%4:%5").arg(objectName())
         .arg(getSuitString()).arg(getNumberString())
         .arg(subcardString()).arg(user_string);

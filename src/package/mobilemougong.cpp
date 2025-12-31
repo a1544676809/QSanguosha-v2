@@ -1048,66 +1048,55 @@ bool MobileMouXingshangCard::targetFilter(const QList<const Player *> &targets, 
 void MobileMouXingshangCard::onEffect(CardEffectStruct &effect) const
 {
 	Room *room = effect.to->getRoom();
-	QString choice;
-	int n = 0;
-	//QList<ServerPlayer *>dps;
-	QStringList choices;
+	QStringList choices,tos;
 	foreach (ServerPlayer *p, room->getPlayers()) {
 		if(p->isDead()){
 			if(!p->property("ZhuisiPlayer").toBool())
-				choices << "ZhuisiPlayer="+p->objectName();
-				//dps << p;
-			n++;
+				tos << "ZhuisiPlayer="+p->objectName();
 		}
 	}
-	n = qMax(2,qMin(5,n));
 	if(effect.from->getMark("&mobilemouxingshang_song")>1)
-		choice = "2mobilemouxingshang="+QString::number(n);
-	if(effect.from->getMark("&mobilemouxingshang_song")>4
+		choices << "mobilemouxingshang0=2";
+	if(effect.to->getMaxHp()<=9&&effect.from->getMark("&mobilemouxingshang_song")>2)
+		choices << "mobilemouxingshang0=3";
+	if(effect.from->getMark("&mobilemouxingshang_song")>3&&tos.length()>0
 	&&effect.from==effect.to&&effect.from->hasSkill("mobilemouxingshang",true))
-		choice += "+5mobilemouxingshang";
-	choice = room->askForChoice(effect.from,"mobilemouxingshang",choice,QVariant::fromValue(effect.to));
-	if(choice=="5mobilemouxingshang"){
-		effect.from->loseMark("&mobilemouxingshang_song",5);
-		if(effect.to->getMaxHp()<=9){
-			room->recover(effect.to,RecoverStruct("mobilemouxingshang",effect.from));
-			room->gainMaxHp(effect.to,1,"mobilemouxingshang");
-			QList<int>ids;
-			for (int i = 0; i < 4; i++) {
-				if(!effect.to->hasEquipArea(i))
-					ids << i;
-			}
-			if(ids.length()>0){
-				qShuffle(ids);
-				effect.to->obtainEquipArea(ids.first());
-			}
+		choices << "mobilemouxingshang0=4";
+	QString choice = room->askForChoice(effect.from,"mobilemouxingshang",choices.join("+"),QVariant::fromValue(effect.to));
+	if(choice.contains("=2")){
+		effect.from->loseMark("&mobilemouxingshang_song",2);
+		effect.to->drawCards(3,"mobilemouxingshang");
+		if(!effect.to->faceUp()) effect.to->turnOver();
+		if(effect.to->isChained()) room->setPlayerChained(effect.to);
+	}else if(choice.contains("=3")){
+		effect.from->loseMark("&mobilemouxingshang_song",3);
+		room->recover(effect.to,RecoverStruct("mobilemouxingshang",effect.from));
+		room->gainMaxHp(effect.to,1,"mobilemouxingshang");
+		QList<int>ids;
+		for (int i = 0; i < 4; i++) {
+			if(!effect.to->hasEquipArea(i))
+				ids << i;
 		}
-		//ServerPlayer *t = room->askForPlayerChosen(effect.to,dps,"mobilemouxingshang","mobilemouxingshang0");
-		if(choices.length()>0&&effect.to==effect.from){
-			choice = room->askForChoice(effect.from,"mobilemouxingshangZhuisi",choices.join("+"));
-			ServerPlayer *t = room->findChild<ServerPlayer *>(choice.split("=").last());
-			QStringList sks;
-			foreach (const Skill *s, t->getGeneral()->getVisibleSkillList()) {
-				sks << s->objectName();
-			}
-			if(t->getGeneral2()){
-				foreach (const Skill *s, t->getGeneral2()->getVisibleSkillList()) {
-					sks << s->objectName();
-				}
-			}
-			sks << "-mobilemouxingshang";
-			sks << "-mobilemoufangzhu";
-			sks << "-mobilemousongwei";
-			room->handleAcquireDetachSkills(effect.to,sks);
-			room->setPlayerProperty(t,"ZhuisiPlayer",true);
+		if(ids.length()>0){
+			qShuffle(ids);
+			effect.to->obtainEquipArea(ids.first());
 		}
 	}else{
-		effect.from->loseMark("&mobilemouxingshang_song",2);
-		effect.to->drawCards(n,"mobilemouxingshang");
-		if(!effect.to->faceUp())
-			effect.to->turnOver();
-		if(effect.to->isChained())
-			room->setPlayerChained(effect.to);
+		effect.from->loseMark("&mobilemouxingshang_song",4);
+		choice = room->askForChoice(effect.from,"mobilemouxingshangZhuisi",tos.join("+"));
+		ServerPlayer *t = room->findChild<ServerPlayer *>(choice.split("=").last());
+		room->setPlayerProperty(t,"ZhuisiPlayer",true);
+		QStringList sks;
+		foreach (const Skill *s, t->getGeneral()->getVisibleSkillList())
+			sks << s->objectName();
+		if(t->getGeneral2()){
+			foreach (const Skill *s, t->getGeneral2()->getVisibleSkillList())
+				sks << s->objectName();
+		}
+		sks << "-mobilemouxingshang";
+		sks << "-mobilemoufangzhu";
+		sks << "-mobilemousongwei";
+		room->handleAcquireDetachSkills(effect.to,sks);
 	}
 }
 
@@ -1177,20 +1166,30 @@ void MobileMouFangzhuCard::onEffect(CardEffectStruct &effect) const
 {
 	Room *room = effect.to->getRoom();
 	QStringList choices;
-	for (int i = 1; i <= qMin(3,effect.from->getMark("&mobilemouxingshang_song")); i++) {
-		choices << QString::number(i);
-	}
+	if(effect.from->getMark("&mobilemouxingshang_song")>1)
+		choices << "mobilemouxingshang0=2";
+	if(effect.from->getMark("&mobilemouxingshang_song")>3)
+		choices << "mobilemouxingshang0=4";
+	if(effect.from->getMark("&mobilemouxingshang_song")>5)
+		choices << "mobilemouxingshang0=6";
+	if(effect.from->getMark("&mobilemouxingshang_song")>7)
+		choices << "mobilemouxingshang0=8";
 	QString choice = room->askForChoice(effect.from,"mobilemoufangzhu",choices.join("+"),QVariant::fromValue(effect.to));
-	effect.from->loseMark("&mobilemouxingshang_song",choice.toInt());
-	if(choice=="1"){
-		room->setPlayerMark(effect.to,"&mobilemoufangzhu+1-SelfClear",1);
-	}
-	if(choice=="2"){
+	if(choice.contains("=2")){
+		effect.from->loseMark("&mobilemouxingshang_song",2);
 		room->setPlayerMark(effect.to,"&mobilemoufangzhu+2-SelfClear",1);
-	}
-	if(choice=="3"){
-		room->setPlayerMark(effect.to,"&mobilemoufangzhu+3-SelfClear",1);
+	}else if(choice.contains("=4")){
+		effect.from->loseMark("&mobilemouxingshang_song",4);
+		ServerPlayer *tp = room->askForPlayerChosen(effect.from,room->getOtherPlayers(effect.to),"mobilemoufangzhu","mobilemoufangzhu4:"+effect.to->objectName());
+		if(tp) effect.to->addMark(tp->objectName()+"mobilemoufangzhu4-SelfClear");
+		room->setPlayerMark(effect.to,"&mobilemoufangzhu+4-SelfClear",1);
+    }else if(choice.contains("=6")){
+		effect.from->loseMark("&mobilemouxingshang_song",6);
+		room->setPlayerMark(effect.to,"&mobilemoufangzhu+6-SelfClear",1);
+	}else{
+		effect.from->loseMark("&mobilemouxingshang_song",8);
 		effect.to->turnOver();
+		room->setPlayerMark(effect.to,"&mobilemoufangzhu+8-SelfClear",1);
 	}
 }
 
@@ -1205,7 +1204,7 @@ public:
 	{
 		return player->usedTimes("MobileMouFangzhuCard")<1
 		&&player->hasSkill("mobilemouxingshang",true)
-		&&player->getMark("&mobilemouxingshang_song")>0;
+		&&player->getMark("&mobilemouxingshang_song")>1;
 	}
 
 	const Card *viewAs() const
@@ -1233,8 +1232,9 @@ public:
 		if (triggerEvent == CardUsed) {
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0){
-				foreach (ServerPlayer *p, room->getAlivePlayers()) {
-					if (p->getMark("&mobilemoufangzhu+2-SelfClear")<1||p==player) continue;
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if (p->getMark("&mobilemoufangzhu+4-SelfClear")<1
+					||p->getMark(player->objectName()+"mobilemoufangzhu4-SelfClear")) continue;
 					use.no_respond_list << p->objectName();
 					data.setValue(use);
 				}
@@ -1289,7 +1289,7 @@ public:
 	MobileMouSongwei() : TriggerSkill("mobilemousongwei$")
 	{
 		events << EventPhaseStart;
-		view_as_skill = new MobileMouSongweivs;
+		//view_as_skill = new MobileMouSongweivs;
 	}
 
 	bool triggerable(const ServerPlayer *target) const
@@ -1302,7 +1302,7 @@ public:
 		if (triggerEvent == EventPhaseStart) {
 			if(player->getPhase()==Player::Play&&player->hasSkill("mobilemouxingshang",true)&&player->getMark("&mobilemouxingshang_song")<9){
 				int n = 0;
-				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				foreach (ServerPlayer *p, room->getOtherPlayers(player,true)) {
 					if (p->getKingdom()=="wei") n += 2;
 				}
 				if(n>0){
@@ -1715,20 +1715,17 @@ public:
 		return "use";
 	}
 
-	QString limitPattern(const Player *target) const
+	QString limitPattern(const Player *target, const Card *card) const
 	{
+		if(target->getMark("&mobilemoufangzhu+2-SelfClear")>0&&card->getTypeId()!=1&&target->handCards().contains(card->getId()))
+			return card->toString();
+		if(target->getMark("&mobilemoufangzhu+6-SelfClear")>0&&card->getTypeId()!=2&&target->handCards().contains(card->getId()))
+			return card->toString();
+		if(target->getMark("&mobilemoufangzhu+8-SelfClear")>0&&card->getTypeId()!=3&&target->handCards().contains(card->getId()))
+			return card->toString();
 		QString record = target->property("MobileMouLiegongTargetRecords").toString();
-		if (!record.isEmpty()) return "Jink|" + record;
-		QStringList records;
-		if(target->getMark("&mobilemoufangzhu+1-SelfClear")>0)
-			records << "^BasicCard";
-		if(target->getMark("&mobilemoufangzhu+2-SelfClear")>0)
-			records << "^TrickCard";
-		if(target->getMark("&mobilemoufangzhu+3-SelfClear")>0)
-			records << "^EquipCard";
-		if(records.length()>0)
-			return records.join(",")+"|.|.|hand";
-		return "";
+		if (record.isEmpty()) return "";
+		return "Jink|" + record;
 	}
 };
 

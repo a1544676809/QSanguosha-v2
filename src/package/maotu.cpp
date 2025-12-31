@@ -1118,7 +1118,7 @@ public:
     int getResidueNum(const Player *, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "mtrenyi")
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -1174,21 +1174,26 @@ class MTFeiren : public TriggerSkill
 public:
     MTFeiren() :TriggerSkill("mtfeiren")
     {
-        events << CardFinished;
+        events << CardFinished << CardUsed;
         view_as_skill = new MTFeirenVS;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        ServerPlayer *current = room->getCurrent();
-        if (!current) return false;
-        if (current->getPhase() == Player::PhaseNone) return false;
-        QString phase = QString::number((int)current->getPhase());
+        if(event==CardUsed){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Slash") || (use.card->isDamageCard() && !use.card->isKindOf("DelayedTrick"))){
+				room->setCardFlag(use.card,"mtfeirenBf");
+			}
+			return false;
+		}
+		ServerPlayer *current = room->getCurrent();
+        if (!current||current->getPhase() >= Player::NotActive) return false;
+        QString phase = QString::number(current->getPhase());
         if (player->isKongcheng() || player->getMark("mtfeiren_used-" + phase + "Clear") > 0) return false;
 
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("Slash") || (use.card->isDamageCard() && !use.card->isKindOf("DelayedTrick"))) {
-            if (!use.card->hasFlag("DamageDone")) return false;
+        if (use.card->hasFlag("mtfeirenBf")&&use.card->hasFlag("DamageDone")) {
 
             QList<int> ids;
             if (use.card->isVirtualCard())
@@ -1200,8 +1205,7 @@ public:
             const Card *c = room->askForCard(player, ".|.|.|hand", "@mtfeiren", data, Card::MethodNone);
             room->clearAG(player);
             if (!c) return false;
-            room->addPlayerMark(player, "mtfeiren_used-" + phase + "Clear");
-
+            player->addMark("mtfeiren_used-" + phase + "Clear");
 
             LogMessage log;
             log.type = "#InvokeSkill";

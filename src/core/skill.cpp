@@ -177,8 +177,20 @@ QString Skill::getDescription(const Player *target) const
 		QMap<QString, QColor> colorMap = Sanguosha->getSkillTypeColorMap();
 		foreach (QString skill_type, colorMap.keys()) {
 			mark = Sanguosha->translate(skill_type);
-			des_src.replace(mark, QString("<font color=%1><b>%2</b></font>").arg(colorMap[skill_type].name()).arg(mark));
+			if(des_src.contains(mark))
+				des_src.replace(mark, QString("<font color=%1><b>%2</b></font>").arg(colorMap[skill_type].name()).arg(mark));
+		}/*
+		static QStringList skillNames;
+		if(skillNames.isEmpty()){
+			foreach (QString sn, Sanguosha->getSkillNames()) {
+				mark = Sanguosha->translate(sn);
+				if(mark!=sn) skillNames << mark;
+			}
 		}
+		foreach (QString snt, skillNames) {
+			if(des_src.contains(snt))
+				des_src.replace(QString("“%1”").arg(snt), QString("“<b>%1</b>”").arg(snt));
+		}*/
 	}
 	if (Config.value("AutoSuitReplacement").toBool()) {
 		for (int i = 0; i < 4; i++) {

@@ -33,16 +33,18 @@ void CardContainer::fillCards(const QList<int> &card_ids, const QList<int> &disa
     if (card_ids.isEmpty() && items.isEmpty())
         return;
     QList<CardItem *> card_items;
-	if (card_ids.isEmpty() && !items.isEmpty()) {
-        card_items = items;
-        items.clear();
-    } else if (!items.isEmpty()) {
-        retained_stack.push(retained());
-        items_stack.push(items);
-        foreach(CardItem *item, items)
-            item->hide();
-        items.clear();
-    }
+	if(!items.isEmpty()){
+		if(card_ids.isEmpty()){
+			card_items = items;
+			items.clear();
+		}else{
+			retained_stack.push(retained());
+			items_stack.push(items);
+			foreach(CardItem *item, items)
+				item->hide();
+			items.clear();
+		}
+	}
 
     close_button->hide();
     if (card_items.isEmpty())
@@ -103,9 +105,7 @@ void CardContainer::clear()
     foreach (CardItem *item, items) {
         item->hide();
         delete item;
-        item = nullptr;
     }
-
     items.clear();
     if (items_stack.isEmpty()) {
         close_button->hide();

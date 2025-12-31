@@ -799,7 +799,7 @@ class Cibei : public TriggerSkill
 public:
     Cibei() : TriggerSkill("cibei")
     {
-        events << CardFinished << EventPhaseChanging;
+        events << CardFinished << EventPhaseChanging << CardUsed;
 		waked_skills = "#cibei_limit,#cibei_mod";
     }
 
@@ -812,7 +812,7 @@ public:
     {
         if (event == CardFinished) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.card->isKindOf("Slash") || !use.card->hasFlag("DamageDone")) return false;
+            if (!use.card->hasFlag("cibeiBf") || !use.card->hasFlag("DamageDone")) return false;
             if (use.card->getEffectiveId()<0) return false;
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
 				QList<int> can,ids = p->getPile("dw_ci");
@@ -842,6 +842,10 @@ public:
 					}
 				}
 			}
+        }else if(event == CardUsed){
+            CardUseStruct use = data.value<CardUseStruct>();
+            if (!use.card->isKindOf("Slash")) return false;
+			room->setCardFlag(use.card,"cibeiBf");
         }else{
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
 			foreach (ServerPlayer *p, room->getAllPlayers()) {

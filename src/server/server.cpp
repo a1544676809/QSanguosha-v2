@@ -1516,12 +1516,11 @@ void Server::daemonize()
 
 Room *Server::createNewRoom()
 {
-	Room *new_room = new Room(this, Config.GameMode);
-	if (!new_room->getLuaState()) {
-		delete new_room;
+	current = new Room(this, Config.GameMode);
+	if (!current->getLuaState()) {
+		delete current;
 		return nullptr;
 	}
-	current = new_room;
 	rooms.insert(current);
 
 	connect(current, SIGNAL(room_message(QString)), this, SIGNAL(server_message(QString)));

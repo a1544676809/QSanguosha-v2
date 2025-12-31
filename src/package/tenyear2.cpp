@@ -4069,21 +4069,18 @@ public:
 		CardUseStruct use = data.value<CardUseStruct>();
 		if (use.card->isKindOf("SkillCard") || !use.from || use.from == player || player->getMark("shejian-Clear") > 2 || !use.to.contains(player)
 		|| player->hasFlag("Global_Dying") || !player->canDiscard(player, "h") || player->getHandcardNum() < 2) return false;
-		const Card *card = room->askForDiscard(player, objectName(), 99999, 2, true, false, "@shejian:" + use.from->objectName(), ".", objectName());
+		const Card *card = room->askForDiscard(player, objectName()+"$-1", 99, 2, true, false, "@shejian:" + use.from->objectName(), ".", objectName());
 		if (!card) return false;
-		player->peiyin(this);
-		room->addPlayerMark(player, "shejian-Clear");
-		int num = card->subcardsLength();
+		player->addMark("shejian-Clear");
 		QStringList choices;
 		if (player->canDiscard(use.from, "he"))
-			choices << "discard=" + use.from->objectName() + "=" + QString::number(num);
+			choices << "discard=" + use.from->objectName() + "=" + QString::number(card->subcardsLength());
 		choices << "damage=" + use.from->objectName();
-		QString choice = room->askForChoice(player, objectName(), choices.join("+"), data);
-		if (choice.startsWith("damage"))
+		if (room->askForChoice(player, objectName(), choices.join("+"), data).startsWith("damage"))
 			room->damage(DamageStruct(objectName(), player, use.from));
 		else {
 			QList<int> cards;
-			for (int i = 0; i < num; ++i) {
+			for (int i = 0; i < card->subcardsLength(); ++i) {
 				if (use.from->getCardCount()<=i) break;
 				int id = room->askForCardChosen(player, use.from, "he", objectName(), false, Card::MethodDiscard, cards);
 				if(id<0) break;
@@ -11377,7 +11374,7 @@ public:
 	}
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target && target->isAlive();
+		return target!=nullptr;
 	}
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
@@ -11395,7 +11392,8 @@ public:
 				QStringList ids = room->getTag("gangjianIds").toStringList();
 				room->removeTag("gangjianIds");
 				foreach (ServerPlayer *p, room->getAllPlayers()) {
-					if(p->getMark("gangjianDamage-Clear")<1&&ids.length()>0&&p->hasSkill(this)){
+					if(p->getMark("gangjianDamage-Clear")<1&&ids.length()>0
+					&&p->isAlive()&&p->hasSkill(this)){
 						room->sendCompulsoryTriggerLog(p,this);
 						p->drawCards(qMin(5,ids.length()),objectName());
 					}
@@ -13596,7 +13594,7 @@ public:
 			return 999;
 		if(card->hasTip("lianjie"))
 			return 999;
-		if(from->hasSkill("huachang")){
+		if(from->hasSkill("huashang")){
 			QList<Card::Color>cs;
 			foreach (const Card *e, from->getEquips()) {
 				if(cs.contains(e->getColor())) continue;
@@ -28427,10 +28425,10 @@ public:
 	}
 };
 
-class Huachang : public TriggerSkill
+class Huashang : public TriggerSkill
 {
 public:
-	Huachang() : TriggerSkill("huachang")
+	Huashang() : TriggerSkill("huashang")
 	{
 		events << GameStart << CardFinished << CardsMoveOneTime;
 	}
@@ -28457,7 +28455,7 @@ public:
 			if(cs.isEmpty()) return false;
 			room->sendCompulsoryTriggerLog(player,this);
 			for (int i = 0; i < cs.length(); i++){
-				QString choice = room->askForChoice(player,"huachang",choices.join("+"));
+				QString choice = room->askForChoice(player,"huashang",choices.join("+"));
 				choices.removeOne(choice);
 				has << choice;
 				if(choices.isEmpty()) break;
@@ -28477,16 +28475,16 @@ public:
 				room->notifyUpdateCard(player,cs[i]->getId(),card);
 				if (player->getEquips(n).length()>=player->getEquipArea(n)){
 					CardsMoveStruct move2(player->getEquip(n)->getEffectiveId(), nullptr, Player::DiscardPile,
-						CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, player->objectName(), "huachang", "change equip"));
+						CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, player->objectName(), "huashang", "change equip"));
 					exchangeMove.append(move2);
 				}
 				CardsMoveStruct move1(cs[i]->getId(), player, Player::PlaceEquip,
-					CardMoveReason(CardMoveReason::S_REASON_USE, player->objectName(), "huachang", ""));
+					CardMoveReason(CardMoveReason::S_REASON_USE, player->objectName(), "huashang", ""));
 				exchangeMove.append(move1);
 				QStringList info;
 				info << cn << cs[i]->getSuitString() << QString::number(cs[i]->getNumber());
 				room->setTag("ZhizheFilter_" + cs[i]->toString(), info.join("+"));
-				player->addMark("huachangEquip"+cs[i]->toString());
+				player->addMark("huashangEquip"+cs[i]->toString());
 			}
 			room->acquireSkill(player, "#zhizhe");
 			room->moveCardsAtomic(exchangeMove, true);
@@ -28499,10 +28497,10 @@ public:
 						choices << QString("EquipArea%1").arg(i);
 				}
 				if(choices.isEmpty()) return false;
-				const Card*dc = room->askForCard(player,"^EquipCard|"+use.card->getSuitString(),"huachang0:"+use.card->getSuitString(),data,Card::MethodNone);
+				const Card*dc = room->askForCard(player,"^EquipCard|"+use.card->getSuitString(),"huashang0:"+use.card->getSuitString(),data,Card::MethodNone);
 				if(dc){
 					player->skillInvoked(this);
-					QString choice = room->askForChoice(player,"huachang",choices.join("+"));
+					QString choice = room->askForChoice(player,"huashang",choices.join("+"));
 					choice.remove("EquipArea");
 					int n = choice.toInt();
 					if(choice.contains("0")) choice = "_zhizhe_weapon";
@@ -28516,16 +28514,16 @@ public:
 					QList<CardsMoveStruct> exchangeMove;
 					if (player->getEquips(n).length()>=player->getEquipArea(n)){
 						CardsMoveStruct move2(player->getEquip(n)->getId(), nullptr, Player::DiscardPile,
-							CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, player->objectName(), "huachang", "change equip"));
+							CardMoveReason(CardMoveReason::S_REASON_CHANGE_EQUIP, player->objectName(), "huashang", "change equip"));
 						exchangeMove.append(move2);
 					}
 					CardsMoveStruct move1(dc->getId(), player, Player::PlaceEquip,
-						CardMoveReason(CardMoveReason::S_REASON_USE, player->objectName(), "huachang", ""));
+						CardMoveReason(CardMoveReason::S_REASON_USE, player->objectName(), "huashang", ""));
 					exchangeMove.append(move1);
 					QStringList info;
 					info << choice << dc->getSuitString() << QString::number(dc->getNumber());
 					room->setTag("ZhizheFilter_" + dc->toString(), info.join("+"));
-					player->addMark("huachangEquip"+dc->toString());
+					player->addMark("huashangEquip"+dc->toString());
 					room->acquireSkill(player, "#zhizhe");
 					room->moveCardsAtomic(exchangeMove, true);
 				}
@@ -28535,8 +28533,8 @@ public:
 			if(move.from==player){
 				if(move.from_places.contains(Player::PlaceEquip)){
 					foreach (int id, move.card_ids){
-						if(player->getMark("huachangEquip"+QString::number(id))>0){
-							player->setMark("huachangEquip"+QString::number(id),0);
+						if(player->getMark("huashangEquip"+QString::number(id))>0){
+							player->setMark("huashangEquip"+QString::number(id),0);
 							room->removeTag("ZhizheFilter_"+QString::number(id));
 						}
 					}
@@ -28607,41 +28605,41 @@ public:
 	}
 };
 
-ZuoyiCard::ZuoyiCard()
+ZouyiCard::ZouyiCard()
 {
 	target_fixed = true;
 }
 
-void ZuoyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+void ZouyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
 	QStringList choices;
-	choices << "zuoyi1";
+	choices << "zouyi1";
 	if(source->canDiscard("he"))
-		choices << "zuoyi2";
+		choices << "zouyi2";
 	for (int i = 0; i < 2; i++) {
-		QString choice = room->askForChoice(source,"zuoyi",choices.join("+"));
+		QString choice = room->askForChoice(source,"zouyi",choices.join("+"));
 		if(choice=="cancel") break;
 		if(i==0) choices << "cancel";
 		choices.removeOne(choice);
-        source->tag["zuoyi"] = choice;
-		if(choice=="zuoyi1"){
-			source->drawCards(2,"zuoyi");
+        source->tag["zouyi"] = choice;
+		if(choice=="zouyi1"){
+			source->drawCards(2,"zouyi");
 			QList<ServerPlayer *>tps;
 			foreach (ServerPlayer *p, room->getOtherPlayers(source)) {
 				if(source->canDiscard(p,"he")) tps << p;
 			}
-			ServerPlayer *tp = room->askForPlayerChosen(source,tps,"zuoyi","zuoyi10",true);
+			ServerPlayer *tp = room->askForPlayerChosen(source,tps,"zouyi","zouyi10",true);
 			if(tp){
 				room->doAnimate(1,source->objectName(),tp->objectName());
 				int id = room->askForCardChosen(source,tp,"he",objectName(),false,Card::MethodDiscard);
-				if(id>0) room->throwCard(id,"zuoyi",tp,source);
+				if(id>0) room->throwCard(id,"zouyi",tp,source);
 			}
 		}else{
-			room->askForDiscard(source,"zuoyi",1,1,false,true);
-			ServerPlayer *tp = room->askForPlayerChosen(source,room->getOtherPlayers(source),"zuoyi","zuoyi20",true);
+			room->askForDiscard(source,"zouyi",1,1,false,true);
+			ServerPlayer *tp = room->askForPlayerChosen(source,room->getOtherPlayers(source),"zouyi","zouyi20",true);
 			if(tp){
 				room->doAnimate(1,source->objectName(),tp->objectName());
-				room->drawCards(tp,2,"zuoyi");
+				room->drawCards(tp,2,"zouyi");
 			}
 		}
 		if(source->isDead()) return;
@@ -28654,23 +28652,23 @@ void ZuoyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
 	source->addMark("yanxiNum",n);
 	source->setSkillDescriptionSwap("yanxi","%arg1",QString::number(source->getMark("yanxiNum")));
 	room->changeTranslation(source,"yanxi",1);
-	room->recover(source,RecoverStruct("zuoyi",source,n));
+	room->recover(source,RecoverStruct("zouyi",source,n));
 }
 
-class Zuoyi : public ZeroCardViewAsSkill
+class Zouyi : public ZeroCardViewAsSkill
 {
 public:
-	Zuoyi() : ZeroCardViewAsSkill("zuoyi")
+	Zouyi() : ZeroCardViewAsSkill("zouyi")
 	{
 	}
 	const Card *viewAs() const
 	{
-		return new ZuoyiCard;
+		return new ZouyiCard;
 	}
 
 	bool isEnabledAtPlay(const Player *player) const
 	{
-		return player->usedTimes("ZuoyiCard")<1;
+		return player->usedTimes("ZouyiCard")<1;
 	}
 };
 
@@ -29677,9 +29675,9 @@ TenyearHcPackage::TenyearHcPackage()
 	addMetaObject<PingzhiCard>();
 
 	General *erji = new General(this, "erji", "qun", 4);
-	erji->addSkill(new Zuoyi);
+	erji->addSkill(new Zouyi);
 	erji->addSkill(new Yanxi);
-	addMetaObject<ZuoyiCard>();
+	addMetaObject<ZouyiCard>();
 
 //天下归心
 	General *tenyear_kanze = new General(this, "tenyear_kanze*xh_sibi", "wu", 3);
@@ -30143,7 +30141,7 @@ TenyearHcPackage::TenyearHcPackage()
 	addMetaObject<ThWuyanCard>();
 
 	General *cuilingyi = new General(this, "cuilingyi", "wei", 3,false);
-	cuilingyi->addSkill(new Huachang);
+	cuilingyi->addSkill(new Huashang);
 	cuilingyi->addSkill(new Yuzhi);
 
 	General *xuwen = new General(this, "xuwen", "wei", 3,false);

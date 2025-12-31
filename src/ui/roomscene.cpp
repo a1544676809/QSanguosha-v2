@@ -1663,13 +1663,12 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 			foreach (QString pile_name, player->getPileNames()) {
 				if(pile_name.startsWith("#")) continue;
 				foreach (int id, player->getPile(pile_name)) {
-					if (id != Card::S_UNKNOWN_CARD_ID) {
-						QAction *action = pile->addAction(QString("%1 %2").arg(player->getLogName()).arg(Sanguosha->translate(pile_name)));
-						action->setData(QString("%1.%2").arg(player->objectName()).arg(pile_name));
-						connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
-						pile->setEnabled(true);
-						break;
-					}
+					if (id==Card::S_UNKNOWN_CARD_ID) continue;
+					QAction *action = pile->addAction(G_ROOM_SKIN.getCardAvatarPixmap(player->getGeneralName()),QString("%1 %2").arg(player->getLogName()).arg(Sanguosha->translate(pile_name)));
+					action->setData(QString("%1.%2").arg(player->objectName()).arg(pile_name));
+					connect(action, SIGNAL(triggered()), this, SLOT(showPlayerCards()));
+					pile->setEnabled(true);
+					break;
 				}
 			}
 		}
@@ -1777,9 +1776,8 @@ void RoomScene::chooseKingdom(const QStringList &kingdoms)
 	foreach (QString kingdom, kingdoms) {
 		QCommandLinkButton *button = new QCommandLinkButton;
 		QPixmap kingdom_pixmap(QString("image/kingdom/icon/%1.png").arg(kingdom));
-		QIcon kingdom_icon(kingdom_pixmap);
 
-		button->setIcon(kingdom_icon);
+		button->setIcon(QIcon(kingdom_pixmap));
 		button->setIconSize(kingdom_pixmap.size());
 		button->setText(Sanguosha->translate(kingdom));
 		button->setObjectName(kingdom);
@@ -1789,11 +1787,10 @@ void RoomScene::chooseKingdom(const QStringList &kingdoms)
 		connect(button, SIGNAL(clicked()), ClientInstance, SLOT(onPlayerChooseKingdom()));
 		connect(button, SIGNAL(clicked()), dialog, SLOT(accept()));
 	}
-
 	dialog->setObjectName(".");
 	connect(dialog, SIGNAL(rejected()), ClientInstance, SLOT(onPlayerChooseKingdom()));
 
-	dialog->setObjectName(".");
+	//dialog->setObjectName(".");
 	dialog->setWindowTitle(tr("Please choose a kingdom"));
 	dialog->setLayout(layout);
 	if(m_choiceDialog!=nullptr)
@@ -1810,27 +1807,24 @@ QGroupBox *RoomScene::createOptionBox(const QString &skillName, const QStringLis
 	QVBoxLayout *layout1 = new QVBoxLayout;
 
 	foreach (QString option, options) {
-		QString old_option = option, src, arg, arg2;
+		QCommandLinkButton *button = new QCommandLinkButton;
+		button->setObjectName(option);
+		QString src, arg, arg2;
 		if (option.contains("=")) {
 			QStringList _options = option.split("=");
 			option = _options.first();
-			if (_options.length() == 2)
-				src = _options.last();
-			else if (_options.length() == 3) {
-				src = _options.at(1);
-				arg = _options.last();
-			} else if (_options.length() == 4) {
-				src = _options.at(1);
+			src = _options.at(1);
+			if (_options.length() >= 3)
 				arg = _options.at(2);
-				arg2 = _options.last();
-			}
+			if (_options.length() >= 4)
+				arg2 = _options.at(3);
 		}
 
-		QCommandLinkButton *button = new QCommandLinkButton;
 		QString text = QString("%1:%2").arg(skillName).arg(option);
 		QString translated = Sanguosha->translate(text);
 		if (text == translated)
 			translated = Sanguosha->translate(option);
+
 		if (!src.isEmpty())  //考虑到tip是数字的问题
 			translated.replace("%src", ClientInstance->getPlayerName(src));
 		if (!arg2.isEmpty())
@@ -1838,16 +1832,20 @@ QGroupBox *RoomScene::createOptionBox(const QString &skillName, const QStringLis
 		if (!arg.isEmpty())
 			translated.replace("%arg", ClientInstance->getPlayerName(arg));
 
-		button->setObjectName(old_option);
 		button->setText(translated);
 
-		QString original_tooltip = QString(":%1").arg(text);
-		QString tooltip = Sanguosha->translate(original_tooltip);
-		if (tooltip == original_tooltip) {
-			original_tooltip = QString(":%1").arg(option);
-			tooltip = Sanguosha->translate(original_tooltip);
+		const Skill*s = Sanguosha->getSkill(option);
+		if(s){
+			button->setToolTip(s->getDescription(Self));
+		}else{
+			QString original_tooltip = QString(":%1").arg(text);
+			QString tooltip = Sanguosha->translate(original_tooltip);
+			if (tooltip == original_tooltip) {
+				original_tooltip = QString(":%1").arg(option);
+				tooltip = Sanguosha->translate(original_tooltip);
+			}
+			if (tooltip != original_tooltip) button->setToolTip(tooltip);
 		}
-		if (tooltip != original_tooltip) button->setToolTip(tooltip);
 
 		if (enabled){
 			connect(button, SIGNAL(clicked()), dialog, SLOT(accept()));
@@ -1872,11 +1870,8 @@ void RoomScene::chooseOption(const QString &skillName, const QStringList &option
 	dialog->setWindowTitle(Sanguosha->translate(skillName));
 
 	if (skillName.startsWith("BossModeExpStore")) {
-		QString objectname = Self->property("bossmodeexp").toString();
-		ClientPlayer *clientplayer = ClientInstance->getPlayer(objectname);
-		QString labelname = clientplayer->getLogName();
-		labelname = QString("%1 %2").arg(labelname).arg(clientplayer->getMark("@bossExp"));
-		layout->addWidget(new QLabel(labelname));
+		ClientPlayer *clientplayer = ClientInstance->getPlayer(Self->property("bossmodeexp").toString());
+		layout->addWidget(new QLabel(QString("%1 %2").arg(clientplayer->getLogName()).arg(clientplayer->getMark("@bossExp"))));
 	}
 
 	if (skillName == "BossModeExpStore") {
@@ -3832,12 +3827,10 @@ void RoomScene::revivePlayer(const QString &who)
 
 void RoomScene::takeAmazingGrace(ClientPlayer *taker, int card_id, bool move_cards)
 {
-	QList<int> card_ids;
-	card_ids.append(card_id);
 	m_tablePile->clear();
 
 	card_container->m_currentPlayer = taker;
-	CardItem *copy = card_container->removeCardItems(card_ids, Player::PlaceHand).first();
+	CardItem *copy = card_container->removeCardItems(QList<int>()<<card_id, Player::PlaceHand).first();
 	if (copy == nullptr) return;
 
 	if (taker) {
@@ -3850,9 +3843,7 @@ void RoomScene::takeAmazingGrace(ClientPlayer *taker, int card_id, bool move_car
 			move.from_place = Player::PlaceWuGu;
 			move.to_place = Player::PlaceHand;
 			move.to = taker;
-			QList<CardItem *> items;
-			items << copy;
-			container->addCardItems(items, move);
+			container->addCardItems(QList<CardItem *>()<<copy, move);
 			return;
 		}
 	}
@@ -4029,8 +4020,13 @@ void RoomScene::doGongxin(const QList<int> &card_ids, bool enable_heart, QList<i
 		card_container->startGongxin(enabled_ids);
 	else{
 		card_container->addCloseButton();
-		//QTimer::singleShot(6666, card_container, SLOT(card_container->hide()));
+		//QTimer::singleShot(6666, this, SLOT(hideContainer()));
 	}
+}
+
+void RoomScene::hideContainer()
+{
+    card_container->clear();
 }
 
 void RoomScene::showOwnerButtons(bool owner)

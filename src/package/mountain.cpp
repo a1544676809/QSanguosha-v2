@@ -786,7 +786,7 @@ class Guzheng : public TriggerSkill
 public:
     Guzheng() : TriggerSkill("guzheng")
     {
-        events << CardsMoveOneTime << EventPhaseEnd << EventPhaseChanging;
+        events << CardsMoveOneTime << EventPhaseEnd;
         view_as_skill = new GuzhengVS;
     }
 
@@ -797,31 +797,41 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == CardsMoveOneTime && TriggerSkill::triggerable(player)) {
-            ServerPlayer *current = room->getCurrent();
+        if (triggerEvent == CardsMoveOneTime&&player->getPhase()==Player::Discard) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-
-            if (!current || player == current || current->getPhase() != Player::Discard)
-                return false;
-
-            QVariantList guzhengToGet = player->tag["GuzhengToGet"].toList();
-            QVariantList guzhengOther = player->tag["GuzhengOther"].toList();
-
             if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
+				QVariantList guzhengToGet = room->getTag("GuzhengToGet").toList();
                 int i = 0;
                 foreach (int card_id, move.card_ids) {
-                    if (move.from == current && move.from_places[i] == Player::PlaceHand)
+                    if (move.from_places[i] == Player::PlaceHand)
                         guzhengToGet << card_id;
-                    else if (!guzhengToGet.contains(card_id))
-                        guzhengOther << card_id;
                     i++;
                 }
+				room->setTag("GuzhengToGet",guzhengToGet);
             }
-
-            player->tag["GuzhengToGet"] = guzhengToGet;
-            player->tag["GuzhengOther"] = guzhengOther;
         } else if (triggerEvent == EventPhaseEnd && player->getPhase() == Player::Discard) {
-            ServerPlayer *erzhang = room->findPlayerBySkillName(objectName());
+            QVariantList lids = room->getTag("GuzhengToGet").toList();
+			if(lids.isEmpty()) return false;
+			room->removeTag("GuzhengToGet");
+			QList<int>ids,ids2 = ListV2I(lids);
+            foreach (int id, room->getDiscardPile()) {
+				if(ids2.contains(id)) ids << id;
+			}
+			if(ids.isEmpty()||player->isDead()) return false;
+			lids = ListI2V(ids);
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				p->tag["GuzhengToGet"] = lids;
+				if(p->isAlive()&&p->hasSkill(objectName())&&p->askForSkillInvoke(objectName()+"$-1",player)){
+					room->fillAG(ids,p);
+					int id = room->askForAG(p,ids,false,objectName(),"@guzheng:" + player->objectName());
+					room->clearAG(p);
+					ids.removeOne(id);
+					room->obtainCard(player,id);
+					p->obtainCard(dummyCard(ids));
+					break;
+				}
+			}
+			/*ServerPlayer *erzhang = room->findPlayerBySkillName(objectName());
             if (erzhang == nullptr)
                 return false;
 
@@ -885,18 +895,8 @@ public:
                     room->obtainCard(erzhang, dummy);
                     delete dummy;
                 }
-            }
-        } else if (triggerEvent == EventPhaseChanging) {
-            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to == Player::Discard) {
-                ServerPlayer *erzhang = room->findPlayerBySkillName(objectName());
-                if (erzhang == nullptr)
-                    return false;
-                erzhang->tag.remove("GuzhengToGet");
-                erzhang->tag.remove("GuzhengOther");
-            }
+            }*/
         }
-
         return false;
     }
 };

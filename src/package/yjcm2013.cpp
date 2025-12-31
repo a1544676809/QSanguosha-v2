@@ -238,7 +238,7 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("Slash")) {
             foreach (ServerPlayer *p, room->getAllPlayers()) {
-                if (p->isDead() || !p->hasSkill(this) || !p->canDiscard(p, "he")) continue;
+                if (p->isDead() || !p->hasSkill(objectName()) || !p->canDiscard(p, "he")) continue;
 				if (p->getAcquiredSkills().contains(objectName())){
 					QString ww = p->property("manweiwoFrom").toString();
 					if(!ww.isEmpty()&&use.from->objectName()!=ww) continue;
@@ -1155,29 +1155,6 @@ public:
     }
 };
 
-class FenchengMark : public TriggerSkill
-{
-public:
-    FenchengMark() : TriggerSkill("#fencheng")
-    {
-        events << ChoiceMade;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != nullptr;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
-    {
-        QStringList data_str = data.toString().split(":");
-        if (data_str.length() != 3 || data_str.first() != "cardDiscard" || data_str.at(1) != "fencheng")
-            return false;
-        room->setTag("FenchengDiscard", data_str.last().split("+").length());
-        return false;
-    }
-};
-
 FenchengCard::FenchengCard()
 {
     mute = true;
@@ -1201,6 +1178,7 @@ void FenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
             if (player->isAlive()) {
                 room->cardEffect(this, source, player);
                 room->getThread()->delay();
+				if(source->isDead()) return;
             }
         }
         source->setFlags("-FenchengUsing");
@@ -1215,13 +1193,16 @@ void FenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 void FenchengCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
-
-    int length = room->getTag("FenchengDiscard").toInt() + 1;
-    if (!effect.to->canDiscard(effect.to, "he") || effect.to->getCardCount(true) < length
-        || !room->askForDiscard(effect.to, "fencheng", 999, length, true, true, "@fencheng:::" + QString::number(length))) {
-        room->setTag("FenchengDiscard", 0);
-        room->damage(DamageStruct("fencheng", effect.from, effect.to, 2, DamageStruct::Fire));
-    }
+	if(effect.to->canDiscard(effect.to, "he")){
+		int length = room->getTag("FenchengDiscard").toInt() + 1;
+		const Card*dc = room->askForDiscard(effect.to, "fencheng", 999, length, true, true, "@fencheng:::" + QString::number(length));
+		if(dc){
+			room->setTag("FenchengDiscard", dc->subcardsLength());
+			return;
+		}
+	}
+	room->setTag("FenchengDiscard", 0);
+	room->damage(DamageStruct("fencheng", effect.from, effect.to, 2, DamageStruct::Fire));
 }
 
 class Zhuikong : public TriggerSkill
@@ -1737,13 +1718,13 @@ void NosFenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
 
     room->doSuperLightbox(source, "nosfencheng");
 
-    QList<ServerPlayer *> players = room->getOtherPlayers(source);
     source->setFlags("NosFenchengUsing");
     try {
-        foreach (ServerPlayer *player, players) {
+        foreach (ServerPlayer *player, room->getOtherPlayers(source)) {
             if (player->isAlive()) {
                 room->cardEffect(this, source, player);
                 room->getThread()->delay();
+				if(source->isDead()) return;
             }
         }
         source->setFlags("-NosFenchengUsing");
@@ -1844,8 +1825,6 @@ YJCM2013Package::YJCM2013Package()
     liru->addSkill(new Juece);
     liru->addSkill(new Mieji);
     liru->addSkill(new Fencheng);
-    liru->addSkill(new FenchengMark);
-    related_skills.insertMulti("fencheng", "#fencheng");
 
     General *liufeng = new General(this, "liufeng", "shu"); // YJ 207
     liufeng->addSkill(new Xiansi);

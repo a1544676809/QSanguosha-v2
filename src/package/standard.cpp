@@ -632,8 +632,8 @@ QString Horse::getSubtype() const
 
 EquipCard::Location Horse::location() const
 {
-    if (correct > 0) return DefensiveHorseLocation;
-    else return OffensiveHorseLocation;
+    if (correct < 0) return OffensiveHorseLocation;
+    else return DefensiveHorseLocation;
 }
 
 QString Horse::getCommonEffectName() const

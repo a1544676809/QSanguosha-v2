@@ -46,11 +46,12 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from != player || !move.from_places.contains(Player::PlaceHand)) return false;
-        if (move.to_place == Player::PlaceTable || move.to_place == Player::DiscardPile) {
+        if(move.from==player&&move.from_places.contains(Player::PlaceHand)
+			&&(move.to_place==Player::PlaceTable||move.to_place==Player::DiscardPile)) {
             for (int i = 0; i < move.card_ids.length(); i++) {
-                const Card *shit = Sanguosha->getCard(move.card_ids.at(i));
-                if (shit->isKindOf("Shit")&&move.from_places.at(i) == Player::PlaceHand){
+                if(move.from_places.at(i)!=Player::PlaceHand) continue;
+				const Card *shit = Sanguosha->getCard(move.card_ids.at(i));
+                if (shit->isKindOf("Shit")){
 					LogMessage log;
 					log.from = player;
 					log.type = "$ShitDamage";
@@ -111,34 +112,30 @@ void Deluge::takeEffect(ServerPlayer *target) const
 {
 	QList<const Card *> cards = target->getCards("he");
 
-	Room *room = target->getRoom();
 	int n = qMin(cards.length(), target->aliveCount());
 	if (n < 1) return;
 
 	qShuffle(cards);
-	cards = cards.mid(0, n);
-
 	QList<int> card_ids;
-	foreach (const Card *card, cards) {
-		card_ids << card->getEffectiveId();
-		room->moveCardTo(card, nullptr, Player::PlaceTable, true);
-	}
-
-	room->fillAG(card_ids);
+	Room *room = target->getRoom();
+	foreach (const Card *card, cards.mid(0, n))
+		card_ids << card->getId();
+	room->moveCardsAtomic(CardsMoveStruct(card_ids,nullptr,Player::PlaceTable,CardMoveReason()),true);
 
 	QList<ServerPlayer *> players = room->getOtherPlayers(target);
 	players << target;
-	foreach (ServerPlayer *player, players) {
-		if (player->isAlive()&&card_ids.length()>0) {
-			int card_id = room->askForAG(player, card_ids, false, "deluge");
-			room->takeAG(player, card_id);
-			card_ids.removeOne(card_id);
+	room->fillAG(card_ids);
+	foreach (ServerPlayer *p, players) {
+		if (p->isAlive()) {
+			room->getThread()->delay();
+			int id = room->askForAG(p, card_ids, false, "deluge");
+			room->takeAG(p, id);
+			card_ids.removeOne(id);
+			if(card_ids.isEmpty()) break;
 		}
 	}
-	foreach(int card_id, card_ids)
-		room->takeAG(nullptr, card_id);
-	room->getThread()->delay();
 	room->clearAG();
+	room->throwCard(card_ids,"deluge",nullptr);
 }
 
 // -----------  Typhoon -----------------
@@ -156,11 +153,10 @@ Typhoon::Typhoon(Card::Suit suit, int number)
 void Typhoon::takeEffect(ServerPlayer *target) const
 {
     Room *room = target->getRoom();
-    foreach (ServerPlayer *player, room->getAllPlayers()) {
-        if (target->distanceTo(player) == 1) {
-            int discard_num = qMin(6, player->getHandcardNum());
-            if (discard_num > 0)
-                room->askForDiscard(player, objectName(), discard_num, discard_num);
+    foreach (ServerPlayer *p, room->getAllPlayers()) {
+        if (target->distanceTo(p) == 1) {
+            int n = qMin(6, p->getHandcardNum());
+            if (n > 0) room->askForDiscard(p, objectName(), n, n);
             room->getThread()->delay();
         }
     }
@@ -181,10 +177,9 @@ Earthquake::Earthquake(Card::Suit suit, int number)
 void Earthquake::takeEffect(ServerPlayer *target) const
 {
     Room *room = target->getRoom();
-    foreach (ServerPlayer *player, room->getAllPlayers()) {
-        bool plus1Horse = (player->getOffensiveHorse() != nullptr);
-        if (2 - target->distanceTo(player, plus1Horse ? -1 : 0) <= 1) {// ignore plus 1 horse
-            if (!player->getEquips().isEmpty()) player->throwAllEquips(objectName());
+    foreach (ServerPlayer *p, room->getAllPlayers()) {
+        if (2 - target->distanceTo(p, p->getOffensiveHorse() ? -1 : 0) <= 1) {// ignore plus 1 horse
+            p->throwAllEquips(objectName());
             room->getThread()->delay();
         }
     }

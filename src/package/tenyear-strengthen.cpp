@@ -7056,12 +7056,12 @@ void TenyearFenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlay
 	room->doSuperLightbox(source, "tenyearfencheng");
 	room->setTag("TenyearFenchengDiscard", 0);
 
-	QList<ServerPlayer *> tos,players = room->getAlivePlayers();
-	foreach (ServerPlayer *p, players) {
+	QList<ServerPlayer *> tos;
+	foreach (ServerPlayer *p, room->getAlivePlayers()) {
 		if(p==targets.first()||tos.contains(targets.first()))
 			tos << p;
 	}
-	foreach (ServerPlayer *p, players) {
+	foreach (ServerPlayer *p, room->getAlivePlayers()) {
 		if(!tos.contains(p))
 			tos << p;
 	}
@@ -7072,6 +7072,7 @@ void TenyearFenchengCard::use(Room *room, ServerPlayer *source, QList<ServerPlay
 			if (p->isAlive() && p != source) {
 				room->cardEffect(this, source, p);
 				room->getThread()->delay();
+				if(source->isDead()) return;
 			}
 		}
 		source->setFlags("-TenyearFenchengUsing");
@@ -7087,9 +7088,9 @@ void TenyearFenchengCard::onEffect(CardEffectStruct &effect) const
 {
 	Room *room = effect.to->getRoom();
 
-	int length = room->getTag("TenyearFenchengDiscard").toInt() + 1;
-	if(effect.to->getCardCount(true)>=length&&effect.to->canDiscard(effect.to, "he")){
-		const Card *c = room->askForDiscard(effect.to, "tenyearfencheng", 1000, length, true, true, "@fencheng:::" + QString::number(length));
+	if(effect.to->canDiscard(effect.to, "he")){
+		int length = room->getTag("TenyearFenchengDiscard").toInt() + 1;
+		const Card *c = room->askForDiscard(effect.to, "tenyearfencheng", 999, length, true, true, "@fencheng:::" + QString::number(length));
 		if (c){
 			room->setTag("TenyearFenchengDiscard", c->subcardsLength());
 			return;

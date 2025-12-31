@@ -81,11 +81,7 @@ public:
 			room->sendLog(log);
 
 			DummyCard *dummy = new DummyCard;
-
-			foreach (int card_id, player->getPile("hautain")) {
-				dummy->addSubcard(card_id);
-			}
-
+			dummy->addSubcards(player->getPile("hautain"));
 			player->obtainCard(dummy, false);
 			delete dummy;
 

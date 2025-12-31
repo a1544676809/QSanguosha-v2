@@ -1081,8 +1081,7 @@ public:
             room->broadcastSkillInvoke(objectName());
             room->sendCompulsoryTriggerLog(player, objectName());
 
-            int num = player->getMark("&wrath");
-            if (num >= 1 && room->askForChoice(player, objectName(), "discard+losehp") == "discard") {
+            if (player->getMark("&wrath") >= 1 && room->askForChoice(player, objectName(), "discard+losehp") == "discard") {
                 player->loseMark("&wrath");
             } else
                 room->loseHp(HpLostStruct(player, 1, "wumou", player));
@@ -1113,13 +1112,11 @@ public:
 ShenfenCard::ShenfenCard()
 {
     target_fixed = true;
-    mute = true;
 }
 
 void ShenfenCard::use(Room *room, ServerPlayer *shenlvbu, QList<ServerPlayer *> &) const
 {
     shenlvbu->setFlags("ShenfenUsing");
-    room->broadcastSkillInvoke("shenfen");
 	QList<ServerPlayer *> players = room->getOtherPlayers(shenlvbu);
 	foreach (ServerPlayer *player, players)
 		room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, shenlvbu->objectName(), player->objectName());
@@ -1128,21 +1125,20 @@ void ShenfenCard::use(Room *room, ServerPlayer *shenlvbu, QList<ServerPlayer *> 
     try {
         foreach (ServerPlayer *player, players) {
             room->damage(DamageStruct("shenfen", shenlvbu, player));
+			if(shenlvbu->isDead()) break;
             room->getThread()->delay();
         }
 
         foreach (ServerPlayer *player, players) {
-            QList<const Card *> equips = player->getEquips();
+            bool has = player->hasEquip();
             player->throwAllEquips();
-            if (!equips.isEmpty())
-                room->getThread()->delay();
+            if (has) room->getThread()->delay();
         }
 
         foreach (ServerPlayer *player, players) {
-            bool delay = !player->isKongcheng();
+            bool has = !player->isKongcheng();
             room->askForDiscard(player, "shenfen", 4, 4);
-            if (delay)
-                room->getThread()->delay();
+            if (has) room->getThread()->delay();
         }
 
         shenlvbu->turnOver();

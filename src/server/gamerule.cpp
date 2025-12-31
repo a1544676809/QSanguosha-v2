@@ -85,15 +85,12 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
         break;
     }
     case Player::Play: {
-        int continuing = 0;
-		while (player->isAlive()&&continuing<9) {
+		for (int i = 0; i < 9; i++){//防止无限询问
             CardUseStruct card_use;
             room->activate(player, card_use);
-            if (card_use.card!=nullptr)
-				if (room->useCard(card_use, true)) continuing = 0;
-				else continuing++;//防止无限询问
-            else break;
-        }
+            if (card_use.card==nullptr) break;
+			if(room->useCard(card_use, true)) i = 0;
+		}
         break;
     }
     case Player::Discard: {
@@ -145,7 +142,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 			if (p->getKingdom() == "demon")
 				room->setPlayerProperty(p, "kingdom", room->askForKingdom(p,"gamerule_demon"));
 			else if (Sanguosha->getBanPackages().contains("Godlailailai")){
-				if (general->getKingdom() == "god" && p->getGeneralName() != "anjiang"
+				if (p->getKingdom() == "god" && p->getGeneralName() != "anjiang"
 					&& !p->getGeneralName().startsWith("boss_") && !room->getScenario())
 					room->setPlayerProperty(p, "kingdom", room->askForKingdom(p,"gamerule_god"));
 			}
@@ -398,7 +395,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 				room->removePlayerMark(player,"Qingcheng"+sk);
 			}
 			player->tag.remove("god_speelSkills");
-			
+
 			QStringList lose;
 			foreach (QString str, player->tag["OneTurnSkill"].toStringList()) {
 				foreach (QString sk, player->tag[str].toStringList())

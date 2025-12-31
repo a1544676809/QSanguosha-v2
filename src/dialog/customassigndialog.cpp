@@ -1565,33 +1565,28 @@ GeneralAssignDialog::GeneralAssignDialog(QWidget *parent, bool can_ban) : QDialo
     group = new QButtonGroup(this);
     group->setExclusive(true);
 
-    static QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
     QMap<QString, QList<const General *> > map;
+    static QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
     foreach(const General *general, all_generals) {
-        QStringList kins = general->getKingdoms().split("+");
-        foreach (QString kingd, kins)
+        foreach (QString kingd, general->getKingdoms().split("+"))
             map[kingd] << general;
     }
 
-    QStringList kingdoms = Sanguosha->getKingdoms();
+    foreach (QString kingdom, Sanguosha->getKingdoms()) {
+		if(map[kingdom].isEmpty()) continue;
 
-    foreach (QString kingdom, kingdoms) {
-        QList<const General *> generals = map[kingdom];
+		QWidget *tab = createTab(map[kingdom]);
 
-        if (!generals.isEmpty()) {
-            QWidget *tab = createTab(generals);
+		QScrollArea *scrollArea = new QScrollArea(this);
+		scrollArea->setBackgroundRole(QPalette::Light);
+		scrollArea->setFrameShape(QFrame::NoFrame);
+		scrollArea->setWidget(tab);
+		scrollArea->setMinimumSize(1500, 564);
+		scrollArea->setWidgetResizable(true);
+		scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);//隐藏水平滚动条
 
-            QScrollArea *scrollArea = new QScrollArea(this);
-            scrollArea->setBackgroundRole(QPalette::Light);
-            scrollArea->setFrameShape(QFrame::NoFrame);
-            scrollArea->setWidget(tab);
-            scrollArea->setMinimumSize(1500, 564);
-            scrollArea->setWidgetResizable(true);
-            scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);//隐藏水平滚动条
-
-            tab_widget->addTab(scrollArea, QIcon(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom)),
-                               Sanguosha->translate(kingdom));
-        }
+		tab_widget->addTab(scrollArea, QIcon(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom)),
+						Sanguosha->translate(kingdom));
     }
 
     QPushButton *ok_button = new QPushButton(tr("OK"));
@@ -1635,16 +1630,10 @@ QWidget *GeneralAssignDialog::createTab(const QList<const General *> &generals)
         if (generals[i]->isTotallyHidden())
             continue;
 
-        QString text = QString("%1[%2]")
-            .arg(generals[i]->getBriefName())
-            .arg(Sanguosha->translate(generals[i]->getPackage()));
-
-        QAbstractButton *button;
-        button = new QRadioButton(text);
-        button->setObjectName(generals[i]->objectName());
+        QAbstractButton *button = new QRadioButton(QString("%1[%2]").arg(generals[i]->getBriefName()).arg(Sanguosha->translate(generals[i]->getPackage())));
         button->setToolTip(generals[i]->getSkillDescription(true));
-        if (generals[i]->isLord())
-            button->setIcon(lord_icon);
+        if (generals[i]->isLord()) button->setIcon(lord_icon);
+        button->setObjectName(generals[i]->objectName());
 
         group->addButton(button);
 
