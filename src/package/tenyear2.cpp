@@ -17283,7 +17283,7 @@ public:
 				room->addPlayerMark(player, "chongyiSlash-PlayClear");
 			}
 		} else {
-			Card *c = player->tag["chongyiCard"].value<Card*>();
+			const Card *c = player->tag["chongyiCard"].value<const Card*>();
 			if (!c||!c->isKindOf("Slash")) return false;
 			player->tag.remove("chongyiCard");
 

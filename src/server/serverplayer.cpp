@@ -708,12 +708,11 @@ void ServerPlayer::play(QList<Phase> set_phases)
 	if(all_phases.isEmpty()) all_phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
 	if (set_phases.isEmpty()) {
 		if(getMark("@extra_turn")>0){
-			foreach (QVariant l, tag["extraTurnPhases"].toList())
-				set_phases << Phase(l.toInt());
+			foreach (QVariant v, tag["extraTurnPhases"].toList())
+				set_phases << Phase(v.toInt());
 		}else
 			set_phases = all_phases;
-		QVariant turn = room->getTag("Global_AllTurnsNum").toInt() + 1;
-		room->setTag("Global_AllTurnsNum", turn);
+		room->setTag("Global_AllTurnsNum",room->getTag("Global_AllTurnsNum").toInt()+1);
 	}
 	if (!set_phases.contains(NotActive))
 		set_phases << NotActive;
@@ -743,14 +742,14 @@ void ServerPlayer::play(QList<Phase> set_phases)
 		}
 		phase_change.from = getPhase();
 		phase_change.to = phases[i];
-		QVariant data = QVariant::fromValue(phase_change);
 		_m_phases_index = i;
 		setPhase(PhaseNone);
+		QVariant data = QVariant::fromValue(phase_change);
 		bool skip = room->getThread()->trigger(EventPhaseChanging, room, this, data);
 		_m_phases_state[i].phase = phases[i] = data.value<PhaseChangeStruct>().to;
 		setPhase(phases[i]);
+		room->broadcastProperty(this, "phase");
 		if(phases[i] == NotActive){
-			room->broadcastProperty(this, "phase");
 			room->getThread()->trigger(EventPhaseStart, room, this);
 			break;
 		}
@@ -762,7 +761,6 @@ void ServerPlayer::play(QList<Phase> set_phases)
 				continue;
 			}
 		}
-		room->broadcastProperty(this, "phase");
 		if (!room->getThread()->trigger(EventPhaseStart, room, this))
 			room->getThread()->trigger(EventPhaseProceeding, room, this);
 		room->getThread()->trigger(EventPhaseEnd, room, this);

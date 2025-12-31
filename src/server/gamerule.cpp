@@ -86,10 +86,11 @@ void GameRule::onPhaseProceed(ServerPlayer *player, Room *room) const
     }
     case Player::Play: {
 		for (int i = 0; i < 9; i++){//防止无限询问
-            CardUseStruct card_use;
+            if (!player->isAlive()) break;
+			CardUseStruct card_use;
             room->activate(player, card_use);
             if (card_use.card==nullptr) break;
-			if(room->useCard(card_use, true)) i = 0;
+			if (room->useCard(card_use, true)) i = 0;
 		}
         break;
     }
@@ -493,11 +494,11 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 
 		if(card_use.card->getTypeId()>0){
 			if(player->tag.contains("ComboMovesCard")){
-				player->tag["ComboMovesCard"].value<Card*>()->deleteLater();
+				delete player->tag["ComboMovesCard"].value<const Card*>();
 				player->tag.remove("ComboMovesCard");
 			}
 			if(!card_use.card->hasFlag("ComboMoves"))
-				player->tag["ComboMovesCard"] = QVariant::fromValue(Sanguosha->cloneCard(card_use.card));
+				player->tag["ComboMovesCard"] = QVariant::fromValue((const Card*)Sanguosha->cloneCard(card_use.card));
 		}
 
 		const Card *ec = Sanguosha->getEngineCard(card_use.card->getId());

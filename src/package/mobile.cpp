@@ -18304,7 +18304,7 @@ public:
 		if (triggerEvent == AskforPindianCard) {
 			PindianStruct *pd = data.value<PindianStruct*>();
 			if(pd->reason==objectName()){
-				Card*sc = pd->to->tag["qiantunCard"].value<Card*>();
+				const Card*sc = pd->to->tag["qiantunCard"].value<const Card*>();
 				if(sc){
 					sc = room->askForExchange(pd->to,objectName(),1,1,false,"qiantun1",false,ListI2S(sc->getSubcards()).join(","));
 					if(sc){

@@ -5701,12 +5701,12 @@ public:
 	{
 		if(event == CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->getTypeId()==2){
+			if(use.card->getTypeId()==2&&!use.card->hasFlag("ComboMoves")){
 				const Card *cmc = player->tag["ComboMovesCard"].value<const Card*>();
-				if(cmc&&cmc->getTypeId()==3&&player->hasSkill(this)){
+				if(cmc&&cmc->getTypeId()==3&&player->hasSkill(objectName())){
 					ServerPlayer *tp = room->askForPlayerChosen(player,use.to,objectName(),"juchui0",false,true);
 					if(tp){
-						player->peiyin(this);
+						player->peiyin(objectName());
 						use.card->setFlags("ComboMoves");
 						if(tp->getMaxHp()<=player->getMaxHp()){
 							QString choice = "juchui1+cancel";
@@ -7618,9 +7618,9 @@ public:
 	{
 		if (event == CardUsed) {
 			CardUseStruct use = data.value<CardUseStruct>();
-			if (use.card->isKindOf("EquipCard")&&!use.card->hasFlag("ComboMoves")&&player->getMark("thjizhanmcBan-Clear")<1){
-				const Card *cmc = player->tag["ComboMovesCard"].value<const Card*>();
-				if(cmc&&cmc->isBlack()){
+			if (use.card->getTypeId()>0&&use.card->isBlack()&&!use.card->hasFlag("ComboMoves")&&player->getMark("thjizhanmcBan-Clear")<1){
+				const Card*cmc = player->tag["ComboMovesCard"].value<const Card*>();
+				if(cmc&&cmc->isKindOf("EquipCard")){
 					use.card->setFlags("ComboMoves");
 					player->addMark("thjizhanmcUse-Clear");
 					QString cho = "thjizhanmc2";
@@ -7652,8 +7652,8 @@ public:
 					}else{
 						ServerPlayer *tp = room->askForPlayerChosen(player,room->getOtherPlayers(player),objectName(),"thjizhanmc20:"+QString::number(n));
 						if(tp){
-							room->damage(DamageStruct(objectName(),player,tp,n));
 							player->addMark("thjizhanmcBan-Clear");
+							room->damage(DamageStruct(objectName(),player,tp,n));
 						}
 					}
 				}

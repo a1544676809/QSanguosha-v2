@@ -721,4 +721,3 @@ Q_DECLARE_METATYPE(HpLostStruct)
 Q_DECLARE_METATYPE(MaxHpStruct)
 Q_DECLARE_METATYPE(DrawStruct)
 #endif
-
