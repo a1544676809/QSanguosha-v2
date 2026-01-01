@@ -1215,8 +1215,7 @@ int Engine::getPlayerCount(const QString &mode) const
 		if (mode_roles.contains(mode))
 			return mode_roles.value(mode).length();
 		static QRegExp rx("(\\d+)");
-        int index = rx.indexIn(mode);
-        if (index != -1)
+        if (rx.indexIn(mode) != -1)
             return rx.capturedTexts().first().toInt();
     } else {
         // scenario mode
@@ -1734,9 +1733,9 @@ int Engine::correctCardTarget(const TargetModSkill::ModType type, const Player*f
     int x = 0;
 	QStringList subcardNames;
 	if (card->isVirtualCard()){
-        foreach (int id, from->getEquipsId()){
-            if (card->getSubcards().contains(id))
-				subcardNames << Sanguosha->getCard(id)->objectName();
+        foreach (const Card*e, from->getEquips()){
+            if (card->getSubcards().contains(e->getId()))
+				subcardNames << e->objectName();
 		}
 	}
     if (type == TargetModSkill::Residue) {

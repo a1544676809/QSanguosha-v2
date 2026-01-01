@@ -267,31 +267,27 @@ FreeChooseDialog::FreeChooseDialog(const QString &name, QWidget *parent, ButtonG
         if (general->isTotallyHidden())
             continue;
 
-        QString g_name = general->objectName();
-        if (name.isEmpty() || (g_name.contains(name) || Sanguosha->translate(g_name).contains(name))) {
-            QStringList kins = general->getKingdoms().split("+");
-            foreach (QString kingd, kins)
+        if (name.isEmpty() || (general->objectName().contains(name) || Sanguosha->translate(general->objectName()).contains(name))) {
+            foreach (QString kingd, general->getKingdoms().split("+"))
                 map[kingd] << general;
         }
     }
 
     foreach (QString kingdom, Sanguosha->getKingdoms()) {
-        QList<const General *> generals = map[kingdom];
+        if(map[kingdom].isEmpty()) continue;
 
-        if (!generals.isEmpty()) {
-            QWidget *tab = createTab(generals);
+		QWidget *tab = createTab(map[kingdom]);
 
-            QScrollArea *scrollArea = new QScrollArea(this);
-            scrollArea->setBackgroundRole(QPalette::Light);
-            scrollArea->setFrameShape(QFrame::NoFrame);
-            scrollArea->setWidget(tab);
-            scrollArea->setMinimumSize(1500, 564);
-            scrollArea->setWidgetResizable(true);
-            scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);//隐藏水平滚动条
+		QScrollArea *scrollArea = new QScrollArea(this);
+		scrollArea->setBackgroundRole(QPalette::Light);
+		scrollArea->setFrameShape(QFrame::NoFrame);
+		scrollArea->setWidget(tab);
+		scrollArea->setMinimumSize(1500, 564);
+		scrollArea->setWidgetResizable(true);
+		scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);//隐藏水平滚动条
 
-            tab_widget->addTab(scrollArea, QIcon(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom)),
-                               Sanguosha->translate(kingdom));
-        }
+		tab_widget->addTab(scrollArea, QIcon(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom)),
+						Sanguosha->translate(kingdom));
     }
 
     QPushButton *ok_button = new QPushButton(tr("OK"));

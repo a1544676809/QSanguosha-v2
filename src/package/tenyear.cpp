@@ -7584,7 +7584,7 @@ public:
 	Zongtao() : TriggerSkill("zongtao")
 	{
 		events << CardUsed;
-		view_as_skill = new Junhevs;
+		view_as_skill = new Zongtaovs;
 	}
 	bool triggerable(const ServerPlayer *target) const
 	{

@@ -440,7 +440,7 @@ bool TriggerSkill::triggerable(const ServerPlayer *target) const
     return target && (global || (target->isAlive() && target->hasSkill(objectName())));
 }
 
-bool TriggerSkill::canWake(TriggerEvent, ServerPlayer *player,QVariant, Room *) const
+bool TriggerSkill::canWake(TriggerEvent, ServerPlayer *player, QVariant, Room *) const
 {
     return player->getMark(objectName())<1;//||getFrequency(player) != Skill::Wake;
 }

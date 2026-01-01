@@ -3217,46 +3217,50 @@ void Room::run()
 		return;
 	} else if (mode == "04_1v3"){
 		ServerPlayer *lord = m_players.first();
-		setPlayerProperty(lord, "general", "shenlvbu1");
+		QStringList lords = GetConfigFromLuaState(m_lua, "extra_boss").toStringList();
+		if(lords.isEmpty()){
+			setPlayerProperty(lord, "general", "shenlvbu1");
+		}else
+			setPlayerProperty(lord, "general", askForGeneral(lord, lords));
 
-		static QStringList names;
-		if(names.length()<13){
-			foreach(QString gen_name, GetConfigFromLuaState(m_lua, "hulao_generals").toStringList()){
-				if (gen_name.startsWith("-")){ // means banned generals
-					names.removeOne(gen_name.mid(1));
-				} else if (gen_name.startsWith("package:")){
-					const Package *pack = Sanguosha->findChild<const Package *>(gen_name.mid(8));
-					if (pack){
-						foreach(const General *general, pack->findChildren<const General *>()){
-							if(general->isTotallyHidden()||names.contains(general->objectName())) continue;
-							if(!Config.AddGodGeneral&&general->getKingdoms().contains("god")) continue;
-							names << general->objectName();
-						}
+		QStringList names;
+		foreach(QString gen_name, GetConfigFromLuaState(m_lua, "hulao_generals").toStringList()){
+			if (gen_name.startsWith("-")){ // means banned generals
+				names.removeOne(gen_name.mid(1));
+			} else if (gen_name.startsWith("package:")){
+				const Package *pack = Sanguosha->findChild<const Package *>(gen_name.mid(8));
+				if (pack){
+					foreach(const General *general, pack->findChildren<const General *>()){
+						if(general->isTotallyHidden()||names.contains(general->objectName())) continue;
+						if(!Config.AddGodGeneral&&general->getKingdoms().contains("god")) continue;
+						names << general->objectName();
 					}
-				} else if (!names.contains(gen_name))
-					names << gen_name;
-			}
-			qShuffle(names);
+				}
+			} else if (!names.contains(gen_name))
+				names << gen_name;
 		}
+		qShuffle(names);
 		foreach(ServerPlayer *player, m_players){
 			if (player == lord) continue;
-
-			QString name = askForGeneral(player, names.mid(0, 3));
-
-			setPlayerProperty(player, "general", name);
-			names.removeOne(name);
+			lords.clear();
+			for (int i = 0; i < 3; i++){
+				lords << names.takeFirst();
+				if (names.isEmpty()) break;
+			}
+			setPlayerProperty(player, "general", askForGeneral(player, lords));
 		}
 	} else if (mode == "04_boss"){
-		ServerPlayer *lord = m_players.first();
 		QStringList boss_lv_1 = Config.BossGenerals.first().split("+");
-		if (Config.value("BossYanluo", false).toBool()){
+		if (Config.value("BossYanluo").toBool()){
 			boss_lv_1.clear();
 			boss_lv_1 << "yl_qinguang";
 		}
+		QStringList lords = GetConfigFromLuaState(m_lua, "extra_boss").toStringList();
+		if(lords.length()>0) boss_lv_1 = lords;
+		ServerPlayer *lord = m_players.first();
 
-		if (Config.value("OptionalBoss", false).toBool()){
-			QString gen = askForGeneral(lord, boss_lv_1);
-			setPlayerProperty(lord, "general", gen);
+		if (Config.value("OptionalBoss").toBool()){
+			setPlayerProperty(lord, "general", askForGeneral(lord, boss_lv_1));
 		} else
 			setPlayerProperty(lord, "general", boss_lv_1.at(qrand() % boss_lv_1.length()));
 		setPlayerMark(lord, "BossMode_Boss", 1);
@@ -3268,9 +3272,10 @@ void Room::run()
 		QStringList jiang_list, bing_list;
 		jiang_list << "godlai_zhangji" << "godlai_fanchou" << "godlai_niufudongxie" << "godlai_dongyue" << "godlai_lijue" << "godlai_guosi";
 		bing_list << "godlai_longxiang" << "godlai_huben" << "godlai_fengyao" << "godlai_baolve" << "godlai_feixiong_right" << "godlai_feixiong_right";
+		QStringList lords = GetConfigFromLuaState(m_lua, "extra_boss").toStringList();
+		if(lords.length()>0) jiang_list = lords;
 		foreach(ServerPlayer *player, m_players){
 			if (player->isLord()){
-
 				QString jiang = askForGeneral(player, jiang_list);
 				setPlayerProperty(player, "general", jiang);
 				QString bing = bing_list[jiang_list.indexOf(jiang)];
@@ -3284,40 +3289,45 @@ void Room::run()
 			}
 		}
 		bing_list << jiang_list;
-		jiang_list = Sanguosha->getRandomGenerals(m_players.length()*4,QSet<QString>(bing_list.begin(), bing_list.end()));
+		jiang_list = Sanguosha->getRandomGenerals(m_players.length()*4,QSet<QString>(bing_list.begin(),bing_list.end()));
 		foreach(ServerPlayer *player, m_players){
 			if (player->getRole() == "rebel"){
-				QString general = askForGeneral(player, jiang_list.mid(0, 5));
-				setPlayerProperty(player, "general", general);
+				lords.clear();
+				for (int i = 0; i < 5; i++){
+					lords << jiang_list.takeFirst();
+					if (jiang_list.isEmpty()) break;
+				}
+				setPlayerProperty(player, "general", askForGeneral(player, lords));
 			}
 		}
 	} else if (mode == "06_ol"){
 		QStringList gui_list, list, god_list;
 		gui_list << "hundun" << "qiongqi" << "taowu" << "taotie" << "yingzhao" << "xiangliu" << "zhuyan" << "bifang";
+		QStringList lords = GetConfigFromLuaState(m_lua, "extra_boss").toStringList();
+		if(lords.length()>0) gui_list = lords;
 		foreach(ServerPlayer *player, m_players){
 			if (player->getRole() == "loyalist")
 				setPlayerProperty(player, "general", "zhuyin");
-			else if (player->isLord()){
-				QString general = askForGeneral(player, gui_list);
-				setPlayerProperty(player, "general", general);
-			}
+			else if (player->isLord())
+				setPlayerProperty(player, "general", askForGeneral(player, gui_list));
 		}
 		foreach(QString god, Sanguosha->getLimitedGeneralNames("god"))
 			if (god.contains("shen")) list << god;
 		qShuffle(list);
 		for (int i = 0; i < Config.value("fuck_god_spinbox", 3).toInt(); ++i){
-			if (list.isEmpty()) continue;
+			if (list.isEmpty()) break;
 			god_list << list.takeFirst();
 		}
 		gui_list << god_list;
+		list = Sanguosha->getRandomGenerals(m_players.length()*4,QSet<QString>(gui_list.begin(),gui_list.end()));
 		foreach(ServerPlayer *player, m_players){
 			if (player->getRole() == "rebel"){
-				list = Sanguosha->getRandomGenerals(5,QSet<QString>(gui_list.begin(), gui_list.end()));
-				list << god_list;
-				QString general = askForGeneral(player, list);
+				lords.clear();
+				for (int i = 0; i < 5; ++i)
+					lords << list.takeFirst();
+				QString general = askForGeneral(player, lords+god_list);
 				setPlayerProperty(player, "general", general);
-				if (god_list.contains(general))
-					god_list.removeOne(general);
+				god_list.removeOne(general);
 			}
 		}
 	} else if (mode == "08_defense"){
@@ -3337,27 +3347,27 @@ void Room::run()
 			all_generals << general->objectName();
 			if(general->isTotallyHidden()) continue;
 			QString pn = general->objectName();
-			if (!QFile::exists("image/fullskin/generals/full/"+pn+".jpg"))
+			if(!QFile::exists("image/fullskin/generals/full/"+pn+".jpg"))
 				output(pn+"-full_jpg");
-			if (!QFile::exists("image/generals/card/"+pn+".jpg"))
+			if(!QFile::exists("image/generals/card/"+pn+".jpg"))
 				output(pn+"-card_jpg");
-			if (!QFile::exists("audio/death/"+pn+".ogg"))
+			if(!QFile::exists("audio/death/"+pn+".ogg"))
 				output(pn+"-death_ogg");
 			foreach(const Skill *vs, general->getVisibleSkillList()){
 				pn = vs->objectName();
 				if(pns.contains(pn)) continue;
-				if (vs->getSources().isEmpty())
+				if(vs->getSources().isEmpty())
 					output(pn+"-ogg");
-				QString t = Sanguosha->translate("$"+pn+"1");
-				if(t.contains(pn)) output(pn+"-translate");
+				if(Sanguosha->translate("$"+pn+"1").contains(pn))
+					output(pn+"-translate");
 				pns << pn;
 			}
 			foreach(QString pn, general->getRelatedSkillNames()){
 				if(pn.contains("#")||pns.contains(pn)) continue;
-				if (!QFile::exists("audio/skill/"+pn+".ogg")&&!QFile::exists("audio/skill/"+pn+"1.ogg"))
+				if(!QFile::exists("audio/skill/"+pn+".ogg")&&!QFile::exists("audio/skill/"+pn+"1.ogg"))
 					output(pn+"-ogg");
-				QString t = Sanguosha->translate("$"+pn+"1");
-				if(t.contains(pn)) output(pn+"-translate");
+				if(Sanguosha->translate("$"+pn+"1").contains(pn))
+					output(pn+"-translate");
 				pns << pn;
 			}
 		}

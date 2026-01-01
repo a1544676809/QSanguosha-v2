@@ -2939,8 +2939,9 @@ public:
 				}
 			}
 		}else if(event == TargetSpecified){
+			if(player->property("xichangBf").toString()!="dongjiao") return false;
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->isKindOf("TrickCard")&&player->property("xichangBf").toString()=="dongjiao"&&player->hasTurn()&&player->getMark("dongjiao2-Clear")<1){
+			if(use.card->isKindOf("TrickCard")&&player->hasTurn()&&player->getMark("dongjiao2-Clear")<1){
 				QStringList ts;
 				foreach (const Card*c, player->getHandcards()) {
 					if(c->hasTip("mingzhi")){
@@ -2968,8 +2969,8 @@ public:
 			}
 		}else if(event == HpRecover){
 			RecoverStruct recover = data.value<RecoverStruct>();
-			if(recover.card&&recover.card->isKindOf("BasicCard")&&recover.who&&recover.who->isAlive()
-			&&recover.who->property("xichangBf").toString()=="dongjiao"&&player->hasTurn()&&recover.who->getMark("dongjiao1-Clear")<1){
+			if(recover.card&&recover.card->isKindOf("BasicCard")&&recover.who&&recover.who->isAlive()&&recover.who->property("xichangBf").toString()=="dongjiao"
+			&&(recover.card->hasFlag("dongjiao1")||(player->hasTurn()&&recover.who->getMark("dongjiao1-Clear")<1))){
 				bool has = recover.who->hasEquip();
 				foreach (const Card*h, recover.who->getHandcards()) {
 					if(h->hasTip("mingzhi")){
@@ -2977,7 +2978,8 @@ public:
 						break;
 					}
 				}
-				if(has){
+				if(has||recover.card->hasFlag("dongjiao1")){
+					room->setCardFlag(recover.card,"dongjiao1");
 					int n = qrand()%6+5;
 					recover.who->peiyin(objectName(),n);
 					recover.who->addMark("dongjiao1-Clear");
@@ -2987,8 +2989,8 @@ public:
 			}
 		}else if(event == ConfirmDamage){
 			DamageStruct damage = data.value<DamageStruct>();
-			if(damage.card&&damage.card->isKindOf("BasicCard")
-			&&player->property("xichangBf").toString()=="dongjiao"&&player->hasTurn()&&player->getMark("dongjiao1-Clear")<1){
+			if(damage.card&&damage.card->isKindOf("BasicCard")&&player->property("xichangBf").toString()=="dongjiao"
+			&&(damage.card->hasFlag("dongjiao1")||(player->hasTurn()&&player->getMark("dongjiao1-Clear")<1))){
 				bool has = player->hasEquip();
 				foreach (const Card*h, player->getHandcards()) {
 					if(h->hasTip("mingzhi")){
@@ -2996,7 +2998,8 @@ public:
 						break;
 					}
 				}
-				if(has){
+				if(has||damage.card->hasFlag("dongjiao1")){
+					room->setCardFlag(damage.card,"dongjiao1");
 					int n = qrand()%6+5;
 					player->peiyin(objectName(),n);
 					player->addMark("dongjiao1-Clear");

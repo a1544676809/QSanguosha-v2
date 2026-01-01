@@ -1188,8 +1188,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             changeGeneralXMode(player);
             if (death.damage) player->setFlags("Global_DebutFlag");
         } else if (room->getMode() == "04_boss" && player->isLord()) {
-            int level = room->getTag("BossModeLevel").toInt();
-            level++;
+            int level = room->getTag("BossModeLevel").toInt()+1;
             room->setTag("BossModeLevel", level);
             doBossModeDifficultySettings(player);
             changeGeneralBossMode(player,room);
@@ -1921,7 +1920,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
         break;
     }
     case HpChanged: {
-        if (player->isLord() && player->getHp() <= 4 && player->getMark("secondMode") == 0)
+        if (player->isLord() && player->getHp() <= 4 && player->getMark("secondMode") < 1 && player->getGeneralName()=="shenlvbu1")
             throw StageChange;
         break;
     }

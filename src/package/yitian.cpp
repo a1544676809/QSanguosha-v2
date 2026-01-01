@@ -767,12 +767,12 @@ public:
 
 // -------- end of Lianli related skills
 
-class WulingExEffect : public TriggerSkill
+class WulingEffect : public TriggerSkill
 {
 public:
-	WulingExEffect() : TriggerSkill("#wuling-ex-effect")
+	WulingEffect() : TriggerSkill("#wuling-effect")
 	{
-		events << PreHpRecover << DamageInflicted;
+		events << DamageInflicted << PreHpRecover;
 	}
 
 	bool triggerable(const ServerPlayer *target) const
@@ -780,87 +780,47 @@ public:
 		return target != nullptr;
 	}
 
-	bool trigger(TriggerEvent triggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
+	bool trigger(TriggerEvent event, Room* room, ServerPlayer *player, QVariant &data) const
 	{
 		ServerPlayer *xuandi = room->findPlayerBySkillName(objectName());
 		if (xuandi == nullptr)
 			return false;
 
 		QString wuling = xuandi->tag.value("wuling").toString();
-		if (triggerEvent == PreHpRecover && wuling == "water") {
+		if(event==PreHpRecover){
 			RecoverStruct rec = data.value<RecoverStruct>();
-			if (rec.card && rec.card->isKindOf("Peach")) {
+			if (rec.card && rec.card->isKindOf("Peach") && wuling == "water") {
 				LogMessage log;
 				log.type = "#WulingWater";
 				log.from = player;
 				room->sendLog(log);
 
 				rec.recover++;
-
 				data = QVariant::fromValue(rec);
 			}
-		} else if (triggerEvent == DamageInflicted && wuling == "earth") {
-			DamageStruct damage = data.value<DamageStruct>();
-			if (damage.nature != DamageStruct::Normal && damage.damage > 1) {
-				damage.damage = 1;
-				data = QVariant::fromValue(damage);
-
-				LogMessage log;
-				log.type = "#WulingEarth";
-				log.from = player;
-				room->sendLog(log);
-			}
-		}
-
-		return false;
-	}
-};
-
-class WulingEffect : public TriggerSkill
-{
-public:
-	WulingEffect() : TriggerSkill("#wuling-effect")
-	{
-		events << DamageInflicted;
-	}
-
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target != nullptr;
-	}
-
-	bool trigger(TriggerEvent, Room* room, ServerPlayer *, QVariant &data) const
-	{
-		ServerPlayer *xuandi = room->findPlayerBySkillName(objectName());
-		if (xuandi == nullptr)
 			return false;
-
-		QString wuling = xuandi->tag.value("wuling").toString();
+		}
 		DamageStruct damage = data.value<DamageStruct>();
 
 		if (wuling == "wind") {
 			if (damage.nature == DamageStruct::Fire) {
-				damage.damage++;
-				data = QVariant::fromValue(damage);
-
 				LogMessage log;
 				log.type = "#WulingWind";
 				log.from = damage.to;
-				log.arg = QString::number(damage.damage - 1);
+				log.arg = QString::number(damage.damage++);
 				log.arg2 = QString::number(damage.damage);
 				room->sendLog(log);
+				data = QVariant::fromValue(damage);
 			}
 		} else if (wuling == "thunder") {
 			if (damage.nature == DamageStruct::Thunder) {
-				damage.damage++;
-				data = QVariant::fromValue(damage);
-
 				LogMessage log;
 				log.type = "#WulingThunder";
 				log.from = damage.to;
-				log.arg = QString::number(damage.damage - 1);
+				log.arg = QString::number(damage.damage++);
 				log.arg2 = QString::number(damage.damage);
 				room->sendLog(log);
+				data = QVariant::fromValue(damage);
 			}
 		} else if (wuling == "fire") {
 			if (damage.nature != DamageStruct::Fire) {
@@ -870,6 +830,16 @@ public:
 				LogMessage log;
 				log.type = "#WulingFire";
 				log.from = damage.to;
+				room->sendLog(log);
+			}
+		} else if (wuling == "earth") {
+			if (damage.nature != DamageStruct::Normal && damage.damage > 1) {
+				damage.damage = 1;
+				data = QVariant::fromValue(damage);
+
+				LogMessage log;
+				log.type = "#WulingEarth";
+				log.from = player;
 				room->sendLog(log);
 			}
 		}
@@ -2127,10 +2097,8 @@ YitianPackage::YitianPackage()
 	General *jinxuandi = new General(this, "jinxuandi", "god");
 	jinxuandi->addSkill(new Wuling);
 	jinxuandi->addSkill(new WulingEffect);
-	jinxuandi->addSkill(new WulingExEffect);
 
 	related_skills.insertMulti("wuling", "#wuling-effect");
-	related_skills.insertMulti("wuling", "#wuling-ex-effect");
 
 	General *xiahoujuan = new General(this, "xiahoujuan", "wei", 3, false);
 	xiahoujuan->addSkill(new Lianli);

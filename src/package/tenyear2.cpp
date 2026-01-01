@@ -8627,19 +8627,17 @@ public:
 	{
 		if(event==TargetSpecified){
 			CardUseStruct use = data.value<CardUseStruct>();
-			if (use.card->getTypeId()>0&&!use.card->hasFlag("tongliUse")
-				&&player->getPhase()==Player::Play&&player->hasSkill(this)){
+			if (use.card->getTypeId()>0&&player->getPhase()==Player::Play&&player->hasSkill(objectName())){
 				QList<Card::Suit> suits;
 				foreach (const Card *c, player->getHandcards()) {
 					Card::Suit suit = c->getSuit();
 					if (suits.contains(suit)) continue;
 					suits << suit;
 				}
-				int num = player->getMark("jingce-Clear");
+				int num = player->getMark("secondmobilexinzifu-PlayClear");
 				if (num != suits.length()) return false;
 				QString prompt = QString("tongli:%1::%2").arg(use.card->objectName()).arg(num);
-				if (!player->askForSkillInvoke(this, prompt)) return false;
-				player->peiyin(this);
+				if (!player->askForSkillInvoke(objectName()+"$-1", prompt)) return false;
 				LogMessage log;
 				log.type = "#TongliTimes";
 				log.card_str = use.card->toString();
@@ -8655,8 +8653,6 @@ public:
 			CardUseStruct use = data.value<CardUseStruct>();
 			CardUseStruct use2 = player->tag["tongliUse"].value<CardUseStruct>();
 			if(num>0&&use.card==use2.card){
-				player->setMark("tongliUse",0);
-				room->setCardFlag(use2.card,"tongliUse");
 				use2.m_addHistory = false;
 				for (int i = 0; i < num; i++){
 					foreach (ServerPlayer *p, use2.to) {
@@ -26775,18 +26771,18 @@ public:
 			if (use.card->isKindOf("Slash") || use.card->isNDTrick()){
 				foreach (ServerPlayer *p, use.to) {
 					if(p!=player){
-						if(player->askForSkillInvoke(this,data)){
-							player->peiyin(this);
+						if(player->askForSkillInvoke(objectName()+"$-1",data)){
 							int id = room->showDrawPile(player,1,objectName()).first();
 							const Card *c = Sanguosha->getCard(id);
 							room->getThread()->delay();
 							if(c->isKindOf("Slash")||c->isNDTrick()){
-								if(!c->sameNameWith(use.card))
-									player->broadcastSkillInvoke(c);
 								Card *dc = Sanguosha->cloneCard(c->objectName());
-								dc->addSubcards(use.card->getSubcards());
-								use.card = dc;
-								data.setValue(use);
+								if(c->getTypeId()<2||dc->isAvailable(player)){
+									if(!c->sameNameWith(use.card)) player->broadcastSkillInvoke(c);
+									dc->addSubcards(use.card->getSubcards());
+									use.card = dc;
+									data.setValue(use);
+								}
 								dc->deleteLater();
 								room->throwCard(id,objectName(),nullptr);
 							}else{
@@ -28269,8 +28265,12 @@ public:
 				player->tag.remove("danduCards");
 				room->setPlayerMark(player,"danduUse",1);
 				foreach (QString cn, cns) {
+					Card*dc = Sanguosha->cloneCard(cn);
+					dc->setSkillName("_dandu");
+					dc->deleteLater();
+					if(!dc->isAvailable(player)) break;
 					room->setPlayerProperty(player,"danduCn",cn);
-					if(!room->askForUseCard(player,"@@dandu","dandu1"+cn)||player->isDead())
+					if(!room->askForUseCard(player,"@@dandu","dandu1:"+cn)||player->isDead())
 						break;
 				}
 				room->setPlayerMark(player,"danduUse",0);
