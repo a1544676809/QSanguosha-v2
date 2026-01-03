@@ -14277,9 +14277,8 @@ void QlJuejinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	room->doSuperLightbox(gn, "qljuejin");
 	room->removePlayerMark(source, "@qljuejin");
 	foreach (ServerPlayer *p, room->getAllPlayers()){
-		int n = p->getHp();
-		if(n>1){
-			n--;
+		int n = p->getHp()-1;
+		if(n>0){
 			room->loseHp(p,n,true,source,"qljuejin");
 			p->gainHujia(p==source?n+2:n,5);
 		}
@@ -20251,23 +20250,23 @@ void JiejieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
 		bool has = false;
 		QList<int>ids;
 		QStringList suits;
-		foreach (const Card*h, p->getHandcards()) {
+		foreach (const Card*h, source->getHandcards()) {
 			if(h->getSuitString()==choice){
 				has = true;
-			}else if(p->canDiscard(h->getId())){
+			}else if(source->canDiscard(h->getId())){
 				ids << h->getId();
 			}
 			if(suits.contains(h->getSuitString())) continue;
 			suits.append(h->getSuitString());
 		}
 		if(has){
-			room->setPlayerMark(p,"&jiejie+"+choice+"_char-Clear",1);
-			room->throwCard(ids,objectName(),p);
+			room->setPlayerMark(source,"&jiejie+"+choice+"_char-Clear",1);
+			room->throwCard(ids,objectName(),source);
 		}else{
 			foreach (int id, room->getDrawPile()+room->getDiscardPile()) {
 				Card*c = Sanguosha->getCard(id);
 				if(c->getSuitString()==choice){
-					room->obtainCard(p,c);
+					room->obtainCard(source,c);
 					break;
 				}
 			}

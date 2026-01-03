@@ -214,8 +214,7 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
 
             if (this->players.at(i)["starter"] != "") {
                 room->setCurrent(sp);
-                QVariant data = QVariant::fromValue(sp);
-                room->setTag("Starter", data);
+                room->setTag("Starter", QVariant::fromValue(sp));
             }
 
             str = this->players[i]["nationality"];
@@ -227,8 +226,7 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
             if (str != "") {
                 foreach (QString qs, str.split(",")) {
                     QStringList keys = qs.split("*");
-                    str = keys[1];
-                    room->setPlayerMark(sp, keys[0], str.toInt());
+                    room->setPlayerMark(sp, keys[0], keys[1].toInt());
                 }
             }
 

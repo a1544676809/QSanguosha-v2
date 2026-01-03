@@ -105,6 +105,7 @@ QString Card::getNumberString() const
 {
 	int num = getNumber();
 	if (num == 10) return "10";
+	if (num > 13) return "JOKER";
 	static const char *number_string = "0A23456789-JQK";
 	return QString(number_string[num]);
 }
@@ -424,17 +425,20 @@ QString Card::getDescription() const
 			QMap<QString, QColor> color_map = Sanguosha->getSkillTypeColorMap();
 			foreach (QString skill_type, color_map.keys()) {
 				schar = Sanguosha->translate(skill_type);
-				desc.replace(schar, QString("<font color=%1><b>%2</b></font>").arg(color_map[skill_type].name()).arg(schar));
+				if(desc.contains(schar))
+					desc.replace(schar, QString("<font color=%1><b>%2</b></font>").arg(color_map[skill_type].name()).arg(schar));
 			}
 		}
 		if (Config.value("AutoSuitReplacement").toBool()) {
 			for (int i = 0; i < 4; i++) {
-				QString suit = Suit2String((Suit)i);
+				QString suit = Card::Suit2String((Card::Suit)i);
 				schar = Sanguosha->translate(suit + "_char");
 				QString red_char = schar;
-				if (i > 1) red_char = QString("<font color=red>%1</font>").arg(schar);
+				if (i > 1){
+					red_char = QString("<font color=red>%1</font>").arg(schar);
+					desc.replace(schar, red_char);
+				}
 				desc.replace(Sanguosha->translate(suit), red_char);
-				desc.replace(schar, red_char);
 			}
 		}
 	}
@@ -659,12 +663,10 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 	reason.m_useStruct = card_use;
 	if (card_use.card->subcardsLength()>0){
 		if (card_use.card->getTypeId()!=TypeSkill) {
-			CardsMoveStruct move(card_use.card->getSubcards(), nullptr, Player::PlaceTable, reason);
-			room->moveCardsAtomic(move, true);
+			room->moveCardsAtomic(CardsMoveStruct(card_use.card->getSubcards(), nullptr, Player::PlaceTable, reason), true);
 		} else if (card_use.card->willThrow()){
 			reason.m_reason = CardMoveReason::S_REASON_THROW;
-			CardsMoveStruct move(card_use.card->getSubcards(), nullptr, Player::DiscardPile, reason);
-			room->moveCardsAtomic(move, true);
+			room->moveCardsAtomic(CardsMoveStruct(card_use.card->getSubcards(), nullptr, Player::DiscardPile, reason), true);
 		}
 	}
 
@@ -679,8 +681,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 		}
 		reason.m_extraData = QVariant::fromValue(card_use.card);
 		reason.m_useStruct = card_use;
-		CardsMoveStruct move(used_cards, card_use.from, nullptr, Player::PlaceTable, Player::DiscardPile, reason);
-		room->moveCardsAtomic(move, true);
+		room->moveCardsAtomic(CardsMoveStruct(used_cards, card_use.from, nullptr, Player::PlaceTable, Player::DiscardPile, reason), true);
 	}
 	room->getThread()->trigger(CardFinished, room, card_use.from, data);
 	card_use = data.value<CardUseStruct>();

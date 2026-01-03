@@ -2364,11 +2364,12 @@ public:
 	static void AcquireGenerals(ServerPlayer *zuoci, int n, QStringList remove_list)
 	{
 		Room *room = zuoci->getRoom();
-		QStringList huashens = zuoci->tag["Huashens"].toStringList();
 		QStringList list = GetAvailableGenerals(zuoci, remove_list);
 		qShuffle(list);
 		if (list.isEmpty()) return;
 		n = qMin(n, list.length());
+		QStringList huashens = zuoci->property("Huashens").toString().split("+");
+		if(zuoci->property("Huashens").toString().isEmpty()) huashens.clear();
 
 		QStringList acquired = list.mid(0, n);
 		foreach (QString name, acquired) {
@@ -2379,7 +2380,7 @@ public:
 					room->getThread()->addTriggerSkill(skill);
 			}
 		}
-		zuoci->tag["Huashens"] = huashens;
+		room->setPlayerProperty(zuoci,"Huashens",huashens.join("+"));
 
 		QStringList hidden;
 		for (int i = 0; i < n; i++) hidden << "unknown";
@@ -2414,8 +2415,10 @@ public:
 				all << p->tag["1v1Arrange"].toStringList();
 		}
 		QSet<QString> huashen_set, room_set;
-		foreach(QString huashen, zuoci->tag["Huashens"].toStringList())
+		foreach(QString huashen, zuoci->property("Huashens").toString().split("+")){
+			if(huashen.isEmpty()) continue;
 			huashen_set << huashen;
+		}
 		foreach (ServerPlayer *player, room->getAlivePlayers()) {
 			QString name = player->getGeneralName();/*
 			if (Sanguosha->isGeneralHidden(name)) {
@@ -2452,12 +2455,9 @@ public:
 		if (!huashen_skill.isEmpty())
 			ac_dt_list.append("-" + huashen_skill);
 
-		QStringList huashens = zuoci->tag["Huashens"].toStringList();
+		QStringList huashens = zuoci->property("Huashens").toString().split("+");
+		if(zuoci->property("Huashens").toString().isEmpty()) huashens.clear();
 		if (huashens.isEmpty()) return;
-
-		QStringList huashen_generals;
-		foreach(QVariant huashen, huashens)
-			huashen_generals << huashen.toString();
 
 		QStringList skill_names;
 		QString skill_name;
@@ -2465,7 +2465,7 @@ public:
 		AI* ai = zuoci->getAI();
 		if (ai) {
 			QHash<QString, const General *> hash;
-			foreach (QString general_name, huashen_generals) {
+			foreach (QString general_name, huashens) {
 				const General *general = Sanguosha->getGeneral(general_name);
 				foreach (const Skill *skill, general->getVisibleSkillList()) {
 					if (skill->isLordSkill()
@@ -2485,7 +2485,7 @@ public:
 			general = hash[skill_name];
 			Q_ASSERT(general != nullptr);
 		} else {
-			QString general_name = room->askForGeneral(zuoci, huashen_generals);
+			QString general_name = room->askForGeneral(zuoci, huashens);
 			general = Sanguosha->getGeneral(general_name);
 
 			foreach (const Skill *skill, general->getVisibleSkillList()) {
@@ -2568,7 +2568,8 @@ public:
 		if (zuoci->hasSkill("olhuashen") && zuoci->askForSkillInvoke("olhuashen")) {
 			QStringList choices;
 			choices << "change" << "exchangeone";
-			QStringList huashens = zuoci->tag["Huashens"].toStringList();
+			QStringList huashens = zuoci->property("Huashens").toString().split("+");
+			if(zuoci->property("Huashens").toString().isEmpty()) huashens.clear();
 			if (huashens.length() > 1)
 				choices << "exchangetwo";
 			QString choice = room->askForChoice(zuoci, "olhuashen", choices.join("+"));
@@ -2579,24 +2580,22 @@ public:
 				if (choice == "exchangetwo")
 					n = 2;
 				QStringList remove_list;
-				for (int i = 1; i <= n; i++) {
+				for (int i = 0; i < n; i++) {
 					if (huashens.isEmpty()) break;
 					QString general_name = room->askForGeneral(zuoci, huashens);
 					remove_list << general_name;
 					huashens.removeOne(general_name);
-					zuoci->tag["Huashens"] = huashens;
+					room->setPlayerProperty(zuoci,"Huashens",huashens.join("+"));
 				}
 
-				int length = remove_list.length();
-				QStringList acquired = remove_list.mid(0, length);
 				LogMessage log;
 				log.type = "#RemoveHuashenDetail";
 				log.from = zuoci;
-				log.arg = QString::number(length);
-				log.arg2 = acquired.join("\\, \\");
+				log.arg = QString::number(remove_list.length());
+				log.arg2 = remove_list.join("\\, \\");
 				room->sendLog(log);
 
-				OLHuashen::AcquireGenerals(zuoci, length, remove_list);
+				OLHuashen::AcquireGenerals(zuoci, remove_list.length(), remove_list);
 			}
 		}
 
@@ -2620,7 +2619,7 @@ public:
 		QString huashen_skill = player->tag["OLHuashenSkill"].toString();
 		if (!huashen_skill.isEmpty() && player->hasSkill(huashen_skill))
 			room->detachSkillFromPlayer(player, huashen_skill, false, true);
-		player->tag.remove("Huashens");
+		room->setPlayerProperty(player,"Huashens","");
 		room->setPlayerMark(player, "@huashen", 0);
 	}
 };
@@ -5554,6 +5553,11 @@ public:
 		sc->addSubcards(cards);
 		return sc;
 	}
+
+	bool isEnabledAtPlay(const Player *player) const
+	{
+		return Slash::IsAvailable(player);
+	}
 };
 
 class OLFuhun : public TriggerSkill
@@ -5585,7 +5589,7 @@ public:
 				}
 				use.card->setFlags("olfuhunUse");
 			}
-		} else if(triggerEvent == TargetSpecified){
+		} else if(triggerEvent == CardFinished){
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->hasFlag("olfuhunUse")){
 				foreach (ServerPlayer *p, use.to) {

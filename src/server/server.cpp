@@ -185,10 +185,10 @@ QWidget *ServerDialog::createPackageTab()
 			foreach (const Card *card, package->findChildren<const Card *>()) {
 				QString trn = Sanguosha->translate(card->objectName());
 				if (cardNames.contains(trn)) continue;
-				if (!cardNames.contains("<b>卡牌</b>："))
-					cardNames.append("<b>卡牌</b>：");
-				else
+				if (cardNames.contains("<b>卡牌</b>："))
 					cardNames.append("，");
+				else
+					cardNames.append("<b>卡牌</b>：");
 				cardNames.append(trn);
 			}
 			checkbox->setToolTip(cardNames);
@@ -737,7 +737,7 @@ void BanlistDialog::doAddButton()
 
 void BanlistDialog::doAdd2ndButton()
 {
-	FreeChooseDialog *chooser = new FreeChooseDialog("", this, FreeChooseDialog::Multi);
+	static FreeChooseDialog *chooser = new FreeChooseDialog("", this, FreeChooseDialog::Multi);
 	connect(chooser, SIGNAL(general_chosen(QString)), this, SLOT(add2ndGeneral(QString)));
 	chooser->exec();
 }
@@ -773,7 +773,7 @@ void BanlistDialog::saveAll()
 
 void ServerDialog::edit1v1Banlist()
 {
-	BanlistDialog *dialog = new BanlistDialog(this);
+	static BanlistDialog *dialog = new BanlistDialog(this);
 	dialog->exec();
 }
 
@@ -1153,17 +1153,11 @@ void Select3v3GeneralDialog::fillListWidget(QListWidget *list, const Package *pa
 		item->setData(Qt::UserRole, general->objectName());
 		item->setIcon(QIcon(G_ROOM_SKIN.getGeneralPixmap(general->objectName(), QSanRoomSkin::S_GENERAL_ICON_SIZE_TINY)));
 
-		bool checked = false;
-		if (ex_generals.isEmpty()) {
-			checked = (pack->objectName() == "standard" || pack->objectName() == "wind")
-				&& general->objectName() != "yuji";
-		} else
-			checked = ex_generals.contains(general->objectName());
+		bool checked = ex_generals.contains(general->objectName());
+		if (ex_generals.isEmpty())
+			checked = general->objectName() != "yuji"&&(pack->objectName() == "standard" || pack->objectName() == "wind");
 
-		if (checked)
-			item->setCheckState(Qt::Checked);
-		else
-			item->setCheckState(Qt::Unchecked);
+		item->setCheckState(checked?Qt::Checked:Qt::Unchecked);
 	}
 
 	QAction *action = new QAction(tr("Check/Uncheck all"), list);
@@ -1229,7 +1223,7 @@ void Select3v3GeneralDialog::save3v3Generals()
 
 void ServerDialog::select3v3Generals()
 {
-	QDialog *dialog = new Select3v3GeneralDialog(this);
+	static QDialog *dialog = new Select3v3GeneralDialog(this);
 	dialog->exec();
 }
 
@@ -1687,20 +1681,20 @@ void Server::checkUpnpAndListServer()
 		connect(upnpPortMapping,SIGNAL(finished()),this,SLOT(upnpFinished()));
 		upnpPortMapping->addPortMapping(Config.ServerPort,Config.ServerPort,"Sanguosha",true);
 		QTimer::singleShot(10000,this,SLOT(upnpTimeout()));
-	} else if(Config.value("serverconfig/addtolistserver",false).toBool())
+	} else if(Config.value("serverconfig/addtolistserver").toBool())
 		addToListServer();
 }
 
 void Server::upnpFinished()
 {
 	disconnect(upnpPortMapping,0,0,0);
-	if(Config.value("serverconfig/addtolistserver",false).toBool())
+	if(Config.value("serverconfig/addtolistserver").toBool())
 		addToListServer();
 }
 
 void Server::addToListServer()
 {
-	if(Config.value("OfficialServer",false).toBool())
+	if(Config.value("OfficialServer").toBool())
 		tryTimes=5;
 	else
 		tryTimes=3;

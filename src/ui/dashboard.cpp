@@ -629,27 +629,10 @@ void Dashboard::selectAll()
 
 void Dashboard::cardTip()
 {
-    m_mutexEnableCards.lock();
 	//qShuffle(m_handCards);
-	QList<int>hids = Self->handCards();
-    foreach(CardItem *card_item, m_handCards){
-		if(hids.contains(card_item->getId())){
-			QStringList footnotes;
-			const Card*c = card_item->getCard();
-            foreach (QString tip, c->getTips())
-                footnotes << Sanguosha->translate(tip);
-            if (!(c->getSkillName().isEmpty()||Sanguosha->getEngineCard(c->getId())->objectName().contains("_zhizhe_"))) {
-				QString info = Sanguosha->translate(c->objectName());
-				info.append(Sanguosha->translate(c->getSuitString()));
-				info.append(c->getNumberString());
-				footnotes << info;
-            }
-			card_item->hideFootnote();
-			card_item->setFootnote(footnotes.join(","));
-			card_item->showFootnote();
-		}
-	}
-    m_mutexEnableCards.unlock();
+	foreach(CardItem *h, m_handCards)
+		h->hideFootnote();
+	adjustCards(true);
 }
 
 void Dashboard::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
@@ -763,7 +746,6 @@ void Dashboard::_setEquipBorderAnimation(int index, bool turnOn)
 
 void Dashboard::sortHandCards(QList<int>hands)
 {
-    if(hands.length()!=m_handCards.length()) return;
 	QList<CardItem *>m_hands;
 	foreach(int id, hands){
 		foreach(CardItem *h, m_handCards){
@@ -771,6 +753,7 @@ void Dashboard::sortHandCards(QList<int>hands)
 				m_hands << h;
 		}
 	}
+    if(m_hands.length()!=m_handCards.length()) return;
 	m_handCards = m_hands;
 	_adjustCards();
 }
@@ -1251,7 +1234,6 @@ void Dashboard::retractPileCards(const QString &pile_name)
             m_handCards.removeOne(card_item);
             card_item->disconnect(this);
             delete card_item;
-            card_item = nullptr;
         }
     }
     _m_pile_expanded.remove(pile_name);

@@ -135,13 +135,13 @@ public:
 			room->sendLog(log);
 			room->setCardFlag(c, "QingshiDamage_" + t->objectName());
 		} else if (choice == "draw") {
-			targets = room->askForPlayersChosen(player, room->getOtherPlayers(player), objectName(), 1, 9999, "@qingshi-draw");
+			targets = room->askForPlayersChosen(player, room->getOtherPlayers(player), objectName(), 1, 99, "@qingshi-draw");
 			foreach (ServerPlayer *p, targets)
 				room->doAnimate(1, player->objectName(), p->objectName());
 			room->drawCards(targets, 1, objectName());
 		} else {
 			player->drawCards(3, objectName());
-			room->setPlayerMark(player, "qingshiWuxiao-Clear", 1);
+			player->setMark("qingshiWuxiao-Clear", 1);
 		}
 		return false;
 	}
@@ -160,12 +160,11 @@ public:
 		return target != nullptr;
 	}
 
-	bool trigger(TriggerEvent, Room *, ServerPlayer *, QVariant &data) const
+	bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
 	{
 		DamageStruct damage = data.value<DamageStruct>();
-		if (!damage.card || !damage.card->hasFlag("QingshiDamage_" + damage.to->objectName())) return false;
-		damage.damage++;
-		data = QVariant::fromValue(damage);
+		if (damage.card&&damage.card->hasFlag("QingshiDamage_" + damage.to->objectName()))
+			player->damageRevises(data,1);
 		return false;
 	}
 };

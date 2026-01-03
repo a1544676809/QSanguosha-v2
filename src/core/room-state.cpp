@@ -26,7 +26,7 @@ Card *RoomState::getCard(int cardId) const
 			}
 		}
 	}*/
-    return m_cards[cardId];
+    return m_cards.value(cardId,nullptr);
 }
 
 void RoomState::resetCard(int cardId)

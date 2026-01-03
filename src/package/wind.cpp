@@ -817,10 +817,10 @@ QGroupBox *GuhuoDialog::createLeft()
 		static QList<const BasicCard *>cards = Sanguosha->findChildren<const BasicCard *>();
         foreach (const Card *c, cards) {
             if (c->objectName().startsWith("_")||ServerInfo.BanPackages.contains(c->getPackage())
-			||map.contains(c->objectName())||(slash_combined&&map.contains("slash")&&c->isKindOf("Slash"))) continue;
+			||map.contains(c->objectName())||(slash_combined&&c->isKindOf("Slash")&&c->objectName()!="slash")) continue;
 			Card *dc = Sanguosha->cloneCard(c->objectName());
 			layout->addWidget(createButton(dc));
-			if (!slash_combined&&c->objectName()=="slash"&&!map.contains("normal_slash")) {
+			if (c->objectName()=="slash"&&!slash_combined) {
 				dc->setObjectName("normal_slash");
 				layout->addWidget(createButton(dc));
             }

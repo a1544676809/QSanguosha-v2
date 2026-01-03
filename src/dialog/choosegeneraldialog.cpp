@@ -92,26 +92,22 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
     }
 
     if (!view_only && ServerInfo.EnableHegemony && ServerInfo.Enable2ndGeneral && generals.length() > 2) {
-        int index = 0;
-        foreach (const General *general, generals) {
+        for (int i = 0; i < generals.length(); i++) {
             int party = 0;
             foreach(const General *other, generals)
-                if (other->getKingdom() == general->getKingdom())
+                if (other->getKingdom() == generals.at(i)->getKingdom())
                     party++;
             if (party < 2)
-                buttons.at(index)->setEnabled(false);
+                buttons.at(i)->setEnabled(false);
             else if (Self->getGeneral())
-                if (Self->getGeneral()->getKingdom() != general->getKingdom() || Self->getGeneralName() == general->objectName())
-                    buttons.at(index)->setEnabled(false);
-            index++;
-        }
+                buttons.at(i)->setEnabled(Self->getGeneral()!=generals.at(i)&&Self->getGeneral()->getKingdom()==generals.at(i)->getKingdom());
+		}
     }
 
-    QLayout *layout = nullptr;
+    QHBoxLayout *layout = new QHBoxLayout;
     const int columns = tooManyGenerals ? G_COMMON_LAYOUT.m_chooseGeneralBoxSwitchIconEachRowForTooManyGenerals :
         G_COMMON_LAYOUT.m_chooseGeneralBoxSwitchIconEachRow;
     if (generals.length() <= columns) {
-        layout = new QHBoxLayout;
 
         if (lord_name.size()>0 && !ServerInfo.EnableHegemony && !tooManyManyGenerals) {
             QLabel *label = new QLabel;
@@ -124,7 +120,6 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
             layout->addWidget(button);
     } else {
         QGridLayout *grid_layout = new QGridLayout;
-        QHBoxLayout *hlayout = new QHBoxLayout;
         QVBoxLayout *lord_layout = new QVBoxLayout;
 
         if (lord_name.size()>0 && !ServerInfo.EnableHegemony && !tooManyManyGenerals) {
@@ -134,7 +129,7 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
             lord_layout->addWidget(label);
         }
         lord_layout->addStretch();
-        hlayout->addLayout(lord_layout);
+        layout->addLayout(lord_layout);
 
         int columns_x = qMin(columns, (buttons.length() + 1) / 2);
         for (int i = 0; i < buttons.length(); i++) {
@@ -142,8 +137,7 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
             int column = i % columns_x;
             grid_layout->addWidget(buttons.at(i), row, column);
         }
-        hlayout->addLayout(grid_layout);
-        layout = hlayout;
+        layout->addLayout(grid_layout);
     }
 
     QStringList _generals;
@@ -226,29 +220,23 @@ void ChooseGeneralDialog::done(int result)
 
 void ChooseGeneralDialog::freeChoose()
 {
-    bool ok = false;
     QString name = name_edit->text();
     static QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
     foreach (const General *general, all_generals) {
         if (general->isTotallyHidden()) continue;
         if (name.isEmpty() || general->objectName().contains(name) || Sanguosha->translate(general->objectName()).contains(name)) {
-            ok = true;
-            break;
+			QDialog *dialog = new FreeChooseDialog(name, this);
+
+			connect(dialog, SIGNAL(accepted()), this, SLOT(accept()));
+			connect(dialog, SIGNAL(general_chosen(QString)), ClientInstance, SLOT(onPlayerChooseGeneral(QString)));
+
+			m_freeChooseDialog = dialog;
+
+			dialog->exec();
+            return;
         }
     }
-    if (!ok) {
-        QMessageBox::warning(this, tr("Warning"), tr("No generals are found"));
-        return;
-    }
-
-    QDialog *dialog = new FreeChooseDialog(name, this);
-
-    connect(dialog, SIGNAL(accepted()), this, SLOT(accept()));
-    connect(dialog, SIGNAL(general_chosen(QString)), ClientInstance, SLOT(onPlayerChooseGeneral(QString)));
-
-    m_freeChooseDialog = dialog;
-
-    dialog->exec();
+	QMessageBox::warning(this, tr("Warning"), tr("No generals are found"));
 }
 
 FreeChooseDialog::FreeChooseDialog(const QString &name, QWidget *parent, ButtonGroupType type)
@@ -314,9 +302,8 @@ FreeChooseDialog::FreeChooseDialog(const QString &name, QWidget *parent, ButtonG
 void FreeChooseDialog::chooseGeneral()
 {
     if (type == Pair) {
-        QList<QAbstractButton *> buttons = group->buttons();
         QString first, second;
-        foreach (QAbstractButton *button, buttons) {
+        foreach (QAbstractButton *button, group->buttons()) {
             if (!button->isChecked())
                 continue;
 
@@ -328,14 +315,16 @@ void FreeChooseDialog::chooseGeneral()
                 break;
             }
         }
-        if (second.isEmpty()) emit general_chosen(first);
+        if (second.isEmpty())
+			emit general_chosen(first);
     } else if (type == Multi) {
         QStringList general_names;
         foreach (QAbstractButton *button, group->buttons()) {
             if (button->isChecked())
                 general_names << button->objectName();
         }
-        if (!general_names.isEmpty()) emit general_chosen(general_names.join("+"));
+        if (!general_names.isEmpty())
+			emit general_chosen(general_names.join("+"));
     } else {
         QAbstractButton *button = group->checkedButton();
         if (button) emit general_chosen(button->objectName());
@@ -364,7 +353,8 @@ QWidget *FreeChooseDialog::createTab(const QList<const General *> &generals)
         button->setObjectName(generals[i]->objectName());
         button->setToolTip(generals[i]->getSkillDescription(true));
 
-        if (generals[i]->isLord()) button->setIcon(lord_icon);
+        if (generals[i]->isLord())
+			button->setIcon(lord_icon);
 
         group->addButton(button);
 
@@ -391,20 +381,15 @@ QWidget *FreeChooseDialog::createTab(const QList<const General *> &generals)
 void FreeChooseDialog::uncheckExtraButton(QAbstractButton *click_button)
 {
     QAbstractButton *first = nullptr;
-    QList<QAbstractButton *> buttons = group->buttons();
-    foreach (QAbstractButton *button, buttons) {
-        if (!button->isChecked())
+    foreach (QAbstractButton *button, group->buttons()) {
+        if (click_button==button||!button->isChecked())
             continue;
 
-        if (button == click_button)
-            continue;
-
-        if (first == nullptr)
-            first = button;
-        else {
+		if(first){
             first->setChecked(false);
             break;
-        }
+		}else
+            first = button;
     }
 }
 

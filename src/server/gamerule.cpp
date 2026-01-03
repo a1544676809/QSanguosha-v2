@@ -993,17 +993,19 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             }
         }
 
-        int hj = damage.ignore_hujia?0:damage.to->getHujia();
-		if(hj>0) damage.to->loseHujia(qMin(hj, damage.damage));
+        int hujia = damage.ignore_hujia?0:damage.to->getHujia();
+		if(hujia > 0){
+			hujia = qMin(hujia, damage.damage);
+			damage.to->loseHujia(hujia);
+		}
 
         JsonArray arg;
-        arg << damage.to->objectName() << -damage.damage << damage.nature << hj;
+        arg << damage.to->objectName() << -damage.damage << damage.nature << hujia;
         room->doBroadcastNotify(QSanProtocol::S_COMMAND_CHANGE_HP, arg);
-        hj -= damage.damage;
 
-        if (hj != 0){
+        if (damage.damage > hujia){
             room->setTag("HpChangedData", data);
-            room->setPlayerProperty(damage.to, "hp", damage.to->getHp()+hj);
+            room->setPlayerProperty(damage.to, "hp", damage.to->getHp()+hujia-damage.damage);
 		}
         room->getThread()->delay(Config.AIDelay/3);
         break;
@@ -1318,16 +1320,6 @@ void GameRule::changeGeneral1v1(ServerPlayer *player) const
     room->revivePlayer(player);
     room->changeHero(player, new_general, true, true);
 
-    const General *general = player->getGeneral();
-    //Q_ASSERT(general != nullptr);
-
-    if (general->getKingdoms().contains("+")) {
-        room->setPlayerProperty(player, "kingdom", room->askForKingdom(player, general->objectName() + "_ChooseKingdom"));
-    } else {
-        if (general->getKingdom() == "god")
-            room->setPlayerProperty(player, "kingdom", room->askForKingdom(player));
-    }
-
     room->addPlayerHistory(player, ".");
 
     //if (player->getKingdom() != player->getGeneral()->getKingdom())
@@ -1381,16 +1373,6 @@ void GameRule::changeGeneralXMode(ServerPlayer *player) const
 
     room->revivePlayer(player);
     room->changeHero(player, general_name, true, true);
-
-    const General *general = player->getGeneral();
-    //Q_ASSERT(general != nullptr);
-
-    if (general->getKingdoms().contains("+")) {
-        room->setPlayerProperty(player, "kingdom", room->askForKingdom(player, general->objectName() + "_ChooseKingdom"));
-    } else {
-        if (general->getKingdom() == "god")
-            room->setPlayerProperty(player, "kingdom", room->askForKingdom(player));
-    }
 
     room->addPlayerHistory(player, ".");
 
@@ -2049,10 +2031,6 @@ void BasaraMode::generalShowed(ServerPlayer *player, QString general_name) const
     room->notifyProperty(player, player, "basara_generals");
     if (player->getGeneralName() == "anjiang") {
         room->changeHero(player, general_name, false, false, false, false);
-        QString k = player->getGeneral()->getKingdoms();
-        if (k.contains("+")) k = room->askForKingdom(player, general_name + "_ChooseKingdom");
-        else if(k=="god") k = room->askForKingdom(player);
-		room->setPlayerProperty(player, "kingdom", k);
         if (Config.EnableHegemony)
             room->setPlayerProperty(player, "role", getMappedRole(player->getKingdom()));
     } else

@@ -192,54 +192,64 @@ QString General::getPackage() const
     return ""; // avoid null pointer exception;
 }
 
+static QHash<QString, QString> skill_strs;
+static QHash<QString, QString> general_strs;
+
 QString General::getSkillDescription(bool include_name) const
 {
-    QString description;
-	QStringList relateds = getRelatedSkillNames();
-    foreach (const Skill *skill, getVisibleSkillList()) {
-		description += QString("<b>%1</b>：%2<br/><br/>").arg(Sanguosha->translate(skill->objectName())).arg(skill->getDescription());
-		if(skill->getWakedSkills().isEmpty()) continue;
-		foreach (QString sk, skill->getWakedSkills().split(",")) {
-            if (relateds.contains(sk)) continue;
-			relateds << sk;
-        }
-    }
-
-    foreach (const QString &skill_name, relateds) {
-		if(hasSkill(skill_name)) continue;
-		const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (skill && skill->isVisible())
-			description += QString("<font color=\"#01A5AF\"><b>%1</b>：%2</font><br/><br/>").arg(Sanguosha->translate(skill_name)).arg(skill->getDescription());
-    }
+    QString description = skill_strs.value(objectName(),"");
+	if(description.isEmpty()){
+		QStringList relateds = getRelatedSkillNames();
+		foreach (const Skill *skill, getVisibleSkillList()) {
+			description += QString("<b>%1</b>：%2<br/><br/>").arg(Sanguosha->translate(skill->objectName())).arg(skill->getDescription());
+			if(skill->getWakedSkills().isEmpty()) continue;
+			foreach (QString sk, skill->getWakedSkills().split(",")) {
+				if (relateds.contains(sk)) continue;
+				relateds << sk;
+			}
+		}
+	
+		foreach (QString skill_name, relateds) {
+			if(hasSkill(skill_name)) continue;
+			const Skill *skill = Sanguosha->getSkill(skill_name);
+			if (skill && skill->isVisible())
+				description += QString("<font color=\"#01A5AF\"><b>%1</b>：%2</font><br/><br/>").arg(Sanguosha->translate(skill_name)).arg(skill->getDescription());
+		}
+		skill_strs[objectName()] = description;
+	}
 
     if (include_name) {
-        QStringList kins = kingdom.split("+");
-        QString name, str = Sanguosha->getKingdomColor(kins.first()).name();
-        foreach (QString kin, kins)
-            name.append(QString("<img src='image/kingdom/icon/%1.png'/>").arg(kin));
-        name.append(QString("     <font color=%1><b>%2</b></font>     ").arg(str).arg(Sanguosha->translate(objectName())));
-
-        QString gender("  <img src='image/gender/%1.png' height=17/>  ");
-        if (isMale()) name.append(gender.arg("male"));
-        else if (isFemale()) name.append(gender.arg("female"));
-        else if (isNeuter()) name.append(gender.arg("neuter"));
-        else if (isSexless()) name.append(gender.arg("sexless"));
-
-        int start_hp = getStartHp();
-		for (int i = 0; i < start_hp; i++)
-			name.append("<img src='image/system/magatamas/5.png' height=12/>");
-		for (int i = 0; i < max_hp - start_hp; i++)
-			name.append("<img src='image/system/magatamas/0.png' height=12/>");
-		for (int i = 0; i < getStartHujia(); i++)
-			name.append("<img src='image/mark/@HuJia.png' height=17/>");
-
-        name.append("<br/><br/>");
-
-        str = Sanguosha->translate("information:" + objectName());
-        if (str.contains("information:")&&objectName().contains("_"))
-            str = Sanguosha->translate("information:" + objectName().split("_").last());
-        if (!str.contains("information:"))
-            name.append(QString("<font color=\"#045b58\">%1</font><br/><br/>").arg(str));
+		QString name = general_strs.value(objectName(),"");
+		if(name.isEmpty()){
+			QStringList kins = kingdom.split("+");
+			QString str = Sanguosha->getKingdomColor(kins.first()).name();
+			foreach (QString kin, kins)
+				name.append(QString("<img src='image/kingdom/icon/%1.png'/>").arg(kin));
+			name.append(QString("     <font color=%1><b>%2</b></font>     ").arg(str).arg(Sanguosha->translate(objectName())));
+	
+			QString gender("  <img src='image/gender/%1.png' height=17/>  ");
+			if (isMale()) name.append(gender.arg("male"));
+			else if (isFemale()) name.append(gender.arg("female"));
+			else if (isNeuter()) name.append(gender.arg("neuter"));
+			else if (isSexless()) name.append(gender.arg("sexless"));
+	
+			int start_hp = getStartHp();
+			for (int i = 0; i < start_hp; i++)
+				name.append("<img src='image/system/magatamas/5.png' height=12/>");
+			for (int i = 0; i < max_hp - start_hp; i++)
+				name.append("<img src='image/system/magatamas/0.png' height=12/>");
+			for (int i = 0; i < getStartHujia(); i++)
+				name.append("<img src='image/mark/@HuJia.png' height=17/>");
+	
+			name.append("<br/><br/>");
+	
+			str = Sanguosha->translate("information:" + objectName());
+			if (str.contains("information:")&&objectName().contains("_"))
+				str = Sanguosha->translate("information:" + objectName().split("_").last());
+			if (!str.contains("information:"))
+				name.append(QString("<font color=\"#045b58\">%1</font><br/><br/>").arg(str));
+			general_strs[objectName()] = name;
+		}
         description.prepend(name);
     }
 	description.replace("\n", "<br/>");

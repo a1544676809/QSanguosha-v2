@@ -29062,8 +29062,14 @@ public:
 			}
 			if(use.card->hasFlag("mohuaUse")){
 				room->setPlayerMark(player,"guowu_two-PlayClear",0);
-				foreach (ServerPlayer *q, room->getAlivePlayers())
+				QString c2p = player->property("mohuaCP").toString();
+				foreach (ServerPlayer *q, room->getAlivePlayers()){
 					room->setPlayerMark(q,"mohua_"+use.card->objectName(),0);
+					if(c2p.endsWith(q->objectName())){
+						use.from = q;
+						data.setValue(use);
+					}
+				}
 				if(player->getMark("mohuaUse_lun")<1){
 					player->addMark("mohuaUse_lun");
 					player->skillInvoked(objectName());
@@ -29080,7 +29086,6 @@ public:
 						if(player->isDead()) return false;
 						QStringList p2ts = p2t.split("+");
 						Card*dc = Sanguosha->cloneCard(p2ts[0]);
-						dc->deleteLater();
 						if(!dc->targetFixed()){
 							room->setPlayerMark(p,"guowu_two-PlayClear",1);
 							foreach (ServerPlayer *q, room->getAlivePlayers()){
@@ -29095,6 +29100,7 @@ public:
 							foreach (ServerPlayer *q, room->getAlivePlayers())
 								room->setPlayerMark(q,"mohua_"+p2ts[0],0);
 						}
+						dc->deleteLater();
 						if(p->isDead()||use.card==nullptr) break;
 						int n = 0;
 						foreach (ServerPlayer *t, use.to){

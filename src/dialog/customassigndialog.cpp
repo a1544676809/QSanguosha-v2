@@ -868,10 +868,13 @@ void CustomAssignDialog::removePileCard()
     }
 }
 
+static GeneralAssignDialog *dialog = nullptr;
+
 void CustomAssignDialog::doGeneralAssign()
 {
     choose_general2 = false;
-    GeneralAssignDialog *dialog = new GeneralAssignDialog(this);
+	if(dialog==nullptr)
+		dialog = new GeneralAssignDialog(this);
 
     connect(dialog, SIGNAL(accepted()), this, SLOT(accept()));
     connect(dialog, SIGNAL(general_chosen(QString)), this, SLOT(getChosenGeneral(QString)));
@@ -881,7 +884,8 @@ void CustomAssignDialog::doGeneralAssign()
 void CustomAssignDialog::doGeneralAssign2()
 {
     choose_general2 = true;
-    GeneralAssignDialog *dialog = new GeneralAssignDialog(this, true);
+	if(dialog==nullptr)
+		dialog = new GeneralAssignDialog(this);
 
     connect(dialog, SIGNAL(accepted()), this, SLOT(accept()));
     connect(dialog, SIGNAL(general_chosen(QString)), this, SLOT(getChosenGeneral(QString)));
@@ -941,8 +945,7 @@ void CustomAssignDialog::clearGeneral2()
 void CustomAssignDialog::getChosenGeneral(QString name)
 {
     if (choose_general2) {
-        const General *general2 = Sanguosha->getGeneral(name);
-        QPixmap pixmap = G_ROOM_SKIN.getGeneralPixmap(general2->objectName(), QSanRoomSkin::S_GENERAL_ICON_SIZE_TINY);
+        QPixmap pixmap = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::S_GENERAL_ICON_SIZE_TINY);
         pixmap = pixmap.scaled(G_COMMON_LAYOUT.m_tinyAvatarSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         general_label2->setPixmap(pixmap);
         if (list->currentItem())
@@ -1556,7 +1559,8 @@ bool CustomAssignDialog::save(QString path)
 
 //---------------------------------------
 
-GeneralAssignDialog::GeneralAssignDialog(QWidget *parent, bool can_ban) : QDialog(parent)
+GeneralAssignDialog::GeneralAssignDialog(QWidget *parent, bool can_ban)
+ : QDialog(parent)
 {
     setWindowTitle(tr("Mini choose generals"));
 
@@ -1821,7 +1825,7 @@ void SkillAssignDialog::changeSkillInfo()
 
 void SkillAssignDialog::selectSkill()
 {
-    GeneralAssignDialog *dialog = new GeneralAssignDialog(this);
+    static GeneralAssignDialog *dialog = new GeneralAssignDialog(this);
 
     connect(dialog, SIGNAL(general_chosen(QString)), this, SLOT(getSkillFromGeneral(QString)));
     dialog->exec();

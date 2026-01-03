@@ -874,28 +874,25 @@ void ServerPlayer::gainHujia(int n, int max_num)
 {
 	if (n <= 0) return;
 
-	int num = n, hujia = getHujia();
 	if (max_num > 0) {
+		int hujia = getHujia();
 		if (hujia >= max_num) return;
-		if (hujia + n > max_num)
-			num = max_num - hujia;
+		n = qMin(n,max_num-hujia);
 	}
 
-	QVariant data = num;
+	QVariant data = n;
 	if (room->getThread()->trigger(GainHujia, room, this, data)) return;
 
-	num = data.toInt();
-	if (num <= 0) return;
-
-	int value = getHujia() + num;
+	n = data.toInt();
+	if (n <= 0) return;
 
 	LogMessage log;
 	log.type = "#GetHujia";
 	log.from = this;
-	log.arg = QString::number(num);
+	log.arg = QString::number(n);
 
 	room->sendLog(log);
-	room->setPlayerMark(this, "@HuJia", value);
+	room->setPlayerMark(this, "@HuJia", getHujia()+n);
 
 	room->getThread()->trigger(GainedHujia, room, this, data);
 }
@@ -907,22 +904,18 @@ void ServerPlayer::loseHujia(int n)
 	QVariant data = n;
 	if (room->getThread()->trigger(LoseHujia, room, this, data)) return;
 
-	int num = data.toInt();
-	if (num <= 0) return;
+	n = data.toInt();
+	if (n <= 0) return;
 
-	int value = getHujia() - num;
-	if (value < 0) {
-		value = 0;
-		num = getHujia();
-	}
+	n = qMin(n,getHujia());
 
 	LogMessage log;
 	log.type = "#LoseHuJia";
 	log.from = this;
-	log.arg = QString::number(num);
+	log.arg = QString::number(n);
 
 	room->sendLog(log);
-	room->setPlayerMark(this, "@HuJia", value);
+	room->setPlayerMark(this, "@HuJia", getHujia()-n);
 
 	room->getThread()->trigger(LostHujia, room, this, data);
 }

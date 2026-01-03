@@ -115,7 +115,7 @@ public:
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if (player->getPhase() == Player::Play && player->getMark(objectName()) >= player->getHp()) {
+        if (player->getPhase() == Player::Play && player->getMark("jingce-Clear") >= player->getHp()) {
             if (room->askForSkillInvoke(player, objectName())) {
                 room->broadcastSkillInvoke(objectName());
                 player->drawCards(2, objectName());
@@ -1338,7 +1338,7 @@ class OLJingce : public TriggerSkill
 public:
     OLJingce() : TriggerSkill("oljingce")
     {
-        events << PreCardUsed << PreCardResponded << EventPhaseEnd << EventPhaseChanging;
+        events << PreCardUsed << PreCardResponded << EventPhaseEnd;
         frequency = Frequent;
         global = true;
     }
@@ -1347,17 +1347,14 @@ public:
     {
         if (event == EventPhaseEnd) {
             if (player->getPhase() != Player::Play) return false;
-            QStringList list = player->tag["oljingce_type"].toStringList();
-            if (list.isEmpty()) return false;
-            player->tag.remove("oljingce_type");
-            if (!player->hasSkill(this) || !player->askForSkillInvoke(this)) return false;
+            int n = 0;
+			foreach (QString m, player->getMarkNames()) {
+				if(m.contains("oljingce_type")) n++;
+			}
+            if (n<1) return false;
+            if (!player->hasSkill(objectName()) || !player->askForSkillInvoke(objectName())) return false;
             room->broadcastSkillInvoke(objectName());
-            player->drawCards(list.length(), objectName());
-        } else if (event == EventPhaseChanging) {
-            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to != Player::NotActive) return false;
-            player->tag.remove("oljingce_suits");
-            player->tag.remove("oljingce_type");
+            player->drawCards(n, objectName());
         }else {
             if (player->getPhase() != Player::Play) return false;
             const Card *card = nullptr,*used_card = nullptr;
@@ -1375,17 +1372,11 @@ public:
                 used_card = res.m_card;
             }
             if (used_card != nullptr) {
-                QStringList list = player->tag["oljingce_type"].toStringList();
-                if (!list.contains(used_card->getType())) {
-                    list << used_card->getType();
-                    player->tag["oljingce_type"] = list;
-                }
+				player->addMark(used_card->getSuitString()+"oljingce_type-Clear");
             }
             if (card != nullptr) {
-                QStringList list = player->tag["oljingce_suits"].toStringList();
-                if (!list.contains(card->getSuitString())) {
-                    list << card->getSuitString();
-                    player->tag["oljingce_suits"] = list;
+                if (player->getMark(card->getSuitString()+"oljingce_suit-Clear")<1) {
+                    player->addMark(card->getSuitString()+"oljingce_suit-Clear");
                     room->addPlayerMark(player, "oljingce_maxcard-Clear");
                 }
             }

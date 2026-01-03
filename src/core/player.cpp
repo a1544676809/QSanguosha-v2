@@ -1139,6 +1139,18 @@ QString Player::getPileName(int card_id) const
         if (piles[pile_name].contains(card_id))
             return pile_name;
     }
+    foreach (const Card *h, handcards) {
+        if (h->getId() == card_id)
+            return "hand_area";
+    }
+    foreach (const EquipCard *e, equips) {
+        if (e->getId() == card_id)
+            return "equip_area";
+    }
+    foreach (const Card *j, judging_area) {
+        if (j->getId() == card_id)
+            return "judge_area";
+    }
     return "";
 }
 
@@ -1270,11 +1282,13 @@ QStringList Player::getAcquiredSkills() const
 QString Player::getSkillDescription() const
 {
     QString description;
-    QStringList waked_skillList;
+    QStringList relateds;
 	const General *general = getGeneral();
-	if (general) waked_skillList << general->getRelatedSkillNames();
+	if (general&&general->objectName()!="anjiang")
+		relateds << general->getRelatedSkillNames();
 	general = getGeneral2();
-	if (general) waked_skillList << general->getRelatedSkillNames();
+	if (general&&general->objectName()!="anjiang")
+		relateds << general->getRelatedSkillNames();
     QList<const Skill *> basara_list;
     if (getGeneralName() == "anjiang" || getGeneral2Name() == "anjiang") {
         foreach (QString basara_gen, property("basara_generals").toString().split("+")) {
@@ -1290,16 +1304,15 @@ QString Player::getSkillDescription() const
         description += QString("<b>%1</b>：%2<br/><br/>").arg(Sanguosha->translate(skill->objectName())).arg(desc);
 		desc = skill->getWakedSkills();
 		if(desc.isEmpty()) continue;
-		waked_skillList << desc.split(",");
+		relateds << desc.split(",");
     }
-	foreach (QString sk_name, waked_skillList) {
-		if (hasSkill(sk_name, true)) continue;
-		const Skill *sk = Sanguosha->getSkill(sk_name);
-		if (sk&&sk->isVisible()){
-			QString new_desc = sk->getDescription(this);
-			if (description.contains(new_desc)) continue;
-			description += QString("<font color=\"#01A5AF\"><b>%1</b>：%2</font><br/><br/>").arg(Sanguosha->translate(sk_name)).arg(new_desc);
-		}
+	while(relateds.length()>0){
+		QString sn = relateds.first();
+		relateds.removeAll(sn);
+		if(hasSkill(sn, true)) continue;
+		const Skill *sk = Sanguosha->getSkill(sn);
+		if (sk&&sk->isVisible())
+			description += QString("<font color=\"#01A5AF\"><b>%1</b>：%2</font><br/><br/>").arg(Sanguosha->translate(sn)).arg(sk->getDescription(this));
 	}
     if (description.isEmpty()) description = tr("No skills");
 	else description.replace("\n", "<br/>");
@@ -1351,11 +1364,11 @@ void Player::removeCardLimitation(const QString &limit_list, const QString &patt
 
 void Player::clearCardLimitation(bool single_turn)
 {
-    static QList<Card::HandlingMethod> limit_type;
+    /*static QList<Card::HandlingMethod> limit_type;
 	if(limit_type.isEmpty())
 		limit_type << Card::MethodUse << Card::MethodResponse << Card::MethodDiscard
-        << Card::MethodRecast << Card::MethodPindian << Card::MethodIgnore << Card::MethodEffect;
-    foreach(Card::HandlingMethod method, limit_type){
+        << Card::MethodRecast << Card::MethodPindian << Card::MethodIgnore << Card::MethodEffect;*/
+    foreach(Card::HandlingMethod method, card_limitation.keys()){
         foreach (QString pattern, card_limitation[method]) {
             if (!single_turn || pattern.endsWith("$1"))
                 card_limitation[method].removeOne(pattern);

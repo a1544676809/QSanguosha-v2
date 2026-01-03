@@ -1102,7 +1102,8 @@ public:
         if (list.isEmpty()) return;
         qShuffle(list);
         n = qMin(n, list.length());
-        QStringList huashens = zuoci->tag["Huashens"].toStringList();
+        QStringList huashens = zuoci->property("Huashens").toString().split("+");
+		if(zuoci->property("Huashens").toString().isEmpty()) huashens.clear();
 
         QStringList acquired = list.mid(0, n);
         foreach (QString name, acquired) {
@@ -1113,7 +1114,7 @@ public:
                     room->getThread()->addTriggerSkill(skill);
             }
         }
-        zuoci->tag["Huashens"] = huashens;
+		room->setPlayerProperty(zuoci,"Huashens",huashens.join("+"));
 
         QStringList hidden;
         for (int i = 0; i < n; i++) hidden << "unknown";
@@ -1148,8 +1149,10 @@ public:
                 all << p->tag["1v1Arrange"].toStringList();
         }
         QSet<QString> huashen_set, room_set;
-        foreach(QString huashen, zuoci->tag["Huashens"].toStringList())
+        foreach(QString huashen, zuoci->property("Huashens").toString().split("+")){
+			if(huashen.isEmpty()) continue;
             huashen_set << huashen;
+		}
         foreach (ServerPlayer *player, room->getAlivePlayers()) {
             QString name = player->getGeneralName();/*
             if (Sanguosha->isGeneralHidden(name)) {
@@ -1186,7 +1189,8 @@ public:
         if (!huashen_skill.isEmpty())
             ac_dt_list.append("-" + huashen_skill);
 
-        QStringList huashens = zuoci->tag["Huashens"].toStringList();
+        QStringList huashens = zuoci->property("Huashens").toString().split("+");
+		if(zuoci->property("Huashens").toString().isEmpty()) huashens.clear();
         if (huashens.isEmpty()) return;
 
         QStringList skill_names;
@@ -1282,7 +1286,7 @@ HuashenDialog::HuashenDialog()
 void HuashenDialog::popup()
 {
     QList<const General *> huashens;
-    foreach(QString huashen, Self->tag["Huashens"].toStringList())
+    foreach(QString huashen, Self->property("Huashens").toString().split("+"))
         huashens << Sanguosha->getGeneral(huashen);
 
     fillGenerals(huashens);
@@ -1331,7 +1335,7 @@ public:
         QString huashen_skill = player->tag["HuashenSkill"].toString();
         if (!huashen_skill.isEmpty())
             room->detachSkillFromPlayer(player, huashen_skill, false, true);
-        player->tag.remove("Huashens");
+		room->setPlayerProperty(player,"Huashens","");
         room->setPlayerMark(player, "@huashen", 0);
     }
 };

@@ -5860,9 +5860,9 @@ public:
 	{
 	}
 
-	bool viewFilter(const QList<const Card *> &cards, const Card *) const
+	bool viewFilter(const QList<const Card *> &, const Card *) const
 	{
-		return cards.length()<=Self->getMark("zhujiuUseAnaleptic-Clear");
+		return true;//cards.length()<=Self->getMark("zhujiuUseAnaleptic-Clear");
 	}
 
 	const Card *viewAs(const QList<const Card *> &cards) const
@@ -5877,13 +5877,14 @@ public:
 	bool isEnabledAtResponse(const Player *player, const QString &pattern) const
 	{
 		return pattern.contains("analeptic")&&player->getMark("zhujiuBan-Clear")<1
-		&&player->getCardCount()>0;
+		&&Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE
+		&&player->getCardCount()>player->getMark("zhujiuUseAnaleptic-Clear");
 	}
 
 	bool isEnabledAtPlay(const Player *player) const
 	{
-		return player->getCardCount()>0&&player->getMark("zhujiuBan-Clear")<1
-		&&Analeptic::IsAvailable(player);
+		return player->getCardCount()>player->getMark("zhujiuUseAnaleptic-Clear")
+		&&player->getMark("zhujiuBan-Clear")<1&&Analeptic::IsAvailable(player);
 	}
 };
 
@@ -26900,7 +26901,7 @@ class Tingji : public TriggerSkill
 public:
 	Tingji() : TriggerSkill("tingji")
 	{
-		events << CardUsed << HpChanged << MaxHpChanged << EventPhaseChanging;
+		events << CardUsed << HpChanged << MaxHpChanged << EventPhaseChanging << EventLoseSkill << EventAcquireSkill;
 		frequency = Compulsory;
 	}
 	bool triggerable(const ServerPlayer *target) const
@@ -26933,23 +26934,42 @@ public:
 				}
 			}else if(change.to==Player::RoundStart&&player->hasSkill(objectName())){
 				QStringList has;
-				foreach(ServerPlayer *p, room->getOtherPlayers(player)){
-					if(p->isWounded()) continue;
-					has << p->objectName();
+				foreach(ServerPlayer *p, room->getAlivePlayers()){
+					if(player==p||p->isWounded()) continue;
 					room->insertAttackRangePair(player,p);
+					has << p->objectName();
+				}
+				player->tag["tingjiRange"] = has;
+			}
+		}else if(event==EventLoseSkill){
+			if(data.toString()==objectName()){
+				QStringList has = player->tag["tingjiRange"].toStringList();
+				player->tag.remove("tingjiRange");
+				foreach(ServerPlayer *p, room->getAlivePlayers()){
+					if(has.contains(p->objectName()))
+						room->removeAttackRangePair(player,p);
+				}
+			}
+		}else if(event==EventAcquireSkill){
+			if(data.toString()==objectName()&&player->hasSkill(objectName())){
+				QStringList has;
+				foreach(ServerPlayer *p, room->getAlivePlayers()){
+					if(player==p||p->isWounded()) continue;
+					room->insertAttackRangePair(player,p);
+					has << p->objectName();
 				}
 				player->tag["tingjiRange"] = has;
 			}
 		}else{
-			foreach(ServerPlayer *p, room->getOtherPlayers(player)){
-				if(p->hasFlag("CurrentPlayer")&&p->hasSkill(objectName())){
+			foreach(ServerPlayer *p, room->getAlivePlayers()){
+				if(player!=p&&p->hasFlag("CurrentPlayer")){
 					QStringList has = p->tag["tingjiRange"].toStringList();
 					if(has.contains(player->objectName())){
 						if(player->isWounded()){
 							has.removeOne(player->objectName());
 							room->removeAttackRangePair(p,player);
 						}
-					}else if(!player->isWounded()){
+					}else if(!player->isWounded()&&p->hasSkill(objectName())){
 						has.append(player->objectName());
 						room->insertAttackRangePair(p,player);
 					}
@@ -26981,16 +27001,12 @@ public:
 			}
 		}else if(event==EventPhaseEnd){
 			if(player->getPhase()==Player::Play&&player->getMark("damage_point_play_phase")>0&&player->hasSkill(objectName())){
-				ServerPlayer *tp = room->askForPlayerChosen(player,room->getAlivePlayers(),objectName()+"$-1","xuanliu0",true,true);
-				if(tp){
+				ServerPlayer *tp = room->askForPlayerChosen(player,room->getOtherPlayers(player),objectName()+"$-1","xuanliu0",true,true);
+				while(tp&&tp->isAlive()){
 					tp->drawCards(1,objectName());
-					while(tp->getHandcardNum()>0){
-						const Card*c = room->askForUseCard(tp,".|.|.|hand","xuanliu1");
-						if(player->getMark(c->objectName()+"xuanliuUse-PlayClear")>0){
-							player->setMark(c->objectName()+"xuanliuUse-PlayClear",0);
-						}else
-							break;
-					}
+					const Card*c = room->askForUseCard(tp,".|.|.|hand","xuanliu1");
+					if(c==nullptr||player->getMark(c->objectName()+"xuanliuUse-PlayClear")<1)
+						break;
 				}
 			}
 		}
@@ -27439,7 +27455,10 @@ bool YinglveCard::targetFilter(const QList<const Player *> &targets, const Playe
 void YinglveCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
 	foreach(ServerPlayer *p, targets){
-		QString choice = room->askForChoice(source,"yinglve","1+2",QVariant::fromValue(p));
+		QStringList choices;
+		if(source->getMark("1yinglve-PlayClear")<1) choices << "1";
+		if(source->getMark("2yinglve-PlayClear")<1) choices << "2";
+		QString choice = room->askForChoice(source,"yinglve",choices.join("+"),QVariant::fromValue(p));
 		room->addPlayerMark(source,choice+"yinglve-PlayClear");
 		if(choice=="1"){
 			room->loseHp(p,1,true,source,"yinglve");

@@ -48,7 +48,7 @@ void CardItem::setCard(const Card *card)
     if (!card) return;
 	m_cardId = card->getId();
 	const Card *c = Sanguosha->getCard(m_cardId);
-	if(c){
+	if(c!=nullptr){
 		if(c->isKindOf("Xumou")) return;
 		if(card->objectName().contains("_zhizhe_")) card = c;
 	}
@@ -124,12 +124,12 @@ QAbstractAnimation *CardItem::getGoBackAnimation(bool doFade, bool smoothTransit
     if (m_currentAnimation != nullptr) {
         m_currentAnimation->stop();
         delete m_currentAnimation;
-        m_currentAnimation = nullptr;
     }
     QPropertyAnimation *goback = new QPropertyAnimation(this, "pos");
-    goback->setEndValue(home_pos);
     goback->setEasingCurve(QEasingCurve::OutQuad);
     goback->setDuration(duration);
+    goback->setEndValue(home_pos);
+	m_currentAnimation = goback;
 
     if (doFade) {
         QParallelAnimationGroup *group = new QParallelAnimationGroup;
@@ -147,8 +147,7 @@ QAbstractAnimation *CardItem::getGoBackAnimation(bool doFade, bool smoothTransit
         group->addAnimation(disappear);
 
         m_currentAnimation = group;
-    } else
-        m_currentAnimation = goback;
+    }
     m_animationMutex.unlock();
     connect(m_currentAnimation, SIGNAL(finished()), this, SIGNAL(movement_animation_finished()));
     connect(m_currentAnimation, SIGNAL(destroyed()), this, SLOT(currentAnimationDestroyed()));

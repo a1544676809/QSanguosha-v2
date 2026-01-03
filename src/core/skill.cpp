@@ -169,17 +169,15 @@ QString Skill::getDescription(const Player *target) const
 	else if (des_src.startsWith("[NoAutoRep]")) return des_src.mid(11);
 
 	QString mark = getLimitMark();
-	if (!mark.isEmpty()) {
-		mark = "<img src=\"image/mark/" + mark + ".png\">";
-		if (!des_src.startsWith(mark)) des_src.prepend(mark);
-	}
+	if (mark!="")
+		des_src.prepend("<img src=\"image/mark/" + mark + ".png\">");
 	if (Config.value("AutoSkillTypeColorReplacement").toBool()) {
 		QMap<QString, QColor> colorMap = Sanguosha->getSkillTypeColorMap();
 		foreach (QString skill_type, colorMap.keys()) {
 			mark = Sanguosha->translate(skill_type);
 			if(des_src.contains(mark))
 				des_src.replace(mark, QString("<font color=%1><b>%2</b></font>").arg(colorMap[skill_type].name()).arg(mark));
-		}/*
+		}
 		static QStringList skillNames;
 		if(skillNames.isEmpty()){
 			foreach (QString sn, Sanguosha->getSkillNames()) {
@@ -190,15 +188,17 @@ QString Skill::getDescription(const Player *target) const
 		foreach (QString snt, skillNames) {
 			if(des_src.contains(snt))
 				des_src.replace(QString("“%1”").arg(snt), QString("“<b>%1</b>”").arg(snt));
-		}*/
+		}
 	}
 	if (Config.value("AutoSuitReplacement").toBool()) {
 		for (int i = 0; i < 4; i++) {
 			QString suit = Card::Suit2String((Card::Suit)i);
 			mark = Sanguosha->translate(suit + "_char");
-			QString red_char = QString("<font color=red>%1</font>").arg(mark);
-			if (i < 2) red_char = mark;
-			des_src.replace(mark, red_char);
+			QString red_char = mark;
+			if (i > 1){
+				red_char = QString("<font color=red>%1</font>").arg(mark);
+				des_src.replace(mark, red_char);
+			}
 			des_src.replace(Sanguosha->translate(suit), red_char);
 		}
 	}

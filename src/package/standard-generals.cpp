@@ -144,7 +144,11 @@ bool TuxiCard::targetFilter(const QList<const Player *> &targets, const Player *
 
 void TuxiCard::onEffect(CardEffectStruct &effect) const
 {
-    effect.to->setFlags("TuxiTarget");
+	if(effect.from->isDead()) return;
+    effect.from->addMark("TuxiTarget");
+    Room *room = effect.to->getRoom();
+	int id = room->askForCardChosen(effect.from,effect.to,"h","tuxi");
+	if(id>=0) room->obtainCard(effect.from,id,false);
 }
 
 FanjianCard::FanjianCard()
@@ -649,17 +653,14 @@ public:
         foreach(ServerPlayer *p, room->getOtherPlayers(zhangliao)){
             if (p->getHandcardNum() >= zhangliao->getHandcardNum())
                 num++;
-            p->setFlags("-TuxiTarget");
 		}
 		num = qMin(num, n);
 
         if (num > 0) {
-            room->setPlayerMark(zhangliao, "tuxi", num);
-            if (room->askForUseCard(zhangliao, "@@tuxi", "@tuxi-card:::" + QString::number(num))) {
-                foreach(ServerPlayer *p, room->getOtherPlayers(zhangliao))
-                    if (p->hasFlag("TuxiTarget")) n--;
-            } else
-                room->setPlayerMark(zhangliao, "tuxi", 0);
+            zhangliao->setMark("TuxiTarget",0);
+			room->setPlayerMark(zhangliao, "tuxi", num);
+            if (room->askForUseCard(zhangliao, "@@tuxi", "@tuxi-card:::" + QString::number(num)))
+				n -= zhangliao->getMark("TuxiTarget");
         }
 		return n;
     }

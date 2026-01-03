@@ -18,7 +18,7 @@
 #include "record-analysis.h"
 #include "mountain.h"
 #include "bubblechatbox.h"
-//#include "yjcm2012.h"
+#include "mountain.h"
 //#include "clientplayer.h"
 #include "clientstruct.h"
 #include "photo.h"
@@ -120,10 +120,6 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	miscellaneous_menu = new QMenu(main_window);
 
 	change_general_menu = new QMenu(main_window);
-	QAction *action = change_general_menu->addAction(tr("Change general ..."));
-	FreeChooseDialog *general_changer = new FreeChooseDialog("", main_window);
-	connect(action, SIGNAL(triggered()), general_changer, SLOT(exec()));
-	connect(general_changer, SIGNAL(general_chosen(QString)), this, SLOT(changeGeneral(QString)));
 	to_change = nullptr;
 
 	m_add_robot_menu = new QMenu(main_window);
@@ -234,6 +230,11 @@ RoomScene::RoomScene(QMainWindow *main_window)
 		}
 		connect(ClientInstance, SIGNAL(arrange_started(QString)), this, SLOT(startArrange(QString)));
 
+		QAction *action = change_general_menu->addAction(tr("Change general ..."));
+		static FreeChooseDialog *general_changer = new FreeChooseDialog("", main_window);
+		connect(action, SIGNAL(triggered()), general_changer, SLOT(exec()));
+		connect(general_changer, SIGNAL(general_chosen(QString)), this, SLOT(changeGeneral(QString)));
+
 		arrange_button = nullptr;
 
 		if (ServerInfo.GameMode == "02_1v1") {
@@ -299,19 +300,6 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	m_timerLabel = new TimerLabel(this);
 	m_timerLabel->resize(60, 30);
 	m_timerLabel->setStyleSheet("background-color:transparent");  //变透明
-
-	QPushButton *button = new QPushButton;
-	button->setObjectName("ren_widget");
-	button->setProperty("private_pile", "true");
-	ren_widget = new QGraphicsProxyWidget(dashboard);
-	ren_widget->setObjectName("ren_widget");
-	ren_widget->setWidget(button);
-	button->setText("仁(%1)");
-	button->setToolTip("这里是显示具体卡牌的");
-	ren_widget->resize(70, 30);
-	ren_widget->setParent(this);
-	ren_widget->setZValue(10);
-	ren_widget->setVisible(false);
 
 	/*prompt_box = new Window(nullptr, QSize(480, 200));
 	prompt_box->setOpacity(0);
@@ -1143,7 +1131,6 @@ void RoomScene::updateTable()
 	guanxing_box9->setPos(m_tableCenterPos);
 
 	m_timerLabel->setPos(QPointF(width()*0.77, -1));
-	ren_widget->setPos(QPointF(width()*0.15, -height()*0.1));
 
 	/*if (nullptr != prompt_box_widget) {
 		QRectF promptBoxRect = prompt_box_widget->boundingRect();
@@ -1511,15 +1498,9 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
 		break;
 	}
 	case Qt::Key_F12: {
-		if (Self->hasSkills("huashen|olhuashen",true)) {
-			const Skill *huashen_skill = Sanguosha->getSkill("huashen");
-			if (!huashen_skill)
-				huashen_skill = Sanguosha->getSkill("olhuashen");
-			if (huashen_skill) {
-				HuashenDialog *dialog = qobject_cast<HuashenDialog *>(huashen_skill->getDialog());
-				if (dialog) dialog->popup();
-			}
-		}
+		if (Self->property("Huashens").toString().isEmpty()) break;
+		static HuashenDialog *dialog = new HuashenDialog;
+		dialog->popup();
 		break;
 	}
 
@@ -2158,13 +2139,23 @@ bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 			const Card*c = Sanguosha->getEngineCard(id);
 			if(c) Rens << c->getLogName();
 		}
+		if(ren_widget==nullptr){
+			QPushButton *button = new QPushButton;
+			button->setObjectName("ren_widget");
+			button->setProperty("private_pile", "true");
+			ren_widget = new QGraphicsProxyWidget(dashboard);
+			ren_widget->setObjectName("ren_widget");
+			ren_widget->setWidget(button);
+			ren_widget->resize(70, 30);
+			ren_widget->setParent(this);
+			ren_widget->setZValue(10);
+			ren_widget->setPos(QPointF(width()*0.15, -height()*0.1));
+		}
 		ren_widget->setVisible(true);
 		QPushButton *button = (QPushButton *)ren_widget->widget();
 		button->setText(QString("仁（%1）").arg(Rens.length()));
 		button->setToolTip(Rens.join("<br/>"));
-		ren_widget->setWidget(button);
-		QString length = QString::number(move.card_ids.length()), join = ListI2S(move.card_ids).join("+");
-		log_box->appendLog("$addRenPile", move.reason.m_playerId, QStringList(), join, length, "ren_pile");
+		log_box->appendLog("$addRenPile", move.reason.m_playerId, QStringList(), ListI2S(move.card_ids).join("+"), QString::number(move.card_ids.length()), "ren_pile");
 	}
 	if (!isLost && move.from_place == Player::PlaceTable) {
 		QList<int> ids;
@@ -2184,9 +2175,7 @@ bool RoomScene::_processCardsMove(CardsMoveStruct &move, bool isLost)
 			QPushButton *button = (QPushButton *)ren_widget->widget();
 			button->setText(QString("仁（%1）").arg(Rens.length()));
 			button->setToolTip(Rens.join("<br/>"));
-			ren_widget->setWidget(button);
-			QString join = ListI2S(ids).join("+");
-			log_box->appendLog("$removeRenPile", "", QStringList(), join, QString::number(ids.length()), "ren_pile");
+			log_box->appendLog("$removeRenPile", "", QStringList(), ListI2S(ids).join("+"), QString::number(ids.length()), "ren_pile");
 		}
 	}
 	/*_MoveCardsClassifier cls(move);
@@ -2215,8 +2204,8 @@ void RoomScene::getCards(int moveId, QList<CardsMoveStruct> card_moves)
 		foreach (CardItem *card, cards){
 			card->setFlag(QGraphicsItem::ItemIsMovable, false);
 			if (card_moves[i].card_ids.contains(card->getId())){
-				card->setEnabled(true);
 				card->setFootnote(_translateMovement(card_moves[i]));
+				card->setEnabled(true);
 				card->hideFootnote();
 			}else{
 				cards.removeOne(card);
@@ -3185,14 +3174,20 @@ void RoomScene::changeHp(const QString &who, int delta, int nature, int losthj)
 	else dashboard->update();
 	ClientPlayer *player = ClientInstance->getPlayer(who);
 	if (delta <= 0) {
-		if (nature<0)
-			Sanguosha->playSystemAudioEffect("hplost");
-		else{
+		if (losthj>0)
+			Sanguosha->playSystemAudioEffect("hujia");
+		if (nature<0){
+			if (losthj<=0)
+				Sanguosha->playSystemAudioEffect("hplost");
+			log_box->appendLog("#LoseHp", who, QStringList(), "", QString::number(-delta));
+		}else{
 			QString damage_effect = "injure3";
-			if(delta>=-1) damage_effect = "injure1";
-			else if(delta==-2) damage_effect = "injure2";
-			if(losthj>0) Sanguosha->playSystemAudioEffect("hujia");
-			else Sanguosha->playSystemAudioEffect(damage_effect);
+			if (delta>=-1)
+				damage_effect = "injure1";
+			else if (delta==-2)
+				damage_effect = "injure2";
+			if (losthj<=0)
+				Sanguosha->playSystemAudioEffect(damage_effect);
 			if (nature == DamageStruct::Fire){
 				doAnimation(S_ANIMATE_FIRE, QStringList() << who);
 				damage_effect.append("_fire");
@@ -3210,11 +3205,11 @@ void RoomScene::changeHp(const QString &who, int delta, int nature, int losthj)
 			}
 		}
 	} else {
-		if (nature != DamageStruct::Normal)
+		if (nature != 0)
 			Sanguosha->playSystemAudioEffect("recover");
 		log_box->appendLog("#Recover", who, QStringList(), "", QString::number(delta));
 	}
-	log_box->appendLog("#GetHp", who, QStringList(), "", QString::number(player->getHp() + losthj + delta), QString::number(player->getMaxHp()));
+	log_box->appendLog("#GetHp", who, QStringList(), "", QString::number(player->getHp()+delta+losthj), QString::number(player->getMaxHp()));
 }
 
 void RoomScene::changeMaxHp(const QString &who, int delta)
@@ -4547,31 +4542,21 @@ void RoomScene::doHuashen(const QString &, const QStringList &args)
 {
 	Q_ASSERT(args.length() >= 2);
 
-	QString name = args.first();
-	QStringList hargs = args.last().split(":");
-	bool owner = (hargs.first() != "unknown");
-
-	QVariantList huashen_list;
-	if (owner) huashen_list = Self->tag["Huashens"].toList();
-
 	QList<CardItem *> generals;
-	foreach (QString arg, hargs) {
-		if (owner) huashen_list << arg;
+	foreach (QString arg, args.last().split(":")) {
 		CardItem *item = new CardItem(arg);
 		item->setPos(m_tableCenterPos);
 		addItem(item);
 		generals.append(item);
 	}
 	CardsMoveStruct move;
-	move.to = ClientInstance->getPlayer(name);
+	move.to = ClientInstance->getPlayer(args.first());
 	move.from_place = Player::DrawPile;
 	move.to_place = Player::PlaceSpecial;
 	move.to_pile_name = "huashen";
 
 	GenericCardContainer *container = _getGenericCardContainer(Player::PlaceHand, move.to);
 	container->addCardItems(generals, move);
-
-	if (owner) Self->tag["Huashens"] = huashen_list;
 }
 
 void RoomScene::showIndicator(const QString &from, const QString &to)

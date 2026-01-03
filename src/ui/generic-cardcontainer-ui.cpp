@@ -402,7 +402,8 @@ void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
 		_m_privatePiles[mark_name]->setObjectName(mark_name);
 		_m_privatePiles[mark_name]->setWidget(button);
 
-        QString text, new_mark, dest, arg, arg2, arg3;
+        QStringList new_mark;
+		QString text, dest, arg, arg2, arg3;
         foreach (QString name, mark_name.mid(1).split("+")) {
             if (name.startsWith("#")) {
                 if (dest.isEmpty()) {
@@ -439,14 +440,14 @@ void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
             }else if ((name.endsWith("Clear") && name.contains("-")) || name.endsWith("-Keep")) {
                 name = name.split("-").first();
                 text.append(Sanguosha->translate(name));
-                new_mark.append(name).append("+");
+                new_mark.append(name);
             } else if (name.endsWith("_lun")) {
                 name.remove("_lun");
                 text.append(Sanguosha->translate(name));
-                new_mark.append(name).append("+");
+                new_mark.append(name);
             } else {
                 text.append(Sanguosha->translate(name));
-                new_mark.append(name).append("+");
+                new_mark.append(name);
             }
         }
 
@@ -456,11 +457,15 @@ void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
 
         if (mark_name.endsWith("+#tuoyu"))
             button->setToolTip(Sanguosha->translate(":tuoyuarea"));
-        else{
-			if (new_mark.endsWith("+"))
-				new_mark.chop(1);
-			text = Sanguosha->translate(":&" + new_mark);
-			if (text != ":&" + new_mark) {
+        else if(new_mark.length()>0){
+			text = Sanguosha->translate(":&" + new_mark.join("+"));
+			if (text.contains(":&")) {
+				if (!dest.isEmpty()) {
+					text = Sanguosha->translate(":&commonmarktooltip");
+					text.replace("%dest", ClientInstance->getPlayerName(dest));
+					button->setToolTip(text);
+				}
+			} else {
 				if (!dest.isEmpty()) text.replace("%dest", ClientInstance->getPlayerName(dest));
 				if (!arg.isEmpty()) text.replace("%arg", ClientInstance->getPlayerName(arg));
 				if (!arg2.isEmpty()) text.replace("%arg2", ClientInstance->getPlayerName(arg2));
@@ -468,12 +473,6 @@ void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
 				if (text.contains("%src+1")) text.replace("%src+1", QString::number(mark_num+1));
 				else text.replace("%src", QString::number(mark_num));
 				button->setToolTip(text);
-			} else {
-				if (!dest.isEmpty()) {
-					text = Sanguosha->translate(":&commonmarktooltip");
-					text.replace("%dest", ClientInstance->getPlayerName(dest));
-					button->setToolTip(text);
-				}
 			}
 		}
     } else {

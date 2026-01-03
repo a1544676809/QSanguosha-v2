@@ -6,18 +6,16 @@
 
 QList<CardItem *> TablePile::removeCardItems(const QList<int> &card_ids, Player::Place)
 {
-    _m_mutex_pileCards.lock();
     QList<CardItem *> result = _createCards(card_ids);
     _disperseCards(result, m_cardsDisplayRegion, Qt::AlignCenter, false, true);
     foreach (CardItem *card, m_visibleCards) {
         for (int i = 0; i < result.size(); i++) {
             if (result[i]->getId() == card->getId()) {
                 result[i]->setPos(card->pos());
-                break;
+               break;
             }
         }
     }
-    _m_mutex_pileCards.unlock();
     return result;
 }
 
@@ -46,10 +44,8 @@ void TablePile::timerEvent(QTimerEvent *)
         } else if (m_currentTime > toRemove->m_uiHelper.tablePileClearTimeStamp)
             toRemove->setEnabled(false); // @todo: this is a dirty trick. Use another property in the future
     }
+    _fadeOutCardsLocked(oldCards);
     _m_mutex_pileCards.unlock();
-
-    if (oldCards.length()>0)
-		_fadeOutCardsLocked(oldCards);
 
     adjustCards();
 }
@@ -79,6 +75,7 @@ void TablePile::clear(bool delayRequest)
 
 void TablePile::_fadeOutCardsLocked(const QList<CardItem *> &cards)
 {
+    if (cards.isEmpty()) return;
     QParallelAnimationGroup *group = new QParallelAnimationGroup;
     foreach (CardItem *toRemove, cards) {
         toRemove->setZValue(0.0);
@@ -92,8 +89,8 @@ void TablePile::_fadeOutCardsLocked(const QList<CardItem *> &cards)
 
 void TablePile::showJudgeResult(int cardId, bool takeEffect)
 {
-    _m_mutex_pileCards.lock();
     CardItem *judgeCard = nullptr;
+    _m_mutex_pileCards.lock();
     foreach (CardItem *toRemove, m_visibleCards) {
 		if(toRemove->getId() == cardId){
 			m_visibleCards.removeOne(toRemove);
@@ -106,8 +103,8 @@ void TablePile::showJudgeResult(int cardId, bool takeEffect)
     _fadeOutCardsLocked(m_visibleCards);
     m_visibleCards.clear();
     m_visibleCards.append(judgeCard);
-    PixmapAnimation::GetPixmapAnimation(judgeCard, takeEffect ? "judgegood" : "judgebad");
     _m_mutex_pileCards.unlock();
+    PixmapAnimation::GetPixmapAnimation(judgeCard, takeEffect ? "judgegood" : "judgebad");
     adjustCards();
 }
 
@@ -123,19 +120,16 @@ bool TablePile::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
         return false;
     }*/
 
-    _m_mutex_pileCards.lock();
-
     QPointF rightMostPos = m_cardsDisplayRegion.center();
     if (m_visibleCards.length() > 0) {
         rightMostPos = m_visibleCards.last()->homePos();
         rightMostPos += QPointF(G_COMMON_LAYOUT.m_cardNormalWidth, 0);
     }
 
+    _m_mutex_pileCards.lock();
     m_visibleCards.append(card_items);
-    int num = card_items.length();
-    num = m_visibleCards.size() - qMax(m_numCardsVisible, num + 1);
 
-    for (int i = 0; i < num; i++)
+    for (int i = 0; i < m_visibleCards.size() - qMax(m_numCardsVisible, card_items.length() + 1); i++)
         _markClearance(m_visibleCards[i]);
 
     foreach (CardItem *card_item, card_items) {
@@ -154,8 +148,8 @@ bool TablePile::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
         card_item->m_uiHelper.tablePileClearTimeStamp = INT_MAX;
         card_item->setZValue(0);
     }
-
     _m_mutex_pileCards.unlock();
+
     adjustCards();
     return false;
 }

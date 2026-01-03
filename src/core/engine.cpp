@@ -897,6 +897,7 @@ RoomState*Engine::currentRoomState()
 const Player*Engine::getCardOwner(int card_id)
 {
     QObject*roomObject = currentRoomObject();
+    if (!roomObject) return nullptr;
     Room*room = qobject_cast<Room*>(roomObject);
     if (room) return room->getCardOwner(card_id);
 	Client*client = qobject_cast<Client*>(roomObject);
@@ -906,6 +907,7 @@ const Player*Engine::getCardOwner(int card_id)
 Player::Place Engine::getCardPlace(int card_id)
 {
     QObject*roomObject = currentRoomObject();
+    if (!roomObject) return Player::PlaceTable;
     Room*room = qobject_cast<Room*>(roomObject);
     if (room) return room->getCardPlace(card_id);
 	Client*client = qobject_cast<Client*>(roomObject);
@@ -948,9 +950,7 @@ WrappedCard*Engine::getWrappedCard(int cardId)
 
 Card*Engine::getCard(int cardId, bool)
 {
-	if (cardId < 0 || cardId >= cards.length())
-        return nullptr;/*
-    QObject*room = currentRoomObject();
+	/*QObject*room = currentRoomObject();
     Q_ASSERT(room || !need_Q_ASSERT);
     if (!room && !need_Q_ASSERT) return nullptr;
     Room*serverRoom = qobject_cast<Room*>(room);
@@ -966,17 +966,16 @@ Card*Engine::getCard(int cardId, bool)
     Q_ASSERT(card || !need_Q_ASSERT);
     if (!need_Q_ASSERT && !card) return nullptr;
     return card;*/
-    Card*card = nullptr;
     QObject*room = currentRoomObject();
-	if(room){
-		Room*serverRoom = qobject_cast<Room*>(room);
-		if(serverRoom) card = serverRoom->getCard(cardId);
-		if(card==nullptr){
-			Client*clientRoom = qobject_cast<Client*>(room);
-			if(clientRoom) card = clientRoom->getCard(cardId);
-		}
+	if(!room) return nullptr;
+    Card*card = nullptr;
+	Room*serverRoom = qobject_cast<Room*>(room);
+	if(serverRoom) card = serverRoom->getCard(cardId);
+	if(card==nullptr){
+		Client*clientRoom = qobject_cast<Client*>(room);
+		if(clientRoom) card = clientRoom->getCard(cardId);
 	}
-	return card;
+	return card;//currentRoomState()->getCard(cardId);
 }
 
 const Card*Engine::getEngineCard(int cardId) const
@@ -1503,19 +1502,19 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
 
 QList<int> Engine::getRandomCards(bool derivative) const
 {
-    bool exclude_disaters = Config.GameMode == "04_1v3", using_2012_3v3 = false,
+    bool exclude_disaster = Config.GameMode == "04_1v3", using_2012_3v3 = false,
 		using_2013_3v3 = false, challengedeveloper = Config.GameMode == "challengedeveloper";
     if (Config.GameMode == "06_3v3") {
         using_2012_3v3 = Config.value("3v3/OfficialRule").toString() == "2012";
         using_2013_3v3 = Config.value("3v3/OfficialRule", "2013").toString() == "2013";
-        exclude_disaters = !Config.value("3v3/UsingExtension").toBool() || Config.value("3v3/ExcludeDisasters", true).toBool();
+        exclude_disaster = !Config.value("3v3/UsingExtension").toBool() || Config.value("3v3/ExcludeDisasters", true).toBool();
     }
     QList<int> list;
     foreach (Card*card, cards) {
 		if(card->objectName().startsWith("_")){
 			if(!derivative||card->objectName().startsWith("__")) continue;
 		}else if (challengedeveloper && card->objectName() == "god_salvation") continue;
-		else if (exclude_disaters && card->isKindOf("Disaster")) continue;
+		else if (exclude_disaster && card->isKindOf("Disaster")) continue;
         bool removed = false;
         foreach (QString banned_pattern, Config.value("Banlist/Cards").toStringList()) {
             removed = matchExpPattern(banned_pattern, nullptr, card);
@@ -1523,24 +1522,32 @@ QList<int> Engine::getRandomCards(bool derivative) const
         }
         if (removed) continue;
         //card->clearFlags();
-        if ((using_2012_3v3 || using_2013_3v3) && card->getPackage() == "New3v3Card")
-            list << card->getId();
-        else if (using_2013_3v3 && card->getPackage() == "New3v3_2013Card")
-            list << card->getId();
-		else if (Config.GameMode == "02_1v1" && !Config.value("1v1/UsingCardExtension").toBool()) {
-            if (card->getPackage() == "New1v1Card")
+		QString pn = card->getPackage();
+		if(pn == "New3v3Card"){
+			if(using_2012_3v3 || using_2013_3v3)
+				list << card->getId();
+		}else if(pn == "New3v3_2013Card"){
+			if(using_2013_3v3)
+				list << card->getId();
+		}else if(pn == "New1v1Card"){
+			if(Config.GameMode == "02_1v1")
                 list << card->getId();
-        }else if (Config.GameMode == "06_3v3" && !Config.value("3v3/UsingExtension").toBool()
-            && card->getPackage() != "standard_cards" && card->getPackage() != "standard_ex_cards"){}
-		else if (!ServerInfo.BanPackages.contains(card->getPackage()))
-            list << card->getId();
+		}else{
+			if(ServerInfo.BanPackages.contains(pn)) continue;
+			if(Config.GameMode == "06_3v3"){
+				if(!Config.value("3v3/UsingExtension").toBool() && !pn.startsWith("standard_")) continue;
+			}else if(Config.GameMode == "02_1v1"){
+				if(!Config.value("1v1/UsingCardExtension").toBool()) continue;
+			}
+			list << card->getId();
+		}
     }
-    if (using_2012_3v3 || using_2013_3v3)
-        list.removeOne(98);
     if (using_2013_3v3) {
         list.removeOne(53);
         list.removeOne(54);
-    }
+        list.removeOne(98);
+    }else if(using_2012_3v3)
+        list.removeOne(98);
     qShuffle(list);
     return list;
 }
