@@ -705,27 +705,27 @@ bool QSanRoomSkin::_loadAnimationConfig(const QVariant &)
 QAbstractAnimation *QSanRoomSkin::createHuaShenAnimation(QPixmap &huashenAvatar, QPoint topLeft, QGraphicsItem *parent,
     QGraphicsItem *&huashenAvatarCreated) const
 {
+    QGraphicsProxyWidget *widget = new QGraphicsProxyWidget(parent);
     QLabel *avatar = new QLabel;
     avatar->setStyleSheet("QLabel { background-color: transparent; }");
     avatar->setPixmap(huashenAvatar);
-    QGraphicsProxyWidget *widget = new QGraphicsProxyWidget(parent);
     widget->setWidget(avatar);
     widget->setPos(topLeft);
 
     QPropertyAnimation *animation = new QPropertyAnimation(widget, "opacity");
     animation->setLoopCount(2000);
-    JsonArray huashenConfig = _m_animationConfig["huashen"].value<JsonArray>();
     int duration;
+    JsonArray huashenConfig = _m_animationConfig["huashen"].value<JsonArray>();
     if (tryParse(huashenConfig[0], duration) && huashenConfig[1].canConvert<JsonArray>()) {
         animation->setDuration(duration);
         JsonArray keyValues = huashenConfig[1].value<JsonArray>();
         for (int i = 0; i < keyValues.size(); i++) {
-            QVariant keyValue = keyValues[i];
-            if (!keyValue.canConvert<JsonArray>() || keyValue.value<JsonArray>().length() != 2) continue;
-            double step, val;
-            JsonArray keyArr = keyValue.value<JsonArray>();
-            if (!tryParse(keyArr[0], step) || !tryParse(keyArr[1], val)) continue;
-            animation->setKeyValueAt(step, val);
+			if(keyValues[i].canConvert<JsonArray>()&&keyValues[i].value<JsonArray>().length()==2){
+				double step, val;
+				JsonArray keyArr = keyValues[i].value<JsonArray>();
+				if (tryParse(keyArr[0], step) && tryParse(keyArr[1], val))
+					animation->setKeyValueAt(step, val);
+			}
         }
     }
     huashenAvatarCreated = widget;

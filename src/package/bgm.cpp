@@ -1303,7 +1303,7 @@ YanxiaoCard::YanxiaoCard(Suit suit, int number)
 
 bool YanxiaoCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
 {
-    if (to_select->containsTrick(objectName()))
+    if (Self->isProhibited(to_select,this))
         return false;
     return targets.isEmpty();
 }

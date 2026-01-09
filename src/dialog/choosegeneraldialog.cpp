@@ -333,6 +333,12 @@ void FreeChooseDialog::chooseGeneral()
     accept();
 }
 
+void FreeChooseDialog::onAvatarHoverEnter()
+{
+	TextButtonItem *button = (TextButtonItem *)sender();
+    button->setToolTip(Sanguosha->getGeneral(button->objectName())->getSkillDescription(true));
+}
+
 QWidget *FreeChooseDialog::createTab(const QList<const General *> &generals)
 {
     QWidget *tab = new QWidget;
@@ -347,11 +353,12 @@ QWidget *FreeChooseDialog::createTab(const QList<const General *> &generals)
         QString text = QString("%1[%2]").arg(generals[i]->getBriefName()).arg(Sanguosha->translate(generals[i]->getPackage()));
 
         QAbstractButton *button;
-        if (type == Exclusive) button = new QRadioButton(text);
+        if (type == Exclusive) button = new TextButtonItem(text);
         else button = new QCheckBox(text);
 
         button->setObjectName(generals[i]->objectName());
         button->setToolTip(generals[i]->getSkillDescription(true));
+		//connect(button, SIGNAL(hover_enter()), this, SLOT(onAvatarHoverEnter()));
 
         if (generals[i]->isLord())
 			button->setIcon(lord_icon);
@@ -393,3 +400,17 @@ void FreeChooseDialog::uncheckExtraButton(QAbstractButton *click_button)
     }
 }
 
+TextButtonItem::TextButtonItem(QString parent)
+    : QRadioButton(parent)
+{
+}
+
+void TextButtonItem::hoverEnterEvent(QGraphicsSceneHoverEvent *)
+{
+    emit hover_enter();
+}
+
+void TextButtonItem::hoverLeaveEvent(QGraphicsSceneHoverEvent *)
+{
+    emit hover_leave();
+}

@@ -40,7 +40,7 @@ class WenguagiveCard : public SkillCard
 public:
     Q_INVOKABLE WenguagiveCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class WenguaCard : public SkillCard

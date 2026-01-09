@@ -1479,7 +1479,7 @@ public:
 
     int getExtraTargetNum(const Player *from, const Card *) const{
         if (from->hasWeapon("god_halberd"))
-            return 1000;
+            return 999;
         return 0;
     }
 };

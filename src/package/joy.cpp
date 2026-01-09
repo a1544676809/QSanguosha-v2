@@ -18,19 +18,50 @@ Shit::Shit(Suit suit, int number)
     single_target = true;
 }
 
-QString Shit::getSubtype() const{
+QString Shit::getSubtype() const
+{
     return "disgusting_card";
 }
 
-bool Shit::HasShit(const Card *card) {
-    if (card->isVirtualCard()) {
-        foreach(int id, card->getSubcards()) {
-            if(Sanguosha->getCard(id)->objectName() == "shit")
-                return true;
-        }
-        return false;
-    }
-    return card->objectName() == "shit";
+void Shit::onUse(Room *room, CardUseStruct &use) const
+{
+    if (use.to.isEmpty()) use.to << use.from;
+    BasicCard::onUse(room, use);
+}
+
+bool Shit::isAvailable(const Player *player) const
+{
+    return player->hasFlag("CurrentPlayer")&&!player->isProhibited(player,this)&&BasicCard::isAvailable(player);
+}
+
+void Shit::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.to->getRoom();
+	LogMessage log;
+	log.from = effect.to;
+	log.type = "#ShitDamage";
+	log.card_str = toString();
+	switch (getSuit()) {
+	case Card::Spade:
+		room->sendLog(log);
+		room->damage(DamageStruct(this, effect.to, effect.to, 1, DamageStruct::Thunder));
+		break;
+	case Card::Club:
+		room->sendLog(log);
+		room->damage(DamageStruct(this, effect.to, effect.to));
+		break;
+	case Card::Heart:
+		log.type = "#ShitLostHp";
+		room->sendLog(log);
+		room->loseHp(HpLostStruct(effect.to, 1, "shit", effect.to));
+		break;
+	case Card::Diamond:
+		room->sendLog(log);
+		room->damage(DamageStruct(this, effect.to, effect.to, 1, DamageStruct::Fire));
+		break;
+	default:
+		break;
+	}
 }
 
 class ShitEffect : public TriggerSkill
@@ -50,15 +81,16 @@ public:
 			&&(move.to_place==Player::PlaceTable||move.to_place==Player::DiscardPile)) {
             for (int i = 0; i < move.card_ids.length(); i++) {
                 if(move.from_places.at(i)!=Player::PlaceHand) continue;
-				const Card *shit = Sanguosha->getCard(move.card_ids.at(i));
-                if (shit->isKindOf("Shit")){
+				const Card*shit = Sanguosha->getCard(move.card_ids.at(i));
+                if (shit->isKindOf("Shit")&&player->isAlive()){
+					room->useCard(CardUseStruct(shit,player));/*
 					LogMessage log;
 					log.from = player;
-					log.type = "$ShitDamage";
+					log.type = "#ShitDamage";
 					log.card_str = shit->toString();
 					switch (shit->getSuit()) {
 					case Card::Spade:
-						log.type = "$ShitLostHp";
+						log.type = "#ShitLostHp";
 						room->sendLog(log);
 						room->loseHp(HpLostStruct(player, 1, "shit", player));
 						break;
@@ -76,9 +108,7 @@ public:
 						break;
 					default:
 						break;
-					}
-					if (player->isDead())
-						break;
+					}*/
 				}
             }
         }
@@ -281,9 +311,9 @@ public:
 				}
 			}
 		}
-        if (player->getPhase() == Player::Play&&player->getMark("yongjue-PlayClear")<1) {
+        if (player->getPhase()==Player::Play&&use.card->getTypeId()>0) {
             player->addMark("yongjue-PlayClear");
-            if (use.card->isKindOf("Slash"))
+            if (use.card->isKindOf("Slash")&&player->getMark("yongjue-PlayClear")==1)
                 room->setCardFlag(use.card,"yongjueBf"+player->objectName());
         }
         return false;
@@ -346,7 +376,6 @@ class FiveLinesVS : public ViewAsSkill
 public:
     FiveLinesVS() : ViewAsSkill("five_lines")
     {
-        //response_or_use = true;
     }
 
     bool isResponseOrUse() const
@@ -356,109 +385,66 @@ public:
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
-        if (Self->getArmor() == to_select)
+        if (to_select->isEquipped()&&to_select->objectName()==objectName())
 			return false;
-
         int hp = Self->getHp();
-        if (hp <= 0) hp = 1;
-        else if (hp > 5) hp = 5;
-
-        switch (hp) {
-        case 1: {
+		if(hp<=1){
             const ViewAsSkill *rende = Sanguosha->getViewAsSkill("nosrende");
-            return rende != nullptr && rende->viewFilter(selected, to_select);
-            break;
-        }
-        case 2:
-            return false; // Trigger Skill
-            break;
-        case 3: {
+            return rende && rende->viewFilter(selected, to_select);
+		}else if(hp==2){ // Trigger Skill
+		}else if(hp==3){
             const ViewAsSkill *jieyin = Sanguosha->getViewAsSkill("jieyin");
-            return jieyin != nullptr && jieyin->viewFilter(selected, to_select);
-            break;
-        }
-        case 4:
+            return jieyin && jieyin->viewFilter(selected, to_select);
+		}else if(hp==4){
             return selected.isEmpty() && to_select->getSuit() == Card::Diamond;
-            break;
-        case 5:
-            return false;
-            break;
-        }
-
+		}
         return false;
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         int hp = Self->getHp();
-        if (hp <= 0) hp = 1;
-        else if (hp > 5) hp = 5;
-
-        switch (hp) {
-        case 1:
+        if (hp <= 1){
             if (cards.length() > 0) {
                 NosRendeCard *rd = new NosRendeCard;
                 rd->addSubcards(cards);
                 return rd;
             }
-            break;
-        case 2:
-            // Trigger Skill
-            break;
-        case 3:
+		}else if(hp==2){
+		}else if(hp==3){
             if (cards.length() == 2) {
                 JieyinCard *jy = new JieyinCard;
                 jy->addSubcards(cards);
                 return jy;
             }
-            break;
-        case 4:
+		}else if(hp==4){
             if (cards.length() == 1) {
                 Indulgence *indulgence = new Indulgence(cards.first()->getSuit(), cards.first()->getNumber());
-                indulgence->addSubcard(cards.first());
                 indulgence->setSkillName("nosguose");
+                indulgence->addSubcards(cards);
                 return indulgence;
             }
-            break;
-        case 5:
-            if (cards.isEmpty()) {
-                NosKurouCard *kr = new NosKurouCard;
-                return kr;
-            }
-            break;
-        }
+		}else
+			return new NosKurouCard;
         return nullptr;
     }
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        int hp = Self->getHp();
-        if (hp <= 0) hp = 1;
-        else if (hp > 5) hp = 5;
-
-        switch (hp) {
-        case 1: {
+        int hp = player->getHp();
+        if (hp <= 1){
             const ViewAsSkill *rende = Sanguosha->getViewAsSkill("nosrende");
-            return rende != nullptr && rende->isEnabledAtPlay(player);
-            break;
-        }
-        case 2:
-            // Trigger Skill
-            break;
-        case 3: {
+            return rende && rende->isEnabledAtPlay(player);
+		}else if(hp==2){
+		}else if(hp==3){
             const ViewAsSkill *jieyin = Sanguosha->getViewAsSkill("jieyin");
-            return jieyin != nullptr && jieyin->isEnabledAtPlay(player);
-            break;
-        }
-        case 4:
+            return jieyin && jieyin->isEnabledAtPlay(player);
+		}else if(hp==4){
             return true;
-            break;
-        case 5: {
+		}else{
             const ViewAsSkill *kurou = Sanguosha->getViewAsSkill("noskurou");
-            return kurou != nullptr && kurou->isEnabledAtPlay(player);
-            break;
-        }
-        }
+            return kurou && kurou->isEnabledAtPlay(player);
+		}
         return false;
     }
 };
@@ -479,10 +465,8 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        CardUseStruct use = data.value<CardUseStruct>();
         const TriggerSkill *jz = Sanguosha->getTriggerSkill("jizhi");
-        if (use.card->isKindOf("TrickCard") && jz)
-            return jz->trigger(triggerEvent, room, player, data);
+        if (jz) return jz->trigger(triggerEvent, room, player, data);
 
         return false;
     }

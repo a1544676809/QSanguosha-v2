@@ -2587,7 +2587,7 @@ public:
 
 	bool isEnabledAtResponse(const Player *player, const QString &pattern) const
 	{
-		return pattern == "peach+analeptic" && !player->hasFlag("Global_PreventPeach") && player->getMark("@flhoutu") > 0;
+		return pattern == "peach+analeptic" && player->getMark("Global_PreventPeach")<1 && player->getMark("@flhoutu") > 0;
 	}
 
 	const Card *viewAs(const Card *originalCard) const
@@ -6596,8 +6596,7 @@ public:
 	{
 		if (!room->hasCurrent() || player->getMark("yuejian-Clear") >= 2 || player->isKongcheng()) return false;
 		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-		if (move.from_places.contains(Player::PlaceTable) && move.to_place == Player::DiscardPile
-			&& (move.reason.m_reason == CardMoveReason::S_REASON_USE || move.reason.m_reason == CardMoveReason::S_REASON_LETUSE)){
+		if (move.to_place == Player::DiscardPile && (move.reason.m_reason == CardMoveReason::S_REASON_USE || move.reason.m_reason == CardMoveReason::S_REASON_LETUSE)){
 
 			CardUseStruct use = move.reason.m_useStruct;
 			if (!use.card || use.card->isKindOf("SkillCard") || !use.from || use.from == player || !use.to.contains(player)) return false;
@@ -6607,9 +6606,8 @@ public:
 
 			room->showAllCards(player);
 			if (!use.card->hasSuit() || !room->CardInTable(use.card)) return false;
-			Card::Suit suit = use.card->getSuit();
 			foreach(const Card *c, player->getHandcards()){
-				if (c->getSuit() == suit)
+				if (c->getSuit() == use.card->getSuit())
 					return false;
 			}
 
@@ -6617,7 +6615,7 @@ public:
 			if (use.card->isVirtualCard())
 				subcards = use.card->getSubcards();
 			else
-				subcards << use.card->getEffectiveId();
+				subcards << use.card->getId();
 			if (!subcards.isEmpty()){
 				move.removeCardIds(subcards);
 				data = QVariant::fromValue(move);
@@ -9036,37 +9034,33 @@ public:
 		if (!room->hasCurrent()) return false;
 		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 		if (move.to_place != Player::DiscardPile) return false;
-		if ((move.from_places.contains(Player::PlaceTable) && (move.reason.m_reason == CardMoveReason::S_REASON_USE ||
-			move.reason.m_reason == CardMoveReason::S_REASON_LETUSE)) || move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE){
+		if (move.reason.m_reason == CardMoveReason::S_REASON_USE || move.reason.m_reason == CardMoveReason::S_REASON_LETUSE
+			|| move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE){
 			const Card *card = move.reason.m_extraData.value<const Card *>();
-			if (!card || card->isKindOf("SkillCard")) return false;
+			if (!card || card->isKindOf("SkillCard")||room->getCardOwner(card->getEffectiveId())) return false;
 			ServerPlayer *from = room->findPlayerByObjectName(move.reason.m_playerId);
-			if (!from || from->isDead() || !from->hasSkill(this)) return false;
-			if (from->getMark("xunxian-Clear") > 0 || (room->getCurrent() && room->getCurrent() == from)) return false;
-			if (move.reason.m_reason == CardMoveReason::S_REASON_USE || move.reason.m_reason == CardMoveReason::S_REASON_LETUSE){
-				if (!room->CardInPlace(card, Player::PlaceTable)) return false;
-			}
+			if (!from || from->isDead() || !from->hasSkill(objectName())) return false;
+			if (from->getMark("xunxian-Clear") > 0 || (room->getCurrent() == from)) return false;
 
 			QList<ServerPlayer *> targets;
-			foreach(ServerPlayer *p, room->getOtherPlayers(from)){
+			foreach(ServerPlayer *p, room->getAlivePlayers()){
 				if (p->getHandcardNum() > from->getHandcardNum())
 					targets << p;
 			}
-			if (targets.isEmpty()) return false;
 			ServerPlayer *target = room->askForPlayerChosen(from, targets, objectName(), "@xunxian-give:" + card->objectName(), true, true);
 			if (!target) return false;
 			room->broadcastSkillInvoke(objectName());
 			room->addPlayerMark(from, "xunxian-Clear");
-			CardMoveReason reason(CardMoveReason::S_REASON_GIVE, from->objectName(), target->objectName(), "xunxian", "");
-			room->obtainCard(target, card, reason, true);
 
 			QList<int> ids;
 			if (card->isVirtualCard())
 				ids = card->getSubcards();
 			else
-				ids << card->getEffectiveId();
+				ids << card->getId();
 			move.removeCardIds(ids);
 			data = QVariant::fromValue(move);
+			CardMoveReason reason(CardMoveReason::S_REASON_GIVE, from->objectName(), target->objectName(), "xunxian", "");
+			room->obtainCard(target, card, reason, true);
 		}
 		return false;
 	}
@@ -16145,7 +16139,7 @@ public:
 	{
 		CardUseStruct use = data.value<CardUseStruct>();
 		if (!use.card || !use.card->isKindOf("Slash")) return false;
-		if (use.card->getSkillNames().contains("kanpodz") || use.card->hasFlag("kanpodz_used_slash"))
+		if (use.card->getSkillNames().contains("kanpodz"))
 			room->addPlayerMark(player, "kanpodz_used-Clear");
 		return false;
 	}
@@ -21700,14 +21694,20 @@ bool YanliangCard::targetFilter(const QList<const Player *> &targets, const Play
 	return targets.isEmpty()&&from!=to&&to->hasLordSkill("yanliang");
 }
 
-void YanliangCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void YanliangCard::onUse(Room *room, CardUseStruct &use) const
 {
-	foreach(ServerPlayer *p, targets){
-		room->giveCard(source,p,this,getSkillName(),true);
+	foreach(ServerPlayer *p, use.to){
+		if (p->isWeidi()) {
+			room->broadcastSkillInvoke("weidi",-1,p);
+			room->notifySkillInvoked(p, "weidi");
+		}else
+			room->broadcastSkillInvoke("yanliang",-1,p);
+		use.from->skillInvoked("yanliang",0,p);
+		room->giveCard(use.from,p,this,getSkillName(),true);
 		Card*dc = Sanguosha->cloneCard("analeptic");
 		dc->setSkillName("_yanliang");
-		if(source->isAlive()&&source->canUse(dc))
-			room->useCard(CardUseStruct(dc,source),true);
+		if(use.from->isAlive()&&use.from->canUse(dc))
+			room->useCard(CardUseStruct(dc,use.from),true);
 	}
 }
 
@@ -28511,6 +28511,7 @@ public:
 					choices << m;
 				}
 				if(choices.isEmpty()) continue;
+				if(has.first().isEmpty()) has.takeFirst();
 				if(n<0) room->sendCompulsoryTriggerLog(player,this);
 				has << room->askForChoice(p,objectName(),choices.join("+"));
 				room->setPlayerProperty(p,"quanyuBf",has.join("+"));
@@ -28522,6 +28523,11 @@ public:
 			foreach(ServerPlayer *p, room->getAlivePlayers()){
 				if(p->property("quanyuBf").toString().endsWith(bf))
 					n++;
+				foreach(QString m, p->getMarkNames()){
+					if(m.endsWith("+#quanyuBf"))
+						room->setPlayerMark(p,m,0);
+				}
+				room->setPlayerMark(p,"&"+p->property("quanyuBf").toString()+"+#quanyuBf",1);
 			}
 			if(n>1)
 				player->drawCards(qMin(n-1,3),objectName());

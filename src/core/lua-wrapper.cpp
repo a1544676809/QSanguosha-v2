@@ -298,7 +298,7 @@ LuaTrickCard *LuaTrickCard::clone(Card::Suit suit, int number) const
 }
 
 LuaWeapon::LuaWeapon(Card::Suit suit, int number, int range, const char *obj_name, const char *class_name)
-    : Weapon(suit, number, range), filter(0), feasible(0), available(0)
+    : Weapon(suit, number, range), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -325,7 +325,7 @@ LuaWeapon *LuaWeapon::clone(Card::Suit suit, int number) const
 }
 
 LuaArmor::LuaArmor(Card::Suit suit, int number, const char *obj_name, const char *class_name)
-    : Armor(suit, number), filter(0), feasible(0), available(0)
+    : Armor(suit, number), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -352,7 +352,7 @@ LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
 }
 
 LuaHorse::LuaHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
-    : Horse(suit, number, correct), filter(0), feasible(0), available(0)
+    : Horse(suit, number, correct), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0), correct_func(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -374,12 +374,13 @@ LuaHorse *LuaHorse::clone(Card::Suit suit, int number) const
     new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
+    new_card->correct_func = correct_func;
 
     return new_card;
 }
 
 LuaOffensiveHorse::LuaOffensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
-    : OffensiveHorse(suit, number, correct), filter(0), feasible(0), available(0)
+    : OffensiveHorse(suit, number, correct), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0), correct_func(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -401,12 +402,13 @@ LuaOffensiveHorse *LuaOffensiveHorse::clone(Card::Suit suit, int number) const
     new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
+    new_card->correct_func = correct_func;
 
     return new_card;
 }
 
 LuaDefensiveHorse::LuaDefensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
-    : DefensiveHorse(suit, number, correct), filter(0), feasible(0), available(0)
+    : DefensiveHorse(suit, number, correct), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0), correct_func(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
@@ -428,12 +430,13 @@ LuaDefensiveHorse *LuaDefensiveHorse::clone(Card::Suit suit, int number) const
     new_card->available = available;
     new_card->on_install = on_install;
     new_card->on_uninstall = on_uninstall;
+    new_card->correct_func = correct_func;
 
     return new_card;
 }
 
 LuaTreasure::LuaTreasure(Card::Suit suit, int number, const char *obj_name, const char *class_name)
-    : Treasure(suit, number), filter(0), feasible(0), available(0)
+    : Treasure(suit, number), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;

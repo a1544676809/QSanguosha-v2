@@ -1511,7 +1511,7 @@ public:
 	bool broadcastUpdateCard(const QList<ServerPlayer *> &players, int cardId, const Card *newCard);
 	bool notifyResetCard(ServerPlayer *player, int cardId);
 	bool broadcastResetCard(const QList<ServerPlayer *> &players, int cardId);
-	void resetCard(int cardId);
+	void resetCard(int cardId) const;
 
 	void changePlayerGeneral(ServerPlayer *player, const char *new_general);
 	void changePlayerGeneral2(ServerPlayer *player, const char *new_general);

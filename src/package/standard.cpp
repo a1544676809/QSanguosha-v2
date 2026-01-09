@@ -148,24 +148,16 @@ void EquipCard::onInstall(ServerPlayer *player) const
 {
     const Skill *skill = Sanguosha->getSkill(this);
     if (skill) {
-        Room *room = player->getRoom();/*
-        if (skill->inherits("TriggerSkill")) {
-            const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-            room->getThread()->addTriggerSkill(trigger_skill);
-        }*/
+        Room *room = player->getRoom();
         if (isEquipSkillViewAsSkill(skill))
 			room->attachSkillToPlayer(player, objectName());
 		else
 			room->acquireSkill(player,skill,true,true,false);
-			//player->acquireSkill(objectName());
     }
 }
 
 void EquipCard::onUninstall(ServerPlayer *player) const
-{/*
-    const Skill *skill = Sanguosha->getSkill(this);
-    if (isEquipSkillViewAsSkill(skill))
-        player->getRoom()->detachSkillFromPlayer(player, objectName(), true);*/
+{
 	player->getRoom()->detachSkillFromPlayer(player,objectName(),true,true,false);
 }
 
@@ -452,7 +444,6 @@ void DelayedTrick::onNullified(ServerPlayer *source) const
             }
 
             const Skill *skill = Sanguosha->isProhibited(source, target, this);
-            //const ProhibitSkill *skill = Sanguosha->isProhibited(target, target, this);
             if (skill) {
 				log.arg = skill->objectName();
                 if (skill->isVisible() && target->hasSkill(skill)) {
@@ -584,7 +575,7 @@ Horse::Horse(Suit suit, int number, int correct)
 {
 }
 
-int Horse::getCorrect() const
+int Horse::getCorrect(const Player *) const
 {
     return correct;
 }
@@ -601,10 +592,10 @@ public:
     {
         if (horse->inherits("OffensiveHorse")){
 			if (from->hasOffensiveHorse(horse->objectName()))
-				return horse->getCorrect();
+				return horse->getCorrect(from);
 		}else if(horse->inherits("DefensiveHorse")){
 			if (to->hasDefensiveHorse(horse->objectName()))
-				return horse->getCorrect();
+				return horse->getCorrect(to);
 		}
 		return 0;
     }
@@ -614,15 +605,12 @@ private:
 
 void Horse::onInstall(ServerPlayer *player) const
 {
-	/*const Skill *skill = Sanguosha->getSkill(objectName());
-	if (skill==nullptr) skill = new horseSkill(this);
-	player->getRoom()->acquireSkill(player,skill,false,true,false);*/
 	EquipCard::onInstall(player);
 }
 
 void Horse::onUninstall(ServerPlayer *player) const
 {
-	player->getRoom()->detachSkillFromPlayer(player,objectName(),true,true);
+	EquipCard::onUninstall(player);
 }
 
 QString Horse::getSubtype() const
@@ -698,7 +686,7 @@ public:
         if (card->isKindOf("DelayedTrick"))
             return !to->hasJudgeArea()||to->containsTrick(card->objectName());
         else if (card->isKindOf("EquipCard"))
-            return !to->hasEquipArea(qobject_cast<const EquipCard *>(card->getRealCard())->location());
+            return !to->hasEquipArea(qobject_cast<const EquipCard*>(card->getRealCard())->location());
         return false;
     }
 };

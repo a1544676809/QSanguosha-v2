@@ -751,33 +751,34 @@ void MobileMouDuanliangCard::onEffect(CardEffectStruct &effect) const
 
 	QString str = "=" + to->objectName();
 	QString choice1 = room->askForChoice(from, "mobilemouduanliang", "weicheng" + str + "+leigu" + str, QVariant::fromValue(to));
-	if (to->isDead()) return;
 	str = "=" + from->objectName();
 	QString choice2 = room->askForChoice(to, "mobilemouduanliang", "weicheng2" + str + "+leigu2" + str, QVariant::fromValue(from));
 
 	choice1 = choice1.split("=").first();
 	choice2 = choice2.split("=").first();
-	if (choice2.startsWith(choice1) || to->isDead() || from->isDead()) return;
+	if (choice2.startsWith(choice1)){
+		from->peiyin("mobilemouduanliang",4);
+		return;
+	}
+	from->peiyin("mobilemouduanliang",3);
 
 	if (choice1 == "weicheng") {
 		if (to->containsTrick("supply_shortage")) {
 			if (to->isNude()) return;
 			int card_id = room->askForCardChosen(from, to, "he", "mobilemouduanliang");
-			CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, from->objectName());
-			room->obtainCard(from, Sanguosha->getCard(card_id),
-				reason, room->getCardPlace(card_id) != Player::PlaceHand);
+			room->obtainCard(from, card_id, false);
 		} else {
 			SupplyShortage *su = new SupplyShortage(Card::NoSuit, 0);
 			su->setSkillName("_mobilemouduanliang");
 			su->deleteLater();
-			if (!to->hasJudgeArea() || !from->canUse(su, to, true) || to->containsTrick("supply_shortage")) return;
+			if (from->isProhibited(to,su)) return;
 			su->addSubcard(room->drawCard());
 			room->useCard(CardUseStruct(su, from, to), true);
 		}
 	} else {
 		Duel *duel = new Duel(Card::NoSuit, 0);
-		duel->deleteLater();
 		duel->setSkillName("_mobilemouduanliang");
+		duel->deleteLater();
 		if (from->canUse(duel, to, true))
 			room->useCard(CardUseStruct(duel, from, to), true);
 	}
@@ -798,6 +799,10 @@ public:
 	bool isEnabledAtPlay(const Player *player) const
 	{
 		return player->usedTimes("MobileMouDuanliangCard") < 2;
+	}
+	int getEffectIndex(const ServerPlayer *, const Card *) const
+	{
+		return qrand()%2+1;
 	}
 };
 

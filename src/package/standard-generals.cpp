@@ -1794,12 +1794,8 @@ public:
                 CardMoveReason(CardMoveReason::S_REASON_TURNOVER, yueying->objectName(), "jizhi", ""));
             room->moveCardsAtomic(move, true);
 
-            int id = ids.first();
-            const Card *card = Sanguosha->getCard(id);
-            if (!card->isKindOf("BasicCard")) {
-                CardMoveReason reason(CardMoveReason::S_REASON_DRAW, yueying->objectName(), "jizhi", "");
-                room->obtainCard(yueying, card, reason);
-            } else {
+            const Card *card = Sanguosha->getCard(ids.first());
+            if (card->isKindOf("BasicCard")) {
                 const Card *card_ex = nullptr;
                 if (!yueying->isKongcheng())
                     card_ex = room->askForCard(yueying, ".", "@jizhi-exchange:::" + card->objectName(),
@@ -1818,6 +1814,9 @@ public:
                     CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, yueying->objectName(), "jizhi", "");
                     room->throwCard(card, reason, nullptr);
                 }
+            } else {
+                CardMoveReason reason(CardMoveReason::S_REASON_DRAW, yueying->objectName(), "jizhi", "");
+                room->obtainCard(yueying, card, reason);
             }
         }
 
@@ -2893,7 +2892,7 @@ public:
 
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
-        return pattern.contains("peach") && !player->hasFlag("Global_PreventPeach")
+        return pattern.contains("peach") && player->getMark("Global_PreventPeach")<1
             && !player->hasFlag("CurrentPlayer");
     }
 
@@ -2923,7 +2922,7 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill(this))
+        if (from->hasSkill(objectName()))
             return -1;
         return 0;
     }
@@ -3053,7 +3052,7 @@ public:
 				c = from->getOffensiveHorse();
                 if (c && subcards.contains(c->getId())) {
                     const Horse *horse = qobject_cast<const Horse *>(c->getRealCard());
-                    rangefix -= horse->getCorrect();
+                    rangefix -= horse->getCorrect(from);
                 }
             }
             // find yuanshu

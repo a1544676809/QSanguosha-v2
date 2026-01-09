@@ -1732,36 +1732,28 @@ YtYisheCard::YtYisheCard()
 {
 	target_fixed = true;
 	will_throw = false;
+    mute = true;
 	handling_method = Card::MethodNone;
 }
 
 void YtYisheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
-	if (subcards.length() > 5)
-		return;
-
+	source->peiyin("ytyishe",1);
 	QList<int> rice = source->getPile("ytrice");
-
 	QList<int> to_handcard,to_rice;
-
 	foreach (int id, subcards) {
-		if (!rice.contains(id))
+		if (rice.contains(id))
+			to_handcard << id;
+		else
 			to_rice << id;
 	}
-	foreach (int id, rice) {
-		if (!subcards.contains(id))
-			to_handcard << id;
-	}
-
-	Q_ASSERT(rice.length() + to_rice.length() <= 5);
 
 	if (!to_rice.isEmpty())
 		source->addToPile("ytrice", to_rice);
 
 	if (!to_handcard.isEmpty()) {
-		DummyCard dummy(to_handcard);
 		CardMoveReason r(CardMoveReason::S_REASON_EXCHANGE_FROM_PILE, source->objectName());
-		room->moveCardTo(&dummy, source, Player::PlaceHand, r, true);
+		room->moveCardTo(dummyCard(to_handcard), source, Player::PlaceHand, r, true);
 	}
 }
 
@@ -1773,22 +1765,19 @@ public:
 		expand_pile = "ytrice";
 	}
 
-	bool isEnabledAtPlay(const Player *) const
+	bool isEnabledAtPlay(const Player *player) const
 	{
-		return true;
+		return !player->getPile("ytrice").isEmpty();
 	}
 
 	bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
 	{
-		if (selected.length() >= 5)
-			return false;
-
-		return (Self->getPile("ytrice").contains(to_select->getId())) || (Self->getHandcards().contains(to_select));
+		return selected.length()<=5&&!to_select->isEquipped();
 	}
 
 	const Card *viewAs(const QList<const Card *> &cards) const
 	{
-		if (cards.isEmpty() && Self->getPile("ytrice").isEmpty())
+		if (cards.isEmpty())
 			return nullptr;
 
 		YtYisheCard *card = new YtYisheCard;
@@ -1802,23 +1791,20 @@ YtYisheAskCard::YtYisheAskCard()
 	target_fixed = true;
 	handling_method = Card::MethodNone;
 	will_throw = false;
-	m_skillName = "ytyishe_ask";
 }
 
-void YtYisheAskCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+void YtYisheAskCard::onUse(Room *room, CardUseStruct &use) const
 {
-	ServerPlayer *zhanglu = room->findPlayerBySkillName("ytyishe");
-	if (zhanglu == nullptr)
-		return;
+	ServerPlayer *zhanglu = room->getCardOwner(subcards.first());
+	use.from->skillInvoked("ytyishe",0,zhanglu);
 
-	int card_id = subcards.first();
-
-	room->showCard(zhanglu, card_id);
-
+	room->fillAG(subcards);
 	if (room->askForChoice(zhanglu, "ytyishe_ask", "allow+disallow") == "allow") {
-		source->obtainCard(Sanguosha->getCard(card_id));
-		room->showCard(source, card_id);
-	}
+		zhanglu->peiyin("ytyishe",2);
+		room->giveCard(zhanglu,use.from,this,"ytyishe",true);
+	}else
+		zhanglu->peiyin("ytyishe",3);
+	room->clearAG();
 }
 
 class YtYisheAsk : public OneCardViewAsSkill
@@ -1872,9 +1858,9 @@ public:
 	}
 	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
 	{
-		if (triggerEvent == EventAcquireSkill&&player->hasSkill(this,true)) {
+		if (triggerEvent == EventAcquireSkill) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->getPhase()==Player::Play&&!p->hasSkill("ytyishe_ask",true)){
+				if (p->getPhase()==Player::Play&&!p->hasSkill("ytyishe_ask",true)&&player->hasSkill(this,true)){
 					room->attachSkillToPlayer(p, "ytyishe_ask");
 				}
 			}
@@ -1905,40 +1891,44 @@ public:
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && !target->hasSkill(this);
+		return target && target->getPhase() != Player::Discard;
 	}
 
 	bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
 	{
-		if (player->getPhase() != Player::Discard)
-			return false;
-
-		ServerPlayer *zhanglu = room->findPlayerBySkillName(objectName());
-
-		if (zhanglu == nullptr)
-			return false;
-
-		DummyCard dummy;
-
 		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 		if (move.from == player && (move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
-			foreach (int id, move.card_ids) {
-				const Card *c = Sanguosha->getCard(id);
-				if (room->getCardPlace(id) == Player::DiscardPile && c->isRed())
-					dummy.addSubcard(id);
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if(p->isAlive()&&p->hasSkill(objectName())){
+					QList<int>ids;
+					foreach (int id, move.card_ids) {
+						const Card *c = Sanguosha->getCard(id);
+						if (c->isRed()&&room->getCardPlace(id) == Player::DiscardPile)
+							ids.append(id);
+					}
+					if(ids.isEmpty()) break;
+					room->fillAG(ids,p);
+					if(p->askForSkillInvoke(objectName()+"$-1", data)){
+						int n = ids.length();
+						QList<int>ids2,ids3;
+						int x = 5 - p->getPile("ytrice").length();
+						for (int i = 0; i < n; i++) {
+							int id = room->askForAG(p,ids,i>0,"xiliang");
+							if(id<0) break;
+							room->takeAG(p,id,false,QList<ServerPlayer*>()<<p);
+							if(x>0&&room->askForChoice(p, objectName(), "put+obtain") == "put"){
+								ids2 << id;
+								x--;
+							}else
+								ids3 << id;
+						}
+						p->addToPile("ytrice", ids2);
+						p->obtainCard(dummyCard(ids3));
+					}
+					room->clearAG(p);
+				}
 			}
 		}
-
-		if (dummy.subcardsLength() == 0 || !zhanglu->askForSkillInvoke(this, data))
-			return false;
-
-		bool can_put = 5 - zhanglu->getPile("ytrice").length() >= dummy.subcardsLength();
-		if (can_put && room->askForChoice(zhanglu, objectName(), "put+obtain") == "put") {
-			zhanglu->addToPile("ytrice", &dummy);
-		} else {
-			zhanglu->obtainCard(&dummy);
-		}
-
 		return false;
 	}
 };

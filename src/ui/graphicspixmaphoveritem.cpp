@@ -10,10 +10,8 @@ const char *CHANGE_SKIN_EMOTION_NAME = "skin_changing";
 QList<QPixmap> GraphicsPixmapHoverItem::m_skinChangingFrames;
 int GraphicsPixmapHoverItem::m_skinChangingFrameCount = 0;
 
-GraphicsPixmapHoverItem::GraphicsPixmapHoverItem(PlayerCardContainer *playerCardContainer,
-    QGraphicsItem *parent) : QGraphicsPixmapItem(parent),
-    m_playerCardContainer(playerCardContainer), m_timer(0), m_val(0),
-    m_currentSkinChangingFrameIndex(-1)
+GraphicsPixmapHoverItem::GraphicsPixmapHoverItem(PlayerCardContainer *playerCardContainer, QGraphicsItem *parent)
+	: QGraphicsPixmapItem(parent), m_playerCardContainer(playerCardContainer), m_timer(0), m_val(0), m_currentSkinChangingFrameIndex(-1)
 {
     setAcceptHoverEvents(true);
 

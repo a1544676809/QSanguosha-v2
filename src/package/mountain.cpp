@@ -476,58 +476,52 @@ public:
 
 ZhibaCard::ZhibaCard()
 {
-    mute = true;
-    m_skillName = "zhiba_pindian";
 }
 
 bool ZhibaCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return targets.isEmpty() && to_select->hasLordSkill("zhiba") && Self->canPindian(to_select) && !to_select->hasFlag("ZhibaInvoked");
+    return targets.isEmpty() && to_select->hasLordSkill("zhiba") && Self->canPindian(to_select);
 }
 
-void ZhibaCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void ZhibaCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    ServerPlayer *sunce = targets.first();
-    room->setPlayerFlag(sunce, "ZhibaInvoked");
-    if ((sunce->getMark("hunzi") > 0 || sunce->getMark("mobilehunzi") > 0) && room->askForChoice(sunce, "zhiba_pindian", "accept+reject") == "reject") {
-        LogMessage log;
-        log.type = "#ZhibaReject";
-        log.from = sunce;
-        log.to << source;
-        log.arg = "zhiba_pindian";
-        room->sendLog(log);
-
-        room->broadcastSkillInvoke("zhiba", 4);
-        return;
-    }
-
-    if (!sunce->isLord() && sunce->hasSkill("weidi"))
-        room->broadcastSkillInvoke("weidi");
-    else if(sunce->hasSkill("mobilehunzi",true))
-        room->broadcastSkillInvoke("zhiba", qrand()%2+5);
-	else
-        room->broadcastSkillInvoke("zhiba", 1);
-    room->notifySkillInvoked(sunce, "zhiba");
-
-    PindianStruct *pindian = source->PinDian(sunce, "zhiba_pindian");
-    if (!pindian) return;
-    if (pindian->from_number > pindian->to_number)
-        room->broadcastSkillInvoke("zhiba", 3);
-    else {
-        room->broadcastSkillInvoke("zhiba", 2);
-        if (pindian->to->isAlive()) {
-            DummyCard *dummy = new DummyCard();
-            int from_card_id = pindian->from_card->getEffectiveId();
-            int to_card_id = pindian->to_card->getEffectiveId();
-            if (room->getCardPlace(from_card_id) == Player::DiscardPile)
-                dummy->addSubcard(from_card_id);
-            if (room->getCardPlace(to_card_id) == Player::DiscardPile && from_card_id != to_card_id)
-                dummy->addSubcard(to_card_id);
-            if (!dummy->getSubcards().isEmpty() && room->askForChoice(pindian->to, "zhiba_pindian_obtain", "obtainPindianCards+reject") == "obtainPindianCards")
-				pindian->to->obtainCard(dummy);
-            delete dummy;
-        }
-    }
+	foreach (ServerPlayer *sunce, card_use.to) {
+		if (sunce->isWeidi()) {
+			room->broadcastSkillInvoke("weidi",-1,sunce);
+			room->notifySkillInvoked(sunce, "weidi");
+		}else
+			room->broadcastSkillInvoke("zhiba",1,sunce);
+		card_use.from->skillInvoked("zhiba",0,sunce);
+		if ((sunce->getMark("hunzi") > 0 || sunce->getMark("mobilehunzi") > 0) && room->askForChoice(sunce, "zhiba_pindian", "accept+reject") == "reject") {
+			LogMessage log;
+			log.type = "#ZhibaReject";
+			log.from = sunce;
+			log.to << card_use.from;
+			log.arg = "zhiba_pindian";
+			room->sendLog(log);
+			room->broadcastSkillInvoke("zhiba",4,sunce);
+			continue;
+		}
+		PindianStruct *pindian = card_use.from->PinDian(sunce, "zhiba_pindian");
+		if (!pindian) continue;
+		if (pindian->from_number > pindian->to_number)
+			room->broadcastSkillInvoke("zhiba",3,sunce);
+		else {
+			room->broadcastSkillInvoke("zhiba",2,sunce);
+			if (pindian->to->isAlive()) {
+				DummyCard *dummy = new DummyCard();
+				int from_card_id = pindian->from_card->getEffectiveId();
+				int to_card_id = pindian->to_card->getEffectiveId();
+				if (room->getCardPlace(from_card_id) == Player::DiscardPile)
+					dummy->addSubcard(from_card_id);
+				if (room->getCardPlace(to_card_id) == Player::DiscardPile && from_card_id != to_card_id)
+					dummy->addSubcard(to_card_id);
+				if (dummy->subcardsLength()>0 && room->askForChoice(pindian->to, "zhiba_pindian_obtain", "obtainPindianCards+reject") != "reject")
+					pindian->to->obtainCard(dummy);
+				delete dummy;
+			}
+		}
+	}
 }
 
 class ZhibaPindian : public ZeroCardViewAsSkill
@@ -551,7 +545,7 @@ public:
     bool hasTarget(const Player *player) const
     {
         foreach (const Player *p, player->getAliveSiblings()) {
-            if (p->hasLordSkill("zhiba") && !p->hasFlag("ZhibaInvoked"))
+            if (p->hasLordSkill("zhiba") && player->usedTimes("ZhibaCard")<1)
                 return true;
         }
         return false;
@@ -646,7 +640,7 @@ public:
             index += 3;
         else if (!player->hasInnateSkill(this) && player->getMark("fengliang") > 0)
             index += 5;
-        else if (player->hasArmorEffect("EightDiagram"))
+        else if (player->hasArmorEffect("eight_diagram"))
             index = 3;
         return index;
     }

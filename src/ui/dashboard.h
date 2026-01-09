@@ -164,7 +164,6 @@ protected:
 
     // initialization of _m_layout is compulsory for children classes.
 
-
     inline virtual QGraphicsItem *_getEquipParent()
     {
         return _m_leftFrame;

@@ -448,105 +448,90 @@ class Jinglve : public TriggerSkill
 public:
 	Jinglve() : TriggerSkill("jinglve")
 	{
-		events << CardUsed << CardsMoveOneTime << EventPhaseChanging << Death;
+		events << CardUsed << CardsMoveOneTime << EventPhaseChanging;
 		view_as_skill = new JinglveVS;
 	}
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr;
+		return target&&target->isAlive();
 	}
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if (event == CardUsed) {
-			if (player->isDead()) return false;
 			CardUseStruct use = data.value<CardUseStruct>();
 			if (use.card->isKindOf("SkillCard")) return false;
 			QList<int> subcards;
 			if (use.card->isVirtualCard())
 				subcards = use.card->getSubcards();
 			else
-				subcards << use.card->getEffectiveId();
+				subcards << use.card->getId();
 			if (subcards.isEmpty()) return false;
-
-			foreach (ServerPlayer *p, room->getAllPlayers()) {
-				if (p->isAlive() && p->hasSkill(this)) {
-					QVariantList sishi = player->tag["Sishi" + p->objectName()].toList();
-					if (sishi.isEmpty()) continue;
-					foreach (int id, subcards) {
-						if (sishi.contains(QVariant(id))) {
-							sishi.removeOne(id);
-							player->tag["Sishi" + p->objectName()] = sishi;
-							SishiRemoveMark(id, player);
-							LogMessage log;
-							log.type = "#JinglveUse";
-							log.from = p;
-							log.to << player;
-							log.arg = objectName();
-							log.arg2 = use.card->objectName();
-							log.card_str = QString::number(id);
-							room->sendLog(log);
-							room->broadcastSkillInvoke(objectName());
-							room->notifySkillInvoked(p, objectName());
-							use.nullified_list <<"_ALL_TARGETS";
-							data = QVariant::fromValue(use);
-						}
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
+				QVariantList sishi = player->tag["Sishi" + p->objectName()].toList();
+				if (sishi.isEmpty()) continue;
+				foreach (int id, subcards) {
+					if (sishi.contains(QVariant(id))) {
+						sishi.removeOne(id);
+						player->tag["Sishi" + p->objectName()] = sishi;
+						SishiRemoveMark(id, player);
+						LogMessage log;
+						log.type = "#JinglveUse";
+						log.from = p;
+						log.to << player;
+						log.arg = objectName();
+						log.arg2 = use.card->objectName();
+						log.card_str = QString::number(id);
+						room->sendLog(log);
+						room->broadcastSkillInvoke(objectName());
+						room->notifySkillInvoked(p, objectName());
+						use.nullified_list <<"_ALL_TARGETS";
+						data = QVariant::fromValue(use);
 					}
 				}
-			}
-		} else if (event == Death) {
-			ServerPlayer *who = data.value<DeathStruct>().who;
-			if (who != player) return false;
-			foreach (ServerPlayer *p, room->getAlivePlayers()) {
-				who->tag.remove("Sishi" + p->objectName());
-				p->tag.remove("Sishi" + who->objectName());
 			}
 		} else if (event == EventPhaseChanging) {
 			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
 			if (change.to != Player::NotActive) return false;
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
-				if (player->isDead()) return false;
-				if (p->isAlive() && p->hasSkill(this)) {
+				if (p->isAlive() && p->hasSkill(objectName())) {
 					QVariantList sishi = player->tag["Sishi" + p->objectName()].toList();
 					if (sishi.isEmpty()) continue;
 					QList<int> sishi_ids = ListV2I(sishi);
 					DummyCard *dummy = new DummyCard;
-					dummy->deleteLater();
 					foreach (const Card *c, player->getCards("hej")) {
 						if (sishi_ids.contains(c->getEffectiveId()))
 							dummy->addSubcard(c);
 					}
+					dummy->deleteLater();
 					if (dummy->subcardsLength() <= 0) continue;
-					room->sendCompulsoryTriggerLog(p, objectName(), true);
+					player->tag.remove("Sishi" + p->objectName());
+					room->sendCompulsoryTriggerLog(p, objectName());
 					p->obtainCard(dummy, false);
 				}
 			}
 		} else if (event == CardsMoveOneTime) {
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if (move.from == player
-			&& (move.from_places.contains(Player::PlaceEquip) || move.from_places.contains(Player::PlaceHand) || move.from_places.contains(Player::PlaceJudge))) {
-				if (move.to == player
-				&& (move.to_place == Player::PlaceEquip || move.to_place == Player::PlaceHand || move.to_place == Player::PlaceJudge)) return false;
-				if (move.reason.m_reason == CardMoveReason::S_REASON_USE || move.reason.m_reason == CardMoveReason::S_REASON_LETUSE) {
-					if (move.to_place == Player::PlaceTable)
-						return false;
-				}
-				foreach (int id, move.card_ids) {
-					foreach (ServerPlayer *p, room->getAllPlayers()) {
-						QVariantList sishi = player->tag["Sishi" + p->objectName()].toList();
-						if (sishi.isEmpty() || !sishi.contains(id)) continue;
-						sishi.removeOne(id);
-						player->tag["Sishi" + p->objectName()] = sishi;
-						SishiRemoveMark(id, player);
-
-						if (move.to_place == Player::DiscardPile) {
-							if (move.reason.m_reason != CardMoveReason::S_REASON_USE && move.reason.m_reason != CardMoveReason::S_REASON_LETUSE) {
-								if (room->getCardPlace(id) == Player::DiscardPile) {
-									room->sendCompulsoryTriggerLog(p, objectName(), true, true);
-									room->obtainCard(p, id, true);
-								}
-							}
+			if(move.to_place == Player::DiscardPile){
+				foreach (ServerPlayer *p, room->getPlayers()) {
+					QVariantList sishi = p->tag["Sishi" + player->objectName()].toList();
+					if (sishi.isEmpty()) continue;
+					DummyCard *dummy = new DummyCard;
+					foreach (int id, move.card_ids) {
+						if(sishi.contains(id)){
+							sishi.removeOne(id);
+							p->tag["Sishi" + player->objectName()] = sishi;
+							SishiRemoveMark(id, p);
+							if (room->getCardPlace(id) == Player::DiscardPile)
+								dummy->addSubcard(id);
+						}
+					}
+					dummy->deleteLater();
+					if(move.reason.m_reason != CardMoveReason::S_REASON_USE && move.reason.m_reason != CardMoveReason::S_REASON_LETUSE){
+						if(dummy->subcardsLength()>0&&player->isAlive()&&player->hasSkill(objectName())){
+							room->sendCompulsoryTriggerLog(player, objectName());
+							room->obtainCard(player, dummy, true);
 						}
 					}
 				}
@@ -12130,22 +12115,19 @@ public:
 		if (!player->hasFlag("CurrentPlayer")) return false;
 
 		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-		if (move.to_place != Player::DiscardPile) return false;
-		if (move.from_places.contains(Player::PlaceTable) && (move.reason.m_reason == CardMoveReason::S_REASON_USE ||
-			move.reason.m_reason == CardMoveReason::S_REASON_LETUSE)) {
+		if (move.to_place != Player::DiscardPile||move.reason.m_playerId != player->objectName()) return false;
+		if (move.reason.m_reason == CardMoveReason::S_REASON_USE || move.reason.m_reason == CardMoveReason::S_REASON_LETUSE) {
 			const Card *card = move.reason.m_extraData.value<const Card *>();
 			if (!card || card->isKindOf("SkillCard") || !room->CardInPlace(card, Player::DiscardPile)) return false;
-			if (!move.from || move.from != player) return false;
 
 			QString name = card->objectName();
 			if (card->isKindOf("Slash"))
 				name = "slash";
 			if (player->getMark("mobileyingyuan" + name + "-Clear") > 0) return false;
 
-			player->tag["mobileyingyuanCard"] = QVariant::fromValue(card);
+			player->tag["mobileyingyuanCard"] = move.reason.m_extraData;
 			ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(),
 															"@mobileyingyuan:" + card->objectName(), true, true);
-			player->tag.remove("mobileyingyuanCard");
 			if (!target) return false;
 			room->broadcastSkillInvoke(objectName());
 			room->addPlayerMark(player, "mobileyingyuan" + name + "-Clear");
@@ -20239,43 +20221,43 @@ bool JiejieCard::targetFilter(const QList<const Player *> &targets, const Player
 	return targets.isEmpty()&&to->hasSkill("jiejie");
 }
 
-void JiejieCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void JiejieCard::onUse(Room *room, CardUseStruct &use) const
 {
-	foreach (ServerPlayer *p, targets) {
-		room->notifySkillInvoked(p,"jiejie");
-		if(p!=source) room->doGongxin(source,p,p->handCards(),"jiejie");
+	foreach (ServerPlayer *p, use.to) {
+		use.from->skillInvoked("jiejie",-1,p);
+		if(p!=use.from) room->doGongxin(use.from,p,p->handCards(),"jiejie");
 		QString choice = "heart+diamond+spade+club+cancel";
-		choice = room->askForChoice(p,"jiejie",choice,QVariant::fromValue(source));
+		choice = room->askForChoice(p,"jiejie",choice,QVariant::fromValue(use.from));
 		if(choice=="cancel") continue;
 		bool has = false;
 		QList<int>ids;
 		QStringList suits;
-		foreach (const Card*h, source->getHandcards()) {
+		foreach (const Card*h, use.from->getHandcards()) {
 			if(h->getSuitString()==choice){
 				has = true;
-			}else if(source->canDiscard(h->getId())){
+			}else if(use.from->canDiscard(h->getId())){
 				ids << h->getId();
 			}
 			if(suits.contains(h->getSuitString())) continue;
 			suits.append(h->getSuitString());
 		}
 		if(has){
-			room->setPlayerMark(source,"&jiejie+"+choice+"_char-Clear",1);
-			room->throwCard(ids,objectName(),source);
+			room->setPlayerMark(use.from,"&jiejie+"+choice+"_char-Clear",1);
+			room->throwCard(ids,objectName(),use.from);
 		}else{
 			foreach (int id, room->getDrawPile()+room->getDiscardPile()) {
 				Card*c = Sanguosha->getCard(id);
 				if(c->getSuitString()==choice){
-					room->obtainCard(source,c);
+					room->obtainCard(use.from,c);
 					break;
 				}
 			}
 		}
-		if(source->isDead()||p->isDead()||p->getMark("jiejievsUse_lun")>1) continue;
+		if(use.from->isDead()||p->isDead()||p->getMark("jiejievsUse_lun")>1) continue;
 		if(p->getMark("jiejievsNum_lun")<suits.length()){
 			p->setMark("jiejievsNum_lun",suits.length());
 			p->addMark("jiejievsUse_lun");
-			bsqingshiUse(room,p,source);
+			bsqingshiUse(room,p,use.from);
 		}
 	}
 }

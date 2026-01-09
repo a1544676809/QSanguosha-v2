@@ -1505,9 +1505,7 @@ public:
 
 JinRuilveGiveCard::JinRuilveGiveCard()
 {
-	m_skillName = "jinruilve_give";
 	will_throw = false;
-	mute = true;
 	handling_method = Card::MethodNone;
 }
 
@@ -1516,19 +1514,17 @@ bool JinRuilveGiveCard::targetFilter(const QList<const Player *> &targets, const
 	return targets.isEmpty() && Self != to_select && to_select->hasLordSkill("jinruilve") && to_select->getMark("jinruilve-PlayClear") <= 0;
 }
 
-void JinRuilveGiveCard::onEffect(CardEffectStruct &effect) const
+void JinRuilveGiveCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-	Room *room = effect.from->getRoom();
-	room->addPlayerMark(effect.to, "jinruilve-PlayClear");
-	if (effect.to->isWeidi()) {
-		room->broadcastSkillInvoke("weidi");
-		room->notifySkillInvoked(effect.to, "weidi");
+	foreach (ServerPlayer*p, card_use.to) {
+		if (p->isWeidi()){
+			room->broadcastSkillInvoke("weidi",-1,p);
+			room->notifySkillInvoked(p, "weidi");
+		}else
+			room->broadcastSkillInvoke("jinruilve",-1,p);
+		card_use.from->skillInvoked("jinruilve",0,p);
+		room->giveCard(card_use.from, p, this, "jinruilve", true);
 	}
-	else {
-		room->broadcastSkillInvoke("jinruilve");
-		room->notifySkillInvoked(effect.to, "jinruilve");
-	}
-	room->giveCard(effect.from, effect.to, this, "jinruilve", true);
 }
 
 class JinRuilveGive : public OneCardViewAsSkill
@@ -1546,14 +1542,13 @@ public:
 
 	bool isEnabledAtPlay(const Player *player) const
 	{
-		return hasTarget(player) && player->getKingdom() == "jin";
+		return player->getKingdom() == "jin"&&hasTarget(player);
 	}
 
 	bool hasTarget(const Player *player) const
 	{
-		QList<const Player *> as = player->getAliveSiblings();
-		foreach (const Player *p, as) {
-			if (p->hasLordSkill("jinruilve") && p->getMark("jinruilve-PlayClear") <= 0)
+		foreach (const Player *p, player->getAliveSiblings()) {
+			if (p->hasLordSkill("jinruilve") && player->usedTimes("JinRuilveGiveCard") <= 0)
 				return true;
 		}
 		return false;
@@ -2908,35 +2903,25 @@ public:
 
 	static QStringList getSkills(ServerPlayer *player)
 	{
-		//QStringList all_skill_names = Sanguosha->getSkillNames();觉醒获得的技能也加进去了
-
 		QStringList skill_names, skills;
-		QStringList general_names = Sanguosha->getLimitedGeneralNames();
-		foreach (QString general_name, general_names) {
-			const General *general = Sanguosha->getGeneral(general_name);
-			if (!general) continue;
-			foreach (const Skill *skill, general->getSkillList()) {
-				if (skill->objectName() == "jinbolan" || !skill->inherits("ViewAsSkill") || skill_names.contains(skill->objectName())) continue;
-				if (!skill->isVisible() || skill->isAttachedLordSkill() || player->hasSkill(skill, true)) continue;
+		foreach (QString skn, Sanguosha->getSkillNames()) {
+			if (skn == "jinbolan" || skill_names.contains(skn)||skn.startsWith("&")) continue;
+			if (Sanguosha->getViewAsSkill(skn)==nullptr) continue;
+			if (player->hasSkill(skn, true)) continue;
 
-				const ViewAsSkill *vs = Sanguosha->getViewAsSkill(skill->objectName());
-				if (!vs) continue;
+			QString translation = Sanguosha->getSkill(skn)->getDescription();
+			if (!translation.contains("出牌阶段限一次，") && !translation.contains("阶段技，") && !translation.contains("出牌阶段限一次。")
+					&& !translation.contains("阶段技。")) continue;
+			if (translation.contains("，出牌阶段限一次") || translation.contains("，阶段技") || translation.contains("（出牌阶段限一次") ||
+					translation.contains("（阶段技")) continue;
 
-				QString translation = skill->getDescription();
-				if (!translation.contains("出牌阶段限一次，") && !translation.contains("阶段技，") && !translation.contains("出牌阶段限一次。")
-						&& !translation.contains("阶段技。")) continue;
-				if (translation.contains("，出牌阶段限一次") || translation.contains("，阶段技") || translation.contains("（出牌阶段限一次") ||
-						translation.contains("（阶段技")) continue;
-
-				skill_names << skill->objectName();
-			}
+			skill_names << skn;
 		}
+		qShuffle(skill_names);
 
 		for (int i = 0; i < 3; i++) {
 			if (skill_names.isEmpty()) break;
-			int n = qrand() % skill_names.length();
-			skills << skill_names.at(n);
-			skill_names.removeOne(skills.last());
+			skills << skill_names.takeFirst();
 		}
 
 		return skills;
@@ -2948,9 +2933,9 @@ public:
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
 	{
-		if (event == EventAcquireSkill&&player->hasSkill(this,true)) {
+		if (event == EventAcquireSkill) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->getPhase()==Player::Play&&!p->hasSkill("jinbolan_skill",true)){
+				if (p->getPhase()==Player::Play&&!p->hasSkill("jinbolan_skill",true)&&player->hasSkill(objectName(),true)){
 					room->attachSkillToPlayer(p, "jinbolan_skill");
 				}
 			}
@@ -2958,62 +2943,25 @@ public:
 			return false;
 		if (event == EventPhaseStart) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->hasSkill(this,true)){
+				if (p->hasSkill(objectName(),true)){
 					room->attachSkillToPlayer(player, "jinbolan_skill");
 					break;
 				}
 			}
-			if (player->hasSkill(this)&&player->askForSkillInvoke(this)){
-				room->broadcastSkillInvoke(objectName());
+			if (player->hasSkill(objectName())&&player->askForSkillInvoke(objectName()+"$-1")){
 				QStringList skill_names = getSkills(player);
 				if (skill_names.isEmpty()) return false;
 				QString skill = room->askForChoice(player, objectName(), skill_names.join("+"));
-				player->tag["jinbolan_get_skill"] = skill;
+				player->tag["jinbolan_skill_get_skill"] = skill;
 				room->handleAcquireDetachSkills(player, skill);
 			}
 		} else {
 			if (player->hasSkill("jinbolan_skill",true))
 				room->detachSkillFromPlayer(player, "jinbolan_skill", true);
-		}
-		return false;
-	}
-};
-
-class JinBolanLose : public TriggerSkill
-{
-public:
-	JinBolanLose() : TriggerSkill("#jinbolan")
-	{
-		events << EventPhaseEnd << Death;
-	}
-
-	bool triggerable(const ServerPlayer *target) const
-	{
-		return target != nullptr;
-	}
-
-	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-	{
-		if (event == EventPhaseEnd) {
-			if (player->getPhase() != Player::Play) return false;
-			QString skill1 = player->tag["jinbolan_get_skill"].toString();
-			QString skill2 = player->tag["jinbolan_skill_get_skill"].toString();
-			player->tag.remove("jinbolan_get_skill");
+			QString skill = player->tag["jinbolan_skill_get_skill"].toString();
 			player->tag.remove("jinbolan_skill_get_skill");
-			if (!skill1.isEmpty())
-				room->detachSkillFromPlayer(player, skill1);
-			if (!skill2.isEmpty())
-				room->detachSkillFromPlayer(player, skill2);
-		} else {
-			DeathStruct death = data.value<DeathStruct>();
-			QString skill1 = death.who->tag["jinbolan_get_skill"].toString();
-			QString skill2 = death.who->tag["jinbolan_skill_get_skill"].toString();
-			death.who->tag.remove("jinbolan_get_skill");
-			death.who->tag.remove("jinbolan_skill_get_skill");
-			if (!skill1.isEmpty())
-				room->detachSkillFromPlayer(death.who, skill1);
-			if (!skill2.isEmpty())
-				room->detachSkillFromPlayer(death.who, skill2);
+			if (!skill.isEmpty())
+				room->detachSkillFromPlayer(player, skill);
 		}
 		return false;
 	}
@@ -3021,35 +2969,27 @@ public:
 
 JinBolanSkillCard::JinBolanSkillCard()
 {
-	mute = true;
-	m_skillName = "jinbolan_skill";
 }
 
 bool JinBolanSkillCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-	return targets.isEmpty() && to_select->hasSkill("jinbolan") && to_select != Self && to_select->getMark("jinbolan-PlayClear") <= 0;
+	return targets.isEmpty() && to_select != Self && to_select->hasSkill("jinbolan");
 }
 
-void JinBolanSkillCard::onEffect(CardEffectStruct &effect) const
+void JinBolanSkillCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-	if (!effect.to->hasSkill("jinbolan")) return;
-
-	Room *room = effect.from->getRoom();
-	room->addPlayerMark(effect.to, "jinbolan-PlayClear");
-
-	room->broadcastSkillInvoke("jinbolan");
-	room->notifySkillInvoked(effect.to, "jinbolan");
-
-	room->loseHp(HpLostStruct(effect.from, 1, "jinbolan", effect.from));
-
-	QStringList skill_names = JinBolan::getSkills(effect.from);
-	if (skill_names.isEmpty() || effect.to->isDead()) return;
-
-	QString skill = room->askForChoice(effect.to, "jinbolan_skill", skill_names.join("+"), QVariant::fromValue(effect.from));
-	if (effect.from->isDead()) return;
-
-	effect.from->tag["jinbolan_skill_get_skill"] = skill;
-	room->handleAcquireDetachSkills(effect.from, skill);
+	foreach (ServerPlayer*p, card_use.to) {
+		card_use.from->skillInvoked("jinbolan",-1,p);
+		room->loseHp(HpLostStruct(card_use.from, 1, "jinbolan", card_use.from));
+	
+		QStringList skill_names = JinBolan::getSkills(card_use.from);
+		if (skill_names.isEmpty() || card_use.from->isDead()) continue;
+	
+		QString skill = room->askForChoice(p, "jinbolan_skill", skill_names.join("+"), QVariant::fromValue(card_use.from));
+	
+		card_use.from->tag["jinbolan_skill_get_skill"] = skill;
+		room->handleAcquireDetachSkills(card_use.from, skill);
+	}
 }
 
 class JinBolanSkill : public ZeroCardViewAsSkill
@@ -3065,11 +3005,10 @@ public:
 		return hasTarget(player);
 	}
 
-	bool hasTarget(const Player *player) const
+    bool hasTarget(const Player *player) const
 	{
-		QList<const Player *> as = player->getAliveSiblings();
-		foreach (const Player *p, as) {
-			if (p->hasSkill("jinbolan") && p->getMark("jinbolan-PlayClear") <= 0)
+		foreach (const Player *p, player->getAliveSiblings()) {
+			if (p->hasSkill("jinbolan") && player->usedTimes("JinBolanSkillCard") <= 0)
 				return true;
 		}
 		return false;
@@ -3577,10 +3516,8 @@ JiePackage::JiePackage()
 {
 	General *jin_zhongyan = new General(this, "jin_zhongyan", "jin", 3, false);
 	jin_zhongyan->addSkill(new JinBolan);
-	jin_zhongyan->addSkill(new JinBolanLose);
 	jin_zhongyan->addSkill(new JinYifa);
 	jin_zhongyan->addSkill(new JinYifaMax);
-	related_skills.insertMulti("jinbolan", "#jinbolan");
 	related_skills.insertMulti("jinyifa", "#jinyifa");
 
 	General *jin_xinchang = new General(this, "jin_xinchang", "jin", 3);
@@ -3667,7 +3604,7 @@ public:
 	{
 		CardUseStruct use = data.value<CardUseStruct>();
 		if (!use.card->isKindOf("Slash")) return false;
-		if (!use.card->getSkillNames().contains(objectName()) && !use.card->hasFlag("jinxuanbei_used_slash")) return false;
+		if (!use.card->getSkillNames().contains(objectName())) return false;
 
 		ServerPlayer *drawer = nullptr;
 		foreach (QString flag, use.card->getFlags()) {

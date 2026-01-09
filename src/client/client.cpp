@@ -413,8 +413,8 @@ void Client::getCards(const QVariant &arg)
 					if (move.to_place == Player::DrawPile) pile_num++;
 					else if (move.to_place == Player::DiscardPile) discarded_list.prepend(card_id);
 					else if (move.to) to->addCard(card_id, move.to_place);
-				}
 					//_getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
+				}
 			}
 			moves.append(move);
 			QList<int> card_ids;
@@ -473,8 +473,8 @@ void Client::loseCards(const QVariant &arg)
 							pile_num--;
 					}else if (move.from)
 						from->removeCard(card_id, move.from_place);
-				}
 					//_loseSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
+				}
 				if(move.from_place == Player::PlaceHand)
 					from->removeHandIds(args[i].value<JsonArray>());
 				if(SWAP) from->setFlags("-S_REASON_SWAP");
@@ -580,10 +580,6 @@ void Client::addRobot(int num)
 
 void Client::onPlayerResponseCard(const Card *card, const QList<const Player *> &targets)
 {
-    if (Self->hasFlag("Client_PreventPeach")) {
-        Self->setFlags("-Client_PreventPeach");
-        Self->removeCardLimitation("use", "Peach$0");
-    }
     if ((status & ClientStatusBasicMask) == Responding)
         _m_roomState.setCurrentCardUsePattern("");
     if (card) {
@@ -1564,36 +1560,13 @@ void Client::askForSinglePeach(const QVariant &arg)
     ClientPlayer *dying = getPlayer(args[0].toString());
     int peaches = args[1].toInt();
     // @todo: anti-cheating of askForSinglePeach is not done yet!!!
-    QStringList pattern;
-    pattern << "peach";
+    QString pattern = "peach";
     if (dying == Self) {
+        pattern += "+analeptic";
         prompt_doc->setHtml(tr("You are dying, please provide %1 peach(es)(or analeptic) to save yourself").arg(peaches));
-        pattern << "analeptic";
-    } else {
-        QString dying_general = getPlayerName(dying->objectName());
-        prompt_doc->setHtml(tr("%1 is dying, please provide %2 peach(es) to save him").arg(dying_general).arg(peaches));
-    }
-    if (Self->getMark("Global_PreventPeach") > 0) {
-        bool has_skill = false;
-        foreach (const Skill *skill, Self->getVisibleSkillList(true)) {
-            const ViewAsSkill *view_as_skill = ViewAsSkill::parseViewAsSkill(skill);
-            if (view_as_skill && view_as_skill->isAvailable(Self, CardUseStruct::CARD_USE_REASON_RESPONSE_USE, pattern.join("+"))) {
-                has_skill = true;
-                break;
-            }
-        }
-        if (has_skill) {
-            Self->setFlags("Client_PreventPeach");
-            Self->setCardLimitation("use", "Peach");
-        } else {
-            pattern.removeOne("peach");
-            if (pattern.isEmpty()) {
-                onPlayerResponseCard(nullptr);
-                return;
-            }
-        }
-    }
-    _m_roomState.setCurrentCardUsePattern(pattern.join("+"));
+    } else
+        prompt_doc->setHtml(tr("%1 is dying, please provide %2 peach(es) to save him").arg(getPlayerName(dying->objectName())).arg(peaches));
+    _m_roomState.setCurrentCardUsePattern(pattern);
     m_respondingUseFixedTarget = dying;
     m_isDiscardActionRefusable = true;
     setStatus(RespondingUse);
@@ -1676,8 +1649,10 @@ void Client::showCard(const QVariant &show_str)
 
     if (player_name != Self->objectName()) {
 		ClientPlayer *player = getPlayer(player_name);
-        foreach (int card_id, card_ids)
-            player->addKnownHandCard(Sanguosha->getCard(card_id));
+        foreach (int card_id, player->handCards()){
+			if(card_ids.contains(card_id))
+				player->addKnownHandCard(Sanguosha->getCard(card_id));
+		}
     }
 
     emit card_shown(player_name, card_ids);
@@ -2140,9 +2115,6 @@ void Client::setAvailableCards(const QVariant &pile)
 
 void Client::updateSkill(const QVariant &skill_name)
 {
-    if (!JsonUtils::isString(skill_name))
-        return;
-
     emit skill_updated(skill_name.toString());
 }
 

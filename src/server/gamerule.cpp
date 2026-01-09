@@ -362,9 +362,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
             if (lose.length()>0) room->handleAcquireDetachSkills(player, lose);
 		}else if (change.to == Player::NotActive) {
             room->setPlayerFlag(player, ".");
-            room->addPlayerHistory(player, ".");
             room->clearPlayerCardLimitation(player, true);
             foreach (ServerPlayer *p, room->getAllPlayers()) {
+				room->addPlayerHistory(p, ".");
 				if (p->getMark("drank") > 0) {
 					room->setPlayerMark(p, "drank", 0);
 					if (p->getMark("drank")<1&&p->isAlive()) {

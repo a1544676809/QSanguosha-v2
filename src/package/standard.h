@@ -304,7 +304,7 @@ class Horse : public EquipCard
 
 public:
     Horse(Suit suit, int number, int correct);
-    int getCorrect() const;
+    int getCorrect(const Player *player = nullptr) const;
     virtual QString getSubtype() const;
 
     virtual Location location() const;

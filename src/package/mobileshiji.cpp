@@ -1801,19 +1801,17 @@ public:
 
     bool viewFilter(const Card *to_select) const
     {
-        const Card *card = to_select;
-
         switch (Sanguosha->currentRoomState()->getCurrentCardUseReason()) {
         case CardUseStruct::CARD_USE_REASON_PLAY: {
-            return card->isBlack();
+            return to_select->isBlack();
         }
         case CardUseStruct::CARD_USE_REASON_RESPONSE:
         case CardUseStruct::CARD_USE_REASON_RESPONSE_USE: {
             QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
             if (pattern.contains("slash") || pattern.contains("Slash"))
-                return card->isBlack();
+                return to_select->isBlack();
             else if (pattern == "jink")
-                return card->isRed();
+                return to_select->isRed();
             return false;
         }
         default:
@@ -2052,11 +2050,11 @@ public:
 
     const Card *viewAs(const Card *originalCard) const
     {
-        Analeptic *ana = new Analeptic(originalCard->getSuit(), originalCard->getNumber());
-        ana->setSkillName(objectName());
+        Card *ana = new Analeptic(originalCard->getSuit(), originalCard->getNumber());
+        ana->setSkillName(objectName());/*
         WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getId());
-        card->takeOver(ana);
-        return card;
+        card->takeOver(ana);*/
+        return ana;
     }
 };
 

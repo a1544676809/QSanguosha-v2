@@ -1563,7 +1563,7 @@ class ThJiweiCard : public SkillCard
 public:
     Q_INVOKABLE ThJiweiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+    void onUse(Room *room, CardUseStruct &use) const;
 };
 
 class QiaoduiCard : public SkillCard

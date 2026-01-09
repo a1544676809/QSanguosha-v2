@@ -546,33 +546,25 @@ OLHuangtianCard::OLHuangtianCard()
 {
 	will_throw = false;
 	handling_method = Card::MethodNone;
-	m_skillName = "olhuangtian_attach";
-	mute = true;
 }
 
-void OLHuangtianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void OLHuangtianCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-	ServerPlayer *zhangjiao = targets.first();
-	if (zhangjiao->hasLordSkill("olhuangtian")) {
-		room->addPlayerMark(zhangjiao, "olhuangtian-PlayClear");
+	foreach (ServerPlayer *zhangjiao, card_use.to) {
+		if (zhangjiao->isWeidi()){
+			room->broadcastSkillInvoke("weidi",-1,zhangjiao);
+			room->notifySkillInvoked(zhangjiao, "weidi");
+		}else
+			room->broadcastSkillInvoke("huangtian",qrand()%2+5,zhangjiao);
+		card_use.from->skillInvoked("olhuangtian",0,zhangjiao);
 
-		if (zhangjiao->isWeidi())
-			room->broadcastSkillInvoke("weidi");
-		else {
-			int index = qrand() % 2 + 1;
-			index += 4;
-			room->broadcastSkillInvoke("huangtian", index);
-		}
-
-		room->notifySkillInvoked(zhangjiao, "olhuangtian");
-		room->giveCard(source, zhangjiao, this, "olhuangtian", true);
+		room->giveCard(card_use.from, zhangjiao, this, "olhuangtian", true);
 	}
 }
 
 bool OLHuangtianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-	return targets.isEmpty() && to_select->hasLordSkill("olhuangtian")
-		&& to_select != Self && to_select->getMark("olhuangtian-PlayClear") <= 0;
+	return targets.isEmpty()&& to_select != Self && to_select->hasLordSkill("olhuangtian");
 }
 
 class OLHuangtianViewAsSkill : public OneCardViewAsSkill
@@ -590,7 +582,7 @@ public:
 
 	bool isEnabledAtPlay(const Player *player) const
 	{
-		return player->getKingdom() == "qun";
+		return player->getKingdom() == "qun"&&player->usedTimes("OLHuangtianCard")<1;
 	}
 
 	const Card *viewAs(const Card *originalCard) const
@@ -2195,45 +2187,43 @@ OLZhibaPindianCard::OLZhibaPindianCard()
 
 bool OLZhibaPindianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-	return targets.isEmpty() && Self->canPindian(to_select) && Self != to_select && to_select->hasLordSkill("olzhiba") &&
-			to_select->getMark("olzhiba-PlayClear") <= 0;
+	return targets.isEmpty() && Self != to_select && Self->canPindian(to_select)
+	&& to_select->hasLordSkill("olzhiba");
 }
 
-void OLZhibaPindianCard::onEffect(CardEffectStruct &effect) const
+void OLZhibaPindianCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-	Room *room = effect.from->getRoom();
-	room->addPlayerMark(effect.to, "olzhiba-PlayClear");
-	if (!effect.from->canPindian(effect.to)) return;
-	if (room->askForChoice(effect.to, "olzhiba_pindian", "accept+reject") == "reject") {
-		LogMessage log;
-		log.type = "#ZhibaReject";
-		log.from = effect.to;
-		log.to << effect.from;
-		log.arg = "olzhiba_pindian";
-		room->sendLog(log);
-		return;
-	}
-	if (effect.to->isWeidi()) {
-		room->broadcastSkillInvoke("weidi");
-		room->notifySkillInvoked(effect.to, "weidi");
-	}else {
-		room->broadcastSkillInvoke("olzhiba");
-		room->notifySkillInvoked(effect.to, "olzhiba");
-	}
-	PindianStruct *pindian = effect.from->PinDian(effect.to, "olzhiba_pindian", nullptr);
-	if (!pindian) return;
-	if (pindian->from_number > pindian->to_number) return;
-	if (pindian->to && !pindian->to->isDead() && pindian->to->hasLordSkill("olzhiba")) {
-		DummyCard *dummy = new DummyCard();
-		int from_card_id = pindian->from_card->getEffectiveId();
-		int to_card_id = pindian->to_card->getEffectiveId();
-		if (room->getCardPlace(from_card_id) == Player::DiscardPile)
-			dummy->addSubcard(from_card_id);
-		if (room->getCardPlace(to_card_id) == Player::DiscardPile && from_card_id != to_card_id)
-			dummy->addSubcard(to_card_id);
-		if (!dummy->getSubcards().isEmpty() && room->askForChoice(pindian->to, "olzhiba_pindian_obtain", "obtainPindianCards+reject") == "obtainPindianCards")
-			pindian->to->obtainCard(dummy);
-		delete dummy;
+	foreach (ServerPlayer *p, card_use.to) {
+		if (p->isWeidi()) {
+			room->broadcastSkillInvoke("weidi",-1,p);
+			room->notifySkillInvoked(p, "weidi");
+		}else
+			room->broadcastSkillInvoke("olzhiba",-1,p);
+		card_use.from->skillInvoked("olzhiba",0,p);
+		if (room->askForChoice(p, "olzhiba_pindian", "accept+reject") == "reject") {
+			LogMessage log;
+			log.type = "#ZhibaReject";
+			log.from = p;
+			log.to << card_use.from;
+			log.arg = "olzhiba_pindian";
+			room->sendLog(log);
+			continue;
+		}
+		PindianStruct *pindian = card_use.from->PinDian(p, "olzhiba_pindian");
+		if (!pindian) continue;
+		if (pindian->from_number > pindian->to_number) continue;
+		if (pindian->to->isAlive() && pindian->to->hasLordSkill("olzhiba")) {
+			DummyCard *dummy = new DummyCard();
+			int from_card_id = pindian->from_card->getEffectiveId();
+			int to_card_id = pindian->to_card->getEffectiveId();
+			if (room->getCardPlace(from_card_id) == Player::DiscardPile)
+				dummy->addSubcard(from_card_id);
+			if (room->getCardPlace(to_card_id) == Player::DiscardPile && from_card_id != to_card_id)
+				dummy->addSubcard(to_card_id);
+			if (dummy->subcardsLength()>0 && room->askForChoice(pindian->to, "olzhiba_pindian_obtain", "obtainPindianCards+reject") != "reject")
+				pindian->to->obtainCard(dummy);
+			delete dummy;
+		}
 	}
 }
 
@@ -2247,13 +2237,13 @@ public:
 
 	bool isEnabledAtPlay(const Player *player) const
 	{
-		return hasTarget(player) && player->getKingdom() == "wu";
+		return player->getKingdom() == "wu"&&hasTarget(player);
 	}
 
 	bool hasTarget(const Player *player) const
 	{
 		foreach (const Player *p, player->getAliveSiblings()) {
-			if (p->hasLordSkill("olzhiba") && p->getMark("olzhiba-PlayClear") <= 0 && player->canPindian(p))
+			if (p->hasLordSkill("olzhiba") && player->usedTimes("OLZhibaPindianCard") <= 0 && player->canPindian(p))
 				return true;
 		}
 		return false;

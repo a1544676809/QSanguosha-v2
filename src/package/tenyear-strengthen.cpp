@@ -2660,8 +2660,8 @@ public:
 
 		if (use.to.length() == 1 && (use.card->isKindOf("Slash") || use.card->isNDTrick())) {
 			QList<ServerPlayer *> targets = room->getOtherPlayers(use.to.first());
-			if (targets.contains(player)) targets.removeOne(player);
-			use.from->tag["tenyearzenhui"] = data;
+			targets.removeOne(player);
+			player->tag["tenyearzenhui"] = data;
 			ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@tenyearzenhui-invoke:" + use.to.first()->objectName(), true, true);
 			if (target) {
 				room->broadcastSkillInvoke(objectName());
@@ -6931,11 +6931,11 @@ public:
 private:
 	static bool canSlashLiufeng(const Player *player)
 	{
-		Slash *slash = new Slash(Card::SuitToBeDecided, -1);
-		slash->setSkillName("_tenyearxiansi");
-		slash->deleteLater();
 		foreach (const Player *p, player->getAliveSiblings()) {
 			if (p->getPile("counter").length()>1&&p->hasSkill("tenyearxiansi")) {
+				Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+				slash->setSkillName("_tenyearxiansi");
+				slash->deleteLater();
 				if (slash->targetFilter(QList<const Player *>(), p, player))
 					return true;
 			}

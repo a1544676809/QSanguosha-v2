@@ -1358,30 +1358,25 @@ YHBuquePutCard::YHBuquePutCard()
 {
 	will_throw = false;
 	handling_method = Card::MethodNone;
-	m_skillName = "yhbuque_put";
-	mute = true;
 }
 
 bool YHBuquePutCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
 {
-	return targets.isEmpty() && to_select->getMark("yhbuque_put-PlayClear") <= 0 && to_select->hasSkill("yhbuque");
+	return targets.isEmpty()&& to_select->hasSkill("yhbuque");
 }
 
-void YHBuquePutCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void YHBuquePutCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-	ServerPlayer *target = targets.first();
-	room->addPlayerMark(target, "yhbuque_put-PlayClear");
-	target->peiyin("yhbuque");
-
-	int num = qMin(3, room->getDrawPile().length());
-	QStringList choices;
-	for (int i = 0; i < num; i++)
-		choices << QString::number(i + 1);
-	if (choices.isEmpty()) return;
-
-	QString choice = room->askForChoice(source, "yhbuque_put", choices.join("+"), QVariant::fromValue(target));
-	num = choice.toInt();
-	room->moveCardsInToDrawpile(source, subcards, "yhbuque_put", num, true);
+	foreach (ServerPlayer *target, card_use.to) {
+		card_use.from->skillInvoked("yhbuque",0,target);
+		QStringList choices;
+		for (int i = 1; i <= qMin(3, room->getDrawPile().length()); i++)
+			choices << QString::number(i);
+		if (choices.isEmpty()) return;
+	
+		QString choice = room->askForChoice(card_use.from, "yhbuque_put", choices.join("+"), QVariant::fromValue(target));
+		room->moveCardsInToDrawpile(card_use.from, subcards, "yhbuque", choice.toInt(), true);
+	}
 }
 
 class YHBuquePutVS : public OneCardViewAsSkill
@@ -1400,9 +1395,9 @@ public:
 		return c;
 	}
 
-	bool isEnabledAtPlay(const Player *) const
+	bool isEnabledAtPlay(const Player *player) const
 	{
-		return true;
+		return player->usedTimes("YHBuquePutCard")<1;
 	}
 };
 
@@ -1928,23 +1923,22 @@ YHXijianGiveCard::YHXijianGiveCard()
 
 bool YHXijianGiveCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-	return targets.isEmpty() && to_select->hasSkill("yhxijian") && to_select->getMark("yhxijian_give-PlayClear") <= 0 && Self != to_select;
+	return targets.isEmpty() && Self != to_select && to_select->hasSkill("yhxijian");
 }
 
-void YHXijianGiveCard::onEffect(CardEffectStruct &effect) const
+void YHXijianGiveCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-	Room *room = effect.from->getRoom();
-	ServerPlayer *to = effect.to;
-	room->addPlayerMark(to, "yhxijian_give-PlayClear");
-	room->giveCard(effect.from, to, this, "yhxijian_give");
-	QVariantList list = to->tag["YHXijianCards"].toList();
-	int id = getEffectiveId();
-	QList<int> hands = to->handCards();
-	if (!hands.contains(id)) return;
-	room->setCardTip(id, "yhxijian");
-	if (list.contains(QVariant(id))) return;
-	list << id;
-	to->tag["YHXijianCards"] = list;
+	foreach (ServerPlayer *to, card_use.to) {
+		card_use.from->skillInvoked("yhxijian",-1,to);
+		room->giveCard(card_use.from, to, this, "yhxijian_give");
+		QVariantList list = to->tag["YHXijianCards"].toList();
+		int id = getEffectiveId();
+		if (!to->handCards().contains(id)) return;
+		room->setCardTip(id, "yhxijian");
+		if (list.contains(QVariant(id))) return;
+		list << id;
+		to->tag["YHXijianCards"] = list;
+	}
 }
 
 class YHXijianGive : public OneCardViewAsSkill
@@ -1965,7 +1959,7 @@ public:
 
 	bool isEnabledAtPlay(const Player *player) const
 	{
-		return !player->isKongcheng();
+		return !player->isKongcheng()&&player->usedTimes("YHXijianGiveCard")<1;
 	}
 };
 
@@ -2873,7 +2867,7 @@ public:
 	{
 		if (event == PreCardUsed) {
 			CardUseStruct use = data.value<CardUseStruct>();
-			if (use.card->getSkillNames().contains(objectName()) || use.card->hasFlag("yhduwei_used_slash")) {
+			if (use.card->getSkillNames().contains(objectName())) {
 				room->addPlayerMark(player, "yhduwei-PlayClear");
 				use.m_addHistory = false;
 				data = QVariant::fromValue(use);
@@ -2894,13 +2888,13 @@ public:
 	YHDuweiTargetMod() : TargetModSkill("#yhduwei")
 	{
 		frequency = NotFrequent;
-		pattern = "^SkillCard";
+		pattern = ".";
 	}
 
 	int getDistanceLimit(const Player *, const Card *card, const Player *) const
 	{
-		if (card->hasFlag("yhduwei_used_slash") || card->getSkillName() == "yhduwei")
-			return 1000;
+		if (card->getSkillName() == "yhduwei")
+			return 999;
 		return 0;
 	}
 };
@@ -4187,8 +4181,8 @@ public:
 
 	int getResidueNum(const Player *, const Card *card, const Player *) const
 	{
-		if (card->getSkillName() == "yhshanhai" || card->hasFlag("yhshanhai_used_slash"))
-			return 1000;
+		if (card->getSkillName() == "yhshanhai")
+			return 999;
 		return 0;
 	}
 };
@@ -5023,5 +5017,4 @@ YinhuPackage::YinhuPackage()
 	skills << new YHBuquePut << new YHXijianGive << new YHChouxi << new YHChouxiDamage;
 	related_skills.insertMulti("yhchouxi", "#yhchouxi");
 }
-
 ADD_PACKAGE(Yinhu)

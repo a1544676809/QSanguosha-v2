@@ -34,9 +34,7 @@ Chuqibuyi::Chuqibuyi(Card::Suit suit, int number)
 
 bool Chuqibuyi::isAvailable(const Player *player) const
 {
-	QList<const Player *> tos = player->getAliveSiblings();
-	tos << player;
-	foreach (const Player *p, tos) {
+	foreach (const Player *p, player->getAliveSiblings(true)) {
 		if(targetFilter(QList<const Player *>(), p, player))
 			return SingleTargetTrick::isAvailable(player);
 	}

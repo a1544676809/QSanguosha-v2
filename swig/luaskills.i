@@ -454,7 +454,7 @@ public:
 
 	virtual void onInstall(ServerPlayer *player) const;
 	virtual void onUninstall(ServerPlayer *player) const;
-	int getCorrect() const;
+	virtual int getCorrect(const Player *player) const;
 
 	virtual QString getClassName();
 	virtual bool isKindOf(const char *cardType);
@@ -465,6 +465,7 @@ public:
 	LuaFunction available;
 	LuaFunction on_install;
 	LuaFunction on_uninstall;
+    LuaFunction correct_func;
 };
 
 class LuaOffensiveHorse: public OffensiveHorse {
@@ -480,7 +481,7 @@ public:
 
 	virtual void onInstall(ServerPlayer *player) const;
 	virtual void onUninstall(ServerPlayer *player) const;
-	int getCorrect() const;
+	virtual int getCorrect(const Player *player) const;
 
 	virtual QString getClassName();
 	virtual bool isKindOf(const char *cardType);
@@ -491,6 +492,7 @@ public:
 	LuaFunction available;
 	LuaFunction on_install;
 	LuaFunction on_uninstall;
+    LuaFunction correct_func;
 };
 
 class LuaDefensiveHorse: public DefensiveHorse {
@@ -506,7 +508,7 @@ public:
 
 	virtual void onInstall(ServerPlayer *player) const;
 	virtual void onUninstall(ServerPlayer *player) const;
-	int getCorrect() const;
+	virtual int getCorrect(const Player *player) const;
 
 	virtual QString getClassName();
 	virtual bool isKindOf(const char *cardType);
@@ -517,6 +519,7 @@ public:
 	LuaFunction available;
 	LuaFunction on_install;
 	LuaFunction on_uninstall;
+    LuaFunction correct_func;
 };
 
 class LuaTreasure: public Treasure {
@@ -838,10 +841,10 @@ int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
 		return DistanceSkill::getFixed(from,to);
 	}
 
-	int extra = lua_tointeger(L, -1);
+	int fixed = lua_tointeger(L, -1);
 	lua_pop(L, 1);
 
-	return extra;
+	return fixed;
 }
 
 int LuaMaxCardsSkill::getExtra(const Player *target) const
@@ -884,10 +887,10 @@ int LuaMaxCardsSkill::getFixed(const Player *target) const
 		return MaxCardsSkill::getFixed(target);
 	}
 
-	int extra = lua_tointeger(L, -1);
+	int fixed = lua_tointeger(L, -1);
 	lua_pop(L, 1);
 
-	return extra;
+	return fixed;
 }
 
 int LuaTargetModSkill::getResidueNum(const Player *from, const Card *card, const Player *to) const
@@ -1006,10 +1009,10 @@ int LuaAttackRangeSkill::getFixed(const Player *target, bool include_weapon) con
 		return AttackRangeSkill::getFixed(target, include_weapon);
 	}
 
-	int extra = lua_tointeger(L, -1);
+	int fixed = lua_tointeger(L, -1);
 	lua_pop(L, 1);
 
-	return extra;
+	return fixed;
 }
 
 bool LuaInvaliditySkill::isSkillValid(const Player *player, const Skill *skill) const
@@ -2381,6 +2384,29 @@ void LuaHorse::onUninstall(ServerPlayer *player) const
 	}
 }
 
+int LuaHorse::getCorrect(const Player *player) const
+{
+	if (correct_func == 0)
+		return Horse::getCorrect(player);
+
+	lua_State*L = Sanguosha->getLuaState();
+
+	lua_rawgeti(L, LUA_REGISTRYINDEX, correct_func);
+	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaHorse, 0);
+	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
+
+	int error = lua_pcall(L, 2, 1, 0);
+	if (error) {
+		Error(L);
+		return Horse::getCorrect(player);
+	}
+
+	int correct = lua_tointeger(L, -1);
+	lua_pop(L, 1);
+
+	return correct;
+}
+
 bool LuaOffensiveHorse::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
 {
 	if (filter == 0)
@@ -2496,6 +2522,29 @@ void LuaOffensiveHorse::onUninstall(ServerPlayer *player) const
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
 	}
+}
+
+int LuaOffensiveHorse::getCorrect(const Player *player) const
+{
+	if (correct_func == 0)
+		return OffensiveHorse::getCorrect(player);
+
+	lua_State*L = Sanguosha->getLuaState();
+
+	lua_rawgeti(L, LUA_REGISTRYINDEX, correct_func);
+	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaOffensiveHorse, 0);
+	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
+
+	int error = lua_pcall(L, 2, 1, 0);
+	if (error) {
+		Error(L);
+		return OffensiveHorse::getCorrect(player);
+	}
+
+	int correct = lua_tointeger(L, -1);
+	lua_pop(L, 1);
+
+	return correct;
 }
 
 bool LuaDefensiveHorse::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const
@@ -2614,6 +2663,29 @@ void LuaDefensiveHorse::onUninstall(ServerPlayer *player) const
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
 	}
+}
+
+int LuaDefensiveHorse::getCorrect(const Player *player) const
+{
+	if (correct_func == 0)
+		return DefensiveHorse::getCorrect(player);
+
+	lua_State*L = Sanguosha->getLuaState();
+
+	lua_rawgeti(L, LUA_REGISTRYINDEX, correct_func);
+	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDefensiveHorse, 0);
+	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
+
+	int error = lua_pcall(L, 2, 1, 0);
+	if (error) {
+		Error(L);
+		return DefensiveHorse::getCorrect(player);
+	}
+
+	int correct = lua_tointeger(L, -1);
+	lua_pop(L, 1);
+
+	return correct;
 }
 
 bool LuaTreasure::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *self) const

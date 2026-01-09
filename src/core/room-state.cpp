@@ -12,24 +12,29 @@ RoomState::~RoomState()
 Card *RoomState::getCard(int cardId) const
 {
 	/*if (m_cards.contains(cardId)){
-		Player::Place place = Sanguosha->getCardPlace(cardId);
-		if(place != Player::PlaceSpecial){
-			const Player*owner = Sanguosha->getCardOwner(cardId);
-			if(owner){
-				foreach (const Skill *skill, owner->getSkillList(true, false)) {
-					if (skill->inherits("FilterSkill")){
-						const FilterSkill *fs = qobject_cast<const FilterSkill *>(skill);
-						if (fs->viewFilter(m_cards[cardId]))
-							fs->viewAs(m_cards[cardId]);
+		const Player*owner = Sanguosha->getCardOwner(cardId);
+		if(owner&&Sanguosha->getCardPlace(cardId)!=Player::PlaceSpecial){
+			const Card*card = nullptr;
+			foreach (const Skill *skill, owner->getSkillList(true, false)) {
+				if (skill->inherits("FilterSkill")){
+					const FilterSkill *fs = qobject_cast<const FilterSkill *>(skill);
+					if (fs->viewFilter(m_cards[cardId])&&owner->hasSkill(skill->objectName())){
+						if(card) delete card;
+						card = fs->viewAs(m_cards[cardId]);
 					}
 				}
 			}
+			if(card){
+				if(card->getSkillName(false)!=m_cards[cardId]->getSkillName(false))
+					m_cards[cardId]->takeOver((Card*)card);
+			}else if(m_cards[cardId]->isModified())
+				resetCard(cardId);
 		}
 	}*/
     return m_cards.value(cardId,nullptr);
 }
 
-void RoomState::resetCard(int cardId)
+void RoomState::resetCard(int cardId) const
 {
     Card *newCard = Card::Clone(Sanguosha->getEngineCard(cardId));
     if (newCard){/*

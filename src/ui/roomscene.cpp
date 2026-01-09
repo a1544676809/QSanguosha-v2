@@ -567,7 +567,7 @@ void RoomScene::handleGameEvent(const QVariant &args)
 		// stop huashen animation
 		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
 		if (skill_name.contains("huashen")) container->stopHuaShen();
-		container->updateAvatarTooltip();
+		//container->updateAvatarTooltip();
 		break;
 	}
 	case S_GAME_EVENT_ACQUIRE_SKILL: {
@@ -576,10 +576,10 @@ void RoomScene::handleGameEvent(const QVariant &args)
 
 		ClientPlayer *player = ClientInstance->getPlayer(player_name);
 		player->acquireSkill(skill_name);
-		if (player == Self) acquireSkill(player, skill_name);
+		if (player == Self) acquireSkill(player, skill_name);/*
 
 		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
-		container->updateAvatarTooltip();
+		container->updateAvatarTooltip();*/
 		break;
 	}
 	case S_GAME_EVENT_ADD_SKILL: {
@@ -587,10 +587,10 @@ void RoomScene::handleGameEvent(const QVariant &args)
 		QString skill_name = arg[2].toString();
 
 		ClientPlayer *player = ClientInstance->getPlayer(player_name);
-		player->addSkill(skill_name);
+		player->addSkill(skill_name);/*
 
 		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
-		container->updateAvatarTooltip();
+		container->updateAvatarTooltip();*/
 		break;
 	}
 	case S_GAME_EVENT_LOSE_SKILL: {
@@ -598,10 +598,10 @@ void RoomScene::handleGameEvent(const QVariant &args)
 		QString skill_name = arg[2].toString();
 
 		ClientPlayer *player = ClientInstance->getPlayer(player_name);
-		player->loseSkill(skill_name);
+		player->loseSkill(skill_name);/*
 
 		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand, player);
-		container->updateAvatarTooltip();
+		container->updateAvatarTooltip();*/
 		break;
 	}
 	case S_GAME_EVENT_PREPARE_SKILL:
@@ -612,10 +612,10 @@ void RoomScene::handleGameEvent(const QVariant &args)
 				Sanguosha->addTranslationEntry(skill_name,Sanguosha->translate(skill_name+arg[3].toString()));
 			else
 				Sanguosha->addTranslationEntry(skill_name,QString::fromUtf8(QByteArray::fromBase64(arg[3].toString().toLatin1())));
-		}*/
+		}
 		foreach(Photo *photo, photos)
 			photo->updateAvatarTooltip();
-		dashboard->updateAvatarTooltip();
+		dashboard->updateAvatarTooltip();*/
 		if (eventType == S_GAME_EVENT_PREPARE_SKILL)
 			updateSkillButtons(true);
 		break;
@@ -3811,12 +3811,12 @@ void RoomScene::revivePlayer(const QString &who)
 		dashboard->revivePlayer();
 		item2player.insert(dashboard, Self);
 		updateSkillButtons();
-		dashboard->updateAvatarTooltip();
+		//dashboard->updateAvatarTooltip();
 	} else {
 		Photo *photo = name2photo[who];
 		photo->revivePlayer();
 		item2player.insert(photo, photo->getPlayer());
-		photo->updateAvatarTooltip();
+		//photo->updateAvatarTooltip();
 	}
 }
 

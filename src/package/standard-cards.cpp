@@ -57,10 +57,6 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
     if (use.m_isOwnerUse) {
         QVariant data = QVariant::fromValue(use);
 
-        QString skill_name = getSkillName();
-        if (!skill_name.isEmpty())
-            room->setCardFlag(this, skill_name + "_used_slash");
-
         QStringList flags = getFlags();
         room->getThread()->trigger(PreChangeSlash, room, use.from, data);  //用以在此时机给卡牌添加flag或其他记录，请勿在此时机将use.card进行更改
         use = data.value<CardUseStruct>();
@@ -105,19 +101,21 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
             name = "olpaoxiao";
         else if (use.from->getMark("huxiao") > 0)
             name = "huxiao";
-        if (!name.isEmpty()) {
+        if (name.isEmpty()) {
+			if (use.from->hasWeapon("Crossbow")){
+				room->setEmotion(use.from, "weapon/crossbow");
+				room->notifySkillInvoked(use.from, "crossbow");
+			}
+        }else {
             n = qrand() % 2 + 1;
             if (name == "paoxiao") {
-                if (!use.from->hasInnateSkill("paoxiao") && use.from->hasSkill("baobian"))
-                    n += 4;
-                else if (Player::isNostalGeneral(use.from, "zhangfei"))
+				if (Player::isNostalGeneral(use.from, "zhangfei"))
                     n += 2;
+                else if (use.from->hasSkill("baobian"))
+                    n += 4;
             }
             room->broadcastSkillInvoke(name, n);
             room->notifySkillInvoked(use.from, name);
-        }else if (use.from->hasWeapon("Crossbow")) {
-			room->setEmotion(use.from, "weapon/crossbow");
-			room->notifySkillInvoked(use.from, "crossbow");
 		}
     }
 	if (use.to.length() > 1){
@@ -141,7 +139,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 		} else if (use.from->hasSkill("newshichou")) {
 			room->broadcastSkillInvoke("newshichou");
 			room->notifySkillInvoked(use.from, "newshichou");
-		}else if (use.from->hasWeapon("Halberd") && use.from->isLastHandCard(this)) {
+		}else if (use.from->hasWeapon("halberd") && use.from->isLastHandCard(this)) {
 			room->setEmotion(use.from, "weapon/halberd");
 			room->notifySkillInvoked(use.from, "halberd");
 		}
@@ -152,10 +150,10 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 			if (use.card->isVirtualCard()) {
 				const Card *c = use.from->getWeapon();
 				if (c && use.card->getSubcards().contains(c->getId()))
-					n += qobject_cast<const Weapon *>(c->getRealCard())->getRange() - use.from->getAttackRange(false);
+					n += qobject_cast<const Weapon *>(c->getRealCard())->getRange()-use.from->getAttackRange(false);
 				c = use.from->getOffensiveHorse();
 				if (c && use.card->getSubcards().contains(c->getId()))
-					n -= qobject_cast<const Horse *>(c->getRealCard())->getCorrect();
+					n -= qobject_cast<const Horse *>(c->getRealCard())->getCorrect(use.from);
 			}
 			if (use.from->inMyAttackRange(p, n)){
 				room->broadcastSkillInvoke("tongji");
@@ -256,7 +254,7 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
 	int rangefix = 0;
 	const Card *card = Self->getOffensiveHorse();
     if (card&&subcards.contains(card->getId())&&Self->hasOffensiveHorse(card->objectName()))
-        rangefix -= qobject_cast<const Horse *>(card->getRealCard())->getCorrect();
+        rangefix -= qobject_cast<const Horse *>(card->getRealCard())->getCorrect(Self);
 
 	/*foreach (const Player *p, Self->getAliveSiblings()) {
         if (Slash::IsSpecificAssignee(p, Self, this)) {
@@ -622,7 +620,7 @@ public:
 
     int getExtraTargetNum(const Player *from, const Card *card) const
     {
-        if (from->hasWeapon("Halberd") && from->isLastHandCard(card))
+        if (from->hasWeapon("halberd") && from->isLastHandCard(card))
             return 2;
         return 0;
     }
@@ -1375,57 +1373,17 @@ public:
 		static QList<const OffensiveHorse *> from_ohs = Sanguosha->findChildren<const OffensiveHorse *>();
 		foreach (const OffensiveHorse *oh, from_ohs) {
 			if (from->hasOffensiveHorse(oh->objectName()))
-				oh_correct = qMin(oh->getCorrect(), oh_correct);
+				oh_correct = qMin(oh->getCorrect(from), oh_correct);
 		}
 
 		static QList<const DefensiveHorse *> to_dhs = Sanguosha->findChildren<const DefensiveHorse *>();
 		foreach (const DefensiveHorse *dh, to_dhs){
 			if(dh->objectName()=="god_horse") continue;
 			if(to->hasDefensiveHorse(dh->objectName()))
-				dh_correct = qMax(dh_correct, dh->getCorrect());
+				dh_correct = qMax(dh_correct, dh->getCorrect(to));
 		}
         return oh_correct + dh_correct;
     }
-};
-
-class DHSkill : public DistanceSkill
-{
-public:
-    DHSkill(const QString &horse_name) : DistanceSkill(horse_name), horse_name(horse_name)
-    {
-    }
-
-    int getCorrect(const Player *, const Player *to) const
-    {
-		if (to->hasDefensiveHorse(objectName())){
-			static const DefensiveHorse *dh;
-			if(dh==nullptr) dh = Sanguosha->findChild<const DefensiveHorse *>(objectName());
-			if(dh) return dh->getCorrect();
-		}
-        return 0;
-    }
-private:
-    QString horse_name;
-};
-
-class OHSkill : public DistanceSkill
-{
-public:
-    OHSkill(const QString &horse_name) : DistanceSkill(horse_name), horse_name(horse_name)
-    {
-    }
-
-    int getCorrect(const Player *from, const Player *) const
-    {
-		if (from->hasOffensiveHorse(objectName())){
-			static const OffensiveHorse *oh;
-			if(oh==nullptr) oh = Sanguosha->findChild<const OffensiveHorse *>(objectName());
-			if(oh) return oh->getCorrect();
-		}
-        return 0;
-    }
-private:
-    QString horse_name;
 };
 
 WoodenOxCard::WoodenOxCard()
@@ -1642,17 +1600,7 @@ StandardCardPackage::StandardCardPackage()
     horses.at(4)->setObjectName("dayuan");
     horses.at(5)->setObjectName("zixing");
 
-    cards << horses;/*
-
-    skills << new DHSkill("jueying");
-    skills << new DHSkill("dilu");
-    skills << new DHSkill("zhuahuangfeidian");
-    skills << new OHSkill("chitu");
-    skills << new OHSkill("dayuan");
-    skills << new OHSkill("zixing");
-
-    skills << new DHSkill("hualiu");*/
-
+    cards << horses;
     skills << new HorseSkill;
 
     cards << new AmazingGrace(Card::Heart, 3)

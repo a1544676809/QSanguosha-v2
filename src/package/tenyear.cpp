@@ -656,7 +656,7 @@ public:
 
 	bool isEnabledAtResponse(const Player *player, const QString &pattern) const
 	{
-		return pattern.contains("peach") && !player->hasFlag("Global_PreventPeach")
+		return pattern.contains("peach") && player->getMark("Global_PreventPeach")<1
 			&& player->getMark("@flhoutu") > 0 && !player->hasFlag("CurrentPlayer");
 	}
 
@@ -1020,14 +1020,11 @@ public:
 				MarkStruct mark = data.value<MarkStruct>();
 				if (mark.name != "&tianren" || mark.gain < 1) return false;
 			}
-			int n = player->getMark("&tianren"), max = player->getMaxHp();
-			while (n >= max) {
+			while (player->getMark("&tianren") >= player->getMaxHp()) {
 				room->sendCompulsoryTriggerLog(player, this);
-				player->loseMark("&tianren", max);
+				player->loseMark("&tianren", player->getMaxHp());
 				room->gainMaxHp(player, 1, objectName());
 				player->drawCards(2, objectName());
-				n = player->getMark("&tianren");
-				max = player->getMaxHp();
 			}
 		}
 		return false;
@@ -6442,7 +6439,6 @@ public:
 ThJiweiCard::ThJiweiCard()
 {
 	will_throw = false;
-	mute = true;
 }
 
 bool ThJiweiCard::targetFilter(const QList<const Player *> &targets, const Player *target, const Player *Self) const
@@ -6450,14 +6446,13 @@ bool ThJiweiCard::targetFilter(const QList<const Player *> &targets, const Playe
 	return targets.isEmpty()&&target!=Self&&target->hasSkill("thjiwei");
 }
 
-void ThJiweiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void ThJiweiCard::onUse(Room *room, CardUseStruct &use) const
 {
-	foreach (ServerPlayer *p, targets) {
-		p->peiyin("thjiwei");
-		room->notifySkillInvoked(p,"thjiwei");
-		room->giveCard(source,p,this,"thjiwei");
-		if(p->askForSkillInvoke("thjiwei",source,false)){
-			room->askForUseCard(source,"@@dianlun","thjiwei0");
+	foreach (ServerPlayer *p, use.to) {
+		use.from->skillInvoked("thjiwei",-1,p);
+        room->giveCard(use.from,p,this,"thjiwei");
+        if(p->askForSkillInvoke("thjiwei",use.from,false)){
+            room->askForUseCard(use.from,"@@dianlun","thjiwei0");
 		}
 	}
 }

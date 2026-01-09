@@ -102,45 +102,32 @@ HuangtianCard::HuangtianCard()
 {
     will_throw = false;
     handling_method = Card::MethodNone;
-    m_skillName = "huangtian_attach";
-    mute = true;
 }
 
-void HuangtianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void HuangtianCard::onUse(Room *room, CardUseStruct &use) const
 {
-    ServerPlayer *zhangjiao = targets.first();
-    if (zhangjiao->hasLordSkill("huangtian")) {
-        room->setPlayerFlag(zhangjiao, "HuangtianInvoked");
-
-        if (!zhangjiao->isLord() && zhangjiao->hasSkill("weidi"))
-            room->broadcastSkillInvoke("weidi");
-        else {
+	foreach (ServerPlayer *zhangjiao, use.to){
+		if (zhangjiao->isWeidi()) {
+			room->broadcastSkillInvoke("weidi",-1,zhangjiao);
+			room->notifySkillInvoked(zhangjiao, "weidi");
+		}else {
             int index = qrand() % 2 + 1;
             if (Player::isNostalGeneral(zhangjiao, "zhangjiao"))
                 index += 2;
             else if (zhangjiao->isJieGeneral())
                 index += 4;
-            room->broadcastSkillInvoke("huangtian", index);
-        }
+            room->broadcastSkillInvoke("huangtian", index,zhangjiao);
+		}
+		use.from->skillInvoked("huangtian",0,zhangjiao);
 
-        room->notifySkillInvoked(zhangjiao, "huangtian");
-        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), zhangjiao->objectName(), "huangtian", "");
+        CardMoveReason reason(CardMoveReason::S_REASON_GIVE, use.from->objectName(), zhangjiao->objectName(), "huangtian", "");
         room->obtainCard(zhangjiao, this, reason);
-        QList<ServerPlayer *> zhangjiaos;
-        QList<ServerPlayer *> players = room->getOtherPlayers(source);
-        foreach (ServerPlayer *p, players) {
-            if (p->hasLordSkill("huangtian") && !p->hasFlag("HuangtianInvoked"))
-                zhangjiaos << p;
-        }
-        if (zhangjiaos.isEmpty())
-            room->setPlayerFlag(source, "ForbidHuangtian");
     }
 }
 
 bool HuangtianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return targets.isEmpty() && to_select->hasLordSkill("huangtian")
-        && to_select != Self && !to_select->hasFlag("HuangtianInvoked");
+    return targets.isEmpty() && to_select != Self && to_select->hasLordSkill("huangtian");
 }
 
 class HuangtianViewAsSkill : public OneCardViewAsSkill
@@ -154,12 +141,7 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return shouldBeVisible(player) && !player->hasFlag("ForbidHuangtian");
-    }
-
-    bool shouldBeVisible(const Player *Self) const
-    {
-        return Self && Self->getKingdom() == "qun";
+        return player->getKingdom() == "qun" && player->usedTimes("HuangtianCard")<1;
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -2066,7 +2048,7 @@ public:
     bool viewFilter(const Card *to_select) const
     {
         return to_select->getSuit() == Card::Heart
-		&& Sanguosha->getCardPlace(to_select->getEffectiveId()) == Player::PlaceHand;
+		&& Sanguosha->getCardPlace(to_select->getId()) == Player::PlaceHand;
     }
 
     const Card *viewAs(const Card *originalCard) const

@@ -684,7 +684,7 @@ public:
         CardResponseStruct response = data.value<CardResponseStruct>();
 		if (response.m_isUse||!response.m_card->isKindOf("Slash")) return false;
 		foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-			if (p->hasSkill(this) && room->getCardPlace(response.m_card->getEffectiveId()) == Player::DiscardPile
+			if (p->hasSkill(objectName()) && room->getCardPlace(response.m_card->getEffectiveId()) == Player::DiscardPile
 			&&room->askForSkillInvoke(p, objectName(), data)){
 				room->broadcastSkillInvoke(objectName());
 				room->obtainCard(p, response.m_card);/*

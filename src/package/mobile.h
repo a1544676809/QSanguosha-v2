@@ -1031,7 +1031,7 @@ class JiejieCard : public SkillCard
 public:
     Q_INVOKABLE JiejieCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onUse(Room *room, CardUseStruct &use) const;
 };
 
 class ZhengshuoCard : public SkillCard

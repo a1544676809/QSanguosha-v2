@@ -70,7 +70,7 @@ public:
     // @param newCard
     //        Card to be updated in the room.
     // @return
-    void resetCard(int cardId);
+    void resetCard(int cardId) const;
     // Reset all cards, generals' states of the room instance
     void reset();
 

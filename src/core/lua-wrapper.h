@@ -591,15 +591,12 @@ public:
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
+    int getCorrect(const Player *player = nullptr) const;
 
     inline QString getClassName() const
     {
         return class_names.first();
-    }/*
-    inline int getCorrect() const
-    {
-        return correct;
-    }*/
+    }
     inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
@@ -617,6 +614,7 @@ public:
     LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
+    LuaFunction correct_func;
 
 private:
     QStringList class_names;
@@ -639,15 +637,12 @@ public:
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
+    int getCorrect(const Player *player = nullptr) const;
 
     inline QString getClassName() const
     {
         return class_names.first();
-    }/*
-    inline int getCorrect() const
-    {
-        return correct;
-    }*/
+    }
     inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
@@ -665,6 +660,7 @@ public:
     LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
+    LuaFunction correct_func;
 
 private:
     QStringList class_names;
@@ -687,15 +683,12 @@ public:
 
     void onInstall(ServerPlayer *player) const;
     void onUninstall(ServerPlayer *player) const;
+    int getCorrect(const Player *player = nullptr) const;
 
     inline QString getClassName() const
     {
         return class_names.first();
-    }/*
-    inline int getCorrect() const
-    {
-        return correct;
-    }*/
+    }
     inline bool isKindOf(const char *cardType) const
     {
 		return strcmp(cardType, "LuaCard") == 0
@@ -713,6 +706,7 @@ public:
     LuaFunction available;
     LuaFunction on_install;
     LuaFunction on_uninstall;
+    LuaFunction correct_func;
 
 private:
     QStringList class_names;

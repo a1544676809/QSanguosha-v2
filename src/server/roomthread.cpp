@@ -238,7 +238,7 @@ bool CardUseStruct::isValid(const QString &pattern) const
 bool CardUseStruct::tryParse(const QVariant &usage, Room *room)
 {
 	JsonArray use = usage.value<JsonArray>();
-	if (use.length()>1&&JsonUtils::isString(use[0])&&use[1].canConvert<JsonArray>()){
+	if (use.length()>1&&use[1].canConvert<JsonArray>()){
 		foreach(const QVariant &target, use[1].value<JsonArray>())
 			to << room->findChild<ServerPlayer *>(target.toString());
 		card = Card::Parse(use[0].toString());
@@ -250,7 +250,7 @@ bool CardUseStruct::tryParse(const QVariant &usage, Room *room)
 void CardUseStruct::parse(const QString &str, Room *room)
 {
 	card = Card::Parse(str);
-	if (str.contains("->")&&str.contains("sgs")){
+	if (str.contains("->sgs")){
 		foreach(QString target_name, str.split("->").last().split("+"))
 			to << room->findChild<ServerPlayer *>(target_name);
 	}

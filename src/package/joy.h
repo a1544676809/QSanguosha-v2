@@ -36,7 +36,9 @@ public:
     Q_INVOKABLE Shit(Card::Suit suit, int number);
     QString getSubtype() const;
 
-    static bool HasShit(const Card *card);
+    bool isAvailable(const Player *player) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 

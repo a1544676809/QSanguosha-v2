@@ -16,7 +16,7 @@ bool CardsMoveStruct::tryParse(const QVariant &arg)
     reason.tryParse(args[7]);
 	open = args[8].toBool();
 	if (!open){
-        for (int i = 0; i < card_ids.size(); i++){
+        for (int i = 0; i < card_ids.length(); i++){
 			if(from_place==Player::PlaceSpecial||from_place==Player::DrawPile){
 				if(Sanguosha->getCard(card_ids[i])->hasFlag("visible")) continue;
 			}

@@ -496,7 +496,7 @@ public:
     {
 		return _m_roomState.getCard(cardId);
     }
-    inline void resetCard(int cardId)
+    inline void resetCard(int cardId) const
     {
         _m_roomState.resetCard(cardId);
     }

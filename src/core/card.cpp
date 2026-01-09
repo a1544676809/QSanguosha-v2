@@ -504,16 +504,12 @@ const Card *Card::Parse(const QString &str)
 		//suit_map.insert("to_be_decided", SuitToBeDecided);
 	}
 	QString copy = str;
-	if (copy.contains("->")) copy = copy.split("->").first();
-	
-	if (str.startsWith("@")) {
-		// skill card
+	if (str.contains("->")) copy = copy.split("->").first();
+	if (str.startsWith("@")) {// skill card
 		static QRegExp pattern("@(\\w+)=([^:]+)(:.+)?");
 		static QRegExp ex_pattern("@(\\w*)\\[(\\w+):(.+)\\]=([^:]+)(:.+)?");
-		
 		QString card_name, card_suit, card_number;
 		QString subcard_str, user_string;
-		
 		if (pattern.exactMatch(copy)) {
 			QStringList texts = pattern.capturedTexts();
 			card_name = texts.at(1);
@@ -659,9 +655,9 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 
 	CardMoveReason reason(CardMoveReason::S_REASON_USE, card_use.from->objectName(), card_use.card->getSkillName(), "");
 	if (card_use.to.size()==1&&card_use.to.first()!=card_use.from) reason.m_targetId = card_use.to.first()->objectName();
-	reason.m_extraData = QVariant::fromValue(card_use.card);
-	reason.m_useStruct = card_use;
 	if (card_use.card->subcardsLength()>0){
+		reason.m_useStruct = card_use;
+		reason.m_extraData = QVariant::fromValue(card_use.card);
 		if (card_use.card->getTypeId()!=TypeSkill) {
 			room->moveCardsAtomic(CardsMoveStruct(card_use.card->getSubcards(), nullptr, Player::PlaceTable, reason), true);
 		} else if (card_use.card->willThrow()){
@@ -679,8 +675,8 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 			if (room->getCardPlace(id)!=Player::PlaceTable)
 				used_cards.removeAll(id);
 		}
-		reason.m_extraData = QVariant::fromValue(card_use.card);
 		reason.m_useStruct = card_use;
+		reason.m_extraData = QVariant::fromValue(card_use.card);
 		room->moveCardsAtomic(CardsMoveStruct(used_cards, card_use.from, nullptr, Player::PlaceTable, Player::DiscardPile, reason), true);
 	}
 	room->getThread()->trigger(CardFinished, room, card_use.from, data);

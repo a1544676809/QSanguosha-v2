@@ -409,23 +409,16 @@ bool ZhongjianCard::targetFilter(const QList<const Player *> &targets, const Pla
 void ZhongjianCard::onEffect(CardEffectStruct &effect) const
 {
 	Room *room = effect.to->getRoom();
-	int selfcardid = this->getSubcards().first();
-	room->showCard(effect.from, selfcardid);
+	room->showCard(effect.from, getEffectiveId());
 	int n = effect.to->getHandcardNum() - effect.to->getHp();
 	if (n <= 0) return;
-	QList<int> handlist, list;
+	QList<int> list;
 	QStringList slist;
-	foreach (int id, effect.to->handCards()) {
-		handlist << id;
-	}
-	if (handlist.isEmpty()) return;
-	for (int i = 1; i <= n; i++) {
-		if (handlist.isEmpty()) break;
-		int id = handlist.at(qrand() % handlist.length());
-		handlist.removeOne(id);
+	for (int i = 0; i < n; i++) {
+		int id = room->askForCardChosen(effect.from,effect.to,"h","zhongjian",false,Card::MethodNone,list);
 		list << id;
 		slist << Sanguosha->getCard(id)->toString();
-	}
+	}/*
 	LogMessage log;
 	log.type = "$ZhongjianShow";
 	log.from = effect.from;
@@ -435,21 +428,22 @@ void ZhongjianCard::onEffect(CardEffectStruct &effect) const
 	room->sendLog(log);
 	room->fillAG(list);
 	room->getThread()->delay(2000);
-	room->clearAG();
+	room->clearAG();*/
+	room->showCard(effect.to, list);
+	room->getThread()->delay();
 	bool samecolour = false, samenumber = false;
-	const Card *card = Sanguosha->getCard(selfcardid);
 	foreach (int id, list) {
-		if (card->sameColorWith(Sanguosha->getCard(id)))
+		if (sameColorWith(Sanguosha->getCard(id)))
 			samecolour = true;
-		if (card->getNumber() == Sanguosha->getCard(id)->getNumber())
+		if (getNumber() == Sanguosha->getCard(id)->getNumber())
 			samenumber = true;
-		if (samecolour && samenumber) break;
 	}
 	LogMessage newlog;
 	if (!samecolour && !samenumber) {
 		newlog.type = "#ZhongjianResult_NoSame";
 		room->sendLog(newlog);
-		room->addPlayerMark(effect.from, "zhongjian_debuff");
+		effect.from->addMark("zhongjian_debuff");
+		room->addMaxCards(effect.from,1,false);
 		return;
 	}
 	newlog.type = "#ZhongjianResult";
@@ -469,7 +463,7 @@ void ZhongjianCard::onEffect(CardEffectStruct &effect) const
 		}
 	}
 	if (samenumber)
-		room->addPlayerMark(effect.from, "zhongjian-PlayClear");
+		room->setPlayerMark(effect.from, "zhongjian-PlayClear",1);
 }
 
 class ZhongjianVS : public OneCardViewAsSkill
@@ -482,10 +476,7 @@ public:
 
 	bool isEnabledAtPlay(const Player *player) const
 	{
-		if (player->getMark("zhongjian-PlayClear") <= 0)
-			return !player->hasUsed("ZhongjianCard");
-		else
-			return player->usedTimes("ZhongjianCard") < 2;
+		return player->usedTimes("ZhongjianCard") <= player->getMark("zhongjian-PlayClear");
 	}
 
 	const Card *viewAs(const Card *originalCard) const
@@ -501,7 +492,7 @@ class Zhongjian : public TriggerSkill
 public:
 	Zhongjian() : TriggerSkill("zhongjian")
 	{
-		events << Death << EventLoseSkill;
+		events << EventLoseSkill;
 		view_as_skill = new ZhongjianVS;
 	}
 
@@ -512,31 +503,12 @@ public:
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
-		if (event == Death) {
-			DeathStruct death = data.value<DeathStruct>();
-			if (death.who != player || !player->hasSkill(objectName())) return false;
-			room->setPlayerMark(player, "zhongjian_debuff", 0);
-		} else {
-			if (data.toString() != objectName() || player->isDead()) return false;
-			room->setPlayerMark(player, "zhongjian_debuff", 0);
+		if (event == EventLoseSkill) {
+			if (data.toString() != objectName()) return false;
+			room->addMaxCards(player, player->getMark("zhongjian_debuff"), false);
+			player->setMark("zhongjian_debuff",0);
 		}
 		return false;
-	}
-};
-
-class ZhongjianMax : public MaxCardsSkill
-{
-public:
-	ZhongjianMax() : MaxCardsSkill("#zhongjianmax")
-	{
-		frequency = NotFrequent;
-	}
-
-	int getExtra(const Player *target) const
-	{
-		if (target->hasSkill("zhongjian"))
-			return -target->getMark("zhongjian_debuff");
-		return 0;
 	}
 };
 
@@ -889,7 +861,6 @@ public:
 
 WenguagiveCard::WenguagiveCard()
 {
-	mute = true;
 	will_throw = false;
 	handling_method = Card::MethodNone;
 }
@@ -899,45 +870,34 @@ bool WenguagiveCard::targetFilter(const QList<const Player *> &targets, const Pl
 	return targets.isEmpty() && to_select->hasSkill("wengua") && to_select->getMark("wengua-PlayClear") <= 0 && Self != to_select;
 }
 
-void WenguagiveCard::onEffect(CardEffectStruct &effect) const
+void WenguagiveCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-	Room *room = effect.from->getRoom();
-	room->broadcastSkillInvoke("wengua");
-	room->notifySkillInvoked(effect.to, "wengua");
-	room->addPlayerMark(effect.to, "wengua-PlayClear");
-	if (effect.from != effect.to) {
-		CardMoveReason reason(CardMoveReason::S_REASON_GIVE, effect.from->objectName(), effect.to->objectName(), "wengua", "");
-		room->obtainCard(effect.to, this, reason, false);
-	}
-	QList<ServerPlayer *> sp;
-	sp << effect.from;
-	if (!sp.contains(effect.to))
-		sp << effect.to;
-	room->sortByActionOrder(sp);
-	int id = getSubcards().first();
-
-	if (room->getCardOwner(id) != effect.to) return;
-	if (effect.from != effect.to && room->getCardPlace(id) != Player::PlaceHand) return;
-	if (effect.from == effect.to && room->getCardPlace(id) != Player::PlaceHand && room->getCardPlace(id) != Player::PlaceEquip) return;
-
-	QStringList list;
-	list << effect.from->objectName() << QString::number(id);
-	QString choice = room->askForChoice(effect.to, "wengua", "top+bottom+cancel", list);
-	if (choice == "cancel") return;
-	/*LogMessage log;
-	log.type = "#FumianFirstChoice";
-	log.from = effect.to;
-	log.arg = "wengua:" + choice;
-	room->sendLog(log);*/
-	if (choice == "top") {
-		CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.to->objectName(), "wengua", "");
-		room->moveCardTo(this, nullptr, Player::DrawPile, reason);
-		room->drawCards(sp, 1, "wengua", false);
-	} else {
-		QList<int> card_ids;
-		card_ids << id;
-		room->moveCardsToEndOfDrawpile(effect.from, card_ids, "wengua", false);
-		room->drawCards(sp, 1, "wengua");
+	foreach (ServerPlayer *p, card_use.to){
+		card_use.from->skillInvoked("wengua",-1,p);
+		if (card_use.from != p) {
+			CardMoveReason reason(CardMoveReason::S_REASON_GIVE, card_use.from->objectName(), p->objectName(), "wengua", "");
+			room->obtainCard(p, this, reason, false);
+		}
+	
+		if (!p->hasCard(subcards.first())) continue;
+	
+		QStringList list;
+		list << card_use.from->objectName() << QString::number(subcards.first());
+		QString choice = room->askForChoice(p, "wengua", "top+bottom+cancel", list);
+		if (choice == "cancel") continue;
+		QList<ServerPlayer *> sp;
+		sp << card_use.from;
+		if (!sp.contains(p))
+			sp << p;
+		room->sortByActionOrder(sp);
+		if (choice == "top") {
+			CardMoveReason reason(CardMoveReason::S_REASON_PUT, p->objectName(), "wengua", "");
+			room->moveCardTo(this, nullptr, Player::DrawPile, reason);
+			room->drawCards(sp, 1, "wengua", false);
+		} else {
+			room->moveCardsToEndOfDrawpile(card_use.from, subcards, "wengua", false);
+			room->drawCards(sp, 1, "wengua");
+		}
 	}
 }
 
@@ -958,10 +918,8 @@ public:
 
 	bool isEnabledAtPlay(const Player *player) const
 	{
-		QList<const Player *> as = player->getAliveSiblings();
-		as << player;
-		foreach (const Player *p, as) {
-			if (p->hasSkill("wengua") && p->getMark("wengua-PlayClear") <= 0)
+		foreach (const Player *p, player->getAliveSiblings(true)) {
+			if (p->hasSkill("wengua") && player->usedTimes("WenguagiveCard") <= 0)
 				return true;
 		}
 		return false;
@@ -1796,23 +1754,17 @@ bool OLZhongjianCard::targetFilter(const QList<const Player *> &targets, const P
 void OLZhongjianCard::onEffect(CardEffectStruct &effect) const
 {
 	Room *room = effect.to->getRoom();
-	int selfcardid = this->getSubcards().first();
-	room->showCard(effect.from, selfcardid);
+	room->showCard(effect.from, getEffectiveId());
 	int n = effect.to->getHp();
 	if (n <= 0) return;
-	QList<int> handlist, list;
+	QList<int> list;
 	QStringList slist;
-	foreach (int id, effect.to->handCards()) {
-		handlist << id;
-	}
-	if (handlist.isEmpty()) return;
-	for (int i = 1; i <= n; i++) {
-		if (handlist.isEmpty()) break;
-		int id = handlist.at(qrand() % handlist.length());
-		handlist.removeOne(id);
+	for (int i = 0; i < n; i++) {
+		if(list.length()>=effect.to->getHandcardNum()) break;
+		int id = room->askForCardChosen(effect.from,effect.to,"h","olzhongjian",false,Card::MethodNone,list);
 		list << id;
 		slist << Sanguosha->getCard(id)->toString();
-	}
+	}/*
 	LogMessage log;
 	log.type = "$ZhongjianShow";
 	log.from = effect.from;
@@ -1822,13 +1774,14 @@ void OLZhongjianCard::onEffect(CardEffectStruct &effect) const
 	room->sendLog(log);
 	room->fillAG(list);
 	room->getThread()->delay(2000);
-	room->clearAG();
+	room->clearAG();*/
+	room->showCard(effect.to, list);
+	room->getThread()->delay();
 	bool samecolour = false, samenumber = false;
-	const Card *card = Sanguosha->getCard(selfcardid);
 	foreach (int id, list) {
-		if (card->sameColorWith(Sanguosha->getCard(id)))
+		if (sameColorWith(Sanguosha->getCard(id)))
 			samecolour = true;
-		if (card->getNumber() == Sanguosha->getCard(id)->getNumber())
+		if (getNumber() == Sanguosha->getCard(id)->getNumber())
 			samenumber = true;
 		if (samecolour && samenumber) break;
 	}
@@ -1836,7 +1789,8 @@ void OLZhongjianCard::onEffect(CardEffectStruct &effect) const
 	if (!samecolour && !samenumber) {
 		newlog.type = "#ZhongjianResult_NoSame";
 		room->sendLog(newlog);
-		room->addPlayerMark(effect.from, "olzhongjian_debuff");
+		effect.from->addMark("olzhongjian_debuff");
+		room->addMaxCards(effect.from, 1,false);
 		return;
 	}
 	newlog.type = "#ZhongjianResult";
@@ -1846,23 +1800,17 @@ void OLZhongjianCard::onEffect(CardEffectStruct &effect) const
 	if (samecolour) {
 		QList<ServerPlayer *> targets;
 		foreach (ServerPlayer *p, room->getOtherPlayers(effect.from)) {
-			if (!effect.from->canDiscard(p, "he")) continue;
-			targets << p;
+			if (effect.from->canDiscard(p, "he")) targets << p;
 		}
-		if (targets.isEmpty())
+		ServerPlayer *target = room->askForPlayerChosen(effect.from, targets, "olzhongjian", "@olzhongjian-discard", true);
+		if (target){
+			int id = room->askForCardChosen(effect.from, target, "he", "olzhongjian", false, Card::MethodDiscard);
+			room->throwCard(id, target, effect.from);
+		}else
 			effect.from->drawCards(1, "olzhongjian");
-		else {
-			ServerPlayer *target = room->askForPlayerChosen(effect.from, targets, "olzhongjian", "@olzhongjian-discard", true);
-			if (!target)
-				effect.from->drawCards(1, "olzhongjian");
-			else {
-				int id = room->askForCardChosen(effect.from, target, "he", "olzhongjian", false, Card::MethodDiscard);
-				room->throwCard(id, target, effect.from);
-			}
-		}
 	}
 	if (samenumber)
-		room->addPlayerMark(effect.from, "olzhongjian-PlayClear");
+		room->setPlayerMark(effect.from, "olzhongjian-PlayClear",1);
 }
 
 class OLZhongjianVS : public OneCardViewAsSkill
@@ -1875,10 +1823,7 @@ public:
 
 	bool isEnabledAtPlay(const Player *player) const
 	{
-		if (player->getMark("olzhongjian-PlayClear") <= 0)
-			return !player->hasUsed("OLZhongjianCard");
-		else
-			return player->usedTimes("OLZhongjianCard") < 2;
+		return player->usedTimes("OLZhongjianCard") <= player->getMark("olzhongjian-PlayClear");
 	}
 
 	const Card *viewAs(const Card *originalCard) const
@@ -1894,7 +1839,7 @@ class OLZhongjian : public TriggerSkill
 public:
 	OLZhongjian() : TriggerSkill("olzhongjian")
 	{
-		events << Death << EventLoseSkill;
+		events << EventLoseSkill;
 		view_as_skill = new OLZhongjianVS;
 	}
 
@@ -1905,31 +1850,12 @@ public:
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
-		if (event == Death) {
-			DeathStruct death = data.value<DeathStruct>();
-			if (death.who != player || !player->hasSkill(objectName())) return false;
-			room->setPlayerMark(player, "olzhongjian_debuff", 0);
-		} else {
-			if (data.toString() != objectName() || player->isDead()) return false;
-			room->setPlayerMark(player, "olzhongjian_debuff", 0);
+		if (event == EventLoseSkill) {
+			if (data.toString() != objectName()) return false;
+			room->addMaxCards(player, player->getMark("olzhongjian_debuff"), false);
+			player->setMark("olzhongjian_debuff",0);
 		}
 		return false;
-	}
-};
-
-class OLZhongjianMax : public MaxCardsSkill
-{
-public:
-	OLZhongjianMax() : MaxCardsSkill("#olzhongjianmax")
-	{
-		frequency = NotFrequent;
-	}
-
-	int getExtra(const Player *target) const
-	{
-		if (target->hasSkill("olzhongjian"))
-			return -target->getMark("olzhongjian_debuff");
-		return 0;
 	}
 };
 
@@ -1938,19 +1864,19 @@ class OLCaishi : public TriggerSkill
 public:
 	OLCaishi() : TriggerSkill("olcaishi")
 	{
-		events << Death << EventLoseSkill << EventPhaseStart;
+		events << EventLoseSkill << EventPhaseStart;
 		frequency = Frequent;
 	}
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr;
+		return target&&target->isAlive();
 	}
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if (event == EventPhaseStart) {
-			if (player->isDead() || !player->hasSkill(this) || player->getPhase() != Player::Draw) return false;
+			if (player->getPhase()!=Player::Draw||!player->hasSkill(this)) return false;
 			if (!player->askForSkillInvoke(this)) return false;
 			room->broadcastSkillInvoke(objectName());
 			QStringList choices;
@@ -1969,11 +1895,7 @@ public:
 				room->addPlayerMark(player, "olcaishi_self-Clear");
 			}
 		} else if (event == EventLoseSkill) {
-			if (data.toString() != objectName() || player->isDead()) return false;
-			room->setPlayerMark(player, "olcaishi_buff", 0);
-		} else {
-			DeathStruct death = data.value<DeathStruct>();
-			if (death.who != player || !player->hasSkill(objectName())) return false;
+			if (data.toString() != objectName()) return false;
 			room->setPlayerMark(player, "olcaishi_buff", 0);
 		}
 		return false;
@@ -2004,11 +1926,9 @@ public:
 		frequency = Frequent;
 	}
 
-	bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
+    bool isProhibited(const Player *from, const Player *to, const Card *, const QList<const Player *> &) const
 	{
-		if (from->getMark("olcaishi_self-Clear") > 0 && !card->isKindOf("SkillCard"))
-			return from == to;
-		return false;
+		return from->getMark("olcaishi_self-Clear")>0&&from==to;
 	}
 };
 
@@ -2028,21 +1948,17 @@ YCZH2017Package::YCZH2017Package()
 
 	General *xinxianying = new General(this, "xinxianying", "wei", 3, false);
 	xinxianying->addSkill(new Zhongjian);
-	xinxianying->addSkill(new ZhongjianMax);
 	xinxianying->addSkill(new Caishi);
 	xinxianying->addSkill(new CaishiMax);
 	xinxianying->addSkill(new CaishiPro);
-	related_skills.insertMulti("zhongjian", "#zhongjianmax");
 	related_skills.insertMulti("caishi", "#caishimax");
 	related_skills.insertMulti("caishi", "#caishipro");
 
 	General *ol_xinxianying = new General(this, "ol_xinxianying", "wei", 3, false);
 	ol_xinxianying->addSkill(new OLZhongjian);
-	ol_xinxianying->addSkill(new OLZhongjianMax);
 	ol_xinxianying->addSkill(new OLCaishi);
 	ol_xinxianying->addSkill(new OLCaishiMax);
 	ol_xinxianying->addSkill(new OLCaishiPro);
-	related_skills.insertMulti("olzhongjian", "#olzhongjianmax");
 	related_skills.insertMulti("olcaishi", "#olcaishimax");
 	related_skills.insertMulti("olcaishi", "#olcaishipro");
 

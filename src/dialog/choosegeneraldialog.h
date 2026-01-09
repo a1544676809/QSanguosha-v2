@@ -57,6 +57,9 @@ public:
 
     explicit FreeChooseDialog(const QString &name, QWidget *parent, ButtonGroupType type = Exclusive);
 
+protected slots:
+    virtual void onAvatarHoverEnter();
+
 private:
     QButtonGroup *group;
     ButtonGroupType type;
@@ -69,6 +72,22 @@ private slots:
 signals:
     void general_chosen(const QString &name);
     void pair_chosen(const QString &first, const QString &second);
+};
+
+class TextButtonItem : public QRadioButton
+{
+    Q_OBJECT
+
+public:
+    explicit TextButtonItem(QString parent);
+
+protected:
+    virtual void hoverEnterEvent(QGraphicsSceneHoverEvent *);
+    virtual void hoverLeaveEvent(QGraphicsSceneHoverEvent *);
+
+signals:
+    void hover_enter();
+    void hover_leave();
 };
 
 #endif

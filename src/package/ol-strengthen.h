@@ -106,7 +106,7 @@ class OLHuangtianCard : public SkillCard
 
 public:
     Q_INVOKABLE OLHuangtianCard();
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
 };
 
@@ -189,7 +189,7 @@ class OLZhibaPindianCard : public SkillCard
 public:
     Q_INVOKABLE OLZhibaPindianCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(CardEffectStruct &effect) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class OLChangbiaoCard : public SkillCard

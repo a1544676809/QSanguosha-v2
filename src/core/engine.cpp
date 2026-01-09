@@ -591,9 +591,9 @@ void Engine::addPackage(Package*package)
     }
 
     foreach(const QMetaObject*meta, package->getMetaObjects()){
-		//if(metaobjects.contains(meta->className())) continue;
-		name2cards.insert(meta->className(),(const Card*)meta->newInstance());
-		//metaobjects.insert(meta->className(), meta);
+		if(metaobjects.contains(meta->className())) continue;
+		//name2cards.insert(meta->className(),(const Card*)meta->newInstance());
+		metaobjects.insert(meta->className(), meta);
 	}
 }
 
@@ -689,13 +689,13 @@ void Engine::setPackage(Package*package)
 			}
         }
         generals.insert(general->objectName(), general);
-    }/*
+    }
 
     foreach(const QMetaObject*meta, package->getMetaObjects()){
-		//if(metaobjects.contains(meta->className())) continue;
-		name2cards.insert(meta->className(),(const Card*)meta->newInstance());
-		//metaobjects.insert(meta->className(), meta);
-	}*/
+		if(metaobjects.contains(meta->className())) continue;
+		//name2cards.insert(meta->className(),(const Card*)meta->newInstance());
+		metaobjects.insert(meta->className(), meta);
+	}
 }
 
 QStringList Engine::getZhinangCards() const
@@ -1043,7 +1043,7 @@ Card*Engine::cloneCard(const QString &name, Card::Suit suit, int number, const Q
 		const LuaTreasure*lcard = qobject_cast<const LuaTreasure*>(luaTreasures.value(name));
 		if (lcard) card = lcard->clone(suit, number);
     }*/
-    if (card){
+    if (card!=nullptr){
 		card->clearFlags();
 		foreach(QString flag, flags)
 			card->setFlags(flag);
