@@ -685,11 +685,11 @@ public:
 private:
     static bool canSlashLiufeng(const Player *player)
     {
-        Slash *slash = new Slash(Card::SuitToBeDecided, -1);
-		slash->setSkillName("_xiansi");
-		slash->deleteLater();
         foreach (const Player *p, player->getAliveSiblings()) {
             if (p->hasSkill("xiansi") && p->getPile("counter").length() > 1) {
+    		    Slash *slash = new Slash(Card::SuitToBeDecided, -1);
+				slash->setSkillName("_xiansi");
+				slash->deleteLater();
                 if (slash->targetFilter(QList<const Player *>(), p, player)) {
                     return true;
                 }

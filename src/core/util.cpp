@@ -63,15 +63,14 @@ lua_State *CreateLuaState()
     lua_State *L = luaL_newstate();
     luaL_openlibs(L);
     luaopen_sgs(L);
-
     return L;
 }
 
 bool DoLuaScript(lua_State *L, const char *script)
 {
-    int error = luaL_dofile(L, script);
-    if (error) {
+    if (luaL_dofile(L, script)!=0) {
         QString error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
         QMessageBox::critical(nullptr, QObject::tr("Lua script error"), error_msg);
         return false;
     }

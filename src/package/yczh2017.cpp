@@ -863,6 +863,7 @@ WenguagiveCard::WenguagiveCard()
 {
 	will_throw = false;
 	handling_method = Card::MethodNone;
+	mute = true;
 }
 
 bool WenguagiveCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -872,6 +873,10 @@ bool WenguagiveCard::targetFilter(const QList<const Player *> &targets, const Pl
 
 void WenguagiveCard::onUse(Room *room, CardUseStruct &card_use) const
 {
+	QVariant data = QVariant::fromValue(card_use);
+	room->getThread()->trigger(PreCardUsed, room, card_use.from, data);
+	room->getThread()->trigger(CardUsed, room, card_use.from, data);
+	card_use = data.value<CardUseStruct>();
 	foreach (ServerPlayer *p, card_use.to){
 		card_use.from->skillInvoked("wengua",-1,p);
 		if (card_use.from != p) {
@@ -899,6 +904,8 @@ void WenguagiveCard::onUse(Room *room, CardUseStruct &card_use) const
 			room->drawCards(sp, 1, "wengua");
 		}
 	}
+	room->getThread()->trigger(CardFinished, room, card_use.from, data);
+	card_use = data.value<CardUseStruct>();
 }
 
 class Wenguagive : public OneCardViewAsSkill

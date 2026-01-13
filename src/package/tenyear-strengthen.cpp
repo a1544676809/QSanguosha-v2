@@ -6874,13 +6874,7 @@ const Card *TenyearXiansiSlashCard::validate(CardUseStruct &cardUse) const
 	slash->setSkillName("_tenyearxiansi");
 	slash->deleteLater();
 
-	foreach (ServerPlayer *target, cardUse.to) {
-		if (!cardUse.from->canSlash(target, slash, false)) // for zhuhai, I don't know whether it could cause other problems or not
-			cardUse.to.removeOne(target);
-	}
-	if (cardUse.to.length() > 0)
-		return slash;
-	return nullptr;
+	return slash;
 }
 
 class TenyearXiansiSlashViewAsSkill : public ViewAsSkill

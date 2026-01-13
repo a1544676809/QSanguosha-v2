@@ -175,8 +175,7 @@ public:
 	{
 		PhaseChangeStruct change = data.value<PhaseChangeStruct>();
 		if (change.to == Player::Discard) {
-			room->broadcastSkillInvoke(objectName());
-			room->notifySkillInvoked(player, objectName());
+			room->sendCompulsoryTriggerLog(player,this);
 			player->skip(change.to);
 		}
 		return false;
@@ -194,12 +193,10 @@ public:
 	bool onPhaseChange(ServerPlayer *caochong, Room *room) const
 	{
 		if (caochong->getPhase() == Player::Finish && caochong->getHandcardNum() > 13) {
-			room->broadcastSkillInvoke(objectName());
-			room->notifySkillInvoked(caochong, objectName());
-			caochong->throwAllHandCards();
+			room->sendCompulsoryTriggerLog(caochong,this);
+			caochong->throwAllHandCards(objectName());
 			room->loseHp(HpLostStruct(caochong, 1, "zaoyao", caochong));
 		}
-
 		return false;
 	}
 };
@@ -1030,6 +1027,7 @@ public:
 	bool trigger(TriggerEvent triggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
 	{
 		if (triggerEvent == GameStart) {
+			room->sendCompulsoryTriggerLog(player,this);
 			QString gender = room->askForChoice(player, objectName(), "male+female");
 			bool is_male = player->isMale();
 			if (gender == "female") {
@@ -1050,6 +1048,7 @@ public:
 			room->sendLog(log);
 		} else if (triggerEvent == EventPhaseStart) {
 			if (player->getPhase() == Player::Start) {
+				room->sendCompulsoryTriggerLog(player,this);
 				LogMessage log;
 				log.from = player;
 				log.type = "#ShenjunFlip";
@@ -1065,8 +1064,8 @@ public:
 			}
 		} else if (triggerEvent == DamageInflicted) {
 			DamageStruct damage = data.value<DamageStruct>();
-			if (damage.nature != DamageStruct::Thunder && damage.from &&
-				damage.from->isMale() != player->isMale()) {
+			if (damage.nature != DamageStruct::Thunder && damage.from
+			&& damage.from->isMale() != player->isMale()) {
 				LogMessage log;
 				log.type = "#ShenjunProtect";
 				log.to << player;
@@ -1176,8 +1175,7 @@ public:
 					fire_slash->addSubcard(id);
 			}
 			fire_slash->setSkillName("_" + objectName());
-
-			room->broadcastSkillInvoke(objectName());
+			room->sendCompulsoryTriggerLog(player,this);
 			LogMessage log;
 			log.type = "#Zonghuo";
 			log.from = player;
@@ -1533,7 +1531,7 @@ public:
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && target->hasSkill(this);
+		return target != nullptr && target->hasSkill(objectName());
 	}
 
 	bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
@@ -1541,14 +1539,11 @@ public:
 		DeathStruct death = data.value<DeathStruct>();
 		ServerPlayer *killer = death.damage ? death.damage->from : nullptr;
 
-		if (death.who == player && killer)
-			if (killer != player) {
-				room->broadcastSkillInvoke(objectName());
-				killer->gainMark("@collapse");
-				room->acquireSkill(killer, "benghuai");
-			}
-
-
+		if (death.who == player && killer && killer != player){
+			room->sendCompulsoryTriggerLog(player,this);
+			killer->gainMark("@collapse");
+			room->acquireSkill(killer, "benghuai");
+		}
 		return false;
 	}
 };
@@ -1572,16 +1567,17 @@ public:
 			log.from = elai;
 			log.arg = QString::number(damage.damage);
 			log.arg2 = objectName();
-			room->sendLog(log);
+			//room->sendLog(log);
 
-			room->broadcastSkillInvoke(objectName());
+			room->sendCompulsoryTriggerLog(elai,this,2);
+			elai->damageRevises(data,-damage.damage);
 
 			elai->gainMark("@struggle", damage.damage);
-
 			return true;
 		} else if (triggerEvent == EventPhaseStart && elai->getPhase() == Player::Finish) {
 			int x = elai->getMark("@struggle");
 			if (x > 0) {
+				room->sendCompulsoryTriggerLog(elai,this,1);
 				elai->loseMark("@struggle", x);
 
 				LogMessage log;
@@ -1589,14 +1585,11 @@ public:
 				log.from = elai;
 				log.arg = QString::number(x);
 				log.arg2 = objectName();
+				//room->sendLog(log);
 
-				room->sendLog(log);
 				room->loseHp(HpLostStruct(elai, x, "sizhan", elai));
 			}
-
-			elai->setFlags("-shenli");
 		}
-
 		return false;
 	}
 };
@@ -1606,34 +1599,29 @@ class Shenli : public TriggerSkill
 public:
 	Shenli() : TriggerSkill("shenli")
 	{
-		events << ConfirmDamage;
+		events << DamageCaused;
 		frequency = Compulsory;
 	}
 
 	bool trigger(TriggerEvent, Room* room, ServerPlayer *elai, QVariant &data) const
 	{
 		DamageStruct damage = data.value<DamageStruct>();
-		if (damage.card && damage.card->isKindOf("Slash") &&
-			elai->getPhase() == Player::Play && !elai->hasFlag("shenli")) {
-			elai->setFlags("shenli");
-
+		if (damage.card && damage.card->isKindOf("Slash")
+			&& elai->getPhase() == Player::Play && elai->getMark("shenliUse-PlayClear")<1) {
+			elai->addMark("shenliUse-PlayClear");
 			int x = elai->getMark("@struggle");
 			if (x > 0) {
-				x = qMin(3, x);
-				damage.damage += x;
-				data = QVariant::fromValue(damage);
-
-				room->broadcastSkillInvoke(objectName());
+				room->sendCompulsoryTriggerLog(elai,this);
+				elai->damageRevises(data,qMin(3, x));
 
 				LogMessage log;
 				log.type = "#ShenliBuff";
 				log.from = elai;
 				log.arg = QString::number(x);
 				log.arg2 = QString::number(damage.damage);
-				room->sendLog(log);
+				//room->sendLog(log);
 			}
 		}
-
 		return false;
 	}
 };
@@ -1664,7 +1652,6 @@ public:
 
 			dengshizai->turnOver();
 		}
-
 		return false;
 	}
 };
@@ -1791,13 +1778,17 @@ YtYisheAskCard::YtYisheAskCard()
 	target_fixed = true;
 	handling_method = Card::MethodNone;
 	will_throw = false;
+	mute = true;
 }
 
 void YtYisheAskCard::onUse(Room *room, CardUseStruct &use) const
 {
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
 	ServerPlayer *zhanglu = room->getCardOwner(subcards.first());
 	use.from->skillInvoked("ytyishe",0,zhanglu);
-
 	room->fillAG(subcards);
 	if (room->askForChoice(zhanglu, "ytyishe_ask", "allow+disallow") == "allow") {
 		zhanglu->peiyin("ytyishe",2);
@@ -1805,6 +1796,8 @@ void YtYisheAskCard::onUse(Room *room, CardUseStruct &use) const
 	}else
 		zhanglu->peiyin("ytyishe",3);
 	room->clearAG();
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 class YtYisheAsk : public OneCardViewAsSkill

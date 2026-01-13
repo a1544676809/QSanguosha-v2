@@ -26,6 +26,7 @@ EmbeddedQmlLoader::~EmbeddedQmlLoader()
 {
     if (m_qmlWidget) {
         m_qmlWidget->deleteLater();
+		m_qmlWidget = nullptr;
     }
     // 移除销毁日志
 }

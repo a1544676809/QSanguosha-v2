@@ -363,8 +363,9 @@ struct CardsMoveStruct {
 		// any card from/to discard pile should be visible
 		//|| to_place == Player::PlaceTable || from_place == Player::PlaceTable
 		// only cards moved to hand/special can be invisible
-		||(to_place == Player::PlaceSpecial && to->pileOpen(to_pile_name, player->objectName()))
-		||(from_place == Player::PlaceSpecial && from->pileOpen(from_pile_name, player->objectName()))
+		|| (to_place == Player::PlaceSpecial && to->pileOpen(to_pile_name, player->objectName()))
+		|| (from_place == Player::PlaceSpecial && from->pileOpen(from_pile_name, player->objectName()))
+		|| (reason.m_eventName=="yiji_give"&&reason.m_playerId==player->objectName())
 		// any card from/to place table should be visible
 		|| (to_place == Player::PlaceHand && player->canSeeHandcard(to))
 		|| (from_place == Player::PlaceHand && player->canSeeHandcard(from));

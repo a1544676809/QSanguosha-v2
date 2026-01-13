@@ -9,12 +9,12 @@ LuaTriggerSkill::LuaTriggerSkill(const char *name, Frequency frequency, const ch
     : TriggerSkill(name), on_trigger(0), can_trigger(0), dynamic_frequency(0), can_wake(0)
 {
     this->frequency = frequency;
-    this->limit_mark = QString(limit_mark);
+    this->limit_mark = limit_mark;
     this->change_skill = change_skill;
     this->limited_skill = limited_skill;
     this->hide_skill = hide_skill;
     this->shiming_skill = shiming_skill;
-    this->waked_skills = QString(waked_skills);
+    this->waked_skills = waked_skills;
     this->priority = 2;//(frequency == Skill::Wake) ? 3 : 2;
 }
 

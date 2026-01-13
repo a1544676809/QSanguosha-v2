@@ -546,20 +546,27 @@ OLHuangtianCard::OLHuangtianCard()
 {
 	will_throw = false;
 	handling_method = Card::MethodNone;
+	mute = true;
 }
 
-void OLHuangtianCard::onUse(Room *room, CardUseStruct &card_use) const
+void OLHuangtianCard::onUse(Room *room, CardUseStruct &use) const
 {
-	foreach (ServerPlayer *zhangjiao, card_use.to) {
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
+	foreach (ServerPlayer *zhangjiao, use.to) {
 		if (zhangjiao->isWeidi()){
 			room->broadcastSkillInvoke("weidi",-1,zhangjiao);
 			room->notifySkillInvoked(zhangjiao, "weidi");
 		}else
 			room->broadcastSkillInvoke("huangtian",qrand()%2+5,zhangjiao);
-		card_use.from->skillInvoked("olhuangtian",0,zhangjiao);
+		use.from->skillInvoked("olhuangtian",0,zhangjiao);
 
-		room->giveCard(card_use.from, zhangjiao, this, "olhuangtian", true);
+		room->giveCard(use.from, zhangjiao, this, "olhuangtian", true);
 	}
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 bool OLHuangtianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -2191,25 +2198,29 @@ bool OLZhibaPindianCard::targetFilter(const QList<const Player *> &targets, cons
 	&& to_select->hasLordSkill("olzhiba");
 }
 
-void OLZhibaPindianCard::onUse(Room *room, CardUseStruct &card_use) const
+void OLZhibaPindianCard::onUse(Room *room, CardUseStruct &use) const
 {
-	foreach (ServerPlayer *p, card_use.to) {
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
+	foreach (ServerPlayer *p, use.to) {
 		if (p->isWeidi()) {
 			room->broadcastSkillInvoke("weidi",-1,p);
 			room->notifySkillInvoked(p, "weidi");
 		}else
 			room->broadcastSkillInvoke("olzhiba",-1,p);
-		card_use.from->skillInvoked("olzhiba",0,p);
+		use.from->skillInvoked("olzhiba",0,p);
 		if (room->askForChoice(p, "olzhiba_pindian", "accept+reject") == "reject") {
 			LogMessage log;
 			log.type = "#ZhibaReject";
 			log.from = p;
-			log.to << card_use.from;
+			log.to << use.from;
 			log.arg = "olzhiba_pindian";
 			room->sendLog(log);
 			continue;
 		}
-		PindianStruct *pindian = card_use.from->PinDian(p, "olzhiba_pindian");
+		PindianStruct *pindian = use.from->PinDian(p, "olzhiba_pindian");
 		if (!pindian) continue;
 		if (pindian->from_number > pindian->to_number) continue;
 		if (pindian->to->isAlive() && pindian->to->hasLordSkill("olzhiba")) {
@@ -2225,6 +2236,8 @@ void OLZhibaPindianCard::onUse(Room *room, CardUseStruct &card_use) const
 			delete dummy;
 		}
 	}
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 class OLZhibaPindian : public ZeroCardViewAsSkill
@@ -5555,7 +5568,7 @@ class OLFuhun : public TriggerSkill
 public:
 	OLFuhun() : TriggerSkill("olfuhun")
 	{
-		events << TargetSpecified << Damaged << CardFinished;
+		events << TargetSpecified << Damage << PostCardEffected;
 		view_as_skill = new OLFuhunVS;
 		waked_skills = "wusheng,paoxiao";
 	}
@@ -5579,19 +5592,17 @@ public:
 				}
 				use.card->setFlags("olfuhunUse");
 			}
-		} else if(triggerEvent == CardFinished){
-			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->hasFlag("olfuhunUse")){
-				foreach (ServerPlayer *p, use.to) {
-					QString color = p->tag["olfuhunBan"].toString();
-					room->removePlayerCardLimitation(p,"use",color);
-				}
+		} else if(triggerEvent == PostCardEffected){
+			CardEffectStruct effect = data.value<CardEffectStruct>();
+			if(effect.card->hasFlag("olfuhunUse")){
+				QString color = player->tag["olfuhunBan"].toString();
+				room->removePlayerCardLimitation(player,"use",color);
 			}
 		} else {
 			DamageStruct damage = data.value<DamageStruct>();
 			if (damage.card&&damage.card->isKindOf("Slash") &&player->getPhase()==Player::Play&&player->isAlive()
 				&&!player->hasSkills("wusheng+paoxiao",true)&&player->hasSkill(objectName())) {
-				room->sendCompulsoryTriggerLog(player,this);
+				room->sendCompulsoryTriggerLog(player,objectName());
 				room->acquireOneTurnSkills(player,objectName(),"wusheng|paoxiao");
 			}
 		}

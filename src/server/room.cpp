@@ -431,7 +431,7 @@ void Room::killPlayer(ServerPlayer *victim, DamageStruct *reason, HpLostStruct *
 			if (Config.AlterAIDelayAD)
 				Config.AIDelay = Config.AIDelayAD;
 			if (victim->isOnline() && Config.SurrenderAtDeath && mode != "02_1v1"
-				&& mode != "06_XMode" && askForSkillInvoke(victim, "surrender", "yes"))
+				&& mode != "06_XMode" && askForSkillInvoke(victim, "surrender", "yes", false))
 				makeSurrender(victim);
 		}
 	}
@@ -848,11 +848,14 @@ ServerPlayer *Room::getRaceResult(QList<ServerPlayer *> players, QSanProtocol::C
 	timer.start();
 	bool validResult = false;
 	for (int i = 0; i < players.size(); i++){
-		time_t timeRemain = timeOut - timer.elapsed();
-		if (timeRemain < 0) timeRemain = 0;
 		bool tryAcquireResult = true;
-		if (Config.OperationNoLimit) _m_semRaceRequest.acquire();
-		else tryAcquireResult = _m_semRaceRequest.tryAcquire(1, timeRemain);
+		if (Config.OperationNoLimit)
+			_m_semRaceRequest.acquire();
+		else{
+			time_t timeRemain = timeOut - timer.elapsed();
+			if (timeRemain < 0) timeRemain = 0;
+			tryAcquireResult = _m_semRaceRequest.tryAcquire(1, timeRemain);
+		}
 
 		if (!tryAcquireResult)
 			_m_semRoomMutex.tryAcquire(1);
@@ -3806,13 +3809,8 @@ bool Room::useCard(CardUseStruct &use, bool add_history)
 			use.from->setFlags("Global_ProcessBroken");
 			thread->trigger(CardFinished, this, use.from, data);
 			use.from->setFlags("-Global_ProcessBroken");
-			foreach(ServerPlayer *p, m_alivePlayers){
+			foreach(ServerPlayer *p, m_alivePlayers)
 				p->removeQinggangTag(use.card);
-				foreach(QString flag, p->getFlagList()){
-					if (flag == "Global_GongxinOperator")
-						setPlayerFlag(p, "-" + flag);
-				}
-			}
 			foreach(int id, pile1){
 				if (getCardPlace(id) == Player::PlaceJudge)
 					moveCardTo(Sanguosha->getCard(id), nullptr, Player::DiscardPile, true);
@@ -4577,29 +4575,7 @@ QList<CardsMoveOneTimeStruct> Room::_mergeMoves(QList<CardsMoveStruct> cards_mov
 			}
 		}
 		result.append(moveOneTime);
-	}/*
-	QMap<CardsMoveStruct, QList<CardsMoveStruct> > moveMap;
-	foreach(CardsMoveStruct cards_move, cards_moves)
-		moveMap[cards_move].append(cards_move);
-	foreach(CardsMoveStruct cls, moveMap.keys()){
-		CardsMoveOneTimeStruct moveOneTime;
-		moveOneTime.from = cls.from;
-		moveOneTime.to = cls.to;
-		moveOneTime.reason = cls.reason;
-		moveOneTime.to_place = cls.to_place;
-		moveOneTime.to_pile_name = cls.to_pile_name;
-		foreach(CardsMoveStruct move, moveMap[cls]){
-			moveOneTime.card_ids.append(move.card_ids);
-			moveOneTime.last_hand_suits << move.last_hand_suits;
-			moveOneTime.is_last_handcard = move.is_last_handcard;
-			for (int i = 0; i < move.card_ids.length(); i++){
-				moveOneTime.from_places.append(move.from_place);
-				moveOneTime.from_pile_names.append(move.from_pile_name);
-				moveOneTime.open.append(move.open);
-			}
-		}
-		result.append(moveOneTime); 
-	}*/
+	}
 	if (result.length()>1)
 		std::sort(result.begin(), result.end(), CompareByActionOrder_OneTime);
 	return result;
@@ -5041,8 +5017,8 @@ void Room::updateCardsChange(const CardsMoveStruct &move)
 	}
 	if(move.to_place==Player::DiscardPile){
 		foreach(int cardId, move.card_ids){
-			WrappedCard *wrapped = Sanguosha->getWrappedCard(cardId);
-			if (wrapped->isModified()) broadcastResetCard(m_players, cardId);
+			if (Sanguosha->getWrappedCard(cardId)->isModified())
+				broadcastResetCard(m_players, cardId);
 		}
 	}else if (move.to_place == Player::PlaceDelayedTrick){
 		foreach(int cardId, move.card_ids){
@@ -5090,12 +5066,10 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct> &moves, bool
 		JsonArray arg;
 		arg << moveId;
 		for (int i = 0; i < moves.length(); i++){
-			moves[i].open = visible || moves[i].isRelevant(player)
-				|| player->hasFlag("Global_GongxinOperator");
+			moves[i].open = visible || moves[i].isRelevant(player);
 			arg << moves[i].toVariant();
 		}
 		doNotify(player, isLostPhase ? S_COMMAND_LOSE_CARD : S_COMMAND_GET_CARD, arg);
-		if(!isLostPhase) player->setFlags("-Global_GongxinOperator");
 	}
 	return true;
 }
@@ -5892,7 +5866,7 @@ void Room::setCardMapping(int card_id, ServerPlayer *owner, Player::Place place)
 
 ServerPlayer *Room::getCardOwner(int card_id) const
 {
-	return owner_map.value(card_id);
+	return owner_map.value(card_id,nullptr);
 }
 
 Player::Place Room::getCardPlace(int card_id) const
@@ -6872,6 +6846,7 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
 		if (is_preview) reason.m_reason = CardMoveReason::S_REASON_PREVIEWGIVE;
 		else reason.m_reason = CardMoveReason::S_REASON_GIVE;
 		reason.m_playerId = guojia->objectName();
+		reason.m_eventName = "yiji_give";
 		reason.m_skillName = skill_name;
 	}
 	tryPause();
@@ -6895,20 +6870,19 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
 		arg << JsonUtils::toJsonArray(cards) << optional << max_num;
 		foreach(ServerPlayer *p, players)
 			player_names << p->objectName();
-		arg << QVariant(player_names);
-		if (!prompt.isEmpty()) arg << prompt;
+		arg << QVariant(player_names) << prompt;
 		if (doRequest(guojia, S_COMMAND_SKILL_YIJI, arg, true)){
 			arg = guojia->getClientReply().value<JsonArray>();
-			if (arg.size()>1&&JsonUtils::isString(arg[1])&&JsonUtils::tryParse(arg[0],move.card_ids))
+			if (arg.size()>1&&JsonUtils::tryParse(arg[0],move.card_ids))
 				target = findChild<ServerPlayer *>(arg[1].toString());
 		}else{
 			ai = guojia->getAI();
 			if(ai){
 				int card_id = -1;
-				QStringList names;
+				QStringList player_names;
 				foreach(ServerPlayer *p, players)
-					names << p->objectName();
-				guojia->tag["yijiForAI"] = names;
+					player_names << p->objectName();
+				guojia->tag["yijiForAI"] = player_names;
 				target = ai->askForYiji(cards, skill_name, card_id);
 				if (card_id>=0) move.card_ids << card_id;
 			}
@@ -6937,9 +6911,7 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer *guojia, QList<int> &cards, 
 		}
 	}
 	if (get){
-		guojia->setFlags("Global_GongxinOperator");
 		moveCardsAtomic(move, visible);
-		guojia->setFlags("-Global_GongxinOperator");
 	}
 	return move;
 }
@@ -7429,8 +7401,8 @@ int Room::getBossModeExpMult(int level) const
 {
 	lua_getglobal(m_lua, "bossModeExpMult");
 	lua_pushinteger(m_lua, level);
-	int res = 0, ret = lua_pcall(m_lua, 1, 1, 0);
-	if (ret == 0){
+	int res = 0;
+	if (lua_pcall(m_lua, 1, 1, 0) == 0){
 		res = lua_tointeger(m_lua, -1);
 		lua_pop(m_lua, 1);
 	}

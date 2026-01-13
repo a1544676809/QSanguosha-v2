@@ -438,7 +438,7 @@ QString LuaAI::askForUseCard(const QString &pattern, const QString &prompt, cons
     const QString &result = lua_tostring(lua, -1);
     lua_pop(lua, 1);
 
-    if (error) {
+    if (error!=0) {
         room->output(result);
         return ".";
     }
@@ -457,8 +457,7 @@ QList<int> LuaAI::askForDiscard(const QString &reason, int discard_num, int min_
     lua_pushboolean(lua, include_equip);
     lua_pushstring(lua, pattern.toLatin1());
 
-    int error = lua_pcall(lua, 7, 1, 0);
-    if (error) {
+    if (lua_pcall(lua, 7, 1, 0)!=0) {
 		const QString &error_msg = lua_tostring(lua, -1);
 		lua_pop(lua, 1);
 		room->output(error_msg);
@@ -495,8 +494,7 @@ int LuaAI::askForAG(const QList<int> &card_ids, bool refusable, const QString &r
     lua_pushboolean(lua, refusable);
     lua_pushstring(lua, reason.toLatin1());
 
-    int error = lua_pcall(lua, 4, 1, 0);
-    if (error) {
+    if (lua_pcall(lua, 4, 1, 0)!=0) {
 		const QString &error_msg = lua_tostring(lua, -1);
 		lua_pop(lua, 1);
 		room->output(error_msg);
@@ -535,8 +533,7 @@ void LuaAI::askForGuanxing(const QList<int> &cards, QList<int> &up, QList<int> &
     pushQIntList(lua, cards);
     lua_pushinteger(lua, guanxing_type);
 
-    int error = lua_pcall(lua, 3, 2, 0);
-    if (error) {
+    if (lua_pcall(lua, 3, 2, 0)!=0) {
 		const QString &error_msg = lua_tostring(lua, -1);
 		lua_pop(lua, 1);
 		room->output(error_msg);

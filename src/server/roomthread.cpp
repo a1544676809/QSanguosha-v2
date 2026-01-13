@@ -81,9 +81,8 @@ RecoverStruct::RecoverStruct(ServerPlayer *who, const Card *card, int recover, c
 }
 
 RecoverStruct::RecoverStruct(const QString &reason, ServerPlayer *who, int recover)
-	: recover(recover), who(who), reason(reason)
+	: recover(recover), who(who), card(nullptr), reason(reason)
 {
-	this->card = nullptr;
 }
 
 MarkStruct::MarkStruct()
@@ -102,12 +101,8 @@ HpLostStruct::HpLostStruct()
 }
 
 HpLostStruct::HpLostStruct(ServerPlayer *to, int lose, const QString &reason, ServerPlayer *from, bool ignore_hujia)
+	: from(from), to(to), reason(reason), lose(lose), ignore_hujia(ignore_hujia)
 {
-	this->from = from;
-	this->to = to;
-	this->reason = reason;
-	this->lose = lose;
-	this->ignore_hujia = ignore_hujia;
 }
 
 MaxHpStruct::MaxHpStruct()

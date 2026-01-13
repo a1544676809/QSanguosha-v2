@@ -9,6 +9,7 @@ public:
 	void setGuhuoDialog(const char *type);
 	void setJuguanDialog(const char *type);
 	void setTiansuanDialog(const char *type);
+	void setWakedSkills(const char *waked_skills);
 
 	virtual Frequency getFrequency(const Player *target) const;
 
@@ -265,6 +266,7 @@ public:
 	void setGuhuoDialog(const char *type);
 	void setJuguanDialog(const char *type);
 	void setTiansuanDialog(const char *type);
+	void setWakedSkills(const char *waked_skills);
 };
 
 class OneCardViewAsSkill: public ViewAsSkill {
@@ -552,13 +554,27 @@ public:
 #include "lua-wrapper.h"
 #include "clientplayer.h"
 
+static QList<lua_State*>lua_list;
+static lua_State*luaState()
+{
+	if(lua_list.length()>0)
+		return lua_list.takeFirst();
+	return lua_newthread(Sanguosha->getLuaState());
+}
+
+static void luaPop(lua_State*L,int t)
+{
+	lua_pop(L, t);
+	lua_list << L;
+}
+
 bool LuaTriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const
 {
 	if (can_trigger == 0)
 		return TriggerSkill::triggerable(target, room, event, owner, data);
 
-	lua_State*L = room->getLuaState();
-	
+	lua_State*L = Sanguosha->getLuaState();
+
 	// the callback function
 	lua_rawgeti(L, LUA_REGISTRYINDEX, can_trigger);
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTriggerSkill, 0);
@@ -568,8 +584,7 @@ bool LuaTriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent
 	SWIG_NewPointerObj(L, owner, SWIGTYPE_p_ServerPlayer, 0);
 	SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);
 
-	int error = lua_pcall(L, 6, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 6, 1, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -585,8 +600,8 @@ bool LuaTriggerSkill::triggerable(const ServerPlayer *target, Room *room, Trigge
 	if (can_trigger == 0)
 		return TriggerSkill::triggerable(target, room, event);
 
-	lua_State*L = room->getLuaState();
-	
+	lua_State*L = Sanguosha->getLuaState();
+
 	// the callback function
 	lua_rawgeti(L, LUA_REGISTRYINDEX, can_trigger);
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTriggerSkill, 0);
@@ -594,8 +609,7 @@ bool LuaTriggerSkill::triggerable(const ServerPlayer *target, Room *room, Trigge
 	SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
 	lua_pushinteger(L, event);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -611,7 +625,7 @@ bool LuaTriggerSkill::canWake(TriggerEvent event, ServerPlayer *player, QVariant
 	if (can_wake == 0)
 		return TriggerSkill::canWake(event, player, data, room);
 
-	lua_State*L = room->getLuaState();
+	lua_State*L = Sanguosha->getLuaState();
 
 	// the callback function
 	lua_rawgeti(L, LUA_REGISTRYINDEX, can_wake);
@@ -621,8 +635,7 @@ bool LuaTriggerSkill::canWake(TriggerEvent event, ServerPlayer *player, QVariant
 	SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);
 	SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
 
-	int error = lua_pcall(L, 5, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 5, 1, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -638,7 +651,7 @@ bool LuaTriggerSkill::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 	if (on_trigger == 0)
 		return false;
 
-	lua_State*L = room->getLuaState();
+	lua_State*L = Sanguosha->getLuaState();
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, on_trigger);
@@ -652,8 +665,7 @@ bool LuaTriggerSkill::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 	// append Room as an argument
 	SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
 
-	int error = lua_pcall(L, 5, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 5, 1, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -676,8 +688,7 @@ bool LuaScenarioRule::triggerable(const ServerPlayer *target) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaScenarioRule, 0);
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		target->getRoom()->output(error_msg);
@@ -693,7 +704,7 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 	if (on_trigger == 0)
 		return false;
 
-	lua_State*L = room->getLuaState();
+	lua_State*L = Sanguosha->getLuaState();
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, on_trigger);
@@ -703,8 +714,7 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 	SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);// the last event: data
 	SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);// append Room as an argument
 
-	int error = lua_pcall(L, 5, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 5, 1, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -715,7 +725,7 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 	return result;
 }
 
-#include <QMessageBox>
+//#include <QMessageBox>
 
 static void Error(lua_State *L)
 {
@@ -735,8 +745,7 @@ Skill::Frequency LuaTriggerSkill::getFrequency(const Player *target) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTriggerSkill, 0);
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return Skill::getFrequency(target);
 	}
@@ -765,8 +774,7 @@ bool LuaProhibitSkill::isProhibited(const Player *from, const Player *to, const 
 		lua_rawseti(L, -2, i + 1);
 	}
 
-	int error = lua_pcall(L, 5, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 5, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -788,8 +796,7 @@ bool LuaProhibitPindianSkill::isPindianProhibited(const Player *from, const Play
 	SWIG_NewPointerObj(L, from, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, to, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -811,8 +818,7 @@ int LuaDistanceSkill::getCorrect(const Player *from, const Player *to) const
 	SWIG_NewPointerObj(L, from, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, to, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return DistanceSkill::getCorrect(from,to);
 	}
@@ -835,8 +841,7 @@ int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
 	SWIG_NewPointerObj(L, from, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, to, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return DistanceSkill::getFixed(from,to);
 	}
@@ -858,8 +863,7 @@ int LuaMaxCardsSkill::getExtra(const Player *target) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaMaxCardsSkill, 0);
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return MaxCardsSkill::getExtra(target);
 	}
@@ -881,8 +885,7 @@ int LuaMaxCardsSkill::getFixed(const Player *target) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaMaxCardsSkill, 0);
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return MaxCardsSkill::getFixed(target);
 	}
@@ -906,8 +909,7 @@ int LuaTargetModSkill::getResidueNum(const Player *from, const Card *card, const
 	SWIG_NewPointerObj(L, card, SWIGTYPE_p_Card, 0);
 	SWIG_NewPointerObj(L, to, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		Error(L);
 		return TargetModSkill::getResidueNum(from,card,to);
 	}
@@ -931,8 +933,7 @@ int LuaTargetModSkill::getDistanceLimit(const Player *from, const Card *card, co
 	SWIG_NewPointerObj(L, card, SWIGTYPE_p_Card, 0);
 	SWIG_NewPointerObj(L, to, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		Error(L);
 		return TargetModSkill::getDistanceLimit(from,card,to);
 	}
@@ -955,8 +956,7 @@ int LuaTargetModSkill::getExtraTargetNum(const Player *from, const Card *card) c
 	SWIG_NewPointerObj(L, from, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, card, SWIGTYPE_p_Card, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return TargetModSkill::getExtraTargetNum(from,card);
 	}
@@ -979,8 +979,7 @@ int LuaAttackRangeSkill::getExtra(const Player *target, bool include_weapon) con
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 	lua_pushboolean(L, include_weapon);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return AttackRangeSkill::getExtra(target, include_weapon);
 	}
@@ -1003,8 +1002,7 @@ int LuaAttackRangeSkill::getFixed(const Player *target, bool include_weapon) con
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 	lua_pushboolean(L, include_weapon);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return AttackRangeSkill::getFixed(target, include_weapon);
 	}
@@ -1027,8 +1025,7 @@ bool LuaInvaliditySkill::isSkillValid(const Player *player, const Skill *skill) 
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, skill, SWIGTYPE_p_Skill, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return true;
 	}
@@ -1049,8 +1046,7 @@ bool LuaFilterSkill::viewFilter(const Card *to_select) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaFilterSkill, 0);
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Card, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1071,8 +1067,7 @@ const Card *LuaFilterSkill::viewAs(const Card *originalCard) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaFilterSkill, 0);
 	SWIG_NewPointerObj(L, originalCard, SWIGTYPE_p_Card, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return nullptr;
 	}
@@ -1096,8 +1091,7 @@ QString LuaViewAsEquipSkill::viewAsEquip(const Player *target) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsEquipSkill, 0);
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return QString();
 	}
@@ -1118,8 +1112,7 @@ QString LuaCardLimitSkill::limitList(const Player *target) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaCardLimitSkill, 0);
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return QString();
 	}
@@ -1140,8 +1133,7 @@ QString LuaCardLimitSkill::limitPattern(const Player *target) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaCardLimitSkill, 0);
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return QString();
 	}
@@ -1163,8 +1155,7 @@ QString LuaCardLimitSkill::limitList(const Player *target, const Card *card) con
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, card, SWIGTYPE_p_Card, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return QString();
 	}
@@ -1186,8 +1177,7 @@ QString LuaCardLimitSkill::limitPattern(const Player *target, const Card *card) 
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, card, SWIGTYPE_p_Card, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return QString();
 	}
@@ -1215,8 +1205,7 @@ bool LuaViewAsSkill::viewFilter(const QList<const Card *> &selected, const Card 
 	}
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Card, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1240,8 +1229,7 @@ const Card *LuaViewAsSkill::viewAs(const QList<const Card *> &cards) const
 		lua_rawseti(L, -2, i + 1);
 	}
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return nullptr;
 	}
@@ -1266,8 +1254,7 @@ bool LuaViewAsSkill::shouldBeVisible(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsSkill, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1288,8 +1275,7 @@ bool LuaViewAsSkill::isEnabledAtPlay(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsSkill, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1312,8 +1298,7 @@ bool LuaViewAsSkill::isEnabledAtResponse(const Player *player, const QString &pa
 
 	lua_pushstring(L, pattern.toLatin1());
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1334,8 +1319,7 @@ bool LuaViewAsSkill::isEnabledAtNullification(const ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaViewAsSkill, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1365,14 +1349,12 @@ bool LuaSkillCard::targetFilter(const QList<const Player *> &targets, const Play
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 2, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 2, 0)!=0) {
 		Error(L);
 		return false;
 	}
 	if (lua_isnumber(L, -1) && lua_isboolean(L, -2)) {
-		int vote = lua_tointeger(L, -1);
-		maxVotes = vote;
+		maxVotes = lua_tointeger(L, -1);
 		bool result = lua_toboolean(L, -2);
 		lua_pop(L, 2);
 		return result;
@@ -1397,8 +1379,7 @@ bool LuaSkillCard::targetsFeasible(const QList<const Player *> &targets, const P
 	}
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1412,7 +1393,7 @@ void LuaSkillCard::onUse(Room *room, CardUseStruct &card_use) const
 	if (about_to_use == 0)
 		return SkillCard::onUse(room, card_use);
 
-	lua_State*L = room->getLuaState();
+	lua_State*L = Sanguosha->getLuaState();
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, about_to_use);
@@ -1420,8 +1401,7 @@ void LuaSkillCard::onUse(Room *room, CardUseStruct &card_use) const
 	SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
 	SWIG_NewPointerObj(L, &card_use, SWIGTYPE_p_CardUseStruct, 0);
 
-	int error = lua_pcall(L, 3, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -1433,7 +1413,7 @@ void LuaSkillCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	if (on_use == 0)
 		return SkillCard::use(room, source, targets);
 
-	lua_State*L = room->getLuaState();
+	lua_State*L = Sanguosha->getLuaState();
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, on_use);
@@ -1446,8 +1426,7 @@ void LuaSkillCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		lua_rawseti(L, -2, i + 1);
 	}
 
-	int error = lua_pcall(L, 4, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -1466,8 +1445,7 @@ void LuaSkillCard::onEffect(CardEffectStruct &effect) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaSkillCard, 0);
 	SWIG_NewPointerObj(L, &effect, SWIGTYPE_p_CardEffectStruct, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		effect.to->getRoom()->output(error_msg);
@@ -1486,8 +1464,7 @@ const Card *LuaSkillCard::validate(CardUseStruct &cardUse) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaSkillCard, 0);
 	SWIG_NewPointerObj(L, &cardUse, SWIGTYPE_p_CardUseStruct, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return SkillCard::validate(cardUse);
 	}
@@ -1512,8 +1489,7 @@ const Card *LuaSkillCard::validateInResponse(ServerPlayer *user) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaSkillCard, 0);
 	SWIG_NewPointerObj(L, user, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return SkillCard::validateInResponse(user);
 	}
@@ -1546,8 +1522,7 @@ bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Play
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1575,14 +1550,12 @@ bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Play
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 2, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 2, 0)!=0) {
 		Error(L);
 		return false;
 	}
 	if (lua_isnumber(L, -1) && lua_isboolean(L, -2)) {
-		int vote = lua_tointeger(L, -1);
-		maxVotes = vote;
+		maxVotes = lua_tointeger(L, -1);
 		bool result = lua_toboolean(L, -2);
 		lua_pop(L, 2);
 		return result;
@@ -1607,8 +1580,7 @@ bool LuaBasicCard::targetsFeasible(const QList<const Player *> &targets, const P
 	}
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1622,7 +1594,7 @@ void LuaBasicCard::onUse(Room *room, CardUseStruct &card_use) const
 	if (about_to_use == 0)
 		return BasicCard::onUse(room, card_use);
 
-	lua_State*L = room->getLuaState();
+	lua_State*L = Sanguosha->getLuaState();
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, about_to_use);
@@ -1630,8 +1602,7 @@ void LuaBasicCard::onUse(Room *room, CardUseStruct &card_use) const
 	SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
 	SWIG_NewPointerObj(L, &card_use, SWIGTYPE_p_CardUseStruct, 0);
 
-	int error = lua_pcall(L, 3, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -1643,7 +1614,7 @@ void LuaBasicCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	if (on_use == 0)
 		return BasicCard::use(room, source, targets);
 
-	lua_State*L = room->getLuaState();
+	lua_State*L = Sanguosha->getLuaState();
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, on_use);
@@ -1656,8 +1627,7 @@ void LuaBasicCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		lua_rawseti(L, -2, i + 1);
 	}
 
-	int error = lua_pcall(L, 4, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -1676,8 +1646,7 @@ void LuaBasicCard::onEffect(CardEffectStruct &effect) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 	SWIG_NewPointerObj(L, &effect, SWIGTYPE_p_CardEffectStruct, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		effect.to->getRoom()->output(error_msg);
@@ -1696,8 +1665,7 @@ bool LuaBasicCard::isAvailable(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1718,8 +1686,7 @@ const Card *LuaBasicCard::validate(CardUseStruct &cardUse) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 	SWIG_NewPointerObj(L, &cardUse, SWIGTYPE_p_CardUseStruct, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return BasicCard::validate(cardUse);
 	}
@@ -1744,8 +1711,7 @@ const Card *LuaBasicCard::validateInResponse(ServerPlayer *user) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaBasicCard, 0);
 	SWIG_NewPointerObj(L, user, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return BasicCard::validateInResponse(user);
 	}
@@ -1778,8 +1744,7 @@ bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Play
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1807,14 +1772,12 @@ bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Play
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 2, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 2, 0)!=0) {
 		Error(L);
 		return false;
 	}
 	if (lua_isnumber(L, -1) && lua_isboolean(L, -2)) {
-		int vote = lua_tointeger(L, -1);
-		maxVotes = vote;
+		maxVotes = lua_tointeger(L, -1);
 		bool result = lua_toboolean(L, -2);
 		lua_pop(L, 2);
 		return result;
@@ -1839,8 +1802,7 @@ bool LuaTrickCard::targetsFeasible(const QList<const Player *> &targets, const P
 	}
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1861,8 +1823,7 @@ void LuaTrickCard::onNullified(ServerPlayer *target) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 	SWIG_NewPointerObj(L, target, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		target->getRoom()->output(error_msg);
@@ -1881,8 +1842,7 @@ bool LuaTrickCard::isCancelable(const CardEffectStruct &effect) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 	SWIG_NewPointerObj(L, &effect, SWIGTYPE_p_CardEffectStruct, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1896,7 +1856,7 @@ void LuaTrickCard::onUse(Room *room, CardUseStruct &card_use) const
 	if (about_to_use == 0)
 		return TrickCard::onUse(room, card_use);
 
-	lua_State*L = room->getLuaState();
+	lua_State*L = Sanguosha->getLuaState();
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, about_to_use);
@@ -1904,8 +1864,7 @@ void LuaTrickCard::onUse(Room *room, CardUseStruct &card_use) const
 	SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
 	SWIG_NewPointerObj(L, &card_use, SWIGTYPE_p_CardUseStruct, 0);
 
-	int error = lua_pcall(L, 3, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -1917,7 +1876,7 @@ void LuaTrickCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	if (on_use == 0)
 		return TrickCard::use(room, source, targets);
 
-	lua_State*L = room->getLuaState();
+	lua_State*L = Sanguosha->getLuaState();
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, on_use);
@@ -1931,8 +1890,7 @@ void LuaTrickCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		lua_rawseti(L, -2, i + 1);
 	}
 
-	int error = lua_pcall(L, 4, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);
@@ -1951,8 +1909,7 @@ void LuaTrickCard::onEffect(CardEffectStruct &effect) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 	SWIG_NewPointerObj(L, &effect, SWIGTYPE_p_CardEffectStruct, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		effect.to->getRoom()->output(error_msg);
@@ -1971,8 +1928,7 @@ bool LuaTrickCard::isAvailable(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -1993,8 +1949,7 @@ const Card *LuaTrickCard::validate(CardUseStruct &cardUse) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 	SWIG_NewPointerObj(L, &cardUse, SWIGTYPE_p_CardUseStruct, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return TrickCard::validate(cardUse);
 	}
@@ -2019,8 +1974,7 @@ const Card *LuaTrickCard::validateInResponse(ServerPlayer *user) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTrickCard, 0);
 	SWIG_NewPointerObj(L, user, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return TrickCard::validateInResponse(user);
 	}
@@ -2051,8 +2005,7 @@ bool LuaWeapon::targetFilter(const QList<const Player *> &targets, const Player 
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2078,8 +2031,7 @@ bool LuaWeapon::targetsFeasible(const QList<const Player *> &targets, const Play
 	}
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2100,8 +2052,7 @@ bool LuaWeapon::isAvailable(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaWeapon, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2122,8 +2073,7 @@ void LuaWeapon::onInstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaWeapon, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2142,8 +2092,7 @@ void LuaWeapon::onUninstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaWeapon, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2168,8 +2117,7 @@ bool LuaArmor::targetFilter(const QList<const Player *> &targets, const Player *
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2195,8 +2143,7 @@ bool LuaArmor::targetsFeasible(const QList<const Player *> &targets, const Playe
 	}
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2217,8 +2164,7 @@ bool LuaArmor::isAvailable(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaArmor, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2239,8 +2185,7 @@ void LuaArmor::onInstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaArmor, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2259,8 +2204,7 @@ void LuaArmor::onUninstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaArmor, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2285,8 +2229,7 @@ bool LuaHorse::targetFilter(const QList<const Player *> &targets, const Player *
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2312,8 +2255,7 @@ bool LuaHorse::targetsFeasible(const QList<const Player *> &targets, const Playe
 	}
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2334,8 +2276,7 @@ bool LuaHorse::isAvailable(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2356,8 +2297,7 @@ void LuaHorse::onInstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2376,8 +2316,7 @@ void LuaHorse::onUninstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2395,8 +2334,7 @@ int LuaHorse::getCorrect(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return Horse::getCorrect(player);
 	}
@@ -2425,8 +2363,7 @@ bool LuaOffensiveHorse::targetFilter(const QList<const Player *> &targets, const
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2447,8 +2384,7 @@ bool LuaOffensiveHorse::isAvailable(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaOffensiveHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2474,8 +2410,7 @@ bool LuaOffensiveHorse::targetsFeasible(const QList<const Player *> &targets, co
 	}
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2496,8 +2431,7 @@ void LuaOffensiveHorse::onInstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaOffensiveHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2516,8 +2450,7 @@ void LuaOffensiveHorse::onUninstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaOffensiveHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2535,8 +2468,7 @@ int LuaOffensiveHorse::getCorrect(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaOffensiveHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return OffensiveHorse::getCorrect(player);
 	}
@@ -2566,8 +2498,7 @@ bool LuaDefensiveHorse::targetFilter(const QList<const Player *> &targets, const
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2593,8 +2524,7 @@ bool LuaDefensiveHorse::targetsFeasible(const QList<const Player *> &targets, co
 	}
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2615,8 +2545,7 @@ bool LuaDefensiveHorse::isAvailable(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDefensiveHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2637,8 +2566,7 @@ void LuaDefensiveHorse::onInstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDefensiveHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2657,8 +2585,7 @@ void LuaDefensiveHorse::onUninstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDefensiveHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2676,8 +2603,7 @@ int LuaDefensiveHorse::getCorrect(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaDefensiveHorse, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return DefensiveHorse::getCorrect(player);
 	}
@@ -2706,8 +2632,7 @@ bool LuaTreasure::targetFilter(const QList<const Player *> &targets, const Playe
 	SWIG_NewPointerObj(L, to_select, SWIGTYPE_p_Player, 0);
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 4, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 4, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2733,8 +2658,7 @@ bool LuaTreasure::targetsFeasible(const QList<const Player *> &targets, const Pl
 	}
 	SWIG_NewPointerObj(L, self, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 3, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 3, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2755,8 +2679,7 @@ bool LuaTreasure::isAvailable(const Player *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTreasure, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_Player, 0);
 
-	int error = lua_pcall(L, 2, 1, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 1, 0)!=0) {
 		Error(L);
 		return false;
 	}
@@ -2777,8 +2700,7 @@ void LuaTreasure::onInstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTreasure, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);
@@ -2797,8 +2719,7 @@ void LuaTreasure::onUninstall(ServerPlayer *player) const
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTreasure, 0);
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(L, 2, 0, 0);
-	if (error) {
+	if (lua_pcall(L, 2, 0, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		player->getRoom()->output(error_msg);

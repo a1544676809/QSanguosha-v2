@@ -213,8 +213,7 @@ void ZhizheCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) 
 	foreach (ServerPlayer *p, room->getPlayers())
 		room->acquireSkill(p, "#zhizhe");
 
-	CardsMoveStruct move(id, source, Player::PlaceHand, CardMoveReason(CardMoveReason::S_REASON_EXCLUSIVE, source->objectName()));
-	room->moveCardsAtomic(move, true);
+	room->moveCardsAtomic(CardsMoveStruct(id,source,Player::PlaceHand,CardMoveReason(CardMoveReason::S_REASON_EXCLUSIVE,source->objectName(),"zhizhe","")),true);
 }
 
 class ZhizheVS : public OneCardViewAsSkill
@@ -6439,6 +6438,7 @@ public:
 ThJiweiCard::ThJiweiCard()
 {
 	will_throw = false;
+	mute = true;
 }
 
 bool ThJiweiCard::targetFilter(const QList<const Player *> &targets, const Player *target, const Player *Self) const
@@ -6448,6 +6448,10 @@ bool ThJiweiCard::targetFilter(const QList<const Player *> &targets, const Playe
 
 void ThJiweiCard::onUse(Room *room, CardUseStruct &use) const
 {
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
 	foreach (ServerPlayer *p, use.to) {
 		use.from->skillInvoked("thjiwei",-1,p);
         room->giveCard(use.from,p,this,"thjiwei");
@@ -6455,6 +6459,8 @@ void ThJiweiCard::onUse(Room *room, CardUseStruct &use) const
             room->askForUseCard(use.from,"@@dianlun","thjiwei0");
 		}
 	}
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 class ThJiweivs : public OneCardViewAsSkill

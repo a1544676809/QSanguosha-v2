@@ -17,7 +17,6 @@ Slash::Slash(Suit suit, int number) : BasicCard(suit, number)
 {
     setObjectName("slash");
     nature = DamageStruct::Normal;
-    specific_assignee = QStringList();
     damage_card = true;
     single_target = true;
 }
@@ -167,27 +166,29 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 
 void Slash::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-	int i = 0;
     CardUseStruct cardUse = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
 	QVariantList jink_list = source->tag["Jink_"+toString()].toList();
     foreach (ServerPlayer *target, targets) {
 		CardEffectStruct effect;
+
+		if(jink_list.length()>0)
+			effect.offset_num = jink_list.takeFirst().toInt();
+
+        effect.nullified = cardUse.nullified_list.contains("_ALL_TARGETS")
+			||cardUse.nullified_list.contains(target->objectName());
+		if (effect.nullified){
+			room->setEmotion(target,"skill_nullify");
+			continue;
+		}
 		effect.card = this;
 		effect.from = source;
         effect.to = target;
 		effect.multiple = targets.length() > 1;
-
-		if(i<jink_list.length())
-			effect.offset_num = jink_list[i].toInt();
-
-        effect.nullified = cardUse.nullified_list.contains("_ALL_TARGETS")
-			||cardUse.nullified_list.contains(target->objectName());
         effect.no_respond = cardUse.no_respond_list.contains("_ALL_TARGETS")
 			||cardUse.no_respond_list.contains(target->objectName());
         effect.no_offset = cardUse.no_offset_list.contains("_ALL_TARGETS")
 			||cardUse.no_offset_list.contains(target->objectName());
         room->cardEffect(effect);
-		i++;
     }
 }
 
@@ -1061,72 +1062,24 @@ void Duel::onEffect(CardEffectStruct &effect) const
 
     room->setEmotion(first, "duel-pk");
     room->setEmotion(second, "duel-pk");
+    first->tag.remove("DuelSlash" + toString());
+    second->tag.remove("DuelSlash" + toString());
 
-    //if (!effect.no_respond) {  // && !effect.no_offset) {
-        forever{
-            if (!first->isAlive()) break;/*
-            if (second->tag["Wushuang_" + toString()].toStringList().contains(first->objectName())) {
-                const Card *slash = room->askForCard(first,"slash","@wushuang-slash-1:"+second->objectName(),
-                    QVariant::fromValue(effect),Card::MethodResponse,second, false, "", false, this);
-                if (!slash) break;
-
-                QList<int> list;
-                QVariantList slash_list_first = first->tag["DuelSlash" + toString()].toList();
-                if (slash->isVirtualCard())
-                    list = slash->getSubcards();
-                else list << slash->getId();
-                foreach (int id, list) {
-                    if (slash_list_first.contains(QVariant(id))) continue;
-                    slash_list_first << id;
-                }
-                first->tag["DuelSlash" + toString()] = slash_list_first;
-
-                slash = room->askForCard(first,"slash","@wushuang-slash-2:" + second->objectName(),
-                    QVariant::fromValue(effect),Card::MethodResponse,second,false,"",false,this);
-                if (!slash) break;
-
-                if (slash->isVirtualCard())
-                    list = slash->getSubcards();
-                else list << slash->getId();
-                foreach (int id, list) {
-                    if (slash_list_first.contains(QVariant(id))) continue;
-                    slash_list_first << id;
-                }
-                first->tag["DuelSlash" + toString()] = slash_list_first;
-            } else {*/
-                const Card *slash = room->askForCard(first,"slash","duel-slash:"+second->objectName(),
-                    QVariant::fromValue(effect),Card::MethodResponse,second,false,"",false,this);
-                if (!slash) break;
-
-                QList<int> list;
-                QVariantList slash_list_first = first->tag["DuelSlash" + toString()].toList();
-                if (slash->isVirtualCard())
-                    list = slash->getSubcards();
-                else list << slash->getId();
-                foreach (int id, list) {
-                    if (slash_list_first.contains(QVariant(id))) continue;
-                    slash_list_first << id;
-                }
-                first->tag["DuelSlash" + toString()] = slash_list_first;
-            //}
-            qSwap(first, second);
-        }
-    //}
-
+	while(first->isAlive()){
+		const Card *slash = room->askForCard(first,"slash","duel-slash:"+second->objectName(),
+			QVariant::fromValue(effect),Card::MethodResponse,second,false,"",false,this);
+		if (!slash) break;
+		QVariantList slash_list_first = first->tag["DuelSlash" + toString()].toList();
+		foreach (int id, slash->getSubcards()) {
+			if (slash_list_first.contains(QVariant(id))) continue;
+			slash_list_first << id;
+		}
+		first->tag["DuelSlash" + toString()] = slash_list_first;
+		qSwap(first, second);
+	}
     DamageStruct damage(this, second, first);
     if (second != effect.from) damage.by_user = false;
-
-	try {
-        room->damage(damage);
-    }catch (TriggerEvent triggerEvent) {
-        if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
-            effect.from->tag.remove("DuelSlash" + toString());
-            effect.to->tag.remove("DuelSlash" + toString());
-        }
-        throw triggerEvent;
-    }
-    effect.from->tag.remove("DuelSlash" + toString());
-    effect.to->tag.remove("DuelSlash" + toString());
+	room->damage(damage);
 }
 
 Snatch::Snatch(Suit suit, int number)
@@ -1398,7 +1351,7 @@ void WoodenOxCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 {
     source->addToPile("wooden_ox", subcards, false);
 	const Card *treasure = source->getTreasure();
-    if (!treasure||treasure->objectName()!=getSkillName()) return;
+    if (!treasure||treasure->objectName()!=m_skillName) return;
 
     QList<ServerPlayer *> targets;
     foreach (ServerPlayer *p, room->getOtherPlayers(source)) {

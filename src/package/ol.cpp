@@ -21687,6 +21687,7 @@ YanliangCard::YanliangCard()
 {
 	will_throw = false;
 	handling_method = Card::MethodNone;
+	mute = true;
 }
 
 bool YanliangCard::targetFilter(const QList<const Player *> &targets, const Player *from, const Player *to) const
@@ -21696,6 +21697,10 @@ bool YanliangCard::targetFilter(const QList<const Player *> &targets, const Play
 
 void YanliangCard::onUse(Room *room, CardUseStruct &use) const
 {
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
 	foreach(ServerPlayer *p, use.to){
 		if (p->isWeidi()) {
 			room->broadcastSkillInvoke("weidi",-1,p);
@@ -21709,6 +21714,8 @@ void YanliangCard::onUse(Room *room, CardUseStruct &use) const
 		if(use.from->isAlive()&&use.from->canUse(dc))
 			room->useCard(CardUseStruct(dc,use.from),true);
 	}
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 class YanliangVs : public OneCardViewAsSkill

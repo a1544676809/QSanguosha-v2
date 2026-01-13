@@ -7,10 +7,10 @@ ServerInfoStruct ServerInfo;
 
 time_t ServerInfoStruct::getCommandTimeout(QSanProtocol::CommandType command, QSanProtocol::ProcessInstanceType instance)
 {
-    time_t timeOut;
     if (OperationTimeout<1)
         return 0;
-    else if (command == QSanProtocol::S_COMMAND_CHOOSE_GENERAL
+    time_t timeOut = OperationTimeout * 1000;
+    if (command == QSanProtocol::S_COMMAND_CHOOSE_GENERAL
         || command == QSanProtocol::S_COMMAND_ASK_GENERAL)
         timeOut = OperationTimeout * 1500;
     else if (command == QSanProtocol::S_COMMAND_SKILL_GUANXING
@@ -18,8 +18,6 @@ time_t ServerInfoStruct::getCommandTimeout(QSanProtocol::CommandType command, QS
         timeOut = OperationTimeout * 2000;
     else if (command == QSanProtocol::S_COMMAND_NULLIFICATION)
         timeOut = NullificationCountDown * 1000;
-    else
-        timeOut = OperationTimeout * 1000;
 
     if (instance == QSanProtocol::S_SERVER_INSTANCE)
         timeOut += Config.S_SERVER_TIMEOUT_GRACIOUS_PERIOD;

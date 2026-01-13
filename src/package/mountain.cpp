@@ -476,6 +476,7 @@ public:
 
 ZhibaCard::ZhibaCard()
 {
+	mute = true;
 }
 
 bool ZhibaCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -485,6 +486,10 @@ bool ZhibaCard::targetFilter(const QList<const Player *> &targets, const Player 
 
 void ZhibaCard::onUse(Room *room, CardUseStruct &card_use) const
 {
+	QVariant data = QVariant::fromValue(card_use);
+	room->getThread()->trigger(PreCardUsed, room, card_use.from, data);
+	room->getThread()->trigger(CardUsed, room, card_use.from, data);
+	card_use = data.value<CardUseStruct>();
 	foreach (ServerPlayer *sunce, card_use.to) {
 		if (sunce->isWeidi()) {
 			room->broadcastSkillInvoke("weidi",-1,sunce);
@@ -522,6 +527,8 @@ void ZhibaCard::onUse(Room *room, CardUseStruct &card_use) const
 			}
 		}
 	}
+	room->getThread()->trigger(CardFinished, room, card_use.from, data);
+	card_use = data.value<CardUseStruct>();
 }
 
 class ZhibaPindian : public ZeroCardViewAsSkill

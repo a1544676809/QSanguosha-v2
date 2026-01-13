@@ -625,7 +625,6 @@ public:
 			Config.OperationTimeout -= 1;
 			if(Config.OperationTimeout<1) room->setPlayerFlag(player, "Global_PlayPhaseTerminated");
 			else room->doNotify(player,QSanProtocol::S_COMMAND_OPERATION_TIMEOUT, Config.OperationTimeout);
-			//ServerInfo.OperationTimeout = Config.OperationTimeout;
 		} else if (event == EventPhaseStart) {
 			if (player->getPhase()==Player::Play&&player->isAlive()
 				&&player->hasSkill(this)&&player->askForSkillInvoke(this)){
@@ -6157,15 +6156,14 @@ GongsunCard::GongsunCard()
 
 void GongsunCard::onEffect(CardEffectStruct &effect) const
 {
-	QStringList names;
 	QList<int> ids;
-	foreach (int id, Sanguosha->getRandomCards()) {
+	QStringList names;
+	for (int id = 0; id < Sanguosha->getCardCount(); id++) {
 		const Card *c = Sanguosha->getEngineCard(id);
 		if (c->isKindOf("DelayedTrick") || c->isKindOf("EquipCard")) continue;
 		if (c->isKindOf("Slash") && c->objectName() != "slash") continue;
-		QString name = c->objectName();
-		if (names.contains(name)) continue;
-		names << name;
+		if (names.contains(c->objectName())||Config.BanPackages.contains(c->getPackage())) continue;
+		names << c->objectName();
 		ids << id;
 	}
 	if (ids.isEmpty()) return;
@@ -6184,16 +6182,13 @@ void GongsunCard::onEffect(CardEffectStruct &effect) const
 	log.arg = Sanguosha->getEngineCard(id)->objectName();
 	room->sendLog(log);
 
-	QString class_name = Sanguosha->getEngineCard(id)->getClassName();
-	QStringList limit_names = player->tag["GongsunLimited" + target->objectName()].toStringList();
-	if (!limit_names.contains(class_name)) {
-		limit_names << class_name;
-		player->tag["GongsunLimited" + target->objectName()] = limit_names;
-	}
-	room->setPlayerCardLimitation(player, "use,response,discard", class_name + "|.|.|hand", false);
-	room->setPlayerCardLimitation(target, "use,response,discard", class_name + "|.|.|hand", false);
-	room->addPlayerMark(player, "&gongsun+" + Sanguosha->getEngineCard(id)->objectName());
-	room->addPlayerMark(target, "&gongsun+" + Sanguosha->getEngineCard(id)->objectName());
+	names = player->tag["GongsunLimited" + target->objectName()].toStringList();
+	names << Sanguosha->getEngineCard(id)->getClassName();
+	player->tag["GongsunLimited" + target->objectName()] = names;
+	room->setPlayerCardLimitation(player, "use,response,discard", names.last()+"|.|.|hand", false);
+	room->setPlayerCardLimitation(target, "use,response,discard", names.last()+"|.|.|hand", false);
+	room->setPlayerMark(player, "&gongsun+" + log.arg,1);
+	room->setPlayerMark(target, "&gongsun+" + log.arg,1);
 }
 
 class GongsunVS : public ViewAsSkill
@@ -6238,46 +6233,29 @@ public:
 	{
 		if (event == EventPhaseStart) {
 			if (player->isDead() || !player->hasSkill(this) || player->getPhase() != Player::Play) return false;
-			if (player->getCardCount() < 2 || !player->canDiscard(player, "he")) return false;
-			room->askForUseCard(player, "@@gongsun", "@gongsun");
+			if (player->canDiscard(player, "he"))
+				room->askForUseCard(player, "@@gongsun", "@gongsun");
 		} else {
 			if (event == EventPhaseChanging) {
 				if (data.value<PhaseChangeStruct>().to != Player::RoundStart) return false;
 			} else {
 				DeathStruct death = data.value<DeathStruct>();
-				if (!death.who->hasSkill(this, true)) return false;
 				if (player != death.who) return false;
 			}
-
-			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
 				QStringList limit_names = player->tag["GongsunLimited" + p->objectName()].toStringList();
 				if (limit_names.isEmpty()) continue;
 				player->tag.remove("GongsunLimited" + p->objectName());
 				foreach (QString classname, limit_names) {
 					room->removePlayerCardLimitation(player, "use,response,discard", classname + "|.|.|hand");
-					bool remove = true;
-					foreach (ServerPlayer *d, room->getOtherPlayers(player)) {
-						if (d->tag["GongsunLimited" + p->objectName()].toStringList().contains(classname)) {
-							remove = false;
-							break;
-						}
-					}
-					if (remove)
-						room->removePlayerCardLimitation(p, "use,response,discard", classname + "|.|.|hand");
-
-					//room->removePlayerMark(player, "&gongsun+" + classname.toLower());
-					//room->removePlayerMark(p, "&gongsun+" + classname.toLower());
-					QString name;
-					foreach (int id, Sanguosha->getRandomCards()) {
+					room->removePlayerCardLimitation(p, "use,response,discard", classname + "|.|.|hand");
+					for (int id = 0; id < Sanguosha->getCardCount(); id++) {
 						const Card *c = Sanguosha->getEngineCard(id);
 						if (c->getClassName() == classname) {
-							name = c->objectName();
+							room->removePlayerMark(player, "&gongsun+" + c->objectName());
+							room->removePlayerMark(p, "&gongsun+" + c->objectName());
 							break;
 						}
-					}
-					if (!name.isEmpty()) {
-						room->removePlayerMark(player, "&gongsun+" + name);
-						room->removePlayerMark(p, "&gongsun+" + name);
 					}
 				}
 			}
@@ -6378,9 +6356,7 @@ public:
 		if (selected.length() >= 2)
 			return false;
 		QString name = Self->property("yingshi_name").toString();
-		QList<const Player *> as = Self->getAliveSiblings();
-		as << Self;
-		foreach (const Player *p, as) {
+		foreach (const Player *p, Self->getAliveSiblings(true)) {
 			if (p->objectName() == name)
 				return p->getPile("yschou").contains(to_select->getId());
 		}
@@ -20214,6 +20190,7 @@ public:
 
 JiejieCard::JiejieCard()
 {
+	mute = true;
 }
 
 bool JiejieCard::targetFilter(const QList<const Player *> &targets, const Player *to, const Player *) const
@@ -20223,6 +20200,10 @@ bool JiejieCard::targetFilter(const QList<const Player *> &targets, const Player
 
 void JiejieCard::onUse(Room *room, CardUseStruct &use) const
 {
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
 	foreach (ServerPlayer *p, use.to) {
 		use.from->skillInvoked("jiejie",-1,p);
 		if(p!=use.from) room->doGongxin(use.from,p,p->handCards(),"jiejie");
@@ -20260,6 +20241,8 @@ void JiejieCard::onUse(Room *room, CardUseStruct &use) const
 			bsqingshiUse(room,p,use.from);
 		}
 	}
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 class Jiejievs : public ZeroCardViewAsSkill

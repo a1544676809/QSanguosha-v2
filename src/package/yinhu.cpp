@@ -1358,6 +1358,7 @@ YHBuquePutCard::YHBuquePutCard()
 {
 	will_throw = false;
 	handling_method = Card::MethodNone;
+	mute = true;
 }
 
 bool YHBuquePutCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
@@ -1365,18 +1366,24 @@ bool YHBuquePutCard::targetFilter(const QList<const Player *> &targets, const Pl
 	return targets.isEmpty()&& to_select->hasSkill("yhbuque");
 }
 
-void YHBuquePutCard::onUse(Room *room, CardUseStruct &card_use) const
+void YHBuquePutCard::onUse(Room *room, CardUseStruct &use) const
 {
-	foreach (ServerPlayer *target, card_use.to) {
-		card_use.from->skillInvoked("yhbuque",0,target);
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
+	foreach (ServerPlayer *target, use.to) {
+		use.from->skillInvoked("yhbuque",0,target);
 		QStringList choices;
 		for (int i = 1; i <= qMin(3, room->getDrawPile().length()); i++)
 			choices << QString::number(i);
 		if (choices.isEmpty()) return;
 	
-		QString choice = room->askForChoice(card_use.from, "yhbuque_put", choices.join("+"), QVariant::fromValue(target));
-		room->moveCardsInToDrawpile(card_use.from, subcards, "yhbuque", choice.toInt(), true);
+		QString choice = room->askForChoice(use.from, "yhbuque_put", choices.join("+"), QVariant::fromValue(target));
+		room->moveCardsInToDrawpile(use.from, subcards, "yhbuque", choice.toInt(), true);
 	}
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 class YHBuquePutVS : public OneCardViewAsSkill
@@ -1919,6 +1926,7 @@ YHXijianGiveCard::YHXijianGiveCard()
 	mute = true;
 	handling_method = Card::MethodNone;
 	m_skillName = "yhxijian_give";
+	mute = true;
 }
 
 bool YHXijianGiveCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -1926,11 +1934,15 @@ bool YHXijianGiveCard::targetFilter(const QList<const Player *> &targets, const 
 	return targets.isEmpty() && Self != to_select && to_select->hasSkill("yhxijian");
 }
 
-void YHXijianGiveCard::onUse(Room *room, CardUseStruct &card_use) const
+void YHXijianGiveCard::onUse(Room *room, CardUseStruct &use) const
 {
-	foreach (ServerPlayer *to, card_use.to) {
-		card_use.from->skillInvoked("yhxijian",-1,to);
-		room->giveCard(card_use.from, to, this, "yhxijian_give");
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
+	foreach (ServerPlayer *to, use.to) {
+		use.from->skillInvoked("yhxijian",-1,to);
+		room->giveCard(use.from, to, this, "yhxijian_give");
 		QVariantList list = to->tag["YHXijianCards"].toList();
 		int id = getEffectiveId();
 		if (!to->handCards().contains(id)) return;
@@ -1939,6 +1951,8 @@ void YHXijianGiveCard::onUse(Room *room, CardUseStruct &card_use) const
 		list << id;
 		to->tag["YHXijianCards"] = list;
 	}
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 class YHXijianGive : public OneCardViewAsSkill

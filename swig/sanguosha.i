@@ -8,7 +8,7 @@
 #include "room.h"
 #include "roomthread.h"
 
-#include <QDir>
+//#include <QDir>
 
 %}
 
@@ -21,7 +21,7 @@
 
 class QObject {
 public:
-	QString objectName();
+	QString objectName() const;
 	void setObjectName(const char *name);
 	bool inherits(const char *class_name);
 	bool setProperty(const char *name, const QVariant &value);

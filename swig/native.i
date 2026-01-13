@@ -2,7 +2,7 @@
 
 #include "settings.h"
 
-#include <QMessageBox>
+//#include <QMessageBox>
 
 %}
 

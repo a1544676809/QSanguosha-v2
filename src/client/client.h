@@ -312,7 +312,7 @@ signals:
     void generals_got(const QStringList &generals);
     void kingdoms_got(const QStringList &kingdoms);
     void suits_got(const QStringList &suits);
-    void options_got(const QString &skillName, const QStringList &options, const QStringList &except_options, const QString &tip);
+    void options_got(const QString &skillName, const QStringList &options, const QString &except_options, const QString &tip);
     void cards_got(const ClientPlayer *player, const QString &flags, const QString &reason, bool handcard_visible,
         Card::HandlingMethod method, QList<int> disabled_ids, bool can_cancel);
     void roles_got(const QString &scheme, const QStringList &roles);

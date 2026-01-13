@@ -102,10 +102,15 @@ HuangtianCard::HuangtianCard()
 {
     will_throw = false;
     handling_method = Card::MethodNone;
+	mute = true;
 }
 
 void HuangtianCard::onUse(Room *room, CardUseStruct &use) const
 {
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
 	foreach (ServerPlayer *zhangjiao, use.to){
 		if (zhangjiao->isWeidi()) {
 			room->broadcastSkillInvoke("weidi",-1,zhangjiao);
@@ -123,6 +128,8 @@ void HuangtianCard::onUse(Room *room, CardUseStruct &use) const
         CardMoveReason reason(CardMoveReason::S_REASON_GIVE, use.from->objectName(), zhangjiao->objectName(), "huangtian", "");
         room->obtainCard(zhangjiao, this, reason);
     }
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 bool HuangtianCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -1586,7 +1593,7 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
     room->setTag("NosGuhuoType", user_string);
 
     foreach (ServerPlayer *player, room->getOtherPlayers(yuji)) {
-        QString choice = "noquestion+question";
+        QString choice = "question+noquestion";
         if (player->getHp() <= 0) {
             LogMessage log;
             log.type = "#GuhuoCannotQuestion";

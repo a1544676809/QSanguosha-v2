@@ -827,15 +827,11 @@ QString Client::setPromptList(const QStringList &texts)
     if (texts.length() >= 3)
         prompt.replace("%dest", getPlayerName(texts.at(2)));
 
-    if (texts.length() >= 5) {
-        QString arg2 = Sanguosha->translate(texts.at(4));
-        prompt.replace("%arg2", arg2);
-    }
+    if (texts.length() >= 5)
+        prompt.replace("%arg2", Sanguosha->translate(texts.at(4)));
 
-    if (texts.length() >= 4) {
-        QString arg = Sanguosha->translate(texts.at(3));
-        prompt.replace("%arg", arg);
-    }
+    if (texts.length() >= 4)
+        prompt.replace("%arg", Sanguosha->translate(texts.at(3)));
 
     prompt_doc->setHtml(prompt);
     return prompt;
@@ -1407,7 +1403,7 @@ void Client::askForChoice(const QVariant &ask_str)
     if (!JsonUtils::isStringArray(ask, 0, 3)) return;
     QString skill_name = ask[0].toString();
     QStringList options = ask[1].toString().split("+");
-    QStringList except_options = ask[2].toString().isEmpty() ? QStringList() : ask[2].toString().split("+");
+    QString except_options = ask[2].toString();
     QString tip = ask[3].toString();
     emit options_got(skill_name, options, except_options, tip);
     setStatus(ExecDialog);
@@ -1755,33 +1751,32 @@ void Client::askForPindian(const QVariant &ask_str)
 void Client::askForYiji(const QVariant &ask_str)
 {
     JsonArray ask = ask_str.value<JsonArray>();
-    if (ask.size() != 4 && ask.size() != 5) return;
+    if (ask.size() < 5) return;
 
     JsonArray card_list = ask[0].value<JsonArray>();
-    int count = ask[2].toInt();
     m_isDiscardActionRefusable = ask[1].toBool();
+    int count = ask[2].toInt();
+	QString prompt = ask[4].toString();
 
-    if (ask.size() == 5) {
-        QString prompt = ask[4].toString();
-        QStringList texts = prompt.split(":");
+    if (prompt.isEmpty()) {
+        prompt_doc->setHtml(tr("Please distribute %1 cards %2 as you wish")
+            .arg(count).arg(m_isDiscardActionRefusable ? "" : tr("to another player")));
+    } else {
+		QStringList texts = prompt.split(":");
         if (texts.length() < 4) {
             while (texts.length() < 3)
                 texts.append("");
             texts.append(QString::number(count));
         }
         setPromptList(texts);
-    } else {
-        prompt_doc->setHtml(tr("Please distribute %1 cards %2 as you wish")
-            .arg(count).arg(m_isDiscardActionRefusable ? "" : tr("to another player")));
-    }
+   }
 
     //@todo: use cards directly rather than the QString
-    QStringList card_str;
+    QStringList card_str,names;
     foreach (const QVariant &card, card_list)
         card_str << QString::number(card.toInt());
 
     JsonArray players = ask[3].value<JsonArray>();
-    QStringList names;
     JsonUtils::tryParse(players, names);
 
     _m_roomState.setCurrentCardUsePattern(QString("%1=%2=%3").arg(count).arg(card_str.join("+")).arg(names.join("+")));

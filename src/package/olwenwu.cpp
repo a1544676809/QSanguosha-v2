@@ -1507,6 +1507,7 @@ JinRuilveGiveCard::JinRuilveGiveCard()
 {
 	will_throw = false;
 	handling_method = Card::MethodNone;
+	mute = true;
 }
 
 bool JinRuilveGiveCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -1514,17 +1515,23 @@ bool JinRuilveGiveCard::targetFilter(const QList<const Player *> &targets, const
 	return targets.isEmpty() && Self != to_select && to_select->hasLordSkill("jinruilve") && to_select->getMark("jinruilve-PlayClear") <= 0;
 }
 
-void JinRuilveGiveCard::onUse(Room *room, CardUseStruct &card_use) const
+void JinRuilveGiveCard::onUse(Room *room, CardUseStruct &use) const
 {
-	foreach (ServerPlayer*p, card_use.to) {
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
+	foreach (ServerPlayer*p, use.to) {
 		if (p->isWeidi()){
 			room->broadcastSkillInvoke("weidi",-1,p);
 			room->notifySkillInvoked(p, "weidi");
 		}else
 			room->broadcastSkillInvoke("jinruilve",-1,p);
-		card_use.from->skillInvoked("jinruilve",0,p);
-		room->giveCard(card_use.from, p, this, "jinruilve", true);
+		use.from->skillInvoked("jinruilve",0,p);
+		room->giveCard(use.from, p, this, "jinruilve", true);
 	}
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 class JinRuilveGive : public OneCardViewAsSkill

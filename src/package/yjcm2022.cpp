@@ -68,6 +68,7 @@ BiejunCard::BiejunCard()
 {
     will_throw = false;
     handling_method = Card::MethodNone;
+	mute = true;
 }
 
 bool BiejunCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -75,14 +76,20 @@ bool BiejunCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select != Self && to_select->getMark("biejunTarget-PlayClear") <= 0 && to_select->hasSkill("biejun");
 }
 
-void BiejunCard::onUse(Room *room, CardUseStruct &card_use) const
+void BiejunCard::onUse(Room *room, CardUseStruct &use) const
 {
-	foreach (ServerPlayer *p, card_use.to){
-		card_use.from->skillInvoked("biejun",-1,p);
-		room->giveCard(card_use.from, p, this, "biejun");
+	QVariant data = QVariant::fromValue(use);
+	room->getThread()->trigger(PreCardUsed, room, use.from, data);
+	room->getThread()->trigger(CardUsed, room, use.from, data);
+	use = data.value<CardUseStruct>();
+	foreach (ServerPlayer *p, use.to){
+		use.from->skillInvoked("biejun",-1,p);
+		room->giveCard(use.from, p, this, "biejun");
 		if(p->hasCard(subcards.last())&&room->hasCurrent())
 			room->setCardTip(subcards.last(),"biejun-Clear");
 	}
+	room->getThread()->trigger(CardFinished, room, use.from, data);
+	use = data.value<CardUseStruct>();
 }
 
 class BiejunGive : public OneCardViewAsSkill

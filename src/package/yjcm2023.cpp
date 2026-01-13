@@ -115,9 +115,12 @@ void GongqiaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	QStringList info;
 	info << choice << getSuitString() << QString::number(getNumber());
 	room->setTag("ZhizheFilter_" + QString::number(getEffectiveId()), info.join("+"));
-	source->addMark("gongqiaoEquip"+QString::number(getEffectiveId()));
+	info = room->getTag("gongqiaoEquip").toStringList();
+	info << QString::number(getEffectiveId());
+	room->setTag("gongqiaoEquip", info);
 
-    room->acquireSkill(source, "#zhizhe");
+    foreach (ServerPlayer *q, room->getAlivePlayers())
+		room->acquireSkill(q, "#zhizhe");
 	room->moveCardsAtomic(exchangeMove, true);
 }
 
@@ -176,10 +179,13 @@ public:
 			}
 		}else if(event==CardsMoveOneTime){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if(move.from_places.contains(Player::PlaceEquip)&&move.from==player){
+			if(move.from_places.contains(Player::PlaceEquip)&&move.to_place!=Player::PlaceEquip&&move.from==player){
+				QStringList info = room->getTag("gongqiaoEquip").toStringList();
+				if(info.isEmpty()) return false;
 				foreach (int id, move.card_ids){
-					if(player->getMark("gongqiaoEquip"+QString::number(id))>0){
-						player->setMark("gongqiaoEquip"+QString::number(id),0);
+					if(info.contains(QString::number(id))){
+						info.removeOne(QString::number(id));
+						room->setTag("gongqiaoEquip",info);
 						room->removeTag("ZhizheFilter_"+QString::number(id));
 					}
 				}

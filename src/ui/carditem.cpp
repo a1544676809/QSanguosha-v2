@@ -27,9 +27,9 @@ void CardItem::_initialize()
 CardItem::CardItem(const Card *card)
 {
     _initialize();
+    m_isShiny = qrand() < (RAND_MAX + 1L) / 4096;
     setCard(card);
     setAcceptHoverEvents(true);
-    m_isShiny = qrand() < (RAND_MAX + 1L) / 4096;
 }
 
 CardItem::CardItem(const QString &general_name)
@@ -269,7 +269,7 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
     const Card *card_now = Sanguosha->getCard(m_cardId, false);
 	bool zhizhe = card_now && card->objectName().contains("_zhizhe_");
     if (_m_isUnknownGeneral)
-        painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", "", true));
+        painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap(QString("generalCardBack"), QString(), true));
     else{
         if (zhizhe)
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(card_now->objectName(), true));

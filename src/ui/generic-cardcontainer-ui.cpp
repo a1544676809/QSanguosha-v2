@@ -51,7 +51,8 @@ void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillR
 {
     int numCards = cards.length();
     if (numCards<1) return;
-    if (!keepOrder) std::sort(cards.begin(), cards.end(), GenericCardContainer::_horizontalPosLessThan);
+    if (!keepOrder&&numCards>1)
+		std::sort(cards.begin(), cards.end(), GenericCardContainer::_horizontalPosLessThan);
     double w = G_COMMON_LAYOUT.m_cardNormalWidth, step = qMin(w, (fillRegion.width() - w) / (numCards - 1));
     align &= Qt::AlignHorizontal_Mask;
     for (int i = 0; i < numCards; i++) {
@@ -126,7 +127,7 @@ QPixmap PlayerCardContainer::_getPixmap(const QString &key, const QString &sArg,
         QString rKey = key.arg(getResourceKeyName()).arg(sArg);
 
         if (G_ROOM_SKIN.isImageKeyDefined(rKey))
-            return G_ROOM_SKIN.getPixmap(rKey, "", cache); // first try "%1key%2 = ...", %1 = "photo", %2 = sArg
+            return G_ROOM_SKIN.getPixmap(rKey, QString(), cache); // first try "%1key%2 = ...", %1 = "photo", %2 = sArg
 
         rKey = key.arg(getResourceKeyName());
         return G_ROOM_SKIN.getPixmap(rKey, sArg, cache); // then try "%1key = ..."
@@ -137,8 +138,8 @@ QPixmap PlayerCardContainer::_getPixmap(const QString &key, const QString &sArg,
 QPixmap PlayerCardContainer::_getPixmap(const QString &key, bool cache)
 {
     if (key.contains("%1") && G_ROOM_SKIN.isImageKeyDefined(key.arg(getResourceKeyName())))
-        return G_ROOM_SKIN.getPixmap(key.arg(getResourceKeyName()), "", cache);
-    return G_ROOM_SKIN.getPixmap(key, "", cache);
+        return G_ROOM_SKIN.getPixmap(key.arg(getResourceKeyName()), QString(), cache);
+    return G_ROOM_SKIN.getPixmap(key, QString(), cache);
 }
 
 void PlayerCardContainer::_paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect,
@@ -678,7 +679,7 @@ void PlayerCardContainer::updateDelayedTricks()
 		_m_judgeIcons.clear();
 		QRect start = _m_layout->m_delayedTrickFirstRegion;
 		QGraphicsPixmapItem *item = new QGraphicsPixmapItem(_getDelayedTrickParent());
-		_paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap("Judgelose"));
+		_paintPixmap(item, start, G_ROOM_SKIN.getCardJudgeIconPixmap(QString("Judgelose")));
 		item->setOpacity(1);
 		_m_judgeIcons.append(item);
 	}

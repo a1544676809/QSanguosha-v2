@@ -1201,7 +1201,7 @@ void Dashboard::expandPileCards(const QString &pile_name)
         foreach(const Player *p, Self->getAliveSiblings()) {
             foreach (const Card *card, p->getEquips()) {
                 if (card->isKindOf(equip.toStdString().c_str()))
-                    pile << card->getEffectiveId();
+                    pile << card->getId();
             }
         }
         new_name = new_name.split("/").last();

@@ -210,7 +210,7 @@ void Player::clearFlags()
 
 int Player::getAttackRange(bool include_weapon) const
 {
-    if (hasFlag("InfinityAttackRange") || getMark("InfinityAttackRange") > 0)
+    if (hasFlag("InfinityAttackRange"))
         return 999;
 
     int range = Sanguosha->correctAttackRange(this, include_weapon, true);
@@ -219,24 +219,12 @@ int Player::getAttackRange(bool include_weapon) const
     if (include_weapon&&hasSkill("benshi"))
         include_weapon = false;
 
-    if (include_weapon&&(getMark("IgnoreArea0")>0||hasWeaponArea())){
-        QStringList view_as_equips = property("View_As_Equips_List").toString().split("+");
-		foreach(const Card *card, getEquips(0))
-			view_as_equips << card->objectName();
-		foreach(QString skill_name, skills + acquired_skills){
-			const ViewAsEquipSkill *vaes = Sanguosha->getViewAsEquipSkill(skill_name);
-			if (vaes==nullptr) continue;
-			QString cns = vaes->viewAsEquip(this);
-			if (cns.isEmpty()) continue;
-			view_as_equips << cns.split(",");
-		}
-		if (view_as_equips.length()>1){
-			static QList<const Weapon *> weapons = Sanguosha->findChildren<const Weapon *>();
-			foreach(const Weapon *w, weapons){
-				if (view_as_equips.contains(w->objectName())&&hasWeapon(w->objectName(),false)){
-					if (range==1) range = w->getRange();
-					else range = qMax(range,w->getRange());
-				}
+    if (include_weapon){
+		static QList<const Weapon *> weapons = Sanguosha->findChildren<const Weapon *>();
+		foreach(const Weapon *w, weapons){
+			if (hasWeapon(w->objectName())){
+				if (range==1) range = w->getRange();
+				else range = qMax(range,w->getRange());
 			}
 		}
     }
@@ -273,14 +261,14 @@ bool Player::inMyAttackRange(const Player *other, QList<int> card_ids, bool chen
 {
     int distance_fix = 0;
 	const EquipCard *card = getWeapon();
-    if (card && card_ids.contains(card->getEffectiveId())){
+    if (card && card_ids.contains(card->getId())){
         const Weapon *w = qobject_cast<const Weapon *>(card);
         distance_fix += w->getRange() - getAttackRange(false);
     }
 	card = getOffensiveHorse();
-    if (card && card_ids.contains(card->getEffectiveId())){
+    if (card && card_ids.contains(card->getId())){
         const Horse *oh = qobject_cast<const Horse *>(card);
-        distance_fix -= oh->getCorrect();
+        distance_fix -= oh->getCorrect(this);
     }
     return inMyAttackRange(other, distance_fix, chengwu);
 }
@@ -477,14 +465,13 @@ bool Player::hasInnateSkill(const QString &skill_name) const
 
 bool Player::hasInnateSkill(const Skill *skill) const
 {
-    //Q_ASSERT(skill != nullptr);
     return skill&&hasInnateSkill(skill->objectName());
 }
 
 bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 {
 	if(isLord()){
-		if (ServerInfo.EnableHegemony||Config.value("WithoutLordskill",false).toBool()
+		if(ServerInfo.EnableHegemony||Config.value("WithoutLordskill",false).toBool()
 		||QString("06_3v3|06_XMode|02_1v1|03_1v2").contains(ServerInfo.GameMode))
 			return false;
 		return hasSkill(skill_name, include_lose);
@@ -497,38 +484,16 @@ bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 		}
 		return acquired_skills.contains(skill_name)&&hasSkill(skill_name,include_lose);
 	}
-	/*if (!isLord() && hasSkill("weidi")){
-        foreach(const Player *player, getAliveSiblings()){
-            if (player->isLord()&&player->hasLordSkill(skill_name, true))
-				return true;
-        }
-    }
-
-    if (!hasSkill(skill_name, include_lose))
-        return false;
-
-    if (acquired_skills.contains(skill_name))
-        return true;
-
-    if (ServerInfo.EnableHegemony
-	|| ServerInfo.GameMode == "06_3v3"
-	|| ServerInfo.GameMode == "06_XMode"
-	|| ServerInfo.GameMode == "02_1v1"
-	|| ServerInfo.GameMode == "03_1v2"
-	|| Config.value("WithoutLordskill", false).toBool())
-        return false;
-
-    return isLord() && skills.contains(skill_name);*/
 }
 
 bool Player::hasLordSkill(const Skill *skill, bool include_lose) const
 {
-    //Q_ASSERT(skill != nullptr);
     return skill&&hasLordSkill(skill->objectName(), include_lose);
 }
 
 void Player::acquireSkill(const QString &skill_name)
 {
+    if(acquired_skills.contains(skill_name)) return;
     acquired_skills << skill_name;
 }
 
@@ -544,6 +509,7 @@ void Player::detachAllSkills()
 
 void Player::addSkill(const QString &skill_name)
 {
+    if(skills.contains(skill_name)) return;
     skills << skill_name;
 }
 
@@ -631,8 +597,8 @@ bool Player::hasEquip(const Card *card) const
         ids << card->getSubcards();
     else ids << card->getId();
     if (ids.isEmpty()) return false;
-    foreach(int id, getEquipsId()){
-        if (ids.contains(id))
+    foreach(const EquipCard *e, equips){
+        if (ids.contains(e->getId()))
             return true;
     }
     return false;
@@ -707,7 +673,7 @@ QList<int> Player::getEquipsId() const
 {
     QList<int> _equips;
     foreach(const EquipCard *e, equips)
-        _equips << e->getEffectiveId();
+        _equips << e->getId();
     return _equips;
 }
 
@@ -1250,8 +1216,7 @@ QSet<const TriggerSkill *> Player::getTriggerSkills() const
     foreach(QString skill_name, skills + acquired_skills){
         if(hasEquipSkill(skill_name)) continue;
 		const TriggerSkill *skill = Sanguosha->getTriggerSkill(skill_name);
-        if (skill==nullptr||skillList.contains(skill)) continue;
-		skillList << skill;
+        if (skill) skillList << skill;
     }
     return skillList;
 }
@@ -1268,8 +1233,7 @@ QList<const Skill *> Player::getSkillList(bool include_equip, bool visible_only)
     foreach(QString skill_name, skills + acquired_skills){
         if(!include_equip&&hasEquipSkill(skill_name)) continue;
 		const Skill *skill = Sanguosha->getSkill(skill_name);
-		if(skill==nullptr||skillList.contains(skill)) continue;
-		if(visible_only&&!skill->isVisible()) continue;
+		if(skill==nullptr||(visible_only&&!skill->isVisible())) continue;
         skillList << skill;
     }
     return skillList;

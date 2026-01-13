@@ -363,17 +363,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
 		}else if (change.to == Player::NotActive) {
             room->setPlayerFlag(player, ".");
             room->clearPlayerCardLimitation(player, true);
-            foreach (ServerPlayer *p, room->getAllPlayers()) {
+			LogMessage log;
+			foreach (ServerPlayer *p, room->getAllPlayers()) {
 				room->addPlayerHistory(p, ".");
-				if (p->getMark("drank") > 0) {
+				if (p->getMark("drank")>0) {
 					room->setPlayerMark(p, "drank", 0);
-					if (p->getMark("drank")<1&&p->isAlive()) {
-						LogMessage log;
-						log.type = "#UnsetDrankEndOfTurn";
-						log.from = player;
+					if (p->getMark("drank")<1)
 						log.to << p;
-						room->sendLog(log);
-					}
 				}
                 foreach (QString mark, p->getMarkNames()) {
                     if (mark.endsWith("-Clear")||mark.endsWith("-PlayClear")
@@ -387,10 +383,15 @@ bool GameRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
                         if (flag.endsWith("-Clear")||(player==p&&flag.endsWith("-SelfClear")))
                             room->setCardFlag(c,"-"+flag);
                     }
-                    if (c->getSkillName()=="suijiyingbian"||(p==player&&c->getSkillName()=="wangmeizhike"))
+                    if(c->getSkillName()=="suijiyingbian"||(p==player&&c->getSkillName()=="wangmeizhike"))
 						room->filterCards(p,QList<const Card*>() << c,true);
                 }
             }
+            if(log.to.length()>0){
+				log.type = "#UnsetDrankEndOfTurn";
+				log.from = player;
+				room->sendLog(log);
+			}
 			foreach (QString sk, player->tag["god_speelSkills"].toStringList()){
 				room->removePlayerMark(player,"&god_speel+:+"+sk);
 				room->removePlayerMark(player,"Qingcheng"+sk);
@@ -1927,7 +1928,7 @@ bool HulaoPassMode::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
         room->setPlayerProperty(player, "hp", 0);
 
         foreach (ServerPlayer *p, room->getOtherPlayers(room->getLord())) {
-            if (p->isAlive() && p->askForSkillInvoke("draw_1v3"))
+            if (p->isAlive() && p->askForSkillInvoke("draw_1v3",data,false))
                 p->drawCards(1, "draw_1v3");
         }
 

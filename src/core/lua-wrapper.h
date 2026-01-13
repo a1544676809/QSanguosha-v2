@@ -42,6 +42,10 @@ public:
     {
         this->tiansuan_type = type;
     }
+    inline void setWakedSkills(const char *waked_skills)
+    {
+        this->waked_skills = waked_skills;
+    }
 
     QDialog *getDialog() const;
 
@@ -149,6 +153,10 @@ public:
     inline void setTiansuanDialog(const char *type)
     {
         this->tiansuan_type = type;
+    }
+    inline void setWakedSkills(const char *waked_skills)
+    {
+        this->waked_skills = waked_skills;
     }
 
     LuaFunction view_filter;

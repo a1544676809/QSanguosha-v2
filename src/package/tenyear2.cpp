@@ -13051,6 +13051,7 @@ public:
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->hasFlag("thqixinUse")){
 				player->addMark("thqixinUse-Clear");
+				player->peiyin(objectName());
 			}else if(use.card->getTypeId()==1&&player->getMark("thqixinUse-Clear")<2
 			&&player->hasTurn()&&player->askForSkillInvoke(objectName()+"$-1",data)){
 				player->addMark("thqixinUse-Clear");
@@ -28486,9 +28487,12 @@ public:
 				QStringList info;
 				info << cn << cs[i]->getSuitString() << QString::number(cs[i]->getNumber());
 				room->setTag("ZhizheFilter_" + cs[i]->toString(), info.join("+"));
-				player->addMark("huashangEquip"+cs[i]->toString());
+				info = room->getTag("huashangEquip").toStringList();
+				info << cs[i]->toString();
+				room->setTag("huashangEquip",info);
 			}
-			room->acquireSkill(player, "#zhizhe");
+			foreach (ServerPlayer *p, room->getAlivePlayers())
+				room->acquireSkill(p, "#zhizhe");
 			room->moveCardsAtomic(exchangeMove, true);
 		}else if(event == CardFinished){
 			CardUseStruct use = data.value<CardUseStruct>();
@@ -28525,18 +28529,23 @@ public:
 					QStringList info;
 					info << choice << dc->getSuitString() << QString::number(dc->getNumber());
 					room->setTag("ZhizheFilter_" + dc->toString(), info.join("+"));
-					player->addMark("huashangEquip"+dc->toString());
-					room->acquireSkill(player, "#zhizhe");
+					info = room->getTag("huashangEquip").toStringList();
+					info << dc->toString();
+					room->setTag("huashangEquip",info);
+					foreach (ServerPlayer *p, room->getAlivePlayers())
+						room->acquireSkill(p, "#zhizhe");
 					room->moveCardsAtomic(exchangeMove, true);
 				}
 			}
 		}else{
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			if(move.from==player){
-				if(move.from_places.contains(Player::PlaceEquip)){
+				if(move.from_places.contains(Player::PlaceEquip)&&move.to_place!=Player::PlaceEquip){
+					QStringList info = room->getTag("huashangEquip").toStringList();
 					foreach (int id, move.card_ids){
-						if(player->getMark("huashangEquip"+QString::number(id))>0){
-							player->setMark("huashangEquip"+QString::number(id),0);
+						if(info.contains(QString::number(id))){
+							info.removeOne(QString::number(id));
+							room->setTag("huashangEquip",info);
 							room->removeTag("ZhizheFilter_"+QString::number(id));
 						}
 					}

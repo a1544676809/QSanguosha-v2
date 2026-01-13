@@ -591,7 +591,6 @@ void Engine::addPackage(Package*package)
     }
 
     foreach(const QMetaObject*meta, package->getMetaObjects()){
-		if(metaobjects.contains(meta->className())) continue;
 		//name2cards.insert(meta->className(),(const Card*)meta->newInstance());
 		metaobjects.insert(meta->className(), meta);
 	}
@@ -907,7 +906,7 @@ const Player*Engine::getCardOwner(int card_id)
 Player::Place Engine::getCardPlace(int card_id)
 {
     QObject*roomObject = currentRoomObject();
-    if (!roomObject) return Player::PlaceTable;
+    if (!roomObject) return Player::PlaceUnknown;
     Room*room = qobject_cast<Room*>(roomObject);
     if (room) return room->getCardPlace(card_id);
 	Client*client = qobject_cast<Client*>(roomObject);
@@ -980,7 +979,7 @@ Card*Engine::getCard(int cardId, bool)
 
 const Card*Engine::getEngineCard(int cardId) const
 {
-    return cards.value(cardId,nullptr);
+	return cards.value(cardId,nullptr);
 }
 
 Card*Engine::cloneCard(const Card*card) const

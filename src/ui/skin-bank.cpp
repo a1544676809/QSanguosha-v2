@@ -907,7 +907,6 @@ bool QSanRoomSkin::_loadLayoutConfig(const QVariant &layout)
         tryParse(playerConfig["extraSkillTextArea"], layout->m_extraSkillTextArea);
     }
 
-
     config = layoutConfig[S_SKIN_KEY_PHOTO].value<JsonObject>();
 
     tryParse(config["normalWidth"], _m_photoLayout.m_normalWidth);
@@ -946,6 +945,7 @@ bool QSanRoomSkin::_loadLayoutConfig(const QVariant &layout)
     tryParse(config["skillDockLeftMargin"], _m_dashboardLayout.m_skillDockLeftMargin);
     tryParse(config["skillDockRightMargin"], _m_dashboardLayout.m_skillDockRightMargin);
     tryParse(config["skillDockBottomMargin"], _m_dashboardLayout.m_skillDockBottomMargin);
+
     config = layoutConfig["skillButton"].value<JsonObject>();
     JsonArray configWidth = config["width"].value<JsonArray>();
     JsonArray configTextArea = config["textArea"].value<JsonArray>();
