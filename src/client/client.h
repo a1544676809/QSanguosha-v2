@@ -144,6 +144,7 @@ public:
     void setSkillDescriptionSwap(const QVariant &reveal);
     void updateWeaponRange(const QVariant &arg);
     void playAudio(const QVariant &history);
+    void addEquipArea(const QVariant &reveal);
 
     void fillAG(const QVariant &cards_str);
     void takeAG(const QVariant &take_str);

@@ -29,47 +29,15 @@ public:
                 targets << p;
         }
 
-        if (!targets.isEmpty()) {
-            ServerPlayer *target = room->askForPlayerChosen(zhangliao, targets, objectName(), "koftuxi-invoke", true, true);
-            if (target) {
-                target->setFlags("KOFTuxiTarget");
-                zhangliao->setFlags("koftuxi");
-                n--;
-            }
+		ServerPlayer *target = room->askForPlayerChosen(zhangliao, targets, objectName(), "koftuxi-invoke", true, true);
+		if (target) {
+			n--;
+			room->broadcastSkillInvoke("nostuxi");
+			int card_id = room->askForCardChosen(zhangliao, target, "h", "koftuxi");
+			CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, zhangliao->objectName(),target->objectName(),"koftuxi","");
+			room->obtainCard(zhangliao, Sanguosha->getCard(card_id), reason, false);
         }
 		return n;
-    }
-};
-
-class KOFTuxiAct : public TriggerSkill
-{
-public:
-    KOFTuxiAct() : TriggerSkill("#koftuxi")
-    {
-        events << AfterDrawNCards;
-    }
-
-    bool triggerable(const ServerPlayer *player) const
-    {
-        return player != nullptr;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangliao, QVariant &data) const
-    {
-        DrawStruct draw = data.value<DrawStruct>();
-		if (draw.reason!="draw_phase"||!zhangliao->hasFlag("koftuxi")) return false;
-        zhangliao->setFlags("-koftuxi");
-
-        foreach (ServerPlayer *p, room->getOtherPlayers(zhangliao)) {
-            if (p->hasFlag("KOFTuxiTarget")) {
-                p->setFlags("-KOFTuxiTarget");
-				int card_id = room->askForCardChosen(zhangliao, p, "h", "koftuxi");
-				room->broadcastSkillInvoke("nostuxi");
-				CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, zhangliao->objectName());
-				room->obtainCard(zhangliao, Sanguosha->getCard(card_id), reason, false);
-            }
-        }
-        return false;
     }
 };
 
@@ -313,7 +281,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DeathStruct death = data.value<DeathStruct>();
-        if (death.who != player || !player->hasSkill(this) || player->getEquips().isEmpty())
+        if (death.who != player || !player->hasSkill(objectName()) || player->getEquips().isEmpty())
             return false;
         if (room->getMode() == "02_1v1") {
             if (room->askForSkillInvoke(player, objectName())) {
@@ -678,7 +646,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target && !target->isAlive() && target->hasSkill(this);
+        return target && !target->isAlive() && target->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -799,7 +767,7 @@ public:
     int getExtra(const Player *target) const
     {
 		int max = 0;
-        if (target->hasSkill(this)) {
+        if (target->hasSkill(objectName())) {
             foreach(const Player *p, target->getAliveSiblings())
                 if (p->getHp() > max) max = p->getHp();
         }
@@ -1025,7 +993,7 @@ public:
     {
         if (player->getPhase() == Player::Finish) {
 			foreach (ServerPlayer *hansui, room->getOtherPlayers(player)) {
-				if (hansui->isNude()||!hansui->hasSkill(this)) continue;
+				if (hansui->isNude()||!hansui->hasSkill(objectName())) continue;
 				if (hansui->canSlash(player, false) && (player->getHp() > hansui->getHp() || hansui->getMark("NiluanSlashTarget-Clear")>0)) {
 	
 					room->setPlayerFlag(hansui, "slashTargetFix");
@@ -1113,8 +1081,6 @@ Special1v1Package::Special1v1Package()
 {
     General *kof_nos_zhangliao = new General(this, "kof_nos_zhangliao", "wei");
     kof_nos_zhangliao->addSkill(new KOFTuxi);
-    kof_nos_zhangliao->addSkill(new KOFTuxiAct);
-    related_skills.insertMulti("koftuxi", "#koftuxi");
 
     General *kof_nos_xuchu = new General(this, "kof_nos_xuchu", "wei");
     kof_nos_xuchu->addSkill("nosluoyi");

@@ -456,7 +456,7 @@ public:
 
     bool triggerable(const ServerPlayer *player) const
     {
-        return player&&player->getMark(objectName())<1&&player->isAlive()&&player->hasSkill(this);
+        return player&&player->getMark(objectName())<1&&player->isAlive()&&player->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -613,7 +613,7 @@ public:
             if (use.card->isKindOf("Slash") || (use.card->isDamageCard() && !use.card->isKindOf("DelayedTrick"))) {
                 ServerPlayer *t = use.to.first();
                 foreach (ServerPlayer *p, room->getAllPlayers()) {
-                    if (t->isDead()||p->isDead()||!p->hasSkill(this)) continue;
+                    if (t->isDead()||p->isDead()||!p->hasSkill(objectName())) continue;
                     if (t == p || t->getHandcardNum() < p->getHandcardNum()) {
                         if (!p->askForSkillInvoke(this, "draw:" + t->objectName())) continue;
                         p->peiyin(this);
@@ -1255,7 +1255,7 @@ public:
     bool onPhaseChange(ServerPlayer *, Room *room) const
     {
         foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (p->isDead() || !p->hasSkill(this)) continue;
+            if (p->isDead() || !p->hasSkill(objectName())) continue;
 
             QList<ServerPlayer *> targets;
             foreach (ServerPlayer *q, room->getOtherPlayers(p)) {
@@ -1323,7 +1323,7 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (use.card->isKindOf("Slash") || use.card->isNDTrick()) {
             foreach (ServerPlayer *p, use.to) {
-                if (player->isDead() || !player->hasSkill(this)) break;
+                if (player->isDead() || !player->hasSkill(objectName())) break;
                 if (p->isDead() || !use.to.contains(p) || p == player) continue;
 
                 QString kingdom1 = player->getKingdom(), kingdom2 = p->getKingdom();
@@ -1835,7 +1835,7 @@ public:
             records << "<img src='image/system/cardsuit/" + suit + ".png' height=17/>";
 
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (p->isDead() || !p->hasSkill(this)) continue;
+            if (p->isDead() || !p->hasSkill(objectName())) continue;
             if (p->getCardCount() < all_suits.length()) continue;
 
             room->setPlayerProperty(p, "MTGuquSuits", all_suits.join("+"));
@@ -2416,7 +2416,7 @@ public:
 
         foreach (ServerPlayer *p, room->getAllPlayers()) {
             if (from->isDead()) return;
-            if (p->isDead() || !p->hasSkill(this) || p->getMark("mtwenqi_Used-Clear") > 0) continue;
+            if (p->isDead() || !p->hasSkill(objectName()) || p->getMark("mtwenqi_Used-Clear") > 0) continue;
             if (from == p || to == p) {
                 room->sendCompulsoryTriggerLog(p, this);
                 room->addPlayerMark(p, "mtwenqi_Used-Clear");

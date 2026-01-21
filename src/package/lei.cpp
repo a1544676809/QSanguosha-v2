@@ -31,7 +31,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("SkillCard")) return false;
             room->addPlayerMark(player, "wanglie-PlayClear");
-            if (!player->hasSkill(this)||!player->askForSkillInvoke(this,data)) return false;
+            if (!player->hasSkill(objectName())||!player->askForSkillInvoke(this,data)) return false;
             room->broadcastSkillInvoke(objectName());
             use.no_respond_list << "_ALL_TARGETS";
             data = QVariant::fromValue(use);
@@ -93,7 +93,7 @@ public:
     {
         if (triggerEvent == EventPhaseStart) {
             if (player->getPhase() != Player::Finish) return false;
-            if (!player->hasSkill(this)||!player->askForSkillInvoke(this)) return false;
+            if (!player->hasSkill(objectName())||!player->askForSkillInvoke(this)) return false;
             room->broadcastSkillInvoke(objectName());
             int num = ZuilunGetNum(player);
 			QList<int>ids = room->getNCards(3);
@@ -387,7 +387,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()&&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -672,7 +672,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()&&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -1138,7 +1138,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()&&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -1267,7 +1267,7 @@ public:
             if (use.card->isKindOf("SkillCard")) return false;
             player->addMark("mobilezhengrong_usedtimes-PlayClear");
             if (player->getMark("mobilezhengrong_usedtimes-PlayClear") % 2 != 0) return false;
-            if (!player->hasSkill(this)) return false;
+            if (!player->hasSkill(objectName())) return false;
 
             bool has_other = false;
             foreach (ServerPlayer *p, use.to) {
@@ -1384,7 +1384,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()&&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -1586,7 +1586,7 @@ public:
         int extra = 0;
         if (target->isWounded()){
 			foreach(const Player *p, target->parent()->findChildren<const Player *>()) {
-				if (p->isAlive() && p->hasSkill(this) && p->inMyAttackRange(target))
+				if (p->isAlive() && p->hasSkill(objectName()) && p->inMyAttackRange(target))
 					extra--;
 			}
 		}
@@ -2018,9 +2018,9 @@ public:
         int wounded = 0, extra = 0;
         foreach(const Player *p, target->parent()->findChildren<const Player *>()) {
 			if(p->isAlive()){
-				if (p->hasSkill(this)&&p->inMyAttackRange(target)&&target->isWounded())
+				if (p->hasSkill(objectName())&&p->inMyAttackRange(target)&&target->isWounded())
 					extra--;
-				if (target->hasSkill(this)&&p->isWounded())
+				if (target->hasSkill(objectName())&&p->isWounded())
 					wounded++;
 			}
         }

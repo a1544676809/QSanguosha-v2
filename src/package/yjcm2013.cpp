@@ -372,7 +372,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *jianyong, QVariant &data) const
     {
         if(event==EventPhaseStart){
-			if (jianyong->hasSkill(this)) {
+			if (jianyong->hasSkill(objectName())) {
 				foreach (ServerPlayer *p, room->getOtherPlayers(jianyong)) {
 					if (jianyong->canPindian(p)) {
 						room->askForUseCard(jianyong, "@@qiaoshui", "@qiaoshui-card", 1);

@@ -312,6 +312,8 @@ public:
 
     QList<const Player *> getSiblings(bool include_self = false) const;
     QList<const Player *> getAliveSiblings(bool include_self = false) const;
+    void setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value);
+    QHash<QString, QString> getSkillDescriptionSwap(const QString &skill_name) const;
 
     QVariantMap tag;
 
@@ -323,6 +325,7 @@ protected:
     QStringList skills, acquired_skills;
     QHash<QString, int> history;
     QSet<QString> flags;
+    QMap<QString, QHash<QString, QString> > description_s2k2v;
 
 private:
     QString screen_name;

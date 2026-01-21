@@ -34,8 +34,8 @@
 
 using namespace QSanProtocol;
 
-//RoomScene *RoomSceneInstance = nullptr;
-RoomScene *RoomSceneInstance;
+//RoomScene*RoomSceneInstance = nullptr;
+RoomScene*RoomSceneInstance;
 
 void RoomScene::resetPiles()
 {
@@ -46,7 +46,7 @@ void RoomScene::resetPiles()
 
 static bool recorder_eventsave = false;
 
-RoomScene::RoomScene(QMainWindow *main_window)
+RoomScene::RoomScene(QMainWindow*main_window)
 	: main_window(main_window),m_tableBgPixmap(1,1),m_tableBgPixmapOrig(1,1),game_started(false)
 {
 	setParent(main_window);
@@ -68,8 +68,8 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	recorder_eventsave = Config.value("recorder/eventsave").toBool();
 
 	// create photos
-	for (int i = 1; i < Sanguosha->getPlayerCount(ServerInfo.GameMode); i++){
-		Photo *photo = new Photo;
+	for (int i = 1;i < Sanguosha->getPlayerCount(ServerInfo.GameMode);i++){
+		Photo*photo = new Photo;
 		photo->setZValue(1);
 		photos << photo;
 		addItem(photo);
@@ -90,9 +90,9 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	dashboard->setPlayer(Self);
 	connect(Self,SIGNAL(general_changed()),dashboard,SLOT(updateAvatar()));
 	connect(Self,SIGNAL(general2_changed()),dashboard,SLOT(updateSmallAvatar()));
-	connect(dashboard,SIGNAL(card_selected(const Card *)),this,SLOT(enableTargets(const Card *)));
+	connect(dashboard,SIGNAL(card_selected(const Card*)),this,SLOT(enableTargets(const Card*)));
 	connect(dashboard,SIGNAL(card_to_use()),this,SLOT(doOkButton()));
-	//connect(dashboard,SIGNAL(add_equip_skill(const Skill *,bool)),this,SLOT(addSkillButton(const Skill *,bool)));
+	//connect(dashboard,SIGNAL(add_equip_skill(const Skill*,bool)),this,SLOT(addSkillButton(const Skill*,bool)));
 	//connect(dashboard,SIGNAL(remove_equip_skill(QString)),this,SLOT(detachSkill(QString)));
 
 	connect(Self,SIGNAL(pile_changed(QString)),dashboard,SLOT(updatePile(QString)));
@@ -125,20 +125,20 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	m_add_robot_menu = new QMenu(main_window);
 
 	// do signal-slot connections
-	connect(ClientInstance,SIGNAL(player_added(ClientPlayer *)),SLOT(addPlayer(ClientPlayer *)));
+	connect(ClientInstance,SIGNAL(player_added(ClientPlayer*)),SLOT(addPlayer(ClientPlayer*)));
 	connect(ClientInstance,SIGNAL(player_removed(QString)),SLOT(removePlayer(QString)));
 	connect(ClientInstance,SIGNAL(generals_got(QStringList)),this,SLOT(chooseGeneral(QStringList)));
 	connect(ClientInstance,SIGNAL(generals_viewed(QString,QStringList)),this,SLOT(viewGenerals(QString,QStringList)));
 	connect(ClientInstance,SIGNAL(suits_got(QStringList)),this,SLOT(chooseSuit(QStringList)));
 	connect(ClientInstance,SIGNAL(options_got(QString,QStringList,QString,QString)),this,
 			SLOT(chooseOption(QString,QStringList,QString,QString)));
-	connect(ClientInstance,SIGNAL(cards_got(const ClientPlayer *,QString,QString,bool,Card::HandlingMethod,QList<int>,bool)),
-		this,SLOT(chooseCard(const ClientPlayer *,QString,QString,bool,Card::HandlingMethod,QList<int>,bool)));
+	connect(ClientInstance,SIGNAL(cards_got(const ClientPlayer*,QString,QString,bool,Card::HandlingMethod,QList<int>,bool)),
+		this,SLOT(chooseCard(const ClientPlayer*,QString,QString,bool,Card::HandlingMethod,QList<int>,bool)));
 	connect(ClientInstance,SIGNAL(roles_got(QString,QStringList)),this,SLOT(chooseRole(QString,QStringList)));
 	connect(ClientInstance,SIGNAL(directions_got()),this,SLOT(chooseDirection()));
 	connect(ClientInstance,SIGNAL(orders_got(QSanProtocol::Game3v3ChooseOrderCommand)),this,SLOT(chooseOrder(QSanProtocol::Game3v3ChooseOrderCommand)));
 	connect(ClientInstance,SIGNAL(kingdoms_got(QStringList)),this,SLOT(chooseKingdom(QStringList)));
-	connect(ClientInstance,SIGNAL(seats_arranged(QList<const ClientPlayer *>)),SLOT(arrangeSeats(QList<const ClientPlayer *>)));
+	connect(ClientInstance,SIGNAL(seats_arranged(QList<const ClientPlayer*>)),SLOT(arrangeSeats(QList<const ClientPlayer*>)));
 	connect(ClientInstance,SIGNAL(status_changed(Client::Status,Client::Status)),this,SLOT(updateStatus(Client::Status,Client::Status)));
 	connect(ClientInstance,SIGNAL(avatars_hiden()),this,SLOT(hideAvatars()));
 	connect(ClientInstance,SIGNAL(hp_changed(QString,int,int,int)),SLOT(changeHp(QString,int,int,int)));
@@ -154,7 +154,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	connect(ClientInstance,SIGNAL(emotion_set(QString,QString)),this,SLOT(setEmotion(QString,QString)));
 	connect(ClientInstance,SIGNAL(change_table_bg(QString)),this,SLOT(changeTableBg(QString)));
 	connect(ClientInstance,SIGNAL(skill_invoked(QString,QString)),this,SLOT(showSkillInvocation(QString,QString)));
-	connect(ClientInstance,SIGNAL(skill_acquired(const ClientPlayer *,QString)),this,SLOT(acquireSkill(const ClientPlayer *,QString)));
+	connect(ClientInstance,SIGNAL(skill_acquired(const ClientPlayer*,QString)),this,SLOT(acquireSkill(const ClientPlayer*,QString)));
 	connect(ClientInstance,SIGNAL(animated(int,QStringList)),this,SLOT(doAnimation(int,QStringList)));
 	connect(ClientInstance,SIGNAL(role_state_changed(QString)),this,SLOT(updateRoles(QString)));
 	connect(ClientInstance,SIGNAL(event_received(const QVariant)),this,SLOT(handleGameEvent(const QVariant)));
@@ -210,7 +210,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	connect(card_container,SIGNAL(item_gongxined(int)),ClientInstance,SLOT(onPlayerReplyGongxin(int)));
 
 	connect(ClientInstance,SIGNAL(ag_filled(QList<int>,QList<int>)),this,SLOT(fillCards(QList<int>,QList<int>)));
-	connect(ClientInstance,SIGNAL(ag_taken(ClientPlayer *,int,bool)),this,SLOT(takeAmazingGrace(ClientPlayer *,int,bool)));
+	connect(ClientInstance,SIGNAL(ag_taken(ClientPlayer*,int,bool)),this,SLOT(takeAmazingGrace(ClientPlayer*,int,bool)));
 	connect(ClientInstance,SIGNAL(ag_cleared()),card_container,SLOT(clear()));
 
 	card_container->moveBy(-120,0);
@@ -230,8 +230,8 @@ RoomScene::RoomScene(QMainWindow *main_window)
 		}
 		connect(ClientInstance,SIGNAL(arrange_started(QString)),this,SLOT(startArrange(QString)));
 
-		QAction *action = change_general_menu->addAction(tr("Change general ..."));
-		static FreeChooseDialog *general_changer = new FreeChooseDialog("",main_window);
+		QAction*action = change_general_menu->addAction(tr("Change general ..."));
+		static FreeChooseDialog*general_changer = new FreeChooseDialog("",main_window);
 		connect(action,SIGNAL(triggered()),general_changer,SLOT(exec()));
 		connect(general_changer,SIGNAL(general_chosen(QString)),this,SLOT(changeGeneral(QString)));
 
@@ -255,12 +255,12 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	chat_box_widget->setObjectName("chat_box_widget");
 	chat_box_widget->setZValue(7);
 	chat_box->setReadOnly(true);
-	chat_box->setStyleSheet(QString("QTextEdit { color: %1; }").arg(Config.TextEditColor.name()));
+	chat_box->setStyleSheet(QString("QTextEdit { color: %1;}").arg(Config.TextEditColor.name()));
 	connect(ClientInstance,SIGNAL(line_spoken(QString)),chat_box,SLOT(append(QString)));
 	connect(ClientInstance,SIGNAL(player_speak(const QString&,const QString&)),
 		this,SLOT(showBubbleChatBox(const QString&,const QString&)));
 
-	QScrollBar *bar = chat_box->verticalScrollBar();
+	QScrollBar*bar = chat_box->verticalScrollBar();
 	QFile file("qss/scroll.qss");
 	if(file.open(QIODevice::ReadOnly)){
 		QTextStream stream(&file);
@@ -299,7 +299,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
 	m_timerLabel = new TimerLabel(this);
 	m_timerLabel->resize(60,30);
-	m_timerLabel->setStyleSheet("background-color:transparent");  //变透明
+	m_timerLabel->setStyleSheet("background-color:transparent"); //变透明
 
 	/*prompt_box = new Window(nullptr,QSize(480,200));
 	prompt_box->setOpacity(0);
@@ -325,7 +325,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	prompt_box_widget->setPos(15,30);
 	prompt_box_widget->setDefaultTextColor(Qt::yellow);
 
-	QTextDocument *prompt_doc = ClientInstance->getPromptDoc();
+	QTextDocument*prompt_doc = ClientInstance->getPromptDoc();
 	prompt_doc->setTextWidth(630);//(prompt_box->boundingRect().width());
 	prompt_box_widget->setDocument(prompt_doc);
 
@@ -343,7 +343,7 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
 	addItem(m_tableBg);
 
-	QHBoxLayout *skill_dock_layout = new QHBoxLayout;
+	QHBoxLayout*skill_dock_layout = new QHBoxLayout;
 	QMargins margins = skill_dock_layout->contentsMargins();
 	margins.setTop(0);
 	margins.setBottom(5);
@@ -369,14 +369,14 @@ RoomScene::RoomScene(QMainWindow *main_window)
 	if(ServerInfo.EnableAI){
 		add_robot = new Button(tr("Add robots"));
 		add_robot->setParentItem(control_panel);
-		add_robot->setTransform(QTransform::fromTranslate(-add_robot->boundingRect().width() / 2,-add_robot->boundingRect().height() / 2),true);
-		add_robot->setPos(0,-add_robot->boundingRect().height() - 10);
+		add_robot->setTransform(QTransform::fromTranslate(-add_robot->boundingRect().width()/2,-add_robot->boundingRect().height()/2),true);
+		add_robot->setPos(0,-add_robot->boundingRect().height()-10);
 		add_robot->hide();
 
 		start_game = new Button(tr("Start new game"));
 		start_game->setParentItem(control_panel);
 		start_game->setToolTip(tr("Fill robots and start a new game"));
-		start_game->setTransform(QTransform::fromTranslate(-start_game->boundingRect().width() / 2,-start_game->boundingRect().height() / 2),true);
+		start_game->setTransform(QTransform::fromTranslate(-start_game->boundingRect().width()/2,-start_game->boundingRect().height()/2),true);
 		start_game->setPos(0,0);
 		start_game->hide();
 
@@ -387,8 +387,8 @@ RoomScene::RoomScene(QMainWindow *main_window)
 
 	return_to_main_menu = new Button(tr("Return to main menu"));
 	return_to_main_menu->setParentItem(control_panel);
-	return_to_main_menu->setTransform(QTransform::fromTranslate(-return_to_main_menu->boundingRect().width() / 2,-return_to_main_menu->boundingRect().height() / 2),true);
-	return_to_main_menu->setPos(0,return_to_main_menu->boundingRect().height() + 10);
+	return_to_main_menu->setTransform(QTransform::fromTranslate(-return_to_main_menu->boundingRect().width()/2,-return_to_main_menu->boundingRect().height()/2),true);
+	return_to_main_menu->setPos(0,return_to_main_menu->boundingRect().height()+10);
 	return_to_main_menu->show();
 
 	connect(return_to_main_menu,SIGNAL(clicked()),this,SIGNAL(return_to_start()));
@@ -456,26 +456,26 @@ void RoomScene::handleGameEvent(const QVariant&args)
 	GameEventType eventType = (GameEventType)arg[0].toInt();
 	switch (eventType){
 	case S_GAME_EVENT_PLAYER_DYING: {
-		ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
-		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand,player);
+		ClientPlayer*player = ClientInstance->getPlayer(arg[1].toString());
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		container->setSaveMeIcon(true);
-		Photo *photo = qobject_cast<Photo *>(container);
+		Photo*photo = qobject_cast<Photo*>(container);
 		if(photo) photo->setFrame(Photo::S_FRAME_SOS);
 		break;
 	}
 	case S_GAME_EVENT_PLAYER_QUITDYING: {
-		ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
-		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand,player);
+		ClientPlayer*player = ClientInstance->getPlayer(arg[1].toString());
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		container->setSaveMeIcon(false);
-		Photo *photo = qobject_cast<Photo *>(container);
+		Photo*photo = qobject_cast<Photo*>(container);
 		if(photo) photo->setFrame(Photo::S_FRAME_NO_FRAME);
 		break;
 	}
 	case S_GAME_EVENT_HUASHEN: {
-		ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
+		ClientPlayer*player = ClientInstance->getPlayer(arg[1].toString());
 		QString huashenGeneral = arg[2].toString();
 		QString huashenSkill = arg[3].toString();
-		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand,player);
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		container->startHuaShen(huashenGeneral,huashenSkill);
 		break;
 	}
@@ -484,10 +484,10 @@ void RoomScene::handleGameEvent(const QVariant&args)
 		if(type==0) break;
 		QString skillName = arg[1].toString();
 
-		ClientPlayer *player = ClientInstance->getPlayer(arg[4].toString());
-		//const Card *card = Sanguosha->findChild<const Card *>(skillName);
-		if(player){//&& !card
-			const General *general = player->getGeneral();
+		ClientPlayer*player = ClientInstance->getPlayer(arg[4].toString());
+		//const Card*card = Sanguosha->findChild<const Card*>(skillName);
+		if(player){//&&!card
+			const General*general = player->getGeneral();
 			if(general&&general->hasSkill(skillName,true)){
 				int skin_index = Config.value(QString("HeroSkin/%1").arg(general->objectName()),0).toInt();
 				if(skin_index > 0){
@@ -497,7 +497,7 @@ void RoomScene::handleGameEvent(const QVariant&args)
 						QDir dir(heroskin);
 						oggs << "*.ogg";
 						foreach (QString file,dir.entryList(oggs,QDir::Files|QDir::Readable,QDir::Name)){
-							if(file.startsWith(skillName)&& file.endsWith(".ogg"))
+							if(file.startsWith(skillName)&&file.endsWith(".ogg"))
 								files << file;
 						}
 						if(files.length()>0){
@@ -506,7 +506,7 @@ void RoomScene::handleGameEvent(const QVariant&args)
 								if(type>0) file = files.at(type%files.length());
 								else file = files.at(qrand()%files.length());
 							}
-							Sanguosha->playAudioEffect(heroskin + "/" + file);
+							Sanguosha->playAudioEffect(heroskin+"/"+file);
 							break;
 						}
 					}
@@ -523,7 +523,7 @@ void RoomScene::handleGameEvent(const QVariant&args)
 						QDir dir(heroskin);
 						oggs << "*.ogg";
 						foreach (QString file,dir.entryList(oggs,QDir::Files|QDir::Readable,QDir::Name)){
-							if(file.startsWith(skillName)&& file.endsWith(".ogg"))
+							if(file.startsWith(skillName)&&file.endsWith(".ogg"))
 								files << file;
 						}
 						if(files.length()>0){
@@ -532,7 +532,7 @@ void RoomScene::handleGameEvent(const QVariant&args)
 								if(type>0) file = files.at(type%files.length());
 								else file = files.at(qrand()%files.length());
 							}
-							Sanguosha->playAudioEffect(heroskin + "/" + file);
+							Sanguosha->playAudioEffect(heroskin+"/"+file);
 							break;
 						}
 					}
@@ -557,7 +557,7 @@ void RoomScene::handleGameEvent(const QVariant&args)
 		QString player_name = arg[1].toString();
 		QString skill_name = arg[2].toString();
 
-		ClientPlayer *player = ClientInstance->getPlayer(player_name);
+		ClientPlayer*player = ClientInstance->getPlayer(player_name);
 		player->detachSkill(skill_name);
 		if(player==Self) detachSkill(skill_name);
 
@@ -565,7 +565,7 @@ void RoomScene::handleGameEvent(const QVariant&args)
 			Sanguosha->addTranslationEntry(":"+skill_name,Sanguosha->translate(":"+skill_name+arg[3].toString()));
 
 		// stop huashen animation
-		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand,player);
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		if(skill_name.contains("huashen")) container->stopHuaShen();
 		//container->updateAvatarTooltip();
 		break;
@@ -574,11 +574,11 @@ void RoomScene::handleGameEvent(const QVariant&args)
 		QString player_name = arg[1].toString();
 		QString skill_name = arg[2].toString();
 
-		ClientPlayer *player = ClientInstance->getPlayer(player_name);
+		ClientPlayer*player = ClientInstance->getPlayer(player_name);
 		player->acquireSkill(skill_name);
 		if(player==Self) acquireSkill(player,skill_name);/*
 
-		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand,player);
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		container->updateAvatarTooltip();*/
 		break;
 	}
@@ -586,10 +586,10 @@ void RoomScene::handleGameEvent(const QVariant&args)
 		QString player_name = arg[1].toString();
 		QString skill_name = arg[2].toString();
 
-		ClientPlayer *player = ClientInstance->getPlayer(player_name);
+		ClientPlayer*player = ClientInstance->getPlayer(player_name);
 		player->addSkill(skill_name);/*
 
-		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand,player);
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		container->updateAvatarTooltip();*/
 		break;
 	}
@@ -597,14 +597,15 @@ void RoomScene::handleGameEvent(const QVariant&args)
 		QString player_name = arg[1].toString();
 		QString skill_name = arg[2].toString();
 
-		ClientPlayer *player = ClientInstance->getPlayer(player_name);
+		ClientPlayer*player = ClientInstance->getPlayer(player_name);
 		player->loseSkill(skill_name);/*
 
-		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand,player);
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		container->updateAvatarTooltip();*/
 		break;
 	}
 	case S_GAME_EVENT_PREPARE_SKILL:
+		updateSkillButtons(true);
 	case S_GAME_EVENT_UPDATE_SKILL: {/*
 		if(arg.size()>3){
 			QString skill_name = ":"+arg[2].toString();
@@ -613,30 +614,28 @@ void RoomScene::handleGameEvent(const QVariant&args)
 			else
 				Sanguosha->addTranslationEntry(skill_name,QString::fromUtf8(QByteArray::fromBase64(arg[3].toString().toLatin1())));
 		}
-		foreach(Photo *photo,photos)
+		foreach(Photo*photo,photos)
 			photo->updateAvatarTooltip();
 		dashboard->updateAvatarTooltip();*/
-		if(eventType==S_GAME_EVENT_PREPARE_SKILL)
-			updateSkillButtons(true);
 		break;
 	}
 	case S_GAME_EVENT_CHANGE_GENDER: {
 		QString player_name = arg[1].toString();
 		General::Gender gender = (General::Gender)arg[2].toInt();
 
-		ClientPlayer *player = ClientInstance->getPlayer(player_name);
+		ClientPlayer*player = ClientInstance->getPlayer(player_name);
 		player->setGender(gender);
 
-		PlayerCardContainer *container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
-		container->updateAvatar(); // For Lu Boyan
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
+		container->updateAvatar();// For Lu Boyan
 		break;
 	}
 	case S_GAME_EVENT_AVATAR_ICON: {
-		ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());/*
-		const General *general = player->getGeneral();
+		ClientPlayer*player = ClientInstance->getPlayer(arg[1].toString());/*
+		const General*general = player->getGeneral();
 		if(arg[2].toBool()) general = player->getGeneral2();
-		const_cast<General *>(general)->setObjectName(arg[3].toString());*/
-		PlayerCardContainer *container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
+		const_cast<General*>(general)->setObjectName(arg[3].toString());*/
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		if(arg[2].toBool()) container->updateSmallAvatar();
 		else container->updateAvatar();
 		break;
@@ -646,9 +645,9 @@ void RoomScene::handleGameEvent(const QVariant&args)
 		QString newHeroName = arg[2].toString();
 		bool isSecondaryHero = arg[3].toBool();
 		bool sendLog = arg[4].toBool();
-		const General* hero = Sanguosha->getGeneral(newHeroName);
+		const General*hero = Sanguosha->getGeneral(newHeroName);
 		if(hero==nullptr) break;
-		ClientPlayer *player = ClientInstance->getPlayer(playerName);
+		ClientPlayer*player = ClientInstance->getPlayer(playerName);
 		if(sendLog){
 			QString arg2,type = "#Transfigure";
 			if(player->getGeneral2()||isSecondaryHero){
@@ -658,38 +657,38 @@ void RoomScene::handleGameEvent(const QVariant&args)
 			}
 			log_box->appendLog(type,playerName,QStringList(),"",newHeroName,arg2);
 		}
-		if(player->getGeneralName()=="shenlvbu1"&& (newHeroName=="shenlvbu2"||newHeroName=="shenlvbu3")
-			&& player->getMark("secondMode") > 0)
+		if(player->getGeneralName()=="shenlvbu1"&&(newHeroName=="shenlvbu2"||newHeroName=="shenlvbu3")
+			&&player->getMark("secondMode") > 0)
 			Sanguosha->playSystemAudioEffect("stagechange");
 		if(player!=Self) break;
-		const General* ghero = isSecondaryHero ? player->getGeneral2() : player->getGeneral();
+		const General*ghero = isSecondaryHero ? player->getGeneral2() : player->getGeneral();
 		if(ghero){
-			foreach(const Skill *skill,ghero->getVisibleSkills()){
+			foreach(const Skill*skill,ghero->getVisibleSkills()){
 				detachSkill(skill->objectName());
 				if(skill->objectName().contains("huashen")){
-					PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand,player);
+					PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 					container->stopHuaShen();
 				}
 			}
 		}
-		foreach(const Skill *skill,hero->getVisibleSkills())
+		foreach(const Skill*skill,hero->getVisibleSkills())
 			attachSkill(skill->objectName());
 		break;
 	}
 	case S_GAME_EVENT_PLAYER_REFORM: {
-		ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
-		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand,player);
+		ClientPlayer*player = ClientInstance->getPlayer(arg[1].toString());
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		container->updateReformState();
 		break;
 	}
 	case S_GAME_EVENT_SKILL_INVOKED: {
 		QString skill_name = arg[2].toString();/*
-		const Skill *skill = Sanguosha->getSkill(skill_name);
-		if(skill&& (skill->isAttachedLordSkill()||skill->inherits("SPConvertSkill"))) return;*/
+		const Skill*skill = Sanguosha->getSkill(skill_name);
+		if(skill&&(skill->isAttachedLordSkill()||skill->inherits("SPConvertSkill"))) return;*/
 
-		ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
+		ClientPlayer*player = ClientInstance->getPlayer(arg[1].toString());
 		if(player&&player!=Self){
-			Photo *photo = (Photo *)_getGenericCardContainer(Player::PlaceHand,player);
+			Photo*photo = (Photo*)_getGenericCardContainer(Player::PlaceHand,player);
 			if(photo) photo->showSkillName(skill_name);
 		}
 		break;
@@ -707,7 +706,7 @@ void RoomScene::handleGameEvent(const QVariant&args)
 				m_timerLabel->resume();
 			pausing_item->setVisible(paused);
 			if(ServerInfo.GameMode=="04_boss")
-				pausing_text->setText(tr("Boss Mode Level %1").arg(ClientInstance->m_bossLevel + 1));
+				pausing_text->setText(tr("Boss Mode Level %1").arg(ClientInstance->m_bossLevel+1));
 			else
 				pausing_text->setText(tr("Paused ..."));
 			pausing_text->setVisible(paused);
@@ -738,7 +737,7 @@ void RoomScene::handleGameEvent(const QVariant&args)
 		break;
 	}
 	case S_GAME_EVENT_SORT_HAND: {
-		ClientPlayer *player = ClientInstance->getPlayer(arg[1].toString());
+		ClientPlayer*player = ClientInstance->getPlayer(arg[1].toString());
 		if(player==Self)
 			dashboard->sortHandCards(ListS2I(arg[2].toString().split("+")));
 		player->sortHandCards(ListS2I(arg[2].toString().split("+")));
@@ -749,9 +748,9 @@ void RoomScene::handleGameEvent(const QVariant&args)
 	}
 }
 
-QGraphicsPixmapItem *RoomScene::createDashboardButtons()
+QGraphicsPixmapItem*RoomScene::createDashboardButtons()
 {
-	QGraphicsPixmapItem *widget = new QGraphicsPixmapItem(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
+	QGraphicsPixmapItem*widget = new QGraphicsPixmapItem(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
 		.scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
 
 	ok_button = new QSanButton("platter","confirm",widget);
@@ -780,16 +779,16 @@ QGraphicsPixmapItem *RoomScene::createDashboardButtons()
 
 QRectF ReplayerControlBar::boundingRect() const
 {
-	return QRectF(0,0,S_BUTTON_WIDTH * 4 + S_BUTTON_GAP * 3,S_BUTTON_HEIGHT);
+	return QRectF(0,0,S_BUTTON_WIDTH*4+S_BUTTON_GAP*3,S_BUTTON_HEIGHT);
 }
 
-void ReplayerControlBar::paint(QPainter *,const QStyleOptionGraphicsItem *,QWidget *)
+void ReplayerControlBar::paint(QPainter*,const QStyleOptionGraphicsItem*,QWidget*)
 {
 }
 
-ReplayerControlBar::ReplayerControlBar(Dashboard *dashboard)
+ReplayerControlBar::ReplayerControlBar(Dashboard*dashboard)
 {
-	QSanButton *play,*uniform,*slow_down,*speed_up;
+	QSanButton*play,*uniform,*slow_down,*speed_up;
 
 	uniform = new QSanButton("replay","uniform",this);
 	slow_down = new QSanButton("replay","slow-down",this);
@@ -798,11 +797,11 @@ ReplayerControlBar::ReplayerControlBar(Dashboard *dashboard)
 	play->setStyle(QSanButton::S_STYLE_TOGGLE);
 	uniform->setStyle(QSanButton::S_STYLE_TOGGLE);
 
-	int step = S_BUTTON_GAP + S_BUTTON_WIDTH;
+	int step = S_BUTTON_GAP+S_BUTTON_WIDTH;
 	uniform->setPos(0,0);
 	slow_down->setPos(step,0);
-	play->setPos(step * 2,0);
-	speed_up->setPos(step * 3,0);
+	play->setPos(step*2,0);
+	speed_up->setPos(step*3,0);
 
 	time_label = new QLabel;
 	time_label->setAttribute(Qt::WA_NoSystemBackground);
@@ -811,11 +810,11 @@ ReplayerControlBar::ReplayerControlBar(Dashboard *dashboard)
 	palette.setColor(QPalette::WindowText,Config.TextEditColor);
 	time_label->setPalette(palette);
 
-	QGraphicsProxyWidget *widget = new QGraphicsProxyWidget(this);
+	QGraphicsProxyWidget*widget = new QGraphicsProxyWidget(this);
 	widget->setWidget(time_label);
-	widget->setPos(step * 4,0);
+	widget->setPos(step*4,0);
 
-	Replayer *replayer = ClientInstance->getReplayer();
+	Replayer*replayer = ClientInstance->getReplayer();
 	connect(play,SIGNAL(clicked()),replayer,SLOT(toggle()));
 	connect(uniform,SIGNAL(clicked()),replayer,SLOT(uniform()));
 	connect(slow_down,SIGNAL(clicked()),replayer,SLOT(slowDown()));
@@ -825,14 +824,14 @@ ReplayerControlBar::ReplayerControlBar(Dashboard *dashboard)
 
 	speed = replayer->getSpeed();
 	setParentItem(dashboard);
-	setPos(S_BUTTON_GAP,-S_BUTTON_GAP - S_BUTTON_HEIGHT);
+	setPos(S_BUTTON_GAP,-S_BUTTON_GAP-S_BUTTON_HEIGHT);
 
 	duration_str = FormatTime(replayer->getDuration());
 }
 
 QString ReplayerControlBar::FormatTime(int secs)
 {
-	int minutes = secs / 60;
+	int minutes = secs/60;
 	int remainder = secs % 60;
 	return QString("%1:%2").arg(minutes,2,10,QChar('0')).arg(remainder,2,10,QChar('0'));
 }
@@ -867,36 +866,36 @@ void RoomScene::adjustItems()
 {
 	QRectF displayRegion = sceneRect();
 
-	// switch between default& compact skin depending on scene size
+	// switch between default&compact skin depending on scene size
 	QSanSkinFactory&factory = QSanSkinFactory::getInstance();
 
 	bool use_full = Config.value("UseFullSkin",true).toBool();
 	QString suf = use_full ? "full" : "";
-	factory.S_DEFAULT_SKIN_NAME = suf + "default";
-	factory.S_COMPACT_SKIN_NAME = suf + "compact";
+	factory.S_DEFAULT_SKIN_NAME = suf+"default";
+	factory.S_COMPACT_SKIN_NAME = suf+"compact";
 
 	QString skinName = factory.getCurrentSkinName();
 
+	QString to_switch;
 	QSize minSize,maxSize;
 	_getSceneSizes(minSize,maxSize);
-	QString to_switch;
 	if(skinName.contains("default")){
 		if(displayRegion.width() < minSize.width()||displayRegion.height() < minSize.height())
 			to_switch = factory.S_COMPACT_SKIN_NAME;
 		else if(skinName!=factory.S_DEFAULT_SKIN_NAME)
 			to_switch = factory.S_DEFAULT_SKIN_NAME;
 	} else if(skinName.contains("compact")){
-		if(displayRegion.width() > maxSize.width()&& displayRegion.height() > maxSize.height())
+		if(displayRegion.width() > maxSize.width()&&displayRegion.height() > maxSize.height())
 			to_switch = factory.S_DEFAULT_SKIN_NAME;
 		else if(skinName!=factory.S_COMPACT_SKIN_NAME)
 			to_switch = factory.S_COMPACT_SKIN_NAME;
 	}
 	if(!to_switch.isEmpty()){
-		QThread *thread = QCoreApplication::instance()->thread();
+		QThread*thread = QCoreApplication::instance()->thread();
 		thread->blockSignals(true);
 		factory.switchSkin(to_switch);
 		thread->blockSignals(false);
-		foreach(Photo *photo,photos)
+		foreach(Photo*photo,photos)
 			photo->repaintAll();
 		dashboard->repaintAll();
 	}
@@ -907,51 +906,51 @@ void RoomScene::adjustItems()
 	if(displayRegion.left()!=0||displayRegion.top()!=0
 		|| displayRegion.bottom() < minSize.height()
 		|| displayRegion.right() < minSize.width()){
-		displayRegion.setLeft(0); displayRegion.setTop(0);
-		double sy = minSize.height() / displayRegion.height();
-		double sx = minSize.width() / displayRegion.width();
+		displayRegion.setLeft(0);displayRegion.setTop(0);
+		double sy = minSize.height()/displayRegion.height();
+		double sx = minSize.width()/displayRegion.width();
 		double scale = qMax(sx,sy);
-		displayRegion.setBottom(scale * displayRegion.height());
-		displayRegion.setRight(scale * displayRegion.width());
+		displayRegion.setBottom(scale*displayRegion.height());
+		displayRegion.setRight(scale*displayRegion.width());
 		setSceneRect(displayRegion);
 	}
 
 	int padding = _m_roomLayout->m_scenePadding;
-	displayRegion.moveLeft(displayRegion.x() + padding);
-	displayRegion.moveTop(displayRegion.y() + padding);
-	displayRegion.setWidth(displayRegion.width() - padding * 2);
-	displayRegion.setHeight(displayRegion.height() - padding * 2);
+	displayRegion.moveLeft(displayRegion.x()+padding);
+	displayRegion.moveTop(displayRegion.y()+padding);
+	displayRegion.setWidth(displayRegion.width()-padding*2);
+	displayRegion.setHeight(displayRegion.height()-padding*2);
 
 	// set dashboard
 	dashboard->setX(displayRegion.x());
 	dashboard->setWidth(displayRegion.width());
-	dashboard->setY(displayRegion.height() - dashboard->boundingRect().height());
+	dashboard->setY(displayRegion.height()-dashboard->boundingRect().height());
 
 	// set infoplane
-	_m_infoPlane.setWidth(displayRegion.width() * _m_roomLayout->m_infoPlaneWidthPercentage);
+	_m_infoPlane.setWidth(displayRegion.width()*_m_roomLayout->m_infoPlaneWidthPercentage);
 	_m_infoPlane.moveRight(displayRegion.right());
-	_m_infoPlane.setTop(displayRegion.top() + _m_roomLayout->m_roleBoxHeight);
-	_m_infoPlane.setBottom(displayRegion.bottom()-dashboard->getAvatarAreaSceneBoundingRect().height() - _m_roomLayout->m_chatTextBoxHeight);
+	_m_infoPlane.setTop(displayRegion.top()+_m_roomLayout->m_roleBoxHeight);
+	_m_infoPlane.setBottom(displayRegion.bottom()-dashboard->getAvatarAreaSceneBoundingRect().height()-_m_roomLayout->m_chatTextBoxHeight);
 	m_rolesBoxBackground = m_rolesBoxBackground.scaled(_m_infoPlane.width(),_m_roomLayout->m_roleBoxHeight);
 	m_rolesBox->setPixmap(m_rolesBoxBackground);
 	m_rolesBox->setPos(_m_infoPlane.left(),displayRegion.top());
 
 	log_box_widget->setPos(_m_infoPlane.topLeft());
-	log_box->resize(_m_infoPlane.width(),_m_infoPlane.height() * _m_roomLayout->m_logBoxHeightPercentage);
-	chat_box_widget->setPos(_m_infoPlane.left(),_m_infoPlane.bottom() - _m_infoPlane.height() * _m_roomLayout->m_chatBoxHeightPercentage);
-	chat_box->resize(_m_infoPlane.width(),_m_infoPlane.bottom() - chat_box_widget->y());
+	log_box->resize(_m_infoPlane.width(),_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage);
+	chat_box_widget->setPos(_m_infoPlane.left(),_m_infoPlane.bottom()-_m_infoPlane.height()*_m_roomLayout->m_chatBoxHeightPercentage);
+	chat_box->resize(_m_infoPlane.width(),_m_infoPlane.bottom()-chat_box_widget->y());
 	chat_edit_widget->setPos(_m_infoPlane.left(),_m_infoPlane.bottom());
-	chat_edit->resize(_m_infoPlane.width() - chat_widget->boundingRect().width(),_m_roomLayout->m_chatTextBoxHeight);
-	chat_widget->setPos(_m_infoPlane.right() - chat_widget->boundingRect().width(),
-		chat_edit_widget->y() + (_m_roomLayout->m_chatTextBoxHeight - chat_widget->boundingRect().height()) / 2);
+	chat_edit->resize(_m_infoPlane.width()-chat_widget->boundingRect().width(),_m_roomLayout->m_chatTextBoxHeight);
+	chat_widget->setPos(_m_infoPlane.right()-chat_widget->boundingRect().width(),
+		chat_edit_widget->y()+(_m_roomLayout->m_chatTextBoxHeight-chat_widget->boundingRect().height())/2);
 
 	padding += _m_roomLayout->m_photoRoomPadding;
 	if(self_box)
-		self_box->setPos(_m_infoPlane.left() - padding - self_box->boundingRect().width(),
-		sceneRect().height() - padding - self_box->boundingRect().height()
-		- G_DASHBOARD_LAYOUT.m_normalHeight - G_DASHBOARD_LAYOUT.m_floatingAreaHeight);
+		self_box->setPos(_m_infoPlane.left()-padding-self_box->boundingRect().width(),
+		sceneRect().height()-padding-self_box->boundingRect().height()
+		- G_DASHBOARD_LAYOUT.m_normalHeight-G_DASHBOARD_LAYOUT.m_floatingAreaHeight);
 	if(enemy_box)
-		enemy_box->setPos(padding * 2,padding * 2);
+		enemy_box->setPos(padding*2,padding*2);
 
 	//padding -= _m_roomLayout->m_photoRoomPadding;
 	m_tablew = displayRegion.width();
@@ -971,57 +970,54 @@ void RoomScene::adjustItems()
 	updateRolesBox();
 	setChatBoxVisible(chat_box_widget->isVisible());
 
-	QMapIterator<QString,BubbleChatBox *> iter(bubbleChatBoxes);
+	QMapIterator<QString,BubbleChatBox*> iter(bubbleChatBoxes);
 	while (iter.hasNext()){
 		iter.next();
 		iter.value()->setArea(getBubbleChatBoxShowArea(iter.key()));
 	}
 }
 
-void RoomScene::_dispersePhotos(QList<Photo *>&photos,QRectF fillRegion,
+void RoomScene::_dispersePhotos(QList<Photo*>&photos,QRectF fillRegion,
 	Qt::Orientation orientation,Qt::Alignment align)
 {
-	double photoWidth = _m_photoLayout->m_normalWidth;
-	double photoHeight = _m_photoLayout->m_normalHeight;
 	int numPhotos = photos.size();
 	if(numPhotos==0) return;
-	Qt::Alignment hAlign = align& Qt::AlignHorizontal_Mask;
-	Qt::Alignment vAlign = align& Qt::AlignVertical_Mask;
+	double photoWidth = _m_photoLayout->m_normalWidth;
+	double photoHeight = _m_photoLayout->m_normalHeight;
+	Qt::Alignment hAlign = align&Qt::AlignHorizontal_Mask;
+	Qt::Alignment vAlign = align&Qt::AlignVertical_Mask;
 
-	double startX = 0,startY = 0,stepX,stepY;
+	double startX = 0, startY = 0, stepX = 0, stepY = 0;
 
 	if(orientation==Qt::Horizontal){
-		double maxWidth = fillRegion.width();
-		stepX = qMax(photoWidth + G_ROOM_LAYOUT.m_photoHDistance,maxWidth / numPhotos);
-		stepY = 0;
+		stepX = qMax(photoWidth+G_ROOM_LAYOUT.m_photoHDistance, fillRegion.width()/numPhotos);
 	} else {
-		stepX = 0;
-		stepY = G_ROOM_LAYOUT.m_photoVDistance + photoHeight;
+		stepY = G_ROOM_LAYOUT.m_photoVDistance+photoHeight;
 	}
 
 	switch (vAlign){
-	case Qt::AlignTop: startY = fillRegion.top() + photoHeight / 2; break;
-	case Qt::AlignBottom: startY = fillRegion.bottom() - photoHeight / 2 - stepY * (numPhotos - 1); break;
-	case Qt::AlignVCenter: startY = fillRegion.center().y() - stepY * (numPhotos - 1) / 2.0; break;
+	case Qt::AlignTop: startY = fillRegion.top()+photoHeight/2;break;
+	case Qt::AlignBottom: startY = fillRegion.bottom()-photoHeight/2-stepY*(numPhotos-1);break;
+	case Qt::AlignVCenter: startY = fillRegion.center().y()-stepY*(numPhotos-1)/2.0;break;
 	default: Q_ASSERT(false);
 	}
 	switch (hAlign){
-	case Qt::AlignLeft: startX = fillRegion.left() + photoWidth / 2; break;
-	case Qt::AlignRight: startX = fillRegion.right() - photoWidth / 2 - stepX * (numPhotos - 1); break;
-	case Qt::AlignHCenter: startX = fillRegion.center().x() - stepX * (numPhotos - 1) / 2.0; break;
+	case Qt::AlignLeft: startX = fillRegion.left()+photoWidth/2;break;
+	case Qt::AlignRight: startX = fillRegion.right()-photoWidth/2-stepX*(numPhotos-1);break;
+	case Qt::AlignHCenter: startX = fillRegion.center().x()-stepX*(numPhotos-1)/2.0;break;
 	default: Q_ASSERT(false);
 	}
 
-	for (int i = 0; i < numPhotos; i++)
-		photos[i]->setPos(QPointF(startX + stepX * i,startY + stepY * i));
+	for (int i = 0;i < numPhotos;i++)
+		photos[i]->setPos(QPointF(startX+stepX*i, startY+stepY*i));
 }
 
 void RoomScene::updateTable()
 {
-	int pad = _m_roomLayout->m_scenePadding + _m_roomLayout->m_photoRoomPadding;
-	int tablew = log_box_widget->x() - pad * 2;
-	int tableh = sceneRect().height() - pad * 2 - dashboard->boundingRect().height();
-	if((ServerInfo.GameMode=="04_1v3"||ServerInfo.GameMode=="06_3v3")&& game_started)
+	int pad = _m_roomLayout->m_scenePadding+_m_roomLayout->m_photoRoomPadding;
+	int tablew = log_box_widget->x()-pad*2;
+	int tableh = sceneRect().height()-pad*2-dashboard->boundingRect().height();
+	if((ServerInfo.GameMode=="04_1v3"||ServerInfo.GameMode=="06_3v3")&&game_started)
 		tableh -= _m_roomLayout->m_photoVDistance;
 	int photow = _m_photoLayout->m_normalWidth;
 	int photoh = _m_photoLayout->m_normalHeight;
@@ -1035,7 +1031,7 @@ void RoomScene::updateTable()
 	// |___|______________|___|
 	// |      dashboard       |
 	// ------------------------
-	// region 5 = 0 + 3,region 6 = 2 + 4,region 7 = 0 + 1 + 2
+	// region 5 = 0+3,region 6 = 2+4,region 7 = 0+1+2
 
 	static int regularSeatIndex[][9] = {
 		{ 1 },
@@ -1062,21 +1058,21 @@ void RoomScene::updateTable()
 
 	double hGap = _m_roomLayout->m_photoHDistance;
 	double vGap = _m_roomLayout->m_photoVDistance;
-	double col1 = photow + hGap;
-	double col2 = tablew - col1;
-	double row1 = photoh + vGap;
+	double col1 = photow+hGap;
+	double col2 = tablew-col1;
+	double row1 = photoh+vGap;
 	double row2 = tableh;
 
 	const int C_NUM_REGIONS = 8;
 	QRectF seatRegions[] = {
 		QRectF(col2,pad,col1,row1),
-		QRectF(col1,pad,col2 - col1,row1),
+		QRectF(col1,pad,col2-col1,row1),
 		QRectF(pad,pad,col1,row1),
-		QRectF(col2,row1,col1,row2 - row1),
-		QRectF(pad,row1,col1,row2 - row1),
+		QRectF(col2,row1,col1,row2-row1),
+		QRectF(pad,row1,col1,row2-row1),
 		QRectF(col2,pad,col1,row2),
 		QRectF(pad,pad,col1,row2),
-		QRectF(pad,pad,col1 + col2,row1)
+		QRectF(pad,pad,col1+col2,row1)
 	};
 
 	static Qt::Alignment aligns[] = {
@@ -1112,16 +1108,16 @@ void RoomScene::updateTable()
 		Qt::Horizontal
 	};
 
-	QRectF tableRect(col1,row1,col2 - col1,row2 - row1);
+	QRectF tableRect(col1,row1,col2-col1,row2-row1);
 
-	QRect tableBottomBar(0,0,log_box_widget->x() - col1,G_DASHBOARD_LAYOUT.m_floatingAreaHeight);
+	QRect tableBottomBar(0,0,log_box_widget->x()-col1,G_DASHBOARD_LAYOUT.m_floatingAreaHeight);
 	tableBottomBar.moveBottomLeft(QPoint((int)tableRect.left(),0));
 	dashboard->setFloatingArea(tableBottomBar);
 
 	m_tableCenterPos = tableRect.center();
 	control_panel->setPos(m_tableCenterPos);
 	m_tablePile->setPos(m_tableCenterPos);
-	m_tablePile->setSize(qMax((int)tableRect.width() - _m_roomLayout->m_discardPilePadding * 2,
+	m_tablePile->setSize(qMax((int)tableRect.width()-_m_roomLayout->m_discardPilePadding*2,
 		_m_roomLayout->m_discardPileMinWidth),_m_commonLayout->m_cardNormalHeight);
 	m_tablePile->adjustCards();
 	card_container->setPos(m_tableCenterPos);
@@ -1137,62 +1133,56 @@ void RoomScene::updateTable()
 		int promptBoxWidth = promptBoxRect.width();
 		int promptBoxHeight = promptBoxRect.height();
 		QRectF progressBarRect = dashboard->getProgressBarSceneBoundingRect();
-		int xShift = (promptBoxWidth - progressBarRect.width()) / 2;
-		prompt_box_widget->setPos(progressBarRect.x() - xShift,
-			progressBarRect.y() - promptBoxHeight);
+		int xShift = (promptBoxWidth-progressBarRect.width())/2;
+		prompt_box_widget->setPos(progressBarRect.x()-xShift,
+			progressBarRect.y()-promptBoxHeight);
 	}*/
 	QRectF progressBarRect = dashboard->getProgressBarSceneBoundingRect();
 	QRectF promptBoxRect = prompt_box_widget->boundingRect();
 	int promptBoxWidth = promptBoxRect.width();
 	int promptBoxHeight = promptBoxRect.height();
-	prompt_box->setPos(progressBarRect.left() + promptBoxWidth / 2,progressBarRect.top() - promptBoxHeight / 2);
+	prompt_box->setPos(progressBarRect.left()+promptBoxWidth/2,progressBarRect.top()-promptBoxHeight/2);
 
-	pausing_text->setPos(m_tableCenterPos - pausing_text->boundingRect().center());
+	pausing_text->setPos(m_tableCenterPos-pausing_text->boundingRect().center());
 	pausing_item->setRect(sceneRect());
 	pausing_item->setPos(0,0);
 
-	int *seatToRegion;
 	bool pkMode = false;
-	if((ServerInfo.GameMode=="04_1v3"||ServerInfo.GameMode=="04_boss")&& game_started){
-		seatToRegion = hulaoSeatIndex[Self->getSeat() - 1];
+	int*seatToRegion = regularSeatIndex[photos.length()-1];
+	if((ServerInfo.GameMode=="04_1v3"||ServerInfo.GameMode=="04_boss")&&game_started){
+		seatToRegion = hulaoSeatIndex[Self->getSeat()-1];
 		pkMode = true;
-	} else if(ServerInfo.GameMode=="06_3v3"&& game_started){
-		seatToRegion = kof3v3SeatIndex[(Self->getSeat() - 1) % 3];
+	} else if(ServerInfo.GameMode=="06_3v3"&&game_started){
+		seatToRegion = kof3v3SeatIndex[(Self->getSeat()-1) % 3];
 		pkMode = true;
-	} else {
-		seatToRegion = regularSeatIndex[photos.length() - 1];
 	}
-	QList<Photo *> photosInRegion[C_NUM_REGIONS];
-	for (int i = 0; i < photos.length(); i++){
+	QList<Photo*> photosInRegion[C_NUM_REGIONS];
+	for (int i = 0;i < photos.length();i++){
 		int regionIndex = seatToRegion[i];
 		if(regionIndex==4||regionIndex==6)
 			photosInRegion[regionIndex].append(photos[i]);
 		else
 			photosInRegion[regionIndex].prepend(photos[i]);
 	}
-	for (int i = 0; i < C_NUM_REGIONS; i++){
+	for (int i = 0;i < C_NUM_REGIONS;i++){
 		if(photosInRegion[i].isEmpty()) continue;
 		Qt::Alignment align = aligns[i];
 		if(pkMode) align = kofAligns[i];
-		Qt::Orientation orient = orients[i];
 
-		int hDist = G_ROOM_LAYOUT.m_photoHDistance;
-		QRect floatingArea(0,0,hDist,G_PHOTO_LAYOUT.m_normalHeight);
+		QRect floatingArea(0,0,G_ROOM_LAYOUT.m_photoHDistance,G_PHOTO_LAYOUT.m_normalHeight);
 		// if the photo is on the right edge of table
-		if(i==0||i==3||i==5||i==8)
-			floatingArea.moveRight(0);
-		else
-			floatingArea.moveLeft(G_PHOTO_LAYOUT.m_normalWidth);
+		if(i==0||i==3||i==5||i==8) floatingArea.moveRight(0);
+		else floatingArea.moveLeft(G_PHOTO_LAYOUT.m_normalWidth);
 
-		foreach(Photo *photo,photosInRegion[i])
+		foreach(Photo*photo,photosInRegion[i])
 			photo->setFloatingArea(floatingArea);
-		_dispersePhotos(photosInRegion[i],seatRegions[i],orient,align);
+		_dispersePhotos(photosInRegion[i],seatRegions[i],orients[i],align);
 	}
 }
 
-void RoomScene::addPlayer(ClientPlayer *player)
+void RoomScene::addPlayer(ClientPlayer*player)
 {
-	for (int i = 0; i < photos.length(); i++){
+	for (int i = 0;i < photos.length();i++){
 		if(photos[i]->getPlayer()==nullptr){
 			photos[i]->setPlayer(player);
 			name2photo[player->objectName()] = photos[i];
@@ -1205,7 +1195,7 @@ void RoomScene::addPlayer(ClientPlayer *player)
 
 void RoomScene::removePlayer(const QString&player_name)
 {
-	Photo *photo = name2photo[player_name];
+	Photo*photo = name2photo[player_name];
 	if(photo){
 		photo->setPlayer(nullptr);
 		name2photo.remove(player_name);
@@ -1213,22 +1203,21 @@ void RoomScene::removePlayer(const QString&player_name)
 	}
 }
 
-void RoomScene::arrangeSeats(const QList<const ClientPlayer *>&seats)
+void RoomScene::arrangeSeats(const QList<const ClientPlayer*>&seats)
 {
 	// rearrange the photos
 	Q_ASSERT(seats.length()==photos.length());
 
-	for (int i = 0; i < seats.length(); i++){
-		const Player *player = seats.at(i);
-		for (int j = i; j < photos.length(); j++){
-			if(photos.at(j)->getPlayer()==player){
+	for (int i = 0;i < seats.length();i++){
+		for (int j = i;j < photos.length();j++){
+			if(photos.at(j)->getPlayer()==seats.at(i)){
 				photos.swapItemsAt(i,j);
 				break;
 			}
 		}
 	}
 	game_started = true;
-	QParallelAnimationGroup *group = new QParallelAnimationGroup(this);
+	QParallelAnimationGroup*group = new QParallelAnimationGroup(this);
 	updateTable();
 
 	group->start(QAbstractAnimation::DeleteWhenStopped);
@@ -1237,7 +1226,7 @@ void RoomScene::arrangeSeats(const QList<const ClientPlayer *>&seats)
 	if(item2player.isEmpty()){
 		item2player.insert(dashboard,Self);
 		connect(dashboard,SIGNAL(selected_changed()),this,SLOT(updateSelectedTargets()));
-		foreach (Photo *photo,photos){
+		foreach (Photo*photo,photos){
 			item2player.insert(photo,photo->getPlayer());
 			connect(photo,SIGNAL(selected_changed()),this,SLOT(updateSelectedTargets()));
 			connect(photo,SIGNAL(enable_changed()),this,SLOT(onEnabledChange()));
@@ -1245,8 +1234,8 @@ void RoomScene::arrangeSeats(const QList<const ClientPlayer *>&seats)
 	}
 
 	bool all_robot = true;
-	foreach (const ClientPlayer *p,ClientInstance->getPlayers()){
-		if(p!=Self&& p->getState()!="robot"){
+	foreach (const ClientPlayer*p,ClientInstance->getPlayers()){
+		if(p!=Self&&p->getState()!="robot"){
 			all_robot = false;
 			break;
 		}
@@ -1261,18 +1250,18 @@ void RoomScene::arrangeSeats(const QList<const ClientPlayer *>&seats)
 	}
 }
 
-void RoomScene::mousePressEvent(QGraphicsSceneMouseEvent *event)
+void RoomScene::mousePressEvent(QGraphicsSceneMouseEvent*event)
 {
 	QGraphicsScene::mousePressEvent(event);
 }
 
-void RoomScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
+void RoomScene::mouseReleaseEvent(QGraphicsSceneMouseEvent*event)
 {
 	QGraphicsScene::mouseReleaseEvent(event);
 
 	if(_m_isInDragAndUseMode){
 		if((ok_button->isEnabled()||dashboard->currentSkill())
-			&& (!dashboard->isUnderMouse()||dashboard->isAvatarUnderMouse())){
+			&&(!dashboard->isUnderMouse()||dashboard->isAvatarUnderMouse())){
 			if(ok_button->isEnabled())
 				ok_button->click();
 			else
@@ -1285,15 +1274,15 @@ void RoomScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 	}
 }
 
-void RoomScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
+void RoomScene::mouseMoveEvent(QGraphicsSceneMouseEvent*event)
 {
 	QGraphicsScene::mouseMoveEvent(event);
 
 	if(!Config.EnableSuperDrag)
 		return;
 
-	QGraphicsObject *obj = static_cast<QGraphicsObject *>(focusItem());
-	CardItem *card_item = qobject_cast<CardItem *>(obj);
+	QGraphicsObject*obj = static_cast<QGraphicsObject*>(focusItem());
+	CardItem*card_item = qobject_cast<CardItem*>(obj);
 	if(!card_item||!card_item->isUnderMouse()||!dashboard->hasHandCard(card_item))
 		return;
 
@@ -1301,27 +1290,27 @@ void RoomScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 	const bool isOutsideDashboard = !dashboard->isUnderMouse()||dashboard->isAvatarUnderMouse();
 	if(isOutsideDashboard!=wasOutsideDashboard){
 		wasOutsideDashboard = isOutsideDashboard;
-		if(wasOutsideDashboard&& !_m_isInDragAndUseMode){
-			if(!_m_superDragStarted&& !dashboard->getPendings().isEmpty())
+		if(wasOutsideDashboard&&!_m_isInDragAndUseMode){
+			if(!_m_superDragStarted&&!dashboard->getPendings().isEmpty())
 				dashboard->clearPendings();
 			dashboard->selectCard(card_item,true);
-			if(dashboard->currentSkill()&& !dashboard->getPendings().contains(card_item)){
+			if(dashboard->currentSkill()&&!dashboard->getPendings().contains(card_item)){
 				dashboard->addPending(card_item);
 				dashboard->updatePending();
 			}
 			_m_isInDragAndUseMode = true;
 			_m_superDragStarted = true;
 			if(!dashboard->currentSkill()
-				&& (ClientInstance->getStatus()==Client::Playing
+				&&(ClientInstance->getStatus()==Client::Playing
 				|| ClientInstance->getStatus()==Client::RespondingUse)){
 				enableTargets(card_item->getCard());
 			}
 		}
 	}
 
-	PlayerCardContainer *victim = nullptr;
+	PlayerCardContainer*victim = nullptr;
 
-	foreach (Photo *photo,photos){
+	foreach (Photo*photo,photos){
 		if(photo->isUnderMouse())
 			victim = photo;
 	}
@@ -1329,13 +1318,13 @@ void RoomScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 	if(dashboard->isAvatarUnderMouse())
 		victim = dashboard;
 
-	if(victim!=nullptr&& victim->canBeSelected()){
+	if(victim!=nullptr&&victim->canBeSelected()){
 		victim->setSelected(true);
 		updateSelectedTargets();
 	}
 }
 
-void RoomScene::enableTargets(const Card *card)
+void RoomScene::enableTargets(const Card*card)
 {
 	Client::Status status = ClientInstance->getStatus();
 	if(card!=nullptr){
@@ -1344,10 +1333,10 @@ void RoomScene::enableTargets(const Card *card)
 			enabled = card->isAvailable(Self);
 		else if(status==Client::Responding||status==Client::RespondingUse){
 			Card::HandlingMethod method = card->getHandlingMethod();
-			if(status==Client::Responding&& method==Card::MethodUse)
+			if(status==Client::Responding&&method==Card::MethodUse)
 				method = Card::MethodResponse;
 			enabled = !Self->isCardLimited(card,method);
-			if(enabled&& status==Client::RespondingUse&& ClientInstance->m_respondingUseFixedTarget)
+			if(enabled&&status==Client::RespondingUse&&ClientInstance->m_respondingUseFixedTarget)
 				enabled = !Sanguosha->isProhibited(Self,ClientInstance->m_respondingUseFixedTarget,card);
 		}else if(status==Client::RespondingForDiscard)
 			enabled = !Self->isCardLimited(card,Card::MethodDiscard);
@@ -1358,10 +1347,10 @@ void RoomScene::enableTargets(const Card *card)
 	}
 	selected_targets.clear();
 	// unset avatar and all photo
-	foreach(PlayerCardContainer *item,item2player.keys())
+	foreach(PlayerCardContainer*item,item2player.keys())
 		item->setSelected(false);
 	if(card==nullptr){
-		foreach (PlayerCardContainer *item,item2player.keys()){
+		foreach (PlayerCardContainer*item,item2player.keys()){
 			animations->effectOut(item->getMouseClickReceiver());
 			item->setFlag(QGraphicsItem::ItemIsSelectable,false);
 			item->setEnabled(true);
@@ -1369,10 +1358,10 @@ void RoomScene::enableTargets(const Card *card)
 		ok_button->setEnabled(false);
 		return;
 	}
-	if(card->targetFixed()||((status& Client::ClientStatusBasicMask)==Client::Responding
-		&& (status==Client::Responding||(card->getTypeId()!=Card::TypeSkill&& status!=Client::RespondingUse)))
+	if(card->targetFixed()||((status&Client::ClientStatusBasicMask)==Client::Responding
+		&&(status==Client::Responding||(card->getTypeId()!=Card::TypeSkill&&status!=Client::RespondingUse)))
 		|| status==Client::AskForShowOrPindian){
-		foreach (PlayerCardContainer *item,item2player.keys()){
+		foreach (PlayerCardContainer*item,item2player.keys()){
 			animations->effectOut(item->getMouseClickReceiver());
 			item->setFlag(QGraphicsItem::ItemIsSelectable,false);
 		}
@@ -1381,10 +1370,10 @@ void RoomScene::enableTargets(const Card *card)
 	}
 	updateTargetsEnablity(card);
 	if(selected_targets.isEmpty()){
-		if(card->isKindOf("Slash")&& Self->hasFlag("slashTargetFixToOne")){
+		if(card->isKindOf("Slash")&&Self->hasFlag("slashTargetFixToOne")){
 			unselectAllTargets();
-			foreach (Photo *photo,photos){
-				if(photo->flags()& QGraphicsItem::ItemIsSelectable){
+			foreach (Photo*photo,photos){
+				if(photo->flags()&QGraphicsItem::ItemIsSelectable){
 					if(photo->isSelected()) continue;
 					photo->setSelected(true);
 					break;
@@ -1394,10 +1383,10 @@ void RoomScene::enableTargets(const Card *card)
 			if(!card->targetsFeasible(selected_targets,Self)){
 				unselectAllTargets();
 				int count = 0;
-				foreach(Photo *photo,photos)
-					if(photo->flags()& QGraphicsItem::ItemIsSelectable)
+				foreach(Photo*photo,photos)
+					if(photo->flags()&QGraphicsItem::ItemIsSelectable)
 						count++;
-				if(dashboard->flags()& QGraphicsItem::ItemIsSelectable)
+				if(dashboard->flags()&QGraphicsItem::ItemIsSelectable)
 					count++;
 				if(count==1)
 					selectNextTarget(false);
@@ -1407,19 +1396,19 @@ void RoomScene::enableTargets(const Card *card)
 	ok_button->setEnabled(card->targetsFeasible(selected_targets,Self));
 }
 
-void RoomScene::updateTargetsEnablity(const Card *card)
+void RoomScene::updateTargetsEnablity(const Card*card)
 {
-	/*QMapIterator<PlayerCardContainer *,const ClientPlayer *> itor(item2player);
+	/*QMapIterator<PlayerCardContainer*,const ClientPlayer*> itor(item2player);
 	while (itor.hasNext()){
 		itor.next();
-		PlayerCardContainer *item = itor.key();
+		PlayerCardContainer*item = itor.key();
 		int maxVotes = 0;
 		if(card){
 			card->targetFilter(selected_targets,itor.value(),Self,maxVotes);
 			item->setMaxVotes(maxVotes);
 		}
 		if(item->isSelected()) continue;
-		QGraphicsItem *animationTarget = item->getMouseClickReceiver();
+		QGraphicsItem*animationTarget = item->getMouseClickReceiver();
 		if(!card||maxVotes > 0)
 			animations->effectOut(animationTarget);
 		else if(!animationTarget->graphicsEffect()||!animationTarget->graphicsEffect()->inherits("SentbackEffect"))
@@ -1427,14 +1416,14 @@ void RoomScene::updateTargetsEnablity(const Card *card)
 		if(card)
 			item->setFlag(QGraphicsItem::ItemIsSelectable,!card||maxVotes > 0);
 	}*/
-	foreach (PlayerCardContainer *item,item2player.keys()){
+	foreach (PlayerCardContainer*item,item2player.keys()){
 		int maxVotes = 0;
 		if(card){
 			card->targetFilter(selected_targets,item2player[item],Self,maxVotes);
 			item->setMaxVotes(maxVotes);
 		}
 		if(item->isSelected()) continue;
-		QGraphicsItem *animationTarget = item->getMouseClickReceiver();
+		QGraphicsItem*animationTarget = item->getMouseClickReceiver();
 		if(!card||maxVotes > 0)
 			animations->effectOut(animationTarget);
 		else if(!animationTarget->graphicsEffect()||!animationTarget->graphicsEffect()->inherits("SentbackEffect"))
@@ -1446,17 +1435,17 @@ void RoomScene::updateTargetsEnablity(const Card *card)
 
 void RoomScene::updateSelectedTargets()
 {
-	PlayerCardContainer *item = qobject_cast<PlayerCardContainer *>(sender());
+	PlayerCardContainer*item = qobject_cast<PlayerCardContainer*>(sender());
 	if(item==nullptr) return;
-	const Card *card = dashboard->getSelected();
+	const Card*card = dashboard->getSelected();
 	if(card){
-		const ClientPlayer *player = item2player.value(item,nullptr);
+		const ClientPlayer*player = item2player.value(item,nullptr);
 		if(item->isSelected())
 			selected_targets.append(player);
 		else {
 			selected_targets.removeAll(player);
-			foreach (const Player *cp,selected_targets){
-				QList<const Player *> tempPlayers = QList<const Player *>(selected_targets);
+			foreach (const Player*cp,selected_targets){
+				QList<const Player*> tempPlayers = QList<const Player*>(selected_targets);
 				tempPlayers.removeAll(cp);
 				if(card->targetFilter(tempPlayers,cp,Self)) continue;
 				selected_targets.clear();
@@ -1470,88 +1459,88 @@ void RoomScene::updateSelectedTargets()
 	updateTargetsEnablity(card);
 }
 
-void RoomScene::keyReleaseEvent(QKeyEvent *event)
+void RoomScene::keyReleaseEvent(QKeyEvent*event)
 {
 	if(!Config.EnableHotKey) return;
 	if(chat_edit->hasFocus()) return;
 
-	bool control_is_down = event->modifiers()& Qt::ControlModifier;
-	bool alt_is_down = event->modifiers()& Qt::AltModifier;
+	bool control_is_down = event->modifiers()&Qt::ControlModifier;
+	bool alt_is_down = event->modifiers()&Qt::AltModifier;
 
 	switch (event->key()){
-	case Qt::Key_F1: trust(); break;
-	case Qt::Key_F2: chooseSkillButton(); break;
-	case Qt::Key_F3: dashboard->beginSorting(); break;
-	case Qt::Key_F4: dashboard->reverseSelection(); break;
+	case Qt::Key_F1: trust();break;
+	case Qt::Key_F2: chooseSkillButton();break;
+	case Qt::Key_F3: dashboard->beginSorting();break;
+	case Qt::Key_F4: dashboard->reverseSelection();break;
 	case Qt::Key_F5: {
 		adjustItems();
 		break;
 	}
 	case Qt::Key_F7: {
 		if(control_is_down){
-			if(add_robot&& add_robot->isVisible())
+			if(add_robot&&add_robot->isVisible())
 				ClientInstance->addRobot(1);
-		} else if(start_game&& start_game->isVisible()){
-			int left = Sanguosha->getPlayerCount(ServerInfo.GameMode) - ClientInstance->getPlayers().length();
+		} else if(start_game&&start_game->isVisible()){
+			int left = Sanguosha->getPlayerCount(ServerInfo.GameMode)-ClientInstance->getPlayers().length();
 			ClientInstance->addRobot(left);
 		}
 		break;
 	}
 	case Qt::Key_F12: {
 		if(Self->property("Huashens").toString().isEmpty()) break;
-		static HuashenDialog *dialog = new HuashenDialog;
+		static HuashenDialog*dialog = new HuashenDialog;
 		dialog->popup();
 		break;
 	}
 
-	case Qt::Key_Q: dashboard->selectCard("Q"); break;
-	case Qt::Key_W: dashboard->selectCard("W"); break;
-	case Qt::Key_E: dashboard->selectCard("E"); break;
-	case Qt::Key_R: dashboard->selectCard("R"); break;
-	case Qt::Key_T: dashboard->selectCard("T"); break;
-	case Qt::Key_Y: dashboard->selectCard("Y"); break;
-	case Qt::Key_U: dashboard->selectCard("U"); break;
-	case Qt::Key_I: dashboard->selectCard("I"); break;
-	case Qt::Key_O: dashboard->selectCard("O"); break;
-	case Qt::Key_P: dashboard->selectCard("P"); break;
-	case Qt::Key_A: dashboard->selectCard("A"); break;
-	case Qt::Key_S: dashboard->selectCard("S"); break;
-	case Qt::Key_D: dashboard->selectCard("D"); break;
-	case Qt::Key_F: dashboard->selectCard("F"); break;
-	case Qt::Key_G: dashboard->selectCard("G"); break;
-	case Qt::Key_H: dashboard->selectCard("H"); break;
-	case Qt::Key_J: dashboard->selectCard("J"); break;
-	case Qt::Key_K: dashboard->selectCard("K"); break;
-	case Qt::Key_L: dashboard->selectCard("L"); break;
-	case Qt::Key_Z: dashboard->selectCard("Z"); break;
-	case Qt::Key_X: dashboard->selectCard("X"); break;
-	case Qt::Key_C: dashboard->selectCard("C"); break;
-	case Qt::Key_V: dashboard->selectCard("V"); break;
-	case Qt::Key_B: dashboard->selectCard("B"); break;
-	case Qt::Key_N: dashboard->selectCard("N"); break;
-	case Qt::Key_M: dashboard->selectCard("M"); break;
-	/*case Qt::Key_S: dashboard->selectCard("slash");  break;
-	case Qt::Key_J: dashboard->selectCard("jink"); break;
-	case Qt::Key_P: dashboard->selectCard("peach"); break;
-	case Qt::Key_O: dashboard->selectCard("analeptic"); break;
+	case Qt::Key_Q: dashboard->selectCard("Q");break;
+	case Qt::Key_W: dashboard->selectCard("W");break;
+	case Qt::Key_E: dashboard->selectCard("E");break;
+	case Qt::Key_R: dashboard->selectCard("R");break;
+	case Qt::Key_T: dashboard->selectCard("T");break;
+	case Qt::Key_Y: dashboard->selectCard("Y");break;
+	case Qt::Key_U: dashboard->selectCard("U");break;
+	case Qt::Key_I: dashboard->selectCard("I");break;
+	case Qt::Key_O: dashboard->selectCard("O");break;
+	case Qt::Key_P: dashboard->selectCard("P");break;
+	case Qt::Key_A: dashboard->selectCard("A");break;
+	case Qt::Key_S: dashboard->selectCard("S");break;
+	case Qt::Key_D: dashboard->selectCard("D");break;
+	case Qt::Key_F: dashboard->selectCard("F");break;
+	case Qt::Key_G: dashboard->selectCard("G");break;
+	case Qt::Key_H: dashboard->selectCard("H");break;
+	case Qt::Key_J: dashboard->selectCard("J");break;
+	case Qt::Key_K: dashboard->selectCard("K");break;
+	case Qt::Key_L: dashboard->selectCard("L");break;
+	case Qt::Key_Z: dashboard->selectCard("Z");break;
+	case Qt::Key_X: dashboard->selectCard("X");break;
+	case Qt::Key_C: dashboard->selectCard("C");break;
+	case Qt::Key_V: dashboard->selectCard("V");break;
+	case Qt::Key_B: dashboard->selectCard("B");break;
+	case Qt::Key_N: dashboard->selectCard("N");break;
+	case Qt::Key_M: dashboard->selectCard("M");break;
+	/*case Qt::Key_S: dashboard->selectCard("slash"); break;
+	case Qt::Key_J: dashboard->selectCard("jink");break;
+	case Qt::Key_P: dashboard->selectCard("peach");break;
+	case Qt::Key_O: dashboard->selectCard("analeptic");break;
 
-	case Qt::Key_E: dashboard->selectCard("equip"); break;
-	case Qt::Key_W: dashboard->selectCard("weapon"); break;
-	case Qt::Key_F: dashboard->selectCard("armor"); break;
-	case Qt::Key_H: dashboard->selectCard("defensive_horse+offensive_horse"); break;
+	case Qt::Key_E: dashboard->selectCard("equip");break;
+	case Qt::Key_W: dashboard->selectCard("weapon");break;
+	case Qt::Key_F: dashboard->selectCard("armor");break;
+	case Qt::Key_H: dashboard->selectCard("defensive_horse+offensive_horse");break;
 
-	case Qt::Key_T: dashboard->selectCard("trick"); break;
-	case Qt::Key_A: dashboard->selectCard("aoe"); break;
-	case Qt::Key_N: dashboard->selectCard("nullification"); break;
-	case Qt::Key_Q: dashboard->selectCard("snatch"); break;
-	case Qt::Key_C: dashboard->selectCard("dismantlement"); break;
-	case Qt::Key_U: dashboard->selectCard("duel"); break;
-	case Qt::Key_L: dashboard->selectCard("lightning"); break;
-	case Qt::Key_I: dashboard->selectCard("indulgence"); break;
-	case Qt::Key_B: dashboard->selectCard("supply_shortage"); break;*/
+	case Qt::Key_T: dashboard->selectCard("trick");break;
+	case Qt::Key_A: dashboard->selectCard("aoe");break;
+	case Qt::Key_N: dashboard->selectCard("nullification");break;
+	case Qt::Key_Q: dashboard->selectCard("snatch");break;
+	case Qt::Key_C: dashboard->selectCard("dismantlement");break;
+	case Qt::Key_U: dashboard->selectCard("duel");break;
+	case Qt::Key_L: dashboard->selectCard("lightning");break;
+	case Qt::Key_I: dashboard->selectCard("indulgence");break;
+	case Qt::Key_B: dashboard->selectCard("supply_shortage");break;*/
 
-	case Qt::Key_Left: dashboard->selectCard(".",false,control_is_down); break;
-	case Qt::Key_Right: dashboard->selectCard(".",true,control_is_down); break; // iterate all cards
+	case Qt::Key_Left: dashboard->selectCard(".",false,control_is_down);break;
+	case Qt::Key_Right: dashboard->selectCard(".",true,control_is_down);break;// iterate all cards
 
 	case Qt::Key_Return: {
 		doOkButton();
@@ -1580,8 +1569,8 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
 	case Qt::Key_2:
 	case Qt::Key_3:
 	case Qt::Key_4: {
-		int position = event->key() - Qt::Key_0;
-		if(position!=0&& alt_is_down){
+		int position = event->key()-Qt::Key_0;
+		if(position!=0&&alt_is_down){
 			dashboard->selectEquip(position);
 		}
 		break;
@@ -1591,15 +1580,15 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
 	case Qt::Key_7:
 	case Qt::Key_8:
 	case Qt::Key_9: {
-		int order = event->key() - Qt::Key_0;
+		int order = event->key()-Qt::Key_0;
 		selectTarget(order,control_is_down);
 		break;
 	}
 
 	case Qt::Key_F9: {
 		if(Self==nullptr) return;
-		foreach (Photo *photo,photos){
-			if(photo->getPlayer()&& photo->getPlayer()->isAlive())
+		foreach (Photo*photo,photos){
+			if(photo->getPlayer()&&photo->getPlayer()->isAlive())
 				photo->showDistance();
 		}
 		break;
@@ -1613,8 +1602,8 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
 	}
 	/*case Qt::Key_D: {
 		if(Self==nullptr) return;
-		foreach (Photo *photo,photos){
-			if(photo->getPlayer()&& photo->getPlayer()->isAlive())
+		foreach (Photo*photo,photos){
+			if(photo->getPlayer()&&photo->getPlayer()->isAlive())
 				photo->showDistance();
 		}
 		break;
@@ -1629,23 +1618,23 @@ void RoomScene::keyReleaseEvent(QKeyEvent *event)
 	}
 }
 
-void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
+void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent*event)
 {
 	QTransform transform;
 	QGraphicsScene::contextMenuEvent(event);
-	QGraphicsItem *item = itemAt(event->scenePos(),transform);
+	QGraphicsItem*item = itemAt(event->scenePos(),transform);
 	if(!item||item->zValue() < 0){
 		miscellaneous_menu->clear();
 		miscellaneous_menu->setTitle(tr("Miscellaneous"));
 
-		QMenu *pile = miscellaneous_menu->addMenu(tr("Private Piles"));
+		QMenu*pile = miscellaneous_menu->addMenu(tr("Private Piles"));
 		pile->setEnabled(false);
-		foreach (const ClientPlayer *player,item2player.values()){
+		foreach (const ClientPlayer*player,item2player.values()){
 			foreach (QString pile_name,player->getPileNames()){
 				if(pile_name.startsWith("#")) continue;
 				foreach (int id,player->getPile(pile_name)){
 					if(id==Card::S_UNKNOWN_CARD_ID) continue;
-					QAction *action = pile->addAction(G_ROOM_SKIN.getCardAvatarPixmap(player->getGeneralName()),QString("%1 %2").arg(player->getLogName()).arg(Sanguosha->translate(pile_name)));
+					QAction*action = pile->addAction(G_ROOM_SKIN.getCardAvatarPixmap(player->getGeneralName()),QString("%1 %2").arg(player->getLogName()).arg(Sanguosha->translate(pile_name)));
 					action->setData(QString("%1.%2").arg(player->objectName()).arg(pile_name));
 					connect(action,SIGNAL(triggered()),this,SLOT(showPlayerCards()));
 					pile->setEnabled(true);
@@ -1656,9 +1645,9 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 		miscellaneous_menu->addSeparator();
 
 		pile = miscellaneous_menu->addMenu(tr("Known cards"));
-		foreach (const ClientPlayer *player,item2player.values()){
+		foreach (const ClientPlayer*player,item2player.values()){
 			if(player==Self) continue;
-			QList<const Card *> known = player->getKnownCards();
+			QList<const Card*> known = player->getKnownCards();
 			if(Self->canSeeHandcard(player)){
 				known.clear();
 				//QStringList handcard = player->property("My_Visible_HandCards").toString().split("+");
@@ -1671,14 +1660,14 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 			if(known.isEmpty()){
 				pile->addAction(ap,player->getLogName())->setEnabled(false);
 			} else {
-				QMenu *submenu = pile->addMenu(ap,player->getLogName());
-				QAction *action = submenu->addAction(ap,tr("View in new dialog"));
+				QMenu*submenu = pile->addMenu(ap,player->getLogName());
+				QAction*action = submenu->addAction(ap,tr("View in new dialog"));
 				action->setData(player->objectName());
 				connect(action,SIGNAL(triggered()),this,SLOT(showPlayerCards()));
 
 				submenu->addSeparator();
-				foreach (const Card *card,known){
-					const Card *engine_card = Sanguosha->getEngineCard(card->getId());
+				foreach (const Card*card,known){
+					const Card*engine_card = Sanguosha->getEngineCard(card->getId());
 					submenu->addAction(G_ROOM_SKIN.getCardSuitPixmap(engine_card->getSuit()),engine_card->getFullName());
 				}
 			}
@@ -1686,23 +1675,23 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 		miscellaneous_menu->addSeparator();
 
 		pile = miscellaneous_menu->addMenu(tr("View Maxcards"));
-		foreach (const ClientPlayer *player,item2player.values()){
+		foreach (const ClientPlayer*player,item2player.values()){
 			pile->addAction(G_ROOM_SKIN.getCardAvatarPixmap(player->getGeneralName()),QString("%1：%2").arg(player->getLogName()).arg(player->getMaxCards()));
 		}
-		//QAction *maxcards = miscellaneous_menu->addAction(tr("View Maxcards"));
+		//QAction*maxcards = miscellaneous_menu->addAction(tr("View Maxcards"));
 		//connect(maxcards,SIGNAL(triggered()),this,SLOT(viewMaxCards()));
-		QAction *distance = miscellaneous_menu->addAction(tr("View distance"));
+		QAction*distance = miscellaneous_menu->addAction(tr("View distance"));
 		connect(distance,SIGNAL(triggered()),this,SLOT(viewDistance()));
-		QAction *discard = miscellaneous_menu->addAction(tr("View Discard pile"));
+		QAction*discard = miscellaneous_menu->addAction(tr("View Discard pile"));
 		connect(discard,SIGNAL(triggered()),this,SLOT(toggleDiscards()));
 
 		miscellaneous_menu->addSeparator();
 
 		miscellaneous_menu->popup(event->screenPos());
-	} else if(ServerInfo.FreeChoose&& arrange_button){
-		QGraphicsObject *obj = item->toGraphicsObject();
-		if(obj&& Sanguosha->getGeneral(obj->objectName())){
-			to_change = qobject_cast<CardItem *>(obj);
+	} else if(ServerInfo.FreeChoose&&arrange_button){
+		QGraphicsObject*obj = item->toGraphicsObject();
+		if(obj&&Sanguosha->getGeneral(obj->objectName())){
+			to_change = qobject_cast<CardItem*>(obj);
 			change_general_menu->popup(event->screenPos());
 		}
 	}
@@ -1724,11 +1713,11 @@ void RoomScene::chooseGeneral(const QStringList&generals)
 
 void RoomScene::chooseSuit(const QStringList&suits)
 {
-	QDialog *dialog = new QDialog;
-	QVBoxLayout *layout = new QVBoxLayout;
+	QDialog*dialog = new QDialog;
+	QVBoxLayout*layout = new QVBoxLayout;
 
 	foreach (QString suit,suits){
-		QCommandLinkButton *button = new QCommandLinkButton;
+		QCommandLinkButton*button = new QCommandLinkButton;
 		button->setIcon(QIcon(QString("image/system/cardsuit/%1.png").arg(suit)));
 		button->setText(Sanguosha->translate(suit));
 		button->setObjectName(suit);
@@ -1751,11 +1740,11 @@ void RoomScene::chooseSuit(const QStringList&suits)
 
 void RoomScene::chooseKingdom(const QStringList&kingdoms)
 {
-	QDialog *dialog = new QDialog;
-	QVBoxLayout *layout = new QVBoxLayout;
+	QDialog*dialog = new QDialog;
+	QVBoxLayout*layout = new QVBoxLayout;
 
 	foreach (QString kingdom,kingdoms){
-		QCommandLinkButton *button = new QCommandLinkButton;
+		QCommandLinkButton*button = new QCommandLinkButton;
 		QPixmap kingdom_pixmap(QString("image/kingdom/icon/%1.png").arg(kingdom));
 
 		button->setIcon(QIcon(kingdom_pixmap));
@@ -1779,16 +1768,16 @@ void RoomScene::chooseKingdom(const QStringList&kingdoms)
 	m_choiceDialog = dialog;
 }
 
-QGroupBox *RoomScene::createOptionBox(const QString&skillName,const QStringList&options,QDialog *dialog,bool enabled)
+QGroupBox*RoomScene::createOptionBox(const QString&skillName,const QStringList&options,QDialog*dialog,bool enabled)
 {
-	QGroupBox *box = new QGroupBox(tr("Please choose:"));
-	QHBoxLayout *layout = new QHBoxLayout;
+	QGroupBox*box = new QGroupBox(tr("Please choose:"));
+	QHBoxLayout*layout = new QHBoxLayout;
 
-	QGroupBox *box1 = new QGroupBox("");
-	QVBoxLayout *layout1 = new QVBoxLayout;
+	QGroupBox*box1 = new QGroupBox("");
+	QVBoxLayout*layout1 = new QVBoxLayout;
 
 	foreach (QString option,options){
-		QCommandLinkButton *button = new QCommandLinkButton;
+		QCommandLinkButton*button = new QCommandLinkButton;
 		button->setObjectName(option);
 		QString src,arg,arg2;
 		if(option.contains("=")){
@@ -1847,28 +1836,28 @@ QGroupBox *RoomScene::createOptionBox(const QString&skillName,const QStringList&
 
 void RoomScene::chooseOption(const QString&skillName,const QStringList&options,const QString&except_options,const QString&tip)
 {
-	QDialog *dialog = new QDialog;
-	QVBoxLayout *layout = new QVBoxLayout;
+	QDialog*dialog = new QDialog;
+	QVBoxLayout*layout = new QVBoxLayout;
 	dialog->setWindowTitle(Sanguosha->translate(skillName));
 
 	if(skillName.startsWith("BossModeExpStore")){
-		ClientPlayer *clientplayer = ClientInstance->getPlayer(Self->property("bossmodeexp").toString());
+		ClientPlayer*clientplayer = ClientInstance->getPlayer(Self->property("bossmodeexp").toString());
 		layout->addWidget(new QLabel(QString("%1 %2").arg(clientplayer->getLogName()).arg(clientplayer->getMark("@bossExp"))));
 	}
 
 	if(skillName=="BossModeExpStore"){
-		QGroupBox *box = nullptr;
-		QGridLayout *gridlayout = nullptr;
+		QGroupBox*box = nullptr;
+		QGridLayout*gridlayout = nullptr;
 		int index = 0,row = 0,column = 0;
-		QList<QCommandLinkButton *> buttons;
-		QCommandLinkButton *cancel_button = nullptr;
+		QList<QCommandLinkButton*> buttons;
+		QCommandLinkButton*cancel_button = nullptr;
 		QStringList acquiredskills = Self->property("bossmodeacquiredskills").toString().split("+");
 		foreach (QString option,Self->property("bossmodeexpallchoices").toString().split("+")){
-			QCommandLinkButton *button = new QCommandLinkButton;
+			QCommandLinkButton*button = new QCommandLinkButton;
 			QStringList optionlist = option.split("|");
 			if(optionlist.length()==2){
 				QString text = QString("%1:%2").arg(skillName).arg(optionlist.last());
-				QString translated = optionlist.first() + Sanguosha->translate(text);
+				QString translated = optionlist.first()+Sanguosha->translate(text);
 				button->setObjectName(option);
 				button->setText(translated);
 				if(!options.contains(option))
@@ -1881,7 +1870,7 @@ void RoomScene::chooseOption(const QString&skillName,const QStringList&options,c
 					gridlayout = new QGridLayout;
 				}
 				QString skill = optionlist.last();
-				QString translated = optionlist.first() + Sanguosha->translate(skill);
+				QString translated = optionlist.first()+Sanguosha->translate(skill);
 				if(skill.startsWith("nos"))
 					translated.append(Sanguosha->translate("nosskill"));
 				if(acquiredskills.contains(skill))
@@ -1891,10 +1880,10 @@ void RoomScene::chooseOption(const QString&skillName,const QStringList&options,c
 				if(!options.contains(option))
 					button->setEnabled(false);
 
-				button->setToolTip(Sanguosha->translate(":" + skill));
+				button->setToolTip(Sanguosha->translate(":"+skill));
 
-				Q_ASSERT(box&& gridlayout);
-				row = index / 6;
+				Q_ASSERT(box&&gridlayout);
+				row = index/6;
 				column = index % 6;
 				index++;
 				gridlayout->addWidget(button,row,column);
@@ -1910,8 +1899,8 @@ void RoomScene::chooseOption(const QString&skillName,const QStringList&options,c
 			connect(button,SIGNAL(clicked()),ClientInstance,SLOT(onPlayerMakeChoice()));
 		}
 		if(buttons.length() > 0){
-			QHBoxLayout *hlayout = new QHBoxLayout;
-			foreach(QCommandLinkButton *button,buttons)
+			QHBoxLayout*hlayout = new QHBoxLayout;
+			foreach(QCommandLinkButton*button,buttons)
 				hlayout->addWidget(button);
 			layout->addLayout(hlayout);
 		}
@@ -1923,10 +1912,10 @@ void RoomScene::chooseOption(const QString&skillName,const QStringList&options,c
 			layout->addWidget(cancel_button);
 		dialog->setLayout(layout);
 	} else {
-		QHBoxLayout *hlayout = new QHBoxLayout;
+		QHBoxLayout*hlayout = new QHBoxLayout;
 		QString new_tip = tip;
 
-		if(skillName.contains("guhuo")&& !guhuo_log.isEmpty()&& tip.isEmpty()){
+		if(skillName.contains("guhuo")&&!guhuo_log.isEmpty()&&tip.isEmpty()){
 			new_tip = guhuo_log;
 			guhuo_log = "";
 		}
@@ -1936,7 +1925,7 @@ void RoomScene::chooseOption(const QString&skillName,const QStringList&options,c
 			QString tip_translated = Sanguosha->translate(tip_text);
 			if(tip_text==tip_translated)
 				tip_translated = Sanguosha->translate(new_tip);
-			QLabel *tip_lab = new QLabel(tip_translated,dialog);
+			QLabel*tip_lab = new QLabel(tip_translated,dialog);
 			tip_lab->setObjectName("tip_text");
 			tip_lab->setMaximumWidth(240);
 			tip_lab->setWordWrap(true);
@@ -1944,12 +1933,12 @@ void RoomScene::chooseOption(const QString&skillName,const QStringList&options,c
 		}
 
 		int x = 0;
-		for (int i = 1; i < options.length(); i++){
+		for (int i = 1;i < options.length();i++){
 			x = options.length()/i;
 			if(x<10) break;
 		}
 		QStringList options1;
-		for (int i = 0; i < options.length(); i++){
+		for (int i = 0;i < options.length();i++){
 			options1 << options.at(i);
 			if(options1.length()>x||i==options.length()-1){
 				hlayout->addWidget(createOptionBox(skillName,options1,dialog));
@@ -1971,10 +1960,10 @@ void RoomScene::chooseOption(const QString&skillName,const QStringList&options,c
 	m_choiceDialog = dialog;
 }
 
-void RoomScene::chooseCard(const ClientPlayer *player,const QString&flags,const QString&reason,
+void RoomScene::chooseCard(const ClientPlayer*player,const QString&flags,const QString&reason,
 	bool handcard_visible,Card::HandlingMethod method,QList<int> disabled_ids,bool can_cancel)
 {
-	PlayerCardDialog *dialog = new PlayerCardDialog(player,flags,handcard_visible,method,disabled_ids,can_cancel);
+	PlayerCardDialog*dialog = new PlayerCardDialog(player,flags,handcard_visible,method,disabled_ids,can_cancel);
 	dialog->setWindowTitle(Sanguosha->translate(reason));
 	connect(dialog,SIGNAL(card_id_chosen(int)),ClientInstance,SLOT(onPlayerChooseCard(int)));
 	connect(dialog,SIGNAL(rejected()),ClientInstance,SLOT(onPlayerChooseCard()));
@@ -1985,23 +1974,23 @@ void RoomScene::chooseCard(const ClientPlayer *player,const QString&flags,const 
 
 void RoomScene::chooseOrder(QSanProtocol::Game3v3ChooseOrderCommand reason)
 {
-	QDialog *dialog = new QDialog;
+	QDialog*dialog = new QDialog;
 	if(reason==S_REASON_CHOOSE_ORDER_SELECT)
 		dialog->setWindowTitle(tr("The order who first choose general"));
 	else if(reason==S_REASON_CHOOSE_ORDER_TURN)
 		dialog->setWindowTitle(tr("The order who first in turn"));
 
-	QLabel *prompt = new QLabel(tr("Please select the order"));
-	OptionButton *warm_button = new OptionButton("image/system/3v3/warm.png",tr("Warm"));
+	QLabel*prompt = new QLabel(tr("Please select the order"));
+	OptionButton*warm_button = new OptionButton("image/system/3v3/warm.png",tr("Warm"));
 	warm_button->setObjectName("warm");
-	OptionButton *cool_button = new OptionButton("image/system/3v3/cool.png",tr("Cool"));
+	OptionButton*cool_button = new OptionButton("image/system/3v3/cool.png",tr("Cool"));
 	cool_button->setObjectName("cool");
 
-	QHBoxLayout *hlayout = new QHBoxLayout;
+	QHBoxLayout*hlayout = new QHBoxLayout;
 	hlayout->addWidget(warm_button);
 	hlayout->addWidget(cool_button);
 
-	QVBoxLayout *layout = new QVBoxLayout;
+	QVBoxLayout*layout = new QVBoxLayout;
 	layout->addWidget(prompt);
 	layout->addLayout(hlayout);
 	dialog->setLayout(layout);
@@ -2018,11 +2007,11 @@ void RoomScene::chooseOrder(QSanProtocol::Game3v3ChooseOrderCommand reason)
 
 void RoomScene::chooseRole(const QString&scheme,const QStringList&roles)
 {
-	QDialog *dialog = new QDialog;
+	QDialog*dialog = new QDialog;
 	dialog->setWindowTitle(tr("Select role"));
 
-	QLabel *prompt = new QLabel(tr("Please select a role"));
-	QVBoxLayout *layout = new QVBoxLayout;
+	QLabel*prompt = new QLabel(tr("Please select a role"));
+	QVBoxLayout*layout = new QVBoxLayout;
 
 	layout->addWidget(prompt);
 
@@ -2040,7 +2029,7 @@ void RoomScene::chooseRole(const QString&scheme,const QStringList&roles)
 	}
 
 	foreach (QString role,roles){
-		QCommandLinkButton *button = new QCommandLinkButton(jargon[role]);
+		QCommandLinkButton*button = new QCommandLinkButton(jargon[role]);
 		if(scheme=="AllRoles")
 			button->setIcon(QIcon(QString("image/system/roles/%1.png").arg(role)));
 		layout->addWidget(button);
@@ -2049,7 +2038,7 @@ void RoomScene::chooseRole(const QString&scheme,const QStringList&roles)
 		connect(button,SIGNAL(clicked()),dialog,SLOT(accept()));
 	}
 
-	QCommandLinkButton *abstain_button = new QCommandLinkButton(tr("Abstain"));
+	QCommandLinkButton*abstain_button = new QCommandLinkButton(tr("Abstain"));
 	connect(abstain_button,SIGNAL(clicked()),dialog,SLOT(reject()));
 	layout->addWidget(abstain_button);
 
@@ -2064,22 +2053,22 @@ void RoomScene::chooseRole(const QString&scheme,const QStringList&roles)
 
 void RoomScene::chooseDirection()
 {
-	QDialog *dialog = new QDialog;
+	QDialog*dialog = new QDialog;
 	dialog->setWindowTitle(tr("Please select the direction"));
 
-	QLabel *prompt = new QLabel(dialog->windowTitle());
+	QLabel*prompt = new QLabel(dialog->windowTitle());
 
-	OptionButton *cw_button = new OptionButton("image/system/3v3/cw.png",tr("CW"));
+	OptionButton*cw_button = new OptionButton("image/system/3v3/cw.png",tr("CW"));
 	cw_button->setObjectName("cw");
 
-	OptionButton *ccw_button = new OptionButton("image/system/3v3/ccw.png",tr("CCW"));
+	OptionButton*ccw_button = new OptionButton("image/system/3v3/ccw.png",tr("CCW"));
 	ccw_button->setObjectName("ccw");
 
-	QHBoxLayout *hlayout = new QHBoxLayout;
+	QHBoxLayout*hlayout = new QHBoxLayout;
 	hlayout->addWidget(cw_button);
 	hlayout->addWidget(ccw_button);
 
-	QVBoxLayout *layout = new QVBoxLayout;
+	QVBoxLayout*layout = new QVBoxLayout;
 	layout->addWidget(prompt);
 	layout->addLayout(hlayout);
 	dialog->setLayout(layout);
@@ -2097,16 +2086,16 @@ void RoomScene::chooseDirection()
 
 void RoomScene::toggleDiscards()
 {
-	CardOverview *overview = new CardOverview;
+	CardOverview*overview = new CardOverview;
 	overview->setWindowTitle(tr("Discarded pile"));
-	QList<const Card *> cards;
+	QList<const Card*> cards;
 	foreach(int id,ClientInstance->discarded_list)
 		cards << Sanguosha->getEngineCard(id);
 	overview->loadFromList(cards);
 	overview->show();
 }
 
-GenericCardContainer *RoomScene::_getGenericCardContainer(Player::Place place,const Player *player)
+GenericCardContainer*RoomScene::_getGenericCardContainer(Player::Place place,const Player*player)
 {
 	if(place==Player::DiscardPile||place==Player::PlaceJudge||place==Player::DrawPile||place==Player::PlaceTable)
 		return m_tablePile;// @todo: AG must be a pile with name rather than simply using the name special...
@@ -2125,7 +2114,7 @@ bool RoomScene::_shouldIgnoreDisplayMove(CardsMoveStruct&movement)
 		return movement.from_place==Player::PlaceTable||movement.from_place==Player::PlaceJudge;
 	//static QList<Player::Place> ignore_place;
 	//if(ignore_place.isEmpty()) ignore_place << Player::DiscardPile << Player::PlaceTable << Player::PlaceJudge;
-	return false;//movement.reason.m_skillName!="manjuan"&& ignore_place.contains(movement.from_place)&& ignore_place.contains(movement.to_place);
+	return false;//movement.reason.m_skillName!="manjuan"&&ignore_place.contains(movement.from_place)&&ignore_place.contains(movement.to_place);
 }
 
 bool RoomScene::_processCardsMove(CardsMoveStruct&move,bool isLost)
@@ -2146,16 +2135,16 @@ bool RoomScene::_processCardsMove(CardsMoveStruct&move,bool isLost)
 					if(c) Rens << c->getLogName();
 				}
 				ren_widget->setVisible(Rens.length()>0);
-				QPushButton *button = (QPushButton *)ren_widget->widget();
+				QPushButton*button = (QPushButton*)ren_widget->widget();
 				button->setText(QString("仁（%1）").arg(Rens.length()));
 				button->setToolTip(Rens.join("<br/>"));
 				log_box->appendLog("$removeRenPile","",QStringList(),ListI2S(ids).join("+"),QString::number(ids.length()),"ren_pile");
 			}
 		}
 	}else{
-		if(move.to_place==Player::PlaceTable&& move.to_pile_name=="ren_pile"){
+		if(move.to_place==Player::PlaceTable&&move.to_pile_name=="ren_pile"){
 			if(ren_widget==nullptr){
-				QPushButton *button = new QPushButton;
+				QPushButton*button = new QPushButton;
 				button->setObjectName("ren_widget");
 				button->setProperty("private_pile","true");
 				ren_widget = new QGraphicsProxyWidget(dashboard);
@@ -2173,7 +2162,7 @@ bool RoomScene::_processCardsMove(CardsMoveStruct&move,bool isLost)
 				if(c) Rens << c->getLogName();
 			}
 			ren_widget->setVisible(true);
-			QPushButton *button = (QPushButton *)ren_widget->widget();
+			QPushButton*button = (QPushButton*)ren_widget->widget();
 			button->setText(QString("仁（%1）").arg(Rens.length()));
 			button->setToolTip(Rens.join("<br/>"));
 			log_box->appendLog("$addRenPile",move.reason.m_playerId,QStringList(),ListI2S(move.card_ids).join("+"),QString::number(move.card_ids.length()),"ren_pile");
@@ -2181,7 +2170,7 @@ bool RoomScene::_processCardsMove(CardsMoveStruct&move,bool isLost)
 	}
 	/*_MoveCardsClassifier cls(move);
 	// delayed trick processed;
-	if(move.from_place==Player::PlaceDelayedTrick&& move.to_place==Player::PlaceTable){
+	if(move.from_place==Player::PlaceDelayedTrick&&move.to_place==Player::PlaceTable){
 		if(isLost) m_move_cache[cls] = move;
 		return true;
 	}
@@ -2197,12 +2186,12 @@ bool RoomScene::_processCardsMove(CardsMoveStruct&move,bool isLost)
 
 void RoomScene::getCards(int moveId,QList<CardsMoveStruct> card_moves)
 {
-	for (int i = 0; i < card_moves.length(); i++){
+	for (int i = 0;i < card_moves.length();i++){
 		_processCardsMove(card_moves[i],false);
 		if(_shouldIgnoreDisplayMove(card_moves[i])) continue;
-		card_container->m_currentPlayer = (ClientPlayer *)card_moves[i].to;
-		QList<CardItem *> cards = _m_cardsMoveStash[moveId].takeFirst();
-		foreach (CardItem *card,cards){
+		card_container->m_currentPlayer = (ClientPlayer*)card_moves[i].to;
+		QList<CardItem*> cards = _m_cardsMoveStash[moveId].takeFirst();
+		foreach (CardItem*card,cards){
 			card->setFlag(QGraphicsItem::ItemIsMovable,false);
 			if(card_moves[i].card_ids.contains(card->getId())){
 				card->setFootnote(_translateMovement(card_moves[i]));
@@ -2215,25 +2204,26 @@ void RoomScene::getCards(int moveId,QList<CardsMoveStruct> card_moves)
 			}
 		}
 		keepGetCardLog(card_moves[i]);
-		GenericCardContainer *to_container = _getGenericCardContainer(card_moves[i].to_place,card_moves[i].to);
+		GenericCardContainer*to_container = _getGenericCardContainer(card_moves[i].to_place,card_moves[i].to);
 		if(card_moves[i].from||card_moves[i].from_place==Player::PlaceTable){
-			foreach (Photo *photo,photos)
+			foreach (Photo*photo,photos)
 				photo->setZValue(to_container==photo?2:1);
 		}
-		bringToFront(to_container); 
+		bringToFront(to_container);
+		//if(card_moves[i].reason.m_skillName=="zhizhe") continue;
 		to_container->addCardItems(cards,card_moves[i]);
 	}
 }
 
 void RoomScene::loseCards(int moveId,QList<CardsMoveStruct> card_moves)
 {
-	for (int i = 0; i < card_moves.length(); i++){
+	for (int i = 0;i < card_moves.length();i++){
 		_processCardsMove(card_moves[i],true);
 		if(_shouldIgnoreDisplayMove(card_moves[i])) continue;
-		card_container->m_currentPlayer = (ClientPlayer *)card_moves[i].to;
-		GenericCardContainer *from_container = _getGenericCardContainer(card_moves[i].from_place,card_moves[i].from);
-		QList<CardItem *> cards = from_container->removeCardItems(card_moves[i].card_ids,card_moves[i].from_place);
-		foreach(CardItem *card,cards)
+		card_container->m_currentPlayer = (ClientPlayer*)card_moves[i].to;
+		GenericCardContainer*from_container = _getGenericCardContainer(card_moves[i].from_place,card_moves[i].from);
+		QList<CardItem*> cards = from_container->removeCardItems(card_moves[i].card_ids,card_moves[i].from_place);
+		foreach(CardItem*card,cards)
 			card->setEnabled(false);
 		_m_cardsMoveStash[moveId].append(cards);
 		keepLoseCardLog(card_moves[i]);
@@ -2249,28 +2239,28 @@ QString RoomScene::_translateMovement(const CardsMoveStruct&move)
 	if(move.reason.m_playerId==Self->objectName())
 		playerName = QString("%1(%2)").arg(Self->getGeneral()->getBriefName()).arg(Sanguosha->translate("yourself"));
 	else{
-		Photo *srcPhoto = name2photo[move.reason.m_playerId];
+		Photo*srcPhoto = name2photo[move.reason.m_playerId];
 		if(srcPhoto) playerName = srcPhoto->getPlayer()->getGeneral()->getBriefName();
 	}
 
 	if(move.reason.m_targetId==Self->objectName())
 		targetName = QString("%1%2(%3)").arg(Sanguosha->translate("use upon")).arg(Self->getGeneral()->getBriefName()).arg(Sanguosha->translate("yourself"));
 	else{
-		Photo *dstPhoto = name2photo[move.reason.m_targetId];
+		Photo*dstPhoto = name2photo[move.reason.m_targetId];
 		if(dstPhoto) targetName = Sanguosha->translate("use upon").append(dstPhoto->getPlayer()->getGeneral()->getBriefName());
 	}
 
-	QString result(playerName + targetName);
+	QString result(playerName+targetName);
 	result.append(Sanguosha->translate(move.reason.m_skillName));
 	result.append(Sanguosha->translate(move.reason.m_eventName));
-	if((move.reason.m_reason& CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE&& move.reason.m_skillName.isEmpty()){
+	if((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE&&move.reason.m_skillName.isEmpty()){
 		result.append(Sanguosha->translate("use"));
-	} else if((move.reason.m_reason& CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_RESPONSE){
+	} else if((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_RESPONSE){
 		if(move.reason.m_reason==CardMoveReason::S_REASON_RETRIAL)
 			result.append(Sanguosha->translate("retrial"));
 		else if(move.reason.m_skillName.isEmpty())
 			result.append(Sanguosha->translate("response"));
-	} else if((move.reason.m_reason& CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_DISCARD){
+	} else if((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_DISCARD){
 		if(move.reason.m_reason==CardMoveReason::S_REASON_RULEDISCARD)
 			result.append(Sanguosha->translate("discard"));
 		else if(move.reason.m_reason==CardMoveReason::S_REASON_THROW||move.reason.m_reason==CardMoveReason::S_REASON_DISMANTLE)
@@ -2281,7 +2271,7 @@ QString RoomScene::_translateMovement(const CardsMoveStruct&move)
 		result.append(Sanguosha->translate("recast"));
 	} else if(move.reason.m_reason==CardMoveReason::S_REASON_PINDIAN){
 		result.append(Sanguosha->translate("pindian"));
-	} else if((move.reason.m_reason& CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_SHOW){
+	} else if((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_SHOW){
 		if(move.reason.m_reason==CardMoveReason::S_REASON_JUDGE)
 			result.append(Sanguosha->translate("judge"));
 		else if(move.reason.m_reason==CardMoveReason::S_REASON_TURNOVER)
@@ -2290,7 +2280,7 @@ QString RoomScene::_translateMovement(const CardsMoveStruct&move)
 			result.append(Sanguosha->translate("show"));
 		else if(move.reason.m_reason==CardMoveReason::S_REASON_PREVIEW)
 			result.append(Sanguosha->translate("preview"));
-	} else if((move.reason.m_reason& CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_PUT){
+	} else if((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_PUT){
 		if(move.reason.m_reason==CardMoveReason::S_REASON_PUT){
 			result.append(Sanguosha->translate("put"));
 			if(move.to_place==Player::DiscardPile)
@@ -2322,7 +2312,7 @@ void RoomScene::keepLoseCardLog(const CardsMoveStruct&move)
 {
 	if(move.from_place==Player::DrawPile){
 		if(move.to_place==Player::PlaceHand){
-			for (int i = 0; i < move.card_ids.length(); i++){
+			for (int i = 0;i < move.card_ids.length();i++){
 				Sanguosha->playSystemAudioEffect(QString("draw%1").arg(qrand()%2+1));
 				if(i>1) break;
 			}
@@ -2369,12 +2359,12 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct&move)
 	}else if(move.from){
 		if(move.to_place==Player::PlaceDelayedTrick){
 			QString type = "$LightningMove";// both src and dest are player
-			if(move.from_place!=Player::PlaceDelayedTrick&& move.reason.m_reason!=CardMoveReason::S_REASON_TRANSFER)
+			if(move.from_place!=Player::PlaceDelayedTrick&&move.reason.m_reason!=CardMoveReason::S_REASON_TRANSFER)
 				type = "$PasteCard";
 			if(move.card_ids.contains(Card::S_UNKNOWN_CARD_ID)) type = "#LightningMove";
 			log_box->appendLog(type,move.from_player_name,QStringList()<<move.to_player_name,ListI2S(move.card_ids).join("+"),QString::number(move.card_ids.length()));
 		}else if(move.to_place==Player::DrawPile){
-			if(move.reason.m_reason==CardMoveReason::S_REASON_PUT&& move.reason.m_skillName=="luck_card") return;
+			if(move.reason.m_reason==CardMoveReason::S_REASON_PUT&&move.reason.m_skillName=="luck_card") return;
 			QString type = "$PutCard";
 			if(move.reason.m_reason==CardMoveReason::S_REASON_SHUFFLE)
 				type = "$ShuffleCard";
@@ -2394,15 +2384,15 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct&move)
 		log_box->appendLog("$TurnOver",move.reason.m_playerId,QStringList(),ListI2S(move.card_ids).join("+"));
 }
 
-void RoomScene::addSkillButton(const Skill *skill)
+void RoomScene::addSkillButton(const Skill*skill)
 {
 	if(!skill) return;
 	//if(!skill||skill->inherits("SPConvertSkill")) return;
 	// check duplication
-	foreach(QSanSkillButton *button,m_skillButtons)
+	foreach(QSanSkillButton*button,m_skillButtons)
 		if(button->getSkill()==skill) return;
 	
-	QSanSkillButton *btn = dashboard->addSkillButton(skill->objectName());
+	QSanSkillButton*btn = dashboard->addSkillButton(skill->objectName());
 	if(!btn||m_skillButtons.contains(btn)) return;
 	if(!m_replayControl){
 		if(btn->getViewAsSkill()){
@@ -2412,7 +2402,7 @@ void RoomScene::addSkillButton(const Skill *skill)
 			connect(btn,SIGNAL(skill_deactivated()),this,SLOT(onSkillDeactivated()));
 		}
 
-		QDialog *dialog = skill->getDialog();
+		QDialog*dialog = skill->getDialog();
 		if(dialog){
 			dialog->setParent(main_window,Qt::Dialog);
 			connect(btn,SIGNAL(skill_activated()),dialog,SLOT(popup()));
@@ -2426,7 +2416,7 @@ void RoomScene::addSkillButton(const Skill *skill)
 	m_skillButtons << btn;
 }
 
-void RoomScene::acquireSkill(const ClientPlayer *,const QString&skill_name)
+void RoomScene::acquireSkill(const ClientPlayer*,const QString&skill_name)
 {
 	/*QString type = "#AcquireSkill";
 	QString from_general = player->objectName();
@@ -2438,7 +2428,7 @@ void RoomScene::acquireSkill(const ClientPlayer *,const QString&skill_name)
 
 void RoomScene::updateSkillButtons(bool isPrepare)
 {
-	QList<const Skill *> skill_list;
+	QList<const Skill*> skill_list;
 	if(isPrepare){
 		if(Self->getGeneral())
 			skill_list << Self->getGeneral()->getVisibleSkillList();
@@ -2446,39 +2436,38 @@ void RoomScene::updateSkillButtons(bool isPrepare)
 			skill_list << Self->getGeneral2()->getVisibleSkillList();
 	} else
 		skill_list = Self->getVisibleSkillList();
-	foreach (const Skill *skill,skill_list){
+	foreach (const Skill*skill,skill_list){
 		if(skill->isLordSkill()&&!Self->hasLordSkill(skill,true))
 			continue;
-
 		addSkillButton(skill);
 	}
 
 	// disable all skill buttons
-	foreach(QSanSkillButton *button,m_skillButtons)
+	foreach(QSanSkillButton*button,m_skillButtons)
 		button->setEnabled(false);
 }
 
 void RoomScene::useSelectedCard()
 {
-	switch (ClientInstance->getStatus()& Client::ClientStatusBasicMask){
+	switch (ClientInstance->getStatus()&Client::ClientStatusBasicMask){
 	case Client::Playing: {
-		const Card *card = dashboard->getSelected();
+		const Card*card = dashboard->getSelected();
 		if(card) useCard(card);
 		break;
 	}
 	case Client::Responding:
 	case Client::AskForShowOrPindian: {
-		const Card *card = dashboard->getSelected();
+		const Card*card = dashboard->getSelected();
 		if(card){
 			prompt_box->disappear();
-			ClientInstance->onPlayerResponseCard(card);
+			ClientInstance->onPlayerResponseCard(card,selected_targets);
 		}
 		dashboard->unselectAll();
 		break;
 	}
 	case Client::Discarding:
 	case Client::Exchanging: {
-		const Card *card = dashboard->pendingCard();
+		const Card*card = dashboard->pendingCard();
 		if(card){
 			dashboard->stopPending();
 			prompt_box->disappear();
@@ -2513,7 +2502,7 @@ void RoomScene::useSelectedCard()
 		break;
 	}
 	case Client::AskForYiji: {
-		const Card *card = dashboard->pendingCard();
+		const Card*card = dashboard->pendingCard();
 		if(card){
 			dashboard->stopPending();
 			prompt_box->disappear();
@@ -2534,16 +2523,17 @@ void RoomScene::useSelectedCard()
 
 	if(dashboard->currentSkill())
 		dashboard->stopPending();
-	else
+	else{
 		foreach (const QString&pile,Self->getPileNames()){
-		if(pile.startsWith("&")||pile=="wooden_ox")
-			dashboard->retractPileCards(pile);
+			if(pile.startsWith("&")||pile=="wooden_ox")
+				dashboard->retractPileCards(pile);
+		}
 	}
 }
 
 void RoomScene::onEnabledChange()
 {
-	QGraphicsItem *photo = qobject_cast<QGraphicsItem *>(sender());
+	QGraphicsItem*photo = qobject_cast<QGraphicsItem*>(sender());
 	if(!photo) return;
 	if(photo->isEnabled())
 		animations->effectOut(photo);
@@ -2551,7 +2541,7 @@ void RoomScene::onEnabledChange()
 		animations->sendBack(photo);
 }
 
-void RoomScene::useCard(const Card *card)
+void RoomScene::useCard(const Card*card)
 {
 	if(card->targetFixed()||card->targetsFeasible(selected_targets,Self))
 		ClientInstance->onPlayerResponseCard(card,selected_targets);
@@ -2560,7 +2550,7 @@ void RoomScene::useCard(const Card *card)
 
 void RoomScene::callViewAsSkill()
 {
-	const Card *card = dashboard->pendingCard();
+	const Card*card = dashboard->pendingCard();
 	if(card&&card->isAvailable(Self)){
 		// use card
 		dashboard->stopPending();
@@ -2579,15 +2569,15 @@ void RoomScene::selectTarget(int order,bool multiple)
 {
 	if(!multiple) unselectAllTargets();
 
-	QGraphicsItem *to_select = nullptr;
+	QGraphicsItem*to_select = nullptr;
 	if(order==0)
 		to_select = dashboard;
-	else if(order > 0&& order <= photos.length())
-		to_select = photos.at(order - 1);
+	else if(order > 0&&order <= photos.length())
+		to_select = photos.at(order-1);
 
 	if(!to_select) return;
 	if(!(to_select->isSelected()
-		|| (!to_select->isSelected()&& (to_select->flags()& QGraphicsItem::ItemIsSelectable))))
+		|| (!to_select->isSelected()&&(to_select->flags()&QGraphicsItem::ItemIsSelectable))))
 		return;
 
 	to_select->setSelected(!to_select->isSelected());
@@ -2598,18 +2588,18 @@ void RoomScene::selectNextTarget(bool multiple)
 	if(!multiple)
 		unselectAllTargets();
 
-	QList<QGraphicsItem *> targets;
-	foreach (Photo *photo,photos){
-		if(photo->flags()& QGraphicsItem::ItemIsSelectable)
+	QList<QGraphicsItem*> targets;
+	foreach (Photo*photo,photos){
+		if(photo->flags()&QGraphicsItem::ItemIsSelectable)
 			targets << photo;
 	}
 
-	if(dashboard->flags()& QGraphicsItem::ItemIsSelectable)
+	if(dashboard->flags()&QGraphicsItem::ItemIsSelectable)
 		targets << dashboard;
 
-	for (int i = 0; i < targets.length(); i++){
+	for (int i = 0;i < targets.length();i++){
 		if(targets.at(i)->isSelected()){
-			for (int j = i + 1; j < targets.length(); j++){
+			for (int j = i+1;j < targets.length();j++){
 				if(!targets.at(j)->isSelected()){
 					targets.at(j)->setSelected(true);
 					return;
@@ -2618,7 +2608,7 @@ void RoomScene::selectNextTarget(bool multiple)
 		}
 	}
 
-	foreach (QGraphicsItem *target,targets){
+	foreach (QGraphicsItem*target,targets){
 		if(!target->isSelected()){
 			target->setSelected(true);
 			break;
@@ -2626,19 +2616,19 @@ void RoomScene::selectNextTarget(bool multiple)
 	}
 }
 
-void RoomScene::unselectAllTargets(const QGraphicsItem *except)
+void RoomScene::unselectAllTargets(const QGraphicsItem*except)
 {
 	if(dashboard!=except) dashboard->setSelected(false);
 
-	foreach (Photo *photo,photos){
-		if(photo!=except&& photo->isSelected())
+	foreach (Photo*photo,photos){
+		if(photo!=except&&photo->isSelected())
 			photo->setSelected(false);
 	}
 }
 
 void RoomScene::doTimeout()
 {
-	switch (ClientInstance->getStatus()& Client::ClientStatusBasicMask){
+	switch (ClientInstance->getStatus()&Client::ClientStatusBasicMask){
 	case Client::Playing: {
 		discard_button->click();
 		break;
@@ -2683,7 +2673,7 @@ void RoomScene::doTimeout()
 		break;
 	}
 	case Client::AskForArrangement: {
-		arrange_items << down_generals.mid(0,3 - arrange_items.length());
+		arrange_items << down_generals.mid(0,3-arrange_items.length());
 		finishArrange();
 	}
 	default:
@@ -2699,14 +2689,94 @@ void RoomScene::showPromptBox()
 
 void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 {
-	foreach (QSanSkillButton *button,m_skillButtons){
-		const ViewAsSkill *vsSkill = button->getViewAsSkill();
+	if(Self->property("onsole_target").toString()!=onsole_target){
+		onsole_target = Self->property("onsole_target").toString();
+		QList<Photo*>photos2;
+		if(onsole_target.isEmpty()){
+			ClientPlayer*self = ClientInstance->getPlayer(Self->tag["onsoleFrom"].toString());
+			item2player.insert(dashboard,self);
+			dashboard->setPlayer(self);
+			for (int i = 0;i < photos.length();i++){
+				if(photos[i]->getPlayer()==self){
+					photos[i]->setPlayer(Self);
+					item2player.insert(photos[i],Self);
+					Self = self;
+					photos[i]->repaintAll(true);
+				}
+			}
+			dashboard->repaintAll(true);
+			foreach (QSanSkillButton*button,m_skillButtons){
+				dashboard->removeSkillButton(button->objectName());
+				m_skillButtons.removeAll(button);
+				button->deleteLater();
+			}
+			int n = -1;
+			updateSkillButtons();
+			foreach (const ClientPlayer*cp,ClientInstance->getPlayers()){
+				if(cp==Self) n = 0;
+				else if(n==0){
+					for (int i = 0;i < photos.length();i++){
+						if(photos[i]->getPlayer()==cp)
+							photos2 << photos[i];
+					}
+				}
+			}
+			foreach (const ClientPlayer*cp,ClientInstance->getPlayers()){
+				if(cp==Self) break;
+				for (int i = 0;i < photos.length();i++){
+					if(photos[i]->getPlayer()==cp)
+						photos2 << photos[i];
+				}
+			}
+		}else{
+			ClientPlayer*player = ClientInstance->getPlayer(onsole_target);
+			player->tag["onsoleFrom"] = Self->objectName();
+			item2player.insert(dashboard,player);
+			dashboard->setPlayer(player);
+			for (int i = 0;i < photos.length();i++){//swapItemsAt
+				if(photos[i]->getPlayer()==player){
+					item2player.insert(photos[i],Self);
+					photos[i]->setPlayer(Self);
+					Self = player;
+					photos[i]->repaintAll(true);
+				}
+			}
+			dashboard->repaintAll(true);
+			foreach (QSanSkillButton*button,m_skillButtons){
+				dashboard->removeSkillButton(button->objectName());
+				m_skillButtons.removeAll(button);
+				button->deleteLater();
+			}
+			int n = -1;
+			updateSkillButtons();
+			foreach (const ClientPlayer*cp,ClientInstance->getPlayers()){
+				if(cp==Self) n = 0;
+				else if(n==0){
+					for (int i = 0;i < photos.length();i++){
+						if(photos[i]->getPlayer()==cp)
+							photos2 << photos[i];
+					}
+				}
+			}
+			foreach (const ClientPlayer*cp,ClientInstance->getPlayers()){
+				if(cp==Self) break;
+				for (int i = 0;i < photos.length();i++){
+					if(photos[i]->getPlayer()==cp)
+						photos2 << photos[i];
+				}
+			}
+		}
+		photos = photos2;
+		updateTable();
+	}
+	foreach (QSanSkillButton*button,m_skillButtons){
+		const ViewAsSkill*vsSkill = button->getViewAsSkill();
 		if(vsSkill){
 			QString pattern = Sanguosha->getCurrentCardUsePattern();
 			CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
 			if(newStatus==Client::Playing){
 				reason = CardUseStruct::CARD_USE_REASON_PLAY;
-				QDialog *dialog = button->getSkill()->getDialog();
+				QDialog*dialog = button->getSkill()->getDialog();
 				if(dialog&&dialog->parent()!=main_window){
 					dialog->setParent(main_window,Qt::Dialog);
 					connect(button,SIGNAL(skill_activated()),dialog,SLOT(popup()));
@@ -2716,7 +2786,7 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 					if(dialog->objectName()=="qice")
 						connect(dialog,SIGNAL(onButtonClick()),dashboard,SLOT(selectAll()));
 				}
-			} else if((newStatus& Client::ClientStatusBasicMask)==Client::Responding){
+			} else if((newStatus&Client::ClientStatusBasicMask)==Client::Responding){
 				if(newStatus==Client::RespondingUse)
 					reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
 				else{
@@ -2725,11 +2795,9 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 						reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
 				}
 			}
-			button->setEnabled(!pattern.endsWith("!")&&vsSkill->isAvailable(Self,reason,pattern));
-		} else {
-			const Skill *skill = button->getSkill();
-			button->setEnabled(skill->getFrequency(Self)==Skill::Wake&&Self->getMark(skill->objectName())>0);
-		}
+			button->setEnabled(/*!pattern.endsWith("!")&&*/vsSkill->isAvailable(Self,reason,pattern));
+		} else
+			button->setEnabled(button->getSkill()->getFrequency(Self)==Skill::Wake&&Self->getMark(button->objectName())>0);
 	}
 
 	_m_superDragStarted = false;
@@ -2739,10 +2807,10 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 		ClientInstance->save(path+"/debug.txt");
 	}
 
-	switch (newStatus& Client::ClientStatusBasicMask){
+	switch (newStatus&Client::ClientStatusBasicMask){
 	case Client::NotActive: {
 		if(oldStatus==Client::ExecDialog){
-			if(m_choiceDialog!=nullptr&& m_choiceDialog->isVisible())
+			if(m_choiceDialog!=nullptr&&m_choiceDialog->isVisible())
 				m_choiceDialog->hide();
 		} else if(oldStatus==Client::AskForGuanxing||oldStatus==Client::AskForGongxin){
 			guanxing_x_box->clear();
@@ -2763,7 +2831,6 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 			dashboard->stopPending();
 
 		dashboard->hideProgressBar();
-
 		break;
 	}
 	case Client::Responding: {
@@ -2778,22 +2845,22 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 		if(rx.exactMatch(pattern)){
 			QString skill_name = rx.capturedTexts().at(1);
 			if(skill_name.endsWith("!")) skill_name.chop(1);
-			const ViewAsSkill *skill = Sanguosha->getViewAsSkill(skill_name);
+			const ViewAsSkill*skill = Sanguosha->getViewAsSkill(skill_name);
 			if(skill){
 				CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_RESPONSE;
 				if(newStatus==Client::RespondingUse) reason = CardUseStruct::CARD_USE_REASON_RESPONSE_USE;
-				Self->addMark("ViewAsSkill_" + skill_name + "Effect");
+				Self->addMark("ViewAsSkill_"+skill_name+"Effect");
 				bool available = skill->isAvailable(Self,reason,pattern);
-				Self->removeMark("ViewAsSkill_" + skill_name + "Effect");
+				Self->removeMark("ViewAsSkill_"+skill_name+"Effect");
 				if(!available){
 					ClientInstance->onPlayerResponseCard(nullptr);
 					return;
 				}
-				foreach (QSanSkillButton *button,m_skillButtons){
+				foreach (QSanSkillButton*button,m_skillButtons){
 					if(button->getViewAsSkill()!=skill) continue;
 					if(skill->isAvailable(Self,reason,pattern)){
 						button->click();
-						QDialog *dialog = button->getSkill()->getDialog();
+						QDialog*dialog = button->getSkill()->getDialog();
 						if(dialog&&dialog->parent()!=main_window){
 							dialog->setParent(main_window,Qt::Dialog);
 							connect(button,SIGNAL(skill_activated()),dialog,SLOT(popup()));
@@ -2807,7 +2874,7 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 					break;
 				}
 				dashboard->startPending(skill);
-				if(skill->inherits("OneCardViewAsSkill")&& Config.EnableIntellectualSelection)
+				if(skill->inherits("OneCardViewAsSkill")&&Config.EnableIntellectualSelection)
 					dashboard->selectOnlyCard();
 			}
 		} else {
@@ -2836,7 +2903,6 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 
 		showorpindian_skill->setPattern(Sanguosha->currentRoomState()->getCurrentCardUsePattern());
 		dashboard->startPending(showorpindian_skill);
-
 		break;
 	}
 	case Client::Playing: {
@@ -2877,16 +2943,16 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 		QString skill_name = ClientInstance->getSkillNameToInvoke();
 		if(skill_name=="shefu_cancel"){
 			QString data = ClientInstance->getSkillNameToInvokeData().split(":").last();
-			if(m_ShefuAskState==ShefuAskNone||(m_ShefuAskState==ShefuAskNecessary&& Self->getMark("Shefu_" + data)==0)){
+			if(m_ShefuAskState==ShefuAskNone||(m_ShefuAskState==ShefuAskNecessary&&Self->getMark("Shefu_"+data)==0)){
 				ClientInstance->onPlayerInvokeSkill(false);
 				return;
 			}
 		}
 		dashboard->highlightEquip(skill_name,true);
-		foreach (QSanSkillButton *button,m_skillButtons){
+		foreach (QSanSkillButton*button,m_skillButtons){
 			if(button->getSkill()->objectName()==skill_name){
 				if(button->getStyle()==QSanSkillButton::S_STYLE_TOGGLE
-					&& button->isEnabled()&& button->isDown()){
+					&&button->isEnabled()&&button->isDown()){
 					ClientInstance->onPlayerInvokeSkill(true);
 					return;
 				}
@@ -2908,7 +2974,6 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 
 		choose_skill->setPlayerNames(ClientInstance->players_to_choose,ClientInstance->choose_max_num,ClientInstance->choose_min_num);
 		dashboard->startPending(choose_skill);
-
 		break;
 	}
 	case Client::AskForAG: {
@@ -2921,7 +2986,6 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 		showPromptBox();
 
 		card_container->startChoose();
-
 		break;
 	}
 	case Client::AskForYiji: {
@@ -2934,21 +2998,18 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 		dashboard->startPending(yiji_skill);
 
 		showPromptBox();
-
 		break;
 	}
 	case Client::AskForGuanxing: {
 		ok_button->setEnabled(true);
 		cancel_button->setEnabled(false);
 		discard_button->setEnabled(false);
-
 		break;
 	}
 	case Client::AskForGongxin: {
 		ok_button->setEnabled(true);
 		cancel_button->setEnabled(false);
 		discard_button->setEnabled(false);
-
 		break;
 	}
 	case Client::AskForGeneralTaken:
@@ -2956,18 +3017,17 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 		ok_button->setEnabled(false);
 		cancel_button->setEnabled(false);
 		discard_button->setEnabled(false);
-
 		break;
 	}
 	}
-	if(newStatus!=oldStatus&& newStatus!=Client::Playing&& newStatus!=Client::NotActive)
+	if(newStatus!=oldStatus&&newStatus!=Client::Playing&&newStatus!=Client::NotActive)
 		QApplication::alert(QApplication::focusWidget());
 
 	if(ServerInfo.OperationTimeout<1)
 		return;
 
 	// do timeout
-	if(newStatus!=Client::NotActive&& newStatus!=oldStatus){
+	if(newStatus!=Client::NotActive&&newStatus!=oldStatus){
 		QApplication::alert(main_window);
 		connect(dashboard,SIGNAL(progressBarTimedOut()),this,SLOT(doTimeout()));
 		dashboard->showProgressBar(ClientInstance->getCountdown());
@@ -2976,18 +3036,18 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 
 void RoomScene::onSkillDeactivated()
 {
-	const ViewAsSkill *current = dashboard->currentSkill();
+	const ViewAsSkill*current = dashboard->currentSkill();
 	if(current) cancel_button->click();
 }
 
 void RoomScene::onSkillActivated()
 {
-	QSanSkillButton *button = qobject_cast<QSanSkillButton *>(sender());
-	const ViewAsSkill *skill = nullptr;
+	QSanSkillButton*button = qobject_cast<QSanSkillButton*>(sender());
+	const ViewAsSkill*skill = nullptr;
 	if(button)
 		skill = button->getViewAsSkill();
 	else {
-		QDialog *dialog = qobject_cast<QDialog *>(sender());
+		QDialog*dialog = qobject_cast<QDialog*>(sender());
 		if(dialog) skill = Sanguosha->getViewAsSkill(dialog->objectName());
 	}
 
@@ -2996,26 +3056,26 @@ void RoomScene::onSkillActivated()
 		//ok_button->setEnabled(false);
 		cancel_button->setEnabled(true);
 
-		const Card *card = dashboard->pendingCard();
-		if(card&& card->targetFixed()&& card->isAvailable(Self)){
+		const Card*card = dashboard->pendingCard();
+		if(card&&card->targetFixed()&&card->isAvailable(Self)){
 			if(!skill->inherits("ZeroCardViewAsSkill")){
-				foreach (const Card *c,Self->getKnownCards()){
-					if(skill->viewFilter(QList<const Card *>(),c))
+				foreach (const Card*c,Self->getKnownCards()){
+					if(skill->viewFilter(QList<const Card*>(),c))
 						return;
 				}
-				foreach (const Card *c,Self->getEquips()){
-					if(skill->viewFilter(QList<const Card *>(),c))
+				foreach (const Card*c,Self->getEquips()){
+					if(skill->viewFilter(QList<const Card*>(),c))
 						return;
 				}
 				foreach (const QString&name,dashboard->getPileExpanded()){
 					foreach(int id,Self->getPile(name)){
-						if(skill->viewFilter(QList<const Card *>(),Sanguosha->getCard(id)))
+						if(skill->viewFilter(QList<const Card*>(),Sanguosha->getCard(id)))
 							return;
 					}
 				}
 			}
 			useSelectedCard();
-		} else if(skill->inherits("OneCardViewAsSkill")&& Config.EnableIntellectualSelection&& !skill->getDialog())
+		} else if(skill->inherits("OneCardViewAsSkill")&&Config.EnableIntellectualSelection&&!skill->getDialog())
 			dashboard->selectOnlyCard(ClientInstance->getStatus()==Client::Playing);
 	}
 }
@@ -3034,15 +3094,58 @@ void RoomScene::doOkButton()
 	if(!ok_button->isEnabled()) return;
 	if(card_container->retained()) card_container->clear();
 	useSelectedCard();
+	if(onsole_target!=""){
+		onsole_target = "";
+		ClientPlayer*self = ClientInstance->getPlayer(Self->tag["onsoleFrom"].toString());
+		dashboard->setPlayer(self);
+		item2player.insert(dashboard,self);
+		for (int i = 0;i < photos.length();i++){
+			if(photos[i]->getPlayer()==self){
+				photos[i]->setPlayer(Self);
+				item2player.insert(photos[i],Self);
+				Self = self;
+				photos[i]->repaintAll(true);
+			}
+		}
+		dashboard->repaintAll(true);
+		foreach (QSanSkillButton*button,m_skillButtons){
+			dashboard->removeSkillButton(button->objectName());
+			m_skillButtons.removeAll(button);
+			button->deleteLater();
+		}
+		updateSkillButtons();
+		int n = -1;
+		QList<Photo*>photos2;
+		foreach (const ClientPlayer*cp,ClientInstance->getPlayers()){
+			if(cp==Self) n = 0;
+			else if(n==0){
+				for (int i = 0;i < photos.length();i++){
+					if(photos[i]->getPlayer()==cp){
+						photos2 << photos[i];
+					}
+				}
+			}
+		}
+		foreach (const ClientPlayer*cp,ClientInstance->getPlayers()){
+			if(cp==Self) break;
+			for (int i = 0;i < photos.length();i++){
+				if(photos[i]->getPlayer()==cp){
+					photos2 << photos[i];
+				}
+			}
+		}
+		photos = photos2;
+		updateTable();
+	}
 }
 
 void RoomScene::doCancelButton()
 {
 	if(card_container->retained()) card_container->clear();
-	switch (ClientInstance->getStatus()& Client::ClientStatusBasicMask){
+	switch (ClientInstance->getStatus()&Client::ClientStatusBasicMask){
 	case Client::Playing: {
 		dashboard->skillButtonDeactivated();
-		const ViewAsSkill *skill = dashboard->currentSkill();
+		const ViewAsSkill*skill = dashboard->currentSkill();
 		dashboard->unselectAll();
 		if(skill) cancelViewAsSkill();
 		else dashboard->stopPending();
@@ -3052,18 +3155,15 @@ void RoomScene::doCancelButton()
 	case Client::Responding: {
 		dashboard->skillButtonDeactivated();
 		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
-		if(pattern.isEmpty()) return;
-
+		if(pattern.isEmpty()) break;
 		dashboard->unselectAll();
-
 		if(!pattern.startsWith("@")){
-			const ViewAsSkill *skill = dashboard->currentSkill();
+			const ViewAsSkill*skill = dashboard->currentSkill();
 			if(skill&&!skill->inherits("ResponseSkill")){
 				cancelViewAsSkill();
 				break;
 			}
 		}
-
 		prompt_box->disappear();
 		dashboard->stopPending();
 		ClientInstance->onPlayerResponseCard(nullptr);
@@ -3103,7 +3203,7 @@ void RoomScene::doCancelButton()
 	case Client::AskForPlayerChoose: {
 		prompt_box->disappear();
 		dashboard->stopPending();
-		ClientInstance->onPlayerChoosePlayer(QList<const Player *>());
+		ClientInstance->onPlayerChoosePlayer(QList<const Player*>());
 		break;
 	}
 	case Client::AskForAG: {
@@ -3114,16 +3214,101 @@ void RoomScene::doCancelButton()
 	default:
 		break;
 	}
+	if(onsole_target!=""){
+		onsole_target = "";
+		ClientPlayer*self = ClientInstance->getPlayer(Self->tag["onsoleFrom"].toString());
+		dashboard->setPlayer(self);
+		item2player.insert(dashboard,self);
+		for (int i = 0;i < photos.length();i++){
+			if(photos[i]->getPlayer()==self){
+				photos[i]->setPlayer(Self);
+				item2player.insert(photos[i],Self);
+                Self = self;
+				photos[i]->repaintAll(true);
+			}
+		}
+		dashboard->repaintAll(true);
+		foreach (QSanSkillButton*button,m_skillButtons){
+			dashboard->removeSkillButton(button->objectName());
+			m_skillButtons.removeAll(button);
+			button->deleteLater();
+		}
+		updateSkillButtons();
+		int n = -1;
+		QList<Photo*>photos2;
+		foreach (const ClientPlayer*cp,ClientInstance->getPlayers()){
+			if(cp==Self) n = 0;
+			else if(n==0){
+				for (int i = 0;i < photos.length();i++){
+					if(photos[i]->getPlayer()==cp){
+						photos2 << photos[i];
+					}
+				}
+			}
+		}
+		foreach (const ClientPlayer*cp,ClientInstance->getPlayers()){
+			if(cp==Self) break;
+			for (int i = 0;i < photos.length();i++){
+				if(photos[i]->getPlayer()==cp){
+					photos2 << photos[i];
+				}
+			}
+		}
+		photos = photos2;
+		updateTable();
+	}
 }
 
 void RoomScene::doDiscardButton()
 {
 	dashboard->stopPending();
 	dashboard->unselectAll();
-
 	if(card_container->retained()) card_container->clear();
 	if(ClientInstance->getStatus()==Client::Playing)
 		ClientInstance->onPlayerResponseCard(nullptr);
+	if(onsole_target!=""){
+		onsole_target = "";
+		ClientPlayer*self = ClientInstance->getPlayer(Self->tag["onsoleFrom"].toString());
+		dashboard->setPlayer(self);
+		item2player.insert(dashboard,self);
+		for (int i = 0;i < photos.length();i++){
+			if(photos[i]->getPlayer()==self){
+				photos[i]->setPlayer(Self);
+				item2player.insert(photos[i],Self);
+				Self = self;
+				photos[i]->repaintAll(true);
+			}
+		}
+		dashboard->repaintAll(true);
+		foreach (QSanSkillButton*button,m_skillButtons){
+			dashboard->removeSkillButton(button->objectName());
+			m_skillButtons.removeAll(button);
+			button->deleteLater();
+		}
+		updateSkillButtons();
+		int n = -1;
+		QList<Photo*>photos2;
+		foreach (const ClientPlayer*cp,ClientInstance->getPlayers()){
+			if(cp==Self) n = 0;
+			else if(n==0){
+				for (int i = 0;i < photos.length();i++){
+					if(photos[i]->getPlayer()==cp){
+						photos2 << photos[i];
+					}
+				}
+			}
+		}
+		foreach (const ClientPlayer*cp,ClientInstance->getPlayers()){
+			if(cp==Self) break;
+			for (int i = 0;i < photos.length();i++){
+				if(photos[i]->getPlayer()==cp){
+					photos2 << photos[i];
+				}
+			}
+		}
+		photos = photos2;
+		updateTable();
+	}
 }
 
 void RoomScene::hideAvatars()
@@ -3141,10 +3326,10 @@ void RoomScene::startInXs()
 void RoomScene::changeHp(const QString&who,int delta,int nature,int losthj)
 {
 	// update
-	Photo *photo = name2photo.value(who,nullptr);
+	Photo*photo = name2photo.value(who,nullptr);
 	if(photo) photo->updateHp();
 	else dashboard->update();
-	ClientPlayer *player = ClientInstance->getPlayer(who);
+	ClientPlayer*player = ClientInstance->getPlayer(who);
 	if(delta <= 0){
 		if(losthj>0)
 			Sanguosha->playSystemAudioEffect("hujia");
@@ -3189,7 +3374,7 @@ void RoomScene::changeMaxHp(const QString&who,int delta)
 	if(delta < 0)
 		Sanguosha->playSystemAudioEffect("maxhplost");
 
-	ClientPlayer *player = ClientInstance->getPlayer(who);
+	ClientPlayer*player = ClientInstance->getPlayer(who);
 
 	log_box->appendLog("#GetHp",who,QStringList(),"",QString::number(player->getHp()),QString::number(player->getMaxHp()));
 }
@@ -3201,13 +3386,13 @@ void RoomScene::onStandoff()
 	freeze();
 	Sanguosha->playSystemAudioEffect("standoff");
 
-	QDialog *dialog = new QDialog(main_window);
+	QDialog*dialog = new QDialog(main_window);
 	dialog->resize(500,600);
 	dialog->setWindowTitle(tr("Standoff"));
 
-	QVBoxLayout *layout = new QVBoxLayout;
+	QVBoxLayout*layout = new QVBoxLayout;
 
-	QTableWidget *table = new QTableWidget;
+	QTableWidget*table = new QTableWidget;
 	fillTable(table,ClientInstance->getPlayers());
 
 	layout->addWidget(table);
@@ -3229,7 +3414,7 @@ void RoomScene::onGameOver()
 	QString win_effect = "audio/system/lose.ogg";
 	if(victory){
 		win_effect = "audio/system/win.ogg";
-		foreach (const Player *player,ClientInstance->getPlayers()){
+		foreach (const Player*player,ClientInstance->getPlayers()){
 			if(!(player->isAlive()&&player->property("win").toBool())) continue;
 			if(Sanguosha->playAudioEffect("audio/win/"+player->getGeneralName()+".ogg")){
 #ifdef AUDIO_SUPPORT
@@ -3245,31 +3430,31 @@ void RoomScene::onGameOver()
 		}
 	}
 	Sanguosha->playAudioEffect(win_effect);
-	QDialog *dialog = new QDialog(main_window);
+	QDialog*dialog = new QDialog(main_window);
 	dialog->resize(800,600);
 	dialog->setWindowTitle(victory ? tr("Victory") : tr("Failure"));
 
-	QGroupBox *winner_box = new QGroupBox(tr("Winner(s)"));
-	QGroupBox *loser_box = new QGroupBox(tr("Loser(s)"));
+	QGroupBox*winner_box = new QGroupBox(tr("Winner(s)"));
+	QGroupBox*loser_box = new QGroupBox(tr("Loser(s)"));
 
-	QTableWidget *winner_table = new QTableWidget;
-	QTableWidget *loser_table = new QTableWidget;
+	QTableWidget*winner_table = new QTableWidget;
+	QTableWidget*loser_table = new QTableWidget;
 
-	QVBoxLayout *winner_layout = new QVBoxLayout;
+	QVBoxLayout*winner_layout = new QVBoxLayout;
 	winner_layout->addWidget(winner_table);
 	winner_box->setLayout(winner_layout);
 
-	QVBoxLayout *loser_layout = new QVBoxLayout;
+	QVBoxLayout*loser_layout = new QVBoxLayout;
 	loser_layout->addWidget(loser_table);
 	loser_box->setLayout(loser_layout);
 
-	QVBoxLayout *layout = new QVBoxLayout;
+	QVBoxLayout*layout = new QVBoxLayout;
 	layout->addWidget(winner_box);
 	layout->addWidget(loser_box);
 	dialog->setLayout(layout);
 
-	QList<const ClientPlayer *> winner_list,loser_list;
-	foreach (const ClientPlayer *player,ClientInstance->getPlayers()){
+	QList<const ClientPlayer*> winner_list,loser_list;
+	foreach (const ClientPlayer*player,ClientInstance->getPlayers()){
 		if(player->property("win").toBool())
 			winner_list << player;
 		else
@@ -3287,24 +3472,24 @@ void RoomScene::onGameOver()
 	dialog->exec();
 }
 
-void RoomScene::addRestartButton(QDialog *dialog)
+void RoomScene::addRestartButton(QDialog*dialog)
 {
-	dialog->resize(main_window->width() / 2,dialog->height());
+	dialog->resize(main_window->width()/2,dialog->height());
 	bool goto_next = false;
-	if(ServerInfo.GameMode.contains("_mini_")&& Self->property("win").toBool())
+	if(ServerInfo.GameMode.contains("_mini_")&&Self->property("win").toBool())
 		goto_next = (_m_currentStage < Sanguosha->getMiniSceneCounts());
 
-	QPushButton *restart_button = new QPushButton(goto_next ? tr("Next Stage") : tr("Restart Game"));
-	QPushButton *return_button = new QPushButton(tr("Return to main menu"));
-	QHBoxLayout *hlayout = new QHBoxLayout;
+	QPushButton*restart_button = new QPushButton(goto_next ? tr("Next Stage") : tr("Restart Game"));
+	QPushButton*return_button = new QPushButton(tr("Return to main menu"));
+	QHBoxLayout*hlayout = new QHBoxLayout;
 	hlayout->addStretch();
 	hlayout->addWidget(restart_button);
 
-	QPushButton *save_button = new QPushButton(tr("Save record"));
+	QPushButton*save_button = new QPushButton(tr("Save record"));
 	hlayout->addWidget(save_button);
 	hlayout->addWidget(return_button);
 
-	QVBoxLayout *layout = qobject_cast<QVBoxLayout *>(dialog->layout());
+	QVBoxLayout*layout = qobject_cast<QVBoxLayout*>(dialog->layout());
 	if(layout) layout->addLayout(hlayout);
 
 	connect(restart_button,SIGNAL(clicked()),dialog,SLOT(accept()));
@@ -3319,26 +3504,26 @@ void RoomScene::saveReplayRecord()
 {
 	QString filename = QFileDialog::getSaveFileName(main_window,tr("Save replay record"),
 		QStandardPaths::writableLocation(QStandardPaths::HomeLocation),
-		tr("Pure text replay file (*.txt);; Image replay file (*.png)"));
+		tr("Pure text replay file (*.txt);;Image replay file (*.png)"));
 
 	if(!filename.isEmpty()) ClientInstance->save(filename);
 }
 
-ScriptExecutor::ScriptExecutor(QWidget *parent)
+ScriptExecutor::ScriptExecutor(QWidget*parent)
 	: QDialog(parent)
 {
 	setWindowTitle(tr("Script execution"));
-	QVBoxLayout *vlayout = new QVBoxLayout;
+	QVBoxLayout*vlayout = new QVBoxLayout;
 	vlayout->addWidget(new QLabel(tr("Please input the script that should be executed at server side:\n P = you,R = your room")));
 
-	QTextEdit *box = new QTextEdit;
+	QTextEdit*box = new QTextEdit;
 	box->setObjectName("scriptBox");
 	vlayout->addWidget(box);
 
-	QHBoxLayout *hlayout = new QHBoxLayout;
+	QHBoxLayout*hlayout = new QHBoxLayout;
 	hlayout->addStretch();
 
-	QPushButton *ok_button = new QPushButton(tr("OK"));
+	QPushButton*ok_button = new QPushButton(tr("OK"));
 	hlayout->addWidget(ok_button);
 
 	vlayout->addLayout(hlayout);
@@ -3351,7 +3536,7 @@ ScriptExecutor::ScriptExecutor(QWidget *parent)
 
 void ScriptExecutor::doScript()
 {
-	QTextEdit *box = findChild<QTextEdit *>("scriptBox");
+	QTextEdit*box = findChild<QTextEdit*>("scriptBox");
 	if(box==nullptr) return;
 
 	QString script = box->toPlainText();
@@ -3362,7 +3547,7 @@ void ScriptExecutor::doScript()
 	ClientInstance->requestCheatRunScript(script);
 }
 
-DeathNoteDialog::DeathNoteDialog(QWidget *parent)
+DeathNoteDialog::DeathNoteDialog(QWidget*parent)
 	: QDialog(parent)
 {
 	setWindowTitle(tr("Death note"));
@@ -3373,14 +3558,14 @@ DeathNoteDialog::DeathNoteDialog(QWidget *parent)
 	victim = new QComboBox;
 	RoomScene::FillPlayerNames(victim,false);
 
-	QPushButton *ok_button = new QPushButton(tr("OK"));
+	QPushButton*ok_button = new QPushButton(tr("OK"));
 	connect(ok_button,SIGNAL(clicked()),this,SLOT(accept()));
 
-	QFormLayout *layout = new QFormLayout;
+	QFormLayout*layout = new QFormLayout;
 	layout->addRow(tr("Killer"),killer);
 	layout->addRow(tr("Victim"),victim);
 
-	QHBoxLayout *hlayout = new QHBoxLayout;
+	QHBoxLayout*hlayout = new QHBoxLayout;
 	hlayout->addStretch();
 	hlayout->addWidget(ok_button);
 	layout->addRow(hlayout);
@@ -3395,7 +3580,7 @@ void DeathNoteDialog::accept()
 		victim->itemData(victim->currentIndex()).toString());
 }
 
-DamageMakerDialog::DamageMakerDialog(QWidget *parent)
+DamageMakerDialog::DamageMakerDialog(QWidget*parent)
 	: QDialog(parent)
 {
 	setWindowTitle(tr("Damage maker"));
@@ -3423,13 +3608,13 @@ DamageMakerDialog::DamageMakerDialog(QWidget *parent)
 	damage_point->setRange(1,INT_MAX);
 	damage_point->setValue(1);
 
-	QPushButton *ok_button = new QPushButton(tr("OK"));
+	QPushButton*ok_button = new QPushButton(tr("OK"));
 	connect(ok_button,SIGNAL(clicked()),this,SLOT(accept()));
-	QHBoxLayout *hlayout = new QHBoxLayout;
+	QHBoxLayout*hlayout = new QHBoxLayout;
 	hlayout->addStretch();
 	hlayout->addWidget(ok_button);
 
-	QFormLayout *layout = new QFormLayout;
+	QFormLayout*layout = new QFormLayout;
 
 	layout->addRow(tr("Damage source"),damage_source);
 	layout->addRow(tr("Damage target"),damage_target);
@@ -3448,7 +3633,7 @@ void DamageMakerDialog::disableSource()
 	damage_source->setEnabled(nature!="L");
 }
 
-StateEditorDialog::StateEditorDialog(QWidget *parent)
+StateEditorDialog::StateEditorDialog(QWidget*parent)
 	: QDialog(parent)
 {
 	setWindowTitle("状态编辑器");//(tr("State editor"));
@@ -3479,13 +3664,13 @@ StateEditorDialog::StateEditorDialog(QWidget *parent)
 	point->setRange(INT_MIN,INT_MAX);
 	point->setValue(1);
 
-	QPushButton *ok_button = new QPushButton(tr("OK"));
+	QPushButton*ok_button = new QPushButton(tr("OK"));
 	connect(ok_button,SIGNAL(clicked()),this,SLOT(accept()));
-	QHBoxLayout *hlayout = new QHBoxLayout;
+	QHBoxLayout*hlayout = new QHBoxLayout;
 	hlayout->addStretch();
 	hlayout->addWidget(ok_button);
 
-	QFormLayout *layout = new QFormLayout;
+	QFormLayout*layout = new QFormLayout;
 
 	layout->addRow(QString("目标"),target);//tr("Editor target")
 	layout->addRow(QString("类型"),type);//tr("Editor type")
@@ -3495,11 +3680,11 @@ StateEditorDialog::StateEditorDialog(QWidget *parent)
 	setLayout(layout);
 }
 
-void RoomScene::FillPlayerNames(QComboBox *ComboBox,bool add_none)
+void RoomScene::FillPlayerNames(QComboBox*ComboBox,bool add_none)
 {
 	if(add_none) ComboBox->addItem(tr("None"),".");
 	ComboBox->setIconSize(G_COMMON_LAYOUT.m_tinyAvatarSize);
-	foreach (const ClientPlayer *player,ClientInstance->getPlayers()){
+	foreach (const ClientPlayer*player,ClientInstance->getPlayers()){
 		if(!player->getGeneral()) continue;
 		QString general_name = Sanguosha->translate(player->getGeneralName());
 		QPixmap pixmap = G_ROOM_SKIN.getGeneralPixmap(player->getGeneralName(),QSanRoomSkin::S_GENERAL_ICON_SIZE_TINY);
@@ -3535,7 +3720,7 @@ void RoomScene::makeDamage()
 		return;
 	}
 
-	DamageMakerDialog *damage_maker = new DamageMakerDialog(main_window);
+	DamageMakerDialog*damage_maker = new DamageMakerDialog(main_window);
 	damage_maker->exec();
 }
 
@@ -3546,7 +3731,7 @@ void RoomScene::changeState()
 		return;
 	}
 
-	StateEditorDialog *state_editor = new StateEditorDialog(main_window);
+	StateEditorDialog*state_editor = new StateEditorDialog(main_window);
 	state_editor->exec();
 }
 
@@ -3557,7 +3742,7 @@ void RoomScene::makeKilling()
 		return;
 	}
 
-	DeathNoteDialog *dialog = new DeathNoteDialog(main_window);
+	DeathNoteDialog*dialog = new DeathNoteDialog(main_window);
 	dialog->exec();
 }
 
@@ -3569,8 +3754,8 @@ void RoomScene::makeReviving()
 	}
 
 	QStringList items;
-	QList<const ClientPlayer *> victims;
-	foreach (const ClientPlayer *player,ClientInstance->getPlayers()){
+	QList<const ClientPlayer*> victims;
+	foreach (const ClientPlayer*player,ClientInstance->getPlayers()){
 		if(player->isDead()){
 			QString general_name = Sanguosha->translate(player->getGeneralName());
 			items << QString("%1 [%2]").arg(player->screenName()).arg(general_name);
@@ -3594,26 +3779,26 @@ void RoomScene::makeReviving()
 
 void RoomScene::doScript()
 {
-	ScriptExecutor *dialog = new ScriptExecutor(main_window);
+	ScriptExecutor*dialog = new ScriptExecutor(main_window);
 	dialog->exec();
 }
 
 void RoomScene::viewGenerals(const QString&reason,const QStringList&names)
 {
-	QDialog *dialog = new ChooseGeneralDialog(names,main_window,true,Sanguosha->translate(reason));
+	QDialog*dialog = new ChooseGeneralDialog(names,main_window,true,Sanguosha->translate(reason));
 	connect(dialog,SIGNAL(rejected()),dialog,SLOT(deleteLater()));
 	dialog->setParent(main_window,Qt::Dialog);
 	dialog->show();
 }
 
-void RoomScene::fillTable(QTableWidget *table,const QList<const ClientPlayer *>&players)
+void RoomScene::fillTable(QTableWidget*table,const QList<const ClientPlayer*>&players)
 {
 	table->setColumnCount(10);
 	table->setRowCount(players.length());
 	table->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
 	RecAnalysis record(ClientInstance->getReplayPath());
-	QMap<QString,PlayerRecordStruct *> record_map = record.getRecordMap();
+	QMap<QString,PlayerRecordStruct*> record_map = record.getRecordMap();
 
 	static QStringList labels;
 	if(labels.isEmpty()){
@@ -3631,10 +3816,10 @@ void RoomScene::fillTable(QTableWidget *table,const QList<const ClientPlayer *>&
 	table->setHorizontalHeaderLabels(labels);
 	table->setSelectionBehavior(QTableWidget::SelectRows);
 
-	for (int i = 0; i < players.length(); i++){
-		const ClientPlayer *player = players[i];
+	for (int i = 0;i < players.length();i++){
+		const ClientPlayer*player = players[i];
 
-		QTableWidgetItem *item = new QTableWidgetItem;
+		QTableWidgetItem*item = new QTableWidgetItem;
 		item->setText(player->getLogName());
 		item->setTextAlignment(Qt::AlignCenter);
 		table->setItem(i,0,item);
@@ -3669,10 +3854,10 @@ void RoomScene::fillTable(QTableWidget *table,const QList<const ClientPlayer *>&
 			} else if(ServerInfo.GameMode=="04_1v3"){
 				int seat = player->getSeat();
 				switch (seat){
-				case 1: role = "lvbu"; break;
-				case 2: role = "vanguard"; break;
-				case 3: role = "mainstay"; break;
-				case 4: role = "general"; break;
+				case 1: role = "lvbu";break;
+				case 2: role = "vanguard";break;
+				case 3: role = "mainstay";break;
+				case 4: role = "general";break;
 				}
 			} else if(ServerInfo.GameMode=="02_1v1"){
 				if(role=="lord")
@@ -3683,7 +3868,7 @@ void RoomScene::fillTable(QTableWidget *table,const QList<const ClientPlayer *>&
 			item->setText(Sanguosha->translate(role));
 		}
 		if(!player->isAlive())
-			item->setFlags(item->flags()& ~Qt::ItemIsEnabled);
+			item->setFlags(item->flags()&~Qt::ItemIsEnabled);
 		item->setTextAlignment(Qt::AlignCenter);
 		table->setItem(i,2,item);
 
@@ -3692,7 +3877,7 @@ void RoomScene::fillTable(QTableWidget *table,const QList<const ClientPlayer *>&
 		item->setTextAlignment(Qt::AlignCenter);
 		table->setItem(i,3,item);
 
-		PlayerRecordStruct *rec = record_map.value(player->objectName());
+		PlayerRecordStruct*rec = record_map.value(player->objectName());
 		if(!rec) return;
 		item = new QTableWidgetItem;
 		item->setText(QString::number(rec->m_recover));
@@ -3723,7 +3908,7 @@ void RoomScene::fillTable(QTableWidget *table,const QList<const ClientPlayer *>&
 		QStringList handcards;
 		foreach(const Card*h,player->getHandcards())
 			handcards << h->getLogName();
-		QString handcard = handcards.join(",");//QString::fromUtf8(QByteArray::fromBase64(player->property("last_handcards").toString().toLatin1()));
+		QString handcard = handcards.join(",");
 		handcard.replace("<img src='image/system/log/spade.png' height=12/>",tr("Spade"));
 		handcard.replace("<img src='image/system/log/heart.png' height=12/>",tr("Heart"));
 		handcard.replace("<img src='image/system/log/club.png' height=12/>",tr("Club"));
@@ -3733,15 +3918,15 @@ void RoomScene::fillTable(QTableWidget *table,const QList<const ClientPlayer *>&
 		table->setItem(i,9,item);
 	}
 
-	for (int i = 2; i < 10; i++)
+	for (int i = 2;i < 10;i++)
 		table->resizeColumnToContents(i);
 }
 
 void RoomScene::updateAreas(const QString&who)
 {
-	ClientPlayer *player = ClientInstance->getPlayer(who);
+	ClientPlayer*player = ClientInstance->getPlayer(who);
 	if(player){
-		PlayerCardContainer *container = (PlayerCardContainer *)_getGenericCardContainer(Player::PlaceHand,player);
+		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		container->_updateEquips();
 		container->updateDelayedTricks();
 	}
@@ -3750,7 +3935,7 @@ void RoomScene::updateAreas(const QString&who)
 void RoomScene::killPlayer(const QString&who)
 {
 	m_roomMutex.lock();
-	const General *general = nullptr;
+	const General*general = nullptr;
 	if(who==Self->objectName()){
 		dashboard->stopHuaShen();
 		dashboard->killPlayer();
@@ -3759,10 +3944,10 @@ void RoomScene::killPlayer(const QString&who)
 		item2player.remove(dashboard);
 		if(ServerInfo.GameMode=="02_1v1")
 			self_box->killPlayer(general->objectName());/*
-		foreach (const Skill *skill,Self->getVisibleSkills())
+		foreach (const Skill*skill,Self->getVisibleSkills())
 			detachSkill(skill->objectName());*/
 	} else {
-		Photo *photo = name2photo[who];
+		Photo*photo = name2photo[who];
 		photo->stopHuaShen();
 		photo->killPlayer();
 		photo->setFrame(Photo::S_FRAME_NO_FRAME);
@@ -3772,7 +3957,7 @@ void RoomScene::killPlayer(const QString&who)
 		if(ServerInfo.GameMode=="02_1v1")
 			enemy_box->killPlayer(general->objectName());
 	}
-	if(Config.EnableEffects&& Config.EnableLastWord&& !Self->hasFlag("marshalling"))
+	if(Config.EnableEffects&&Config.EnableLastWord&&!Self->hasFlag("marshalling"))
 		general->lastWord();
 	m_roomMutex.unlock();
 }
@@ -3785,23 +3970,23 @@ void RoomScene::revivePlayer(const QString&who)
 		updateSkillButtons();
 		//dashboard->updateAvatarTooltip();
 	} else {
-		Photo *photo = name2photo[who];
+		Photo*photo = name2photo[who];
 		photo->revivePlayer();
 		item2player.insert(photo,photo->getPlayer());
 		//photo->updateAvatarTooltip();
 	}
 }
 
-void RoomScene::takeAmazingGrace(ClientPlayer *taker,int card_id,bool move_cards)
+void RoomScene::takeAmazingGrace(ClientPlayer*taker,int card_id,bool move_cards)
 {
 	m_tablePile->clear();
 
 	card_container->m_currentPlayer = taker;
-	CardItem *copy = card_container->removeCardItems(QList<int>()<<card_id,Player::PlaceHand).first();
+	CardItem*copy = card_container->removeCardItems(QList<int>()<<card_id,Player::PlaceHand).first();
 	if(copy==nullptr) return;
 
 	if(taker){
-		GenericCardContainer *container = _getGenericCardContainer(Player::PlaceHand,taker);
+		GenericCardContainer*container = _getGenericCardContainer(Player::PlaceHand,taker);
 		bringToFront(container);
 		if(move_cards){
 			log_box->appendLog("$TakeAG",taker->objectName(),QStringList(),QString::number(card_id));
@@ -3810,7 +3995,7 @@ void RoomScene::takeAmazingGrace(ClientPlayer *taker,int card_id,bool move_cards
 			move.from_place = Player::PlaceWuGu;
 			move.to_place = Player::PlaceHand;
 			move.to = taker;
-			container->addCardItems(QList<CardItem *>()<<copy,move);
+			container->addCardItems(QList<CardItem*>()<<copy,move);
 			return;
 		}
 	}
@@ -3819,16 +4004,16 @@ void RoomScene::takeAmazingGrace(ClientPlayer *taker,int card_id,bool move_cards
 
 void RoomScene::showCard(const QString&player_name,QList<int> card_ids)
 {
-	Player *player = ClientInstance->getPlayer(player_name);
+	Player*player = ClientInstance->getPlayer(player_name);
 
-	GenericCardContainer *container = _getGenericCardContainer(Player::PlaceHand,player);
-	QList<CardItem *> card_items = container->cloneCardItems(card_ids);
+	GenericCardContainer*container = _getGenericCardContainer(Player::PlaceHand,player);
+	QList<CardItem*> card_items = container->cloneCardItems(card_ids);
 	bringToFront(m_tablePile);
 	CardsMoveStruct move;
 	move.from_place = Player::PlaceHand;
 	move.to_place = Player::PlaceTable;
 	move.reason = CardMoveReason(CardMoveReason::S_REASON_DEMONSTRATE,player_name);
-	foreach (CardItem *card_item,card_items)
+	foreach (CardItem*card_item,card_items)
 		card_item->setFootnote(_translateMovement(move));
 	m_tablePile->addCardItems(card_items,move);
 
@@ -3837,20 +4022,20 @@ void RoomScene::showCard(const QString&player_name,QList<int> card_ids)
 
 void RoomScene::chooseSkillButton()
 {
-	QList<QSanSkillButton *> enabled_buttons;
-	foreach (QSanSkillButton *btn,m_skillButtons){
+	QList<QSanSkillButton*> enabled_buttons;
+	foreach (QSanSkillButton*btn,m_skillButtons){
 		if(btn->isEnabled()) enabled_buttons << btn;
 	}
 
 	if(enabled_buttons.isEmpty()) return;
 
-	QDialog *dialog = new QDialog(main_window);
+	QDialog*dialog = new QDialog(main_window);
 	dialog->setWindowTitle(tr("Select skill"));
 
-	QVBoxLayout *layout = new QVBoxLayout;
+	QVBoxLayout*layout = new QVBoxLayout;
 
-	foreach (QSanSkillButton *btn,enabled_buttons){
-		QCommandLinkButton *button = new QCommandLinkButton(Sanguosha->translate(btn->getSkill()->objectName()));
+	foreach (QSanSkillButton*btn,enabled_buttons){
+		QCommandLinkButton*button = new QCommandLinkButton(Sanguosha->translate(btn->getSkill()->objectName()));
 		connect(button,SIGNAL(clicked()),btn,SLOT(click()));
 		connect(button,SIGNAL(clicked()),dialog,SLOT(accept()));
 		layout->addWidget(button);
@@ -3862,10 +4047,10 @@ void RoomScene::chooseSkillButton()
 
 void RoomScene::attachSkill(const QString&skill_name)
 {
-	const Skill *skill = Sanguosha->getSkill(skill_name);
-	//if(skill&& !Self->hasSkill(skill_name,true))  如果不添加的话，再变身一次就没这些图标了
+	const Skill*skill = Sanguosha->getSkill(skill_name);
+	//if(skill&&!Self->hasSkill(skill_name,true))  如果不添加的话，再变身一次就没这些图标了
 	if(skill){
-		if(skill->isLordSkill()&& !Self->isLord()) return;
+		if(skill->isLordSkill()&&!Self->isLord()) return;
 		addSkillButton(skill);
 	}
 }
@@ -3874,8 +4059,8 @@ void RoomScene::detachSkill(const QString&skill_name)
 {
 	// for all the skills has a ViewAsSkill Effect { Client::setMark(const Json::Value&) }
 	// this is a DIRTY HACK!!! for we should prevent the ViewAsSkill button been removed temporily by duanchang
-	if(Self&& Self->getMark("ViewAsSkill_" + skill_name + "Effect") > 0) return;
-	QSanSkillButton *btn = dashboard->removeSkillButton(skill_name);
+	if(Self&&Self->getMark("ViewAsSkill_"+skill_name+"Effect") > 0) return;
+	QSanSkillButton*btn = dashboard->removeSkillButton(skill_name);
 	if(!btn) return;//be care LordSkill and SPConvertSkill
 	m_skillButtons.removeAll(btn);
 	btn->deleteLater();
@@ -3883,13 +4068,13 @@ void RoomScene::detachSkill(const QString&skill_name)
 
 void RoomScene::updateSkill(const QString&skill_name)
 {
-	foreach(QSanSkillButton *button,m_skillButtons){
+	foreach(QSanSkillButton*button,m_skillButtons){
 		if(button->getSkill()->objectName()==skill_name)
 			button->setToolTip(button->getSkill()->getDescription(Self));
 	}/*
 	bool effectMark = false;
-	QString effectMarkName = "ViewAsSkill_" + skill_name + "Effect"; // Be care!! Before using RoomScene::detachSkill to remove the skill button,we should guarentee this mark doesn't exist
-	if(Self&& Self->getMark(effectMarkName) > 0){
+	QString effectMarkName = "ViewAsSkill_"+skill_name+"Effect";// Be care!! Before using RoomScene::detachSkill to remove the skill button,we should guarentee this mark doesn't exist
+	if(Self&&Self->getMark(effectMarkName) > 0){
 		Self->setMark(effectMarkName,0);
 		effectMark = true;
 	}
@@ -3902,19 +4087,19 @@ void RoomScene::updateSkill(const QString&skill_name)
 
 void RoomScene::viewDistance()
 {
-	DistanceViewDialog *dialog = new DistanceViewDialog(main_window);
+	DistanceViewDialog*dialog = new DistanceViewDialog(main_window);
 	dialog->show();
 }
 
 void RoomScene::viewMaxCards()
 {
-	MaxCardsViewDialog *dialog = new MaxCardsViewDialog(main_window);
+	MaxCardsViewDialog*dialog = new MaxCardsViewDialog(main_window);
 	dialog->show();
 }
 
 void RoomScene::speak()
 {
-	if(game_started&& ServerInfo.DisableChat)
+	if(game_started&&ServerInfo.DisableChat)
 		chat_box->append(tr("This room does not allow chatting!"));
 	else {
 		bool broadcast = true;
@@ -3998,7 +4183,7 @@ void RoomScene::hideContainer()
 
 void RoomScene::showOwnerButtons(bool owner)
 {
-	if(add_robot&& start_game&& !game_started&& ServerInfo.EnableAI){
+	if(add_robot&&start_game&&!game_started&&ServerInfo.EnableAI){
 		add_robot->setVisible(owner);
 		start_game->setVisible(owner);
 	}
@@ -4006,28 +4191,28 @@ void RoomScene::showOwnerButtons(bool owner)
 
 void RoomScene::showPlayerCards()
 {
-	QAction *action = qobject_cast<QAction *>(sender());
+	QAction*action = qobject_cast<QAction*>(sender());
 	if(action){
 		QStringList names = action->data().toString().split(".");
-		const ClientPlayer *player = ClientInstance->getPlayer(names.first());
+		const ClientPlayer*player = ClientInstance->getPlayer(names.first());
 		if(names.length() > 1){
-			QList<const Card *> cards;
+			QList<const Card*> cards;
 			foreach (int id,player->getPile(names.last())){
-				const Card *card = Sanguosha->getEngineCard(id);
+				const Card*card = Sanguosha->getEngineCard(id);
 				if(card) cards << card;
 			}
 
-			CardOverview *overview = new CardOverview;
+			CardOverview*overview = new CardOverview;
 			overview->setWindowTitle(QString("%1 %2").arg(player->getLogName()).arg(Sanguosha->translate(names.last())));
 			overview->loadFromList(cards);
 			overview->show();
 		} else {
-			QList<const Card *> known = player->getKnownCards();
+			QList<const Card*> known = player->getKnownCards();
 
 			if(Self->canSeeHandcard(player))
 				known = player->getHandcards();
 				//QStringList handcard = player->property("My_Visible_HandCards").toString().split("+");
-			CardOverview *overview = new CardOverview;
+			CardOverview*overview = new CardOverview;
 			overview->setWindowTitle(QString("%1 %2").arg(player->getLogName()).arg(tr("Known cards")));
 			overview->loadFromList(known);
 			overview->show();
@@ -4035,18 +4220,18 @@ void RoomScene::showPlayerCards()
 	}
 }
 
-KOFOrderBox::KOFOrderBox(bool self,QGraphicsScene *scene)
+KOFOrderBox::KOFOrderBox(bool self,QGraphicsScene*scene)
 {
 	QString basename = self ? "self" : "enemy";
 	QString path = QString("image/system/1v1/%1.png").arg(basename);
 	setPixmap(QPixmap(path));
 	scene->addItem(this);
 
-	for (int i = 0; i < 3; i++){
+	for (int i = 0;i < 3;i++){
 		avatars[i] = new QSanSelectableItem;
 		avatars[i]->load("image/system/1v1/unknown.png",QSize(122,50));
 		avatars[i]->setParentItem(this);
-		avatars[i]->setPos(5,23 + 62 * i);
+		avatars[i]->setPos(5,23+62*i);
 		avatars[i]->setObjectName("unknown");
 	}
 
@@ -4058,7 +4243,7 @@ void KOFOrderBox::revealGeneral(const QString&name)
 	if(revealed < 3){
 		avatars[revealed]->setPixmap(G_ROOM_SKIN.getGeneralPixmap(name,QSanRoomSkin::S_GENERAL_ICON_SIZE_KOF));
 		avatars[revealed]->setObjectName(name);
-		const General *general = Sanguosha->getGeneral(name);
+		const General*general = Sanguosha->getGeneral(name);
 		if(general)
 			avatars[revealed]->setToolTip(general->getSkillDescription(true));
 		revealed++;
@@ -4067,10 +4252,10 @@ void KOFOrderBox::revealGeneral(const QString&name)
 
 void KOFOrderBox::killPlayer(const QString&general_name)
 {
-	for (int i = 0; i < revealed; i++){
-		if(avatars[i]->isEnabled()&& avatars[i]->objectName()==general_name){
+	for (int i = 0;i < revealed;i++){
+		if(avatars[i]->isEnabled()&&avatars[i]->objectName()==general_name){
 			QPixmap pixmap("image/system/death/unknown.png");
-			QGraphicsPixmapItem *death = new QGraphicsPixmapItem(pixmap,avatars[i]);
+			QGraphicsPixmapItem*death = new QGraphicsPixmapItem(pixmap,avatars[i]);
 			death->setScale(0.5);
 			death->moveBy(15,0);
 			avatars[i]->makeGray();
@@ -4090,7 +4275,7 @@ void RoomScene::onGameStart()
 	} else if(ServerInfo.GameMode=="06_3v3"||ServerInfo.GameMode=="06_XMode"||ServerInfo.GameMode=="02_1v1"){
 		log_box->show();
 
-		if(self_box&& enemy_box){
+		if(self_box&&enemy_box){
 			self_box->show();
 			enemy_box->show();
 		}
@@ -4110,10 +4295,10 @@ void RoomScene::onGameStart()
 	game_started = true;
 
 	// for tablebg change
-	if(Config.EnableAutoBackgroundChange&& Self){
+	if(Config.EnableAutoBackgroundChange&&Self){
 		QString kingdom = Self->getKingdom();
 		if(isNormalGameMode(ServerInfo.GameMode)){
-			foreach (const Player *p,Self->getSiblings()){
+			foreach (const Player*p,Self->getSiblings()){
 				if(p->isLord()){
 					kingdom = p->getKingdom();
 					break;
@@ -4121,12 +4306,12 @@ void RoomScene::onGameStart()
 			}
 		}
 		if(Sanguosha->getKingdoms().contains(kingdom)){
-			QPixmap pixmap = G_ROOM_SKIN.getPixmap("tableBg" + kingdom);
+			QPixmap pixmap = G_ROOM_SKIN.getPixmap("tableBg"+kingdom);
 			if(pixmap.width()==1||pixmap.height()==1){
 				// we treat this condition as error and do not use it
 			} else {
 				m_tableBgPixmapOrig = pixmap;
-				m_tableBgPixmap = pixmap.scaled(m_tablew,m_tableh + _m_roomLayout->m_photoDashboardPadding,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+				m_tableBgPixmap = pixmap.scaled(m_tablew,m_tableh+_m_roomLayout->m_photoDashboardPadding,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
 				m_tableBg->setPixmap(m_tableBgPixmap);
 			}
 		}
@@ -4149,7 +4334,7 @@ void RoomScene::freeze()
 {
 	dashboard->setEnabled(false);
 	dashboard->stopHuaShen();
-	foreach (Photo *photo,photos){
+	foreach (Photo*photo,photos){
 		photo->hideProgressBar();
 		photo->stopHuaShen();
 		photo->setEnabled(false);
@@ -4166,7 +4351,7 @@ void RoomScene::freeze()
 
 void RoomScene::_cancelAllFocus()
 {
-	foreach (Photo *photo,photos){
+	foreach (Photo*photo,photos){
 		photo->hideProgressBar();
 		if(photo->getPlayer()->getPhase()==Player::NotActive)
 			photo->setFrame(Photo::S_FRAME_NO_FRAME);
@@ -4177,7 +4362,7 @@ void RoomScene::moveFocus(const QStringList&players,Countdown countdown,int comm
 {
 	_cancelAllFocus();
 	foreach (QString player,players){
-		Photo *photo = name2photo[player];
+		Photo*photo = name2photo[player];
 		if(photo){
 			if(ServerInfo.OperationTimeout>0&&command!=S_COMMAND_NULLIFICATION)
 				photo->showProgressBar(countdown);
@@ -4197,13 +4382,13 @@ void RoomScene::setEmotion(const QString&who,const QString&emotion)
 		Sanguosha->playAudioEffect(G_ROOM_SKIN.getPlayerAudioEffectPath(emotion.split("/").last(),QString("equip")));
 	}
 
-	Photo *photo = name2photo[who];
+	Photo*photo = name2photo[who];
 	if(photo){
 		photo->setEmotion(emotion,emotion.contains("question"));
 	}else {
-		PixmapAnimation *pma = PixmapAnimation::GetPixmapAnimation(dashboard,emotion);
+		PixmapAnimation*pma = PixmapAnimation::GetPixmapAnimation(dashboard,emotion);
 		if(pma){
-			pma->moveBy(0,-dashboard->boundingRect().height() / 1.5);
+			pma->moveBy(0,-dashboard->boundingRect().height()/1.5);
 			pma->setZValue(20);
 		}
 	}
@@ -4216,39 +4401,39 @@ void RoomScene::changeTableBg(const QString&tableBg)
 		// we treat this condition as error and do not use it
 	} else {
 		m_tableBgPixmapOrig = pixmap;
-		m_tableBgPixmap = pixmap.scaled(m_tablew,m_tableh + _m_roomLayout->m_photoDashboardPadding,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+		m_tableBgPixmap = pixmap.scaled(m_tablew,m_tableh+_m_roomLayout->m_photoDashboardPadding,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
 		m_tableBg->setPixmap(m_tableBgPixmap);
 	}
 }
 
 void RoomScene::showSkillInvocation(const QString&who,const QString&skill_name)
 {
-	//ClientPlayer *player = ClientInstance->getPlayer(who);
+	//ClientPlayer*player = ClientInstance->getPlayer(who);
 	//if(player&&(player->hasSkill(skill_name,true)||player->hasEquipSkill(skill_name))){
-		//const Skill *skill = Sanguosha->getSkill(skill_name);
-		//if(skill&& skill->inherits("SPConvertSkill")) return;
+		//const Skill*skill = Sanguosha->getSkill(skill_name);
+		//if(skill&&skill->inherits("SPConvertSkill")) return;
 		log_box->appendLog("#InvokeSkill",who,QStringList(),"",skill_name);
 	//}
 }
 
 void RoomScene::removeLightBox()
 {
-	PixmapAnimation *pma = qobject_cast<PixmapAnimation *>(sender());
+	PixmapAnimation*pma = qobject_cast<PixmapAnimation*>(sender());
 	if(pma){
 		removeItem(pma->parentItem());
 	} else {
-		QPropertyAnimation *animation = qobject_cast<QPropertyAnimation *>(sender());
-		QGraphicsTextItem *line = qobject_cast<QGraphicsTextItem *>(animation->targetObject());
+		QPropertyAnimation*animation = qobject_cast<QPropertyAnimation*>(sender());
+		QGraphicsTextItem*line = qobject_cast<QGraphicsTextItem*>(animation->targetObject());
 		if(line){
 			removeItem(line->parentItem());
 		} else {
-			QSanSelectableItem *line = qobject_cast<QSanSelectableItem *>(animation->targetObject());
+			QSanSelectableItem*line = qobject_cast<QSanSelectableItem*>(animation->targetObject());
 			removeItem(line->parentItem());
 		}
 	}
 }
 
-QGraphicsObject *RoomScene::getAnimationObject(const QString&name) const
+QGraphicsObject*RoomScene::getAnimationObject(const QString&name) const
 {
 	if(name=="tablePile")
 		return m_tablePile;
@@ -4259,28 +4444,28 @@ QGraphicsObject *RoomScene::getAnimationObject(const QString&name) const
 
 void RoomScene::doMovingAnimation(const QString&name,const QStringList&args)
 {
-	QSanSelectableItem *item = new QSanSelectableItem(QString("image/system/animation/%1.png").arg(name));
+	QSanSelectableItem*item = new QSanSelectableItem(QString("image/system/animation/%1.png").arg(name));
 	item->setZValue(16);
 	addItem(item);
 
-	QGraphicsObject *fromItem = getAnimationObject(args.at(0));
-	QGraphicsObject *toItem = getAnimationObject(args.at(1));
+	QGraphicsObject*fromItem = getAnimationObject(args.at(0));
+	QGraphicsObject*toItem = getAnimationObject(args.at(1));
 
 	QPointF from = fromItem->scenePos();
 	QPointF to = toItem->scenePos();
 	if(fromItem==dashboard)
-		from.setX(fromItem->boundingRect().width() / 2);
+		from.setX(fromItem->boundingRect().width()/2);
 	if(toItem==dashboard)
-		to.setX(toItem->boundingRect().width() / 2);
+		to.setX(toItem->boundingRect().width()/2);
 
-	QSequentialAnimationGroup *group = new QSequentialAnimationGroup;
+	QSequentialAnimationGroup*group = new QSequentialAnimationGroup;
 
-	QPropertyAnimation *move = new QPropertyAnimation(item,"pos");
+	QPropertyAnimation*move = new QPropertyAnimation(item,"pos");
 	move->setStartValue(from);
 	move->setEndValue(to);
 	move->setDuration(1000);
 
-	QPropertyAnimation *disappear = new QPropertyAnimation(item,"opacity");
+	QPropertyAnimation*disappear = new QPropertyAnimation(item,"opacity");
 	disappear->setEndValue(0.0);
 	disappear->setDuration(1000);
 
@@ -4293,17 +4478,17 @@ void RoomScene::doMovingAnimation(const QString&name,const QStringList&args)
 
 void RoomScene::doAppearingAnimation(const QString&name,const QStringList&args)
 {
-	QSanSelectableItem *item = new QSanSelectableItem(QString("image/system/animation/%1.png").arg(name));
+	QSanSelectableItem*item = new QSanSelectableItem(QString("image/system/animation/%1.png").arg(name));
 	item->setZValue(16);
 	addItem(item);
 
-	QGraphicsObject *fromItem = getAnimationObject(args.at(0));
+	QGraphicsObject*fromItem = getAnimationObject(args.at(0));
 	QPointF from = fromItem->scenePos();
 	if(fromItem==dashboard)
-		from.setX(fromItem->boundingRect().width() / 2);
+		from.setX(fromItem->boundingRect().width()/2);
 	item->setPos(from);
 
-	QPropertyAnimation *disappear = new QPropertyAnimation(item,"opacity");
+	QPropertyAnimation*disappear = new QPropertyAnimation(item,"opacity");
 	disappear->setEndValue(0.0);
 	disappear->setDuration(1000);
 
@@ -4320,23 +4505,23 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
 	int pixelSize = disp_arg.last().toInt();
 
 	QRect rect = main_window->rect();
-	QGraphicsRectItem *lightbox = addRect(rect);
+	QGraphicsRectItem*lightbox = addRect(rect);
 
-    if(!word.startsWith("skill=")&& !word.startsWith("ghost=")&& !word.startsWith("background=")){
+    if(!word.startsWith("skill=")&&!word.startsWith("ghost=")&&!word.startsWith("background=")){
 		lightbox->setBrush(QColor(32,32,32,204));
 		lightbox->setZValue(21);
 		word = Sanguosha->translate(word);
 	}
 
 	if(word.startsWith("image=")){
-		QSanSelectableItem *line = new QSanSelectableItem(word.mid(6));
+		QSanSelectableItem*line = new QSanSelectableItem(word.mid(6));
 		addItem(line);
 
 		QRectF line_rect = line->boundingRect();
 		line->setParentItem(lightbox);
-		line->setPos(m_tableCenterPos - line_rect.center());
+		line->setPos(m_tableCenterPos-line_rect.center());
 
-		QPropertyAnimation *appear = new QPropertyAnimation(line,"opacity");
+		QPropertyAnimation*appear = new QPropertyAnimation(line,"opacity");
 		appear->setStartValue(0.0);
 		appear->setKeyValueAt(0.7,1.0);
 		appear->setEndValue(0.0);
@@ -4347,10 +4532,10 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
 		connect(appear,SIGNAL(finished()),line,SLOT(deleteLater()));
 		connect(appear,SIGNAL(finished()),this,SLOT(removeLightBox()));
 	} else if(word.startsWith("anim=")){
-		PixmapAnimation *pma = PixmapAnimation::GetPixmapAnimation(lightbox,word.mid(5));
+		PixmapAnimation*pma = PixmapAnimation::GetPixmapAnimation(lightbox,word.mid(5));
 		if(pma){
 			pma->setZValue(22);
-			pma->moveBy(-sceneRect().width() * _m_roomLayout->m_infoPlaneWidthPercentage / 2,0);
+			pma->moveBy(-sceneRect().width()*_m_roomLayout->m_infoPlaneWidthPercentage/2,0);
 			connect(pma,SIGNAL(finished()),this,SLOT(removeLightBox()));
 		}
 	}
@@ -4371,12 +4556,12 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         params.insert("skill",Sanguosha->translate(skill));
         params.insert("sceneWidth",effectWidth);
         params.insert("sceneHeight",effectHeight);
-        params.insert("tableWidth",m_tableCenterPos.x() * 2);
+        params.insert("tableWidth",m_tableCenterPos.x()*2);
 
         // 设置QML参数
 
         // 创建嵌入式QML加载器
-        EmbeddedQmlLoader *embeddedLoader = new EmbeddedQmlLoader(this);
+        EmbeddedQmlLoader*embeddedLoader = new EmbeddedQmlLoader(this);
 
         // 连接信号
         connect(embeddedLoader,&EmbeddedQmlLoader::effectFinished,[embeddedLoader,this](){
@@ -4400,11 +4585,11 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         });
 
         // 加载QML叠加层
-        QWidget *parentWidget = nullptr;
+        QWidget*parentWidget = nullptr;
         if(!this->views().isEmpty()){
-            parentWidget = this->views().first();  // 获取第一个QGraphicsView
+            parentWidget = this->views().first(); // 获取第一个QGraphicsView
         } else {
-            parentWidget = main_window;  // 回退到主窗口
+            parentWidget = main_window; // 回退到主窗口
         }
 
         bool success = embeddedLoader->loadQmlOverlay(
@@ -4436,12 +4621,12 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         params.insert("skill",Sanguosha->translate(skill));
         params.insert("sceneWidth",effectWidth);
         params.insert("sceneHeight",effectHeight);
-        params.insert("tableWidth",m_tableCenterPos.x() * 2);
+        params.insert("tableWidth",m_tableCenterPos.x()*2);
 
         // 设置幽灵特效参数
 
         // 创建嵌入式QML加载器
-        EmbeddedQmlLoader *embeddedLoader = new EmbeddedQmlLoader(this);
+        EmbeddedQmlLoader*embeddedLoader = new EmbeddedQmlLoader(this);
 
         // 连接信号
         connect(embeddedLoader,&EmbeddedQmlLoader::effectFinished,[embeddedLoader,this](){
@@ -4465,11 +4650,11 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         });
 
         // 加载QML叠加层（启用点击穿透）
-        QWidget *parentWidget = nullptr;
+        QWidget*parentWidget = nullptr;
         if(!this->views().isEmpty()){
-            parentWidget = this->views().first();  // 获取第一个QGraphicsView
+            parentWidget = this->views().first(); // 获取第一个QGraphicsView
         } else {
-            parentWidget = main_window;  // 回退到主窗口
+            parentWidget = main_window; // 回退到主窗口
         }
 
         bool success = embeddedLoader->loadQmlOverlay(
@@ -4488,14 +4673,14 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
 	else {
 		QFont font = Config.BigFont;
 		if(pixelSize > 0) font.setPixelSize(pixelSize);
-		QGraphicsTextItem *line = addText(word,font);
+		QGraphicsTextItem*line = addText(word,font);
 		line->setDefaultTextColor(Qt::white);
 
 		QRectF line_rect = line->boundingRect();
 		line->setParentItem(lightbox);
-		line->setPos(m_tableCenterPos - line_rect.center());
+		line->setPos(m_tableCenterPos-line_rect.center());
 
-		QPropertyAnimation *appear = new QPropertyAnimation(line,"opacity");
+		QPropertyAnimation*appear = new QPropertyAnimation(line,"opacity");
 		appear->setStartValue(0.0);
 		appear->setKeyValueAt(0.7,1.0);
 		appear->setEndValue(0.0);
@@ -4511,9 +4696,9 @@ void RoomScene::doHuashen(const QString&,const QStringList&args)
 {
 	Q_ASSERT(args.length() >= 2);
 
-	QList<CardItem *> generals;
+	QList<CardItem*> generals;
 	foreach (QString arg,args.last().split(":")){
-		CardItem *item = new CardItem(arg);
+		CardItem*item = new CardItem(arg);
 		item->setPos(m_tableCenterPos);
 		addItem(item);
 		generals.append(item);
@@ -4524,7 +4709,7 @@ void RoomScene::doHuashen(const QString&,const QStringList&args)
 	move.to_place = Player::PlaceSpecial;
 	move.to_pile_name = "huashen";
 
-	GenericCardContainer *container = _getGenericCardContainer(Player::PlaceHand,move.to);
+	GenericCardContainer*container = _getGenericCardContainer(Player::PlaceHand,move.to);
 	container->addCardItems(generals,move);
 }
 
@@ -4533,8 +4718,8 @@ void RoomScene::showIndicator(const QString&from,const QString&to)
 	if(from==to||Config.value("NoIndicator").toBool())
 		return;
 
-	QGraphicsObject *obj1 = getAnimationObject(from);
-	QGraphicsObject *obj2 = getAnimationObject(to);
+	QGraphicsObject*obj1 = getAnimationObject(from);
+	QGraphicsObject*obj2 = getAnimationObject(to);
 
 	if(!obj1||!obj2)
 		return;
@@ -4542,7 +4727,7 @@ void RoomScene::showIndicator(const QString&from,const QString&to)
 	QPointF start = obj1->sceneBoundingRect().center();
 	QPointF finish = obj2->sceneBoundingRect().center();
 
-	IndicatorItem *indicator = new IndicatorItem(start,finish,ClientInstance->getPlayer(from));
+	IndicatorItem*indicator = new IndicatorItem(start,finish,ClientInstance->getPlayer(from));
 	indicator->setPos(qMin(start.x(),finish.x()),qMin(start.y(),finish.y()));
 	indicator->setZValue(INT_MAX);
 
@@ -4589,11 +4774,11 @@ void RoomScene::doAnimation(int name,const QStringList&args)
 
 void RoomScene::showServerInformation()
 {
-	QDialog *dialog = new QDialog(main_window);
+	QDialog*dialog = new QDialog(main_window);
 	dialog->setWindowTitle(tr("Server information"));
 
-	QHBoxLayout *layout = new QHBoxLayout;
-	ServerInfoWidget *widget = new ServerInfoWidget;
+	QHBoxLayout*layout = new QHBoxLayout;
+	ServerInfoWidget*widget = new ServerInfoWidget;
 	widget->fill(ServerInfo,Config.HostAddress);
 	layout->addWidget(widget);
 	dialog->setLayout(layout);
@@ -4616,7 +4801,7 @@ void RoomScene::surrender()
 
 void RoomScene::fillGenerals1v1(const QStringList&names)
 {
-	int len = names.length() / 2;
+	int len = names.length()/2;
 	QString path = QString("image/system/1v1/select%1.png").arg(len==5 ? "" : "2");
 	selector_box = new QSanSelectableItem(path,true);
 	selector_box->setFlag(QGraphicsItem::ItemIsMovable);
@@ -4624,13 +4809,13 @@ void RoomScene::fillGenerals1v1(const QStringList&names)
 	addItem(selector_box);
 	selector_box->setZValue(10);
 
-	const static int start_x = 42 + G_COMMON_LAYOUT.m_cardNormalWidth / 2;
+	const static int start_x = 42+G_COMMON_LAYOUT.m_cardNormalWidth/2;
 	const static int width = 86;
-	const static int start_y = 59 + G_COMMON_LAYOUT.m_cardNormalHeight / 2;
+	const static int start_y = 59+G_COMMON_LAYOUT.m_cardNormalHeight/2;
 	const static int height=121;
 
 	foreach (QString name,names){
-		CardItem *item = new CardItem(name);
+		CardItem*item = new CardItem(name);
 		item->setObjectName(name);
 		general_items << item;
 	}
@@ -4638,21 +4823,21 @@ void RoomScene::fillGenerals1v1(const QStringList&names)
 	qShuffle(general_items);
 
 	int n = names.length();
-	double scaleRatio = 116.0 / G_COMMON_LAYOUT.m_cardNormalHeight;
-	for (int i = 0; i < n; i++){
+	double scaleRatio = 116.0/G_COMMON_LAYOUT.m_cardNormalHeight;
+	for (int i = 0;i < n;i++){
 		int row,column;
 		if(i < len){
 			row = 1;
 			column = i;
 		} else {
 			row = 2;
-			column = i - len;
+			column = i-len;
 		}
 
-		CardItem *general_item = general_items.at(i);
+		CardItem*general_item = general_items.at(i);
 		general_item->scaleSmoothly(scaleRatio);
 		general_item->setParentItem(selector_box);
-		general_item->setPos(start_x + width * column,start_y + height * row);
+		general_item->setPos(start_x+width*column,start_y+height*row);
 		general_item->setHomePos(general_item->pos());
 	}
 }
@@ -4677,21 +4862,21 @@ void RoomScene::fillGenerals3v3(const QStringList&names)
 	const static int row_y[4] = { 150,271,394,516 };
 
 	int n = names.length();
-	double scaleRatio = 116.0 / G_COMMON_LAYOUT.m_cardNormalHeight;
-	for (int i = 0; i < n; i++){
+	double scaleRatio = 116.0/G_COMMON_LAYOUT.m_cardNormalHeight;
+	for (int i = 0;i < n;i++){
 		int row,column;
 		if(i < 8){
 			row = 1;
 			column = i;
 		} else {
 			row = 2;
-			column = i - 8;
+			column = i-8;
 		}
 
-		CardItem *general_item = new CardItem(names.at(i));
+		CardItem*general_item = new CardItem(names.at(i));
 		general_item->scaleSmoothly(scaleRatio);
 		general_item->setParentItem(selector_box);
-		general_item->setPos(start_x + width * column,row_y[row]);
+		general_item->setPos(start_x+width*column,row_y[row]);
 		general_item->setHomePos(general_item->pos());
 		general_item->setObjectName(names.at(i));
 
@@ -4707,14 +4892,14 @@ void RoomScene::fillGenerals(const QStringList&names)
 		fillGenerals1v1(names);
 }
 
-void RoomScene::bringToFront(QGraphicsItem *front_item)
+void RoomScene::bringToFront(QGraphicsItem*front_item)
 {
 	m_zValueMutex.lock();
 	if(_m_last_front_item!=nullptr)
 		_m_last_front_item->setZValue(_m_last_front_ZValue);
 	_m_last_front_item = front_item;
 	_m_last_front_ZValue = front_item->zValue();
-	if(pindian_box&& front_item!=pindian_box&& pindian_box->isVisible()){
+	if(pindian_box&&front_item!=pindian_box&&pindian_box->isVisible()){
 		m_zValueMutex.unlock();
 		bringToFront(pindian_box);
 		m_zValueMutex.lock();
@@ -4731,10 +4916,10 @@ void RoomScene::takeGeneral(const QString&who,const QString&name,const QString&r
 		self_taken = Self->getRole().startsWith("l");
 	else
 		self_taken = Self->getRole().startsWith("r");
-	QList<CardItem *> *to_add = self_taken ?&down_generals :&up_generals;
+	QList<CardItem*>*to_add = self_taken ?&down_generals :&up_generals;
 
-	CardItem *general_item = nullptr;
-	foreach (CardItem *item,general_items){
+	CardItem*general_item = nullptr;
+	foreach (CardItem*item,general_items){
 		if(item->objectName()==name){
 			general_item = item;
 			break;
@@ -4749,20 +4934,20 @@ void RoomScene::takeGeneral(const QString&who,const QString&name,const QString&r
 
 	int x,y;
 	if(ServerInfo.GameMode=="06_3v3"){
-		x = 63 + (to_add->length() - 1) * (148 - 62);
+		x = 63+(to_add->length()-1)*(148-62);
 		y = self_taken ? 452 : 85;
 	} else {
-		x = 43 + (to_add->length() - 1) * 86;
-		y = self_taken ? 60 + 120 * 3 : 60;
+		x = 43+(to_add->length()-1)*86;
+		y = self_taken ? 60+120*3 : 60;
 	}
-	x = x + G_COMMON_LAYOUT.m_cardNormalWidth / 2;
-	y = y + G_COMMON_LAYOUT.m_cardNormalHeight / 2;
+	x = x+G_COMMON_LAYOUT.m_cardNormalWidth/2;
+	y = y+G_COMMON_LAYOUT.m_cardNormalHeight/2;
 	general_item->setHomePos(QPointF(x,y));
 	general_item->goBack(true);
 
-	if(((ServerInfo.GameMode=="06_3v3"&& Self->getRole()!="lord"&& Self->getRole()!="renegade")
-		|| (ServerInfo.GameMode=="02_1v1"&& rule=="2013"))
-		&& general_items.isEmpty()){
+	if(((ServerInfo.GameMode=="06_3v3"&&Self->getRole()!="lord"&&Self->getRole()!="renegade")
+		|| (ServerInfo.GameMode=="02_1v1"&&rule=="2013"))
+		&&general_items.isEmpty()){
 		if(selector_box){
 			selector_box->hide();
 			delete selector_box;
@@ -4774,7 +4959,7 @@ void RoomScene::takeGeneral(const QString&who,const QString&name,const QString&r
 void RoomScene::recoverGeneral(int index,const QString&name)
 {
 	QString obj_name = QString("x%1").arg(index);
-	foreach (CardItem *item,general_items){
+	foreach (CardItem*item,general_items){
 		if(item->objectName()==obj_name){
 			item->changeGeneral(name);
 			break;
@@ -4784,7 +4969,7 @@ void RoomScene::recoverGeneral(int index,const QString&name)
 
 void RoomScene::startGeneralSelection()
 {
-	foreach (CardItem *item,general_items){
+	foreach (CardItem*item,general_items){
 		item->setFlag(QGraphicsItem::ItemIsFocusable);
 		connect(item,SIGNAL(double_clicked()),this,SLOT(selectGeneral()));
 	}
@@ -4792,10 +4977,10 @@ void RoomScene::startGeneralSelection()
 
 void RoomScene::selectGeneral()
 {
-	CardItem *item = qobject_cast<CardItem *>(sender());
+	CardItem*item = qobject_cast<CardItem*>(sender());
 	if(item){
 		ClientInstance->replyToServer(S_COMMAND_ASK_GENERAL,item->objectName());
-		foreach (CardItem *item,general_items){
+		foreach (CardItem*item,general_items){
 			item->setFlag(QGraphicsItem::ItemIsFocusable,false);
 			item->disconnect(this);
 		}
@@ -4805,7 +4990,7 @@ void RoomScene::selectGeneral()
 
 void RoomScene::changeGeneral(const QString&general)
 {
-	if(to_change&& arrange_button) to_change->changeGeneral(general);
+	if(to_change&&arrange_button) to_change->changeGeneral(general);
 }
 
 void RoomScene::revealGeneral(bool self,const QString&general)
@@ -4852,7 +5037,7 @@ void RoomScene::startArrange(const QString&to_arrange)
 		addItem(selector_box);
 		selector_box->setZValue(10);
 	} else {
-		QString suffix = (mode=="1v1"&& down_generals.length()==6) ? "2" : "";
+		QString suffix = (mode=="1v1"&&down_generals.length()==6) ? "2" : "";
 		QString path = QString("image/system/%1/arrange%2.png").arg(mode).arg(suffix);
 		selector_box->load(path);
 		selector_box->setPos(m_tableCenterPos);
@@ -4862,20 +5047,20 @@ void RoomScene::startArrange(const QString&to_arrange)
 		Q_ASSERT(!to_arrange.isEmpty());
 		down_generals.clear();
 		foreach (QString name,to_arrange.split("+")){
-			CardItem *item = new CardItem(name);
+			CardItem*item = new CardItem(name);
 			item->setObjectName(name);
-			item->scaleSmoothly(116.0 / G_COMMON_LAYOUT.m_cardNormalHeight);
+			item->scaleSmoothly(116.0/G_COMMON_LAYOUT.m_cardNormalHeight);
 			item->setParentItem(selector_box);
-			int x = 43 + down_generals.length() * 86;
-			int y = 60 + 120 * 3;
-			x = x + G_COMMON_LAYOUT.m_cardNormalWidth / 2;
-			y = y + G_COMMON_LAYOUT.m_cardNormalHeight / 2;
+			int x = 43+down_generals.length()*86;
+			int y = 60+120*3;
+			x = x+G_COMMON_LAYOUT.m_cardNormalWidth/2;
+			y = y+G_COMMON_LAYOUT.m_cardNormalHeight/2;
 			item->setPos(x,y);
 			item->setHomePos(QPointF(x,y));
 			down_generals << item;
 		}
 	}
-	foreach (CardItem *item,down_generals){
+	foreach (CardItem*item,down_generals){
 		item->setFlag(QGraphicsItem::ItemIsFocusable);
 		item->setAutoBack(false);
 		connect(item,SIGNAL(released()),this,SLOT(toggleArrange()));
@@ -4884,7 +5069,7 @@ void RoomScene::startArrange(const QString&to_arrange)
 	static QRect rect(0,0,80,120);
 
 	foreach (QPointF pos,positions){
-		QGraphicsRectItem *rect_item = new QGraphicsRectItem(rect,selector_box);
+		QGraphicsRectItem*rect_item = new QGraphicsRectItem(rect,selector_box);
 		rect_item->setPos(pos);
 		rect_item->setPen(Qt::NoPen);
 		arrange_rects << rect_item;
@@ -4898,13 +5083,13 @@ void RoomScene::startArrange(const QString&to_arrange)
 
 void RoomScene::toggleArrange()
 {
-	CardItem *item = qobject_cast<CardItem *>(sender());
+	CardItem*item = qobject_cast<CardItem*>(sender());
 	if(item==nullptr) return;
 
-	QGraphicsItem *arrange_rect = nullptr;
+	QGraphicsItem*arrange_rect = nullptr;
 	int index = -1;
-	for (int i = 0; i < 3; i++){
-		QGraphicsItem *rect = arrange_rects.at(i);
+	for (int i = 0;i < 3;i++){
+		QGraphicsItem*rect = arrange_rects.at(i);
 		if(item->collidesWithItem(rect)){
 			arrange_rect = rect;
 			index = i;
@@ -4923,27 +5108,27 @@ void RoomScene::toggleArrange()
 	}
 
 	int n = qMin(arrange_items.length(),3);
-	for (int i = 0; i < n; i++){
+	for (int i = 0;i < n;i++){
 		QPointF pos = arrange_rects.at(i)->pos();
-		CardItem *item = arrange_items.at(i);
+		CardItem*item = arrange_items.at(i);
 		item->setHomePos(pos);
 		item->goBack(true);
 	}
 
 	while (arrange_items.length() > 3){
-		CardItem *last = arrange_items.takeLast();
+		CardItem*last = arrange_items.takeLast();
 		down_generals << last;
 	}
 
-	for (int i = 0; i < down_generals.length(); i++){
+	for (int i = 0;i < down_generals.length();i++){
 		QPointF pos;
 		if(ServerInfo.GameMode=="06_3v3")
-			pos = QPointF(65 + G_COMMON_LAYOUT.m_cardNormalWidth / 2 + i * 86,
-			452 + G_COMMON_LAYOUT.m_cardNormalHeight / 2);
+			pos = QPointF(65+G_COMMON_LAYOUT.m_cardNormalWidth/2+i*86,
+			452+G_COMMON_LAYOUT.m_cardNormalHeight/2);
 		else
-			pos = QPointF(43 + G_COMMON_LAYOUT.m_cardNormalWidth / 2 + i * 86,
-			60 + G_COMMON_LAYOUT.m_cardNormalHeight / 2 + 3 * 120);
-		CardItem *item = down_generals.at(i);
+			pos = QPointF(43+G_COMMON_LAYOUT.m_cardNormalWidth/2+i*86,
+			60+G_COMMON_LAYOUT.m_cardNormalHeight/2+3*120);
+		CardItem*item = down_generals.at(i);
 		item->setHomePos(pos);
 		item->goBack(true);
 	}
@@ -4956,7 +5141,7 @@ void RoomScene::finishArrange()
 	arrange_button->deleteLater();
 
 	QStringList names;
-	foreach(CardItem *item,arrange_items)
+	foreach(CardItem*item,arrange_items)
 		names << item->objectName();
 
 	if(selector_box)
@@ -4987,7 +5172,7 @@ void RoomScene::showPindianBox(const QString&from_name,int from_id,const QString
 
 	pindian_from_card = new CardItem(Sanguosha->getEngineCard(from_id));
 	pindian_from_card->setParentItem(pindian_box);
-	pindian_from_card->setPos(QPointF(28 + pindian_from_card->boundingRect().width() / 2,44 + pindian_from_card->boundingRect().height() / 2));
+	pindian_from_card->setPos(QPointF(28+pindian_from_card->boundingRect().width()/2,44+pindian_from_card->boundingRect().height()/2));
 	//pindian_from_card->setFlag(QGraphicsItem::ItemIsMovable,false);
 	pindian_from_card->setHomePos(pindian_from_card->pos());
 	pindian_from_card->setFootnote(ClientInstance->getPlayerName(from_name));
@@ -4995,7 +5180,7 @@ void RoomScene::showPindianBox(const QString&from_name,int from_id,const QString
 
 	pindian_to_card = new CardItem(Sanguosha->getEngineCard(to_id));
 	pindian_to_card->setParentItem(pindian_box);
-	pindian_to_card->setPos(QPointF(126 + pindian_to_card->boundingRect().width() / 2,44 + pindian_to_card->boundingRect().height() / 2));
+	pindian_to_card->setPos(QPointF(126+pindian_to_card->boundingRect().width()/2,44+pindian_to_card->boundingRect().height()/2));
 	//pindian_to_card->setFlag(QGraphicsItem::ItemIsMovable,false);
 	pindian_to_card->setHomePos(pindian_to_card->pos());
 	pindian_to_card->setFootnote(ClientInstance->getPlayerName(to_name));
@@ -5010,7 +5195,7 @@ void RoomScene::doPindianAnimation()
 {
 	if(pindian_box->isVisible()&&pindian_from_card){
 		QString emotion = pindian_success ? "success" : "no-success";
-		PixmapAnimation *pma = PixmapAnimation::GetPixmapAnimation(pindian_from_card,emotion);
+		PixmapAnimation*pma = PixmapAnimation::GetPixmapAnimation(pindian_from_card,emotion);
 		if(pma) connect(pma,SIGNAL(finished()),pindian_box,SLOT(disappear()));
 		else pindian_box->disappear();
 	}
@@ -5029,7 +5214,7 @@ static void AddRoleIcon(QMap<QChar,QPixmap>&map,char c,const QString&role)
 
 void RoomScene::updateRoles(const QString&roles)
 {
-	foreach(QGraphicsItem *item,role_items)
+	foreach(QGraphicsItem*item,role_items)
 		removeItem(item);
 
 	role_items.clear();
@@ -5045,7 +5230,7 @@ void RoomScene::updateRoles(const QString&roles)
 
 	foreach (QChar c,roles){
 		if(map.contains(c)){
-			QGraphicsPixmapItem *item = addPixmap(map.value(c));
+			QGraphicsPixmapItem*item = addPixmap(map.value(c));
 			role_items << item;
 		}
 	}
@@ -5054,12 +5239,12 @@ void RoomScene::updateRoles(const QString&roles)
 
 void RoomScene::updateRolesBox()
 {
-	double centerX = m_rolesBox->boundingRect().width() / 2;
+	double centerX = m_rolesBox->boundingRect().width()/2;
 	int n = role_items.length();
-	for (int i = 0; i < n; i++){
-		QGraphicsPixmapItem *item = role_items[i];
+	for (int i = 0;i < n;i++){
+		QGraphicsPixmapItem*item = role_items[i];
 		item->setParentItem(m_rolesBox);
-		item->setPos(21 * (i - n / 2) + centerX,6);
+		item->setPos(21*(i-n/2)+centerX,6);
 	}
 	m_pileCardNumInfoTextBox->setTextWidth(m_rolesBox->boundingRect().width());
 	m_pileCardNumInfoTextBox->setPos(0,35);
@@ -5067,7 +5252,7 @@ void RoomScene::updateRolesBox()
 
 void RoomScene::appendChatEdit(QString txt)
 {
-	chat_edit->setText(chat_edit->text() + txt);
+	chat_edit->setText(chat_edit->text()+txt);
 	chat_edit->setFocus();
 }
 
@@ -5075,7 +5260,7 @@ void RoomScene::showBubbleChatBox(const QString&who,const QString&line)
 {
 	if(Config.BubbleChatBoxKeepTime==0) return;
 	if(!bubbleChatBoxes.keys().contains(who)){
-		BubbleChatBox *bubbleChatBox = new BubbleChatBox(getBubbleChatBoxShowArea(who));
+		BubbleChatBox*bubbleChatBox = new BubbleChatBox(getBubbleChatBoxShowArea(who));
 		addItem(bubbleChatBox);
 		bubbleChatBox->setZValue(INT_MAX);
 		bubbleChatBoxes.insert(who,bubbleChatBox);
@@ -5085,14 +5270,14 @@ void RoomScene::showBubbleChatBox(const QString&who,const QString&line)
 
 QRect RoomScene::getBubbleChatBoxShowArea(const QString&who) const
 {
-	Photo *photo = name2photo.value(who,nullptr);
+	Photo*photo = name2photo.value(who,nullptr);
 	if(photo){
 		QRectF rect = photo->sceneBoundingRect();
 		QPoint center = rect.center().toPoint();
-		return QRect(QPoint(center.x(),center.y() - 90),G_COMMON_LAYOUT.m_bubbleChatBoxShowAreaSize);
+		return QRect(QPoint(center.x(),center.y()-90),G_COMMON_LAYOUT.m_bubbleChatBoxShowAreaSize);
 	} else {
 		QRectF rect = dashboard->getAvatarAreaSceneBoundingRect();
-		return QRect(QPoint(rect.left() + 45,rect.top() - 20),G_COMMON_LAYOUT.m_bubbleChatBoxShowAreaSize);
+		return QRect(QPoint(rect.left()+45,rect.top()-20),G_COMMON_LAYOUT.m_bubbleChatBoxShowAreaSize);
 	}
 }
 
@@ -5103,13 +5288,13 @@ void RoomScene::setChatBoxVisible(bool show)
 		chat_edit->show();
 		chat_widget->show();
 		log_box->resize(_m_infoPlane.width(),
-			_m_infoPlane.height() * _m_roomLayout->m_logBoxHeightPercentage);
+			_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage);
 	} else {
 		chat_box_widget->hide();
 		chat_edit->hide();
 		chat_widget->hide();
 		log_box->resize(_m_infoPlane.width(),
-			_m_infoPlane.height() * (_m_roomLayout->m_logBoxHeightPercentage
+			_m_infoPlane.height()*(_m_roomLayout->m_logBoxHeightPercentage
 			+ _m_roomLayout->m_chatBoxHeightPercentage)
 			+ _m_roomLayout->m_chatTextBoxHeight);
 	}
@@ -5123,8 +5308,8 @@ void RoomScene::setChatBoxVisibleSlot()
 void RoomScene::pause()
 {
 	if(!Self||!Self->isOwner()||ClientInstance->getPlayers().length() < Sanguosha->getPlayerCount(ServerInfo.GameMode)) return;
-	foreach (const ClientPlayer *p,ClientInstance->getPlayers()){
-		if(p!=Self&& p->isAlive()&& p->getState()!="robot")
+	foreach (const ClientPlayer*p,ClientInstance->getPlayers()){
+		if(p!=Self&&p->isAlive()&&p->getState()!="robot")
 			return;
 	}
 	bool paused = pausing_text->isVisible();
@@ -5133,16 +5318,16 @@ void RoomScene::pause()
 
 void RoomScene::addRobot()
 {
-	int left = Sanguosha->getPlayerCount(ServerInfo.GameMode) - ClientInstance->getPlayerCount();
+	int left = Sanguosha->getPlayerCount(ServerInfo.GameMode)-ClientInstance->getPlayerCount();
 	if(left==1){
 		ClientInstance->addRobot(1);
 	} else {
-		QMenu *menu = m_add_robot_menu;
+		QMenu*menu = m_add_robot_menu;
 		menu->clear();
 		menu->setTitle(tr("Add robots"));
 
-		for (int i = 1; i <= left; i++){
-			QAction *action = menu->addAction(tr("%1 robots").arg(i));
+		for (int i = 1;i <= left;i++){
+			QAction*action = menu->addAction(tr("%1 robots").arg(i));
 			action->setData(i);
 			connect(action,SIGNAL(triggered()),this,SLOT(doAddRobotAction()));
 		}
@@ -5155,7 +5340,7 @@ void RoomScene::addRobot()
 void RoomScene::doAddRobotAction()
 {
 	int num = 1;
-	QAction *action = qobject_cast<QAction *>(sender());
+	QAction*action = qobject_cast<QAction*>(sender());
 	if(action) num = action->data().toInt();
 
 	ClientInstance->addRobot(num);
@@ -5213,7 +5398,7 @@ void RoomScene::recorderAutoSave()
 
 	if(Config.value("recorder/networkonly",true).toBool()){
 		bool is_network = false;
-		foreach(const ClientPlayer *player,ClientInstance->getPlayers()){
+		foreach(const ClientPlayer*player,ClientInstance->getPlayers()){
 			is_network = player!=Self&&player->getState()!="robot";
 			if(is_network) break;
 		}
@@ -5228,7 +5413,7 @@ void RoomScene::recorderAutoSave()
 	ClientInstance->save(filename);
 }
 
-PromptInfoItem::PromptInfoItem(QGraphicsItem *parent)
+PromptInfoItem::PromptInfoItem(QGraphicsItem*parent)
 	: QGraphicsTextItem(parent)
 {
 }
@@ -5246,7 +5431,7 @@ void PromptInfoItem::setHtml(const QString&painter)
 		G_COMMON_LAYOUT.m_promptInfoSize.height());
 }
 
-void PromptInfoItem::paint(QPainter *painter,const QStyleOptionGraphicsItem *,QWidget *)
+void PromptInfoItem::paint(QPainter*painter,const QStyleOptionGraphicsItem*,QWidget*)
 {
 	//过滤掉多余的前后空白字符
 	QString text = toPlainText();

@@ -467,8 +467,7 @@ public:
 	bool isEnabledAtPlay(const Player *player) const
 	{
 		return hasWuGenerals(player) && player->hasLordSkill("weidai")
-			&& !player->hasFlag("Global_WeidaiFailed")
-			&& Analeptic::IsAvailable(player);
+			&& !player->hasFlag("Global_WeidaiFailed") && Analeptic::IsAvailable(player);
 	}
 
 	bool isEnabledAtResponse(const Player *player, const QString &pattern) const
@@ -620,7 +619,7 @@ public:
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && target->hasSkill(this);
+		return target != nullptr && target->hasSkill(objectName());
 	}
 
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -809,7 +808,7 @@ public:
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && target->hasSkill(this);
+		return target != nullptr && target->hasSkill(objectName());
 	}
 
 	bool trigger(TriggerEvent, Room* room, ServerPlayer *tianfeng, QVariant &data) const
@@ -896,7 +895,7 @@ public:
 	bool triggerable(const ServerPlayer *player) const
 	{
 		return player && player->isAlive()
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
 	}
 
 	bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &) const
@@ -935,7 +934,7 @@ public:
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && !target->hasSkill(this);
+		return target != nullptr && !target->hasSkill(objectName());
 	}
 
 	bool trigger(TriggerEvent triggerEvent, Room* room, ServerPlayer *player, QVariant &data) const

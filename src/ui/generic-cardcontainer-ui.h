@@ -100,7 +100,7 @@ public:
     // very costly. Avoid calling this except for changing skins or only once during
     // the initialization. If you just want to update the information displayed, call
     // refresh instead.
-    virtual void repaintAll();
+    void repaintAll(bool all = false);
     virtual void killPlayer();
     virtual void revivePlayer();
     virtual QGraphicsItem *getMouseClickReceiver() = 0;

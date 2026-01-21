@@ -238,7 +238,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != nullptr && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -341,7 +341,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive() &&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *dengai, Room *room) const
@@ -443,7 +443,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive() &&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *sunce, Room *room) const
@@ -665,7 +665,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive() &&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *jiangwei, Room *room) const
@@ -1129,11 +1129,9 @@ public:
         log.arg2 = QString::number(huashens.length());
         room->sendLog(log);
 
-        LogMessage log2;
-        log2.type = "#GetHuashenDetail";
-        log2.from = zuoci;
-        log2.arg = acquired.join("\\, \\");
-        room->sendLog(log2, zuoci);
+        log.type = "#GetHuashenDetail";
+        log.arg = acquired.join("\\, \\");
+        room->sendLog(log, zuoci);
 
         room->setPlayerMark(zuoci, "@huashen", huashens.length());
     }
@@ -1176,26 +1174,23 @@ public:
         if (banned.isEmpty()) {
             banned << "zuoci" << "guzhielai" << "dengshizai" << "yt_caochong" << "jiangboyue" << "ol_zuoci";
         }
-
         return (QSet<QString>(all.begin(), all.end()) - banned - huashen_set - room_set).values();
     }
 
     static void SelectSkill(ServerPlayer *zuoci)
     {
         Room *room = zuoci->getRoom();
-        playAudioEffect(zuoci, "huashen");
 
+        QStringList huashens = zuoci->property("Huashens").toString().split("+");
+		if(zuoci->property("Huashens").toString().isEmpty()) huashens.clear();
+        if (huashens.isEmpty()) return;
         QStringList ac_dt_list;
         QString huashen_skill = zuoci->tag["HuashenSkill"].toString();
         if (!huashen_skill.isEmpty())
             ac_dt_list.append("-" + huashen_skill);
 
-        QStringList huashens = zuoci->property("Huashens").toString().split("+");
-		if(zuoci->property("Huashens").toString().isEmpty()) huashens.clear();
-        if (huashens.isEmpty()) return;
-
-        QStringList skill_names;
         QString skill_name;
+        QStringList skill_names;
         const General *general = nullptr;
         AI* ai = zuoci->getAI();
         if (ai) {
@@ -1204,43 +1199,33 @@ public:
                 const General *general = Sanguosha->getGeneral(general_name);
                 foreach (const Skill *skill, general->getVisibleSkillList()) {
                     if (skill->isLordSkill()
-                        //|| skill->getFrequency() == Skill::Limited
                         || skill->isLimitedSkill()
                         || skill->getFrequency() == Skill::Wake)
                         continue;
-
-                    if (!skill_names.contains(skill->objectName())) {
-                        hash[skill->objectName()] = general;
-                        skill_names << skill->objectName();
-                    }
+					hash[skill->objectName()] = general;
+					skill_names << skill->objectName();
                 }
             }
             if (skill_names.isEmpty()) return;
             skill_name = ai->askForChoice("huashen", skill_names.join("+"), QVariant());
             general = hash[skill_name];
-            Q_ASSERT(general != nullptr);
         } else {
             QString general_name = room->askForGeneral(zuoci, huashens);
             general = Sanguosha->getGeneral(general_name);
 
             foreach (const Skill *skill, general->getVisibleSkillList()) {
                 if (skill->isLordSkill()
-                    //|| skill->getFrequency() == Skill::Limited
                     || skill->isLimitedSkill()
                     || skill->getFrequency() == Skill::Wake)
                     continue;
                 skill_names << skill->objectName();
             }
-
-            if (!skill_names.isEmpty())
-                skill_name = room->askForChoice(zuoci, "huashen", skill_names.join("+"));
+            if (skill_names.isEmpty()) return;
+            skill_name = room->askForChoice(zuoci, "huashen", skill_names.join("+"));
         }
-        //Q_ASSERT(!skill_name.isNull() && !skill_name.isEmpty());
 
         QString kingdom = general->getKingdom();
-        QStringList kingdoms = general->getKingdoms().split("+");
-        if (kingdoms.length() > 1) {
-            kingdoms.removeOne("god");
+        if (general->getKingdoms().contains("+")) {
             room->setPlayerProperty(zuoci, "kingdom", room->askForKingdom(zuoci, general->objectName() + "_ChooseKingdom"));
         } else if (zuoci->getKingdom() != kingdom) {
             if (kingdom == "god")
@@ -1255,15 +1240,15 @@ public:
         arg << QSanProtocol::S_GAME_EVENT_HUASHEN << zuoci->objectName() << general->objectName() << skill_name;
         room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, arg);
 
+        ac_dt_list.append(skill_name);
         zuoci->tag["HuashenSkill"] = skill_name;
-        if (!skill_name.isEmpty())
-            ac_dt_list.append(skill_name);
         room->handleAcquireDetachSkills(zuoci, ac_dt_list, true);
     }
 
     void onGameStart(ServerPlayer *zuoci) const
     {
-        zuoci->getRoom()->notifySkillInvoked(zuoci, "huashen");
+        playAudioEffect(zuoci, objectName());
+        zuoci->getRoom()->sendCompulsoryTriggerLog(zuoci, objectName());
         AcquireGenerals(zuoci, 2);
         SelectSkill(zuoci);
     }
@@ -1404,7 +1389,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive() &&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *shensimayi, Room *room) const
@@ -1656,7 +1641,7 @@ public:
     {
         if (player->getPhase() == Player::NotActive) {
             foreach(ServerPlayer *p, room->getAllPlayers()){
-				if(p->getMark("lianpoBf")>0&&p->hasSkill(this)&&p->askForSkillInvoke(this)){
+				if(p->getMark("lianpoBf")>0&&p->hasSkill(objectName())&&p->askForSkillInvoke(this)){
 					room->broadcastSkillInvoke(objectName());/*
 
 					LogMessage log;
@@ -1709,7 +1694,7 @@ public:
 
     int getExtra(const Player *target) const
     {
-        if (target->hasSkill(this))
+        if (target->hasSkill(objectName()))
             return 2;
         return 0;
     }
@@ -1854,7 +1839,7 @@ public:
 
     int getExtra(const Player *target) const
     {
-        if (target->hasSkill(this))
+        if (target->hasSkill(objectName()))
             return 2;
         return 0;
     }
@@ -2088,21 +2073,19 @@ public:
             QStringList promptlist = data.toString().split(":");
             if(promptlist.first()=="cardResponded"&&promptlist.last()==""){
 				QStringList asked = player->tag["mobilerenjieAsked"].toStringList();
-				if(asked.length()<4||player->getMark("bear_lun")>3||!player->hasSkill(this)) return false;
+				if(asked.length()<4||player->getMark("bear_lun")>3||!player->hasSkill(objectName())) return false;
 				player->tag.remove("mobilerenjieAsked");
 				if(promptlist[1]==asked[0]&&asked[1].contains(promptlist[2])){
-					player->peiyin("renjie");
-					room->sendCompulsoryTriggerLog(player, objectName());
+					room->sendCompulsoryTriggerLog(player, this);
 					player->gainMark("&bear");
 					player->addMark("bear_lun");
 				}
 			}else if(promptlist.first()=="cardUsed"){
 				QStringList asked = player->tag["mobilerenjieAsked"].toStringList();
-				if(asked.length()<4||player->getMark("bear_lun")>3||!player->hasSkill(this)) return false;
+				if(asked.length()<4||player->getMark("bear_lun")>3||!player->hasSkill(objectName())) return false;
 				player->tag.remove("mobilerenjieAsked");
 				if(promptlist[1]==asked[0]&&asked[1].contains(promptlist[2])){
-					player->peiyin("renjie");
-					room->sendCompulsoryTriggerLog(player, objectName());
+					room->sendCompulsoryTriggerLog(player, this);
 					player->gainMark("&bear");
 					player->addMark("bear_lun");
 				}
@@ -2111,8 +2094,7 @@ public:
 					CardEffectStruct effect = p->tag["mobilerenjieEffect"].value<CardEffectStruct>();
 					p->tag.remove("mobilerenjieEffect");
 					if(p!=player&&effect.card&&effect.card->getClassName()==promptlist[1]&&effect.from!=p&&p->getMark("bear_lun")<4){
-						p->peiyin("renjie");
-						room->sendCompulsoryTriggerLog(p, objectName());
+						room->sendCompulsoryTriggerLog(p, this);
 						p->gainMark("&bear");
 						p->addMark("bear_lun");
 					}
@@ -2129,8 +2111,7 @@ public:
 					CardEffectStruct asked = p->tag["mobilerenjieEffect"].value<CardEffectStruct>();
 					p->tag.remove("mobilerenjieEffect");
 					if(effect.from!=p&&effect.card==asked.card&&p->getMark("bear_lun")<4){
-						p->peiyin("renjie");
-						room->sendCompulsoryTriggerLog(p, objectName());
+						room->sendCompulsoryTriggerLog(p, this);
 						p->gainMark("&bear");
 						p->addMark("bear_lun");
 					}
@@ -2159,7 +2140,7 @@ public:
     {
         if (triggerEvent == Death) {
             DeathStruct death = data.value<DeathStruct>();
-            if (death.damage&&death.damage->from==player&&player->isAlive()&&player->hasSkill(this)){
+            if (death.damage&&death.damage->from==player&&player->isAlive()&&player->hasSkill(objectName())){
 				QStringList choices;
 				if(player->getMark("mobilelianpo1")<1)
 					choices << "mobilelianpo1";
@@ -2175,8 +2156,7 @@ public:
 					if(!player->hasSkill("wansha",true))
 						choices << "mobilelianpo2=wansha";
 				}
-				if(choices.length()>0&&player->askForSkillInvoke(this,data)){
-					player->peiyin("lianpo");
+				if(choices.length()>0&&player->askForSkillInvoke(objectName()+"$-1",data)){
 					QString choice = room->askForChoice(player,objectName(),choices.join("+"));
 					if(choice=="mobilelianpo1"){
 						player->addMark("mobilelianpo1");
@@ -2210,7 +2190,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive() &&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *shensimayi, Room *room) const
@@ -2223,7 +2203,7 @@ public:
             room->sendLog(log);
         }else if(!shensimayi->canWake(objectName()))
 			return false;
-        room->broadcastSkillInvoke("baiyin");
+        room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(shensimayi, objectName());
         //room->doLightbox("$BaiyinAnimate");
         room->doSuperLightbox(shensimayi, objectName());
@@ -2278,8 +2258,7 @@ public:
 					if(!player->hasSkill("wansha",true))
 						choices << "mobilejilve2=wansha="+QString::number(n);
 				}
-				if(choices.length()>0&&player->askForSkillInvoke(this,data)){
-					//player->peiyin("jilve");
+				if(choices.length()>0&&player->askForSkillInvoke(objectName()+"$-1",data)){
 					QString choice = room->askForChoice(player,objectName(),choices.join("+"));
 					if(choice.contains("mobilejilve1")){
 						choices = choice.split("=");

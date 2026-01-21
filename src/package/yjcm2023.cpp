@@ -166,7 +166,7 @@ public:
 	{
 		if(event==PreHpRecover){
 			RecoverStruct recover = data.value<RecoverStruct>();
-			if(recover.card&&recover.card->isKindOf("BasicCard")&&player->hasSkill(this)){
+			if(recover.card&&recover.card->isKindOf("BasicCard")&&player->hasSkill(objectName())){
 				foreach (int id, player->getEquipsId()){
 					const Card*c = Sanguosha->getEngineCard(id);
 					if(c->isKindOf("BasicCard")){
@@ -192,7 +192,7 @@ public:
 			}
 		}else if(event==ConfirmDamage){
 			DamageStruct damage = data.value<DamageStruct>();
-			if(damage.card&&damage.card->isKindOf("BasicCard")&&player->hasSkill(this)){
+			if(damage.card&&damage.card->isKindOf("BasicCard")&&player->hasSkill(objectName())){
 				foreach (int id, player->getEquipsId()){
 					const Card*c = Sanguosha->getEngineCard(id);
 					if(c->isKindOf("BasicCard")){
@@ -206,7 +206,7 @@ public:
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0){
 				player->addMark(use.card->getType()+"gongqiaoUse-Clear");
-				if(player->getMark(use.card->getType()+"gongqiaoUse-Clear")==1&&player->hasSkill(this)){
+				if(player->getMark(use.card->getType()+"gongqiaoUse-Clear")==1&&player->hasSkill(objectName())){
 					foreach (int id, player->getEquipsId()){
 						const Card*c = Sanguosha->getEngineCard(id);
 						if(c->isKindOf("TrickCard")){
@@ -425,7 +425,7 @@ public:
 	{
 		if(event == Death){
 			DeathStruct death = data.value<DeathStruct>();
-			if(death.who==player&&player->hasSkill(this)){
+			if(death.who==player&&player->hasSkill(objectName())){
 				ServerPlayer *tp = room->askForPlayerChosen(player,room->getAlivePlayers(),objectName(),"thzhuiji0",true,true);
 				if(tp){
 					player->peiyin(this);

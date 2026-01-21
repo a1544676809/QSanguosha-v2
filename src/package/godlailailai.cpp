@@ -491,7 +491,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const{
         if (data.value<PhaseChangeStruct>().from == Player::NotActive) {
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (!p->hasSkill(this)) continue;
+                if (!p->hasSkill(objectName())) continue;
 				room->sendCompulsoryTriggerLog(p, objectName());
 				QList<const Card *> all_cards = player->getCards("hej");
 				foreach (ServerPlayer *tp, room->getOtherPlayers(p))
@@ -727,7 +727,7 @@ public:
     }
 
     int getExtraTargetNum(const Player *from, const Card *) const{
-        if (from->getPhase()==Player::Play&&from->getHp()<from->getMark("&juyuanHp")&&from->hasSkill(this))
+        if (from->getPhase()==Player::Play&&from->getHp()<from->getMark("&juyuanHp")&&from->hasSkill(objectName()))
             return 1;
         return 0;
     }

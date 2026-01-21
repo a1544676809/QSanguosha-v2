@@ -64,7 +64,7 @@ public:
         if (!isJianGeFriend(from, to)) {
 			int dist = 0;
             foreach (const Player *p, from->getAliveSiblings()) {
-                if (p->hasSkill(this)&&isJianGeFriend(p, from))
+                if (p->hasSkill(objectName())&&isJianGeFriend(p, from))
                     dist--;
             }
             return dist;
@@ -346,7 +346,7 @@ public:
     {
         if (target->getPhase() != Player::Draw) return false;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (isJianGeFriend(p, target)&&p->hasSkill(this)){
+            if (isJianGeFriend(p, target)&&p->hasSkill(objectName())){
 				room->sendCompulsoryTriggerLog(p,this);
 				JudgeStruct judge;
 				judge.pattern = ".|black";
@@ -545,7 +545,7 @@ public:
     {
         DamageStruct damage = data.value<DamageStruct>();
         foreach (ServerPlayer *p, room->getAllPlayers()) {
-			if (isJianGeFriend(p, player)&&p->hasSkill(this)&&p->canDiscard(p,"h")){
+			if (isJianGeFriend(p, player)&&p->hasSkill(objectName())&&p->canDiscard(p,"h")){
 				if(room->askForCard(p,".","jgweizhu0:"+player->objectName(),data,objectName())){
 					p->peiyin(this);
 					return p->damageRevises(data,-damage.damage);
@@ -574,7 +574,7 @@ public:
     {
         if (triggerEvent == Damaged) {
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
-				if (isJianGeFriend(p, player)&&p->hasSkill(this)){
+				if (isJianGeFriend(p, player)&&p->hasSkill(objectName())){
 					room->sendCompulsoryTriggerLog(p,this);
 					room->addPlayerMark(player,"&jgzhenxi");
 				}
@@ -697,7 +697,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return card->isKindOf("Indulgence")&&to->hasSkill(this);
+        return card->isKindOf("Indulgence")&&to->hasSkill(objectName());
     }
 };
 
@@ -1205,7 +1205,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
 		if(damage.card&&damage.card->isKindOf("Slash")&&player->hasFlag("CurrentPlayer")){
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
-				if (isJianGeFriend(p, player)&&p->hasSkill(this)){
+				if (isJianGeFriend(p, player)&&p->hasSkill(objectName())){
 					room->sendCompulsoryTriggerLog(p,this);
 					room->addPlayerMark(player,"&jgxiaorui-Clear");
 				}
@@ -1260,7 +1260,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
 		if(damage.card&&damage.card->isKindOf("Slash")&&player->getMark("jgtianjiangDamage-Clear")<1){
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
-				if (isJianGeFriend(p, player)&&p->hasSkill(this)){
+				if (isJianGeFriend(p, player)&&p->hasSkill(objectName())){
 					room->sendCompulsoryTriggerLog(p,this);
 					player->addMark("jgtianjiangDamage-Clear");
 					player->drawCards(1,objectName());
@@ -1289,7 +1289,7 @@ public:
     {
         DamageStruct damage = data.value<DamageStruct>();
 		if(event==Damage){
-			if(damage.to->isAlive()&&player->hasSkill(this)){
+			if(damage.to->isAlive()&&player->hasSkill(objectName())){
 				room->sendCompulsoryTriggerLog(player,this);
 				room->setPlayerMark(damage.to,"&jgfengjian+#"+player->objectName(),1);
 				damage.to->addMark("jgfengjian-Clear");
@@ -1550,7 +1550,7 @@ public:
 			DamageStruct damage = data.value<DamageStruct>();
 			if(damage.card&&damage.card->isKindOf("Slash")){
 				int n = player->getMark("&jgqixian-Clear");
-				if(n>0&&player->hasSkill(this)){
+				if(n>0&&player->hasSkill(objectName())){
 					room->sendCompulsoryTriggerLog(player,objectName());
 					room->setPlayerMark(player,"&jgqixian-Clear",0);
 					player->damageRevises(data,n);
@@ -1558,7 +1558,7 @@ public:
 			}
 		}else{
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if(move.to_place==Player::PlaceHand&&move.to==player&&player->getPhase()==Player::Play&&player->hasSkill(this,true))
+			if(move.to_place==Player::PlaceHand&&move.to==player&&player->getPhase()==Player::Play&&player->hasSkill(objectName(),true))
 				room->addPlayerMark(player,"&jgqixian-Clear",move.card_ids.length());
 		}
         return false;
@@ -1583,7 +1583,7 @@ public:
     {
         if(event==EventPhaseChanging){
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-			if(change.to==Player::NotActive&&player->getMark("jgjinggongSlash-Clear")<1&&player->hasSkill(this)){
+			if(change.to==Player::NotActive&&player->getMark("jgjinggongSlash-Clear")<1&&player->hasSkill(objectName())){
 				room->sendCompulsoryTriggerLog(player,this);
 				room->loseHp(player,1,true,player,objectName());
 			}

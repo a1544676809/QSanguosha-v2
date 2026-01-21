@@ -552,7 +552,7 @@ public:
             }
             if (card && static_cast<int>(card->getTypeId()) == player->getMark(objectName())
                 && room->askForSkillInvoke(player, objectName(), data)) {
-                if (!player->hasSkill(this)) {
+                if (!player->hasSkill(objectName())) {
                     LogMessage log;
                     log.type = "#InvokeSkill";
                     log.from = player;
@@ -1143,7 +1143,7 @@ bool Jianying::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *play
         }
     } else if (triggerEvent == EventLoseSkill) {
         if (data.toString() != objectName()) return false;
-        if (player->hasSkill(this, true)) return false;
+        if (player->hasSkill(objectName(), true)) return false;
         foreach (QString mark, player->getMarkNames()) {
             if (!mark.startsWith("&" + objectName() + "+") && !mark.contains("+#record")) continue;
             room->setPlayerMark(player, mark, 0);
@@ -1224,7 +1224,7 @@ public:
             if (player->isDead() || player->getPhase() != Player::Play) return false;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (player->isDead()) return false;
-                if (p->isDead() || !p->hasSkill(this) || p->getEquips().isEmpty() || !p->canDiscard(p, "he")) continue;
+                if (p->isDead() || !p->hasSkill(objectName()) || p->getEquips().isEmpty() || !p->canDiscard(p, "he")) continue;
                 QStringList pattern;
                 foreach (const Card *c, p->getEquips()) {
                     if (c->isRed() && !pattern.contains("red"))
@@ -1260,7 +1260,7 @@ public:
             if (player->getMark("newsidi_slash-PlayClear") > 0) return false;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (player->isDead()) return false;
-                if (p->isDead() || !p->hasSkill(this)) continue;
+                if (p->isDead() || !p->hasSkill(objectName())) continue;
                 QStringList sidis = player->property("newsidi_from").toStringList();
                 if (!sidis.contains(p->objectName())) continue;
                 sidis.removeOne(p->objectName());
@@ -1549,7 +1549,7 @@ public:
         if (event == EventPhaseChanging) {
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
             int max = player->getMark("pingkou_phase_skipped-Clear");
-            if (max <= 0||!player->hasSkill(this)) return false;
+            if (max <= 0||!player->hasSkill(objectName())) return false;
             max = qMin(max, room->alivePlayerCount() - 1);
             room->askForUseCard(player, "@@pingkou", "@pingkou:" + QString::number(max));
         } else

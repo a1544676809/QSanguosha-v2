@@ -86,16 +86,14 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         JudgeStruct *judge = data.value<JudgeStruct *>();
-        const Card *card = judge->card;
 
-        if (card->isBlack()) {
+        if (judge->card->isBlack()) {
             QList<ServerPlayer *> caopis;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-                if (p->hasLordSkill(this))
-                    caopis << p;
+                if (p->hasLordSkill(this)) caopis << p;
             }
 
-            while (!caopis.isEmpty()) {
+            while (player->isAlive()) {
                 ServerPlayer *caopi = room->askForPlayerChosen(player, caopis, objectName(), "@songwei-to", true);
                 if (caopi) {
                     if (!caopi->isLord() && caopi->hasSkill("weidi"))
@@ -188,7 +186,7 @@ public:
             }
         } else if (triggerEvent == CardEffected) {
 			CardEffectStruct effect = data.value<CardEffectStruct>();
-			if (effect.card->isKindOf("SavageAssault")&&effect.to->hasSkill(this)) {
+			if (effect.card->isKindOf("SavageAssault")&&effect.to->hasSkill(objectName())) {
 				int index = qrand()%2+1;
 				if (effect.to->isJieGeneral()) index += 2;
 				room->sendCompulsoryTriggerLog(effect.to, this, index);
@@ -759,7 +757,7 @@ public:
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
         return card->isKindOf("TrickCard")
-            && card->isBlack() && to->hasSkill(this); // Be care!!!!!!
+            && card->isBlack() && to->hasSkill(objectName()); // Be care!!!!!!
     }
 };
 
@@ -1032,7 +1030,7 @@ public:
 
     int getCorrect(const Player *, const Player *to) const
     {
-        if (to->hasSkill(this))
+        if (to->hasSkill(objectName()))
             return 1;
         return 0;
     }
@@ -1281,7 +1279,7 @@ public:
     {
         if (player->getPhase() != Player::Draw) return false;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (p->isAlive() && p->hasSkill(this)) {
+            if (p->isAlive() && p->hasSkill(objectName())) {
                 room->sendCompulsoryTriggerLog(p, objectName(), true, true);
                 p->drawCards(1, objectName());
             }

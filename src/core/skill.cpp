@@ -59,18 +59,6 @@ bool Skill::shouldBeVisible(const Player *Self) const
     return Self != nullptr;
 }
 
-void Skill::setDescriptionSwap(const QString &player_name, const QString &key, const QString &value)
-{
-	QString _value;
-	if(value.contains("+")){
-		foreach (QString v, value.split("+"))
-			_value.append(Sanguosha->translate(v));
-	}else
-		_value = Sanguosha->translate(value);
-	description_p2ks.insertMulti(player_name, key);
-	description_kp2v[key+player_name] = _value;
-}
-
 QString Skill::getDescription(const Player *target) const
 {
 	QString des_src;
@@ -83,8 +71,9 @@ QString Skill::getDescription(const Player *target) const
 		QString data = target->property(("changeTranslation"+objectName()).toStdString().c_str()).toString();
 		if(data.length()==1) des_src = Sanguosha->translate(":"+objectName()+data);
 		else if(data.length()>1) des_src = QByteArray::fromBase64(data.toLatin1());
-		foreach (QString key, description_p2ks.values(target->objectName()))
-			des_src.replace(key, description_kp2v[key+target->objectName()]);
+		QHash<QString, QString> swap = target->getSkillDescriptionSwap(objectName());
+		foreach (QString key, swap.keys())
+			des_src.replace(key, swap[key]);
 	}
 	/*else
 		des_src = Sanguosha->translate(":" + objectName(), true);
@@ -170,7 +159,7 @@ QString Skill::getDescription(const Player *target) const
 
 	QString mark = getLimitMark();
 	if (mark!="")
-		des_src.prepend("<img src=\"image/mark/" + mark + ".png\">");
+		des_src.prepend("<img src=\"image/mark/"+mark+".png\">");
 	if (Config.value("AutoSkillTypeColorReplacement").toBool()) {
 		QMap<QString, QColor> colorMap = Sanguosha->getSkillTypeColorMap();
 		foreach (QString skill_type, colorMap.keys()) {
@@ -303,7 +292,7 @@ bool ViewAsSkill::isAvailable(const Player *invoker,
 {
     if(invoker->getMark("ViewAsSkill_"+objectName()+"Effect")>0
 	// For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
-	||invoker->hasSkill(objectName())||invoker->hasLordSkill(objectName())){
+	||invoker->hasSkill(objectName())){//||invoker->hasLordSkill(objectName())
 		switch (reason) {
 		case CardUseStruct::CARD_USE_REASON_PLAY: return isEnabledAtPlay(invoker);
 		case CardUseStruct::CARD_USE_REASON_RESPONSE:
@@ -509,7 +498,7 @@ bool DrawCardsSkill::triggerable(ServerPlayer *target, Room *, TriggerEvent, Ser
 		if(draw.reason!="InitialHandCards") return false;
 	}else
 		if(draw.reason!="draw_phase") return false;
-    return target==owner&&owner->isAlive()&&owner->hasSkill(this);
+    return target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
 }
 
 bool DrawCardsSkill::trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const

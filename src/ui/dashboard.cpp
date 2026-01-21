@@ -141,7 +141,7 @@ int Dashboard::width()
     return this->_m_width;
 }
 
-void Dashboard::repaintAll()
+void Dashboard::repaintAll(bool all)
 {
     button_widget->setPixmap(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
 							.scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
@@ -153,7 +153,16 @@ void Dashboard::repaintAll()
 
     updateScreenName(m_player->screenName());
 
-    PlayerCardContainer::repaintAll();
+    PlayerCardContainer::repaintAll(all);
+	if(all){
+		QList<CardItem *> card_items = _createCards(m_player->handCards());
+		for (int i = 0; i < m_handCards.length(); i++)
+			delete m_handCards[i];
+		m_handCards.clear();
+		addHandCards(card_items);
+		adjustCards(true);
+		_updateFrames();
+	}
 }
 
 void Dashboard::_createRight()
@@ -275,7 +284,7 @@ void Dashboard::killPlayer()
     setGraphicsEffect(effect);
     refresh(true);
 	_m_deathIcon->show();
-    if (ServerInfo.GameMode == "04_1v3" && !Self->isLord()) {
+    if (ServerInfo.GameMode == "04_1v3" && !m_player->isLord()) {
         _m_votesGot = 6;
         updateVotes(false);
     }
@@ -323,7 +332,7 @@ void Dashboard::addHandCards(QList<CardItem *> &card_items)
 
 void Dashboard::_addHandCard(CardItem *card_item, bool prepend, const QString &footnote)
 {
-	//card_item->setEnabled(ClientInstance->getStatus()==Client::Playing&&card_item->getCard()->isAvailable(Self));
+	//card_item->setEnabled(ClientInstance->getStatus()==Client::Playing&&card_item->getCard()->isAvailable(m_player));
 	card_item->setEnabled(false);
 
     card_item->setHomeOpacity(1.0);
@@ -477,7 +486,7 @@ void Dashboard::setWidth(int width)
 {
     prepareGeometryChange();
     adjustCards(true);
-    this->_m_width = width;
+    _m_width = width;
     _updateFrames();
     _updateDeathIcon();
 }
@@ -501,6 +510,7 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
             _m_equipSkillBtns[i] = new QSanInvokeSkillButton(this);
             _m_equipSkillBtns[i]->setSkill(Sanguosha->getSkill(skillName));
             _m_equipSkillBtns[i]->setVisible(false);
+            _m_equipSkillBtns[i]->setObjectName(skillName);
             connect(_m_equipSkillBtns[i], SIGNAL(clicked()), this, SLOT(_onEquipSelectChanged()));
             connect(_m_equipSkillBtns[i], SIGNAL(enable_changed()), this, SLOT(_onEquipSelectChanged()));
             _mutexEquipAnim.unlock();
@@ -521,9 +531,7 @@ QSanSkillButton *Dashboard::removeSkillButton(const QString &skillName)
 {
     _mutexEquipAnim.lock();
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (!_m_equipSkillBtns[i]) continue;
-        const Skill *skill = _m_equipSkillBtns[i]->getSkill();
-        if (skill && skill->objectName() == skillName) {
+        if (_m_equipSkillBtns[i]&&_m_equipSkillBtns[i]->objectName()==skillName) {
             QSanSkillButton *btn = _m_equipSkillBtns[i];
             _m_equipSkillBtns[i] = nullptr;
 			_mutexEquipAnim.unlock();
@@ -539,7 +547,7 @@ QSanSkillButton *Dashboard::removeSkillButton(const QString &skillName)
 void Dashboard::highlightEquip(QString skillName, bool highlight)
 {
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (_m_equipCards[i]&&_m_equipCards[i]->objectName() == skillName){
+        if (_m_equipCards[i]&&_m_equipCards[i]->objectName()==skillName){
             _setEquipBorderAnimation(i, highlight);
 			break;
 		}
@@ -612,7 +620,7 @@ void Dashboard::skillButtonDeactivated()
 
 void Dashboard::selectAll()
 {
-    foreach (const QString &pile, Self->getPileNames()) {
+    foreach (const QString &pile, m_player->getPileNames()) {
         if (pile == "wooden_ox" || pile.startsWith("&"))
             retractPileCards(pile);
     }
@@ -1003,9 +1011,9 @@ void Dashboard::setShefuState()
     menu->clear();
     menu->setTitle(tr("Shefu"));
 
-    foreach (QString mark_name, Self->getMarkNames()) {
+    foreach (QString mark_name, m_player->getMarkNames()) {
         if (mark_name.startsWith("Shefu_")) {
-            int id = Self->getMark(mark_name) - 1;
+            int id = m_player->getMark(mark_name) - 1;
             if (id == -1) continue;
             const Card *c = Sanguosha->getCard(id);
             QString card_name = mark_name.mid(6);
@@ -1048,25 +1056,8 @@ void Dashboard::changeShefuState()
 
 void Dashboard::setRenPileState()
 {
-    QMenu *menu = _m_renpile_menu;/*
-    menu->clear();
-    menu->setTitle("��");
-	bool has = false;
-    foreach (QVariant qv, Self->tag["ren_pile"].toList()) {
-        const Card *c = Sanguosha->getCard(qv.toInt());
-        QAction *action = menu->addAction(c->getLogName());
-		action->setData((int)qv.toInt());
-		connect(action, SIGNAL(triggered()), this, SLOT(changeShefuState()));
-		has = true;
-    }
-	if (!has){
-        QAction *action = menu->addAction("��");
-		action->setData((int)-1);
-		connect(action, SIGNAL(triggered()), this, SLOT(changeShefuState()));
-	}*/
-	
     QPointF posf = QCursor::pos();
-    menu->popup(QPoint(posf.x(), posf.y()));
+    _m_renpile_menu->popup(QPoint(posf.x(), posf.y()));
 }
 
 void Dashboard::disableAllCards()
@@ -1080,16 +1071,16 @@ void Dashboard::disableAllCards()
 void Dashboard::enableCards()
 {
     m_mutexEnableCards.lock();
-    foreach (const QString &pile, Self->getPileNames()) {
+    foreach (const QString &pile, m_player->getPileNames()) {
         if (pile == "wooden_ox" || pile.startsWith("&"))
             expandPileCards(pile);
     }
     foreach(CardItem *card_item, m_handCards)
-        card_item->setEnabled(card_item->getCard()->isAvailable(Self));/*
+        card_item->setEnabled(card_item->getCard()->isAvailable(m_player));/*
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (_m_equipCards[i]&&_m_equipSkillBtns[i]) {
             const ViewAsSkill*vs = Sanguosha->getViewAsSkill(_m_equipCards[i]->objectName());
-			_m_equipCards[i]->setMarkable(vs&&vs->isEnabledAtPlay(Self));
+			_m_equipCards[i]->setMarkable(vs&&vs->isEnabledAtPlay(m_player));
             _m_equipCards[i]->setEnabled(_m_equipCards[i]->isMarkable());
 			_m_equipSkillBtns[i]->setEnabled(_m_equipCards[i]->isMarkable());
 
@@ -1124,7 +1115,7 @@ void Dashboard::startPending(const ViewAsSkill *skill)
     }
 
     retractAllSkillPileCards();
-	foreach (const QString &pile, Self->getPileNames()) {
+	foreach (const QString &pile, m_player->getPileNames()) {
 		if (pile == "wooden_ox" || pile.startsWith("&")){
 			if(expand) expandPileCards(pile);
 			else retractPileCards(pile);
@@ -1161,7 +1152,7 @@ void Dashboard::stopPending()
     }
     view_as_skill = nullptr;
     pending_card = nullptr;
-    foreach (const QString &pile, Self->getPileNames()) {
+    foreach (const QString &pile, m_player->getPileNames()) {
         if (pile == "wooden_ox" || pile.startsWith("&"))
             retractPileCards(pile);
     }
@@ -1198,7 +1189,7 @@ void Dashboard::expandPileCards(const QString &pile_name)
 
         QString equip = new_name.split("/").first();
 
-        foreach(const Player *p, Self->getAliveSiblings()) {
+        foreach(const Player *p, m_player->getAliveSiblings()) {
             foreach (const Card *card, p->getEquips()) {
                 if (card->isKindOf(equip.toStdString().c_str()))
                     pile << card->getId();
@@ -1207,10 +1198,10 @@ void Dashboard::expandPileCards(const QString &pile_name)
         new_name = new_name.split("/").last();
     } else if (new_name.startsWith("%")) {
         new_name = new_name.mid(1);
-        foreach(const Player *p, Self->getAliveSiblings())
+        foreach(const Player *p, m_player->getAliveSiblings())
             pile += p->getPile(new_name);
     } else
-        pile = Self->getPile(new_name);
+        pile = m_player->getPile(new_name);
     if (pile.isEmpty()) return;
     QList<CardItem *> card_items = _createCards(pile);
     foreach (CardItem *card_item, card_items) {

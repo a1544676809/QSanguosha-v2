@@ -438,7 +438,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()&&player->getPhase() == Player::Play
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const

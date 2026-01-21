@@ -50,9 +50,15 @@ Room *ServerPlayer::getRoom() const
 	return room;
 }
 
-void ServerPlayer::setOnsoleOwner(ServerPlayer *onsole_owner)
+void ServerPlayer::setOnsoleOwner(ServerPlayer *owner)
 {
-	this->onsole_owner = onsole_owner;
+	if(owner){
+		onsole_owner = owner;
+		//room->setPlayerProperty(this,"onsole_owner",owner->objectName());
+	}else{
+		onsole_owner = this;
+		//room->setPlayerProperty(this,"onsole_owner","");
+	}
 }
 
 ServerPlayer *ServerPlayer::getOnsoleOwner() const
@@ -970,9 +976,9 @@ AI *ServerPlayer::getAI() const
 {
 	if (getState()=="online"||onsole_owner->getState()=="online")
 		return nullptr;
-	else if (!Config.EnableCheat&&getState() == "trust")
-		return trust_ai;
-	return ai;
+	else if (Config.EnableCheat||getState()!="trust")
+		return ai;
+	return trust_ai;
 }
 
 AI *ServerPlayer::getSmartAI() const
@@ -1460,6 +1466,14 @@ void ServerPlayer::throwEquipArea()
 	room->getThread()->trigger(ThrowEquipArea, room, this, data);
 }
 
+void ServerPlayer::addEquipArea(int i)
+{
+	JsonArray arg;
+	arg << objectName() << i;
+	room->doBroadcastNotify(S_COMMAND_ADD_EQUIP_AREA, arg);
+	Player::addEquipArea(i);
+}
+
 void ServerPlayer::obtainEquipArea(int i)
 {
 	obtainEquipArea(QList<int>() << i);
@@ -1866,10 +1880,9 @@ QList<ServerPlayer *> ServerPlayer::getRandomTargets(const Card *card, QList<Ser
 	qShuffle(players);
 	QList<const Player *> tos;
 	for (int i = 0; i < players.length(); i++) {
-		ServerPlayer *p = players.at(i);
 		int x = 0;
-		if(card->targetFilter(tos,p,this,x)||x>0){
-			tos << p;
+		if(card->targetFilter(tos,players.at(i),this,x)||x>0){
+			tos << players.at(i);
 			if(card->targetsFeasible(tos,this))
 				break;
 			i = 0;
@@ -1883,16 +1896,13 @@ QList<ServerPlayer *> ServerPlayer::getRandomTargets(const Card *card, QList<Ser
 
 void ServerPlayer::setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value)
 {
-	Skill *sk = Sanguosha->getRealSkill(skill_name);
-	if(sk){
-		sk->setDescriptionSwap(objectName(),key,value);
-		JsonArray arg;
-		arg << skill_name;
-		arg << objectName();
-		arg << key;
-		arg << value;
-		room->doBroadcastNotify(S_COMMAND_SKILL_DESCRIPTION_SWAP, arg);
-	}
+	JsonArray arg;
+	arg << objectName();
+	arg << skill_name;
+	arg << key;
+	arg << value;
+	room->doBroadcastNotify(S_COMMAND_SKILL_DESCRIPTION_SWAP, arg);
+	Player::setSkillDescriptionSwap(skill_name, key, value);
 }
 
 void ServerPlayer::setAvatarIcon(const QString &avatar_name, bool small)

@@ -286,7 +286,7 @@ private:
     QGraphicsRectItem *pausing_item;
     QGraphicsSimpleTextItem *pausing_text;
 
-    QString guhuo_log;
+    QString guhuo_log, onsole_target;
 
     QList<QGraphicsPixmapItem *> role_items;
     CardContainer *card_container;

@@ -237,7 +237,21 @@ public:
     void onUninstall(ServerPlayer *player) const;
 };
 
+class Zhuobang : public Weapon
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE Zhuobang(Card::Suit suit, int number);
+    int getRange(const Player *player = nullptr) const;
+};
 
+class Youbi : public Weapon
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE Youbi(Card::Suit suit, int number);
+    int getRange(const Player *player = nullptr) const;
+};
 
 
 

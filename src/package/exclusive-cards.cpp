@@ -1131,7 +1131,93 @@ void DagongcheShouyu::onUninstall(ServerPlayer *player) const
 	Weapon::onUninstall(player);
 }
 
+class ZhuobangSkillvs : public ViewAsSkill
+{
+public:
+	ZhuobangSkillvs() : ViewAsSkill("__zhuobang")
+	{
+	}
 
+	bool viewFilter(const QList<const Card *> &cards, const Card *c) const
+	{
+		const ViewAsSkill*vs = Sanguosha->getViewAsSkill(Self->property("__zhuobangSkill").toString());
+		return vs&&vs->viewFilter(cards,c);
+	}
+
+	const Card *viewAs(const QList<const Card *> &cards) const
+	{
+		const ViewAsSkill*vs = Sanguosha->getViewAsSkill(Self->property("__zhuobangSkill").toString());
+		if(vs) return vs->viewAs(cards);
+		return nullptr;
+	}
+
+    bool isEnabledAtResponse(const Player *player, const QString &pattern) const
+    {
+		const ViewAsSkill*vs = Sanguosha->getViewAsSkill(player->property("__zhuobangSkill").toString());
+		return vs&&vs->isEnabledAtResponse(player,pattern);
+    }
+
+	bool isEnabledAtPlay(const Player *player) const
+	{
+		const ViewAsSkill*vs = Sanguosha->getViewAsSkill(player->property("__zhuobangSkill").toString());
+		return vs&&vs->isEnabledAtPlay(player);
+	}
+};
+
+class ZhuobangSkill : public WeaponSkill
+{
+public:
+    ZhuobangSkill() : WeaponSkill("__zhuobang")
+    {
+		for (int i = (int)GameStart; i < (int)NumOfEvents; i++) {
+			events << (TriggerEvent)i;
+		}
+		view_as_skill = new ZhuobangSkillvs;
+    }
+
+    bool triggerable(const ServerPlayer *) const
+    {
+        return true;
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		foreach(ServerPlayer *p, room->getAllPlayers()){
+			QString ws = p->property("__zhuobangSkill").toString();
+			if(ws.isEmpty()) continue;
+			const TriggerSkill*ts = Sanguosha->getTriggerSkill(ws);
+			if(ts&&ts->hasEvent(event)&&ts->triggerable(player,room,event,p,data)){
+				if(p->hasWeapon(objectName())&&ts->trigger(event, room, player, data))
+					return true;
+			}
+		}
+		return false;
+    }
+};
+
+Zhuobang::Zhuobang(Suit suit, int number)
+    : Weapon(suit, number, 1)
+{
+    setObjectName("__zhuobang");
+}
+
+int Zhuobang::getRange(const Player *player) const
+{
+    if(player) return qMax(range,player->property("__zhuobangRange").toInt());
+	return range;
+}
+
+Youbi::Youbi(Suit suit, int number)
+    : Weapon(suit, number, 1)
+{
+    setObjectName("__youbi");
+}
+
+int Youbi::getRange(const Player *player) const
+{
+    if(player) return qMax(range,player->property("__youbiRange").toInt());
+    return range;
+}
 
 
 
@@ -1157,8 +1243,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from != player || move.to_place == Player::PlaceTable) return false;
-
+        if (move.from != player || move.reason.m_eventName == "break_equip") return false;
         QList<int> destroy;
 		if(move.to_place != Player::PlaceEquip){
 			static QStringList to_places;
@@ -1172,7 +1257,7 @@ public:
 		if(move.from_places.contains(Player::PlaceEquip)){
 			static QStringList equiparea;
 			if(equiparea.isEmpty()) equiparea << "_piliche" << "_sichengliangyu" << "_tiejixuanyu" << "_feilunzhanyu"
-			<< "_tenyearpiliche" << "god_ship";
+			<< "_tenyearpiliche" << "god_ship" << "__zhuobang" << "__youbi";
 			for (int i = 0; i < move.card_ids.length(); i++) {
 				if (move.from_places.at(i)!=Player::PlaceEquip||destroy.contains(move.card_ids.at(i))) continue;
 				const Card *card = Sanguosha->getEngineCard(move.card_ids.at(i));
@@ -1193,12 +1278,8 @@ public:
         if (destroy.length()>0) {
             move.removeCardIds(destroy);
             data = QVariant::fromValue(move);
-            CardsMoveStruct new_move;
-            new_move.card_ids = destroy;
-            new_move.to = nullptr;
-            new_move.to_place = Player::PlaceTable;
-            new_move.reason = move.reason;
-            room->moveCardsAtomic(new_move, true);
+			move.reason.m_eventName = "break_equip";
+            room->moveCardsAtomic(CardsMoveStruct(destroy,nullptr,Player::PlaceTable,move.reason),true);
         }
         return false;
     }

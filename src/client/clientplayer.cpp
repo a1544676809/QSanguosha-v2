@@ -238,7 +238,7 @@ void ClientPlayer::setFlags(const QString &flag)
 	Player::setFlags(flag);
 
 	if (flag.endsWith("actioned"))
-		emit action_taken();
+		emit state_changed();
 }
 
 void ClientPlayer::setMark(const QString &mark, int value)

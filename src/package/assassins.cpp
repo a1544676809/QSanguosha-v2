@@ -20,11 +20,11 @@ public:
         if(event==TargetSpecified){
             CardUseStruct use = data.value<CardUseStruct>();
             if (owner->isAlive()&&use.card->isKindOf("Slash"))
-				return target==owner&&owner->hasSkill(this);
+				return target==owner&&owner->hasSkill(objectName());
         } else if (event == CardOffset) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
             if (effect.card->hasFlag("moukuiBf"+effect.to->objectName())&&effect.to->canDiscard(effect.from, "he"))
-				return target==owner&&owner->isAlive()&&owner->hasSkill(this);
+				return target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -141,7 +141,7 @@ public:
         if(event==TargetConfirming){
             CardUseStruct use = data.value<CardUseStruct>();
             if (owner->isAlive()&&use.card->isKindOf("Slash"))
-				return target==owner&&owner->hasSkill(this);
+				return target==owner&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -312,7 +312,7 @@ public:
 				if (owner->getMark("jieyuan_renegade-Keep")>0)
 					flag = "he";
 				if(owner->isAlive()&&owner->canDiscard(owner, flag))
-					return target==owner&&owner->hasSkill(this);
+					return target==owner&&owner->hasSkill(objectName());
 			}
         }else{
 			DamageStruct damage = data.value<DamageStruct>();
@@ -322,7 +322,7 @@ public:
                     if (owner->getMark("jieyuan_renegade-Keep")>0)
                         flag = "he";
                     if (owner->isAlive()&&owner->canDiscard(owner, flag))
-						return target==owner&&owner->hasSkill(this);
+						return target==owner&&owner->hasSkill(objectName());
 				}
 			}
 		}
@@ -423,7 +423,7 @@ public:
     {
 		DeathStruct death = data.value<DeathStruct>();
 		if (death.damage&&death.damage->from==owner&&isNormalGameMode(room->getMode()))
-			return owner->getMark(limit_mark)>0&&owner->isAlive()&&owner->hasSkill(this);
+			return owner->getMark(limit_mark)>0&&owner->isAlive()&&owner->hasSkill(objectName());
 		return false;
     }
 
@@ -567,7 +567,7 @@ public:
     {
         if(event==EventPhaseStart){
             if (target->getPhase() == Player::Discard)
-				return target==owner&&owner->isAlive()&&owner->hasSkill(this);
+				return target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -605,10 +605,10 @@ public:
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			if(move.from==owner&&move.to!=owner){
 				if(move.from_places.contains(Player::PlaceHand)||move.from_places.contains(Player::PlaceEquip))
-					return owner->isAlive()&&owner->hasSkill(this);
+					return owner->isAlive()&&owner->hasSkill(objectName());
 			}else if(move.from!=owner&&move.to==owner){
 				if(move.to_place==Player::PlaceHand||move.to_place==Player::PlaceEquip)
-					return owner->isAlive()&&owner->hasSkill(this);
+					return owner->isAlive()&&owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -890,7 +890,7 @@ public:
         if(event==TargetConfirmed){
 			CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->getTypeId()>0&&use.from&&use.from!=owner&&use.to.contains(owner))
-				return target==owner&&owner->isAlive()&&owner->hasSkill(this);
+				return target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -932,7 +932,7 @@ public:
     {
         if (triggerEvent == EventPhaseChanging && data.value<PhaseChangeStruct>().to == Player::Start) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if(p->getHp()<=player->getHp()&&p->hasSkill(this)){
+				if(p->getHp()<=player->getHp()&&p->hasSkill(objectName())){
 					const Card *card = room->askForCard(p, "Slash|.|.|hand", "@fengyin", data, Card::MethodNone);
 					if (card) {
 						p->skillInvoked(this);
@@ -960,7 +960,7 @@ public:
     {
         if(event==EventPhaseChanging){
             if (data.value<PhaseChangeStruct>().to==Player::Start)
-				return owner->getHp()<=target->getHp()&&owner->isAlive()&&owner->hasSkill(this);
+				return owner->getHp()<=target->getHp()&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -1026,7 +1026,7 @@ public:
     {
         if(event==Death){
             if (data.value<DeathStruct>().who==target)
-				return owner!=target&&owner->isAlive()&&owner->hasSkill(this);
+				return owner!=target&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }

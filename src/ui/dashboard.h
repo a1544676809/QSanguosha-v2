@@ -120,7 +120,7 @@ public:
     int width();
     int height();
 
-    virtual void repaintAll();
+    virtual void repaintAll(bool all = false);
     int middleFrameAndRightFrameHeightDiff() const {
         return m_middleFrameAndRightFrameHeightDiff;
     }

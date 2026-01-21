@@ -83,7 +83,7 @@ void ResponseSkill::setRequest(const Card::HandlingMethod request)
 
 bool ResponseSkill::matchPattern(const Player *player, const Card *card) const
 {
-    if (request != Card::MethodNone && player->isCardLimited(card, request))
+    if (player->isCardLimited(card, request))
         return false;
 
     return pattern && pattern->match(player, card);

@@ -223,8 +223,8 @@ int Player::getAttackRange(bool include_weapon) const
 		static QList<const Weapon *> weapons = Sanguosha->findChildren<const Weapon *>();
 		foreach(const Weapon *w, weapons){
 			if (hasWeapon(w->objectName())){
-				if (range==1) range = w->getRange();
-				else range = qMax(range,w->getRange());
+				if (range==1) range = w->getRange(this);
+				else range = qMax(range,w->getRange(this));
 			}
 		}
     }
@@ -263,7 +263,7 @@ bool Player::inMyAttackRange(const Player *other, QList<int> card_ids, bool chen
 	const EquipCard *card = getWeapon();
     if (card && card_ids.contains(card->getId())){
         const Weapon *w = qobject_cast<const Weapon *>(card);
-        distance_fix += w->getRange() - getAttackRange(false);
+        distance_fix += w->getRange(this) - getAttackRange(false);
     }
 	card = getOffensiveHorse();
     if (card && card_ids.contains(card->getId())){
@@ -429,9 +429,8 @@ bool Player::hasSkill(const QString &skill_name, bool include_lose) const
 		||property("pingjian_triggerskill").toString()==skill_name){
 		if(include_lose) return true;//||hasEquipSkill(skill_name)
 		const Skill *skill = Sanguosha->getSkill(skill_name);
-		if(skill)
-			return skill->isAttachedLordSkill()||skill->property("IgnoreInvalidity").toBool()
-				||!skill->isVisible()||Sanguosha->correctSkillValidity(this,skill);
+		if(skill) return skill->isAttachedLordSkill()||skill->property("IgnoreInvalidity").toBool()
+		||!skill->isVisible()||Sanguosha->correctSkillValidity(this,skill);
 	}
     return false;
 }
@@ -471,10 +470,10 @@ bool Player::hasInnateSkill(const Skill *skill) const
 bool Player::hasLordSkill(const QString &skill_name, bool include_lose) const
 {
 	if(isLord()){
-		if(ServerInfo.EnableHegemony||Config.value("WithoutLordskill",false).toBool()
-		||QString("06_3v3|06_XMode|02_1v1|03_1v2").contains(ServerInfo.GameMode))
-			return false;
-		return hasSkill(skill_name, include_lose);
+		static QString ban_gm = QString("06_3v3|06_XMode|02_1v1|03_1v2");
+		if(ServerInfo.EnableHegemony||ban_gm.contains(ServerInfo.GameMode)
+		||Config.value("WithoutLordskill").toBool()) return false;
+		return hasSkill(skill_name,include_lose);
 	}else{
 		if (hasSkill("weidi")){
 			foreach(const Player *player, getAliveSiblings()){
@@ -946,7 +945,7 @@ void Player::setKingdom(const QString &kingdom)
     QString _kingdom = kingdom.split("+").first();
     if (this->kingdom != _kingdom){
         this->kingdom = _kingdom;
-        emit kingdom_changed();
+        emit general_changed();
     }
 }
 
@@ -1309,12 +1308,13 @@ bool Player::canSlashWithoutCrossbow(const Card *slash) const
 {
 	if(!slash){
 		Slash *newslash = new Slash(Card::NoSuit, 0);
+		newslash->addSubcards(getEquips(0));
 		newslash->deleteLater();
 		slash = newslash;
 	}
     int slash_count = getSlashCount();
     foreach(const Player *p, getAliveSiblings()){
-        if (slash_count <= Sanguosha->correctCardTarget(TargetModSkill::Residue, this, slash, p))
+        if (slash_count<=Sanguosha->correctCardTarget(TargetModSkill::Residue,this,slash,p))
             return true;
     }
     return false;
@@ -1346,8 +1346,11 @@ void Player::clearCardLimitation(bool single_turn)
         << Card::MethodRecast << Card::MethodPindian << Card::MethodIgnore << Card::MethodEffect;*/
     foreach(Card::HandlingMethod method, card_limitation.keys()){
         foreach(QString pattern, card_limitation[method]){
-            if (!single_turn || pattern.endsWith("$1"))
+            if (!single_turn || pattern.endsWith("$1")){
                 card_limitation[method].removeOne(pattern);
+				if(card_limitation[method].isEmpty())
+					card_limitation.remove(method);
+			}
         }
     }
 }
@@ -1455,9 +1458,9 @@ bool Player::isNostalGeneral(const Player *p, const QString &general_name)
     static QStringList nostalMark;
     if (nostalMark.isEmpty())
         nostalMark << "nos_" << "tw_";
-    foreach(const QString &s, nostalMark){
+    foreach(QString s, nostalMark){
         QString nostalName = s + general_name;
-        if (p->getGeneralName().contains(nostalName) || (p->getGeneralName() != p->getGeneral2Name() && p->getGeneral2Name().contains(nostalName)))
+        if (p->getGeneralName().contains(nostalName) || p->getGeneral2Name().contains(nostalName))
             return true;
     }
 
@@ -1859,7 +1862,23 @@ void Player::sortHandCards(QList<int>hands)
 		handcards << Sanguosha->getCard(id);
 }
 
+void Player::setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value)
+{
+    QHash<QString, QString> swap = description_s2k2v[skill_name];
+	QString _value;
+	if(value.contains("+")){
+		foreach (QString v, value.split("+"))
+			_value.append(Sanguosha->translate(v));
+	}else
+		_value = Sanguosha->translate(value);
+	swap[key] = _value;
+	description_s2k2v[skill_name] = swap;
+}
 
+QHash<QString, QString> Player::getSkillDescriptionSwap(const QString &skill_name) const
+{
+    return description_s2k2v[skill_name];
+}
 
 
 

@@ -192,7 +192,7 @@ public:
     int getCorrect(const Player *from, const Player *) const
     {
         int n = from->getLostHp();
-		if (n>0&&from->hasSkill(this))
+		if (n>0&&from->hasSkill(objectName()))
             return -n;
         return 0;
     }

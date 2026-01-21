@@ -335,7 +335,7 @@ void FreeChooseDialog::chooseGeneral()
 
 void FreeChooseDialog::onAvatarHoverEnter()
 {
-	TextButtonItem *button = (TextButtonItem *)sender();
+	QAbstractButton *button = (QAbstractButton *)sender();
     button->setToolTip(Sanguosha->getGeneral(button->objectName())->getSkillDescription(true));
 }
 
@@ -353,8 +353,10 @@ QWidget *FreeChooseDialog::createTab(const QList<const General *> &generals)
         QString text = QString("%1[%2]").arg(generals[i]->getBriefName()).arg(Sanguosha->translate(generals[i]->getPackage()));
 
         QAbstractButton *button;
-        if (type == Exclusive) button = new TextButtonItem(text);
-        else button = new QCheckBox(text);
+        if (type == Exclusive){
+			button = new TextButtonItem(text);
+		}else
+			button = new QCheckBox(text);
 
         button->setObjectName(generals[i]->objectName());
         button->setToolTip(generals[i]->getSkillDescription(true));
@@ -403,6 +405,7 @@ void FreeChooseDialog::uncheckExtraButton(QAbstractButton *click_button)
 TextButtonItem::TextButtonItem(QString parent)
     : QRadioButton(parent)
 {
+    setAcceptDrops(true);
 }
 
 void TextButtonItem::hoverEnterEvent(QGraphicsSceneHoverEvent *)

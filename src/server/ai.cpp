@@ -195,7 +195,7 @@ bool TrustAI::useCard(const Card *card)
         case EquipCard::WeaponLocation: {
 			const Weapon *new_weapon = qobject_cast<const Weapon *>(equip);
             const Weapon *ole_weapon = qobject_cast<const Weapon *>(self->getWeapon());
-            return new_weapon->getRange() > ole_weapon->getRange();
+            return new_weapon->getRange(self) > ole_weapon->getRange(self);
         }
         case EquipCard::ArmorLocation: return !self->getArmor();
         case EquipCard::OffensiveHorseLocation: return !self->getOffensiveHorse();
@@ -427,16 +427,16 @@ QString LuaAI::askForUseCard(const QString &pattern, const QString &prompt, cons
     if (callback == 0)
         return TrustAI::askForUseCard(pattern, prompt, method);
 
-    lua_State *lua = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
-    pushCallback(lua, __FUNCTION__);
-    lua_pushstring(lua, pattern.toLatin1());
-    lua_pushstring(lua, prompt.toLatin1());
-    lua_pushinteger(lua, method);
+    pushCallback(L, __FUNCTION__);
+    lua_pushstring(L, pattern.toLatin1());
+    lua_pushstring(L, prompt.toLatin1());
+    lua_pushinteger(L, method);
 
-    int error = lua_pcall(lua, 4, 1, 0);
-    const QString &result = lua_tostring(lua, -1);
-    lua_pop(lua, 1);
+    int error = lua_pcall(L, 4, 1, 0);
+    const QString &result = lua_tostring(L, -1);
+    lua_pop(L, 1);
 
     if (error!=0) {
         room->output(result);
@@ -447,111 +447,111 @@ QString LuaAI::askForUseCard(const QString &pattern, const QString &prompt, cons
 
 QList<int> LuaAI::askForDiscard(const QString &reason, int discard_num, int min_num, bool optional, bool include_equip, const QString &pattern)
 {
-    lua_State *lua = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
-    pushCallback(lua, __FUNCTION__);
-    lua_pushstring(lua, reason.toLatin1());
-    lua_pushinteger(lua, discard_num);
-    lua_pushinteger(lua, min_num);
-    lua_pushboolean(lua, optional);
-    lua_pushboolean(lua, include_equip);
-    lua_pushstring(lua, pattern.toLatin1());
+    pushCallback(L, __FUNCTION__);
+    lua_pushstring(L, reason.toLatin1());
+    lua_pushinteger(L, discard_num);
+    lua_pushinteger(L, min_num);
+    lua_pushboolean(L, optional);
+    lua_pushboolean(L, include_equip);
+    lua_pushstring(L, pattern.toLatin1());
 
-    if (lua_pcall(lua, 7, 1, 0)!=0) {
-		const QString &error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+    if (lua_pcall(L, 7, 1, 0)!=0) {
+		const QString &error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
         return TrustAI::askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
     }
 
     QList<int> result;
-    if (getTable(lua, result))
+    if (getTable(L, result))
         return result;
     return TrustAI::askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
 }
 
-bool LuaAI::getTable(lua_State *lua, QList<int> &table)
+bool LuaAI::getTable(lua_State*L, QList<int> &table)
 {
-    if (!lua_istable(lua, -1)) {
-        lua_pop(lua, 1);
+    if (!lua_istable(L, -1)) {
+        lua_pop(L, 1);
         return false;
     }
-    size_t len = lua_rawlen(lua, -1);
+    size_t len = lua_rawlen(L, -1);
     for (size_t i = 1; i <= len; i++) {
-        lua_rawgeti(lua, -1, i);
-        table << lua_tointeger(lua, -1);
-        lua_pop(lua, 1);
+        lua_rawgeti(L, -1, i);
+        table << lua_tointeger(L, -1);
+        lua_pop(L, 1);
     }
     return true;
 }
 
 int LuaAI::askForAG(const QList<int> &card_ids, bool refusable, const QString &reason)
 {
-    lua_State *lua = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
-    pushCallback(lua, __FUNCTION__);
-    pushQIntList(lua, card_ids);
-    lua_pushboolean(lua, refusable);
-    lua_pushstring(lua, reason.toLatin1());
+    pushCallback(L, __FUNCTION__);
+    pushQIntList(L, card_ids);
+    lua_pushboolean(L, refusable);
+    lua_pushstring(L, reason.toLatin1());
 
-    if (lua_pcall(lua, 4, 1, 0)!=0) {
-		const QString &error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+    if (lua_pcall(L, 4, 1, 0)!=0) {
+		const QString &error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
         return TrustAI::askForAG(card_ids, refusable, reason);
     }
 
-    int card_id = lua_tointeger(lua, -1);
-    lua_pop(lua, 1);
+    int card_id = lua_tointeger(L, -1);
+    lua_pop(L, 1);
 
     return card_id;
 }
 
-void LuaAI::pushCallback(lua_State *lua, const char *function_name)
+void LuaAI::pushCallback(lua_State*L, const char *function_name)
 {
     Q_ASSERT(callback);
 
-    lua_rawgeti(lua, LUA_REGISTRYINDEX, callback);
-    lua_pushstring(lua, function_name);
+    lua_rawgeti(L, LUA_REGISTRYINDEX, callback);
+    lua_pushstring(L, function_name);
 }
 
-void LuaAI::pushQIntList(lua_State *lua, const QList<int> &list)
+void LuaAI::pushQIntList(lua_State*L, const QList<int> &list)
 {
-    lua_createtable(lua, list.length(), 0);
+    lua_createtable(L, list.length(), 0);
 
     for (int i = 0; i < list.length(); i++) {
-        lua_pushinteger(lua, list.at(i));
-        lua_rawseti(lua, -2, i + 1);
+        lua_pushinteger(L, list.at(i));
+        lua_rawseti(L, -2, i + 1);
     }
 }
 
 void LuaAI::askForGuanxing(const QList<int> &cards, QList<int> &up, QList<int> &bottom, int guanxing_type)
 {
-    lua_State *lua = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
-    pushCallback(lua, __FUNCTION__);
-    pushQIntList(lua, cards);
-    lua_pushinteger(lua, guanxing_type);
+    pushCallback(L, __FUNCTION__);
+    pushQIntList(L, cards);
+    lua_pushinteger(L, guanxing_type);
 
-    if (lua_pcall(lua, 3, 2, 0)!=0) {
-		const QString &error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+    if (lua_pcall(L, 3, 2, 0)!=0) {
+		const QString &error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
         return TrustAI::askForGuanxing(cards, up, bottom, guanxing_type);
     }
-    size_t len = lua_rawlen(lua, -1);
+    size_t len = lua_rawlen(L, -1);
     for (size_t i = 1; i <= len; i++) {
-        lua_rawgeti(lua, -1, i);
-        bottom << lua_tointeger(lua, -1);
-		lua_pop(lua, 1);
+        lua_rawgeti(L, -1, i);
+        bottom << lua_tointeger(L, -1);
+		lua_pop(L, 1);
     }
-	len = lua_rawlen(lua, -2);
+	len = lua_rawlen(L, -2);
     for (size_t i = 1; i <= len; i++) {
-        lua_rawgeti(lua, -2, i);
-        up << lua_tointeger(lua, -1);
-		lua_pop(lua, 1);
+        lua_rawgeti(L, -2, i);
+        up << lua_tointeger(L, -1);
+		lua_pop(L, 1);
     }
-    //getTable(lua, bottom);
-    //getTable(lua, up);
+    //getTable(L, bottom);
+    //getTable(L, up);
 }
 

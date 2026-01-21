@@ -173,7 +173,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if(event==GameStart){
-			if(player->hasSkill(this)){
+			if(player->hasSkill(objectName())){
 				room->sendCompulsoryTriggerLog(player, objectName(), true, true);
 				player->gainMark("&orange", 3);
 			}
@@ -224,7 +224,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != nullptr && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1207,7 +1207,7 @@ public:
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (event == EventPhaseStart) {
-            if (player->getPhase() != Player::Play || !player->hasSkill(this)) return false;
+            if (player->getPhase() != Player::Play || !player->hasSkill(objectName())) return false;
             room->sendCompulsoryTriggerLog(player, objectName(), true, true);
             if (player->getChangeSkillState("longnu") <= 1) {
                 room->setPlayerFlag(player, "longnu1");
@@ -1248,7 +1248,7 @@ public:
             room->filterCards(player, player->getCards("he"), true);
         } else if (event == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.to && move.to == player && move.to_place == Player::PlaceHand && player->hasSkill(this) &&
+            if (move.to && move.to == player && move.to_place == Player::PlaceHand && player->hasSkill(objectName()) &&
                     player->getPhase() != Player::NotActive) {
                 if (player->hasFlag("longnu2")) {
                     foreach (int id, move.card_ids) {

@@ -1698,7 +1698,7 @@ public:
     int getCorrect(const Player *from, const Player *) const
     {
         int n = from->getLostHp();
-		if (n>0&&from->hasSkill(this))
+		if (n>0&&from->hasSkill(objectName()))
             return -n;
         return 0;
     }
@@ -1721,7 +1721,7 @@ public:
         if (!player->askForSkillInvoke(this, QVariant::fromValue(damage.to))) return false;
         room->broadcastSkillInvoke(objectName());
 
-        int n = qobject_cast<const Weapon *>(player->getWeapon()->getRealCard())->getRange();
+        int n = qobject_cast<const Weapon *>(player->getWeapon()->getRealCard())->getRange(player);
 
         QString choice = "";
         if (n > 0) {

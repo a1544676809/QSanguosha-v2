@@ -149,7 +149,7 @@ void Slash::onUse(Room *room, CardUseStruct &use) const
 			if (use.card->isVirtualCard()) {
 				const Card *c = use.from->getWeapon();
 				if (c && use.card->getSubcards().contains(c->getId()))
-					n += qobject_cast<const Weapon *>(c->getRealCard())->getRange()-use.from->getAttackRange(false);
+					n += qobject_cast<const Weapon *>(c->getRealCard())->getRange(use.from)-use.from->getAttackRange(false);
 				c = use.from->getOffensiveHorse();
 				if (c && use.card->getSubcards().contains(c->getId()))
 					n -= qobject_cast<const Horse *>(c->getRealCard())->getCorrect(use.from);
@@ -285,7 +285,7 @@ bool Slash::targetFilter(const QList<const Player *> &targets, const Player *to_
     }
 	card = Self->getWeapon();
 	if (card&&subcards.contains(card->getId())&&Self->hasWeapon(card->objectName()))
-        rangefix += qobject_cast<const Weapon *>(card->getRealCard())->getRange() - Self->getAttackRange(false);
+        rangefix += qobject_cast<const Weapon *>(card->getRealCard())->getRange(Self) - Self->getAttackRange(false);
 
     return Self->canSlash(to_select, this, !Self->hasFlag("slashNoDistanceLimit"), rangefix, targets);
 }

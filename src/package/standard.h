@@ -54,7 +54,8 @@ public:
         ArmorLocation,
         DefensiveHorseLocation,
         OffensiveHorseLocation,
-        TreasureLocation
+        TreasureLocation,
+        HorseLocation
     };
 
     EquipCard(Suit suit, int number) : Card(suit, number, true)
@@ -270,7 +271,7 @@ class Weapon : public EquipCard
 
 public:
     Weapon(Suit suit, int number, int range = 1);
-    int getRange() const;
+    int getRange(const Player *player = nullptr) const;
     void setRange(int n);
 
     virtual void onUse(Room *room, CardUseStruct &card_use) const;

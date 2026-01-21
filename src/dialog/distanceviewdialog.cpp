@@ -27,7 +27,7 @@ public:
 
         foreach (const DistanceSkill *skill, Sanguosha->getDistanceSkills()) {
             foreach (const ClientPlayer *p, ClientInstance->getPlayers()) {
-                if (p->hasSkill(skill, true)) {
+                if (p->hasSkill(skill->objectName(), true)) {
 					QLineEdit *distance_edit = new QLineEdit;
 					distance_edit->setObjectName(skill->objectName());
 					distance_edit->setReadOnly(true);

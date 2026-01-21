@@ -511,7 +511,7 @@ bool Weapon::isAvailable(const Player *player) const
 		|| EquipCard::isAvailable(player);
 }
 
-int Weapon::getRange() const
+int Weapon::getRange(const Player *) const
 {
     return range;
 }
@@ -620,8 +620,9 @@ QString Horse::getSubtype() const
 
 EquipCard::Location Horse::location() const
 {
-    if (correct < 0) return OffensiveHorseLocation;
-    else return DefensiveHorseLocation;
+    /*if (correct < 0) return OffensiveHorseLocation;
+    else return DefensiveHorseLocation;*/
+	return HorseLocation;
 }
 
 QString Horse::getCommonEffectName() const

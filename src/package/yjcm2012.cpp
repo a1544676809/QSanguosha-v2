@@ -471,7 +471,7 @@ public:
 
     int getExtra(const Player *target) const
     {
-        if (target->hasSkill(this)){
+        if (target->hasSkill(objectName())){
 			QSet<QString> kingdom_set;
             foreach(const Player *player, target->parent()->findChildren<const Player *>()) {
                 if (player->isAlive()) kingdom_set << player->getKingdom();
@@ -517,7 +517,7 @@ public:
 
     }
 
-    bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> & /* = QList<const Player *>() */) const
+    bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &) const
     {
         if (card->isKindOf("SkillCard"))
             return false;
@@ -799,7 +799,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != nullptr && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

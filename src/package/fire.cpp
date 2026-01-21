@@ -916,7 +916,7 @@ public:
 		}else {
 			if(event==EventPhaseStart){
 				if(player->getPhase()==Player::Finish){
-					if (player->getPile("stars").length()>0&&player->hasSkill(this))
+					if (player->getPile("stars").length()>0&&player->hasSkill(objectName()))
 						room->askForUseCard(player, "@@kuangfeng", "@kuangfeng-card", -1, Card::MethodNone);
 				}
 				if(player->getPhase() != Player::RoundStart)
@@ -1021,7 +1021,7 @@ public:
 		}else{
 			if(event==EventPhaseStart){
 				if(player->getPhase()==Player::Finish){
-					if (player->getPile("stars").length()>0&&player->hasSkill(this))
+					if (player->getPile("stars").length()>0&&player->hasSkill(objectName()))
 						room->askForUseCard(player, "@@dawu", "@dawu-card", -1, Card::MethodNone);
 				}
 				if(player->getPhase() != Player::RoundStart)
@@ -1054,7 +1054,7 @@ public:
         CardUseStruct use = data.value<CardUseStruct>();
         if (!use.card->isKindOf("Slash")) return false;
         foreach (ServerPlayer *p, use.to) {
-            if (player->isDead() || !player->hasSkill(this)) break;
+            if (player->isDead() || !player->hasSkill(objectName())) break;
             if (p->isDead()) continue;
             if (!player->canDiscard(p, "he") || !player->askForSkillInvoke(objectName()+"$-1", QVariant::fromValue(p))) continue;
             int to_throw = room->askForCardChosen(player, p, "he", objectName(), false, Card::MethodDiscard);

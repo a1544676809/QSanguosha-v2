@@ -65,46 +65,20 @@ public:
             invoke = room->askForUseCard(zhugejin, "@@hongyuan", "@hongyuan");
         if (invoke) {
             room->broadcastSkillInvoke(objectName());
-            zhugejin->setFlags("hongyuan");
             n--;
+			QList<ServerPlayer *> targets;
+			foreach (ServerPlayer *p, room->getOtherPlayers(zhugejin)) {
+				if (room->getMode().startsWith("06_")) {
+					if (AI::GetRelation3v3(zhugejin, p) == AI::Friend)
+						targets << p;
+				} else if (p->hasFlag("HongyuanTarget")) {
+					targets << p;
+				}
+				p->setFlags("-HongyuanTarget");
+			}
+			room->drawCards(targets, 1, "hongyuan");
         }
 		return n;
-    }
-};
-
-class HongyuanDraw : public TriggerSkill
-{
-public:
-    HongyuanDraw() : TriggerSkill("#hongyuan")
-    {
-        events << AfterDrawNCards;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != nullptr;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        DrawStruct draw = data.value<DrawStruct>();
-		if (draw.reason!="draw_phase"||!player->hasFlag("hongyuan")) return false;
-        player->setFlags("-hongyuan");
-
-        QList<ServerPlayer *> targets;
-        foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (room->getMode().startsWith("06_")) {
-                if (AI::GetRelation3v3(player, p) == AI::Friend)
-                    targets << p;
-            } else if (p->hasFlag("HongyuanTarget")) {
-                p->setFlags("-HongyuanTarget");
-                targets << p;
-            }
-        }
-
-        if (targets.isEmpty()) return false;
-        room->drawCards(targets, 1, "hongyuan");
-        return false;
     }
 };
 
@@ -424,7 +398,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()&&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -565,7 +539,7 @@ public:
     {
         if (triggerEvent == Death) {
             DeathStruct death = data.value<DeathStruct>();
-            if (death.who != player || !player->hasSkill(this, true))
+            if (death.who != player || !player->hasSkill(objectName(), true))
                 return false;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (p->property("zhenwei_from").toString() == player->objectName()) {
@@ -692,10 +666,8 @@ Special3v3ExtPackage::Special3v3ExtPackage()
 
     General *zhugejin = new General(this, "zhugejin", "wu", 3, true); // WU 018
     zhugejin->addSkill(new Hongyuan);
-    zhugejin->addSkill(new HongyuanDraw);
     zhugejin->addSkill(new Huanshi);
     zhugejin->addSkill(new Mingzhe);
-    related_skills.insertMulti("hongyuan", "#hongyuan");
 
     addMetaObject<ZhenweiCard>();
     addMetaObject<HongyuanCard>();

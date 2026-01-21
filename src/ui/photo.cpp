@@ -48,6 +48,7 @@ Photo::Photo() : PlayerCardContainer()
     _m_duanchangMask->setBrush(duanchang_brush);
 
     _createControls();
+	repaintAll();
 }
 
 Photo::~Photo()
@@ -61,24 +62,22 @@ Photo::~Photo()
 void Photo::refresh(bool killed)
 {
     PlayerCardContainer::refresh(killed);
-    if (!m_player) return;
-    QString state_str = m_player->getState();
-    if (!state_str.isEmpty() && state_str != "online") {
-        QRect rect = G_PHOTO_LAYOUT.m_onlineStatusArea;
+    if(!m_player) return;
+	if(m_player->getState()=="online"){
+		if(_m_onlineStatusItem)
+			_m_onlineStatusItem->hide();
+	}else{
+		QRect rect = G_PHOTO_LAYOUT.m_onlineStatusArea;
         QImage image(rect.size(), QImage::Format_ARGB32);
         image.fill(Qt::transparent);
         QPainter painter(&image);
         painter.fillRect(QRect(0, 0, rect.width(), rect.height()), G_PHOTO_LAYOUT.m_onlineStatusBgColor);
-        G_PHOTO_LAYOUT.m_onlineStatusFont.paintText(&painter, QRect(QPoint(0, 0), rect.size()),
-            Qt::AlignCenter,
-            Sanguosha->translate(state_str));
+        G_PHOTO_LAYOUT.m_onlineStatusFont.paintText(&painter, QRect(QPoint(0, 0), rect.size()), Qt::AlignCenter, Sanguosha->translate(m_player->getState()));
         QPixmap pixmap = QPixmap::fromImage(image);
         _paintPixmap(_m_onlineStatusItem, rect, pixmap, _m_groupMain);
         _layBetween(_m_onlineStatusItem, _m_mainFrame, _m_chainIcon);
         if (!_m_onlineStatusItem->isVisible()) _m_onlineStatusItem->show();
-    } else if (_m_onlineStatusItem != nullptr && state_str == "online")
-        _m_onlineStatusItem->hide();
-
+	}
 }
 
 QRectF Photo::boundingRect() const
@@ -86,7 +85,7 @@ QRectF Photo::boundingRect() const
     return QRect(0, 0, G_PHOTO_LAYOUT.m_normalWidth, G_PHOTO_LAYOUT.m_normalHeight);
 }
 
-void Photo::repaintAll()
+void Photo::repaintAll(bool all)
 {
     resetTransform();
     setTransform(QTransform::fromTranslate(-G_PHOTO_LAYOUT.m_normalWidth / 2, -G_PHOTO_LAYOUT.m_normalHeight / 2), true);
@@ -94,16 +93,16 @@ void Photo::repaintAll()
     setFrame(_m_frameType);
     hideSkillName(); // @todo: currently we don't adjust skillName's position for simplicity,
     // consider repainting it instead of hiding it in the future.
-    PlayerCardContainer::repaintAll();
-    refresh();
+    PlayerCardContainer::repaintAll(all);
+	_adjustComponentZValues();
 }
 
 void Photo::_adjustComponentZValues(bool killed)
 {
     PlayerCardContainer::_adjustComponentZValues(killed);
-    _layBetween(_m_mainFrame, _m_faceTurnedIcon, _m_equipRegions[3]);
-    _layBetween(emotion_item, _m_chainIcon, _m_roleComboBox);
+    //_layBetween(emotion_item, _m_chainIcon, _m_roleComboBox);
     _layBetween(_m_skillNameItem, _m_chainIcon, _m_roleComboBox);
+    _layBetween(_m_mainFrame, _m_faceTurnedIcon, _m_equipRegions[3]);
     _m_progressBarItem->setZValue(_m_groupMain->zValue() + 1);
 }
 
@@ -118,8 +117,7 @@ void Photo::setEmotion(const QString &emotion, bool permanent)
     if (QFile::exists(path)) {
         QPixmap pixmap = QPixmap(path);
         emotion_item->setPixmap(pixmap);
-        emotion_item->setPos((G_PHOTO_LAYOUT.m_normalWidth - pixmap.width()) / 2,
-            (G_PHOTO_LAYOUT.m_normalHeight - pixmap.height()) / 2);
+        emotion_item->setPos((G_PHOTO_LAYOUT.m_normalWidth - pixmap.width()) / 2, (G_PHOTO_LAYOUT.m_normalHeight - pixmap.height()) / 2);
         _layBetween(emotion_item, _m_chainIcon, _m_roleComboBox);
 
         QPropertyAnimation *appear = new QPropertyAnimation(emotion_item, "opacity");
@@ -153,10 +151,7 @@ void Photo::tremble()
 
 void Photo::showSkillName(const QString &skill_name)
 {
-    G_PHOTO_LAYOUT.m_skillNameFont.paintText(_m_skillNameItem,
-        G_PHOTO_LAYOUT.m_skillNameArea,
-        Qt::AlignLeft,
-        Sanguosha->translate(skill_name));
+    G_PHOTO_LAYOUT.m_skillNameFont.paintText(_m_skillNameItem,G_PHOTO_LAYOUT.m_skillNameArea,Qt::AlignLeft,Sanguosha->translate(skill_name));
     _m_skillNameItem->show();
     QTimer::singleShot(1111, this, SLOT(hideSkillName()));
 }
@@ -177,8 +172,7 @@ void Photo::hideEmotion()
 
 void Photo::updateDuanchang()
 {
-    if (!m_player) return;
-    _m_duanchangMask->setVisible(m_player->getMark("@duanchang") > 0);
+    _m_duanchangMask->setVisible(m_player&&m_player->getMark("@duanchang")>0);
 }
 
 const ClientPlayer *Photo::getPlayer() const

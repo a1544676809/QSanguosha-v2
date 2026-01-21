@@ -20,7 +20,7 @@ public:
         Limited,
         Wake,
         //Change,
-        NotCompulsory,
+        NotCompulsory
     };
 
     explicit Skill(const QString &name, Frequency frequent = NotFrequent);
@@ -31,7 +31,6 @@ public:
     bool isHideSkill() const;
     bool isShiMingSkill() const;
     virtual bool shouldBeVisible(const Player *Self) const; // usually for attached skill
-    virtual void setDescriptionSwap(const QString &player_name, const QString &key, const QString &value);
     QString getDescription(const Player *target = nullptr) const;
     QString getNotice(int index) const;
     bool isVisible() const;
@@ -59,8 +58,6 @@ protected:
 private:
     bool lord_skill;
     QStringList sources;
-    QMultiMap<QString, QString> description_p2ks;
-    QMap<QString, QString> description_kp2v;
 };
 
 class ViewAsSkill : public Skill

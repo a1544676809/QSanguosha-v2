@@ -932,7 +932,7 @@ public:
     {
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
-            if (p->isDead() || !p->hasSkill(this) || p->isKongcheng()) continue;
+            if (p->isDead() || !p->hasSkill(objectName()) || p->isKongcheng()) continue;
             const Card *card = room->askForCard(p, ".|.|.|hand", "@dev_saiche-give:" + player->objectName(), QVariant::fromValue(player),
                                                 Card::MethodNone, nullptr, false, objectName());
             if (!card) continue;
@@ -1017,7 +1017,7 @@ public:
             player->setMark("dev_119_first_time", 0);
         } else {
             if (player->getMark("dev_110_first_time") > 0 || player->isDead()
-			|| player == room->getCurrent() || !player->hasSkill(this)) return false;
+			|| player == room->getCurrent() || !player->hasSkill(objectName())) return false;
             player->addMark("dev_110_first_time");
 
             DamageStruct damage = data.value<DamageStruct>();
@@ -1047,7 +1047,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (player->getMark("dev_119_first_time") > 0 || player->isDead()) return false;
-        if (player == room->getCurrent()||!player->hasSkill(this)) return false;
+        if (player == room->getCurrent()||!player->hasSkill(objectName())) return false;
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.nature == DamageStruct::Normal) return false;
         player->addMark("dev_119_first_time");
@@ -1442,7 +1442,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (p->isDead() || !p->hasSkill(this) || !p->askForSkillInvoke(this, player)) continue;
+            if (p->isDead() || !p->hasSkill(objectName()) || !p->askForSkillInvoke(this, player)) continue;
             room->broadcastSkillInvoke(this);
             p->drawCards(1, objectName());
 
@@ -1484,7 +1484,7 @@ void DevGengxinCard::onEffect(CardEffectStruct &effect) const
         room->throwCard(card, effect.to, effect.from);
         if (effect.from->isDead()) return;
         const Weapon *weapon = qobject_cast<const Weapon *>(card->getRealCard());
-        int range = weapon->getRange();
+        int range = weapon->getRange(effect.to);
         effect.from->gainHujia(range);
     } else {
         if (effect.to->getWeapon()) return;
@@ -1502,7 +1502,7 @@ void DevGengxinCard::onEffect(CardEffectStruct &effect) const
 
         if (effect.from->isDead()) return;
         const Weapon *weapon = qobject_cast<const Weapon *>(Sanguosha->getCard(getEffectiveId())->getRealCard());
-        int range = weapon->getRange();
+        int range = weapon->getRange(effect.from);
         effect.from->gainHujia(range);
     }
 }
@@ -1741,7 +1741,7 @@ public:
     {
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
-            if (p->isDead() || !p->hasSkill(this) || !player->canDiscard(p, "he")) continue;
+            if (p->isDead() || !p->hasSkill(objectName()) || !player->canDiscard(p, "he")) continue;
             if (!p->askForSkillInvoke(this, player)) continue;
             room->broadcastSkillInvoke(this);
 
@@ -2075,7 +2075,7 @@ public:
         if (use.card->isKindOf("Collateral") || use.card->isKindOf("AmazingGrace") || use.card->isKindOf("IronChain")) return false;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
-            if (p->isDead() || !p->hasSkill(this)) continue;
+            if (p->isDead() || !p->hasSkill(objectName())) continue;
 
             p->tag["dev_jiaodao_data"] = data;
             bool invoke = p->askForSkillInvoke(this, QString("dev_jiaodao:%1::%2").arg(player->objectName()).arg(use.card->objectName()));
@@ -2618,7 +2618,7 @@ public:
             if (!use.card->isNDTrick() || use.card->isVirtualCard()) return false;
             QString name = use.card->objectName();
             room->setPlayerProperty(player, "dev_juanlao_card", name);
-            if (player->hasSkill(this, true)) {
+            if (player->hasSkill(objectName(), true)) {
                 foreach (QString mark, player->getMarkNames()) {
                     if (mark.startsWith("&dev_juanlao+:+"))
 						room->setPlayerMark(player, mark, 0);
@@ -2626,7 +2626,7 @@ public:
                 room->addPlayerMark(player, "&dev_juanlao+:+" + name);
             }
         } else if (event == EventAcquireSkill) {
-            if (data.toString() == objectName() && player->hasSkill(this, true)) {
+            if (data.toString() == objectName() && player->hasSkill(objectName(), true)) {
                 QString name = player->property("dev_juanlao_card").toString();
                 if (!name.isEmpty()) {
                     foreach (QString mark, player->getMarkNames()) {
@@ -2640,7 +2640,7 @@ public:
                 room->setPlayerMark(player, "&dev_yegeng", n);
             }
         } else if (event == EventLoseSkill) {
-            if (data.toString() != objectName() || player->hasSkill(this, true)) return false;
+            if (data.toString() != objectName() || player->hasSkill(objectName(), true)) return false;
             foreach (QString mark, player->getMarkNames()) {
                 if (mark.startsWith("&dev_juanlao+:+"))
 					room->setPlayerMark(player, mark, 0);
@@ -2672,7 +2672,7 @@ public:
         room->setPlayerMark(player, "&dev_yegeng", 0);
         int n = player->tag["dev_yegeng_num"].toInt();
         player->tag["dev_yegeng_num"] = 0;
-        if (n >= 3&&player->hasSkill(this)) {
+        if (n >= 3&&player->hasSkill(objectName())) {
             room->sendCompulsoryTriggerLog(player, this);
             player->gainAnExtraTurn();
         }
@@ -2737,7 +2737,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3023,19 +3023,19 @@ public:
 		if(event == CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()<1||!use.whocard) return false;
-			if(use.who&&use.who!=player&&player->hasSkill(this)&&player->askForSkillInvoke(this))
+			if(use.who&&use.who!=player&&player->hasSkill(objectName())&&player->askForSkillInvoke(this))
 				player->drawCards(1,objectName());
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if(use.who==p&&p->isAlive()&&p->hasSkill(this)&&p->askForSkillInvoke(this))
+				if(use.who==p&&p->isAlive()&&p->hasSkill(objectName())&&p->askForSkillInvoke(this))
 					p->drawCards(1,objectName());
 			}
 		}else if (event == CardResponded) {
 			CardResponseStruct res = data.value<CardResponseStruct>();
 			if(res.m_card->getTypeId()<1||!res.m_toCard) return false;
-			if(res.m_who&&res.m_who!=player&&player->hasSkill(this)&&player->askForSkillInvoke(this))
+			if(res.m_who&&res.m_who!=player&&player->hasSkill(objectName())&&player->askForSkillInvoke(this))
 				player->drawCards(1,objectName());
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if(res.m_who==p&&p->isAlive()&&p->hasSkill(this)&&p->askForSkillInvoke(this))
+				if(res.m_who==p&&p->isAlive()&&p->hasSkill(objectName())&&p->askForSkillInvoke(this))
 					p->drawCards(1,objectName());
 			}
         }
@@ -3059,7 +3059,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (p->isDead()||!p->hasSkill(this)) continue;
+            if (p->isDead()||!p->hasSkill(objectName())) continue;
             room->sendCompulsoryTriggerLog(p,this);
 			p->drawCards(1,objectName());
 			p->turnOver();
@@ -3084,7 +3084,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (p->isDead()||!p->hasSkill(this)||!player->askForSkillInvoke(this,p)) continue;
+            if (p->isDead()||!p->hasSkill(objectName())||!player->askForSkillInvoke(this,p)) continue;
 			p->drawCards(1,objectName());
         }
 		return false;

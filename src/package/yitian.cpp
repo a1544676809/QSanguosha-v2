@@ -386,7 +386,7 @@ public:
 	bool triggerable(const ServerPlayer *player) const
 	{
 		return player && player->isAlive()&&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
 	}
 
 	bool onPhaseChange(ServerPlayer *lukang, Room *room) const
@@ -684,7 +684,7 @@ public:
 	void onDamaged(ServerPlayer *target, const DamageStruct &damage) const
 	{
 		Room *room = target->getRoom();
-		if(target->hasSkill(this)){
+		if(target->hasSkill(objectName())){
 			foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
 				if (p->getMark("@tied")>0) {
 					bool has = false;
@@ -705,7 +705,7 @@ public:
 			}
 		}else{
 			foreach (ServerPlayer *p, room->getOtherPlayers(target)) {
-				if (p->getMark("@tied")>0&&p->hasSkill(this)) {
+				if (p->getMark("@tied")>0&&p->hasSkill(objectName())) {
 					bool has = false;
 					for (int i = 0; i < damage.damage; i++) {
 						if(p->askForSkillInvoke(this,QVariant::fromValue(damage))){
@@ -743,7 +743,7 @@ public:
 	{
 		if (triggerEvent == Death) {
 			DeathStruct death = data.value<DeathStruct>();
-			if (death.who != player || !player->hasSkill(this))
+			if (death.who != player || !player->hasSkill(objectName()))
 				return false;
 		} else if (triggerEvent == EventLoseSkill) {
 			if (data.toString() != "lianli")
@@ -1637,7 +1637,7 @@ public:
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && !target->hasSkill(this);
+		return target != nullptr && !target->hasSkill(objectName());
 	}
 
 	bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &) const
@@ -1853,7 +1853,7 @@ public:
 	{
 		if (triggerEvent == EventAcquireSkill) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->getPhase()==Player::Play&&!p->hasSkill("ytyishe_ask",true)&&player->hasSkill(this,true)){
+				if (p->getPhase()==Player::Play&&!p->hasSkill("ytyishe_ask",true)&&player->hasSkill(objectName(),true)){
 					room->attachSkillToPlayer(p, "ytyishe_ask");
 				}
 			}
@@ -1861,7 +1861,7 @@ public:
 			return false;
 		if (triggerEvent == EventPhaseStart) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->hasSkill(this,true)){
+				if (p->hasSkill(objectName(),true)){
 					room->attachSkillToPlayer(player, "ytyishe_ask");
 					break;
 				}
@@ -1935,7 +1935,7 @@ public:
 
 	int getFixed(const Player *target, bool) const
 	{
-		if (target->getHp() > 0 && target->hasSkill(this) && !target->getWeapon())
+		if (target->getHp() > 0 && target->hasSkill(objectName()) && !target->getWeapon())
 			return target->getHp();
 		return -1;
 	}

@@ -39,7 +39,7 @@ public:
         ServerPlayer *last = room->getTag("ChongwangLastUser").value<ServerPlayer *>();
         if (!last||player==last||!last->isAlive()) return false;
 
-        if (player->hasSkill(this)) {
+        if (player->hasSkill(objectName())) {
             if (player->askForSkillInvoke(this, "liandui:" + last->objectName())) {
                 player->peiyin(this);
                 last->drawCards(2, objectName());
@@ -47,7 +47,7 @@ public:
             }
         }
 
-        if (last->hasSkill(this)) {
+        if (last->hasSkill(objectName())) {
             if (player->askForSkillInvoke("lianduiother", "lianduiother:" + last->objectName())) {
                 LogMessage log;
                 log.type = "#InvokeOthersSkill";
@@ -206,7 +206,7 @@ public:
                 room->notifyUpdateCard(player, h->getId(), card);
             }
         } else if (event == EventPhaseEnd) {
-            if (player->getPhase() != Player::Play || !player->hasSkill(this)) return false;
+            if (player->getPhase() != Player::Play || !player->hasSkill(objectName())) return false;
 			ServerPlayer *t = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@sangu-invoke", true, true);
 			if (!t) return false;
 			player->peiyin(this);
@@ -502,7 +502,7 @@ public:
             use.m_addHistory = false;
             data = QVariant::fromValue(use);
         } else if (event == EventPhaseStart) {
-			if(player->isAlive()&&player->getPhase()==Player::Play&&!player->isKongcheng()&&player->hasSkill(this)){
+			if(player->isAlive()&&player->getPhase()==Player::Play&&!player->isKongcheng()&&player->hasSkill(objectName())){
 				const Card *c = room->askForExchange(player, objectName(), 999, 1, false, "@koujing-slash", true);
 				if (!c) return false;
 		
@@ -767,7 +767,7 @@ public:
             if (use.card->getEffectiveId()<0) return false;
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
 				QList<int> can,ids = p->getPile("dw_ci");
-				if(ids.isEmpty()||room->getCardOwner(use.card->getEffectiveId())||!p->hasSkill(this)) continue;
+				if(ids.isEmpty()||room->getCardOwner(use.card->getEffectiveId())||!p->hasSkill(objectName())) continue;
 				foreach (int id, ids) {
 					if(Sanguosha->getCard(id)->isKindOf("Slash")) continue;
 					can << id;
@@ -801,7 +801,7 @@ public:
             if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
 				QList<int> ids = p->getPile("dw_ci");
-				if(ids.isEmpty()||!p->hasSkill(this)) continue;
+				if(ids.isEmpty()||!p->hasSkill(objectName())) continue;
 				QStringList can;
 				foreach (int id, ids) {
 					if(Sanguosha->getCard(id)->isKindOf("Slash"))

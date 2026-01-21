@@ -18,7 +18,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return card->isKindOf("DelayedTrick") && to->hasSkill(this);
+        return card->isKindOf("DelayedTrick") && to->hasSkill(objectName());
     }
 };
 
@@ -52,7 +52,7 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		if (target->getPhase()==Player::Finish)
-			return owner==target&&owner->isAlive()&&owner->hasSkill(this);
+			return owner==target&&owner->isAlive()&&owner->hasSkill(objectName());
 		return false;
     }
 
@@ -78,7 +78,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target && target->hasSkill(this);
+        return target && target->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -112,7 +112,7 @@ public:
     {
 		if (event==Death){
 			DeathStruct death = data.value<DeathStruct>();
-			return owner==target&&owner==death.who&&owner->hasSkill(this);
+			return owner==target&&owner==death.who&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -143,7 +143,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != nullptr && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -184,7 +184,7 @@ public:
 		if (event==Death){
 			DeathStruct death = data.value<DeathStruct>();
 			return owner==target&&owner==death.who&&death.damage&&death.damage->from
-			&&death.damage->from!=owner&&owner->hasSkill(this);
+			&&death.damage->from!=owner&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -236,7 +236,7 @@ public:
 
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
-		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(this);
+		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
@@ -279,7 +279,7 @@ public:
 
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
-		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(this);
+		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
@@ -304,7 +304,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target && target->hasSkill(this);
+        return target && target->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -333,7 +333,7 @@ public:
     {
 		if (event==Death){
 			DeathStruct death = data.value<DeathStruct>();
-			return owner==target&&owner==death.who&&owner->hasSkill(this);
+			return owner==target&&owner==death.who&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -377,7 +377,7 @@ public:
 
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
-		return owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()&&owner->hasSkill(this);
+		return owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()&&owner->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
@@ -441,7 +441,7 @@ public:
         if(owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()){
 			foreach (ServerPlayer *p, room->getAlivePlayers()) {
 				if(p->getHp()>owner->getHp())
-					return owner->hasSkill(this);
+					return owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -498,7 +498,7 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
 		if (event==EventPhaseEnd){
-			return owner==target&&target->getPhase()==Player::Start&&!target->getJudgingArea().isEmpty()&&owner->hasSkill(this);
+			return owner==target&&target->getPhase()==Player::Start&&!target->getJudgingArea().isEmpty()&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -542,7 +542,7 @@ public:
 
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
-		return owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()&&owner->hasSkill(this);
+		return owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()&&owner->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
@@ -612,7 +612,7 @@ public:
         if(owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()){
 			foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->isChained()||p==owner) continue;
-				return owner->hasSkill(this);
+				return owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -679,7 +679,7 @@ public:
         if(owner==target&&target->getPhase()==Player::Start&&owner->isAlive()){
 			foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (!p->isChained()||p==owner) continue;
-				return owner->hasSkill(this);
+				return owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -750,7 +750,7 @@ public:
         if(owner==target&&target->getPhase()==Player::Finish&&owner->isAlive()){
 			foreach (ServerPlayer *p, room->getAlivePlayers()) {
                 if (p->isKongcheng()||p==owner) continue;
-				return owner->hasSkill(this);
+				return owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -818,7 +818,7 @@ public:
     {
 		if (event==ConfirmDamage){
 			DamageStruct damage = data.value<DamageStruct>();
-			return damage.card&&damage.card->isKindOf("Slash")&&owner==target&&owner->isAlive()&&owner->hasSkill(this);
+			return damage.card&&damage.card->isKindOf("Slash")&&owner==target&&owner->isAlive()&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -870,7 +870,7 @@ public:
 
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
-		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(this);
+		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
@@ -912,7 +912,7 @@ public:
 
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
-		return owner==target&&target->getPhase()==Player::Play&&owner->isAlive()&&owner->hasSkill(this);
+		return owner==target&&target->getPhase()==Player::Play&&owner->isAlive()&&owner->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
@@ -957,7 +957,7 @@ public:
 
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
-		return owner==target&&target->getPhase()==Player::Play&&owner->isAlive()&&owner->hasSkill(this);
+		return owner==target&&target->getPhase()==Player::Play&&owner->isAlive()&&owner->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
@@ -1014,7 +1014,7 @@ public:
 		if (event==CardsMoveOneTime){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			return move.from==owner&&(move.from_places.contains(Player::PlaceHand)||move.from_places.contains(Player::PlaceEquip))
-			&&owner!=target&&owner->isAlive()&&owner->hasSkill(this);
+			&&owner!=target&&owner->isAlive()&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -1117,12 +1117,12 @@ public:
         if (event == EventPhaseStart) {
             if (player->getPhase() != Player::RoundStart) return false;
             foreach (ServerPlayer *p, room->getAllPlayers()) {
-                if (p->isDead() || !p->hasSkill(this) || p->getHandcardNum() > p->getMaxHp()) continue;
+                if (p->isDead() || !p->hasSkill(objectName()) || p->getHandcardNum() > p->getMaxHp()) continue;
                 if (!p->askForSkillInvoke(objectName()+"$-1")) continue;
                 p->drawCards(2, objectName());
             }
         } else {
-            if (!player->hasSkill(this)) return false;
+            if (!player->hasSkill(objectName())) return false;
             Card *peach = new Peach(Card::NoSuit, 0);
             peach->deleteLater();
             if (peach->isAvailable(player)){
@@ -1154,11 +1154,11 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
 		if (event==EventPhaseStart){
-			return target->getPhase()==Player::RoundStart&&owner->getHandcardNum()<=owner->getMaxHp()&&owner->isAlive()&&owner->hasSkill(this);
+			return target->getPhase()==Player::RoundStart&&owner->getHandcardNum()<=owner->getMaxHp()&&owner->isAlive()&&owner->hasSkill(objectName());
 		}else if (event==Damaged){
             Card *peach = new Peach(Card::NoSuit, 0);
             peach->deleteLater();
-			return target==owner&&owner->isAlive()&&peach->isAvailable(owner)&&owner->hasSkill(this);
+			return target==owner&&owner->isAlive()&&peach->isAvailable(owner)&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -1287,7 +1287,7 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Start&&target->canDiscard(target, "h")
-		&&hasDelayedTrick(target)&&owner->isAlive()&&owner->hasSkill(this);
+		&&hasDelayedTrick(target)&&owner->isAlive()&&owner->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *target, Room *room) const
@@ -1483,7 +1483,7 @@ public:
 			if(damage.damage>1&&target==owner&&owner->isAlive()){
 				foreach (const Card *e, owner->getEquips()) {
 					if (e->isKindOf("Armor"))
-						return owner->hasSkill(this);
+						return owner->hasSkill(objectName());
 				}
 			}
 		}else if (event==EventPhaseChanging){
@@ -1491,7 +1491,7 @@ public:
 			if(change.to == Player::Judge&&target==owner&&owner->isAlive()){
 				foreach (const Card *e, owner->getEquips()) {
 					if (e->isKindOf("Treasure"))
-						return owner->hasSkill(this);
+						return owner->hasSkill(objectName());
 				}
 			}
 		}else if (event==DrawNCards){
@@ -1499,7 +1499,7 @@ public:
 			if(draw.reason=="draw_phase"&&target==owner&&owner->isAlive()){
 				foreach (const Card *e, owner->getEquips()) {
 					if (e->isKindOf("Horse"))
-						return owner->hasSkill(this);
+						return owner->hasSkill(objectName());
 				}
 			}
 		}

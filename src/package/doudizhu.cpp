@@ -129,7 +129,7 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
 		return owner==target&&target->getPhase()==Player::Judge&&!target->hasFlag(objectName())
-		&&owner->isAlive()&&target->canDiscard(target,"j")&&target->canDiscard(target,"h")&&owner->hasSkill(this);
+		&&owner->isAlive()&&target->canDiscard(target,"j")&&target->canDiscard(target,"h")&&owner->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -197,7 +197,7 @@ public:
 
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant) const
     {
-		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(this);
+		return owner==target&&target->getPhase()==Player::Start&&owner->isAlive()&&owner->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -223,7 +223,7 @@ public:
             n++;
         if (from->hasWeapon("ddz_jingubang")){
 			const Weapon*w = Sanguosha->findChild<const Weapon*>("ddz_jingubang");
-			if(w&&w->getRange()==1)
+			if(w&&w->getRange(from)==1)
 				n = 999;
 		}
         return n;
@@ -233,7 +233,7 @@ public:
         int n = 0;
         if (from->hasWeapon("ddz_jingubang")){
 			const Weapon*w = Sanguosha->findChild<const Weapon*>("ddz_jingubang");
-			if(w&&w->getRange()==4)
+			if(w&&w->getRange(from)==4)
 				n++;
 		}
         return n;
@@ -286,12 +286,12 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
 		if(event==CardsMoveOneTime)
-			return owner->isAlive()&&owner->hasSkill(this);
+			return owner->isAlive()&&owner->hasSkill(objectName());
 		return data.toString()==objectName()&&target==owner&&owner->isAlive();
     }
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-		if(player->hasSkill(this)){
+		if(player->hasSkill(objectName())){
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 				if(player->getMark("huoyan"+p->objectName())<1){
 					player->addMark("huoyan"+p->objectName());
@@ -385,7 +385,7 @@ public:
 		if(event==DamageCaused){
 			DamageStruct damage = data.value<DamageStruct>();
 			return damage.to!=owner&&owner->getMark(damage.to->objectName()+"cibeiUse-Clear")<1
-			&&owner==target&&owner->isAlive()&&owner->hasSkill(this);
+			&&owner==target&&owner->isAlive()&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -452,7 +452,7 @@ public:
 			DamageStruct damage = data.value<DamageStruct>();
 			if(damage.card&&damage.card->isKindOf("Slash")){
 				const Weapon*w = Sanguosha->findChild<const Weapon*>(objectName());
-				if(w&&w->getRange()==2){
+				if(w&&w->getRange(player)==2){
 					room->sendCompulsoryTriggerLog(player,this);
 					return player->damageRevises(data,1);
 				}
@@ -461,7 +461,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->isKindOf("Slash")){
 				const Weapon*w = Sanguosha->findChild<const Weapon*>(objectName());
-				if(w&&w->getRange()==3){
+				if(w&&w->getRange(player)==3){
 					room->sendCompulsoryTriggerLog(player,this);
 					use.no_respond_list << "_ALL_TARGETS";
 					data.setValue(use);
@@ -486,13 +486,13 @@ public:
 			DamageStruct damage = data.value<DamageStruct>();
 			if(damage.card&&damage.card->isKindOf("Slash")&&owner==target&&owner->isAlive()){
 				const Weapon*w = Sanguosha->findChild<const Weapon*>(objectName());
-				if(w&&w->getRange()==2) return owner->hasSkill(this);
+				if(w&&w->getRange(owner)==2) return owner->hasSkill(objectName());
 			}
 		}else if(event==CardUsed){
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->isKindOf("Slash")&&owner==target&&owner->isAlive()){
 				const Weapon*w = Sanguosha->findChild<const Weapon*>(objectName());
-				if(w&&w->getRange()==3) return owner->hasSkill(this);
+				if(w&&w->getRange(owner)==3) return owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -558,7 +558,7 @@ public:
     {
 		if(event==DamageInflicted){
 			if(owner==target&&owner->isAlive()&&owner->getMark("longgongUse-Clear")<1){
-				return owner->hasSkill(this);
+				return owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -779,7 +779,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->isKindOf("TrickCard")&&target->isAlive()&&owner==target){
 				use.to.removeAll(target);
-				return use.to.length()>0&&owner->hasSkill(this);
+				return use.to.length()>0&&owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -810,7 +810,7 @@ public:
 		if(event==Damage){
             DamageStruct damage = data.value<DamageStruct>();
 			if(damage.nature==DamageStruct::Thunder&&player->getPhase()==Player::Play&&player->isAlive()&&owner==player){
-				return owner->hasSkill(this);
+				return owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -964,7 +964,7 @@ public:
 						if(tye.endsWith(v)){
 							tye = player->tag["shixian_yun"].toString();
 							if(tye==k&&player->getMark("&shixian+:+"+tye+"-Clear")>0){
-								return owner->hasSkill(this);
+								return owner->hasSkill(objectName());
 							}
 						}
 					}
@@ -1149,7 +1149,7 @@ public:
 		if(event==CardFinished){
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->isKindOf("EquipCard")&&player->getPhase()==Player::Play&&player->isAlive()){
-				return owner==player&&owner->hasSkill(this);
+				return owner==player&&owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -1220,7 +1220,7 @@ public:
 			if(player->getPhase()==Player::Start&&player->isAlive()){
 				foreach (ServerPlayer *tp, room->getAlivePlayers()) {
 					if(tp->getWeapon()&&tp->getWeapon()->objectName()=="qinggang_sword")
-						return owner==player&&owner->hasSkill(this);
+						return owner==player&&owner->hasSkill(objectName());
 				}
 			}
 		}
@@ -1321,7 +1321,7 @@ public:
 		if(event==CardsMoveOneTime){
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			if(move.from_places.contains(Player::PlaceHand)&&move.from==owner){
-				return owner->isAlive()&&owner->hasSkill(this);
+				return owner->isAlive()&&owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -1519,13 +1519,13 @@ public:
 			if(use.card->getTypeId()>0&&player==owner&&owner->isAlive()){
 				foreach (ServerPlayer *p, room->getAlivePlayers()) {
 					if(p->getMark("&lisao+#"+player->objectName()+"-Clear")>0)
-						return owner->hasSkill(this);
+						return owner->hasSkill(objectName());
 				}
 			}
 		}else if(event==DamageInflicted){
 			if(owner->isAlive()){
 				if(player->getMark("&lisao+#"+owner->objectName()+"-Clear")>0)
-					return owner->hasSkill(this);
+					return owner->hasSkill(objectName());
 			}
 		}
 		return false;
@@ -1919,7 +1919,7 @@ public:
     {
 		if(event==TargetSpecifying){
             CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->getTypeId()<1||!player->isAlive()||!player->hasSkill(this)) return false;
+			if(use.card->getTypeId()<1||!player->isAlive()||!player->hasSkill(objectName())) return false;
 			if(use.card->isDamageCard()){
 				bool has = true;
 				foreach (ServerPlayer *p, use.to) {
@@ -2264,7 +2264,7 @@ public:
 				foreach (ServerPlayer *tp, use.to)
 					tp->addMark(player->objectName()+"huanliUse-Clear");
 			}
-		}else if(player->getPhase()==Player::Finish&&player->hasSkill(this)){
+		}else if(player->getPhase()==Player::Finish&&player->hasSkill(objectName())){
 			bool has1 = false;
 			if(player->getMark(player->objectName()+"huanliUse-Clear")>2){
 				ServerPlayer *p = room->askForPlayerChosen(player,room->getOtherPlayers(player),objectName(),"huanli0",true,true);
@@ -2458,7 +2458,7 @@ public:
 			if(use.card->isKindOf("Slash")||use.card->isKindOf("Jink")||use.card->isKindOf("Peach")||use.card->isKindOf("Analeptic")){
 				QString cn = use.card->isKindOf("Slash")?"Slash":use.card->getClassName();
 				player->addMark("juejue"+cn);
-				if(player->getMark("juejue"+cn)==1&&player->hasSkill(this)){
+				if(player->getMark("juejue"+cn)==1&&player->hasSkill(objectName())){
 					room->sendCompulsoryTriggerLog(player,this);
 					room->setCardFlag(use.card,"juejueBf");
 					use.m_addHistory = false;
@@ -2502,7 +2502,7 @@ public:
 		if(event==TargetSpecified){
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0&&use.to.length()==1&&use.to.last()!=player){
-				if(player->getMark("pimiBan-Clear")>0||!player->hasSkill(this)) return false;
+				if(player->getMark("pimiBan-Clear")>0||!player->hasSkill(objectName())) return false;
 				if(player->canDiscard(use.from,"he")&&player->askForSkillInvoke(objectName()+"$-1",data)){
 					int id = room->askForCardChosen(player,use.from,"he",objectName(),false,Card::MethodDiscard);
 					if(id>0){
@@ -2523,7 +2523,7 @@ public:
 		}else if(event==TargetConfirmed){
             CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0&&use.to.length()==1&&use.to.last()==player&&use.from!=player){
-				if(player->getMark("pimiBan-Clear")>0||!player->hasSkill(this)) return false;
+				if(player->getMark("pimiBan-Clear")>0||!player->hasSkill(objectName())) return false;
 				if(player->canDiscard(use.from,"he")&&player->askForSkillInvoke(objectName()+"$-1",data)){
 					int id = room->askForCardChosen(player,use.from,"he",objectName(),false,Card::MethodDiscard);
 					if(id>0){
@@ -2968,7 +2968,7 @@ public:
 			MarkStruct mark = data.value<MarkStruct>();
 			if(mark.name=="&so_jidao"&&mark.gain>0&&mark.count>2){
 				foreach(ServerPlayer*p,room->getAlivePlayers()){
-					if(p->hasSkill(this)){
+					if(p->hasSkill(objectName())){
 						room->sendCompulsoryTriggerLog(p,this,3);
 						player->loseAllMarks("&so_jidao");
 						room->setPlayerMark(player,"&is_jidao",1);
@@ -2979,7 +2979,7 @@ public:
 			}
 		}else if(event==Damaged){
 			DamageStruct damage = data.value<DamageStruct>();
-			if(damage.from&&damage.from->hasSkill(this)){
+			if(damage.from&&damage.from->hasSkill(objectName())){
 				room->sendCompulsoryTriggerLog(damage.from,this,qrand()%2+1);
 				player->gainMark("&so_jidao");
 			}

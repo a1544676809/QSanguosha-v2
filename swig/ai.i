@@ -96,21 +96,21 @@ bool LuaAI::askForSkillInvoke(const QString &skill_name, const QVariant &data)
 	if (callback == 0)
 		return TrustAI::askForSkillInvoke(skill_name, data);
 
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	lua_pushstring(lua, skill_name.toLatin1());
-	SWIG_NewPointerObj(lua, &data, SWIGTYPE_p_QVariant, 0);
+	pushCallback(L, __FUNCTION__);
+	lua_pushstring(L, skill_name.toLatin1());
+	SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);
 
-	int error = lua_pcall(lua, 3, 1, 0);
+	int error = lua_pcall(L, 3, 1, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 		return TrustAI::askForSkillInvoke(skill_name, data);
 	}
-	bool invoke = lua_toboolean(lua, -1);
-	lua_pop(lua, 1);
+	bool invoke = lua_toboolean(L, -1);
+	lua_pop(L, 1);
 	return invoke;
 }
 
@@ -119,14 +119,14 @@ QString LuaAI::askForChoice(const QString &skill_name, const QString &choices, c
 	if (callback == 0)
 		return TrustAI::askForChoice(skill_name, choices, data);
 
-	lua_State *lua = room->getLuaState();
-	pushCallback(lua, __FUNCTION__);
-	lua_pushstring(lua, skill_name.toLatin1());
-	lua_pushstring(lua, choices.toLatin1());
-	SWIG_NewPointerObj(lua, &data, SWIGTYPE_p_QVariant, 0);
-	int error = lua_pcall(lua, 4, 1, 0);
-	const char *result = lua_tostring(lua, -1);
-	lua_pop(lua, 1);
+	lua_State*L = room->getLuaState();
+	pushCallback(L, __FUNCTION__);
+	lua_pushstring(L, skill_name.toLatin1());
+	lua_pushstring(L, choices.toLatin1());
+	SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);
+	int error = lua_pcall(L, 4, 1, 0);
+	const char *result = lua_tostring(L, -1);
+	lua_pop(L, 1);
 	if (error) {
 		room->output(result);
 		return TrustAI::askForChoice(skill_name, choices, data);
@@ -138,15 +138,15 @@ void LuaAI::activate(CardUseStruct &card_use)
 {
 	Q_ASSERT(callback);
 
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	SWIG_NewPointerObj(lua, &card_use, SWIGTYPE_p_CardUseStruct, 0);
+	pushCallback(L, __FUNCTION__);
+	SWIG_NewPointerObj(L, &card_use, SWIGTYPE_p_CardUseStruct, 0);
 
-	int error = lua_pcall(lua, 2, 0, 0);
+	int error = lua_pcall(L, 2, 0, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 
 		TrustAI::activate(card_use);
@@ -182,30 +182,30 @@ ServerPlayer *LuaAI::askForYiji(const QList<int> &cards, const QString &reason, 
 	if (callback == 0)
 		return TrustAI::askForYiji(cards, reason, card_id);
 
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	lua_createtable(lua, cards.length(), 0);
-	lua_pushstring(lua, reason.toLatin1());
+	pushCallback(L, __FUNCTION__);
+	lua_createtable(L, cards.length(), 0);
+	lua_pushstring(L, reason.toLatin1());
 
 	for (int i = 0; i < cards.length(); i++) {
 		int elem = cards.at(i);
-		lua_pushnumber(lua, elem);
-		lua_rawseti(lua, -3, i + 1);
+		lua_pushnumber(L, elem);
+		lua_rawseti(L, -3, i + 1);
 	}
 
-	int error = lua_pcall(lua, 3, 2, 0);
+	int error = lua_pcall(L, 3, 2, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 		return nullptr;
 	}
 
 	void *player_ptr;
-	int result = SWIG_ConvertPtr(lua, -2, &player_ptr, SWIGTYPE_p_ServerPlayer, 0);
-	int number = lua_tonumber(lua, -1);
-	lua_pop(lua, 2);
+	int result = SWIG_ConvertPtr(L, -2, &player_ptr, SWIGTYPE_p_ServerPlayer, 0);
+	int number = lua_tonumber(L, -1);
+	lua_pop(L, 2);
 
 	if (SWIG_IsOK(result)) {
 		card_id = number;
@@ -220,34 +220,34 @@ void LuaAI::filterEvent(TriggerEvent event, ServerPlayer *player, const QVariant
 	if (callback == 0)
 		return;
 
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	lua_pushinteger(lua, event);
-	SWIG_NewPointerObj(lua, player, SWIGTYPE_p_ServerPlayer, 0);
-	SWIG_NewPointerObj(lua, &data, SWIGTYPE_p_QVariant, 0);
+	pushCallback(L, __FUNCTION__);
+	lua_pushinteger(L, event);
+	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);
+	SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);
 
-	int error = lua_pcall(lua, 4, 0, 0);
+	int error = lua_pcall(L, 4, 0, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 	}
 }
 
 const Card *LuaAI::askForCard(const QString &pattern, const QString &prompt, const QVariant &data, const Card::HandlingMethod method)
 {
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	lua_pushstring(lua, pattern.toLatin1());
-	lua_pushstring(lua, prompt.toLatin1());
-	SWIG_NewPointerObj(lua, &data, SWIGTYPE_p_QVariant, 0);
-	lua_pushinteger(lua, (int)method);
+	pushCallback(L, __FUNCTION__);
+	lua_pushstring(L, pattern.toLatin1());
+	lua_pushstring(L, prompt.toLatin1());
+	SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);
+	lua_pushinteger(L, (int)method);
 
-	int error = lua_pcall(lua, 5, 1, 0);
-	const QString &result = lua_tostring(lua, -1);
-	lua_pop(lua, 1);
+	int error = lua_pcall(L, 5, 1, 0);
+	const QString &result = lua_tostring(L, -1);
+	lua_pop(L, 1);
 	if (error||result.isEmpty()) {
 		room->output(result);
 		return TrustAI::askForCard(pattern, prompt, data, method);
@@ -258,26 +258,26 @@ const Card *LuaAI::askForCard(const QString &pattern, const QString &prompt, con
 
 int LuaAI::askForCardChosen(ServerPlayer *who, const QString &flags, const QString &reason, Card::HandlingMethod method)
 {
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	SWIG_NewPointerObj(lua, who, SWIGTYPE_p_ServerPlayer, 0);
-	lua_pushstring(lua, flags.toLatin1());
-	lua_pushstring(lua, reason.toLatin1());
-	lua_pushinteger(lua, (int)method);
+	pushCallback(L, __FUNCTION__);
+	SWIG_NewPointerObj(L, who, SWIGTYPE_p_ServerPlayer, 0);
+	lua_pushstring(L, flags.toLatin1());
+	lua_pushstring(L, reason.toLatin1());
+	lua_pushinteger(L, (int)method);
 
-	int error = lua_pcall(lua, 5, 1, 0);
+	int error = lua_pcall(L, 5, 1, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 
 		return TrustAI::askForCardChosen(who, flags, reason, method);
 	}
 
-	if (lua_isnumber(lua, -1)) {
-		int result = lua_tointeger(lua, -1);
-		lua_pop(lua, 1);
+	if (lua_isnumber(L, -1)) {
+		int result = lua_tointeger(L, -1);
+		lua_pop(L, 1);
 		return result;
 	}
 
@@ -287,23 +287,23 @@ int LuaAI::askForCardChosen(ServerPlayer *who, const QString &flags, const QStri
 
 ServerPlayer *LuaAI::askForPlayerChosen(const QList<ServerPlayer *> &targets, const QString &reason)
 {
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	SWIG_NewPointerObj(lua, &targets, SWIGTYPE_p_QListT_ServerPlayer_p_t, 0);
-	lua_pushstring(lua, reason.toLatin1());
+	pushCallback(L, __FUNCTION__);
+	SWIG_NewPointerObj(L, &targets, SWIGTYPE_p_QListT_ServerPlayer_p_t, 0);
+	lua_pushstring(L, reason.toLatin1());
 
-	int error = lua_pcall(lua, 3, 1, 0);
+	int error = lua_pcall(L, 3, 1, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 		return TrustAI::askForPlayerChosen(targets, reason);
 	}
 
 	void *player_ptr;
-	int result = SWIG_ConvertPtr(lua, -1, &player_ptr, SWIGTYPE_p_ServerPlayer, 0);
-	lua_pop(lua, 1);
+	int result = SWIG_ConvertPtr(L, -1, &player_ptr, SWIGTYPE_p_ServerPlayer, 0);
+	lua_pop(L, 1);
 	if (SWIG_IsOK(result))
 		return static_cast<ServerPlayer *>(player_ptr);
 	return TrustAI::askForPlayerChosen(targets, reason);
@@ -311,36 +311,36 @@ ServerPlayer *LuaAI::askForPlayerChosen(const QList<ServerPlayer *> &targets, co
 
 QList<ServerPlayer *> LuaAI::askForPlayersChosen(const QList<ServerPlayer *> &targets, const QString &reason, int max_num, int min_num)
 {
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	SWIG_NewPointerObj(lua, &targets, SWIGTYPE_p_QListT_ServerPlayer_p_t, 0);
-	lua_pushstring(lua, reason.toLatin1());
-	lua_pushnumber(lua, max_num);
-	lua_pushnumber(lua, min_num);
+	pushCallback(L, __FUNCTION__);
+	SWIG_NewPointerObj(L, &targets, SWIGTYPE_p_QListT_ServerPlayer_p_t, 0);
+	lua_pushstring(L, reason.toLatin1());
+	lua_pushnumber(L, max_num);
+	lua_pushnumber(L, min_num);
 
-	int error = lua_pcall(lua, 5, 1, 0);
+	int error = lua_pcall(L, 5, 1, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 
 		return TrustAI::askForPlayersChosen(targets, reason, max_num, min_num);
 	}
 
-	if (!lua_istable(lua, -1)) {
-		lua_pop(lua, 1);
+	if (!lua_istable(L, -1)) {
+		lua_pop(L, 1);
 		//room->output(QString("The result of function %1 should all a table!").arg(__FUNCTION__));
 		return TrustAI::askForPlayersChosen(targets, reason, max_num, min_num);
 	}
 
 	QList<ServerPlayer *> return_result;
-	size_t len = lua_rawlen(lua, -1);
+	size_t len = lua_rawlen(L, -1);
 	for (size_t i = 1; i <= len; i++) {
-		lua_rawgeti(lua, -1, i);
+		lua_rawgeti(L, -1, i);
 		void *player_ptr;
-		int result = SWIG_ConvertPtr(lua, -1, &player_ptr, SWIGTYPE_p_ServerPlayer, 0);
-		lua_pop(lua, 1);
+		int result = SWIG_ConvertPtr(L, -1, &player_ptr, SWIGTYPE_p_ServerPlayer, 0);
+		lua_pop(L, 1);
 		if (SWIG_IsOK(result))
 			return_result << static_cast<ServerPlayer *>(player_ptr);
 	}
@@ -349,26 +349,26 @@ QList<ServerPlayer *> LuaAI::askForPlayersChosen(const QList<ServerPlayer *> &ta
 
 const Card *LuaAI::askForNullification(const Card *trick, ServerPlayer *from, ServerPlayer *to, bool positive)
 {
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	SWIG_NewPointerObj(lua, trick, SWIGTYPE_p_Card, 0);
-	SWIG_NewPointerObj(lua, from, SWIGTYPE_p_ServerPlayer, 0);
-	SWIG_NewPointerObj(lua, to, SWIGTYPE_p_ServerPlayer, 0);
-	lua_pushboolean(lua, positive);
+	pushCallback(L, __FUNCTION__);
+	SWIG_NewPointerObj(L, trick, SWIGTYPE_p_Card, 0);
+	SWIG_NewPointerObj(L, from, SWIGTYPE_p_ServerPlayer, 0);
+	SWIG_NewPointerObj(L, to, SWIGTYPE_p_ServerPlayer, 0);
+	lua_pushboolean(L, positive);
 
-	int error = lua_pcall(lua, 5, 1, 0);
+	int error = lua_pcall(L, 5, 1, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 
 		return TrustAI::askForNullification(trick, from, to, positive);
 	}
 
 	void *card_ptr;
-	int result = SWIG_ConvertPtr(lua, -1, &card_ptr, SWIGTYPE_p_Card, 0);
-	lua_pop(lua, 1);
+	int result = SWIG_ConvertPtr(L, -1, &card_ptr, SWIGTYPE_p_Card, 0);
+	lua_pop(L, 1);
 	if (SWIG_IsOK(result))
 		return static_cast<const Card *>(card_ptr);
 	return TrustAI::askForNullification(trick, from, to, positive);
@@ -376,23 +376,23 @@ const Card *LuaAI::askForNullification(const Card *trick, ServerPlayer *from, Se
 
 const Card *LuaAI::askForCardShow(ServerPlayer *requestor, const QString &reason)
 {
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	SWIG_NewPointerObj(lua, requestor, SWIGTYPE_p_ServerPlayer, 0);
-	lua_pushstring(lua, reason.toLatin1());
+	pushCallback(L, __FUNCTION__);
+	SWIG_NewPointerObj(L, requestor, SWIGTYPE_p_ServerPlayer, 0);
+	lua_pushstring(L, reason.toLatin1());
 
-	int error = lua_pcall(lua, 3, 1, 0);
+	int error = lua_pcall(L, 3, 1, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 
 		return TrustAI::askForCardShow(requestor, reason);
 	}
 	void *card_ptr;
-	int result = SWIG_ConvertPtr(lua, -1, &card_ptr, SWIGTYPE_p_Card, 0);
-	lua_pop(lua, 1);
+	int result = SWIG_ConvertPtr(L, -1, &card_ptr, SWIGTYPE_p_Card, 0);
+	lua_pop(L, 1);
 	if (SWIG_IsOK(result))
 		return static_cast<const Card *>(card_ptr);
 	return TrustAI::askForCardShow(requestor, reason);
@@ -400,14 +400,14 @@ const Card *LuaAI::askForCardShow(ServerPlayer *requestor, const QString &reason
 
 const Card *LuaAI::askForSinglePeach(ServerPlayer *dying)
 {
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	SWIG_NewPointerObj(lua, dying, SWIGTYPE_p_ServerPlayer, 0);
+	pushCallback(L, __FUNCTION__);
+	SWIG_NewPointerObj(L, dying, SWIGTYPE_p_ServerPlayer, 0);
 
-	int error = lua_pcall(lua, 2, 1, 0);
-	const QString &result = lua_tostring(lua, -1);
-	lua_pop(lua, 1);
+	int error = lua_pcall(L, 2, 1, 0);
+	const QString &result = lua_tostring(L, -1);
+	lua_pop(L, 1);
 	if (error||result.isEmpty()) {
 		room->output(result);
 		return TrustAI::askForSinglePeach(dying);
@@ -417,21 +417,21 @@ const Card *LuaAI::askForSinglePeach(ServerPlayer *dying)
 
 const Card *LuaAI::askForPindian(ServerPlayer *requestor, const QString &reason)
 {
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	SWIG_NewPointerObj(lua, requestor, SWIGTYPE_p_ServerPlayer, 0);
-	lua_pushstring(lua, reason.toLatin1());
-	int error = lua_pcall(lua, 3, 1, 0);
+	pushCallback(L, __FUNCTION__);
+	SWIG_NewPointerObj(L, requestor, SWIGTYPE_p_ServerPlayer, 0);
+	lua_pushstring(L, reason.toLatin1());
+	int error = lua_pcall(L, 3, 1, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 		return TrustAI::askForPindian(requestor, reason);
 	}
 	void *card_ptr;
-	int result = SWIG_ConvertPtr(lua, -1, &card_ptr, SWIGTYPE_p_Card, 0);
-	lua_pop(lua, 1);
+	int result = SWIG_ConvertPtr(L, -1, &card_ptr, SWIGTYPE_p_Card, 0);
+	lua_pop(L, 1);
 	if (SWIG_IsOK(result))
 		return static_cast<const Card *>(card_ptr);
 	return TrustAI::askForPindian(requestor, reason);
@@ -439,21 +439,21 @@ const Card *LuaAI::askForPindian(ServerPlayer *requestor, const QString &reason)
 
 Card::Suit LuaAI::askForSuit(const QString &reason)
 {
-	lua_State *lua = room->getLuaState();
+	lua_State*L = room->getLuaState();
 
-	pushCallback(lua, __FUNCTION__);
-	lua_pushstring(lua, reason.toLatin1());
-	int error = lua_pcall(lua, 2, 1, 0);
+	pushCallback(L, __FUNCTION__);
+	lua_pushstring(L, reason.toLatin1());
+	int error = lua_pcall(L, 2, 1, 0);
 	if (error) {
-		const char *error_msg = lua_tostring(lua, -1);
-		lua_pop(lua, 1);
+		const char *error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
 		room->output(error_msg);
 		return TrustAI::askForSuit(reason);
 	}
 
-	if (lua_isnumber(lua, -1)) {
-		int result = lua_tointeger(lua, -1);
-		lua_pop(lua, 1);
+	if (lua_isnumber(L, -1)) {
+		int result = lua_tointeger(L, -1);
+		lua_pop(L, 1);
 		return (Card::Suit)result;
 	}
 	return TrustAI::askForSuit(reason);

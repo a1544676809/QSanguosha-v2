@@ -557,15 +557,13 @@ public:
 static QList<lua_State*>lua_list;
 static lua_State*luaState()
 {
-	if(lua_list.length()>0)
-		return lua_list.takeFirst();
-	return lua_newthread(Sanguosha->getLuaState());
-}
-
-static void luaPop(lua_State*L,int t)
-{
-	lua_pop(L, t);
+	if(lua_list.isEmpty()){
+		for (int i = 0; i < 999; i++)
+			lua_list << lua_newthread(Sanguosha->getLuaState());
+	}
+	lua_State*L = lua_list.takeFirst();
 	lua_list << L;
+	return L;
 }
 
 bool LuaTriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const
@@ -573,7 +571,7 @@ bool LuaTriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent
 	if (can_trigger == 0)
 		return TriggerSkill::triggerable(target, room, event, owner, data);
 
-	lua_State*L = Sanguosha->getLuaState();
+	lua_State*L = room->getLuaState();
 
 	// the callback function
 	lua_rawgeti(L, LUA_REGISTRYINDEX, can_trigger);
@@ -600,7 +598,7 @@ bool LuaTriggerSkill::triggerable(const ServerPlayer *target, Room *room, Trigge
 	if (can_trigger == 0)
 		return TriggerSkill::triggerable(target, room, event);
 
-	lua_State*L = Sanguosha->getLuaState();
+	lua_State*L = room->getLuaState();
 
 	// the callback function
 	lua_rawgeti(L, LUA_REGISTRYINDEX, can_trigger);
@@ -625,7 +623,7 @@ bool LuaTriggerSkill::canWake(TriggerEvent event, ServerPlayer *player, QVariant
 	if (can_wake == 0)
 		return TriggerSkill::canWake(event, player, data, room);
 
-	lua_State*L = Sanguosha->getLuaState();
+	lua_State*L = room->getLuaState();
 
 	// the callback function
 	lua_rawgeti(L, LUA_REGISTRYINDEX, can_wake);
@@ -651,7 +649,7 @@ bool LuaTriggerSkill::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 	if (on_trigger == 0)
 		return false;
 
-	lua_State*L = Sanguosha->getLuaState();
+	lua_State*L = room->getLuaState();
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, on_trigger);
@@ -704,7 +702,7 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 	if (on_trigger == 0)
 		return false;
 
-	lua_State*L = Sanguosha->getLuaState();
+	lua_State*L = room->getLuaState();
 
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, on_trigger);

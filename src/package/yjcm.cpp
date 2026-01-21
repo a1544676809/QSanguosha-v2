@@ -399,7 +399,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != nullptr && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1097,7 +1097,7 @@ public:
     bool triggerable(const ServerPlayer *target) const
     {
         return target&&target->isAlive()&&target->getPhase()==Player::Start
-		&&target->getMark("zili")<1&&target->hasSkill(this);
+		&&target->getMark("zili")<1&&target->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *zhonghui, Room *room) const
@@ -1520,7 +1520,7 @@ public:
         if (effect.to == effect.from)
             return false;
         if (effect.card->isNDTrick()) {
-            if (effect.from && effect.from->hasSkill(this)) {
+            if (effect.from && effect.from->hasSkill(objectName())) {
                 room->broadcastSkillInvoke("noswuyan");
                 LogMessage log;
                 log.type = "#WuyanBaD";
@@ -1532,7 +1532,7 @@ public:
                 room->notifySkillInvoked(effect.from, objectName());
                 return true;
             }
-            if (effect.to->hasSkill(this) && effect.from) {
+            if (effect.to->hasSkill(objectName()) && effect.from) {
                 room->broadcastSkillInvoke("noswuyan");
                 LogMessage log;
                 log.type = "#WuyanGooD";
@@ -1989,7 +1989,7 @@ public:
 	{
         bool skip = false;
         foreach (ServerPlayer *zhonghui, room->getOtherPlayers(player)) {
-            if (!zhonghui->hasSkill(this) || !zhonghui->canPindian(player))
+            if (!zhonghui->hasSkill(objectName()) || !zhonghui->canPindian(player))
                 continue;
 
             if (zhonghui->askForSkillInvoke(this, player)) {

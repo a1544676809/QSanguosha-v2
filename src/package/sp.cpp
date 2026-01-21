@@ -362,9 +362,9 @@ public:
     int getCorrect(const Player *from, const Player *to) const
     {
         int correct = 0;
-        if (from->getHp()>2&&from->hasSkill(this))
+        if (from->getHp()>2&&from->hasSkill(objectName()))
             correct--;
-        if (to->getHp()<=2&&to->hasSkill(this))
+        if (to->getHp()<=2&&to->hasSkill(objectName()))
             correct++;
         return correct;
     }
@@ -1014,7 +1014,7 @@ public:
 
     int getExtra(const Player *target, bool) const
     {
-        if (target->hasSkill(this))
+        if (target->hasSkill(objectName()))
             return target->getPile("burn").length();
 
         return 0;
@@ -1033,7 +1033,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()&&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *hanba, Room *room) const

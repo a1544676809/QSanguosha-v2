@@ -29,7 +29,7 @@ public:
     void unicast(const QString &message);
     //void drawCard(const Card *card);
     Room *getRoom() const;
-    void setOnsoleOwner(ServerPlayer *onsole_owner);
+    void setOnsoleOwner(ServerPlayer *owner);
     ServerPlayer *getOnsoleOwner() const;
     void broadcastSkillInvoke(const Card *card) const;
     void broadcastSkillInvoke(const QString &card_name) const;
@@ -135,6 +135,7 @@ public:
     void throwEquipArea(int i);
     void throwEquipArea(QList<int> list);
     void throwEquipArea();
+    void addEquipArea(int i);
     void obtainEquipArea(QList<int> list);
     void obtainEquipArea(int i);
     void obtainEquipArea();

@@ -1323,7 +1323,7 @@ public:
             if (data.toString() != objectName()) return false;
             room->addPlayerMark(player, "@chanyuan");
         }
-        if (triggerEvent != EventLoseSkill && !player->hasSkill(this)) return false;
+        if (triggerEvent != EventLoseSkill && !player->hasSkill(objectName())) return false;
 
         foreach(ServerPlayer *p, room->getOtherPlayers(player))
             room->filterCards(p, p->getCards("he"), true);
@@ -1964,7 +1964,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != nullptr && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const

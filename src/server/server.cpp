@@ -1581,13 +1581,17 @@ void Server::processRequest(const char *request)
 	QString avatar = body[2].toString();
 
 	if (reconnection_enabled) {
+		bool has = false;
 		foreach (QString objname, name2objname.values(screen_name)) {
-			ServerPlayer *player = players.value(objname);
-			if (player && player->getState() == "offline" && !player->getRoom()->isFinished()) {
+			ServerPlayer *player = players.value(objname,nullptr);
+			if (player) {
+				has = true;
+				if(player->getState()!="offline"||player->getRoom()->isFinished()) continue;
 				player->getRoom()->reconnect(player, socket);
 				return;
 			}
 		}
+		if(has) return;
 	}
 
 	if (!current || current->isFull() || current->isFinished()) {

@@ -148,7 +148,8 @@ void TuxiCard::onEffect(CardEffectStruct &effect) const
     effect.from->addMark("TuxiTarget");
     Room *room = effect.to->getRoom();
 	int id = room->askForCardChosen(effect.from,effect.to,"h","tuxi");
-	if(id>=0) room->obtainCard(effect.from,id,false);
+	CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, effect.from->objectName(),effect.to->objectName(),"tuxi","");
+    if(id>=0) room->obtainCard(effect.from,Sanguosha->getCard(id),reason,false);
 }
 
 FanjianCard::FanjianCard()
@@ -663,41 +664,6 @@ public:
 				n -= zhangliao->getMark("TuxiTarget");
         }
 		return n;
-    }
-};
-
-class TuxiAct : public TriggerSkill
-{
-public:
-    TuxiAct() : TriggerSkill("#tuxi")
-    {
-        events << AfterDrawNCards;
-    }
-
-    bool triggerable(const ServerPlayer *player) const
-    {
-        return player != nullptr;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *zhangliao, QVariant &data) const
-    {
-        DrawStruct draw = data.value<DrawStruct>();
-		if (draw.reason!="draw_phase"||zhangliao->getMark("tuxi") < 1) return false;
-        room->setPlayerMark(zhangliao, "tuxi", 0);
-
-        foreach (ServerPlayer *p, room->getOtherPlayers(zhangliao)) {
-            if (!zhangliao->isAlive()) break;
-            if (p->hasFlag("TuxiTarget")) {
-                p->setFlags("-TuxiTarget");
-				if (!p->isKongcheng()) {
-					int card_id = room->askForCardChosen(zhangliao, p, "h", "tuxi");
-	
-					CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, zhangliao->objectName());
-					room->obtainCard(zhangliao, Sanguosha->getCard(card_id), reason, false);
-				}
-            }
-        }
-        return false;
     }
 };
 
@@ -1402,7 +1368,7 @@ public:
 
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill(this))
+        if (from->hasSkill(objectName()))
             return 1000;
         return 0;
     }
@@ -1739,7 +1705,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return (card->isKindOf("Slash") || card->isKindOf("Duel")) && to->isKongcheng() && to->hasSkill(this);
+        return (card->isKindOf("Slash") || card->isKindOf("Duel")) && to->isKongcheng() && to->hasSkill(objectName());
     }
 };
 
@@ -1834,7 +1800,7 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill(this))
+        if (from->hasSkill(objectName()))
             return 1000;
         return 0;
     }
@@ -1882,7 +1848,7 @@ public:
         if (triggerEvent == EventPhaseStart && player->getPhase() == Player::Finish) {
             foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
                 if (player->isDead()) return false;
-                if (p->isDead() || !p->hasSkill(this)) continue;
+                if (p->isDead() || !p->hasSkill(objectName())) continue;
                 if (p != player && p->canSlash(player, false)) {
                     p->setFlags("ZhuhaiSlash");
                     QString prompt = QString("@zhuhai-slash:%1:%2").arg(p->objectName()).arg(player->objectName());
@@ -1919,7 +1885,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -2127,7 +2093,7 @@ public:
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to == Player::Discard) {
                 if (lvmeng->getMark("KejiSlashInPlayPhase-Clear")<1&&lvmeng->isAlive()
-				&&lvmeng->hasSkill(this)&&lvmeng->askForSkillInvoke(this)) {
+				&&lvmeng->hasSkill(objectName())&&lvmeng->askForSkillInvoke(this)) {
                     if (lvmeng->getHandcardNum() > lvmeng->getMaxCards()) {
                         int index = qrand() % 2 + 1;
                         if (!lvmeng->hasInnateSkill(this) && lvmeng->hasSkill("mouduan"))
@@ -2164,7 +2130,7 @@ public:
     bool triggerable(const ServerPlayer *player) const
     {
         return player && player->isAlive()&&player->getPhase() == Player::Start
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *lvmeng, Room *room) const
@@ -2707,7 +2673,7 @@ public:
             CardUseStruct use = data.value<CardUseStruct>();
             if (use.card->isKindOf("Duel")) {
 				QStringList wushuang_tag;
-                if (player->hasSkill(this)) {
+                if (player->hasSkill(objectName())) {
 					int n = qrand()%2+1;
 					if(player->getGeneralName().startsWith("nos_")||player->getGeneral2Name().startsWith("nos_"))
 						n++;
@@ -2716,7 +2682,7 @@ public:
                         wushuang_tag << to->objectName();
                 }
 				foreach(ServerPlayer *to, use.to){
-					if(to->hasSkill(this)){
+					if(to->hasSkill(objectName())){
 						int n = qrand()%2+1;
 						if(to->getGeneralName().startsWith("nos_")||to->getGeneral2Name().startsWith("nos_"))
 							n++;
@@ -2725,7 +2691,7 @@ public:
 					}
 				}
 				room->setTag("Wushuang_"+use.card->toString(), wushuang_tag);
-            }else if(use.card->isKindOf("Slash")&&player->hasSkill(this)) {
+            }else if(use.card->isKindOf("Slash")&&player->hasSkill(objectName())) {
                 int n = qrand()%2+1;
 				if(player->getGeneralName().startsWith("nos_")||player->getGeneral2Name().startsWith("nos_"))
 					n++;
@@ -3020,7 +2986,7 @@ public:
         if (!isNormalGameMode(room->getMode()))
             return false;
         foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (p->isDead() || !p->hasSkill(this)) continue;
+            if (p->isDead() || !p->hasSkill(objectName())) continue;
             if (!p->askForSkillInvoke(this, target)) continue;
             room->broadcastSkillInvoke(objectName());
             p->drawCards(1, objectName());
@@ -3047,7 +3013,7 @@ public:
 				const Card *c = from->getWeapon();
                 if (c && subcards.contains(c->getId())) {
                     const Weapon *weapon = qobject_cast<const Weapon *>(c->getRealCard());
-                    rangefix += weapon->getRange() - from->getAttackRange(false);
+                    rangefix += weapon->getRange(from) - from->getAttackRange(false);
                 }
 				c = from->getOffensiveHorse();
                 if (c && subcards.contains(c->getId())) {
@@ -3057,7 +3023,7 @@ public:
             }
             // find yuanshu
             foreach (const Player *p, from->getAliveSiblings()) {
-                if (p!=to&&p->getHandcardNum()>p->getHp()&&p->hasSkill(this)&&from->inMyAttackRange(p,rangefix))
+                if (p!=to&&p->getHandcardNum()>p->getHp()&&p->hasSkill(objectName())&&from->inMyAttackRange(p,rangefix))
                     return true;
             }
         }
@@ -3288,8 +3254,8 @@ void NosTuxiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (effect.from->isAlive() && !effect.to->isKongcheng()) {
-        int card_id = room->askForCardChosen(effect.from, effect.to, "h", "tuxi");
-        CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, effect.from->objectName());
+        int card_id = room->askForCardChosen(effect.from, effect.to, "h", "nostuxi");
+        CardMoveReason reason(CardMoveReason::S_REASON_EXTRACTION, effect.from->objectName(),effect.to->objectName(),"nostuxi","");
         room->obtainCard(effect.from, Sanguosha->getCard(card_id), reason, false);
     }
 }
@@ -3319,19 +3285,14 @@ public:
     bool onPhaseChange(ServerPlayer *zhangliao, Room *room) const
     {
         if (zhangliao->getPhase() == Player::Draw) {
-            bool can_invoke = false;
-            QList<ServerPlayer *> other_players = room->getOtherPlayers(zhangliao);
-            foreach (ServerPlayer *player, other_players) {
+            foreach (ServerPlayer *player, room->getOtherPlayers(zhangliao)) {
                 if (!player->isKongcheng()) {
-                    can_invoke = true;
+					if (room->askForUseCard(zhangliao, "@@nostuxi", "@nostuxi-card"))
+						return true;
                     break;
                 }
             }
-
-            if (can_invoke && room->askForUseCard(zhangliao, "@@nostuxi", "@nostuxi-card"))
-                return true;
         }
-
         return false;
     }
 };
@@ -3648,7 +3609,7 @@ public:
 
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
-        if (from->hasSkill(this))
+        if (from->hasSkill(objectName()))
             return 1000;
         return 0;
     }
@@ -3770,7 +3731,7 @@ public:
 
     bool isProhibited(const Player *, const Player *to, const Card *card, const QList<const Player *> &) const
     {
-        return to->hasSkill(this) && (card->isKindOf("Snatch") || card->isKindOf("Indulgence"));
+        return to->hasSkill(objectName()) && (card->isKindOf("Snatch") || card->isKindOf("Indulgence"));
     }
 };
 
@@ -3897,7 +3858,7 @@ public:
     {
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
             if (player->isDead()) return false;
-            if (p->isDead() || !p->hasSkill(this) || player->getHp() <= p->getHp()) continue;
+            if (p->isDead() || !p->hasSkill(objectName()) || player->getHp() <= p->getHp()) continue;
             room->sendCompulsoryTriggerLog(p, objectName(), true, true);
             if (player->isLord()) {
                 p->drawCards(2, objectName());
@@ -4004,7 +3965,7 @@ public:
 
         bool yuanshu = false;
         foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-            if (p->isDead() || !p->hasSkill(this) || p == use.from) continue;
+            if (p->isDead() || !p->hasSkill(objectName()) || p == use.from) continue;
             if (!player->inMyAttackRange(p) || !use.from->canSlash(p, use.card, false)) continue;
             yuanshu = true;
             break;
@@ -4173,8 +4134,6 @@ StrengthenPackage::StrengthenPackage()
 
     General *zhangliao = new General(this, "zhangliao*standard", "wei"); // WEI 004
     zhangliao->addSkill(new Tuxi);
-    zhangliao->addSkill(new TuxiAct);
-    related_skills.insertMulti("tuxi", "#tuxi");
 
     General *xuchu = new General(this, "xuchu*standard", "wei"); // WEI 005
     xuchu->addSkill(new Luoyi);
@@ -4335,7 +4294,7 @@ public:
 
     int getExtra(const Player *target) const
     {
-        if (target->hasSkill(this))
+        if (target->hasSkill(objectName()))
             return target->getMark("@max_cards_test");
         return 0;
     }
@@ -4351,7 +4310,7 @@ public:
     int getCorrect(const Player *from, const Player *) const
     {
         int n = from->getMark("@offensive_distance_test");
-		if (n>0&&from->hasSkill(this))
+		if (n>0&&from->hasSkill(objectName()))
             return -n;
         return 0;
     }
@@ -4367,7 +4326,7 @@ public:
     int getCorrect(const Player *, const Player *to) const
     {
         int n = to->getMark("@defensive_distance_test");
-		if (n>0&&to->hasSkill(this))
+		if (n>0&&to->hasSkill(objectName()))
             return n;
         return 0;
     }

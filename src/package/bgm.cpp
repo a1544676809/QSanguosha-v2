@@ -30,13 +30,13 @@ public:
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive()
-            && (target->hasSkill(this) || target->getMark("@kuiwei") > 0);
+            && (target->hasSkill(objectName()) || target->getMark("@kuiwei") > 0);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *caoren, QVariant &) const
     {
         if (caoren->getPhase() == Player::Finish) {
-            if (!caoren->hasSkill(this)) return false;
+            if (!caoren->hasSkill(objectName())) return false;
             if (!caoren->askForSkillInvoke(objectName()+"$-1"))
                 return false;
 
@@ -87,7 +87,7 @@ public:
     {
         if(event==EventPhaseStart){
             if (target->getPhase()==Player::Finish)
-				return owner==target&&owner->isAlive()&&owner->hasSkill(this);
+				return owner==target&&owner->isAlive()&&owner->hasSkill(objectName());
             if (target->getPhase()==Player::Draw&&target->getMark("@kuiwei")>0)
 				return owner==target&&owner->isAlive();
         }
@@ -234,7 +234,7 @@ public:
 			}
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.to==owner&&move.to_place==Player::PlaceHand)
-				return owner==target&&owner->isAlive()&&owner->hasSkill(this);
+				return owner==target&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -432,7 +432,7 @@ public:
         if(event==EventPhaseStart){
             if (owner->getPhase() == Player::Start&&owner->getMark("zuixiangHasTrigger")<1){
 				if(owner->getMark("@sleep")>0)
-					return owner==target&&owner->isAlive()&&owner->hasSkill(this);
+					return owner==target&&owner->isAlive()&&owner->hasSkill(objectName());
 				return !owner->getPile("dream").isEmpty();
 			}
         }else if(target==owner){
@@ -546,7 +546,7 @@ public:
 			if (damage.chain || damage.transfer || !damage.by_user
 				|| !damage.card || !damage.card->isKindOf("Slash") || !damage.card->isRed())
 				return false;
-			return target==owner&&owner->isAlive()&&owner->hasSkill(this);
+			return target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -643,7 +643,7 @@ public:
 			if (!use.card->isKindOf("Jink")||use.card->getSuit() != Card::Heart||player->getMark("&dahe-Clear")<1) return false;
             foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
                 if (player->isDead()) break;
-                if (p->isDead() || !p->hasSkill(this)) continue;
+                if (p->isDead() || !p->hasSkill(objectName())) continue;
 				use.nullified_list << "_ALL_TARGETS";
 				data = QVariant::fromValue(use);
                 LogMessage log;
@@ -672,7 +672,7 @@ public:
         if(event==CardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
 			if (use.card->isKindOf("Jink")&&use.card->getSuit()!=Card::Heart)
-				return target->getMark("&dahe-Clear")>0&&owner->isAlive()&&owner->hasSkill(this);
+				return target->getMark("&dahe-Clear")>0&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -867,7 +867,7 @@ public:
 
         if (triggerEvent == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from == player && player->isAlive() && player->hasSkill(this, true)
+            if (move.from == player && player->isAlive() && player->hasSkill(objectName(), true)
                 && player->getMark("@wu") > 0 && player->getHandcardNum() <= 2) {
                 room->broadcastSkillInvoke(objectName());
                 room->sendCompulsoryTriggerLog(player, objectName());
@@ -900,12 +900,12 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event==GameStart){
-			return target==owner&&owner->isAlive()&&owner->hasSkill(this);
+			return target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
         }else if(event==EventPhaseStart){
 			return target->isAlive()&&target->getPhase()==Player::RoundStart&&target!=owner
-			&&owner->getMark("@wen")>0&&owner->canDiscard(owner,"he")&&owner->hasSkill(this);
+			&&owner->getMark("@wen")>0&&owner->canDiscard(owner,"he")&&owner->hasSkill(objectName());
         }else if(event==CardsMoveOneTime){
-			return owner->getHandcardNum()<=2&&owner->getMark("@wen")<1&&owner->isAlive()&&owner->hasSkill(this);
+			return owner->getHandcardNum()<=2&&owner->getMark("@wen")<1&&owner->isAlive()&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -945,102 +945,50 @@ public:
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (liubei->inMyAttackRange(p)) victims << p;
         }
-        ServerPlayer *victim = room->askForPlayerChosen(liubei, victims, "zhaolie", "zhaolie-invoke", true, true);
+        ServerPlayer *victim = room->askForPlayerChosen(liubei, victims, "zhaolie$-1", "zhaolie-invoke", true, true);
         if (victim) {
-            victim->setFlags("ZhaolieTarget");
-            liubei->setFlags("zhaolie");
             n--;
+			QList<int> ids;
+			int no_basic = 0;
+			DummyCard *dummy = new DummyCard;
+			foreach (int card_id, room->showDrawPile(liubei,3,"zhaolie")) {
+				const Card *card = Sanguosha->getCard(card_id);
+				if (!card->isKindOf("BasicCard") || card->isKindOf("Peach")) {
+					if (!card->isKindOf("BasicCard")) no_basic++;
+					ids << card_id;
+				} else
+					dummy->addSubcard(card_id);
+			}
+			room->getThread()->delay();
+			room->throwCard(ids, "zhaolie", nullptr);
+			dummy->deleteLater();
+
+			if (no_basic<1 && dummy->subcardsLength()<1)
+				return n;
+	
+			if (no_basic == 0) {
+				if (room->askForSkillInvoke(victim, "zhaolie_obtain", "obtain:" + liubei->objectName(),false)) {
+					room->obtainCard(liubei, dummy);
+				} else {
+					room->obtainCard(victim, dummy);
+				}
+			} else {
+				if (victim->canDiscard("he")
+					&& room->askForDiscard(victim, "zhaolie", no_basic, no_basic, true, true, "@zhaolie-discard:" + liubei->objectName())) {
+					if (liubei->isAlive())
+						room->obtainCard(liubei, dummy);
+					else
+						room->throwCard(dummy, "zhaolie", nullptr);
+				} else {
+					room->damage(DamageStruct("zhaolie", liubei, victim, no_basic));
+					if (victim->isAlive())
+						room->obtainCard(victim, dummy);
+					else
+						room->throwCard(dummy, "zhaolie", nullptr);
+				}
+			}
         }
         return n;
-    }
-};
-
-class ZhaolieAct : public TriggerSkill
-{
-public:
-    ZhaolieAct() : TriggerSkill("#zhaolie")
-    {
-        events << AfterDrawNCards;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *liubei, QVariant &data) const
-    {
-        DrawStruct draw = data.value<DrawStruct>();
-		if (draw.reason!="draw_phase"||!liubei->hasFlag("zhaolie")) return false;
-        liubei->setFlags("-zhaolie");
-
-        ServerPlayer *victim = nullptr;
-        foreach (ServerPlayer *p, room->getOtherPlayers(liubei)) {
-            if (p->hasFlag("ZhaolieTarget")) {
-                p->setFlags("-ZhaolieTarget");
-                victim = p;
-                break;
-            }
-        }
-        if (!victim) return false;
-
-        QList<int> cardIds;
-        for (int i = 0; i < 3; i++) {
-            int id = room->drawCard();
-            CardsMoveStruct move(id, nullptr, Player::PlaceTable,
-                CardMoveReason(CardMoveReason::S_REASON_TURNOVER, liubei->objectName(), "", "zhaolie", ""));
-            room->moveCardsAtomic(move, true);
-            room->getThread()->delay();
-            cardIds << id;
-        }
-        int no_basic = 0;
-        QList<const Card *> cards;
-        DummyCard *dummy = new DummyCard;
-        dummy->deleteLater();
-        for (int i = 0; i < 3; i++) {
-            int card_id = cardIds[i];
-            const Card *card = Sanguosha->getCard(card_id);
-            if (!card->isKindOf("BasicCard") || card->isKindOf("Peach")) {
-                if (!card->isKindOf("BasicCard")) no_basic++;
-                dummy->addSubcard(card_id);
-            } else
-                cards << card;
-        }
-        CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "zhaolie", "");
-        if (dummy->subcardsLength() > 0)
-            room->throwCard(dummy, reason, nullptr);
-        dummy->clearSubcards();
-
-        if (no_basic == 0 && cards.isEmpty())
-            return false;
-        dummy->addSubcards(cards);
-
-        if (no_basic == 0) {
-            if (room->askForSkillInvoke(victim, "zhaolie_obtain", "obtain:" + liubei->objectName(),false)) {
-                room->broadcastSkillInvoke("zhaolie", 2);
-                room->obtainCard(liubei, dummy);
-            } else {
-                room->broadcastSkillInvoke("zhaolie", 1);
-                room->obtainCard(victim, dummy);
-            }
-        } else {
-            if (victim->getCardCount() >= no_basic
-                && room->askForDiscard(victim, "zhaolie", no_basic, no_basic, true, true, "@zhaolie-discard:" + liubei->objectName())) {
-                room->broadcastSkillInvoke("zhaolie", 2);
-                if (dummy->subcardsLength() > 0) {
-                    if (liubei->isAlive())
-                        room->obtainCard(liubei, dummy);
-                    else
-                        room->throwCard(dummy, reason, nullptr);
-                }
-            } else {
-                room->broadcastSkillInvoke("zhaolie", 1);
-                if (no_basic > 0)
-                    room->damage(DamageStruct("zhaolie", liubei, victim, no_basic));
-                if (dummy->subcardsLength() > 0) {
-                    if (victim->isAlive())
-                        room->obtainCard(victim, dummy);
-                    else
-                        room->throwCard(dummy, reason, nullptr);
-                }
-            }
-        }
-        return false;
     }
 };
 
@@ -1054,7 +1002,7 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent,ServerPlayer*owner,QVariant data) const
     {
 		DrawStruct draw = data.value<DrawStruct>();
-		return draw.reason=="draw_phase"&&target==owner&&owner->isAlive()&&owner->hasSkill(this);;
+		return draw.reason=="draw_phase"&&target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
     }
 
     int getDrawNum(ServerPlayer *liubei, int n) const
@@ -1064,11 +1012,50 @@ public:
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
             if (liubei->inMyAttackRange(p)) victims << p;
         }
-        ServerPlayer *victim = room->askForPlayerChosen(liubei, victims, "zhaolie", "zhaolie-invoke", true, true);
+        ServerPlayer *victim = room->askForPlayerChosen(liubei, victims, "zhaolie$-1", "zhaolie-invoke", true, true);
         if (victim) {
-            victim->setFlags("ZhaolieTarget");
-            liubei->setFlags("zhaolie");
             n--;
+			QList<int> ids;
+			int no_basic = 0;
+			DummyCard *dummy = new DummyCard;
+			foreach (int card_id, room->showDrawPile(liubei,3,"zhaolie")) {
+				const Card *card = Sanguosha->getCard(card_id);
+				if (!card->isKindOf("BasicCard") || card->isKindOf("Peach")) {
+					if (!card->isKindOf("BasicCard")) no_basic++;
+					ids << card_id;
+				} else
+					dummy->addSubcard(card_id);
+			}
+			room->getThread()->delay();
+			CardMoveReason reason(CardMoveReason::S_REASON_NATURAL_ENTER, "", "zhaolie", "");
+			room->throwCard(ids, reason, nullptr);
+			dummy->deleteLater();
+
+			if (no_basic<1 && dummy->subcardsLength()<1)
+				return n;
+	
+			if (no_basic == 0) {
+				if (room->askForSkillInvoke(victim, "zhaolie_obtain", "obtain:" + liubei->objectName(),false)) {
+					room->obtainCard(liubei, dummy);
+				} else {
+					room->obtainCard(victim, dummy);
+				}
+			} else {
+				if (victim->canDiscard("he")
+					&& room->askForDiscard(victim, "zhaolie", no_basic, no_basic, true, true, "@zhaolie-discard:" + liubei->objectName())) {
+					if (liubei->isAlive())
+						room->obtainCard(liubei, dummy);
+					else
+						room->throwCard(dummy, reason, nullptr);
+				} else {
+					if (no_basic > 0)
+						room->damage(DamageStruct("zhaolie", liubei, victim, no_basic));
+					if (victim->isAlive())
+						room->obtainCard(victim, dummy);
+					else
+						room->throwCard(dummy, reason, nullptr);
+				}
+			}
         }
         return n;
     }
@@ -1470,11 +1457,11 @@ public:
         if(event==DamageCaused){
             DamageStruct damage = data.value<DamageStruct>();
 			return damage.card&&damage.card->isKindOf("Slash")&&damage.by_user
-			&&!damage.chain&&!damage.transfer&&target==owner&&owner->hasSkill(this);
+			&&!damage.chain&&!damage.transfer&&target==owner&&owner->hasSkill(objectName());
         }else if(event==TargetConfirming){
             CardUseStruct use = data.value<CardUseStruct>();
 			return use.card->isKindOf("Slash")&&target==owner
-			&&target->canDiscard(target,"h")&&owner->hasSkill(this);
+			&&target->canDiscard(target,"h")&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -1778,7 +1765,7 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant) const
     {
         if(event==Damaged){
-			return target==owner&&target->getMark("@fenyong")<1&&owner->isAlive()&&owner->hasSkill(this);
+			return target==owner&&target->getMark("@fenyong")<1&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -1804,10 +1791,10 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event == DamageInflicted){
-			return target==owner&&target->getMark("@fenyong")>0&&owner->hasSkill(this);
+			return target==owner&&target->getMark("@fenyong")>0&&owner->hasSkill(objectName());
         }else if(event == EventPhaseStart){
 			return target->isAlive()&&target->getPhase()==Player::Finish
-			&&owner->getMark("@fenyong")>0&&owner->hasSkill(this);
+			&&owner->getMark("@fenyong")>0&&owner->hasSkill(objectName());
         }else if(event == EventLoseSkill){
 			return target==owner&&target->getMark("@fenyong")>0&&data.toString()=="fenyong";
 		}
@@ -1929,9 +1916,7 @@ BGMPackage::BGMPackage()
 
     General *bgm_liubei = new General(this, "bgm_liubei$", "shu"); // *SP 007
     bgm_liubei->addSkill(new Zhaolie);
-    bgm_liubei->addSkill(new ZhaolieAct);
     bgm_liubei->addSkill(new Shichou);
-    related_skills.insertMulti("zhaolie", "#zhaolie");
 
     General *bgm_daqiao = new General(this, "bgm_daqiao", "wu", 3, false); // *SP 008
     bgm_daqiao->addSkill(new Yanxiao);
@@ -2047,7 +2032,7 @@ public:
     {
         if(event == EventPhaseEnd){
 			return target==owner&&target->getPhase()==Player::Draw&&owner->isAlive()
-			&&owner->getHandcardNum()>0&&Slash::IsAvailable(owner)&&owner->hasSkill(this);
+			&&owner->getHandcardNum()>0&&Slash::IsAvailable(owner)&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -2156,11 +2141,11 @@ public:
     bool triggerable(ServerPlayer*target,Room*,TriggerEvent event,ServerPlayer*owner,QVariant data) const
     {
         if(event == Damaged){
-			return target==owner&&target->isAlive()&&owner->hasSkill(this);
+			return target==owner&&target->isAlive()&&owner->hasSkill(objectName());
         }else if(event == AskForRetrial){
             JudgeStruct *judge = data.value<JudgeStruct *>();
 			return judge->reason==objectName()&&target==owner&&target->isAlive()
-			&&owner->getHandcardNum()>0&&owner->hasSkill(this);
+			&&owner->getHandcardNum()>0&&owner->hasSkill(objectName());
 		}
 		return false;
     }
@@ -2310,7 +2295,7 @@ public:
     {
         if(event == EventPhaseStart){
 			return target==owner&&target->getPhase()==Player::Finish&&owner->isAlive()
-			&&owner->getMaxHp()>owner->getHandcardNum()&&owner->hasSkill(this);
+			&&owner->getMaxHp()>owner->getHandcardNum()&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -2399,7 +2384,7 @@ public:
         if(event == TargetConfirmed){
 			CardUseStruct use = data.value<CardUseStruct>();
 			return target==owner&&use.to.length()>1&&use.card->isNDTrick()
-			&&owner->isAlive()&&owner->getHp()>0&&owner->hasSkill(this);
+			&&owner->isAlive()&&owner->getHp()>0&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -2497,7 +2482,7 @@ public:
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			return owner->getPhase()==Player::Discard&&move.from==owner&&move.to_place==Player::DiscardPile
 			&&(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_DISCARD
-			&&move.from_places.contains(Player::PlaceHand)&&owner->isAlive()&&owner->hasSkill(this);
+			&&move.from_places.contains(Player::PlaceHand)&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -2561,15 +2546,15 @@ public:
         if(event == CardAsked){
             QString pattern = data.toStringList().first();
 			if(pattern == "jink")
-				return target==owner&&owner->isAlive()&&owner->hasSkill(this);
+				return target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
 			else if((pattern.contains("slash") || pattern.contains("Slash")) && !target->hasFlag("Global_JijiangFailed"))
-				return target==owner&&owner->isAlive()&&owner->hasSkill(this);
+				return target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
         }else if(event == TargetConfirmed){
             CardUseStruct use = data.value<CardUseStruct>();
 			return use.card->isKindOf("Peach")&&use.to.contains(target)&&use.from->getKingdom()=="wu"
-			&&target==owner&&owner->isAlive()&&owner->hasSkill(this);
+			&&target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
         }else if(event == EventPhaseStart){
-			return target==owner&&owner->isAlive()&&owner->getPhase()==Player::Discard&&owner->hasSkill(this);
+			return target==owner&&owner->isAlive()&&owner->getPhase()==Player::Discard&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -2817,7 +2802,7 @@ public:
     {
         if(event == EventPhaseEnd){
 			return target->getPhase()==Player::Discard&&!target->isNude()
-			&&target==owner&&owner->isAlive()&&owner->hasSkill(this);
+			&&target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }
@@ -2890,7 +2875,7 @@ public:
     {
         if(event == EventPhaseStart){
 			return target->getPhase()==Player::Start&&target->getPile("retinue").length() > 0
-			&&target==owner&&owner->isAlive()&&owner->hasSkill(this);
+			&&target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
         }
 		return false;
     }

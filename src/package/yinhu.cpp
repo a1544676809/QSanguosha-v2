@@ -313,7 +313,7 @@ public:
 	bool onPhaseChange(ServerPlayer *, Room *room) const
 	{
 		foreach (ServerPlayer *p, room->getAllPlayers()) {
-			if (p->isDead() || !p->hasSkill(this) || p->getMark(objectName()) > 0) continue;
+			if (p->isDead() || !p->hasSkill(objectName()) || p->getMark(objectName()) > 0) continue;
 			if (p->canWake(objectName()) || huanglongJudge(p, 1) || huanglongJudge(p, 2)) {
 				room->sendCompulsoryTriggerLog(p, this);
 				room->doSuperLightbox(p, "yhhuanglong");
@@ -744,7 +744,7 @@ public:
 	bool triggerable(const ServerPlayer *player) const
 	{
 		return player && player->isAlive()&&player->getPhase() == Player::RoundStart
-		&& player->getMark(objectName())<1 && player->hasSkill(this);
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
 	}
 
 	bool onPhaseChange(ServerPlayer *player, Room *room) const
@@ -1659,7 +1659,7 @@ public:
 	}
 	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
 	{
-		if (triggerEvent == EventAcquireSkill&&player->hasSkill(this,true)) {
+		if (triggerEvent == EventAcquireSkill&&player->hasSkill(objectName(),true)) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 				if (p->getPhase()==Player::Play&&!p->hasSkill("yhbuque_put",true)){
 					room->attachSkillToPlayer(p, "yhbuque_put");
@@ -1669,7 +1669,7 @@ public:
 			return false;
 		if (triggerEvent == EventPhaseStart) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->hasSkill(this,true)){
+				if (p->hasSkill(objectName(),true)){
 					room->attachSkillToPlayer(player, "yhbuque_put");
 					break;
 				}
@@ -1761,7 +1761,7 @@ public:
 
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
 				if (room->getDrawPile().isEmpty()) return false;
-				if (p->isDead() || !p->hasSkill(this)) continue;
+				if (p->isDead() || !p->hasSkill(objectName())) continue;
 				if (!p->askForSkillInvoke(this)) continue;
 				room->broadcastSkillInvoke(this);
 
@@ -1990,7 +1990,7 @@ public:
 	}
 	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
 	{
-		if (triggerEvent == EventAcquireSkill&&player->hasSkill(this,true)) {
+		if (triggerEvent == EventAcquireSkill&&player->hasSkill(objectName(),true)) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 				if (p->getPhase()==Player::Play&&!p->hasSkill("yhxijian_give",true)){
 					room->attachSkillToPlayer(p, "yhxijian_give");
@@ -2000,7 +2000,7 @@ public:
 			return false;
 		if (triggerEvent == EventPhaseStart) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->hasSkill(this,true)){
+				if (p->hasSkill(objectName(),true)){
 					room->attachSkillToPlayer(player, "yhxijian_give");
 					break;
 				}
@@ -2131,7 +2131,7 @@ public:
 		int dis_num = 2 - player->getMark("yhboben_slash-Clear");
 
 		foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-			if (p->isDead() || p->getMark("yhboben_used-Clear") > 0 || !p->hasSkill(this)) continue;
+			if (p->isDead() || p->getMark("yhboben_used-Clear") > 0 || !p->hasSkill(objectName())) continue;
 			if (dis_num > 0 && !p->canDiscard(p, "he")) continue;
 
 			Duel *duel = new Duel(Card::NoSuit, 0);
@@ -2325,7 +2325,7 @@ public:
 	int getCorrect(const Player *from, const Player *to) const
 	{
 		int num = 0;
-		if (from->hasSkill(this)) {
+		if (from->hasSkill(objectName())) {
 			if (from->getHp() >= to->getHp())
 				num--;
 			if (from->getHandcardNum() >= to->getHandcardNum())
@@ -2925,7 +2925,7 @@ public:
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && target->hasSkill(this) && target->getMark("@yhsikuMark") > 0;
+		return target != nullptr && target->hasSkill(objectName()) && target->getMark("@yhsikuMark") > 0;
 	}
 
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3402,7 +3402,7 @@ public:
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && target->hasSkill(this);
+		return target != nullptr && target->hasSkill(objectName());
 	}
 
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -3768,24 +3768,24 @@ public:
 		if (event == EventPhaseSkipped) {
 			if (player->getPhase() == Player::Draw) {
 				foreach (ServerPlayer *p, room->getAllPlayers()) {
-					if (p->isDead() || !p->hasSkill(this) || !p->askForSkillInvoke(this)) continue;
+					if (p->isDead() || !p->hasSkill(objectName()) || !p->askForSkillInvoke(this)) continue;
 					p->peiyin(this);
 					p->drawCards(1, objectName());
 				}
 			} else if (player->getPhase() == Player::Play) {
 				foreach (ServerPlayer *p, room->getAllPlayers()) {
-					if (p->isDead() || !p->hasSkill(this)) continue;
+					if (p->isDead() || !p->hasSkill(objectName())) continue;
 					room->askForUseCard(p, "@@yhkunmo", "@yhkunmo");
 				}
 			}
 		} else if (event == EventPhaseStart) {
 			if (player->getPhase() != Player::RoundStart) return false;
-			if (player->isDead() || !player->hasSkill(this) || !player->askForSkillInvoke(this)) return false;
+			if (player->isDead() || !player->hasSkill(objectName()) || !player->askForSkillInvoke(this)) return false;
 			player->peiyin(this);
 			player->drawCards(1, objectName());
 		} else {
 			if (data.value<PhaseChangeStruct>().to != Player::NotActive) return false;
-			if (player->isDead() || !player->hasSkill(this)) return false;
+			if (player->isDead() || !player->hasSkill(objectName())) return false;
 			room->askForUseCard(player, "@@yhkunmo", "@yhkunmo");
 		}
 		return false;
@@ -4441,7 +4441,7 @@ public:
 		CardUseStruct use = data.value<CardUseStruct>();
 		if (use.card->isKindOf("Duel") || (use.card->isRed() && use.card->isKindOf("Slash"))) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->isDead() || !p->hasSkill(this) || !canBeTarget(player, p, use.card)) continue;
+				if (p->isDead() || !p->hasSkill(objectName()) || !canBeTarget(player, p, use.card)) continue;
 				use = data.value<CardUseStruct>();
 				if (use.to.contains(p)) continue;
 

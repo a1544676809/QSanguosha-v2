@@ -118,7 +118,7 @@ public:
 			foreach (ServerPlayer *p, room->getAllPlayers()) {
 				if (p->isDead()) continue;
 				if (pindian->from != p && pindian->to != p) continue;
-				if (!p->hasSkill(this)) continue;
+				if (!p->hasSkill(objectName())) continue;
 				if (pindian->from == p) {
 					if (pindian->from_card) continue;
 					if (!p->askForSkillInvoke(this, data)) continue;
@@ -142,13 +142,13 @@ public:
 				log.type = "#TianbianK";
 				log.from = p;
 				log.arg = objectName();
-				if (p->hasSkill(this) && pindian->from_card->getSuit() == Card::Heart && p == pindian->from) {
+				if (p->hasSkill(objectName()) && pindian->from_card->getSuit() == Card::Heart && p == pindian->from) {
 					room->sendLog(log);
 					room->broadcastSkillInvoke(objectName());
 					room->notifySkillInvoked(p, objectName());
 					pindian->from_number = 13;
 					data = QVariant::fromValue(pindian);
-				} else if (p->hasSkill(this) && pindian->to_card->getSuit() == Card::Heart && p == pindian->to) {
+				} else if (p->hasSkill(objectName()) && pindian->to_card->getSuit() == Card::Heart && p == pindian->to) {
 					room->sendLog(log);
 					room->broadcastSkillInvoke(objectName());
 					room->notifySkillInvoked(p, objectName());
@@ -356,7 +356,7 @@ public:
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if (event == EventPhaseStart) {
-			if (player->isDead() || !player->hasSkill(this) || player->getPhase() != Player::Finish) return false;
+			if (player->isDead() || !player->hasSkill(objectName()) || player->getPhase() != Player::Finish) return false;
 			ServerPlayer *target = room->askForPlayerChosen(player, room->getOtherPlayers(player), objectName(), "@daiyan-invoke", true, true);
 			if (!target) return false;
 			room->broadcastSkillInvoke(objectName());
@@ -528,7 +528,7 @@ public:
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if (event == EventPhaseStart) {
-			if (player->isDead() || !player->hasSkill(this) || player->getPhase() != Player::Draw) return false;
+			if (player->isDead() || !player->hasSkill(objectName()) || player->getPhase() != Player::Draw) return false;
 			if (!player->askForSkillInvoke(this)) return false;
 			room->broadcastSkillInvoke(objectName());
 			QStringList choices;
@@ -993,7 +993,7 @@ public:
 	}
 	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
 	{
-		if (triggerEvent == EventAcquireSkill&&player->hasSkill(this,true)) {
+		if (triggerEvent == EventAcquireSkill&&player->hasSkill(objectName(),true)) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 				if (p->getPhase()==Player::Play&&!p->hasSkill("wenguagive",true)){
 					room->attachSkillToPlayer(p, "wenguagive");
@@ -1003,7 +1003,7 @@ public:
 			return false;
 		if (triggerEvent == EventPhaseStart) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->hasSkill(this,true)){
+				if (p->hasSkill(objectName(),true)){
 					room->attachSkillToPlayer(player, "wenguagive");
 					break;
 				}
@@ -1033,7 +1033,7 @@ public:
 		foreach (ServerPlayer *p, room->getAllPlayers()) {
 			if (player->getPhase() != Player::Finish || !player->isMale() || player->isDead()) break;
 			if (room->getDrawPile().isEmpty()) break;
-			if (p->isDead() || !p->hasSkill(this) || !p->canSlash(player, nullptr, false)) continue;
+			if (p->isDead() || !p->hasSkill(objectName()) || !p->canSlash(player, nullptr, false)) continue;
 			if (room->getDrawPile().length() > 10 * p->getHp()) continue;
 			Slash *slash = new Slash(Card::NoSuit, 0);
 			slash->deleteLater();
@@ -1620,7 +1620,7 @@ public:
 
 	bool triggerable(const ServerPlayer *target) const
 	{
-		return target != nullptr && target->hasSkill(this);
+		return target != nullptr && target->hasSkill(objectName());
 	}
 
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1883,7 +1883,7 @@ public:
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if (event == EventPhaseStart) {
-			if (player->getPhase()!=Player::Draw||!player->hasSkill(this)) return false;
+			if (player->getPhase()!=Player::Draw||!player->hasSkill(objectName())) return false;
 			if (!player->askForSkillInvoke(this)) return false;
 			room->broadcastSkillInvoke(objectName());
 			QStringList choices;
