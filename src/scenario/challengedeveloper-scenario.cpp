@@ -9,7 +9,7 @@
 #include "roomthread.h"
 #include "wind.h"
 #include "maneuvering.h"
-#include "json.h"
+//#include "json.h"
 #include "settings.h"
 #include "time.h"
 

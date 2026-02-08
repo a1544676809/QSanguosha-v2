@@ -1044,8 +1044,8 @@ public:
         if (player->getPile("mrren").isEmpty()) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.to_place != Player::DiscardPile) return false;
-        if ((move.from_places.contains(Player::PlaceTable) && (move.reason.m_reason == CardMoveReason::S_REASON_USE ||
-             move.reason.m_reason == CardMoveReason::S_REASON_LETUSE)) || move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE) {
+        if ((move.from_places.contains(Player::PlaceTable) && (move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE)
+		 || move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE) {
             const Card *card = move.reason.m_extraData.value<const Card *>();
             if (!card) return false;
             const Card *ren = Sanguosha->getCard(player->getPile("mrren").first());
@@ -1163,8 +1163,8 @@ public:
         if (player->getPile("mrren").isEmpty()) return false;
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
         if (move.to_place != Player::DiscardPile) return false;
-        if ((move.from_places.contains(Player::PlaceTable) && (move.reason.m_reason == CardMoveReason::S_REASON_USE ||
-             move.reason.m_reason == CardMoveReason::S_REASON_LETUSE)) || move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE) {
+        if ((move.from_places.contains(Player::PlaceTable) && (move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE)
+		 || move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE) {
             const Card *card = move.reason.m_extraData.value<const Card *>();
             if (!card) return false;
             const Card *ren = Sanguosha->getCard(player->getPile("mrren").first());

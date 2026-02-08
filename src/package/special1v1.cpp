@@ -476,8 +476,13 @@ class Yinli : public TriggerSkill
 public:
     Yinli() : TriggerSkill("yinli")
     {
-        events << BeforeCardsMove;
+        events << CardsMoveOneTime;
         frequency = Frequent;
+    }
+
+    int getPriority(TriggerEvent) const
+    {
+        return 3;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *sunshangxiang, QVariant &data) const
@@ -487,39 +492,28 @@ public:
             return false;
         if (move.from->hasFlag("CurrentPlayer") && move.to_place == Player::DiscardPile) {
             QList<int> card_ids;
-            int i = 0;
-            foreach (int card_id, move.card_ids) {
-                if (Sanguosha->getCard(card_id)->getTypeId() == Card::TypeEquip
-                    && room->getCardOwner(card_id) == move.from
-                    && (room->getCardPlace(card_id) == Player::PlaceHand || room->getCardPlace(card_id) == Player::PlaceEquip))
-                    card_ids << card_id;
-                i++;
-            }
-            if (card_ids.isEmpty())
-                return false;
-            else if (sunshangxiang->askForSkillInvoke(this, data)) {
+			for (int i = 0; i < move.card_ids.length(); i++) {
+				if(room->getCardOwner(move.card_ids.at(i))) continue;
+				if((move.from_places[i]==Player::PlaceHand||move.from_places[i]==Player::PlaceEquip)&&Sanguosha->getCard(move.card_ids.at(i))->getTypeId()==3)
+                    card_ids << move.card_ids.at(i);
+			}
+            if (card_ids.isEmpty()) return false;
+            if (sunshangxiang->askForSkillInvoke(objectName()+"$-1", data)) {
                 int ai_delay = Config.AIDelay;
                 Config.AIDelay = 0;
+				DummyCard *dummy = new DummyCard();
+				room->fillAG(card_ids, sunshangxiang);
                 while (!card_ids.isEmpty()) {
-                    room->fillAG(card_ids, sunshangxiang);
-                    int id = room->askForAG(sunshangxiang, card_ids, true, objectName());
-                    if (id == -1) {
-                        room->clearAG(sunshangxiang);
-                        break;
-                    }
+                    int id = room->askForAG(sunshangxiang, card_ids, dummy->subcardsLength()>0, objectName());
+                    if (id<0) break;
                     card_ids.removeOne(id);
-                    room->clearAG(sunshangxiang);
+					dummy->addSubcard(id);
+					room->takeAG(sunshangxiang,id,false,QList<ServerPlayer *>()<<sunshangxiang);
                 }
+				room->clearAG(sunshangxiang);
                 Config.AIDelay = ai_delay;
-
-                if (!card_ids.isEmpty()) {
-                    room->broadcastSkillInvoke("yinli");
-                    move.removeCardIds(card_ids);
-                    data = QVariant::fromValue(move);
-                    DummyCard *dummy = new DummyCard(card_ids);
-                    room->moveCardTo(dummy, sunshangxiang, Player::PlaceHand, move.reason, true);
-                    delete dummy;
-                }
+				sunshangxiang->obtainCard(dummy);
+				delete dummy;
             }
         }
         return false;

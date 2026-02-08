@@ -3314,10 +3314,9 @@ public:
             if (player->getMark("mobilerenguying-Clear") > 0 || player->getPhase() != Player::NotActive) return false;
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (move.from != player || move.card_ids.length() != 1) return false;
-            if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD ||
-                move.reason.m_reason == CardMoveReason::S_REASON_USE ||
-                move.reason.m_reason == CardMoveReason::S_REASON_LETUSE ||
-                move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE) {
+            if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD
+                || (move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE
+				|| move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE) {
                 room->sendCompulsoryTriggerLog(player, this);
                 room->addPlayerMark(player, "mobilerenguying-Clear");
                 room->addPlayerMark(player, "&mobilerenguying");

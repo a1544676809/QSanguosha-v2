@@ -13,7 +13,7 @@
 #include "roomthread.h"
 #include "maneuvering.h"
 
-#include "json.h"
+//#include "json.h"
 
 class Guidao : public RetrialSkill
 {
@@ -213,15 +213,15 @@ bool ShensuCard::targetFilter(const QList<const Player *> &targets, const Player
 
 void ShensuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    foreach (ServerPlayer *target, targets) {
-        if (!source->canSlash(target, nullptr, false))
-            targets.removeOne(target);
-    }
-    if (targets.length() > 0) {
-        Slash *slash = new Slash(Card::NoSuit, 0);
-        slash->setSkillName("_shensu");
-        room->useCard(CardUseStruct(slash, source, targets));
-    }
+	if(subcards.isEmpty()){
+		source->skip(Player::Judge, true);
+		source->skip(Player::Draw, true);
+	}else
+		source->skip(Player::Play, true);
+	Slash *slash = new Slash(Card::NoSuit, 0);
+	slash->setSkillName("_shensu");
+    room->useCard(CardUseStruct(slash, source, targets));
+    slash->deleteLater();
 }
 
 class ShensuViewAsSkill : public ViewAsSkill
@@ -243,15 +243,14 @@ public:
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
-        if (Sanguosha->currentRoomState()->getCurrentCardUsePattern().endsWith("1"))
+        if (Sanguosha->getCurrentCardUsePattern().endsWith("1"))
             return false;
-        else
-            return selected.isEmpty() && to_select->isKindOf("EquipCard") && !Self->isJilei(to_select);
+		return selected.isEmpty() && to_select->isKindOf("EquipCard") && !Self->isJilei(to_select);
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
-        if (Sanguosha->currentRoomState()->getCurrentCardUsePattern().endsWith("1")) {
+        if (Sanguosha->getCurrentCardUsePattern().endsWith("1")) {
             return cards.isEmpty() ? new ShensuCard : nullptr;
         } else {
             if (cards.length() != 1)
@@ -277,15 +276,10 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *xiahouyuan, QVariant &data) const
     {
         PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-        if (change.to == Player::Judge && !xiahouyuan->isSkipped(Player::Judge)
-            && !xiahouyuan->isSkipped(Player::Draw)) {
-            if (Slash::IsAvailable(xiahouyuan) && room->askForUseCard(xiahouyuan, "@@shensu1", "@shensu1", 1)) {
-                xiahouyuan->skip(Player::Judge, true);
-                xiahouyuan->skip(Player::Draw, true);
-            }
-        } else if (Slash::IsAvailable(xiahouyuan) && change.to == Player::Play && !xiahouyuan->isSkipped(Player::Play)) {
-            if (xiahouyuan->canDiscard(xiahouyuan, "he") && room->askForUseCard(xiahouyuan, "@@shensu2", "@shensu2", 2, Card::MethodDiscard))
-                xiahouyuan->skip(Player::Play, true);
+        if (change.to == Player::Judge && !xiahouyuan->isSkipped(Player::Judge) && !xiahouyuan->isSkipped(Player::Draw)) {
+            room->askForUseCard(xiahouyuan, "@@shensu1", "@shensu1", 1);
+        } else if (change.to == Player::Play && !xiahouyuan->isSkipped(Player::Play)) {
+            room->askForUseCard(xiahouyuan, "@@shensu2", "@shensu2", 2, Card::MethodDiscard);
         }
         return false;
     }
@@ -293,7 +287,7 @@ public:
     int getEffectIndex(const ServerPlayer *player, const Card *) const
     {
         int index = qrand() % 2 + 1;
-        if (!player->hasInnateSkill(this) && player->hasSkill("baobian"))
+        if (player->hasSkill("baobian",true))
             index += 2;
         return index;
     }

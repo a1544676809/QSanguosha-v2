@@ -87,7 +87,7 @@ int Card::getNumber() const
 		}
 	}*/
 	if(m_number>0) return m_number;
-	if(isVirtualCard()&&subcards.size() == 1)
+	if(isVirtualCard()&&subcards.size()==1)
 		return Sanguosha->getCard(subcards.first())->getNumber();
 	if(objectName().contains("_zhizhe_")){
 		const Card*zhizhe = Sanguosha->getCard(m_id);
@@ -106,7 +106,7 @@ QString Card::getNumberString() const
 	int num = getNumber();
 	if (num == 10) return "10";
 	if (num > 13) return "JOKER";
-	static const char *number_string = "0A23456789-JQK";
+	static const char*number_string = "0A23456789-JQK";
 	return QString(number_string[num]);
 }
 
@@ -129,8 +129,8 @@ Card::Suit Card::getSuit() const
 	if(isVirtualCard()&&subcards.length()>0){
 		if(subcards.length()==1) return Sanguosha->getCard(subcards.first())->getSuit();
 		Color color = Sanguosha->getCard(subcards.first())->getColor();
-		foreach (int id, subcards) {
-			if (color != Sanguosha->getCard(id)->getColor())
+		for (int i = 1; i < subcards.length(); i++) {
+			if (color!=Sanguosha->getCard(subcards[i])->getColor())
 				return NoSuit;
 		}
 		if(color == Red) return NoSuitRed;
@@ -148,7 +148,7 @@ void Card::setSuit(Suit suit)
 	this->m_suit = suit;
 }
 
-bool Card::sameColorWith(const Card *other) const
+bool Card::sameColorWith(const Card*other) const
 {
 	return other && getColor() == other->getColor();
 }
@@ -199,17 +199,15 @@ bool Card::match(const QString &pattern) const
 	return false;
 }
 
-bool Card::CompareByNumber(const Card *a, const Card *b)
+bool Card::CompareByNumber(const Card*a, const Card*b)
 {
 	if (a->m_number != b->m_number)
 		return a->m_number < b->m_number;
 	static Suit new_suits[] = { Spade, Heart, Club, Diamond, NoSuitBlack, NoSuitRed, NoSuit };
-	Suit suit1 = new_suits[a->getSuit()];
-	Suit suit2 = new_suits[b->getSuit()];
-	return suit1 < suit2;
+	return new_suits[a->getSuit()] < new_suits[b->getSuit()];
 }
 
-bool Card::CompareBySuit(const Card *a, const Card *b)
+bool Card::CompareBySuit(const Card*a, const Card*b)
 {
 	static Suit new_suits[] = { Spade, Heart, Club, Diamond, NoSuitBlack, NoSuitRed, NoSuit };
 	Suit suit1 = new_suits[a->getSuit()];
@@ -219,7 +217,7 @@ bool Card::CompareBySuit(const Card *a, const Card *b)
 	return a->m_number < b->m_number;
 }
 
-bool Card::CompareByType(const Card *a, const Card *b)
+bool Card::CompareByType(const Card*a, const Card*b)
 {
 	int order1 = a->getTypeId();
 	int order2 = b->getTypeId();
@@ -249,12 +247,12 @@ bool Card::CompareByType(const Card *a, const Card *b)
 			break;
 		}
 		case TypeEquip: {
-			const EquipCard *eq_a = qobject_cast<const EquipCard *>(a->getRealCard());
-			const EquipCard *eq_b = qobject_cast<const EquipCard *>(b->getRealCard());
+			const EquipCard*eq_a = qobject_cast<const EquipCard*>(a->getRealCard());
+			const EquipCard*eq_b = qobject_cast<const EquipCard*>(b->getRealCard());
 			if (eq_a->location() == eq_b->location()) {
 				if (eq_a->isKindOf("Weapon")) {
-					const Weapon *wep_a = qobject_cast<const Weapon *>(eq_a);
-					const Weapon *wep_b = qobject_cast<const Weapon *>(eq_b);
+					const Weapon*wep_a = qobject_cast<const Weapon*>(eq_a);
+					const Weapon*wep_b = qobject_cast<const Weapon*>(eq_b);
 					if (wep_a->getRange() == wep_b->getRange())
 						return CompareBySuit(a, b);
 					return wep_a->getRange() < wep_b->getRange();
@@ -469,9 +467,9 @@ QString Card::subcardString() const
 	return str.join("+");
 }
 
-void Card::addSubcards(const QList<const Card *> &cards)
+void Card::addSubcards(const QList<const Card*> &cards)
 {
-	foreach(const Card *card, cards)
+	foreach(const Card*card, cards)
 		subcards << card->getEffectiveId();
 }
 
@@ -490,7 +488,7 @@ bool Card::isVirtualCard(bool include_filter) const
 	return m_id < 0 || (include_filter && Sanguosha->getWrappedCard(m_id)->isModified());
 }
 
-const Card *Card::Parse(const QString &str)
+const Card*Card::Parse(const QString &str)
 {
 	static QMap<QString, Card::Suit> suit_map;
 	if (suit_map.isEmpty()) {
@@ -523,7 +521,7 @@ const Card *Card::Parse(const QString &str)
 			subcard_str = texts.at(4);
 			user_string = texts.at(5);
 		}
-		SkillCard *card = Sanguosha->cloneSkillCard(card_name);
+		SkillCard*card = Sanguosha->cloneSkillCard(card_name);
 		if (card){
 			// skill name
 			// @todo: This is extremely dirty and would cause endless troubles.
@@ -545,11 +543,11 @@ const Card *Card::Parse(const QString &str)
 			return card;
 		}
 	} else if (str.startsWith("$")) {
-		DummyCard *dummy = new DummyCard(ListS2I(copy.mid(1).split("+")));
+		DummyCard*dummy = new DummyCard(ListS2I(copy.mid(1).split("+")));
 		dummy->deleteLater();
 		return dummy;
 	} else if (str.startsWith("#")) {
-		LuaSkillCard *new_card = LuaSkillCard::Parse(copy);
+		LuaSkillCard*new_card = LuaSkillCard::Parse(copy);
 		new_card->deleteLater();
 		return new_card;
 	} else if (str.contains("=")) {
@@ -567,7 +565,7 @@ const Card *Card::Parse(const QString &str)
 			else if (number_string == "Q") number = 12;
 			else if (number_string == "K") number = 13;
 			else number = number_string.toInt();
-			Card *card = Sanguosha->cloneCard(card_name, suit_map.value(suit_string, NoSuit), number);
+			Card*card = Sanguosha->cloneCard(card_name, suit_map.value(suit_string, NoSuit), number);
 			if (card){
 				card->addSubcards(ListS2I(subcard_ids));
 				card->setSkillName(m_skillName);
@@ -583,17 +581,17 @@ const Card *Card::Parse(const QString &str)
 	return nullptr;
 }
 
-Card *Card::Clone(const Card *card)
+Card*Card::Clone(const Card*card)
 {
-	Card *card_obj = nullptr;
-	if (card->inherits("LuaBasicCard")) card_obj = qobject_cast<const LuaBasicCard *>(card)->clone();
-	else if (card->inherits("LuaTrickCard")) card_obj = qobject_cast<const LuaTrickCard *>(card)->clone();
-	else if (card->inherits("LuaWeapon")) card_obj = qobject_cast<const LuaWeapon *>(card)->clone();
-	else if (card->inherits("LuaArmor")) card_obj = qobject_cast<const LuaArmor *>(card)->clone();
-	else if (card->inherits("LuaOffensiveHorse")) card_obj = qobject_cast<const LuaOffensiveHorse *>(card)->clone();
-	else if (card->inherits("LuaDefensiveHorse")) card_obj = qobject_cast<const LuaDefensiveHorse *>(card)->clone();
-	else if (card->inherits("LuaTreasure")) card_obj = qobject_cast<const LuaTreasure *>(card)->clone();
-	else card_obj = qobject_cast<Card *>(card->metaObject()->newInstance(Q_ARG(Card::Suit, card->getSuit()), Q_ARG(int, card->getNumber())));
+	Card*card_obj = nullptr;
+	if (card->inherits("LuaBasicCard")) card_obj = qobject_cast<const LuaBasicCard*>(card)->clone();
+	else if (card->inherits("LuaTrickCard")) card_obj = qobject_cast<const LuaTrickCard*>(card)->clone();
+	else if (card->inherits("LuaWeapon")) card_obj = qobject_cast<const LuaWeapon*>(card)->clone();
+	else if (card->inherits("LuaArmor")) card_obj = qobject_cast<const LuaArmor*>(card)->clone();
+	else if (card->inherits("LuaOffensiveHorse")) card_obj = qobject_cast<const LuaOffensiveHorse*>(card)->clone();
+	else if (card->inherits("LuaDefensiveHorse")) card_obj = qobject_cast<const LuaDefensiveHorse*>(card)->clone();
+	else if (card->inherits("LuaTreasure")) card_obj = qobject_cast<const LuaTreasure*>(card)->clone();
+	else card_obj = qobject_cast<Card*>(card->metaObject()->newInstance(Q_ARG(Card::Suit, card->getSuit()), Q_ARG(int, card->getNumber())));
 	if (card_obj) {
 		card_obj->setObjectName(card->objectName());
 		card_obj->setId(card->getId());
@@ -606,29 +604,29 @@ bool Card::targetFixed() const
 	return target_fixed;
 }
 
-bool Card::targetsFeasible(const QList<const Player *> &targets, const Player *) const
+bool Card::targetsFeasible(const QList<const Player*> &targets, const Player*) const
 {
 	return target_fixed || !targets.isEmpty();
 }
 
-bool Card::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+bool Card::targetFilter(const QList<const Player*> &targets, const Player*to_select, const Player*Self) const
 {
 	return targets.isEmpty() && (target_fixed || to_select != Self)
 		&& !Self->isProhibited(to_select, this, targets);
 }
 
-bool Card::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self, int &maxVotes) const
+bool Card::targetFilter(const QList<const Player*> &targets, const Player*to_select, const Player*Self, int &maxVotes) const
 {
 	bool canSelect = targetFilter(targets, to_select, Self);
 	maxVotes = canSelect ? 1 : 0;
 	return canSelect;
 }
 
-void Card::doPreAction(Room *, const CardUseStruct &) const
+void Card::doPreAction(Room*, const CardUseStruct &) const
 {
 }
 
-void Card::onUse(Room *room, CardUseStruct &card_use) const
+void Card::onUse(Room*room, CardUseStruct &card_use) const
 {
 	room->sortByActionOrder(card_use.to);
 
@@ -644,7 +642,7 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 	if (!card_use.card->targetFixed()||card_use.to.length()>1||!card_use.to.contains(card_use.from))
 		log.to = card_use.to;
 	log.type = "#UseCard";
-	foreach (const Card *c, card_use.card->change_cards) {
+	foreach (const Card*c, card_use.card->change_cards) {
 		if(c->isVirtualCard(true)){
 			log.card_str = c->toString(c->getTypeId()<1&&!c->willThrow());
 			room->sendLog(log);
@@ -683,10 +681,10 @@ void Card::onUse(Room *room, CardUseStruct &card_use) const
 	card_use = data.value<CardUseStruct>();
 }
 
-void Card::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void Card::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &targets) const
 {
 	CardUseStruct cardUse = room->getTag("UseHistory"+toString()).value<CardUseStruct>();
-	foreach (ServerPlayer *target, targets) {
+	foreach (ServerPlayer*target, targets) {
 		CardEffectStruct effect;
 		effect.nullified = cardUse.nullified_list.contains("_ALL_TARGETS")
 			||cardUse.nullified_list.contains(target->objectName());
@@ -723,7 +721,7 @@ void Card::addSubcard(int card_id)
 		subcards << card_id;
 }
 
-void Card::addSubcard(const Card *card)
+void Card::addSubcard(const Card*card)
 {
 	if (card->isVirtualCard())
 		addSubcards(card->getSubcards());
@@ -741,17 +739,17 @@ void Card::clearSubcards()
 	subcards.clear();
 }
 
-bool Card::isAvailable(const Player *player) const
+bool Card::isAvailable(const Player*player) const
 {
 	return (can_recast&&!player->isCardLimited(this,MethodRecast))||!player->isCardLimited(this,handling_method);
 }
 
-const Card *Card::validate(CardUseStruct &) const
+const Card*Card::validate(CardUseStruct &) const
 {
 	return this;
 }
 
-const Card *Card::validateInResponse(ServerPlayer *) const
+const Card*Card::validateInResponse(ServerPlayer*) const
 {
 	return this;
 }
@@ -839,7 +837,7 @@ QStringList Card::getMarkNames() const
 	return ms;
 }
 
-void Card::addChange(const Card *card)
+void Card::addChange(const Card*card)
 {
 	change_cards << card;
 }
@@ -847,7 +845,7 @@ void Card::addChange(const Card *card)
 QStringList Card::getSkillNames(bool removePrefix) const
 {
 	QStringList names;
-	foreach (const Card *c, change_cards)
+	foreach (const Card*c, change_cards)
 		names << c->getSkillName(removePrefix);
 	names << getSkillName(removePrefix);
 	return names;
@@ -907,7 +905,7 @@ void Card::removeTag(const QString &key) const
 	tag.remove(key);
 }
 
-bool Card::sameNameWith(const Card *card, bool different_slash) const
+bool Card::sameNameWith(const Card*card, bool different_slash) const
 {
 	if (!different_slash && isKindOf("Slash"))
 		return card->isKindOf("Slash");
@@ -966,7 +964,8 @@ QString SkillCard::toString(bool hidden) const
 
 // ---------- Dummy card -------------------
 
-DummyCard::DummyCard(const QList<int> &subcards) : SkillCard()
+DummyCard::DummyCard(const QList<int> &subcards)
+ : SkillCard()
 {
 	target_fixed = true;
 	handling_method = MethodNone;
@@ -989,7 +988,7 @@ QString DummyCard::toString(bool) const
 	return "$" + subcardString();
 }
 
-void DummyCard::onUse(Room *, CardUseStruct &) const
+void DummyCard::onUse(Room*, CardUseStruct &) const
 {
 }
 

@@ -10,7 +10,7 @@
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
-#include "json.h"
+//#include "json.h"
 #include "exppattern.h"
 #include "yjcm2013.h"
 
@@ -1359,14 +1359,18 @@ bool TenyearShensuCard::targetFilter(const QList<const Player *> &targets, const
 
 void TenyearShensuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
+	if(user_string.contains("1")){
+		source->skip(Player::Judge, true);
+		source->skip(Player::Draw, true);
+	}else if(user_string.contains("2")){
+		source->skip(Player::Play, true);
+	}else{
+		source->skip(Player::Discard, true);
+		source->turnOver();
+	}
 	Slash *slash = new Slash(Card::NoSuit, 0);
 	slash->setSkillName("_tenyearshensu");
-	foreach (ServerPlayer *target, targets) {
-		if (!source->canSlash(target, slash, false))
-			targets.removeOne(target);
-	}
-	if (targets.length() > 0)
-		room->useCard(CardUseStruct(slash, source, targets));
+	room->useCard(CardUseStruct(slash, source, targets));
 	slash->deleteLater();
 }
 
@@ -1389,27 +1393,24 @@ public:
 
 	bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
 	{
-		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+		QString pattern = Sanguosha->getCurrentCardUsePattern();
 		if (pattern.endsWith("1") || pattern.endsWith("3"))
 			return false;
-		else
-			return selected.isEmpty() && to_select->isKindOf("EquipCard") && !Self->isJilei(to_select);
+		return selected.isEmpty() && to_select->isKindOf("EquipCard") && !Self->isJilei(to_select);
 	}
 
 	const Card *viewAs(const QList<const Card *> &cards) const
 	{
-		QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+		QString pattern = Sanguosha->getCurrentCardUsePattern();
 		if (pattern.endsWith("1") || pattern.endsWith("3")) {
-			return cards.isEmpty() ? new TenyearShensuCard : nullptr;
 		} else {
 			if (cards.length() != 1)
 				return nullptr;
-
-			TenyearShensuCard *card = new TenyearShensuCard;
-			card->addSubcards(cards);
-
-			return card;
 		}
+		TenyearShensuCard *card = new TenyearShensuCard;
+		card->setUserString(pattern);
+		card->addSubcards(cards);
+		return card;
 	}
 };
 
@@ -1425,20 +1426,12 @@ public:
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *xiahouyuan, QVariant &data) const
 	{
 		PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-		if (change.to == Player::Judge && !xiahouyuan->isSkipped(Player::Judge)
-			&& !xiahouyuan->isSkipped(Player::Draw)) {
-			if (Slash::IsAvailable(xiahouyuan) && room->askForUseCard(xiahouyuan, "@@tenyearshensu1", "@shensu1", 1)) {
-				xiahouyuan->skip(Player::Judge, true);
-				xiahouyuan->skip(Player::Draw, true);
-			}
-		} else if (change.to == Player::Play && Slash::IsAvailable(xiahouyuan) && !xiahouyuan->isSkipped(Player::Play)) {
-			if (xiahouyuan->canDiscard(xiahouyuan, "he") && room->askForUseCard(xiahouyuan, "@@tenyearshensu2", "@shensu2", 2, Card::MethodDiscard))
-				xiahouyuan->skip(Player::Play, true);
+		if (change.to == Player::Judge && !xiahouyuan->isSkipped(Player::Judge) && !xiahouyuan->isSkipped(Player::Draw)) {
+            room->askForUseCard(xiahouyuan, "@@tenyearshensu1", "@shensu1", 1);
+		} else if (change.to == Player::Play && !xiahouyuan->isSkipped(Player::Play)) {
+            room->askForUseCard(xiahouyuan, "@@tenyearshensu2", "@shensu2", 2, Card::MethodDiscard);
 		} else if (change.to == Player::Discard && !xiahouyuan->isSkipped(Player::Discard)) {
-			if (Slash::IsAvailable(xiahouyuan) && room->askForUseCard(xiahouyuan, "@@tenyearshensu3", "@tenyearshensu3", 3)) {
-				xiahouyuan->skip(Player::Discard, true);
-				xiahouyuan->turnOver();
-			}
+            room->askForUseCard(xiahouyuan, "@@tenyearshensu3", "@tenyearshensu3", 3);
 		}
 		return false;
 	}

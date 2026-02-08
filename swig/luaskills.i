@@ -13,8 +13,7 @@ public:
 
 	virtual Frequency getFrequency(const Player *target) const;
 
-	virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const;
-	virtual bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
+	virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant data) const;
 	virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const;
 	virtual bool canWake(TriggerEvent event, ServerPlayer *player, QVariant &data, Room *room) const;
 
@@ -206,8 +205,6 @@ class CardLimitSkill : public Skill {
 public:
 	CardLimitSkill(const QString &name);
 
-	virtual QString limitList(const Player *target) const;
-	virtual QString limitPattern(const Player *target) const;
 	virtual QString limitList(const Player *target, const Card *card) const;
 	virtual QString limitPattern(const Player *target, const Card *card) const;
 };
@@ -216,8 +213,6 @@ class LuaCardLimitSkill : public CardLimitSkill {
 public:
 	LuaCardLimitSkill(const char *name, Frequency frequency);
 
-	virtual QString limitList(const Player *target) const;
-	virtual QString limitPattern(const Player *target) const;
 	virtual QString limitList(const Player *target, const Card *card) const;
 	virtual QString limitPattern(const Player *target, const Card *card) const;
 
@@ -558,7 +553,7 @@ static QList<lua_State*>lua_list;
 static lua_State*luaState()
 {
 	if(lua_list.isEmpty()){
-		for (int i = 0; i < 999; i++)
+		for (int i = 0; i < 99; i++)
 			lua_list << lua_newthread(Sanguosha->getLuaState());
 	}
 	lua_State*L = lua_list.takeFirst();
@@ -566,7 +561,7 @@ static lua_State*luaState()
 	return L;
 }
 
-bool LuaTriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const
+bool LuaTriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant data) const
 {
 	if (can_trigger == 0)
 		return TriggerSkill::triggerable(target, room, event, owner, data);
@@ -588,31 +583,7 @@ bool LuaTriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent
 		room->output(error_msg);
 		return false;
 	}
-	bool result = lua_toboolean(L, -1);
-	lua_pop(L, 1);
-	return result;
-}
 
-bool LuaTriggerSkill::triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const
-{
-	if (can_trigger == 0)
-		return TriggerSkill::triggerable(target, room, event);
-
-	lua_State*L = room->getLuaState();
-
-	// the callback function
-	lua_rawgeti(L, LUA_REGISTRYINDEX, can_trigger);
-	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaTriggerSkill, 0);
-	SWIG_NewPointerObj(L, target, SWIGTYPE_p_ServerPlayer, 0);
-	SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);
-	lua_pushinteger(L, event);
-
-	if (lua_pcall(L, 4, 1, 0)!=0) {
-		const char *error_msg = lua_tostring(L, -1);
-		lua_pop(L, 1);
-		room->output(error_msg);
-		return false;
-	}
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -639,6 +610,7 @@ bool LuaTriggerSkill::canWake(TriggerEvent event, ServerPlayer *player, QVariant
 		room->output(error_msg);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -669,6 +641,7 @@ bool LuaTriggerSkill::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 		room->output(error_msg);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -692,6 +665,7 @@ bool LuaScenarioRule::triggerable(const ServerPlayer *target) const
 		target->getRoom()->output(error_msg);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -707,7 +681,7 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 	// the callback
 	lua_rawgeti(L, LUA_REGISTRYINDEX, on_trigger);
 	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaScenarioRule, 0);
-	lua_pushinteger(L, (int)event);// the first argument: event
+	lua_pushinteger(L, event);// the first argument: event
 	SWIG_NewPointerObj(L, player, SWIGTYPE_p_ServerPlayer, 0);// the second argument: player
 	SWIG_NewPointerObj(L, &data, SWIGTYPE_p_QVariant, 0);// the last event: data
 	SWIG_NewPointerObj(L, room, SWIGTYPE_p_Room, 0);// append Room as an argument
@@ -718,6 +692,7 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 		room->output(error_msg);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -823,7 +798,6 @@ int LuaDistanceSkill::getCorrect(const Player *from, const Player *to) const
 
 	int correct = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return correct;
 }
 
@@ -846,7 +820,6 @@ int LuaDistanceSkill::getFixed(const Player *from, const Player *to) const
 
 	int fixed = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return fixed;
 }
 
@@ -868,7 +841,6 @@ int LuaMaxCardsSkill::getExtra(const Player *target) const
 
 	int extra = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return extra;
 }
 
@@ -890,7 +862,6 @@ int LuaMaxCardsSkill::getFixed(const Player *target) const
 
 	int fixed = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return fixed;
 }
 
@@ -914,7 +885,6 @@ int LuaTargetModSkill::getResidueNum(const Player *from, const Card *card, const
 
 	int residue = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return residue;
 }
 
@@ -938,7 +908,6 @@ int LuaTargetModSkill::getDistanceLimit(const Player *from, const Card *card, co
 
 	int distance_limit = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return distance_limit;
 }
 
@@ -961,7 +930,6 @@ int LuaTargetModSkill::getExtraTargetNum(const Player *from, const Card *card) c
 
 	int extra = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return extra;
 }
 
@@ -984,7 +952,6 @@ int LuaAttackRangeSkill::getExtra(const Player *target, bool include_weapon) con
 
 	int extra = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return extra;
 }
 
@@ -1007,7 +974,6 @@ int LuaAttackRangeSkill::getFixed(const Player *target, bool include_weapon) con
 
 	int fixed = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return fixed;
 }
 
@@ -1099,48 +1065,6 @@ QString LuaViewAsEquipSkill::viewAsEquip(const Player *target) const
 	return result;
 }
 
-QString LuaCardLimitSkill::limitList(const Player *target) const
-{
-	if (limit_list == 0)
-		return QString();
-
-	lua_State*L = Sanguosha->getLuaState();
-
-	lua_rawgeti(L, LUA_REGISTRYINDEX, limit_list);
-	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaCardLimitSkill, 0);
-	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
-
-	if (lua_pcall(L, 2, 1, 0)!=0) {
-		Error(L);
-		return QString();
-	}
-
-	const QString &result = lua_tostring(L, -1);
-	lua_pop(L, 1);
-	return result;
-}
-
-QString LuaCardLimitSkill::limitPattern(const Player *target) const
-{
-	if (limit_pattern == 0)
-		return QString();
-
-	lua_State*L = Sanguosha->getLuaState();
-
-	lua_rawgeti(L, LUA_REGISTRYINDEX, limit_pattern);
-	SWIG_NewPointerObj(L, this, SWIGTYPE_p_LuaCardLimitSkill, 0);
-	SWIG_NewPointerObj(L, target, SWIGTYPE_p_Player, 0);
-
-	if (lua_pcall(L, 2, 1, 0)!=0) {
-		Error(L);
-		return QString();
-	}
-
-	const QString &result = lua_tostring(L, -1);
-	lua_pop(L, 1);
-	return result;
-}
-
 QString LuaCardLimitSkill::limitList(const Player *target, const Card *card) const
 {
 	if (limit_list == 0)
@@ -1207,6 +1131,7 @@ bool LuaViewAsSkill::viewFilter(const QList<const Card *> &selected, const Card 
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1256,6 +1181,7 @@ bool LuaViewAsSkill::shouldBeVisible(const Player *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1277,6 +1203,7 @@ bool LuaViewAsSkill::isEnabledAtPlay(const Player *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1300,6 +1227,7 @@ bool LuaViewAsSkill::isEnabledAtResponse(const Player *player, const QString &pa
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1321,6 +1249,7 @@ bool LuaViewAsSkill::isEnabledAtNullification(const ServerPlayer *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1351,6 +1280,7 @@ bool LuaSkillCard::targetFilter(const QList<const Player *> &targets, const Play
 		Error(L);
 		return false;
 	}
+
 	if (lua_isnumber(L, -1) && lua_isboolean(L, -2)) {
 		maxVotes = lua_tointeger(L, -1);
 		bool result = lua_toboolean(L, -2);
@@ -1381,6 +1311,7 @@ bool LuaSkillCard::targetsFeasible(const QList<const Player *> &targets, const P
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1524,6 +1455,7 @@ bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Play
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1552,6 +1484,7 @@ bool LuaBasicCard::targetFilter(const QList<const Player *> &targets, const Play
 		Error(L);
 		return false;
 	}
+
 	if (lua_isnumber(L, -1) && lua_isboolean(L, -2)) {
 		maxVotes = lua_tointeger(L, -1);
 		bool result = lua_toboolean(L, -2);
@@ -1582,6 +1515,7 @@ bool LuaBasicCard::targetsFeasible(const QList<const Player *> &targets, const P
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1667,6 +1601,7 @@ bool LuaBasicCard::isAvailable(const Player *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1746,6 +1681,7 @@ bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Play
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1774,6 +1710,7 @@ bool LuaTrickCard::targetFilter(const QList<const Player *> &targets, const Play
 		Error(L);
 		return false;
 	}
+
 	if (lua_isnumber(L, -1) && lua_isboolean(L, -2)) {
 		maxVotes = lua_tointeger(L, -1);
 		bool result = lua_toboolean(L, -2);
@@ -1804,6 +1741,7 @@ bool LuaTrickCard::targetsFeasible(const QList<const Player *> &targets, const P
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -1930,6 +1868,7 @@ bool LuaTrickCard::isAvailable(const Player *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2007,6 +1946,7 @@ bool LuaWeapon::targetFilter(const QList<const Player *> &targets, const Player 
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2033,6 +1973,7 @@ bool LuaWeapon::targetsFeasible(const QList<const Player *> &targets, const Play
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2054,6 +1995,7 @@ bool LuaWeapon::isAvailable(const Player *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2119,6 +2061,7 @@ bool LuaArmor::targetFilter(const QList<const Player *> &targets, const Player *
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2145,6 +2088,7 @@ bool LuaArmor::targetsFeasible(const QList<const Player *> &targets, const Playe
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2166,6 +2110,7 @@ bool LuaArmor::isAvailable(const Player *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2231,6 +2176,7 @@ bool LuaHorse::targetFilter(const QList<const Player *> &targets, const Player *
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2257,6 +2203,7 @@ bool LuaHorse::targetsFeasible(const QList<const Player *> &targets, const Playe
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2278,6 +2225,7 @@ bool LuaHorse::isAvailable(const Player *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2339,7 +2287,6 @@ int LuaHorse::getCorrect(const Player *player) const
 
 	int correct = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return correct;
 }
 
@@ -2365,6 +2312,7 @@ bool LuaOffensiveHorse::targetFilter(const QList<const Player *> &targets, const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2386,6 +2334,7 @@ bool LuaOffensiveHorse::isAvailable(const Player *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2412,6 +2361,7 @@ bool LuaOffensiveHorse::targetsFeasible(const QList<const Player *> &targets, co
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2473,7 +2423,6 @@ int LuaOffensiveHorse::getCorrect(const Player *player) const
 
 	int correct = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return correct;
 }
 
@@ -2500,6 +2449,7 @@ bool LuaDefensiveHorse::targetFilter(const QList<const Player *> &targets, const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2526,6 +2476,7 @@ bool LuaDefensiveHorse::targetsFeasible(const QList<const Player *> &targets, co
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2547,6 +2498,7 @@ bool LuaDefensiveHorse::isAvailable(const Player *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2608,7 +2560,6 @@ int LuaDefensiveHorse::getCorrect(const Player *player) const
 
 	int correct = lua_tointeger(L, -1);
 	lua_pop(L, 1);
-
 	return correct;
 }
 
@@ -2634,6 +2585,7 @@ bool LuaTreasure::targetFilter(const QList<const Player *> &targets, const Playe
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2660,6 +2612,7 @@ bool LuaTreasure::targetsFeasible(const QList<const Player *> &targets, const Pl
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;
@@ -2681,6 +2634,7 @@ bool LuaTreasure::isAvailable(const Player *player) const
 		Error(L);
 		return false;
 	}
+
 	bool result = lua_toboolean(L, -1);
 	lua_pop(L, 1);
 	return result;

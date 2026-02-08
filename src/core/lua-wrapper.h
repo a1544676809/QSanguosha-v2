@@ -12,8 +12,8 @@ class LuaTriggerSkill : public TriggerSkill
     Q_OBJECT
 
 public:
-    LuaTriggerSkill(const char *name, Frequency frequency, const char *limit_mark, bool change_skill, bool limited_skill, bool hide_skill,
-                    bool shiming_skill, const char *waked_skills);
+    LuaTriggerSkill(const QString &name, Frequency frequency, const QString &limit_mark, bool change_skill, bool limited_skill, bool hide_skill,
+                    bool shiming_skill, const QString &waked_skills);
     inline void addEvent(TriggerEvent triggerEvent)
     {
         events << triggerEvent;
@@ -30,19 +30,19 @@ public:
     {
         priority_table[triggerEvent] = priority;
     }
-    inline void setGuhuoDialog(const char *type)
+    inline void setGuhuoDialog(const QString &type)
     {
         this->guhuo_type = type;
     }
-    inline void setJuguanDialog(const char *type)
+    inline void setJuguanDialog(const QString &type)
     {
         this->juguan_type = type;
     }
-    inline void setTiansuanDialog(const char *type)
+    inline void setTiansuanDialog(const QString &type)
     {
         this->tiansuan_type = type;
     }
-    inline void setWakedSkills(const char *waked_skills)
+    inline void setWakedSkills(const QString &waked_skills)
     {
         this->waked_skills = waked_skills;
     }
@@ -52,8 +52,7 @@ public:
     Frequency getFrequency(const Player *target) const;
     int getPriority(TriggerEvent triggerEvent) const;
 
-    bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const;
-    bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
+    bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant data) const;
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
     bool canWake(TriggerEvent triggerEvent, ServerPlayer *player, QVariant &data, Room *room) const;
 
@@ -76,8 +75,8 @@ class LuaScenarioRule : public ScenarioRule
     Q_OBJECT
 
 public:
-    static const char *S_EXTRA_OPTION_RANDOM_ROLES;
-    static const char *S_EXTRA_OPTION_REST_IN_DISCARD_PILE;
+    static const QString &S_EXTRA_OPTION_RANDOM_ROLES;
+    static const QString &S_EXTRA_OPTION_REST_IN_DISCARD_PILE;
 
     LuaScenarioRule(Scenario *scenario);
 
@@ -110,7 +109,7 @@ class LuaProhibitSkill : public ProhibitSkill
     Q_OBJECT
 
 public:
-    LuaProhibitSkill(const char *name, Frequency frequency);
+    LuaProhibitSkill(const QString &name, Frequency frequency);
 
     bool isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
 
@@ -122,7 +121,7 @@ class LuaProhibitPindianSkill : public ProhibitPindianSkill
     Q_OBJECT
 
 public:
-    LuaProhibitPindianSkill(const char *name, Frequency frequency);
+    LuaProhibitPindianSkill(const QString &name, Frequency frequency);
 
     bool isPindianProhibited(const Player *from, const Player *to) const;
 
@@ -134,27 +133,27 @@ class LuaViewAsSkill : public ViewAsSkill
     Q_OBJECT
 
 public:
-    LuaViewAsSkill(const char *name, const char *response_pattern, bool response_or_use, const char *expand_pile,
-                   Frequency frequency, const char *limit_mark);
+    LuaViewAsSkill(const QString &name, const QString &response_pattern, bool response_or_use, const QString &expand_pile,
+                   Frequency frequency, const QString &limit_mark);
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const;
     const Card *viewAs(const QList<const Card *> &cards) const;
 
     bool shouldBeVisible(const Player *player) const;
 
-    inline void setGuhuoDialog(const char *type)
+    inline void setGuhuoDialog(const QString &type)
     {
         this->guhuo_type = type;
     }
-    inline void setJuguanDialog(const char *type)
+    inline void setJuguanDialog(const QString &type)
     {
         this->juguan_type = type;
     }
-    inline void setTiansuanDialog(const char *type)
+    inline void setTiansuanDialog(const QString &type)
     {
         this->tiansuan_type = type;
     }
-    inline void setWakedSkills(const char *waked_skills)
+    inline void setWakedSkills(const QString &waked_skills)
     {
         this->waked_skills = waked_skills;
     }
@@ -183,7 +182,7 @@ class LuaFilterSkill : public FilterSkill
     Q_OBJECT
 
 public:
-    LuaFilterSkill(const char *name, Frequency frequency);
+    LuaFilterSkill(const QString &name, Frequency frequency);
 
     bool viewFilter(const Card *to_select) const;
     const Card *viewAs(const Card *originalCard) const;
@@ -197,7 +196,7 @@ class LuaDistanceSkill : public DistanceSkill
     Q_OBJECT
 
 public:
-    LuaDistanceSkill(const char *name, Frequency frequency);
+    LuaDistanceSkill(const QString &name, Frequency frequency);
 
     int getCorrect(const Player *from, const Player *to) const;
     int getFixed(const Player *from, const Player *to) const;
@@ -211,7 +210,7 @@ class LuaMaxCardsSkill : public MaxCardsSkill
     Q_OBJECT
 
 public:
-    LuaMaxCardsSkill(const char *name, Frequency frequency);
+    LuaMaxCardsSkill(const QString &name, Frequency frequency);
 
     int getExtra(const Player *target) const;
     int getFixed(const Player *target) const;
@@ -225,7 +224,7 @@ class LuaTargetModSkill : public TargetModSkill
     Q_OBJECT
 
 public:
-    LuaTargetModSkill(const char *name, const char *pattern, Frequency frequency);
+    LuaTargetModSkill(const QString &name, const QString &pattern, Frequency frequency);
 
     int getResidueNum(const Player *from, const Card *card, const Player *to) const;
     int getDistanceLimit(const Player *from, const Card *card, const Player *to) const;
@@ -241,7 +240,7 @@ class LuaInvaliditySkill : public InvaliditySkill
     Q_OBJECT
 
 public:
-    LuaInvaliditySkill(const char *name, Frequency frequency);
+    LuaInvaliditySkill(const QString &name, Frequency frequency);
 
     bool isSkillValid(const Player *player, const Skill *skill) const;
 
@@ -253,7 +252,7 @@ class LuaAttackRangeSkill : public AttackRangeSkill
     Q_OBJECT
 
 public:
-    LuaAttackRangeSkill(const char *name, Frequency frequency);
+    LuaAttackRangeSkill(const QString &name, Frequency frequency);
 
     int getExtra(const Player *target, bool include_weapon) const;
     int getFixed(const Player *target, bool include_weapon) const;
@@ -267,7 +266,7 @@ class LuaViewAsEquipSkill : public ViewAsEquipSkill
     Q_OBJECT
 
 public:
-    LuaViewAsEquipSkill(const char *name, Frequency frequency);
+    LuaViewAsEquipSkill(const QString &name, Frequency frequency);
 
     QString viewAsEquip(const Player *target) const;
 
@@ -279,10 +278,8 @@ class LuaCardLimitSkill : public CardLimitSkill
     Q_OBJECT
 
 public:
-    LuaCardLimitSkill(const char *name, Frequency frequency);
+    LuaCardLimitSkill(const QString &name, Frequency frequency);
 
-    QString limitList(const Player *target) const;
-    QString limitPattern(const Player *target) const;
     QString limitList(const Player *target, const Card *card) const;
     QString limitPattern(const Player *target, const Card *card) const;
 
@@ -295,7 +292,7 @@ class LuaSkillCard : public SkillCard
     Q_OBJECT
 
 public:
-    LuaSkillCard(const char *name, const char *skillName);
+    LuaSkillCard(const QString &name, const QString &skillName);
     LuaSkillCard *clone() const;
     inline void setTargetFixed(bool target_fixed)
     {
@@ -347,7 +344,7 @@ class LuaBasicCard : public BasicCard
     Q_OBJECT
 
 public:
-    Q_INVOKABLE LuaBasicCard(Card::Suit suit, int number, const char *obj_name, const char *class_name, const char *subtype);
+    Q_INVOKABLE LuaBasicCard(Card::Suit suit, int number, const QString &obj_name, const QString &class_name, const QString &subtype);
     LuaBasicCard *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
     inline void setTargetFixed(bool target_fixed)
     {
@@ -411,7 +408,7 @@ public:
         TypeNormal, TypeSingleTargetTrick, TypeDelayedTrick, TypeAOE, TypeGlobalEffect
     };
 
-    Q_INVOKABLE LuaTrickCard(Card::Suit suit, int number, const char *obj_name, const char *class_name, const char *subtype);
+    Q_INVOKABLE LuaTrickCard(Card::Suit suit, int number, const QString &obj_name, const QString &class_name, const QString &subtype);
     LuaTrickCard *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
     inline void setTargetFixed(bool target_fixed)
     {
@@ -439,7 +436,7 @@ public:
     {
         return class_names.first();
     }
-    inline void setSubtype(const char *subtype)
+    inline void setSubtype(const QString &subtype)
     {
         this->subtype = subtype;
     }
@@ -496,7 +493,7 @@ class LuaWeapon : public Weapon
     Q_OBJECT
 
 public:
-    Q_INVOKABLE LuaWeapon(Card::Suit suit, int number, int range, const char *obj_name, const char *class_name);
+    Q_INVOKABLE LuaWeapon(Card::Suit suit, int number, int range, const QString &obj_name, const QString &class_name);
     LuaWeapon *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
@@ -544,7 +541,7 @@ class LuaArmor : public Armor
     Q_OBJECT
 
 public:
-    Q_INVOKABLE LuaArmor(Card::Suit suit, int number, const char *obj_name, const char *class_name);
+    Q_INVOKABLE LuaArmor(Card::Suit suit, int number, const QString &obj_name, const QString &class_name);
     LuaArmor *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
@@ -588,7 +585,7 @@ class LuaHorse : public Horse
     Q_OBJECT
 
 public:
-    Q_INVOKABLE LuaHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name);
+    Q_INVOKABLE LuaHorse(Card::Suit suit, int number, int correct, const QString &obj_name, const QString &class_name);
     LuaHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
@@ -634,7 +631,7 @@ class LuaOffensiveHorse : public OffensiveHorse
     Q_OBJECT
 
 public:
-    Q_INVOKABLE LuaOffensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name);
+    Q_INVOKABLE LuaOffensiveHorse(Card::Suit suit, int number, int correct, const QString &obj_name, const QString &class_name);
     LuaOffensiveHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
@@ -680,7 +677,7 @@ class LuaDefensiveHorse : public DefensiveHorse
     Q_OBJECT
 
 public:
-    Q_INVOKABLE LuaDefensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name);
+    Q_INVOKABLE LuaDefensiveHorse(Card::Suit suit, int number, int correct, const QString &obj_name, const QString &class_name);
     LuaDefensiveHorse *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter
@@ -726,7 +723,7 @@ class LuaTreasure : public Treasure
     Q_OBJECT
 
 public:
-    Q_INVOKABLE LuaTreasure(Card::Suit suit, int number, const char *obj_name, const char *class_name);
+    Q_INVOKABLE LuaTreasure(Card::Suit suit, int number, const QString &obj_name, const QString &class_name);
     LuaTreasure *clone(Card::Suit suit = Card::SuitToBeDecided, int number = -1) const;
 
     // member functions that do not expose to Lua interpreter

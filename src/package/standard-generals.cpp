@@ -12,7 +12,7 @@
 //#include "wind.h"
 #include "mountain.h"
 //#include "maneuvering.h"
-#include "json.h"
+//#include "json.h"
 #include "clientplayer.h"
 #include "clientstruct.h"
 //#include "util.h"
@@ -945,8 +945,7 @@ public:
     {
         if (triggerEvent == EventPhaseStart)
             return 4;
-        else
-            return TriggerSkill::getPriority(triggerEvent);
+        return TriggerSkill::getPriority(triggerEvent);
     }
 
     bool triggerable(const ServerPlayer *target) const

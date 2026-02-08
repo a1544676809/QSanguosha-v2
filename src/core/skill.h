@@ -138,13 +138,14 @@ public:
     QList<TriggerEvent> getTriggerEvents() const;
 
     virtual int getPriority(TriggerEvent event) const;
-    virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner,QVariant data) const;
+    virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant data) const;
     virtual bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
     virtual bool triggerable(const ServerPlayer *target) const;
     virtual bool canWake(TriggerEvent event, ServerPlayer *player,QVariant data, Room *room) const;
     virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data, ServerPlayer *owner) const;
     virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const = 0;
     virtual bool hasEvent(TriggerEvent event) const;
+    virtual bool hasCan(ServerPlayer *target, ServerPlayer *owner) const;
 
     inline double getDynamicPriority() const
     {
@@ -209,7 +210,7 @@ class DrawCardsSkill : public TriggerSkill
 public:
     DrawCardsSkill(const QString &name, bool is_initial = false);
 
-    virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant &data) const;
+    virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant data) const;
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
     virtual int getDrawNum(ServerPlayer *player, int n) const = 0;
 

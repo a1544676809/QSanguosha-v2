@@ -6,7 +6,7 @@
 //#include "client.h"
 #include "engine.h"
 //#include "general.h"
-#include "json.h"
+//#include "json.h"
 #include "roomthread.h"
 
 class Xingshang : public TriggerSkill
@@ -323,7 +323,7 @@ public:
         if(event==BeforeCardsMove){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 			if (move.from_places.contains(Player::PlaceTable) && move.to_place == Player::DiscardPile
-				&& move.reason.m_reason == CardMoveReason::S_REASON_USE) { //&& move.card_ids.length() == 1
+                && (move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE) { //&& move.card_ids.length() == 1
 				CardUseStruct use = move.reason.m_useStruct;
 				if (!use.card || !use.card->isKindOf("SavageAssault")) return false;
 				if (player!=use.from&&room->CardInTable(use.card)) {

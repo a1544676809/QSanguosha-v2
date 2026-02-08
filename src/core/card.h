@@ -62,6 +62,12 @@ public:
     // constructor
     Card(Suit suit = SuitToBeDecided, int number = -1, bool target_fixed = false, bool damage_card = false, bool is_gift = false, bool single_target = false);
 
+    inline QString objectName(bool different_slash = true) const
+    {
+		Q_ASSERT(different_slash);
+		return QObject::objectName();
+    }
+
     // property getters/setters
     QString getSuitString() const;
     bool isRed() const;

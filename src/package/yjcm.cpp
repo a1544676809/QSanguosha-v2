@@ -1625,6 +1625,10 @@ public:
     {
         events << CardsMoveOneTime;
     }
+    int getPriority(TriggerEvent) const
+    {
+        return 3;
+    }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *caozhi, QVariant &data) const
     {
@@ -1634,25 +1638,22 @@ public:
         if (move.to_place == Player::DiscardPile
             && ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD
             || move.reason.m_reason == CardMoveReason::S_REASON_JUDGEDONE)) {
-            QList<int> card_ids;
+			DummyCard *dummy = new DummyCard();
             int i = 0;
-            foreach(int card_id, move.card_ids) {
-                if (Sanguosha->getCard(card_id)->getSuit() == Card::Club) {
-                    if (move.reason.m_reason == CardMoveReason::S_REASON_JUDGEDONE
-                        && move.from_places[i] == Player::PlaceJudge)
-                        card_ids << card_id;
-                    else if (move.reason.m_reason != CardMoveReason::S_REASON_JUDGEDONE
-                        && (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip))
-                        card_ids << card_id;
+            foreach(int id, move.card_ids) {
+                if (Sanguosha->getCard(id)->getSuit() == Card::Club) {
+ 					if(move.reason.m_reason == CardMoveReason::S_REASON_JUDGEDONE){
+						if(move.from_places[i] == Player::PlaceJudge)
+							dummy->addSubcard(id);
+					}else if(move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip)
+						dummy->addSubcard(id);
                 }
                 i++;
             }
-            if (card_ids.isEmpty()) return false;
-            if (caozhi->askForSkillInvoke(this, data)) {
+			dummy->deleteLater();
+            if (dummy->subcardsLength()>0&&caozhi->askForSkillInvoke(this, data)) {
                 room->broadcastSkillInvoke("luoying");
-                DummyCard *dummy = new DummyCard(card_ids);
                 room->obtainCard(caozhi, dummy);
-                delete dummy;
             }
         }
         return false;

@@ -1673,10 +1673,68 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class ShouhuCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE ShouhuCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &use) const;
+};
 
+class ZijueCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE ZijueCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
+class JianliCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE JianliCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class HangzhuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE HangzhuCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class ZhenyuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ZhenyuCard();
+    bool targetFixed() const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    const Card *validate(CardUseStruct &card_use) const;
+    const Card *validateInResponse(ServerPlayer *player) const;
+};
+
+class JieluCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE JieluCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
 
 
 

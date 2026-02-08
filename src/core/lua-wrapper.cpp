@@ -4,8 +4,8 @@
 #include "mobile.h"
 #include "ol.h"
 
-LuaTriggerSkill::LuaTriggerSkill(const char *name, Frequency frequency, const char *limit_mark,
-	bool change_skill, bool limited_skill, bool hide_skill, bool shiming_skill, const char *waked_skills)
+LuaTriggerSkill::LuaTriggerSkill(const QString &name, Frequency frequency, const QString &limit_mark,
+	bool change_skill, bool limited_skill, bool hide_skill, bool shiming_skill, const QString &waked_skills)
     : TriggerSkill(name), on_trigger(0), can_trigger(0), dynamic_frequency(0), can_wake(0)
 {
     this->frequency = frequency;
@@ -38,20 +38,20 @@ QDialog *LuaTriggerSkill::getDialog() const
     return nullptr;
 }
 
-LuaProhibitSkill::LuaProhibitSkill(const char *name, Frequency frequency)
+LuaProhibitSkill::LuaProhibitSkill(const QString &name, Frequency frequency)
     : ProhibitSkill(name), is_prohibited(0)
 {
     this->frequency = frequency;
 }
 
-LuaProhibitPindianSkill::LuaProhibitPindianSkill(const char *name, Frequency frequency)
+LuaProhibitPindianSkill::LuaProhibitPindianSkill(const QString &name, Frequency frequency)
     : ProhibitPindianSkill(name), is_pindianprohibited(0)
 {
     this->frequency = frequency;
 }
 
-LuaViewAsSkill::LuaViewAsSkill(const char *name, const char *response_pattern, bool response_or_use,
-	const char *expand_pile, Frequency frequency, const char *limit_mark)
+LuaViewAsSkill::LuaViewAsSkill(const QString &name, const QString &response_pattern, bool response_or_use,
+	const QString &expand_pile, Frequency frequency, const QString &limit_mark)
     : ViewAsSkill(name), view_filter(0), view_as(0), should_be_visible(0),
     enabled_at_play(0), enabled_at_response(0), enabled_at_nullification(0)
 {
@@ -75,50 +75,50 @@ QDialog *LuaViewAsSkill::getDialog() const
     return nullptr;
 }
 
-LuaFilterSkill::LuaFilterSkill(const char *name, Frequency frequency)
+LuaFilterSkill::LuaFilterSkill(const QString &name, Frequency frequency)
     : FilterSkill(name), view_filter(0), view_as(0)
 {
     this->frequency = frequency;
 }
 
-LuaDistanceSkill::LuaDistanceSkill(const char *name, Frequency frequency)
+LuaDistanceSkill::LuaDistanceSkill(const QString &name, Frequency frequency)
     : DistanceSkill(name), correct_func(0), fixed_func(0)
 {
     this->frequency = frequency;
 }
 
-LuaMaxCardsSkill::LuaMaxCardsSkill(const char *name, Frequency frequency)
+LuaMaxCardsSkill::LuaMaxCardsSkill(const QString &name, Frequency frequency)
     : MaxCardsSkill(name), extra_func(0), fixed_func(0)
 {
     this->frequency = frequency;
 }
 
-LuaTargetModSkill::LuaTargetModSkill(const char *name, const char *pattern, Frequency frequency)
+LuaTargetModSkill::LuaTargetModSkill(const QString &name, const QString &pattern, Frequency frequency)
     : TargetModSkill(name), residue_func(0), distance_limit_func(0), extra_target_func(0)
 {
     this->pattern = pattern;
     this->frequency = frequency;
 }
 
-LuaInvaliditySkill::LuaInvaliditySkill(const char *name, Frequency frequency)
+LuaInvaliditySkill::LuaInvaliditySkill(const QString &name, Frequency frequency)
     : InvaliditySkill(name), skill_valid(0)
 {
     this->frequency = frequency;
 }
 
-LuaAttackRangeSkill::LuaAttackRangeSkill(const char *name, Frequency frequency)
+LuaAttackRangeSkill::LuaAttackRangeSkill(const QString &name, Frequency frequency)
     : AttackRangeSkill(name), extra_func(0), fixed_func(0)
 {
     this->frequency = frequency;
 }
 
-LuaViewAsEquipSkill::LuaViewAsEquipSkill(const char *name, Frequency frequency)
+LuaViewAsEquipSkill::LuaViewAsEquipSkill(const QString &name, Frequency frequency)
     : ViewAsEquipSkill(name), view_as_equip(0)
 {
     this->frequency = frequency;
 }
 
-LuaCardLimitSkill::LuaCardLimitSkill(const char *name, Frequency frequency)
+LuaCardLimitSkill::LuaCardLimitSkill(const QString &name, Frequency frequency)
     : CardLimitSkill(name), limit_list(0), limit_pattern(0)
 {
     this->frequency = frequency;
@@ -126,20 +126,21 @@ LuaCardLimitSkill::LuaCardLimitSkill(const char *name, Frequency frequency)
 
 static QHash<QString, const LuaSkillCard *> LuaSkillCards;
 
-LuaSkillCard::LuaSkillCard(const char *name, const char *skillName)
+LuaSkillCard::LuaSkillCard(const QString &name, const QString &skillName)
     : SkillCard(), filter(0), feasible(0), about_to_use(0), on_use(0), on_effect(0), on_validate(0), on_validate_in_response(0)
 {
-    if (name) {
-        setObjectName(name);
-        LuaSkillCards.insert(name, this);
-        if (skillName) m_skillName = skillName;
-		else m_skillName = QString(name).toLower().remove("card");
-    }
+	if(name.isEmpty()) return;
+	setObjectName(name);
+	LuaSkillCards.insert(name, this);
+	if (skillName.isEmpty())
+		m_skillName = name.toLower().remove("card");
+	else
+		m_skillName = skillName;
 }
 
 LuaSkillCard *LuaSkillCard::clone() const
 {
-    LuaSkillCard *new_card = new LuaSkillCard(nullptr, nullptr);
+    LuaSkillCard *new_card = new LuaSkillCard("", "");
 
     new_card->setObjectName(objectName());
     new_card->setSkillName(m_skillName);
@@ -225,12 +226,12 @@ QString LuaSkillCard::toString(bool hidden) const
         .arg(subcardString()).arg(user_string);
 }
 
-LuaBasicCard::LuaBasicCard(Card::Suit suit, int number, const char *obj_name, const char *class_name, const char *subtype)
+LuaBasicCard::LuaBasicCard(Card::Suit suit, int number, const QString &obj_name, const QString &class_name, const QString &subtype)
     : BasicCard(suit, number), filter(0), feasible(0), available(0), about_to_use(0), on_use(0), on_effect(0), on_validate(0), on_validate_in_response(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->class_names = QString(class_name).split("|");
+    this->class_names = class_name.split("|");
     this->subtype = subtype;
 }
 
@@ -238,8 +239,7 @@ LuaBasicCard *LuaBasicCard::clone(Card::Suit suit, int number) const
 {
     if (suit == Card::SuitToBeDecided) suit = getSuit();
     if (number == -1) number = getNumber();
-    LuaBasicCard *new_card = new LuaBasicCard(suit, number, objectName().toStdString().c_str(), class_name.toStdString().c_str(), subtype.toStdString().c_str());
-    new_card->subtype = subtype;
+    LuaBasicCard *new_card = new LuaBasicCard(suit, number, objectName(), class_name, subtype);
 
     new_card->target_fixed = target_fixed;
     new_card->can_recast = can_recast;
@@ -259,13 +259,13 @@ LuaBasicCard *LuaBasicCard::clone(Card::Suit suit, int number) const
     return new_card;
 }
 
-LuaTrickCard::LuaTrickCard(Card::Suit suit, int number, const char *obj_name, const char *class_name, const char *subtype)
+LuaTrickCard::LuaTrickCard(Card::Suit suit, int number, const QString &obj_name, const QString &class_name, const QString &subtype)
     : TrickCard(suit, number), filter(0), feasible(0), available(0), is_cancelable(0),
     about_to_use(0), on_use(0), on_effect(0), on_nullified(0), on_validate(0), on_validate_in_response(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->class_names = QString(class_name).split("|");
+    this->class_names = class_name.split("|");
     this->subtype = subtype;
 }
 
@@ -273,9 +273,8 @@ LuaTrickCard *LuaTrickCard::clone(Card::Suit suit, int number) const
 {
     if (suit == Card::SuitToBeDecided) suit = getSuit();
     if (number == -1) number = getNumber();
-    LuaTrickCard *new_card = new LuaTrickCard(suit, number, objectName().toStdString().c_str(), class_name.toStdString().c_str(), subtype.toStdString().c_str());
+    LuaTrickCard *new_card = new LuaTrickCard(suit, number, objectName(), class_name, subtype);
     new_card->subclass = subclass;
-    new_card->subtype = subtype;
 
     new_card->target_fixed = target_fixed;
     new_card->can_recast = can_recast;
@@ -297,21 +296,19 @@ LuaTrickCard *LuaTrickCard::clone(Card::Suit suit, int number) const
     return new_card;
 }
 
-LuaWeapon::LuaWeapon(Card::Suit suit, int number, int range, const char *obj_name, const char *class_name)
+LuaWeapon::LuaWeapon(Card::Suit suit, int number, int range, const QString &obj_name, const QString &class_name)
     : Weapon(suit, number, range), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->class_names = QString(class_name).split("|");
-    //this->is_gift = is_gift;
-    //this->target_fixed = target_fixed;
+    this->class_names = class_name.split("|");
 }
 
 LuaWeapon *LuaWeapon::clone(Card::Suit suit, int number) const
 {
     if (suit == Card::SuitToBeDecided) suit = getSuit();
     if (number == -1) number = getNumber();
-    LuaWeapon *new_card = new LuaWeapon(suit, number, getRange(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
+    LuaWeapon *new_card = new LuaWeapon(suit, number, getRange(), objectName(), class_name);
 
     new_card->filter = filter;
     new_card->feasible = feasible;
@@ -324,21 +321,19 @@ LuaWeapon *LuaWeapon::clone(Card::Suit suit, int number) const
     return new_card;
 }
 
-LuaArmor::LuaArmor(Card::Suit suit, int number, const char *obj_name, const char *class_name)
+LuaArmor::LuaArmor(Card::Suit suit, int number, const QString &obj_name, const QString &class_name)
     : Armor(suit, number), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->class_names = QString(class_name).split("|");
-    //this->is_gift = is_gift;
-    //this->target_fixed = target_fixed;
+    this->class_names = class_name.split("|");
 }
 
 LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
 {
     if (suit == Card::SuitToBeDecided) suit = getSuit();
     if (number == -1) number = getNumber();
-    LuaArmor *new_card = new LuaArmor(suit, number, objectName().toStdString().c_str(), class_name.toStdString().c_str());
+    LuaArmor *new_card = new LuaArmor(suit, number, objectName(), class_name);
 
     new_card->filter = filter;
     new_card->feasible = feasible;
@@ -351,21 +346,19 @@ LuaArmor *LuaArmor::clone(Card::Suit suit, int number) const
     return new_card;
 }
 
-LuaHorse::LuaHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
+LuaHorse::LuaHorse(Card::Suit suit, int number, int correct, const QString &obj_name, const QString &class_name)
     : Horse(suit, number, correct), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0), correct_func(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->class_names = QString(class_name).split("|");
-    //this->is_gift = is_gift;
-    //this->target_fixed = target_fixed;
+    this->class_names = class_name.split("|");
 }
 
 LuaHorse *LuaHorse::clone(Card::Suit suit, int number) const
 {
     if (suit == Card::SuitToBeDecided) suit = getSuit();
     if (number == -1) number = getNumber();
-    LuaHorse *new_card = new LuaHorse(suit, number, getCorrect(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
+    LuaHorse *new_card = new LuaHorse(suit, number, getCorrect(), objectName(), class_name);
 
     new_card->filter = filter;
     new_card->feasible = feasible;
@@ -379,21 +372,19 @@ LuaHorse *LuaHorse::clone(Card::Suit suit, int number) const
     return new_card;
 }
 
-LuaOffensiveHorse::LuaOffensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
+LuaOffensiveHorse::LuaOffensiveHorse(Card::Suit suit, int number, int correct, const QString &obj_name, const QString &class_name)
     : OffensiveHorse(suit, number, correct), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0), correct_func(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->class_names = QString(class_name).split("|");
-    //this->is_gift = is_gift;
-    //this->target_fixed = target_fixed;
+    this->class_names = class_name.split("|");
 }
 
 LuaOffensiveHorse *LuaOffensiveHorse::clone(Card::Suit suit, int number) const
 {
     if (suit == Card::SuitToBeDecided) suit = getSuit();
     if (number == -1) number = getNumber();
-    LuaOffensiveHorse *new_card = new LuaOffensiveHorse(suit, number, getCorrect(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
+    LuaOffensiveHorse *new_card = new LuaOffensiveHorse(suit, number, getCorrect(), objectName(), class_name);
 
     new_card->filter = filter;
     new_card->feasible = feasible;
@@ -407,21 +398,19 @@ LuaOffensiveHorse *LuaOffensiveHorse::clone(Card::Suit suit, int number) const
     return new_card;
 }
 
-LuaDefensiveHorse::LuaDefensiveHorse(Card::Suit suit, int number, int correct, const char *obj_name, const char *class_name)
+LuaDefensiveHorse::LuaDefensiveHorse(Card::Suit suit, int number, int correct, const QString &obj_name, const QString &class_name)
     : DefensiveHorse(suit, number, correct), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0), correct_func(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->class_names = QString(class_name).split("|");
-    //this->is_gift = is_gift;
-    //this->target_fixed = target_fixed;
+    this->class_names = class_name.split("|");
 }
 
 LuaDefensiveHorse *LuaDefensiveHorse::clone(Card::Suit suit, int number) const
 {
     if (suit == Card::SuitToBeDecided) suit = getSuit();
     if (number == -1) number = getNumber();
-    LuaDefensiveHorse *new_card = new LuaDefensiveHorse(suit, number, getCorrect(), objectName().toStdString().c_str(), class_name.toStdString().c_str());
+    LuaDefensiveHorse *new_card = new LuaDefensiveHorse(suit, number, getCorrect(), objectName(), class_name);
 
     new_card->filter = filter;
     new_card->feasible = feasible;
@@ -435,21 +424,19 @@ LuaDefensiveHorse *LuaDefensiveHorse::clone(Card::Suit suit, int number) const
     return new_card;
 }
 
-LuaTreasure::LuaTreasure(Card::Suit suit, int number, const char *obj_name, const char *class_name)
+LuaTreasure::LuaTreasure(Card::Suit suit, int number, const QString &obj_name, const QString &class_name)
     : Treasure(suit, number), filter(0), feasible(0), available(0), on_install(0), on_uninstall(0)
 {
     setObjectName(obj_name);
     this->class_name = class_name;
-    this->class_names = QString(class_name).split("|");
-    //this->is_gift = is_gift;
-    //this->target_fixed = target_fixed;
+    this->class_names = class_name.split("|");
 }
 
 LuaTreasure *LuaTreasure::clone(Card::Suit suit, int number) const
 {
     if (suit == Card::SuitToBeDecided) suit = getSuit();
     if (number == -1) number = getNumber();
-    LuaTreasure *new_card = new LuaTreasure(suit, number, objectName().toStdString().c_str(), class_name.toStdString().c_str());
+    LuaTreasure *new_card = new LuaTreasure(suit, number, objectName(), class_name);
 
     new_card->filter = filter;
     new_card->feasible = feasible;

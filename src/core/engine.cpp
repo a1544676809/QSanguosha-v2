@@ -1015,8 +1015,7 @@ Card*Engine::cloneCard(const QString &name, Card::Suit suit, int number, const Q
 			card = qobject_cast<Card*>(lcard->metaObject()->newInstance(Q_ARG(Card::Suit,suit),Q_ARG(int,number)));
 	}else if(metaobjects.contains(name))
 		card = qobject_cast<Card*>(metaobjects.value(name)->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number)));
-	/*
-	if (metaobjects.contains(name)){
+	/*if (metaobjects.contains(name)){
 		QObject*card_obj = metaobjects.value(name)->newInstance(Q_ARG(Card::Suit, suit), Q_ARG(int, number));
 		card_obj->setObjectName(className2objectName.value(name, name));
 		card = qobject_cast<Card*>(card_obj);
@@ -1186,12 +1185,10 @@ QString Engine::getSetupString() const
     else if (mode == "06_3v3")
         mode += Config.value("3v3/OfficialRule", "2013").toString();
     QStringList setup_items;
-    setup_items << Config.ServerName.toUtf8().toBase64()
-        << mode
-        << QString::number(Config.OperationNoLimit ? 0 : Config.OperationTimeout)
+    setup_items << Config.ServerName.toUtf8().toBase64() << mode
+		<< QString::number(Config.OperationNoLimit ? 0 : Config.OperationTimeout)
         << QString::number(Config.NullificationCountDown)
-        << getBanPackages().join("+")
-        << flags;
+        << getBanPackages().join("+") << flags;
 
     return setup_items.join(":");
 }

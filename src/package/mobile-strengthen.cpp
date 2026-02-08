@@ -12,7 +12,7 @@
 #include "roomthread.h"
 #include "yjcm2013.h"
 #include "yjcm2014.h"
-#include "json.h"
+//#include "json.h"
 
 class MobileLiyong : public TriggerSkill
 {
@@ -667,7 +667,8 @@ public:
 				for (int i = 0; i < move.card_ids.length(); i++) {
 					if (move.from_places[i] == Player::PlaceEquip)
 						n++;
-					if (Sanguosha->getCard(move.card_ids.at(i))->isKindOf("EquipCard") && move.reason.m_reason != CardMoveReason::S_REASON_USE
+					if (Sanguosha->getCard(move.card_ids.at(i))->isKindOf("EquipCard")
+                        && (move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)!=CardMoveReason::S_REASON_USE
 						&& (move.from_places[i] == Player::PlaceEquip || move.from_places[i] == Player::PlaceHand))
 						m++;
 				}
@@ -3340,8 +3341,8 @@ public:
     {
         if (event == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (player==move.from&&move.to_place == Player::DiscardPile && (move.reason.m_reason == CardMoveReason::S_REASON_USE ||
-               move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE || move.reason.m_reason == CardMoveReason::S_REASON_LETUSE)) {
+            if (player==move.from&&move.to_place == Player::DiscardPile && ((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE
+			 ||move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE)) {
                 //改判打出的牌CardMoveReason::S_REASON_RETRIAL，置入弃牌堆的原因是判定，而不是打出
                 const Card *card = move.reason.m_extraData.value<const Card *>();
                 if (!card || card->isKindOf("SkillCard")) return false;

@@ -14,11 +14,11 @@ using namespace std;
 using namespace QSanProtocol;
 
 Client *ClientInstance = nullptr;
+static bool recorder_eventsave = false;
 
 Client::Client(QObject *parent, const QString &filename)
 	: QObject(parent), m_isDiscardActionRefusable(true), m_bossLevel(0),
-	status(NotActive), alive_count(1), swap_pile(0), add_round(0), _m_roomState(true),
-	player_count(1) // Self is not included!! Be care!!!
+	status(NotActive), alive_count(1), swap_pile(0), add_round(0), _m_roomState(true)
 {
 	ClientInstance = this;
 	m_isGameOver = false;
@@ -128,6 +128,8 @@ Client::Client(QObject *parent, const QString &filename)
 	m_noNullificationTrickName = ".";
 	m_respondingUseFixedTarget = nullptr;
 
+	recorder_eventsave = Config.value("recorder/eventsave").toBool();
+
 	Self = new ClientPlayer(this);
 	Self->setScreenName(Config.UserName);
 	Self->setProperty("avatar", Config.UserAvatar);
@@ -234,6 +236,11 @@ void Client::replyToServer(CommandType command, const QVariant &arg)
 
 void Client::handleGameEvent(const QVariant &arg)
 {
+	if(recorder_eventsave){
+		QString path = QDir::currentPath()+"/record";
+		if(!QDir(path).exists()) QDir().mkpath(path);
+		save(path+"/debug.txt");
+	}
 	emit event_received(arg);
 }
 
@@ -359,8 +366,7 @@ void Client::addPlayer(const QVariant &player_info)
 	player->setProperty("avatar", avatar);
 
 	m_players << player;
-	alive_count++;
-	player_count++;
+	//alive_count++;
 	emit player_added(player);
 }
 
@@ -381,9 +387,12 @@ void Client::removePlayer(const QVariant &player_name)
 {
 	ClientPlayer *player = findChild<ClientPlayer *>(player_name.toString());
 	if (player) {
+		foreach (const ClientPlayer *p, m_players){
+			if(p==player) m_players.removeOne(p);
+		}
 		player->setParent(nullptr);
-		alive_count--;
-		player_count--;
+		player->deleteLater();
+		//alive_count--;
 		emit player_removed(player_name.toString());
 	}
 }
@@ -429,6 +438,11 @@ void Client::getCards(const QVariant &arg)
 		}
 	}
 	updatePileNum();
+	if(recorder_eventsave){
+		QString path = QDir::currentPath()+"/record";
+		if(!QDir(path).exists()) QDir().mkpath(path);
+		save(path+"/debug.txt");
+	}
 	emit move_cards_got(args[0].toInt(), moves);
 }
 
@@ -666,7 +680,7 @@ void Client::startGame(const QVariant &pile)
 	_m_roomState.reset();
 
 	setAvailableCards(pile);
-	alive_count = findChildren<ClientPlayer *>().count();
+	//alive_count = findChildren<ClientPlayer *>().count();
 
 	emit game_started();
 }
@@ -702,6 +716,11 @@ void Client::setStatus(Status status)
 		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
 	else
 		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_UNKNOWN);
+	if(recorder_eventsave){
+		QString path = QDir::currentPath()+"/record";
+		if(!QDir(path).exists()) QDir().mkpath(path);
+		save(path+"/debug.txt");
+	}
 	emit status_changed(old_status, status);
 }
 
@@ -1090,7 +1109,11 @@ void Client::playAudio(const QVariant &history)
 
 int Client::alivePlayerCount() const
 {
-	return alive_count;
+	int num = 0;
+	foreach (const ClientPlayer*player, m_players) {
+		if(player->isAlive()) num++;
+	}
+	return num;
 }
 
 ClientPlayer *Client::getPlayer(const QString &name)
@@ -1325,7 +1348,6 @@ void Client::killPlayer(const QVariant &player_name)
 	ClientPlayer *player = getPlayer(player_name.toString());
 	if (!player) return;
 
-	alive_count--;
 	if (player == Self) {
 		foreach (const Skill *skill, Self->getVisibleSkills())
 			emit skill_detached(skill->objectName());
@@ -1342,7 +1364,6 @@ void Client::revivePlayer(const QVariant &player_arg)
 {
 	if (!JsonUtils::isString(player_arg)) return;
 
-	alive_count++;
 	updatePileNum();
 	emit player_revived(player_arg.toString());
 }
@@ -1842,7 +1863,11 @@ void Client::onPlayerReplyGuanxing(const QList<int> &up_cards, const QList<int> 
 void Client::log(const QVariant &log_str)
 {
 	QStringList log;
-
+	if(recorder_eventsave){
+		QString path = QDir::currentPath()+"/record";
+		if(!QDir(path).exists()) QDir().mkpath(path);
+		save(path+"/debug.txt");
+	}
 	if (JsonUtils::tryParse(log_str,log)&&log.size()>8) {
 		if (log.first().contains("#BasaraReveal"))
 			Sanguosha->playSystemAudioEffect("choose-item");

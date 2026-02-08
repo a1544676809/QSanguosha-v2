@@ -330,8 +330,7 @@ int TrustAI::askForAG(const QList<int> &card_ids, bool refusable, const QString 
     if (refusable)
         return -1;
 
-    int r = qrand() % card_ids.length();
-    return card_ids.at(r);
+    return card_ids.at(qrand() % card_ids.length());
 }
 
 const Card *TrustAI::askForCardShow(ServerPlayer *, const QString &)

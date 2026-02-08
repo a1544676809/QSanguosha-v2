@@ -477,7 +477,7 @@ public:
 	{
 		if (triggerEvent == Dying) {
 			if(player->hasFlag("CurrentPlayer"))
-				room->sendCompulsoryTriggerLog(player,objectName());
+				room->sendCompulsoryTriggerLog(player,this);
 			DyingStruct dy = data.value<DyingStruct>();
 			if (player->getMark("mobilemouwanshaUse_lun")<1&&player->askForSkillInvoke(objectName()+"$-1",dy.who)){
 				player->addMark("mobilemouwanshaUse_lun");
@@ -3159,7 +3159,7 @@ public:
 	{
 		if(event==CardsMoveOneTime){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if(move.to_place==Player::DiscardPile&&move.reason.m_reason!=CardMoveReason::S_REASON_USE){
+            if(move.to_place==Player::DiscardPile&&(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)!=CardMoveReason::S_REASON_USE){
 				QList<int>ids;
 				int n = qMax(1,player->getHp())-player->getPile("mobilemouqingjian").length();
 				foreach (int id, move.card_ids) {
@@ -3214,11 +3214,6 @@ public:
 		response_pattern = "@@mobilemoushensu";
 	}
 
-	bool isEnabledAtPlay(const Player *) const
-	{
-		return false;
-	}
-
 	const Card *viewAs() const
 	{
 		return new MobileMouShensuCard;
@@ -3236,14 +3231,13 @@ public:
 
 	bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
 	{
-		if (player->getPhase()==Player::RoundStart&&player->askForSkillInvoke(this)) {
-			player->peiyin(this);
+		if (player->getPhase()==Player::RoundStart&&player->askForSkillInvoke(objectName()+"$-1")) {
 			QStringList choices;
 			choices << "mobilemoushensu1" << "mobilemoushensu2" << "mobilemoushensu3";
-			while(choices.length()>0){
+			while(choices.length()>1&&player->isAlive()){
 				QString choice = room->askForChoice(player,objectName(),choices.join("+"));
-				if(choice=="cancel") break;
 				choices.removeOne(choice);
+				if(choice=="cancel") break;
 				if(choice=="mobilemoushensu1"){
 					player->skip(Player::Judge);
 					player->skip(Player::Draw);
@@ -3256,10 +3250,9 @@ public:
 				}
 				player->tag["mobilemoushensu_choice"] = choice;
 				room->askForUseCard(player,"@@mobilemoushensu","mobilemoushensu0");
-				if(!choices.contains("cancel"))
-					choices << "cancel";
+				if(!choices.contains("cancel")) choices << "cancel";
 			}
-			if(!choices.contains("mobilemoushensu2")&&choices.length()<4)
+			if(!choices.contains("mobilemoushensu2")&&choices.length()<2)
 				player->turnOver();
 		}
 		return false;

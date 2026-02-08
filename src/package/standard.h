@@ -379,6 +379,12 @@ public:
         return specific_assignee.contains(player->objectName());
     }
 
+    inline QString objectName(bool different_slash = true) const
+    {
+        if(different_slash) return BasicCard::objectName();
+		return "slash";
+    }
+
     virtual QString getSubtype() const;
 
     virtual bool isAvailable(const Player *player) const;

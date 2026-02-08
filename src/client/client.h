@@ -77,7 +77,7 @@ public:
     QList<const ClientPlayer *> getPlayers() const;
     inline int getPlayerCount() const
     {
-        return player_count;
+        return m_players.length();
     }
     void speakToServer(const QString &text);
     ClientPlayer *getPlayer(const QString &name);
@@ -269,7 +269,6 @@ private:
     QHash<QSanProtocol::CommandType, Callback> m_interactions;
     QHash<QSanProtocol::CommandType, Callback> m_callbacks;
     QList<const ClientPlayer *> m_players;
-    int player_count;
     QStringList ban_packages;
     Recorder *recorder;
     Replayer *replayer;

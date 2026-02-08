@@ -691,32 +691,25 @@ public:
                         break;
                     }
                 }
-                room->setPlayerFlag(player, "cangnilose");    //for AI
 
-                if (invoke && !target->isNude() && player->askForSkillInvoke(objectName()+"$3")) {
+                if (invoke && !target->isNude() && player->askForSkillInvoke(objectName()+"$3","cangnilose")) {
                     room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
                     room->askForDiscard(target, objectName(), 1, 1, false, true);
                 }
-                room->setPlayerFlag(player, "-cangnilose");    //for AI
-
                 return false;
             }
 
             if (move.to == player && move.from != player) {
                 if (move.to_place == Player::PlaceHand || move.to_place == Player::PlaceEquip) {
-                    room->setPlayerFlag(player, "cangniget");    //for AI
 
-                    if (target->getMark("cangni_used-Clear")<1 && player->askForSkillInvoke(objectName()+"$2")) {
+                    if (target->getMark("cangni_used-Clear")<1 && player->askForSkillInvoke(objectName()+"$2","cangniget")) {
                         room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, player->objectName(), target->objectName());
                         target->addMark("cangni_used-Clear");
                         target->drawCards(1,objectName());
                     }
-
-                    room->setPlayerFlag(player, "-cangniget");    //for AI
                 }
             }
         }
-
         return false;
     }
 };

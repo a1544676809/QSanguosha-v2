@@ -44,7 +44,6 @@ void RoomScene::resetPiles()
 
 #include "qsanbutton.h"
 
-static bool recorder_eventsave = false;
 
 RoomScene::RoomScene(QMainWindow*main_window)
 	: main_window(main_window),m_tableBgPixmap(1,1),m_tableBgPixmapOrig(1,1),game_started(false)
@@ -55,6 +54,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	RoomSceneInstance = this;
 	_m_last_front_item = nullptr;
 	_m_last_front_ZValue = 0;
+	ren_widget = nullptr;
 
 	_m_roomSkin =&(QSanSkinFactory::getInstance().getCurrentSkinScheme().getRoomSkin());
 	_m_roomLayout =&(G_ROOM_SKIN.getRoomLayout());
@@ -64,8 +64,6 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	m_skillButtonSank = false;
 	m_ShefuAskState = ShefuAskNecessary;
 	guhuo_log = "";
-
-	recorder_eventsave = Config.value("recorder/eventsave").toBool();
 
 	// create photos
 	for (int i = 1;i < Sanguosha->getPlayerCount(ServerInfo.GameMode);i++){
@@ -288,13 +286,13 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	// log box
 	log_box = new ClientLogBox;
-	log_box->setTextColor(Config.TextEditColor);
 	log_box->setObjectName("log_box");
+	log_box->setTextColor(Config.TextEditColor);
 
 	log_box_widget = addWidget(log_box);
-	log_box_widget->setObjectName("log_box_widget");
 	log_box_widget->setZValue(8);
 	log_box_widget->setParent(this);
+	log_box_widget->setObjectName("log_box_widget");
 	connect(ClientInstance,SIGNAL(log_received(QStringList)),log_box,SLOT(appendLog(QStringList)));
 
 	m_timerLabel = new TimerLabel(this);
@@ -447,14 +445,8 @@ void RoomScene::handleGameEvent(const QVariant&args)
 {
 	JsonArray arg = args.value<JsonArray>();
 	if(arg.isEmpty()) return;
-	if(recorder_eventsave){
-		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists()) QDir().mkpath(path);
-		ClientInstance->save(path+"/debug.txt");
-	}
 
-	GameEventType eventType = (GameEventType)arg[0].toInt();
-	switch (eventType){
+	switch ((GameEventType)arg[0].toInt()){
 	case S_GAME_EVENT_PLAYER_DYING: {
 		ClientPlayer*player = ClientInstance->getPlayer(arg[1].toString());
 		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
@@ -657,18 +649,15 @@ void RoomScene::handleGameEvent(const QVariant&args)
 			}
 			log_box->appendLog(type,playerName,QStringList(),"",newHeroName,arg2);
 		}
-		if(player->getGeneralName()=="shenlvbu1"&&(newHeroName=="shenlvbu2"||newHeroName=="shenlvbu3")
-			&&player->getMark("secondMode") > 0)
+		if(player->getMark("secondMode")>0&&player->getGeneralName()=="shenlvbu1"&&(newHeroName.startsWith("shenlvbu")))
 			Sanguosha->playSystemAudioEffect("stagechange");
 		if(player!=Self) break;
 		const General*ghero = isSecondaryHero ? player->getGeneral2() : player->getGeneral();
 		if(ghero){
 			foreach(const Skill*skill,ghero->getVisibleSkills()){
 				detachSkill(skill->objectName());
-				if(skill->objectName().contains("huashen")){
-					PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
-					container->stopHuaShen();
-				}
+				if(skill->objectName().contains("huashen"))
+					dashboard->stopHuaShen();
 			}
 		}
 		foreach(const Skill*skill,hero->getVisibleSkills())
@@ -2120,7 +2109,7 @@ bool RoomScene::_shouldIgnoreDisplayMove(CardsMoveStruct&movement)
 bool RoomScene::_processCardsMove(CardsMoveStruct&move,bool isLost)
 {
 	if(isLost){
-		if(move.from_place==Player::PlaceTable){
+		if(move.from_place==Player::PlaceTable&&RenPile.length()>0){
 			QList<int> ids;
 			foreach(int id,move.card_ids){
 				if(RenPile.contains(id)){
@@ -2418,10 +2407,7 @@ void RoomScene::addSkillButton(const Skill*skill)
 
 void RoomScene::acquireSkill(const ClientPlayer*,const QString&skill_name)
 {
-	/*QString type = "#AcquireSkill";
-	QString from_general = player->objectName();
-	QString arg = skill_name;
-	log_box->appendLog(type,from_general,QStringList(),"",arg);*/
+	/*log_box->appendLog("#AcquireSkill",player->objectName(),QStringList(),"",skill_name);*/
 
 	addSkillButton(Sanguosha->getSkill(skill_name));
 }
@@ -2443,8 +2429,12 @@ void RoomScene::updateSkillButtons(bool isPrepare)
 	}
 
 	// disable all skill buttons
-	foreach(QSanSkillButton*button,m_skillButtons)
-		button->setEnabled(false);
+	foreach(QSanSkillButton*button,m_skillButtons){
+		if(Self->hasSkill(button->objectName(),true))
+			button->setEnabled(false);
+		else
+			detachSkill(button->objectName());
+	}
 }
 
 void RoomScene::useSelectedCard()
@@ -2801,11 +2791,6 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 	}
 
 	_m_superDragStarted = false;
-	if(recorder_eventsave){
-		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists()) QDir().mkpath(path);
-		ClientInstance->save(path+"/debug.txt");
-	}
 
 	switch (newStatus&Client::ClientStatusBasicMask){
 	case Client::NotActive: {
@@ -3982,8 +3967,8 @@ void RoomScene::takeAmazingGrace(ClientPlayer*taker,int card_id,bool move_cards)
 	m_tablePile->clear();
 
 	card_container->m_currentPlayer = taker;
-	CardItem*copy = card_container->removeCardItems(QList<int>()<<card_id,Player::PlaceHand).first();
-	if(copy==nullptr) return;
+	QList<CardItem*>copys = card_container->removeCardItems(QList<int>()<<card_id,Player::PlaceHand);
+	if(copys.isEmpty()) return;
 
 	if(taker){
 		GenericCardContainer*container = _getGenericCardContainer(Player::PlaceHand,taker);
@@ -3995,11 +3980,11 @@ void RoomScene::takeAmazingGrace(ClientPlayer*taker,int card_id,bool move_cards)
 			move.from_place = Player::PlaceWuGu;
 			move.to_place = Player::PlaceHand;
 			move.to = taker;
-			container->addCardItems(QList<CardItem*>()<<copy,move);
+			container->addCardItems(copys,move);
 			return;
 		}
 	}
-	delete copy;
+	delete copys.last();
 }
 
 void RoomScene::showCard(const QString&player_name,QList<int> card_ids)
@@ -4059,7 +4044,7 @@ void RoomScene::detachSkill(const QString&skill_name)
 {
 	// for all the skills has a ViewAsSkill Effect { Client::setMark(const Json::Value&) }
 	// this is a DIRTY HACK!!! for we should prevent the ViewAsSkill button been removed temporily by duanchang
-	if(Self&&Self->getMark("ViewAsSkill_"+skill_name+"Effect") > 0) return;
+	if(Self->getMark("ViewAsSkill_"+skill_name+"Effect")>0) return;
 	QSanSkillButton*btn = dashboard->removeSkillButton(skill_name);
 	if(!btn) return;//be care LordSkill and SPConvertSkill
 	m_skillButtons.removeAll(btn);

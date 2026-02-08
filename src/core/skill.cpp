@@ -414,7 +414,12 @@ int TriggerSkill::getPriority(TriggerEvent) const
     return 2;
 }
 
-bool TriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner,QVariant) const
+bool TriggerSkill::hasCan(ServerPlayer *target, ServerPlayer *owner) const
+{
+    return target&&target->isAlive()&&owner->isAlive()&&owner->hasSkill(objectName());
+}
+
+bool TriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant) const
 {
     return target==owner&&triggerable(target,room,event);
 }
@@ -491,7 +496,7 @@ DrawCardsSkill::DrawCardsSkill(const QString &name, bool is_initial)
     events << DrawNCards;
 }
 
-bool DrawCardsSkill::triggerable(ServerPlayer *target, Room *, TriggerEvent, ServerPlayer *owner, QVariant &data) const
+bool DrawCardsSkill::triggerable(ServerPlayer *target, Room *, TriggerEvent, ServerPlayer *owner, QVariant data) const
 {
     DrawStruct draw = data.value<DrawStruct>();
 	if(is_initial){

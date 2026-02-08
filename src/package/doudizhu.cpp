@@ -2105,7 +2105,8 @@ public:
 			}
 		}else if(event==CardsMoveOneTime){
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if(move.to_place==Player::DiscardPile&&move.from==player&&move.reason.m_reason==CardMoveReason::S_REASON_USE){
+			if(move.to_place==Player::DiscardPile&&move.from==player
+                &&(move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE){
 				QList<int>ids;
 				ServerPlayer *tp = player->getNextAlive(player->getAliveSiblings().length());
 				foreach (int id, move.card_ids) {
@@ -2988,7 +2989,120 @@ public:
     }
 };
 
+class Jimi : public TriggerSkill
+{
+public:
+    Jimi() : TriggerSkill("jimi")
+    {
+        events << GameStart << CardsMoveOneTime;
+        frequency = Compulsory;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==GameStart){
+			QList<int>ids;
+			foreach(int id, Sanguosha->getRandomCards(true)){
+				if(room->getCardOwner(id)) continue;
+				const Card*c = Sanguosha->getEngineCard(id);
+				if(c->isKindOf("Peach")||c->isKindOf("Analeptic"))
+					ids << id;
+			}
+			if(ids.isEmpty()) return false;
+			QList<CardsMoveStruct> moves;
+            room->sendCompulsoryTriggerLog(player,this);
+			CardMoveReason reason(CardMoveReason::S_REASON_OVERRIDE, player->objectName(), "jimi", "");
+			foreach(ServerPlayer*p,room->getAllPlayers()){
+				foreach(const Card*h,p->getHandcards()){
+					if(ids.isEmpty()) break;
+					if(h->isKindOf("Peach")||h->isKindOf("Analeptic")) continue;
+					moves << CardsMoveStruct(ids.takeFirst(), p, Player::PlaceHand, reason);
+					moves << CardsMoveStruct(h->getId(), nullptr, Player::DrawPile, reason);
+				}
+			}
+			room->moveCardsAtomic(moves, true);
+		}else{
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			if(move.to_place!=Player::DiscardPile) return false;
+			foreach(int id, move.card_ids){
+				const Card*c = Sanguosha->getEngineCard(id);
+				if(c->isKindOf("Peach")||c->isKindOf("Analeptic"))
+					room->addPlayerMark(player,"&jimi-Clear");
+			}
+			if((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE) return false;
+			foreach(int id, move.card_ids){
+				const Card*c = Sanguosha->getEngineCard(id);
+				if(c->isKindOf("Peach")||c->isKindOf("Analeptic")){
+					foreach(int tid, Sanguosha->getRandomCards(true)){
+						if(room->getCardOwner(tid)) continue;
+						c = Sanguosha->getEngineCard(tid);
+						if(c->isDamageCard()&&c->nameLength()==player->getMark("&jimi-Clear")){
+							room->sendCompulsoryTriggerLog(player,this);
+							room->obtainCard(player,c);
+							break;
+						}
+					}
+					break;
+				}
+			}
+		}
+        return false;
+    }
+};
 
+class Maodie : public TriggerSkill
+{
+public:
+    Maodie() : TriggerSkill("maodie")
+    {
+        events << CardFinished << CardsMoveOneTime;
+        frequency = Compulsory;
+    }
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+		if(event==CardFinished){
+            CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->getTypeId()>0){
+				if(use.card->hasFlag("DamageDone")){
+					room->setPlayerMark(player,"&maodie-Clear",use.card->nameLength());
+				}else{
+					room->setPlayerMark(player,"&maodie-Clear",0);
+					ServerPlayer *tp = room->askForPlayerChosen(player,use.to,objectName(),"maodie0",false,true);
+					if(tp){
+						QList<int>ids = ListV2I(tp->property("InitialHandCards").toList());
+						if(ids.length()>0){
+							qShuffle(ids);
+							room->obtainCard(player,ids.last());
+						}
+					}
+				}
+			}
+		}else{
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+			
+		}
+        return false;
+    }
+};
+
+class MaodieLimit : public CardLimitSkill
+{
+public:
+    MaodieLimit() : CardLimitSkill("#MaodieLimit")
+    {
+    }
+
+    QString limitList(const Player *) const
+    {
+        return "use";
+    }
+
+    QString limitPattern(const Player*target,const Card*card) const
+    {
+        if (target->hasSkill("maodie")&&card->isDamageCard()&&card->nameLength()<target->getMark("&maodie-Clear"))
+            return card->toString();
+        return "";
+    }
+};
 
 
 
@@ -3113,6 +3227,10 @@ DoudizhuPackage::DoudizhuPackage()
     ddz_liru->addSkill(new Huaquan);
     ddz_liru->addSkill(new Sanou);
 
+    General *ddz_yuanshu = new General(this, "ddz_yuanshu", "qun", 4);
+    ddz_yuanshu->addSkill(new Jimi);
+    ddz_yuanshu->addSkill(new Maodie);
+    ddz_yuanshu->addSkill(new MaodieLimit);
 
 
 

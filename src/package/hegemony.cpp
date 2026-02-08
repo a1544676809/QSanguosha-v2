@@ -5,7 +5,7 @@
 //#include "general.h"
 #include "room.h"
 //#include "standard-generals.h"
-#include "json.h"
+//#include "json.h"
 //#include "util.h"
 #include "standard.h"
 #include "roomthread.h"
@@ -262,42 +262,30 @@ class Lirang : public TriggerSkill
 public:
     Lirang() : TriggerSkill("lirang")
     {
-        events << BeforeCardsMove;
+        events << CardsMoveOneTime;
+    }
+    int getPriority(TriggerEvent) const
+    {
+        return 3;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *kongrong, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from != kongrong)
-            return false;
-        if (move.to_place == Player::DiscardPile
+        if (move.to_place == Player::DiscardPile && move.from == kongrong
             && ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD)) {
 
             int i = 0;
             QList<int> lirang_card;
             foreach (int card_id, move.card_ids) {
-                if (room->getCardOwner(card_id) == move.from
+                if (!room->getCardOwner(card_id)
                     && (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip)) {
                     lirang_card << card_id;
                 }
                 i++;
             }
-            if (lirang_card.isEmpty())
-                return false;
-
-            QList<int> original_lirang = lirang_card;
-            while (room->askForYiji(kongrong, lirang_card, objectName(), false, true, true, -1,
-                QList<ServerPlayer *>(), move.reason, "@lirang-distribute", true)) {
-                if (kongrong->isDead()) break;
-            }
-
-            QList<int> ids;
-            foreach (int card_id, original_lirang) {
-                if (!lirang_card.contains(card_id))
-                    ids << card_id;
-            }
-            move.removeCardIds(ids);
-            data = QVariant::fromValue(move);
+            if (lirang_card.length()>0&&kongrong->askForSkillInvoke(objectName()+"$-1",data))
+				kongrong->assignmentCards(lirang_card,"lirang|@lirang-distribute",room->getOtherPlayers(kongrong),-1,1);
         }
         return false;
     }

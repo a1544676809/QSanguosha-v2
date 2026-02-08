@@ -4,7 +4,7 @@
 #include "gamerule.h"
 //#include "scenario.h"
 //#include "ai.h"
-#include "json.h"
+//#include "json.h"
 #include "settings.h"
 #include "standard.h"
 #include "exppattern.h"
@@ -22,7 +22,7 @@ LogMessage::LogMessage()
 QVariant LogMessage::toVariant() const
 {
 	QStringList tos,log;
-	foreach(ServerPlayer *player, to)
+	foreach(ServerPlayer*player, to)
 		if (player != nullptr) tos << player->objectName();
 	log << type << (from ? from->objectName() : "") << tos.join("+") << card_str << arg << arg2 << arg3 << arg4 << arg5;
 	return JsonUtils::toJsonArray(log);
@@ -34,13 +34,13 @@ DamageStruct::DamageStruct()
 {
 }
 
-DamageStruct::DamageStruct(const Card *card, ServerPlayer *from, ServerPlayer *to, int damage, DamageStruct::Nature nature)
+DamageStruct::DamageStruct(const Card*card, ServerPlayer*from, ServerPlayer*to, int damage, DamageStruct::Nature nature)
 	: from(from), to(to), card(card), damage(damage), nature(nature),
 	chain(false), transfer(false), by_user(true), prevented(false), ignore_hujia(false)
 {
 }
 
-DamageStruct::DamageStruct(const QString &reason, ServerPlayer *from, ServerPlayer *to, int damage, DamageStruct::Nature nature)
+DamageStruct::DamageStruct(const QString &reason, ServerPlayer*from, ServerPlayer*to, int damage, DamageStruct::Nature nature)
 	: from(from), to(to), card(nullptr), damage(damage), nature(nature),
 	chain(false), transfer(false), by_user(true), reason(reason), prevented(false), ignore_hujia(false)
 {
@@ -75,12 +75,12 @@ DeathStruct::DeathStruct()
 {
 }
 
-RecoverStruct::RecoverStruct(ServerPlayer *who, const Card *card, int recover, const QString &reason)
+RecoverStruct::RecoverStruct(ServerPlayer*who, const Card*card, int recover, const QString &reason)
 	: recover(recover), who(who), card(card), reason(reason)
 {
 }
 
-RecoverStruct::RecoverStruct(const QString &reason, ServerPlayer *who, int recover)
+RecoverStruct::RecoverStruct(const QString &reason, ServerPlayer*who, int recover)
 	: recover(recover), who(who), card(nullptr), reason(reason)
 {
 }
@@ -100,7 +100,7 @@ HpLostStruct::HpLostStruct()
 {
 }
 
-HpLostStruct::HpLostStruct(ServerPlayer *to, int lose, const QString &reason, ServerPlayer *from, bool ignore_hujia)
+HpLostStruct::HpLostStruct(ServerPlayer*to, int lose, const QString &reason, ServerPlayer*from, bool ignore_hujia)
 	: from(from), to(to), reason(reason), lose(lose), ignore_hujia(ignore_hujia)
 {
 }
@@ -110,7 +110,7 @@ MaxHpStruct::MaxHpStruct()
 {
 }
 
-MaxHpStruct::MaxHpStruct(ServerPlayer *who, int change, const QString &reason)
+MaxHpStruct::MaxHpStruct(ServerPlayer*who, int change, const QString &reason)
 	: who(who), change(change), reason(reason)
 {
 }
@@ -156,7 +156,7 @@ bool JudgeStruct::isBad() const
 	return !isGood();
 }
 
-bool JudgeStruct::isGood(const Card *card) const
+bool JudgeStruct::isGood(const Card*card) const
 {
 	//Q_ASSERT(card);
 	return good == Sanguosha->matchExpPattern(pattern,who,card);
@@ -168,17 +168,17 @@ PhaseChangeStruct::PhaseChangeStruct()
 }
 
 CardUseStruct::CardUseStruct()
-	: card(nullptr), from(nullptr), m_isOwnerUse(true), m_addHistory(true), whocard(nullptr), who(nullptr), extra_use(0)
+	: card(nullptr), from(nullptr), m_isOwnerUse(true), m_addHistory(true), m_isHandcard(false), whocard(nullptr), who(nullptr), extra_use(0)
 {
 }
 
-CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, QList<ServerPlayer *> to, bool isOwnerUse, const Card *whocard, ServerPlayer *who)
-	: card(card), from(from), to(to), m_isOwnerUse(isOwnerUse), m_addHistory(true), whocard(whocard), who(who), extra_use(0)
+CardUseStruct::CardUseStruct(const Card*card, ServerPlayer*from, QList<ServerPlayer*> to, bool isOwnerUse, const Card*whocard, ServerPlayer*who)
+	: card(card), from(from), to(to), m_isOwnerUse(isOwnerUse), m_addHistory(true), m_isHandcard(false), whocard(whocard), who(who), extra_use(0)
 {
 }
 
-CardUseStruct::CardUseStruct(const Card *card, ServerPlayer *from, ServerPlayer *target, bool isOwnerUse, const Card *whocard, ServerPlayer *who)
-	: card(card), from(from), m_isOwnerUse(isOwnerUse), m_addHistory(true), whocard(whocard), who(who), extra_use(0)
+CardUseStruct::CardUseStruct(const Card*card, ServerPlayer*from, ServerPlayer*target, bool isOwnerUse, const Card*whocard, ServerPlayer*who)
+	: card(card), from(from), m_isOwnerUse(isOwnerUse), m_addHistory(true), m_isHandcard(false), whocard(whocard), who(who), extra_use(0)
 {
 	if (target) this->to << target;
 }
@@ -191,17 +191,17 @@ bool CardUseStruct::isValid(const QString &pattern) const
 	if (!card->getSkillName().isEmpty()) {
 	bool validSkill = false;
 	QString skillName = card->getSkillName();
-	QSet<const Skill *> skills = from->getVisibleSkills();
+	QSet<const Skill*> skills = from->getVisibleSkills();
 	for (int i = 0; i < 4; i++) {
-	const EquipCard *equip = from->getEquip(i);
+	const EquipCard*equip = from->getEquip(i);
 	if (equip == nullptr) continue;
-	const Skill *skill = Sanguosha->getSkill(equip);
+	const Skill*skill = Sanguosha->getSkill(equip);
 	if (skill)
 	skills.insert(skill);
 	}
-	foreach (const Skill *skill, skills) {
+	foreach (const Skill*skill, skills) {
 	if (skill->objectName() != skillName) continue;
-	const ViewAsSkill *vsSkill = ViewAsSkill::parseViewAsSkill(skill);
+	const ViewAsSkill*vsSkill = ViewAsSkill::parseViewAsSkill(skill);
 	if (vsSkill) {
 	if (!vsSkill->isAvailable(from, m_reason, pattern))
 	return false;
@@ -223,31 +223,31 @@ bool CardUseStruct::isValid(const QString &pattern) const
 	if (card->targetFixed())
 	return true;
 	else {
-	QList<const Player *> targets;
-	foreach (const ServerPlayer *player, to)
+	QList<const Player*> targets;
+	foreach (const ServerPlayer*player, to)
 	targets.push_back(player);
 	return card->targetsFeasible(targets, from);
 	}*/
 }
 
-bool CardUseStruct::tryParse(const QVariant &usage, Room *room)
+bool CardUseStruct::tryParse(const QVariant &usage, Room*room)
 {
 	JsonArray use = usage.value<JsonArray>();
 	if (use.length()>1&&use[1].canConvert<JsonArray>()){
 		foreach(const QVariant &target, use[1].value<JsonArray>())
-			to << room->findChild<ServerPlayer *>(target.toString());
+			to << room->findChild<ServerPlayer*>(target.toString());
 		card = Card::Parse(use[0].toString());
 		return true;
 	}
 	return false;
 }
 
-void CardUseStruct::parse(const QString &str, Room *room)
+void CardUseStruct::parse(const QString &str, Room*room)
 {
 	card = Card::Parse(str);
 	if (str.contains("->sgs")){
 		foreach(QString target_name, str.split("->").last().split("+"))
-			to << room->findChild<ServerPlayer *>(target_name);
+			to << room->findChild<ServerPlayer*>(target_name);
 	}
 }
 
@@ -260,7 +260,7 @@ void CardUseStruct::clientReply()
 	}
 }
 
-void CardUseStruct::changeCard(Card *newcard)
+void CardUseStruct::changeCard(Card*newcard)
 {
 	QVariantMap tag = newcard->tag;
 	tag.unite(card->tag);
@@ -270,7 +270,7 @@ void CardUseStruct::changeCard(Card *newcard)
 	card = newcard;
 }
 
-void CardResponseStruct::changeCard(Card *newcard)
+void CardResponseStruct::changeCard(Card*newcard)
 {
 	QVariantMap tag = newcard->tag;
 	tag.unite(m_card->tag);
@@ -289,16 +289,16 @@ QString EventTriplet::toString() const
 		.arg(_m_target ? _m_target->getGeneralName() : "");
 }
 
-RoomThread::RoomThread(Room *room)
+RoomThread::RoomThread(Room*room)
 	: room(room)
 {
 }
 
-void RoomThread::addPlayerSkills(ServerPlayer *player, bool invoke_game_start)
+void RoomThread::addPlayerSkills(ServerPlayer*player, bool invoke_game_start)
 {
 	bool invoke_verify = false;
 
-	foreach (const TriggerSkill *skill, player->getTriggerSkills()) {
+	foreach (const TriggerSkill*skill, player->getTriggerSkills()) {
 		addTriggerSkill(skill);
 
 		if (invoke_game_start && skill->hasEvent(GameReady))
@@ -312,14 +312,14 @@ void RoomThread::addPlayerSkills(ServerPlayer *player, bool invoke_game_start)
 
 void RoomThread::constructTriggerTable()
 {
-	foreach(ServerPlayer *player, room->getPlayers())
+	foreach(ServerPlayer*player, room->getPlayers())
 		addPlayerSkills(player, true);
 }
 
-ServerPlayer *RoomThread::find3v3Next(QList<ServerPlayer *> &first, QList<ServerPlayer *> &second)
+ServerPlayer*RoomThread::find3v3Next(QList<ServerPlayer*> &first, QList<ServerPlayer*> &second)
 {
 	bool all_actioned = true;
-	foreach (ServerPlayer *player, room->m_alivePlayers) {
+	foreach (ServerPlayer*player, room->m_alivePlayers) {
 		if (!player->hasFlag("actioned")) {
 			all_actioned = false;
 			break;
@@ -327,23 +327,23 @@ ServerPlayer *RoomThread::find3v3Next(QList<ServerPlayer *> &first, QList<Server
 	}
 
 	if (all_actioned) {
-		foreach (ServerPlayer *player, room->m_alivePlayers) {
+		foreach (ServerPlayer*player, room->m_alivePlayers) {
 			room->setPlayerFlag(player, "-actioned");
 			trigger(ActionedReset, room, player);
 		}
 
 		qSwap(first, second);
-		QList<ServerPlayer *> first_alive;
-		foreach (ServerPlayer *p, first) {
+		QList<ServerPlayer*> first_alive;
+		foreach (ServerPlayer*p, first) {
 			if (p->isAlive())
 				first_alive << p;
 		}
 		return room->askForPlayerChosen(first.first(), first_alive, "3v3-action", "@3v3-action");
 	}
 
-	ServerPlayer *current = room->getCurrent();
+	ServerPlayer*current = room->getCurrent();
 	if (current != first.first()) {
-		ServerPlayer *another = nullptr;
+		ServerPlayer*another = nullptr;
 		if (current == first.last())
 			another = first.at(1);
 		else
@@ -352,11 +352,11 @@ ServerPlayer *RoomThread::find3v3Next(QList<ServerPlayer *> &first, QList<Server
 			return another;
 	}
 
-	QList<ServerPlayer *> targets;
+	QList<ServerPlayer*> targets;
 	do {
 		targets.clear();
 		qSwap(first, second);
-		foreach (ServerPlayer *player, first) {
+		foreach (ServerPlayer*player, first) {
 			if (!player->hasFlag("actioned") && player->isAlive())
 				targets << player;
 		}
@@ -365,7 +365,7 @@ ServerPlayer *RoomThread::find3v3Next(QList<ServerPlayer *> &first, QList<Server
 	return room->askForPlayerChosen(first.first(), targets, "3v3-action", "@3v3-action");
 }
 
-void RoomThread::run3v3(QList<ServerPlayer *> &first, QList<ServerPlayer *> &second, GameRule *game_rule, ServerPlayer *current)
+void RoomThread::run3v3(QList<ServerPlayer*> &first, QList<ServerPlayer*> &second, GameRule*game_rule, ServerPlayer*current)
 {
 	try {
 		forever{
@@ -382,10 +382,10 @@ void RoomThread::run3v3(QList<ServerPlayer *> &first, QList<ServerPlayer *> &sec
 	}
 }
 
-void RoomThread::_handleTurnBroken3v3(QList<ServerPlayer *> &first, QList<ServerPlayer *> &second, GameRule *game_rule)
+void RoomThread::_handleTurnBroken3v3(QList<ServerPlayer*> &first, QList<ServerPlayer*> &second, GameRule*game_rule)
 {
 	try {
-		ServerPlayer *player = room->getCurrent();
+		ServerPlayer*player = room->getCurrent();
 		trigger(TurnBroken, room, player);
 		if (player->getPhase() != Player::NotActive) {
 			game_rule->trigger(EventPhaseEnd, room, player);
@@ -394,7 +394,7 @@ void RoomThread::_handleTurnBroken3v3(QList<ServerPlayer *> &first, QList<Server
 		if (!player->hasFlag("actioned"))
 			room->setPlayerFlag(player, "actioned");
 
-		ServerPlayer *next = find3v3Next(first, second);
+		ServerPlayer*next = find3v3Next(first, second);
 		run3v3(first, second, game_rule, next);
 	}catch (TriggerEvent triggerEvent) {
 		if (triggerEvent == TurnBroken)
@@ -404,16 +404,16 @@ void RoomThread::_handleTurnBroken3v3(QList<ServerPlayer *> &first, QList<Server
 	}
 }
 
-ServerPlayer *RoomThread::findHulaoPassNext(ServerPlayer *shenlvbu, QList<ServerPlayer *> league, int stage)
+ServerPlayer*RoomThread::findHulaoPassNext(ServerPlayer*shenlvbu, QList<ServerPlayer*> league, int stage)
 {
-	ServerPlayer *current = room->getCurrent();
+	ServerPlayer*current = room->getCurrent();
 	if (stage == 1) {
 		if (current == shenlvbu) {
-			foreach (ServerPlayer *p, league) {
+			foreach (ServerPlayer*p, league) {
 				if (p->isAlive() && !p->hasFlag("actioned"))
 					return p;
 			}
-			foreach (ServerPlayer *p, league) {
+			foreach (ServerPlayer*p, league) {
 				if (p->isAlive())
 					return p;
 			}
@@ -428,32 +428,32 @@ ServerPlayer *RoomThread::findHulaoPassNext(ServerPlayer *shenlvbu, QList<Server
 	}
 }
 
-void RoomThread::actionHulaoPass(ServerPlayer *shenlvbu, QList<ServerPlayer *> league, GameRule *game_rule, int stage)
+void RoomThread::actionHulaoPass(ServerPlayer*shenlvbu, QList<ServerPlayer*> league, GameRule*game_rule, int stage)
 {
 	try {
 		if (stage == 1) {
 			forever{
-				ServerPlayer *current = room->getCurrent();
+				ServerPlayer*current = room->getCurrent();
 				trigger(TurnStart, room, current);
 
-				ServerPlayer *next = findHulaoPassNext(shenlvbu, league, 1);
+				ServerPlayer*next = findHulaoPassNext(shenlvbu, league, 1);
 				if (current != shenlvbu) {
 					if (current->isAlive() && !current->hasFlag("actioned"))
 						room->setPlayerFlag(current, "actioned");
 				} else {
 					bool all_actioned = true;
-					foreach (ServerPlayer *player, league) {
+					foreach (ServerPlayer*player, league) {
 						if (player->isAlive() && !player->hasFlag("actioned")) {
 							all_actioned = false;
 							break;
 						}
 					}
 					if (all_actioned) {
-						foreach (ServerPlayer *player, league) {
+						foreach (ServerPlayer*player, league) {
 							if (player->hasFlag("actioned"))
 								room->setPlayerFlag(player, "-actioned");
 						}
-						foreach (ServerPlayer *player, league) {
+						foreach (ServerPlayer*player, league) {
 							if (player->isDead())
 								trigger(TurnStart, room, player);
 						}
@@ -465,13 +465,13 @@ void RoomThread::actionHulaoPass(ServerPlayer *shenlvbu, QList<ServerPlayer *> l
 		} else {
 			Q_ASSERT(stage == 2);
 			forever{
-				ServerPlayer *current = room->getCurrent();
+				ServerPlayer*current = room->getCurrent();
 				trigger(TurnStart, room, current);
 
-				ServerPlayer *next = findHulaoPassNext(shenlvbu, league, 2);
+				ServerPlayer*next = findHulaoPassNext(shenlvbu, league, 2);
 
 				if (current == shenlvbu) {
-					foreach (ServerPlayer *player, league) {
+					foreach (ServerPlayer*player, league) {
 						if (player->isDead())
 							trigger(TurnStart, room, player);
 					}
@@ -483,7 +483,7 @@ void RoomThread::actionHulaoPass(ServerPlayer *shenlvbu, QList<ServerPlayer *> l
 		if (triggerEvent == StageChange) {
 			stage = 2;
 			trigger(triggerEvent, room, nullptr);
-			foreach (ServerPlayer *player, room->getPlayers()) {
+			foreach (ServerPlayer*player, room->getPlayers()) {
 				if (player != shenlvbu) {
 					if (player->hasFlag("actioned"))
 						room->setPlayerFlag(player, "-actioned");
@@ -504,12 +504,12 @@ void RoomThread::actionHulaoPass(ServerPlayer *shenlvbu, QList<ServerPlayer *> l
 	}
 }
 
-void RoomThread::_handleTurnBrokenHulaoPass(ServerPlayer *shenlvbu, QList<ServerPlayer *> league, GameRule *game_rule, int stage)
+void RoomThread::_handleTurnBrokenHulaoPass(ServerPlayer*shenlvbu, QList<ServerPlayer*> league, GameRule*game_rule, int stage)
 {
 	try {
-		ServerPlayer *player = room->getCurrent();
+		ServerPlayer*player = room->getCurrent();
 		trigger(TurnBroken, room, player);
-		ServerPlayer *next = findHulaoPassNext(shenlvbu, league, stage);
+		ServerPlayer*next = findHulaoPassNext(shenlvbu, league, stage);
 		if (player->getPhase() != Player::NotActive) {
 			game_rule->trigger(EventPhaseEnd, room, player);
 			player->changePhase(player->getPhase(), Player::NotActive);
@@ -526,7 +526,7 @@ void RoomThread::_handleTurnBrokenHulaoPass(ServerPlayer *shenlvbu, QList<Server
 	}
 }
 
-void RoomThread::actionNormal(GameRule *game_rule)
+void RoomThread::actionNormal(GameRule*game_rule)
 {
 	try {
 		forever{
@@ -542,12 +542,12 @@ void RoomThread::actionNormal(GameRule *game_rule)
 	}
 }
 
-void RoomThread::_handleTurnBrokenNormal(GameRule *game_rule)
+void RoomThread::_handleTurnBrokenNormal(GameRule*game_rule)
 {
 	try {
-		ServerPlayer *player = room->getCurrent();
+		ServerPlayer*player = room->getCurrent();
 		trigger(TurnBroken, room, player);
-		ServerPlayer *next = player->getNextAlive();
+		ServerPlayer*next = player->getNextAlive();
 		if (player->getPhase() != Player::NotActive) {
 			game_rule->trigger(EventPhaseEnd, room, player);
 			player->changePhase(player->getPhase(), Player::NotActive);
@@ -566,24 +566,25 @@ void RoomThread::run()
 {
 	qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
 	Sanguosha->registerRoom(room);
-	GameRule *game_rule = room->getMode() == "04_1v3" ? new HulaoPassMode(this) : new GameRule(this);
-	addTriggerSkill(game_rule);
 
-	foreach(const TriggerSkill *triggerSkill, Sanguosha->getGlobalTriggerSkills())
+	foreach(const TriggerSkill*triggerSkill, Sanguosha->getGlobalTriggerSkills())
 		addTriggerSkill(triggerSkill);
 
-	static QList<const EquipCard *> equips = Sanguosha->findChildren<const EquipCard *>();
-	foreach (const EquipCard *e, equips)
+	static QList<const EquipCard*> equips = Sanguosha->findChildren<const EquipCard*>();
+	foreach (const EquipCard*e, equips)
 		addTriggerSkill(Sanguosha->getTriggerSkill(e->objectName()));
 
 	if (Config.EnableBasara)
 		addTriggerSkill(new BasaraMode(this));
 
+	GameRule*game_rule = room->getMode() == "04_1v3" ? new HulaoPassMode(this) : new GameRule(this);
+	addTriggerSkill(game_rule);
+
 	// start game
 	try {
-		QList<ServerPlayer *> warm, cool, first, second;
+		QList<ServerPlayer*> warm, cool, first, second;
 		if (room->getMode() == "06_3v3") {
-			foreach (ServerPlayer *player, room->m_players) {
+			foreach (ServerPlayer*player, room->m_players) {
 				switch (player->getRoleEnum()) {
 				case Player::Lord: warm.prepend(player); break;
 				case Player::Loyalist: warm.append(player); break;
@@ -605,14 +606,14 @@ void RoomThread::run()
 		if (room->getMode() == "06_3v3") {
 			run3v3(first, second, game_rule, first.first());
 		} else if (room->getMode() == "04_1v3") {
-			ServerPlayer *shenlvbu = room->getLord();
-			QList<ServerPlayer *> league = room->getAlivePlayers();
+			ServerPlayer*shenlvbu = room->getLord();
+			QList<ServerPlayer*> league = room->getAlivePlayers();
 			league.removeOne(shenlvbu);
 			room->setCurrent(league.first());
 			actionHulaoPass(shenlvbu, league, game_rule, 1);
 		} else {
 			if (room->getMode() == "02_1v1") {
-				ServerPlayer *first = room->getAlivePlayers().first();
+				ServerPlayer*first = room->getAlivePlayers().first();
 				trigger(Debut, room, first);
 				trigger(Debut, room, first->getNext());
 				room->setCurrent(first);
@@ -624,7 +625,7 @@ void RoomThread::run()
 			Sanguosha->unregisterRoom();
 			return;
 		} else if (triggerEvent == TurnBroken || triggerEvent == StageChange) { // caused in Debut trigger
-			ServerPlayer *first = room->getAlivePlayers().first();
+			ServerPlayer*first = room->getAlivePlayers().first();
 			if (first->getRole() != "renegade")
 				first = room->getAlivePlayers().at(1);
 			room->setCurrent(first);
@@ -634,25 +635,24 @@ void RoomThread::run()
 	}
 }
 
-const QList<EventTriplet> *RoomThread::getEventStack() const
+const QList<EventTriplet>*RoomThread::getEventStack() const
 {
 	return &event_stack;
 }
 
-static bool CompareByPriority(TriggerSkill *a, TriggerSkill *b)
+static bool CompareByPriority(TriggerSkill*a, TriggerSkill*b)
 {
 	if (a->getDynamicPriority()!=b->getDynamicPriority()) return a->getDynamicPriority()>b->getDynamicPriority();
 	return b->inherits("WeaponSkill")||b->inherits("ArmorSkill")||b->inherits("TreasureSkill")||b->inherits("GameRule");
 }
 
-bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target, QVariant &data)
+bool RoomThread::trigger(TriggerEvent triggerEvent, Room*room, ServerPlayer*target, QVariant &data)
 {
 	// push it to event stack
 	EventTriplet triplet(triggerEvent, room, target);
 	event_stack.push_back(triplet);
-	bool broken = false;
-	
-	/*QList<ServerPlayer*>players = room->getAllPlayers(true);
+	bool broken = false;/*
+	QList<ServerPlayer*>players = room->getAllPlayers(true);
 	foreach(ServerPlayer*p,players){
 		QList<TriggerSkill*>triggered;
 		while(broken==false){
@@ -660,20 +660,19 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 				if(!data.value<DyingStruct>().who->hasFlag("Global_Dying"))
 					break;
 			}
-			QList<TriggerSkill*>tsks;
-			QHash<double,QList<TriggerSkill*> >d2ss;
+			int x = -99;
+			QHash<int,QList<TriggerSkill*> >i2ss;
 			foreach(TriggerSkill*ts,skill_table[triggerEvent]){
 				if(triggered.contains(ts)) continue;
-				if(ts->triggerable(target,room,triggerEvent,data,p)){
-					ts->setDynamicPriority(ts->getPriority(triggerEvent));
-					d2ss[ts->getDynamicPriority()] << ts;
-					tsks << ts;
+				if(ts->triggerable(target,room,triggerEvent,p,data)){
+					int n = ts->getPriority(triggerEvent);
+					i2ss[n] << ts;
+					x = qMax(x,n);
 				}
 			}
-			if(tsks.isEmpty()) break;
-			if(tsks.length()>1) std::stable_sort(tsks.begin(),tsks.end(),CompareByPriority);
+			if(i2ss.isEmpty()) break;
 			QStringList choices;
-			foreach(TriggerSkill*ts,d2ss[tsks.first()->getDynamicPriority()]){
+			foreach(TriggerSkill*ts,i2ss[x]){
 				if(p->hasSkill(ts->objectName(),true)){
 					if(ts->isVisible()){
 						choices << ts->objectName();
@@ -684,14 +683,14 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 				triggered << ts;
 				room->tryPause();
 				broken = ts->trigger(triggerEvent,room,target,data,p);
-				tsks.clear();
+				i2ss.clear();
 				break;
 			}
-			if(tsks.isEmpty()) continue;
+			if(i2ss.isEmpty()) continue;
 			if(choices.isEmpty()) break;
 			QString choice = choices.first();
 			if(choices.length()>1) choice = room->askForChoice(p,"triggered",choices.join("+"),data);
-			foreach(TriggerSkill*ts,tsks){
+			foreach(TriggerSkill*ts,i2ss[x]){
 				if(ts->objectName()==choice){
 					triggered << ts;
 					room->tryPause();
@@ -701,12 +700,11 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 			}
 		}
 	}*/
-	
 	if(skill_table[triggerEvent].length()>1){
-		QList<ServerPlayer *> players = room->getAllPlayers(true);
-		foreach (TriggerSkill *skill, skill_table[triggerEvent]) {
+		QList<ServerPlayer*> players = room->getAllPlayers(true);
+		foreach (TriggerSkill*skill, skill_table[triggerEvent]) {
 			double len = players.length(), priority = skill->getPriority(triggerEvent);
-			foreach (ServerPlayer *p, players) {
+			foreach (ServerPlayer*p, players) {
 				if (p->hasSkill(skill->objectName())) {
 					priority += len/100.0;
 					break;
@@ -717,7 +715,7 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 		}
 		std::stable_sort(skill_table[triggerEvent].begin(), skill_table[triggerEvent].end(), CompareByPriority);
 	}
-		/*foreach(ServerPlayer *p, room->getAlivePlayers()){
+		/*foreach(ServerPlayer*p, room->getAlivePlayers()){
 			p->setProperty("handMax",p->getMaxCards());
 			foreach (ServerPlayer*q, room->getPlayers()){
 				if (q->isOffline()) continue;
@@ -727,16 +725,14 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 	try {
 		QList<TriggerSkill*>triggered;
 		for (int i = 0; i < skill_table[triggerEvent].length(); i++) {
-			TriggerSkill *ts = skill_table[triggerEvent][i];
+			TriggerSkill*ts = skill_table[triggerEvent][i];
 			if (triggered.contains(ts)) continue;
 			triggered << ts;
 			if(triggerEvent==EnterDying||triggerEvent==Dying||triggerEvent==AskForPeaches){
-				if(!data.value<DyingStruct>().who->hasFlag("Global_Dying"))
-					break;
+				if(!data.value<DyingStruct>().who->hasFlag("Global_Dying")) break;
 			}
-			if (ts->triggerable(target,room,triggerEvent)) {
-				if(ts->getFrequency(target)==Skill::Wake&&!ts->canWake(triggerEvent,target,data,room))
-					continue;
+			if (ts->triggerable(target,room,triggerEvent,target,data)) {
+				if(ts->getFrequency(target)==Skill::Wake&&!ts->canWake(triggerEvent,target,data,room)) continue;
 				room->tryPause();
 				broken = ts->trigger(triggerEvent,room,target,data);
 				if(triggerEvent!=SkillTriggered&&room->tag["notifyInvoked:"+ts->objectName()].toBool()){
@@ -755,49 +751,51 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *ta
 		event_stack.pop_back();// pop event stack
 		throw throwed_event;
 	}
-	room->tryPause();
+	//room->tryPause();
 	return broken;
 }
 
-bool RoomThread::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *target)
+bool RoomThread::trigger(TriggerEvent triggerEvent, Room*room, ServerPlayer*target)
 {
 	QVariant data;
 	//QVariant data = QVariant::fromValue(target);
 	return trigger(triggerEvent, room, target, data);
 }
 
-void RoomThread::addTriggerSkill(const TriggerSkill *skill)
+void RoomThread::addTriggerSkill(const TriggerSkill*skill)
 {
 	if (!skill || skillSet.contains(skill)) return;
 	skillSet << skill;
-	QList<ServerPlayer *> players = room->getAllPlayers(true);
 	foreach (TriggerEvent event, skill->getTriggerEvents()) {
-		skill_table[event] << const_cast<TriggerSkill *>(skill);
+		skill_table[event] << const_cast<TriggerSkill*>(skill);
 		if(skill_table[event].length()<2) continue;
-		foreach (TriggerSkill *ts, skill_table[event]) {
-			double len = players.length(), priority = ts->getPriority(event);
-			foreach (ServerPlayer *p, players) {
-				if (p->hasSkill(ts->objectName(),true)) {
-					priority += len/100.0;
-					break;
+		if(skill->inherits("GameRule")||room->tag["TurnLengthCount"].toInt()>0){
+			QList<ServerPlayer*> players = room->getAllPlayers(true);
+			foreach (TriggerSkill*ts, skill_table[event]) {
+				double len = players.length(), priority = ts->getPriority(event);
+				foreach (ServerPlayer*p, players) {
+					if (p->hasSkill(ts->objectName(),true)) {
+						priority += len/100.0;
+						break;
+					}
+					len--;
 				}
-				len--;
+				ts->setDynamicPriority(priority);
 			}
-			ts->setDynamicPriority(priority);
+			std::stable_sort(skill_table[event].begin(), skill_table[event].end(), CompareByPriority);
 		}
-		std::stable_sort(skill_table[event].begin(), skill_table[event].end(), CompareByPriority);
 	}
 	if (skill->isVisible()) {
-		foreach (const Skill *rs, Sanguosha->getRelatedSkills(skill->objectName()))
-			addTriggerSkill(qobject_cast<const TriggerSkill *>(rs));
+		foreach (const Skill*rs, Sanguosha->getRelatedSkills(skill->objectName()))
+			addTriggerSkill(qobject_cast<const TriggerSkill*>(rs));
 	}
 }
 
 void RoomThread::delay(long secs)
 {
-	if (secs == -1) secs = Config.AIDelay;
 	//Q_ASSERT(secs >= 0);
-	if (room->property("to_test").isNull() && Config.AIDelay > 0)
+	if (secs<0) secs = Config.AIDelay;
+	if (Config.AIDelay>0&&room->property("to_test").isNull())
 		msleep(secs);
 }
 

@@ -8,7 +8,7 @@
 #include "recorder.h"
 #include "banpair.h"
 //#include "lua-wrapper.h"
-#include "json.h"
+//#include "json.h"
 #include "gamerule.h"
 //#include "util.h"
 #include "exppattern.h"
@@ -600,11 +600,6 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
 	move2.to_place = PlaceTable;
 	move2.reason = CardMoveReason(CardMoveReason::S_REASON_PINDIAN, pindian_struct->to->objectName(), reason, "");
 
-	QList<CardsMoveStruct> moves;
-	moves.append(move1);
-	moves.append(move2);
-	room->moveCardsAtomic(moves, true);
-
 	log.type = "$PindianResult";
 	log.from = pindian_struct->from;
 	log.card_str = QString::number(pindian_struct->from_card->getEffectiveId());
@@ -613,6 +608,10 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
 	log.from = pindian_struct->to;
 	log.card_str = QString::number(pindian_struct->to_card->getEffectiveId());
 	room->sendLog(log);
+
+	QList<CardsMoveStruct> moves;
+	moves << move1 << move2;
+	room->moveCardsAtomic(moves, true);
 
 	data.setValue(pindian_struct);
 	room->getThread()->trigger(PindianVerifying, room, this, data);
@@ -688,9 +687,10 @@ bool ServerPlayer::changePhase(Phase from, Phase to)
 	QVariant data = QVariant::fromValue(phase_change);
 
 	bool skip = room->getThread()->trigger(EventPhaseChanging, room, this, data);
+	phase_change = data.value<PhaseChangeStruct>();
 
-	setPhase(to);
-	if(to == NotActive){
+	setPhase(phase_change.to);
+	if(phase_change.to == NotActive){
 		room->broadcastProperty(this, "phase");
 		room->getThread()->trigger(EventPhaseStart, room, this);
 		return false;
@@ -702,9 +702,9 @@ bool ServerPlayer::changePhase(Phase from, Phase to)
 	}
 	room->broadcastProperty(this, "phase");
 
-	if (!room->getThread()->trigger(EventPhaseStart, room, this))
-		room->getThread()->trigger(EventPhaseProceeding, room, this);
-	room->getThread()->trigger(EventPhaseEnd, room, this);
+	if (!room->getThread()->trigger(EventPhaseStart, room, this, data))
+		room->getThread()->trigger(EventPhaseProceeding, room, this, data);
+	room->getThread()->trigger(EventPhaseEnd, room, this, data);
 	return false;
 }
 
@@ -756,21 +756,22 @@ void ServerPlayer::play(QList<Phase> set_phases)
 		setPhase(phases[i]);
 		room->broadcastProperty(this, "phase");
 		if(phases[i] == NotActive){
-			room->getThread()->trigger(EventPhaseStart, room, this);
+			room->getThread()->trigger(EventPhaseStart, room, this, data);
 			break;
 		}
 		if (skip || _m_phases_state[i].skipped != 0) {
 			data = _m_phases_state[i].skipped < 0;
 			if (!room->getThread()->trigger(EventPhaseSkipping, room, this, data)) {
-				room->getThread()->trigger(EventPhaseSkipped, room, this);
+				room->getThread()->trigger(EventPhaseSkipped, room, this, data);
 				//Sanguosha->playSystemAudioEffect("skip");
 				continue;
 			}
+			data = QVariant::fromValue(phase_change);
 		}
-		if (!room->getThread()->trigger(EventPhaseStart, room, this))
-			room->getThread()->trigger(EventPhaseProceeding, room, this);
-		room->getThread()->trigger(EventPhaseEnd, room, this);
-		/*if (phases[i] != NotActive && (skip || _m_phases_state[i].skipped != 0)) {
+		if (!room->getThread()->trigger(EventPhaseStart, room, this, data))
+			room->getThread()->trigger(EventPhaseProceeding, room, this, data);
+		room->getThread()->trigger(EventPhaseEnd, room, this, data);/*
+		if (phases[i] != NotActive && (skip || _m_phases_state[i].skipped != 0)) {
 			data = QVariant::fromValue(_m_phases_state[i].skipped < 0);
 			if (!room->getThread()->trigger(EventPhaseSkipping, room, this, data)) {
 				room->getThread()->trigger(EventPhaseSkipped, room, this);
@@ -1235,7 +1236,8 @@ void ServerPlayer::addToPile(const QString &pile_name, QList<int> card_ids,
 	bool open, QList<ServerPlayer *> open_players, CardMoveReason reason)
 {
 	if(card_ids.isEmpty()) return;
-	if (open) open_players = room->getAlivePlayers();
+	if(open)
+		open_players = room->getAlivePlayers();
 	else{
 		setPileOpen(pile_name, ".");
 		if (open_players.isEmpty()) {
@@ -1270,36 +1272,33 @@ void ServerPlayer::addToRenPile(const Card *card, const QString &skill_name)
 
 void ServerPlayer::addToRenPile(int card_id, const QString &skill_name)
 {
-	QList<int> card_ids;
-	card_ids << card_id;
-	return addToRenPile(card_ids, skill_name);
+	return addToRenPile(QList<int>()<<card_id, skill_name);
 }
 
 void ServerPlayer::addToRenPile(QList<int> card_ids, const QString &skill_name)
 {
 	if(card_ids.isEmpty()) return;
 
-	QVariantList ren = room->getTag("ren_pile").toList();
 	CardsMoveStruct move1;
-	move1.to = nullptr;
 	move1.to_place = DiscardPile;
-	move1.reason = CardMoveReason(CardMoveReason::S_REASON_RULEDISCARD, objectName(),skill_name,"removeRenPile");
 	move1.from_pile_name = "ren_pile";
+	move1.reason = CardMoveReason(CardMoveReason::S_REASON_RULEDISCARD, objectName(),skill_name,"removeRenPile");
+	QVariantList ren = room->getTag("ren_pile").toList();
 	foreach (int id, card_ids) {
-		if(ren.length()>=6)
+		if(ren.length()>=6){
 			move1.card_ids << ren.takeFirst().toInt();
+			card_ids.removeAll(move1.card_ids.last());
+		}
 		ren << id;
 	}
 	//room->setTag("ren_pile",ren);
 	CardsMoveStruct move2;
 	move2.card_ids = card_ids;
-	move2.to = nullptr;
 	move2.to_place = PlaceTable;
 	move2.reason = CardMoveReason(CardMoveReason::S_REASON_RECYCLE, objectName(),skill_name,"addRenPile");
 	move2.to_pile_name = "ren_pile";
 	QList<CardsMoveStruct> moves;
-	moves << move1;
-	moves << move2;
+	moves << move1 << move2;
 	room->moveCardsAtomic(moves, true);
 }
 
@@ -1786,11 +1785,8 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 	QList<ServerPlayer *> _guojia,tos;
 	_guojia.append(this);
 	if (!ids.isEmpty()){
-		foreach (int id, ids) {
-			CardsMoveStruct move(id, room->getCardOwner(id), this, PlaceTable, PlaceHand,
-				CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
-			_moves.append(move);
-		}
+		foreach (int id, ids)
+			_moves << CardsMoveStruct(id,room->getCardOwner(id),this,PlaceTable,PlaceHand,CardMoveReason(CardMoveReason::S_REASON_PREVIEW,objectName()));
 		room->notifyMoveCards(true, _moves, false, _guojia);
 		room->notifyMoveCards(false, _moves, false, _guojia);
 	}
@@ -1805,7 +1801,7 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 		if (min_num<0&&n>0) optional = false;
 		CardsMoveStruct yiji = room->askForYijiStruct(this, cards, prompt1,
 			true, visible, optional||players.contains(this), max_num-n, players, CardMoveReason(), prompt2, false, false);
-		if (!yiji.to || yiji.card_ids.isEmpty()) break;
+		if (yiji.card_ids.isEmpty()) break;
 		ServerPlayer *to = (ServerPlayer *)yiji.to;
 		if(!tos.contains(to)) tos << to;
 		moves.append(yiji);
@@ -1817,10 +1813,8 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 			n++;
 		}
 		if (ids3.isEmpty()) continue;
-		CardsMoveStruct move(ids3, this, nullptr, PlaceHand, PlaceTable,
-			CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
 		_moves.clear();
-		_moves.append(move);
+		_moves << CardsMoveStruct(ids3,this,nullptr,PlaceHand,PlaceTable,CardMoveReason(CardMoveReason::S_REASON_PREVIEW,objectName()));
 		room->notifyMoveCards(true, _moves, false, _guojia);
 		room->notifyMoveCards(false, _moves, false, _guojia);
 	}
@@ -1828,23 +1822,16 @@ QList<ServerPlayer *> ServerPlayer::assignmentCards(QList<int> &cards, const QSt
 		int id = cards.at(qrand()%cards.length());
 		ServerPlayer *to = players.at(qrand()%players.length());
 		if(players.contains(this)) to = this;
-		CardsMoveStruct move(id, to, PlaceHand, CardMoveReason(CardMoveReason::S_REASON_GIVE, objectName(),to->objectName(),prompt1.split("=").first(),""));
 		if(!tos.contains(to)) tos << to;
+		moves << CardsMoveStruct(id,to,PlaceHand,CardMoveReason(CardMoveReason::S_REASON_GIVE,objectName(),to->objectName(),prompt1.split("=").first(),""));
 		cards.removeOne(id);
-		moves.append(move);
 		n++;
 	}
 	_moves.clear();
-	if (!ids2.isEmpty()){
-		CardsMoveStruct move(ids2, nullptr, this, PlaceTable, PlaceHand,
-			CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
-		_moves.append(move);
-	}
-	if (!ids.isEmpty()){
-		CardsMoveStruct move(ids, this, nullptr, PlaceHand, PlaceTable,
-			CardMoveReason(CardMoveReason::S_REASON_PREVIEW, objectName()));
-		_moves.append(move);
-	}
+	if (!ids2.isEmpty())
+		_moves << CardsMoveStruct(ids2,nullptr,this,PlaceTable,PlaceHand,CardMoveReason(CardMoveReason::S_REASON_PREVIEW,objectName()));
+	if (!ids.isEmpty())
+		_moves << CardsMoveStruct(ids,this,nullptr,PlaceHand,PlaceTable,CardMoveReason(CardMoveReason::S_REASON_PREVIEW,objectName()));
 	if (!_moves.isEmpty()){
 		room->notifyMoveCards(true, _moves, false, _guojia);
 		room->notifyMoveCards(false, _moves, false, _guojia);
