@@ -1,8 +1,6 @@
 #ifndef MAXCARDSVIEWDIALOG_H
 #define MAXCARDSVIEWDIALOG_H
 
-class ClientPlayer;
-
 class MaxCardsViewDialogUI;
 
 class MaxCardsViewDialog : public QDialog

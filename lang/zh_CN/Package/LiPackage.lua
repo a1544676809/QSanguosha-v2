@@ -1,7 +1,7 @@
 -- translation for Li Package
 
 return {
-	["li"] = "理包",
+	["li"] = "文德武备·理",
 	
 	["yinni_hide"] = "隐匿",
 	
@@ -19,7 +19,7 @@ return {
 	["jinquanbian"] = "权变",
 	[":jinquanbian"] = "当你于出牌阶段内第一次使用或打出一种花色的手牌时，你可以从牌堆顶的X张牌中获得一张与此牌花色不同的牌，并将其余牌以任意顺序置于牌堆顶。出牌阶段，你至多可使用X张手牌（X为你的体力上限）。",
 	
-	["second_jin_simayi"] = "司马懿-第二版",
+	["second_jin_simayi"] = "司马懿[二版]",
 	["&second_jin_simayi"] = "司马懿",
 	["#second_jin_simayi"] = "通达权变",
 	["illustrator:second_jin_simayi"] = "",
@@ -33,12 +33,12 @@ return {
 	[":jinhuishi"] = "摸牌阶段，你可以改为观看牌堆顶的X张牌，获得其中一半的牌（向下取整），然后将其余的牌置于牌堆底（X为牌堆数量的个位数）。",
 	["jinhuishi:jinhuishi_invoke"] = "你是否发动“慧识”，观看牌堆顶的 %src 张牌？",
 	["jinqingleng"] = "清冷",
-	[":jinqingleng"] = "一名角色的回合结束时，若其体力值与手牌数之和不小于X（X为牌堆数量的个位数），你可将一张牌当无距离限制的冰【杀】对其使用。你以此法使用牌时，你摸X张牌（X为目标角色中未成为过“清冷”的角色数）。",
-	["@jinqingleng"] = "你可将一张牌当冰【杀】对 %src 使用",
+	[":jinqingleng"] = "一名角色的回合结束时，若其体力值与手牌数之和不小于X（X为牌堆数量的个位数），你可将一张牌当无距离限制的【冰杀】对其使用。你以此法使用牌时，你摸X张牌（X为目标角色中未成为过“清冷”的角色数）。",
+	["@jinqingleng"] = "你可将一张牌当【冰杀】对 %src 使用",
 	["jinxuanmu"] = "宣穆",
 	[":jinxuanmu"] = "隐匿技，锁定技，当你于其他角色的回合登场后：当你于本回合受到伤害时，防止此伤害。",
 	
-	["ol_lisu"] = "OL李肃",
+	["ol_lisu"] = "李肃[OL]",
 	["&ol_lisu"] = "李肃",
 	["#ol_lisu"] = "巧言令色",
 	["illustrator:ol_lisu"] = "",
@@ -62,7 +62,7 @@ return {
 	["jinnaxiang"] = "纳降",
 	[":jinnaxiang"] = "锁定技，其他角色对你造成伤害或受到你对其造成的伤害后，你对其发动“才望”的“弃置”修改为“获得”直到你的回合开始。",
 	
-	["second_jin_simazhou"] = "司马伷-第二版",
+	["second_jin_simazhou"] = "司马伷[二版]",
 	["&second_jin_simazhou"] = "司马伷",
 	["#second_jin_simazhou"] = "琅琊武王",
 	["illustrator:second_jin_simazhou"] = "",
@@ -79,7 +79,7 @@ return {
 	["qiangshou"] = "羌首",
 	[":qiangshou"] = "锁定技，若你的装备区里有宝物牌，你与其他角色的距离-1。",
 	
-	["ol_huaxin"] = "OL华歆",
+	["ol_huaxin"] = "华歆[OL]",
 	["&ol_huaxin"] = "华歆",
 	["illustrator:ol_huaxin"] = "",
 	["caozhao"] = "草诏",
@@ -90,7 +90,7 @@ return {
 	["caozhao_give"] = "草诏",
 	["@caozhao-give"] = "你可以将此牌交给一名其他角色",
 	["olxibing"] = "息兵",
-	[":olxibing"] = "每当你受到其他角色造成的伤害时，你可弃置你或该角色的两张牌，然后你们中手牌少的角色摸两张牌，且不能使用牌指定你为目标直到回合结束。",
+	[":olxibing"] = "当你受到其他角色造成的伤害时，你可弃置你或该角色的两张牌，然后你们中手牌少的角色摸两张牌，且不能使用牌指定你为目标直到回合结束。",
 	["olxibing:discard"] = "弃置%src两张牌",
 	["olxibing:discard_self"] = "弃置自己两张牌",
 }

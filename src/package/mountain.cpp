@@ -1,17 +1,16 @@
 #include "mountain.h"
-#include "general.h"
-#include "settings.h"
-#include "skill.h"
+//#include "general.h"
+//#include "settings.h"
 #include "engine.h"
 #include "standard.h"
-#include "generaloverview.h"
 #include "clientplayer.h"
-#include "client.h"
-#include "ai.h"
-#include "json.h"
-#include "util.h"
+//#include "client.h"
+//#include "ai.h"
+//#include "json.h"
+//#include "util.h"
 #include "room.h"
 #include "roomthread.h"
+#include "maneuvering.h"
 
 QiaobianCard::QiaobianCard()
 {
@@ -35,8 +34,7 @@ bool QiaobianCard::targetFilter(const QList<const Player *> &targets, const Play
     if (phase == Player::Draw)
         return targets.length() < 2 && to_select != Self && !to_select->isKongcheng();
     else if (phase == Player::Play)
-        return targets.isEmpty()
-        && (!to_select->getJudgingArea().isEmpty() || !to_select->getEquips().isEmpty());
+        return targets.isEmpty() && (!to_select->getJudgingArea().isEmpty() || !to_select->getEquips().isEmpty());
     return false;
 }
 
@@ -44,21 +42,14 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
 {
     Player::Phase phase = (Player::Phase)zhanghe->getMark(m_skillName + "Phase");
     if (phase == Player::Draw) {
-        if (targets.isEmpty())
-            return;
-
         foreach (ServerPlayer *target, targets) {
             if (zhanghe->isAlive() && target->isAlive())
                 room->cardEffect(this, zhanghe, target);
         }
     } else if (phase == Player::Play) {
-        if (targets.isEmpty())
-            return;
-
+        if (targets.isEmpty()) return;
         ServerPlayer *from = targets.first();
-        if (!from->hasEquip() && from->getJudgingArea().isEmpty())
-            return;
-
+        if (!from->hasEquip() && from->getJudgingArea().isEmpty()) return;
         int card_id = room->askForCardChosen(zhanghe, from, "ej", m_skillName);
         const Card *card = Sanguosha->getCard(card_id);
         Player::Place place = room->getCardPlace(card_id);
@@ -71,8 +62,8 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
 
         QList<ServerPlayer *> tos;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (equip_index != -1) {
-                if (p->getEquip(equip_index) == NULL)
+            if (equip_index > -1) {
+                if (p->getEquip(equip_index) == nullptr)
                     tos << p;
             } else {
                 if (!zhanghe->isProhibited(p, card) && !p->containsTrick(card->objectName()))
@@ -86,15 +77,16 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
 
         room->setTag(tag, QVariant::fromValue(from));
         ServerPlayer *to = room->askForPlayerChosen(zhanghe, tos, m_skillName, "@qiaobian-to:::" + card->objectName());
-        if (to)
+        if (to){
+			room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, from->objectName(), to->objectName());
             room->moveCardTo(card, from, to, place,
-            CardMoveReason(CardMoveReason::S_REASON_TRANSFER,
-            zhanghe->objectName(), m_skillName, QString()));
+			CardMoveReason(CardMoveReason::S_REASON_TRANSFER, zhanghe->objectName(), m_skillName, ""), true);
+		}
         room->removeTag(tag);
     }
 }
 
-void QiaobianCard::onEffect(const CardEffectStruct &effect) const
+void QiaobianCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (!effect.to->isKongcheng()) {
@@ -173,14 +165,14 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == Damaged) {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card == NULL || !damage.card->isKindOf("Slash") || damage.to->isDead())
+            if (!damage.card || !damage.card->isKindOf("Slash") || damage.to->isDead())
                 return false;
 
             foreach (ServerPlayer *caiwenji, room->getAllPlayers()) {
@@ -246,7 +238,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasSkill(this);
+        return target != nullptr && target->hasSkill(objectName());
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -268,9 +260,8 @@ public:
             player->peiyin(this, index);
             room->notifySkillInvoked(player, objectName());
 
-            QList<const Skill *> skills = death.damage->from->getVisibleSkillList();
             QStringList detachList;
-            foreach (const Skill *skill, skills) {
+            foreach (const Skill *skill, death.damage->from->getVisibleSkillList()) {
                 if (!skill->inherits("SPConvertSkill") && !skill->isAttachedLordSkill())
                     detachList.append("-" + skill->objectName());
             }
@@ -294,7 +285,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return TriggerSkill::triggerable(target) && target->getPhase() == Player::NotActive;
+        return TriggerSkill::triggerable(target) && !target->hasFlag("CurrentPlayer");
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -331,10 +322,10 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill("tuntian"))
-            return -from->getPile("field").length();
-        else
-            return 0;
+        int n = from->getPile("field").length();
+		if (n>0&&from->hasSkill("tuntian"))
+            return -n;
+        return 0;
     }
 };
 
@@ -347,34 +338,33 @@ public:
         waked_skills = "jixi";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getPile("field").length() >= 3) {
-            LogMessage log;
-            log.type = "#ZaoxianWake";
-            log.from = player;
-            log.arg = QString::number(player->getPile("field").length());
-            log.arg2 = objectName();
-            log.arg3 = "field";
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return player && player->isAlive() &&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *dengai, Room *room) const
     {
+        if (dengai->getPile("field").length() >= 3) {
+            LogMessage log;
+            log.type = "#ZaoxianWake";
+            log.from = dengai;
+            log.arg = QString::number(dengai->getPile("field").length());
+            log.arg2 = objectName();
+            log.arg3 = "field";
+            room->sendLog(log);
+        }else if(!dengai->canWake(objectName()))
+			return false;
+        room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(dengai, objectName());
 
-        room->broadcastSkillInvoke(objectName());
         //room->doLightbox("$ZaoxianAnimate", 4000);
 
-        room->doSuperLightbox("dengai", "zaoxian");
+        room->doSuperLightbox(dengai, "zaoxian");
 
         room->setPlayerMark(dengai, "zaoxian", 1);
-        if (room->changeMaxHpForAwakenSkill(dengai, -1, objectName()) && dengai->getMark("zaoxian") == 1)
+        if (room->changeMaxHpForAwakenSkill(dengai, -1, objectName()))
             room->acquireSkill(dengai, "jixi");
 
         return false;
@@ -398,8 +388,8 @@ public:
     const Card *viewAs(const Card *originalCard) const
     {
         Snatch *snatch = new Snatch(originalCard->getSuit(), originalCard->getNumber());
-        snatch->addSubcard(originalCard);
         snatch->setSkillName(objectName());
+        snatch->addSubcard(originalCard);
         return snatch;
     }
 
@@ -427,19 +417,16 @@ public:
         if (triggerEvent == TargetSpecified || (triggerEvent == TargetConfirmed && use.to.contains(sunce))) {
             if (use.card->isKindOf("Duel") || (use.card->isKindOf("Slash") && use.card->isRed())) {
                 if (sunce->askForSkillInvoke(this, data)) {
-                    int index = 1;
-                    if (!sunce->hasInnateSkill(this) && sunce->hasSkill("mouduan"))
+                    int index = qrand()%2+1;
+                    if (sunce->hasSkill("mouduan",true))
                         index += 2;
                     if (sunce->isJieGeneral())
-                        index = qrand() % 2 + 5;
-                    else
-                        index += use.from == sunce ? 0 : 1;
-                    room->broadcastSkillInvoke(objectName(), index);
+                        index += 4;
+                    room->broadcastSkillInvoke(objectName(), index,sunce);
                     sunce->drawCards(1, objectName());
                 }
             }
         }
-
         return false;
     }
 };
@@ -450,103 +437,98 @@ public:
     Hunzi() : PhaseChangeSkill("hunzi")
     {
         frequency = Wake;
+		waked_skills = "nosyingzi,yinghun";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->getHp() == 1) {
-            LogMessage log;
-            log.type = "#HunziWake";
-            log.from = player;
-            log.arg = QString::number(player->getHp());
-            log.arg2 = objectName();
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return player && player->isAlive() &&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *sunce, Room *room) const
     {
-        room->notifySkillInvoked(sunce, objectName());
+        if (sunce->getHp() == 1) {
+            LogMessage log;
+            log.type = "#HunziWake";
+            log.from = sunce;
+            log.arg = QString::number(sunce->getHp());
+            log.arg2 = objectName();
+            room->sendLog(log);
+        }else if(!sunce->canWake(objectName()))
+			return false;
 
-        int index = 1;
-        if (sunce->hasSkill("xiongyisy"))
-            index = qrand() % 2 + 4;
-        else if (sunce->isJieGeneral())
-            index = qrand() % 2 + 2;
-        room->broadcastSkillInvoke(objectName(), index);
+        int index = qrand()%2+1;
+        if (sunce->hasSkill("xiongyisy",true))
+            index += 2;
+        room->broadcastSkillInvoke(objectName(), index, sunce);
+        room->notifySkillInvoked(sunce, objectName());
         //room->doLightbox("$HunziAnimate", 5000);
 
-        QString _sunce = "sunce";
-        if (sunce->hasSkill("xiongyisy"))
-            _sunce = "sunyi";
-        else if (sunce->isJieGeneral())
-            _sunce = "ol_sunce";
-        room->doSuperLightbox(_sunce, "hunzi");
+        room->doSuperLightbox(sunce, "hunzi");
 
         room->setPlayerMark(sunce, "hunzi", 1);
-        if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()) && sunce->getMark("hunzi") == 1)
-            room->handleAcquireDetachSkills(sunce, "yingzi|yinghun");
+        if (room->changeMaxHpForAwakenSkill(sunce, -1, objectName()))
+            room->handleAcquireDetachSkills(sunce, "nosyingzi|yinghun");
         return false;
     }
 };
 
 ZhibaCard::ZhibaCard()
 {
-    mute = true;
-    m_skillName = "zhiba_pindian";
+	mute = true;
 }
 
 bool ZhibaCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    return targets.isEmpty() && to_select->hasLordSkill("zhiba") && Self->canPindian(to_select) && !to_select->hasFlag("ZhibaInvoked");
+    return targets.isEmpty() && to_select->hasLordSkill("zhiba") && Self->canPindian(to_select);
 }
 
-void ZhibaCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+void ZhibaCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    ServerPlayer *sunce = targets.first();
-    room->setPlayerFlag(sunce, "ZhibaInvoked");
-    room->notifySkillInvoked(sunce, "zhiba");
-    if ((sunce->getMark("hunzi") > 0 || sunce->getMark("mobilehunzi") > 0) && room->askForChoice(sunce, "zhiba_pindian", "accept+reject") == "reject") {
-        LogMessage log;
-        log.type = "#ZhibaReject";
-        log.from = sunce;
-        log.to << source;
-        log.arg = "zhiba_pindian";
-        room->sendLog(log);
-
-        room->broadcastSkillInvoke("zhiba", 4);
-        return;
-    }
-
-    if (!sunce->isLord() && sunce->hasSkill("weidi"))
-        room->broadcastSkillInvoke("weidi");
-    else
-        room->broadcastSkillInvoke("zhiba", 1);
-
-    PindianStruct *pindian = source->PinDian(sunce, "zhiba_pindian", NULL);
-    if (!pindian) return;
-    if (pindian->from_number > pindian->to_number)
-        room->broadcastSkillInvoke("zhiba", 3);
-    else {
-        room->broadcastSkillInvoke("zhiba", 2);
-        if (pindian->to && !pindian->to->isDead() && pindian->to->hasLordSkill("zhiba")) {
-            DummyCard *dummy = new DummyCard();
-            int from_card_id = pindian->from_card->getEffectiveId();
-            int to_card_id = pindian->to_card->getEffectiveId();
-            if (room->getCardPlace(from_card_id) == Player::DiscardPile)
-                dummy->addSubcard(from_card_id);
-            if (room->getCardPlace(to_card_id) == Player::DiscardPile &&
-                    from_card_id != to_card_id)
-                dummy->addSubcard(to_card_id);
-            if (!dummy->getSubcards().isEmpty() && room->askForChoice(pindian->to, "zhiba_pindian_obtain", "obtainPindianCards+reject") == "obtainPindianCards")
-                 pindian->to->obtainCard(dummy);
-            delete dummy;
-        }
-    }
+	QVariant data = QVariant::fromValue(card_use);
+	room->getThread()->trigger(PreCardUsed, room, card_use.from, data);
+	room->getThread()->trigger(CardUsed, room, card_use.from, data);
+	card_use = data.value<CardUseStruct>();
+	foreach (ServerPlayer *sunce, card_use.to) {
+		if (sunce->isWeidi()) {
+			room->broadcastSkillInvoke("weidi",-1,sunce);
+			room->notifySkillInvoked(sunce, "weidi");
+		}else
+			room->broadcastSkillInvoke("zhiba",1,sunce);
+		card_use.from->skillInvoked("zhiba",0,sunce);
+		if ((sunce->getMark("hunzi") > 0 || sunce->getMark("mobilehunzi") > 0) && room->askForChoice(sunce, "zhiba_pindian", "accept+reject") == "reject") {
+			LogMessage log;
+			log.type = "#ZhibaReject";
+			log.from = sunce;
+			log.to << card_use.from;
+			log.arg = "zhiba_pindian";
+			room->sendLog(log);
+			room->broadcastSkillInvoke("zhiba",4,sunce);
+			continue;
+		}
+		PindianStruct *pindian = card_use.from->PinDian(sunce, "zhiba_pindian");
+		if (!pindian) continue;
+		if (pindian->from_number > pindian->to_number)
+			room->broadcastSkillInvoke("zhiba",3,sunce);
+		else {
+			room->broadcastSkillInvoke("zhiba",2,sunce);
+			if (pindian->to->isAlive()) {
+				DummyCard *dummy = new DummyCard();
+				int from_card_id = pindian->from_card->getEffectiveId();
+				int to_card_id = pindian->to_card->getEffectiveId();
+				if (room->getCardPlace(from_card_id) == Player::DiscardPile)
+					dummy->addSubcard(from_card_id);
+				if (room->getCardPlace(to_card_id) == Player::DiscardPile && from_card_id != to_card_id)
+					dummy->addSubcard(to_card_id);
+				if (dummy->subcardsLength()>0 && room->askForChoice(pindian->to, "zhiba_pindian_obtain", "obtainPindianCards+reject") != "reject")
+					pindian->to->obtainCard(dummy);
+				delete dummy;
+			}
+		}
+	}
+	room->getThread()->trigger(CardFinished, room, card_use.from, data);
+	card_use = data.value<CardUseStruct>();
 }
 
 class ZhibaPindian : public ZeroCardViewAsSkill
@@ -562,16 +544,15 @@ public:
         return shouldBeVisible(player) && player->canPindian() && hasTarget(player);
     }
 
-    bool shouldBeVisible(const Player *Self) const
+    bool shouldBeVisible(const Player *player) const
     {
-        return Self && Self->getKingdom() == "wu";
+        return player && player->getKingdom() == "wu";
     }
 
     bool hasTarget(const Player *player) const
     {
-        QList<const Player *> as = player->getAliveSiblings();
-        foreach (const Player *p, as) {
-            if (p->hasLordSkill("zhiba") && !p->hasFlag("ZhibaInvoked"))
+        foreach (const Player *p, player->getAliveSiblings()) {
+            if (p->hasLordSkill("zhiba") && player->usedTimes("ZhibaCard")<1)
                 return true;
         }
         return false;
@@ -588,62 +569,37 @@ class Zhiba : public TriggerSkill
 public:
     Zhiba() : TriggerSkill("zhiba$")
     {
-        events << GameStart << EventAcquireSkill << EventLoseSkill << EventPhaseChanging;
+        events << EventPhaseStart << EventPhaseEnd << EventAcquireSkill;
     }
-
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target&&target->isAlive();
     }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
-        if ((triggerEvent == GameStart && player->isLord())
-            || (triggerEvent == EventAcquireSkill && data.toString() == "zhiba")) {
-            QList<ServerPlayer *> lords;
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasLordSkill(this))
-                    lords << p;
-            }
-            if (lords.isEmpty()) return false;
-
-            QList<ServerPlayer *> players;
-            if (lords.length() > 1)
-                players = room->getAlivePlayers();
-            else
-                players = room->getOtherPlayers(lords.first());
-            foreach (ServerPlayer *p, players) {
-                if (!p->hasSkill("zhiba_pindian"))
-                    room->attachSkillToPlayer(p, "zhiba_pindian");
-            }
-        } else if (triggerEvent == EventLoseSkill && data.toString() == "zhiba") {
-            QList<ServerPlayer *> lords;
-            foreach (ServerPlayer *p, room->getAlivePlayers()) {
-                if (p->hasLordSkill(this))
-                    lords << p;
-            }
-            if (lords.length() > 2) return false;
-
-            QList<ServerPlayer *> players;
-            if (lords.isEmpty())
-                players = room->getAlivePlayers();
-            else
-                players << lords.first();
-            foreach (ServerPlayer *p, players) {
-                if (p->hasSkill("zhiba_pindian"))
-                    room->detachSkillFromPlayer(p, "zhiba_pindian", true);
-            }
-        } else if (triggerEvent == EventPhaseChanging) {
-            PhaseChangeStruct phase_change = data.value<PhaseChangeStruct>();
-            if (phase_change.from != Player::Play)
-                return false;
-            QList<ServerPlayer *> players = room->getOtherPlayers(player);
-            foreach (ServerPlayer *p, players) {
-                if (p->hasFlag("ZhibaInvoked"))
-                    room->setPlayerFlag(p, "-ZhibaInvoked");
-            }
-        }
-
+        if (triggerEvent == EventAcquireSkill&&player->hasLordSkill(this,true)) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getPhase()==Player::Play&&!p->hasSkill("zhiba_pindian",true)){
+					room->attachSkillToPlayer(p, "zhiba_pindian");
+				}
+			}
+		}else if(player->getPhase()!=Player::Play)
+			return false;
+        if (triggerEvent == EventPhaseStart) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasLordSkill(this,true)){
+					room->attachSkillToPlayer(player, "zhiba_pindian");
+					break;
+				}
+			}
+        }else{
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasFlag("ZhibaInvoked"))
+					room->setPlayerFlag(p, "-ZhibaInvoked");
+			}
+			if (player->hasSkill("zhiba_pindian",true))
+				room->detachSkillFromPlayer(player, "zhiba_pindian", true);
+		}
         return false;
     }
 };
@@ -657,11 +613,11 @@ bool TiaoxinCard::targetFilter(const QList<const Player *> &targets, const Playe
     return targets.isEmpty() && to_select->inMyAttackRange(Self);
 }
 
-void TiaoxinCard::onEffect(const CardEffectStruct &effect) const
+void TiaoxinCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     bool use_slash = false;
-    if (effect.to->canSlash(effect.from, NULL, false))
+    if (effect.to->canSlash(effect.from, nullptr, false))
         use_slash = room->askForUseSlashTo(effect.to, effect.from, "@tiaoxin-slash:" + effect.from->objectName());
     if (!use_slash && effect.from->canDiscard(effect.to, "he"))
         room->throwCard(room->askForCardChosen(effect.from, effect.to, "he", "tiaoxin", false, Card::MethodDiscard), effect.to, effect.from);
@@ -703,31 +659,31 @@ public:
     Zhiji() : PhaseChangeSkill("zhiji")
     {
         frequency = Wake;
+		waked_skills = "guanxing";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->isKongcheng()) {
-            LogMessage log;
-            log.type = "#ZhijiWake";
-            log.from = player;
-            log.arg = objectName();
-            room->sendLog(log);
-            return true;
-        }
-        return false;
+        return player && player->isAlive() &&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
     }
 
     bool onPhaseChange(ServerPlayer *jiangwei, Room *room) const
     {
+        if (jiangwei->isKongcheng()) {
+            LogMessage log;
+            log.type = "#ZhijiWake";
+            log.from = jiangwei;
+            log.arg = objectName();
+            room->sendLog(log);
+        }else if(!jiangwei->canWake(objectName()))
+			return false;
+        room->broadcastSkillInvoke(objectName());
         room->notifySkillInvoked(jiangwei, objectName());
 
-        room->broadcastSkillInvoke(objectName());
         //room->doLightbox("$ZhijiAnimate", 4000);
 
-        room->doSuperLightbox("jiangwei", "zhiji");
+        room->doSuperLightbox(jiangwei, "zhiji");
 
         room->setPlayerMark(jiangwei, "zhiji", 1);
         if (room->changeMaxHpForAwakenSkill(jiangwei, -1, objectName())) {
@@ -735,8 +691,7 @@ public:
                 room->recover(jiangwei, RecoverStruct("zhiji", jiangwei));
             else
                 room->drawCards(jiangwei, 2, objectName());
-            if (jiangwei->getMark("zhiji") == 1)
-                room->acquireSkill(jiangwei, "guanxing");
+            room->acquireSkill(jiangwei, "guanxing");
         }
 
         return false;
@@ -757,15 +712,15 @@ bool ZhijianCard::targetFilter(const QList<const Player *> &targets, const Playe
     const Card *card = Sanguosha->getCard(subcards.first());
     const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
     int equip_index = static_cast<int>(equip->location());
-    return to_select->getEquip(equip_index) == NULL && !Self->isProhibited(to_select, card);
+    return to_select->getEquip(equip_index) == nullptr && !Self->isProhibited(to_select, card);
 }
 
-void ZhijianCard::onEffect(const CardEffectStruct &effect) const
+void ZhijianCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *erzhang = effect.from;
     erzhang->getRoom()->moveCardTo(this, erzhang, effect.to, Player::PlaceEquip,
         CardMoveReason(CardMoveReason::S_REASON_PUT,
-        erzhang->objectName(), "zhijian", QString()));
+        erzhang->objectName(), "zhijian", ""));
 
     LogMessage log;
     log.type = "$ZhijianEquip";
@@ -815,7 +770,7 @@ public:
     bool viewFilter(const Card *to_select) const
     {
         QStringList l = Self->property("guzheng_toget").toString().split("+");
-        QList<int> li = StringList2IntList(l);
+        QList<int> li = ListS2I(l);
         return li.contains(to_select->getId());
     }
 
@@ -832,43 +787,53 @@ class Guzheng : public TriggerSkill
 public:
     Guzheng() : TriggerSkill("guzheng")
     {
-        events << CardsMoveOneTime << EventPhaseEnd << EventPhaseChanging;
+        events << CardsMoveOneTime << EventPhaseEnd;
         view_as_skill = new GuzhengVS;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == CardsMoveOneTime && TriggerSkill::triggerable(player)) {
-            ServerPlayer *current = room->getCurrent();
+        if (triggerEvent == CardsMoveOneTime&&player->getPhase()==Player::Discard) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-
-            if (!current || player == current || current->getPhase() != Player::Discard)
-                return false;
-
-            QVariantList guzhengToGet = player->tag["GuzhengToGet"].toList();
-            QVariantList guzhengOther = player->tag["GuzhengOther"].toList();
-
             if ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
+				QVariantList guzhengToGet = room->getTag("GuzhengToGet").toList();
                 int i = 0;
                 foreach (int card_id, move.card_ids) {
-                    if (move.from == current && move.from_places[i] == Player::PlaceHand)
+                    if (move.from_places[i] == Player::PlaceHand)
                         guzhengToGet << card_id;
-                    else if (!guzhengToGet.contains(card_id))
-                        guzhengOther << card_id;
                     i++;
                 }
+				room->setTag("GuzhengToGet",guzhengToGet);
             }
-
-            player->tag["GuzhengToGet"] = guzhengToGet;
-            player->tag["GuzhengOther"] = guzhengOther;
         } else if (triggerEvent == EventPhaseEnd && player->getPhase() == Player::Discard) {
-            ServerPlayer *erzhang = room->findPlayerBySkillName(objectName());
-            if (erzhang == NULL)
+            QVariantList lids = room->getTag("GuzhengToGet").toList();
+			if(lids.isEmpty()) return false;
+			room->removeTag("GuzhengToGet");
+			QList<int>ids,ids2 = ListV2I(lids);
+            foreach (int id, room->getDiscardPile()) {
+				if(ids2.contains(id)) ids << id;
+			}
+			if(ids.isEmpty()||player->isDead()) return false;
+			lids = ListI2V(ids);
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				p->tag["GuzhengToGet"] = lids;
+				if(p->isAlive()&&p->hasSkill(objectName())&&p->askForSkillInvoke(objectName()+"$-1",player)){
+					room->fillAG(ids,p);
+					int id = room->askForAG(p,ids,false,objectName(),"@guzheng:" + player->objectName());
+					room->clearAG(p);
+					ids.removeOne(id);
+					room->obtainCard(player,id);
+					p->obtainCard(dummyCard(ids));
+					break;
+				}
+			}
+			/*ServerPlayer *erzhang = room->findPlayerBySkillName(objectName());
+            if (erzhang == nullptr)
                 return false;
 
             QVariantList guzheng_cardsToGet = erzhang->tag["GuzhengToGet"].toList();
@@ -898,15 +863,15 @@ public:
 
             QList<int> cards = cardsToGet + cardsOther;
 
-            QString cardsList = IntList2StringList(cards).join("+");
+            QString cardsList = ListI2S(cards).join("+");
             room->setPlayerProperty(erzhang, "guzheng_allCards", cardsList);
-            QString toGetList = IntList2StringList(cardsToGet).join("+");
+            QString toGetList = ListI2S(cardsToGet).join("+");
             room->setPlayerProperty(erzhang, "guzheng_toget", toGetList);
 
             erzhang->tag.remove("guzheng_card");
             room->setPlayerFlag(erzhang, "guzheng_InTempMoving");
             CardMoveReason r(CardMoveReason::S_REASON_UNKNOWN, erzhang->objectName());
-            CardsMoveStruct fake_move(cards, NULL, erzhang, Player::DiscardPile, Player::PlaceHand, r);
+            CardsMoveStruct fake_move(cards, nullptr, erzhang, Player::DiscardPile, Player::PlaceHand, r);
             QList<CardsMoveStruct> moves;
             moves << fake_move;
             QList<ServerPlayer *> _erzhang;
@@ -914,7 +879,7 @@ public:
             room->notifyMoveCards(true, moves, true, _erzhang);
             room->notifyMoveCards(false, moves, true, _erzhang);
             bool invoke = room->askForUseCard(erzhang, "@@guzheng", "@guzheng:" + player->objectName(), -1, Card::MethodNone);
-            CardsMoveStruct fake_move2(cards, erzhang, NULL, Player::PlaceHand, Player::DiscardPile, r);
+            CardsMoveStruct fake_move2(cards, erzhang, nullptr, Player::PlaceHand, Player::DiscardPile, r);
             QList<CardsMoveStruct> moves2;
             moves2 << fake_move2;
             room->notifyMoveCards(true, moves2, true, _erzhang);
@@ -931,18 +896,8 @@ public:
                     room->obtainCard(erzhang, dummy);
                     delete dummy;
                 }
-            }
-        } else if (triggerEvent == EventPhaseChanging) {
-            PhaseChangeStruct change = data.value<PhaseChangeStruct>();
-            if (change.to == Player::Discard) {
-                ServerPlayer *erzhang = room->findPlayerBySkillName(objectName());
-                if (erzhang == NULL)
-                    return false;
-                erzhang->tag.remove("GuzhengToGet");
-                erzhang->tag.remove("GuzhengOther");
-            }
+            }*/
         }
-
         return false;
     }
 };
@@ -981,6 +936,7 @@ public:
 
 FangquanCard::FangquanCard()
 {
+	mute = true;
 }
 
 bool FangquanCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -988,7 +944,7 @@ bool FangquanCard::targetFilter(const QList<const Player *> &targets, const Play
     return targets.isEmpty() && to_select != Self;
 }
 
-void FangquanCard::onEffect(const CardEffectStruct &effect) const
+void FangquanCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     ServerPlayer *liushan = effect.from, *player = effect.to;
@@ -1030,15 +986,13 @@ public:
 
     int getPriority(TriggerEvent triggerEvent) const
     {
-        if (triggerEvent == EventPhaseStart)
-            return 1;
-        else
-            return TriggerSkill::getPriority(triggerEvent);
+        if (triggerEvent == EventPhaseStart) return 1;
+        return TriggerSkill::getPriority(triggerEvent);
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *liushan, QVariant &data) const
@@ -1047,12 +1001,11 @@ public:
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             switch (change.to) {
             case Player::Play: {
-                bool invoked = false;
                 if (!TriggerSkill::triggerable(liushan) || liushan->isSkipped(Player::Play))
                     return false;
-                invoked = liushan->askForSkillInvoke(this);
-                if (invoked) {
+                if (liushan->askForSkillInvoke(this)) {
                     liushan->setFlags(objectName());
+                    liushan->peiyin(this);
                     liushan->skip(Player::Play, true);
                 }
                 break;
@@ -1087,52 +1040,37 @@ public:
     Ruoyu() : PhaseChangeSkill("ruoyu$")
     {
         frequency = Wake;
+		waked_skills = "jijiang";
     }
 
-    bool canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *room) const
+    bool triggerable(const ServerPlayer *player) const
     {
-        if (!player->hasLordSkill(this) || player->getPhase() != Player::Start || player->getMark(objectName()) > 0) return false;
-        if (player->canWake(objectName())) return true;
-        if (player->isLowestHpPlayer()) {
-            LogMessage log;
-            log.type = "#RuoyuWake";
-            log.from = player;
-            log.arg = QString::number(player->getHp());
-            log.arg2 = objectName();
-            room->sendLog(log);
-            return true;
-        }
-        return false;
-    }
-
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL && target->hasLordSkill("ruoyu") && target->isAlive();
+        return player && player->isAlive()&&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasLordSkill(this);
     }
 
     bool onPhaseChange(ServerPlayer *liushan, Room *room) const
     {
-        room->notifySkillInvoked(liushan, objectName());
-        if (liushan->isWeidi()) {
+        if (liushan->isLowestHpPlayer()) {
+            LogMessage log;
+            log.type = "#RuoyuWake";
+            log.from = liushan;
+            log.arg = QString::number(liushan->getHp());
+            log.arg2 = objectName();
+            room->sendLog(log);
+        }else if(!liushan->canWake(objectName()))
+			return false;
+        if (liushan->isWeidi())
             room->broadcastSkillInvoke("weidi");
-            QString generalName = "yuanshu";
-            if (liushan->getGeneralName() == "tw_yuanshu" || (liushan->getGeneral2() != NULL && liushan->getGeneral2Name() == "tw_yuanshu"))
-                generalName = "tw_yuanshu";
-
-            room->doSuperLightbox(generalName, "ruoyu");
-        } else {
+        else
             room->broadcastSkillInvoke(objectName());
-            QString _liushan = "liushan";
-            if (liushan->isJieGeneral())
-                _liushan = "mobile_liushan";
-            room->doSuperLightbox(_liushan, "ruoyu");
-        }
+        room->notifySkillInvoked(liushan, objectName());
+		room->doSuperLightbox(liushan, "ruoyu");
 
         room->setPlayerMark(liushan, "ruoyu", 1);
         if (room->changeMaxHpForAwakenSkill(liushan, 1, objectName())) {
             room->recover(liushan, RecoverStruct("ruoyu", liushan));
-            if (liushan->getMark("ruoyu") == 1 && liushan->isLord())
-                room->acquireSkill(liushan, "jijiang");
+            room->acquireSkill(liushan, "jijiang");
         }
         return false;
     }
@@ -1161,33 +1099,28 @@ public:
     static void AcquireGenerals(ServerPlayer *zuoci, int n)
     {
         Room *room = zuoci->getRoom();
-        QVariantList huashens = zuoci->tag["Huashens"].toList();
         QStringList list = GetAvailableGenerals(zuoci);
-        qShuffle(list);
         if (list.isEmpty()) return;
+        qShuffle(list);
         n = qMin(n, list.length());
+        QStringList huashens = zuoci->property("Huashens").toString().split("+");
+		if(zuoci->property("Huashens").toString().isEmpty()) huashens.clear();
 
         QStringList acquired = list.mid(0, n);
         foreach (QString name, acquired) {
             huashens << name;
             const General *general = Sanguosha->getGeneral(name);
             if (general) {
-                foreach (const TriggerSkill *skill, general->getTriggerSkills()) {
-                    if (skill->isVisible())
-                        room->getThread()->addTriggerSkill(skill);
-                }
+                foreach (const TriggerSkill *skill, general->getTriggerSkills())
+                    room->getThread()->addTriggerSkill(skill);
             }
         }
-        zuoci->tag["Huashens"] = huashens;
+		room->setPlayerProperty(zuoci,"Huashens",huashens.join("+"));
 
         QStringList hidden;
         for (int i = 0; i < n; i++) hidden << "unknown";
-        foreach (ServerPlayer *p, room->getAllPlayers()) {
-            if (p == zuoci)
-                room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), acquired.join(":"), QList<ServerPlayer *>() << p);
-            else
-                room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), hidden.join(":"), QList<ServerPlayer *>() << p);
-        }
+		room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), hidden.join(":"), room->getOtherPlayers(zuoci));
+		room->doAnimate(QSanProtocol::S_ANIMATE_HUASHEN, zuoci->objectName(), acquired.join(":"), QList<ServerPlayer *>() << zuoci);
 
         LogMessage log;
         log.type = "#GetHuashen";
@@ -1196,45 +1129,44 @@ public:
         log.arg2 = QString::number(huashens.length());
         room->sendLog(log);
 
-        LogMessage log2;
-        log2.type = "#GetHuashenDetail";
-        log2.from = zuoci;
-        log2.arg = acquired.join("\\, \\");
-        room->sendLog(log2, zuoci);
+        log.type = "#GetHuashenDetail";
+        log.arg = acquired.join("\\, \\");
+        room->sendLog(log, zuoci);
 
         room->setPlayerMark(zuoci, "@huashen", huashens.length());
     }
 
     static QStringList GetAvailableGenerals(ServerPlayer *zuoci)
     {
-        QSet<QString> all = Sanguosha->getLimitedGeneralNames().toSet();
+        QStringList all = Sanguosha->getLimitedGeneralNames();
         Room *room = zuoci->getRoom();
         if (room->getMode() == "06_XMode") {
             foreach(ServerPlayer *p, room->getAlivePlayers())
-                all.subtract(p->tag["XModeBackup"].toStringList().toSet());
+                all << p->tag["XModeBackup"].toStringList();
         } else if (room->getMode() == "02_1v1") {
             foreach(ServerPlayer *p, room->getAlivePlayers())
-                all.subtract(p->tag["1v1Arrange"].toStringList().toSet());
+                all << p->tag["1v1Arrange"].toStringList();
         }
         QSet<QString> huashen_set, room_set;
-        QVariantList huashens = zuoci->tag["Huashens"].toList();
-        foreach(QVariant huashen, huashens)
-            huashen_set << huashen.toString();
+        foreach(QString huashen, zuoci->property("Huashens").toString().split("+")){
+			if(huashen.isEmpty()) continue;
+            huashen_set << huashen;
+		}
         foreach (ServerPlayer *player, room->getAlivePlayers()) {
-            QString name = player->getGeneralName();
+            QString name = player->getGeneralName();/*
             if (Sanguosha->isGeneralHidden(name)) {
                 QString fname = Sanguosha->findConvertFrom(name);
                 if (!fname.isEmpty()) name = fname;
-            }
+            }*/
             room_set << name;
 
             if (!player->getGeneral2()) continue;
 
-            name = player->getGeneral2Name();
+            name = player->getGeneral2Name();/*
             if (Sanguosha->isGeneralHidden(name)) {
                 QString fname = Sanguosha->findConvertFrom(name);
                 if (!fname.isEmpty()) name = fname;
-            }
+            }*/
             room_set << name;
         }
 
@@ -1242,75 +1174,58 @@ public:
         if (banned.isEmpty()) {
             banned << "zuoci" << "guzhielai" << "dengshizai" << "yt_caochong" << "jiangboyue" << "ol_zuoci";
         }
-
-        return (all - banned - huashen_set - room_set).toList();
+        return (QSet<QString>(all.begin(), all.end()) - banned - huashen_set - room_set).values();
     }
 
     static void SelectSkill(ServerPlayer *zuoci)
     {
         Room *room = zuoci->getRoom();
-        playAudioEffect(zuoci, "huashen");
-        QStringList ac_dt_list;
 
+        QStringList huashens = zuoci->property("Huashens").toString().split("+");
+		if(zuoci->property("Huashens").toString().isEmpty()) huashens.clear();
+        if (huashens.isEmpty()) return;
+        QStringList ac_dt_list;
         QString huashen_skill = zuoci->tag["HuashenSkill"].toString();
         if (!huashen_skill.isEmpty())
             ac_dt_list.append("-" + huashen_skill);
 
-        QVariantList huashens = zuoci->tag["Huashens"].toList();
-        if (huashens.isEmpty()) return;
-
-        QStringList huashen_generals;
-        foreach(QVariant huashen, huashens)
-            huashen_generals << huashen.toString();
-
-        QStringList skill_names;
         QString skill_name;
-        const General *general = NULL;
+        QStringList skill_names;
+        const General *general = nullptr;
         AI* ai = zuoci->getAI();
         if (ai) {
             QHash<QString, const General *> hash;
-            foreach (QString general_name, huashen_generals) {
+            foreach (QString general_name, huashens) {
                 const General *general = Sanguosha->getGeneral(general_name);
                 foreach (const Skill *skill, general->getVisibleSkillList()) {
                     if (skill->isLordSkill()
-                        //|| skill->getFrequency() == Skill::Limited
                         || skill->isLimitedSkill()
                         || skill->getFrequency() == Skill::Wake)
                         continue;
-
-                    if (!skill_names.contains(skill->objectName())) {
-                        hash[skill->objectName()] = general;
-                        skill_names << skill->objectName();
-                    }
+					hash[skill->objectName()] = general;
+					skill_names << skill->objectName();
                 }
             }
             if (skill_names.isEmpty()) return;
             skill_name = ai->askForChoice("huashen", skill_names.join("+"), QVariant());
             general = hash[skill_name];
-            Q_ASSERT(general != NULL);
         } else {
-            QString general_name = room->askForGeneral(zuoci, huashen_generals);
+            QString general_name = room->askForGeneral(zuoci, huashens);
             general = Sanguosha->getGeneral(general_name);
 
             foreach (const Skill *skill, general->getVisibleSkillList()) {
                 if (skill->isLordSkill()
-                    //|| skill->getFrequency() == Skill::Limited
                     || skill->isLimitedSkill()
                     || skill->getFrequency() == Skill::Wake)
                     continue;
-
                 skill_names << skill->objectName();
             }
-
-            if (!skill_names.isEmpty())
-                skill_name = room->askForChoice(zuoci, "huashen", skill_names.join("+"));
+            if (skill_names.isEmpty()) return;
+            skill_name = room->askForChoice(zuoci, "huashen", skill_names.join("+"));
         }
-        //Q_ASSERT(!skill_name.isNull() && !skill_name.isEmpty());
 
         QString kingdom = general->getKingdom();
-        QStringList kingdoms = general->getKingdoms().split("+");
-        if (kingdoms.length() > 1) {
-            kingdoms.removeOne("god");
+        if (general->getKingdoms().contains("+")) {
             room->setPlayerProperty(zuoci, "kingdom", room->askForKingdom(zuoci, general->objectName() + "_ChooseKingdom"));
         } else if (zuoci->getKingdom() != kingdom) {
             if (kingdom == "god")
@@ -1325,15 +1240,15 @@ public:
         arg << QSanProtocol::S_GAME_EVENT_HUASHEN << zuoci->objectName() << general->objectName() << skill_name;
         room->doBroadcastNotify(QSanProtocol::S_COMMAND_LOG_EVENT, arg);
 
+        ac_dt_list.append(skill_name);
         zuoci->tag["HuashenSkill"] = skill_name;
-        if (!skill_name.isEmpty())
-            ac_dt_list.append(skill_name);
         room->handleAcquireDetachSkills(zuoci, ac_dt_list, true);
     }
 
     void onGameStart(ServerPlayer *zuoci) const
     {
-        zuoci->getRoom()->notifySkillInvoked(zuoci, "huashen");
+        playAudioEffect(zuoci, objectName());
+        zuoci->getRoom()->sendCompulsoryTriggerLog(zuoci, objectName());
         AcquireGenerals(zuoci, 2);
         SelectSkill(zuoci);
     }
@@ -1342,7 +1257,7 @@ public:
     {
         static HuashenDialog *dialog;
 
-        if (dialog == NULL)
+        if (dialog == nullptr)
             dialog = new HuashenDialog;
 
         return dialog;
@@ -1356,10 +1271,9 @@ HuashenDialog::HuashenDialog()
 
 void HuashenDialog::popup()
 {
-    QVariantList huashen_list = Self->tag["Huashens"].toList();
     QList<const General *> huashens;
-    foreach(QVariant huashen, huashen_list)
-        huashens << Sanguosha->getGeneral(huashen.toString());
+    foreach(QString huashen, Self->property("Huashens").toString().split("+"))
+        huashens << Sanguosha->getGeneral(huashen);
 
     fillGenerals(huashens);
     show();
@@ -1407,7 +1321,7 @@ public:
         QString huashen_skill = player->tag["HuashenSkill"].toString();
         if (!huashen_skill.isEmpty())
             room->detachSkillFromPlayer(player, huashen_skill, false, true);
-        player->tag.remove("Huashens");
+		room->setPlayerProperty(player,"Huashens","");
         room->setPlayerMark(player, "@huashen", 0);
     }
 };
@@ -1429,6 +1343,945 @@ public:
     }
 };
 
+class Renjie : public TriggerSkill
+{
+public:
+    Renjie() : TriggerSkill("renjie")
+    {
+        events << Damaged << CardsMoveOneTime;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == CardsMoveOneTime) {
+            if (player->getPhase() == Player::Discard) {
+                CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+                if (move.from == player && (move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD) {
+                    int n = move.card_ids.length();
+                    if (n > 0) {
+                        room->broadcastSkillInvoke(objectName());
+                        room->notifySkillInvoked(player, objectName());
+                        player->gainMark("&bear", n);
+                    }
+                }
+            }
+        } else if (triggerEvent == Damaged) {
+            room->broadcastSkillInvoke(objectName());
+            room->notifySkillInvoked(player, objectName());
+            DamageStruct damage = data.value<DamageStruct>();
+            player->gainMark("&bear", damage.damage);
+        }
+
+        return false;
+    }
+};
+
+class Baiyin : public PhaseChangeSkill
+{
+public:
+    Baiyin() : PhaseChangeSkill("baiyin")
+    {
+        frequency = Wake;
+        waked_skills = "jilve";
+    }
+
+    bool triggerable(const ServerPlayer *player) const
+    {
+        return player && player->isAlive() &&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
+    }
+
+    bool onPhaseChange(ServerPlayer *shensimayi, Room *room) const
+    {
+        if (shensimayi->getMark("&bear") >= 4) {
+            LogMessage log;
+            log.type = "#BaiyinWake";
+            log.from = shensimayi;
+            log.arg = QString::number(shensimayi->getMark("&bear"));
+            room->sendLog(log);
+        }else if(!shensimayi->canWake("baiyin"))
+			return false;
+        room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(shensimayi, objectName());
+        //room->doLightbox("$BaiyinAnimate");
+        room->doSuperLightbox(shensimayi, "baiyin");
+
+        room->setPlayerMark(shensimayi, "baiyin", 1);
+        if (room->changeMaxHpForAwakenSkill(shensimayi, -1, objectName()))
+            room->acquireSkill(shensimayi, "jilve");
+
+        return false;
+    }
+};
+
+JilveCard::JilveCard()
+{
+    target_fixed = true;
+    mute = true;
+}
+
+void JilveCard::onUse(Room *room, CardUseStruct &card_use) const
+{
+    ServerPlayer *shensimayi = card_use.from;
+
+    QStringList choices;/*
+    if (!shensimayi->hasFlag("JilveZhiheng") &&shensimayi->canDiscard(shensimayi, "he")) {
+        if (Sanguosha->getSkill("zhiheng"))
+            choices << "zhiheng";
+        if (Sanguosha->getSkill("tenyearzhiheng"))
+            choices << "jilve_tenyearzhiheng";
+        if (Sanguosha->getSkill("mobilemouzhiheng"))
+            choices << "jilve_mobilemouzhiheng";
+    }
+    if (!shensimayi->hasFlag("JilveWansha")) {
+        if (Sanguosha->getSkill("wansha"))
+            choices << "wansha";
+        if (Sanguosha->getSkill("olwansha"))
+            choices << "jilve_olwansha";
+    }*/
+	foreach(QString s, Sanguosha->getSkillNames()){
+		if(s.endsWith("zhiheng")&&!s.contains("#")&&!shensimayi->hasFlag("JilveZhiheng")&&shensimayi->canDiscard(shensimayi, "he")){
+			const ViewAsSkill* zhiheng = Sanguosha->getViewAsSkill(s);
+			if(zhiheng&&zhiheng->isEnabledAtResponse(shensimayi,"@"+s))
+				choices << s;
+		}
+		if(s.endsWith("wansha")&&!s.contains("#")&&!shensimayi->hasFlag("JilveWansha")){
+			const TriggerSkill* wansha = Sanguosha->getTriggerSkill(s);
+			if(wansha&&wansha->hasEvent(Dying))
+				choices << s;
+		}
+	}
+    if (choices.isEmpty())
+        return;
+    choices << "cancel";
+
+    QString choice = room->askForChoice(shensimayi, "jilve", choices.join("+"));
+    if (choice == "cancel") {
+        room->addPlayerHistory(shensimayi, "JilveCard", -1);
+        return;
+    }
+    room->notifySkillInvoked(shensimayi, "jilve");
+    shensimayi->loseMark("&bear");
+
+    if (choice.contains("wansha")) {
+        shensimayi->tag["JilveWansha"] = choice;
+        room->setPlayerFlag(shensimayi, "JilveWansha");
+        room->acquireSkill(shensimayi, choice);
+    } else {
+        room->setPlayerFlag(shensimayi, "JilveZhiheng");
+        room->askForUseCard(shensimayi, "@@"+choice, "@jilve-zhiheng", -1, Card::MethodDiscard);
+    }
+}
+
+class JilveViewAsSkill : public ZeroCardViewAsSkill
+{
+public: // wansha & zhiheng & tenyearzhiheng
+    JilveViewAsSkill() : ZeroCardViewAsSkill("jilve")
+    {
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->usedTimes("JilveCard") < 2 && player->getMark("&bear") > 0;
+    }
+
+    const Card *viewAs() const
+    {
+        return new JilveCard;
+    }
+};
+
+class Jilve : public TriggerSkill
+{
+public:
+    Jilve() : TriggerSkill("jilve")
+    {
+        events << CardUsed // JiZhi TenyearJizhi
+            << AskForRetrial // GuiCai
+            << Damaged; // FangZhu
+        view_as_skill = new JilveViewAsSkill;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return TriggerSkill::triggerable(target) && target->getMark("&bear") > 0;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        player->setMark("JilveEvent", (int)triggerEvent);
+        try {
+            if (triggerEvent == CardUsed) {
+                CardUseStruct use = data.value<CardUseStruct>();
+                if (use.card && use.card->getTypeId() == Card::TypeTrick) {
+					QStringList skills;
+					const TriggerSkill *jizhi;
+					foreach(QString s, Sanguosha->getSkillNames()){
+						if(s.endsWith("jizhi")&&!s.contains("#")){
+							jizhi = Sanguosha->getTriggerSkill(s);
+							if(jizhi&&jizhi->hasEvent(triggerEvent))
+								skills << s;
+						}
+					}
+					if (!skills.isEmpty() && player->askForSkillInvoke("jilve_jizhi", data)) {
+						room->notifySkillInvoked(player, objectName());
+						player->loseMark("&bear");
+						jizhi = Sanguosha->getTriggerSkill(room->askForChoice(player, "_jilve", skills.join("+")));
+						jizhi->trigger(triggerEvent, room, player, data);
+					}
+                }
+            } else if (triggerEvent == AskForRetrial) {
+                QStringList skills;
+				const TriggerSkill *guicai;
+				foreach(QString s, Sanguosha->getSkillNames()){
+					if(s.endsWith("guicai")&&!s.contains("#")){
+						guicai = Sanguosha->getTriggerSkill(s);
+						if(guicai&&guicai->hasEvent(triggerEvent))
+							skills << s;
+					}
+				}
+                if (!skills.isEmpty() && player->askForSkillInvoke("jilve_guicai", data)) {
+                    room->notifySkillInvoked(player, objectName());
+                    player->loseMark("&bear");
+					guicai = Sanguosha->getTriggerSkill(room->askForChoice(player, "_jilve", skills.join("+")));
+                    guicai->trigger(triggerEvent, room, player, data);
+                }
+            } else if (triggerEvent == Damaged) {
+                QStringList skills;
+				const TriggerSkill *fangzhu;
+				foreach(QString s, Sanguosha->getSkillNames()){
+					if(s.endsWith("fangzhu")&&!s.contains("#")){
+						fangzhu = Sanguosha->getTriggerSkill(s);
+						if(fangzhu&&fangzhu->hasEvent(triggerEvent))
+							skills << s;
+					}
+				}
+                if (!skills.isEmpty() && player->askForSkillInvoke("jilve_fangzhu", data)) {
+                    room->notifySkillInvoked(player, objectName());
+                    player->loseMark("&bear");
+					fangzhu = Sanguosha->getTriggerSkill(room->askForChoice(player, "_jilve", skills.join("+")));
+                    fangzhu->trigger(triggerEvent, room, player, data);
+                }
+            }
+            player->setMark("JilveEvent", 0);
+        }
+        catch (TriggerEvent triggerEvent) {
+            if (triggerEvent == StageChange || triggerEvent == TurnBroken)
+                player->setMark("JilveEvent", 0);
+            throw triggerEvent;
+        }
+
+        return false;
+    }
+};
+
+class JilveClear : public TriggerSkill
+{
+public:
+    JilveClear() : TriggerSkill("#jilve-clear")
+    {
+        events << EventPhaseChanging;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target && target->hasFlag("JilveWansha");
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *target, QVariant &data) const
+    {
+        PhaseChangeStruct change = data.value<PhaseChangeStruct>();
+        if (change.to != Player::NotActive) return false;
+        QString wansha = target->tag["JilveWansha"].toString();
+        if (wansha.isEmpty()) return false;
+        room->detachSkillFromPlayer(target, wansha, false, true);
+        return false;
+    }
+};
+
+class LianpoCount : public TriggerSkill
+{
+public:
+    LianpoCount() : TriggerSkill("#lianpo-count")
+    {
+        events << Death << EventPhaseStart;
+        global = true;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == Death) {
+            DeathStruct death = data.value<DeathStruct>();
+            if (death.damage&&death.damage->from==player) {
+                player->addMark("lianpoBf");
+            }
+        }else if (player->getPhase() == Player::RoundStart){
+            foreach(ServerPlayer *p, room->getAlivePlayers())
+				p->setMark("lianpoBf",0);
+		}
+        return false;
+    }
+};
+
+class Lianpo : public PhaseChangeSkill
+{
+public:
+    Lianpo() : PhaseChangeSkill("lianpo")
+    {
+        frequency = Frequent;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != nullptr;
+    }
+
+    bool onPhaseChange(ServerPlayer *player, Room *room) const
+    {
+        if (player->getPhase() == Player::NotActive) {
+            foreach(ServerPlayer *p, room->getAllPlayers()){
+				if(p->getMark("lianpoBf")>0&&p->hasSkill(objectName())&&p->askForSkillInvoke(this)){
+					room->broadcastSkillInvoke(objectName());/*
+
+					LogMessage log;
+					log.type = "#LianpoCanInvoke";
+					log.from = p;
+					log.arg = QString::number(p->getMark("lianpo"));
+					log.arg2 = objectName();
+					room->sendLog(log);*/
+
+					p->gainAnExtraTurn();
+				}
+			}
+        }
+        return false;
+    }
+};
+
+class Juejing : public DrawCardsSkill
+{
+public:
+    Juejing() : DrawCardsSkill("#juejing-draw")
+    {
+        frequency = Compulsory;
+    }
+
+    int getDrawNum(ServerPlayer *player, int n) const
+    {
+        if (player->isWounded() && player->hasSkill("juejing")) {
+            Room *room = player->getRoom();
+            room->broadcastSkillInvoke("juejing");
+
+            LogMessage log;
+            log.type = "#YongsiGood";
+            log.from = player;
+            log.arg = QString::number(player->getLostHp());
+            log.arg2 = "juejing";
+            room->sendLog(log);
+            room->notifySkillInvoked(player, "juejing");
+        }
+        return n + player->getLostHp();
+    }
+};
+
+class JuejingKeep : public MaxCardsSkill
+{
+public:
+    JuejingKeep() : MaxCardsSkill("juejing")
+    {
+    }
+
+    int getExtra(const Player *target) const
+    {
+        if (target->hasSkill(objectName()))
+            return 2;
+        return 0;
+    }
+};
+
+Longhun::Longhun() : ViewAsSkill("longhun")
+{
+    response_or_use = true;
+}
+
+bool Longhun::isEnabledAtResponse(const Player *player, const QString &pattern) const
+{
+    return (pattern.contains("slash") || pattern.contains("Slash"))
+        || pattern == "jink"
+        || (pattern.contains("peach") && player->getMark("Global_PreventPeach") == 0)
+        || pattern == "nullification";
+}
+
+bool Longhun::isEnabledAtPlay(const Player *player) const
+{
+    return player->isWounded() || Slash::IsAvailable(player);
+}
+
+bool Longhun::viewFilter(const QList<const Card *> &selected, const Card *card) const
+{
+    int n = getEffHp(Self);
+
+    if (selected.length() >= n || card->hasFlag("using"))
+        return false;
+
+    if (n > 1 && !selected.isEmpty()) {
+        Card::Suit suit = selected.first()->getSuit();
+        return card->getSuit() == suit;
+    }
+
+    switch (Sanguosha->currentRoomState()->getCurrentCardUseReason()) {
+    case CardUseStruct::CARD_USE_REASON_PLAY: {
+        if (Self->isWounded() && card->getSuit() == Card::Heart)
+            return true;
+        else if (card->getSuit() == Card::Diamond) {
+            FireSlash *slash = new FireSlash(Card::SuitToBeDecided, -1);
+            slash->addSubcards(selected);
+            slash->addSubcard(card->getEffectiveId());
+            slash->deleteLater();
+            return slash->isAvailable(Self);
+        } else
+            return false;
+    }
+    case CardUseStruct::CARD_USE_REASON_RESPONSE:
+    case CardUseStruct::CARD_USE_REASON_RESPONSE_USE: {
+        QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+        if (pattern == "jink")
+            return card->getSuit() == Card::Club;
+        else if (pattern == "nullification")
+            return card->getSuit() == Card::Spade;
+        else if (pattern == "peach" || pattern == "peach+analeptic")
+            return card->getSuit() == Card::Heart;
+        else if (pattern.contains("slash") || pattern.contains("Slash"))
+            return card->getSuit() == Card::Diamond;
+    }
+    default:
+        break;
+    }
+
+    return false;
+}
+
+const Card *Longhun::viewAs(const QList<const Card *> &cards) const
+{
+    int n = getEffHp(Self);
+
+    if (cards.length() != n)
+        return nullptr;
+
+    const Card *card = cards.first();
+    Card *new_card = nullptr;
+
+    switch (card->getSuit()) {
+    case Card::Spade: {
+        new_card = new Nullification(Card::SuitToBeDecided, 0);
+        break;
+    }
+    case Card::Heart: {
+        new_card = new Peach(Card::SuitToBeDecided, 0);
+        break;
+    }
+    case Card::Club: {
+        new_card = new Jink(Card::SuitToBeDecided, 0);
+        break;
+    }
+    case Card::Diamond: {
+        new_card = new FireSlash(Card::SuitToBeDecided, 0);
+        break;
+    }
+    default:
+        break;
+    }
+
+    if (new_card) {
+        new_card->setSkillName(objectName());
+        new_card->addSubcards(cards);
+    }
+
+    return new_card;
+}
+
+int Longhun::getEffectIndex(const ServerPlayer *, const Card *card) const
+{
+    if (!QFile::exists("audio/skill/"+objectName()+"1.ogg")) return -2;
+	return Sanguosha->getCard(card->getSubcards().first())->getSuit() + 1;
+}
+
+bool Longhun::isEnabledAtNullification(const ServerPlayer *player) const
+{
+    int n = getEffHp(player), count = 0;
+    foreach (const Card *card, player->getHandcards() + player->getEquips()) {
+        if (card->getSuit() == Card::Spade)
+            count++;
+    }
+
+    foreach (int id, player->getHandPile()) {
+        if (Sanguosha->getCard(id)->getSuit() == Card::Spade)
+            count++;
+    }
+
+    if (count >= n) return true;
+
+    return false;
+}
+
+int Longhun::getEffHp(const Player *zhaoyun) const
+{
+    return qMax(1, zhaoyun->getHp());
+}
+
+class NewJuejing : public MaxCardsSkill
+{
+public:
+    NewJuejing() : MaxCardsSkill("newjuejing")
+    {
+    }
+
+    int getExtra(const Player *target) const
+    {
+        if (target->hasSkill(objectName()))
+            return 2;
+        return 0;
+    }
+};
+
+class NewJuejingDraw : public TriggerSkill
+{
+public:
+    NewJuejingDraw() : TriggerSkill("#newjuejing-draw")
+    {
+        events << EnterDying << QuitDying;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    {
+        room->sendCompulsoryTriggerLog(player, "newjuejing", true, true);
+        player->drawCards(1, "newjuejing");
+        return false;
+    }
+};
+
+class NewLonghunVS : public ViewAsSkill
+{
+public:
+    NewLonghunVS() : ViewAsSkill("newlonghun")
+    {
+        response_or_use = true;
+    }
+
+    bool isEnabledAtResponse(const Player *player, const QString &pattern) const
+    {
+        return (pattern.contains("slash") || pattern.contains("Slash"))
+            || pattern == "jink"
+            || (pattern.contains("peach") && player->getMark("Global_PreventPeach") == 0)
+            || pattern == "nullification";
+    }
+
+    bool isEnabledAtPlay(const Player *player) const
+    {
+        return player->isWounded() || Slash::IsAvailable(player);
+    }
+
+    bool viewFilter(const QList<const Card *> &selected, const Card *card) const
+    {
+        if (selected.length() >= 2 || card->hasFlag("using"))
+            return false;
+
+        if (!selected.isEmpty()) {
+            Card::Suit suit = selected.first()->getSuit();
+            return card->getSuit() == suit;
+        }
+
+        switch (Sanguosha->currentRoomState()->getCurrentCardUseReason()) {
+        case CardUseStruct::CARD_USE_REASON_PLAY: {
+            if (Self->isWounded() && card->getSuit() == Card::Heart)
+                return true;
+            else if (card->getSuit() == Card::Diamond) {
+                FireSlash *slash = new FireSlash(Card::SuitToBeDecided, -1);
+                slash->addSubcards(selected);
+                slash->addSubcard(card->getEffectiveId());
+                slash->deleteLater();
+                return slash->isAvailable(Self);
+            } else
+                return false;
+        }
+        case CardUseStruct::CARD_USE_REASON_RESPONSE:
+        case CardUseStruct::CARD_USE_REASON_RESPONSE_USE: {
+            QString pattern = Sanguosha->currentRoomState()->getCurrentCardUsePattern();
+            if (pattern == "jink")
+                return card->getSuit() == Card::Club;
+            else if (pattern == "nullification")
+                return card->getSuit() == Card::Spade;
+            else if (pattern == "peach" || pattern == "peach+analeptic")
+                return card->getSuit() == Card::Heart;
+            else if (pattern.contains("slash") || pattern.contains("Slash"))
+                return card->getSuit() == Card::Diamond;
+        }
+        default:
+            break;
+        }
+        return false;
+    }
+
+    const Card *viewAs(const QList<const Card *> &cards) const
+    {
+        if (cards.length() == 0 || cards.length() > 2)
+            return nullptr;
+
+        const Card *card = cards.first();
+        Card *new_card = nullptr;
+
+        switch (card->getSuit()) {
+        case Card::Spade: {
+            new_card = new Nullification(Card::SuitToBeDecided, 0);
+            break;
+        }
+        case Card::Heart: {
+            new_card = new Peach(Card::SuitToBeDecided, 0);
+            break;
+        }
+        case Card::Club: {
+            new_card = new Jink(Card::SuitToBeDecided, 0);
+            break;
+        }
+        case Card::Diamond: {
+            new_card = new FireSlash(Card::SuitToBeDecided, 0);
+            break;
+        }
+        default:
+            break;
+        }
+
+        if (new_card) {
+            new_card->setSkillName(objectName());
+            new_card->addSubcards(cards);
+        }
+
+        return new_card;
+    }
+
+    bool isEnabledAtNullification(const ServerPlayer *player) const
+    {
+        foreach (const Card *card, player->getHandcards() + player->getEquips()) {
+            if (card->getSuit() == Card::Spade)
+                return true;
+        }
+
+        foreach (int id, player->getHandPile()) {
+            if (Sanguosha->getCard(id)->getSuit() == Card::Spade)
+                return true;
+        }
+        return false;
+    }
+};
+
+class NewLonghun : public TriggerSkill
+{
+public:
+    NewLonghun() : TriggerSkill("newlonghun")
+    {
+        events << PreHpRecover << ConfirmDamage << CardUsed << CardResponded;
+        view_as_skill = new NewLonghunVS;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != nullptr && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == PreHpRecover) {
+            RecoverStruct recover = data.value<RecoverStruct>();
+            if (!recover.card || !recover.card->getSkillNames().contains(objectName())) return false;
+            if (recover.card->subcardsLength() != 2) return false;
+            foreach (int id, recover.card->getSubcards()) {
+                if (!Sanguosha->getCard(id)->isRed()) return false;
+            }
+            int old = recover.recover;
+            ++recover.recover;
+            int now = qMin(recover.recover, player->getMaxHp() - player->getHp());
+            if (now <= 0)
+                return true;
+            if (recover.who && now > old) {
+                LogMessage log;
+                log.type = "#NewlonghunRecover";
+                log.from = recover.who;
+                log.to << player;
+                log.arg = objectName();
+                log.arg2 = QString::number(now);
+                room->sendLog(log);
+            }
+
+            recover.recover = now;
+            data = QVariant::fromValue(recover);
+        } else if (event == ConfirmDamage) {
+            DamageStruct damage = data.value<DamageStruct>();
+            if (!damage.card || !damage.card->getSkillNames().contains(objectName()) || damage.to->isDead()) return false;
+            if (damage.card->subcardsLength() != 2) return false;
+            foreach (int id, damage.card->getSubcards()) {
+                if (!Sanguosha->getCard(id)->isRed()) return false;
+            }
+
+            LogMessage log;
+            log.type = "#NewlonghunDamage";
+            log.from = player;
+            log.to << damage.to;
+            log.arg = objectName();
+            log.arg2 = QString::number(++damage.damage);
+            room->sendLog(log);
+
+            data = QVariant::fromValue(damage);
+        } else {
+            if (!room->hasCurrent() || !player->canDiscard(room->getCurrent(), "he")) return false;
+            const Card *card = nullptr;
+            if (event == CardUsed)
+                card = data.value<CardUseStruct>().card;
+            else
+                card = data.value<CardResponseStruct>().m_card;
+
+            if (!card || card->isKindOf("SkillCard") || !card->getSkillNames().contains(objectName())) return false;
+            if (card->subcardsLength() != 2) return false;
+            foreach (int id, card->getSubcards()) {
+                if (!Sanguosha->getCard(id)->isBlack()) return false;
+            }
+            int id = room->askForCardChosen(player, room->getCurrent(), "he", objectName(), false, Card::MethodDiscard);
+            room->throwCard(id, room->getCurrent(), player);
+        }
+        return false;
+    }
+};
+
+class MobileRenjie : public TriggerSkill
+{
+public:
+    MobileRenjie() : TriggerSkill("mobilerenjie")
+    {
+        events << ChoiceMade << CardAsked << TrickCardCanceling << CardOnEffect;
+        frequency = Compulsory;
+    }
+
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target != nullptr && target->isAlive();
+    }
+
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (event == ChoiceMade) {
+            QStringList promptlist = data.toString().split(":");
+            if(promptlist.first()=="cardResponded"&&promptlist.last()==""){
+				QStringList asked = player->tag["mobilerenjieAsked"].toStringList();
+				if(asked.length()<4||player->getMark("bear_lun")>3||!player->hasSkill(objectName())) return false;
+				player->tag.remove("mobilerenjieAsked");
+				if(promptlist[1]==asked[0]&&asked[1].contains(promptlist[2])){
+					room->sendCompulsoryTriggerLog(player, this);
+					player->gainMark("&bear");
+					player->addMark("bear_lun");
+				}
+			}else if(promptlist.first()=="cardUsed"){
+				QStringList asked = player->tag["mobilerenjieAsked"].toStringList();
+				if(asked.length()<4||player->getMark("bear_lun")>3||!player->hasSkill(objectName())) return false;
+				player->tag.remove("mobilerenjieAsked");
+				if(promptlist[1]==asked[0]&&asked[1].contains(promptlist[2])){
+					room->sendCompulsoryTriggerLog(player, this);
+					player->gainMark("&bear");
+					player->addMark("bear_lun");
+				}
+			}else if(promptlist.first()=="Nullification"){
+				foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+					CardEffectStruct effect = p->tag["mobilerenjieEffect"].value<CardEffectStruct>();
+					p->tag.remove("mobilerenjieEffect");
+					if(p!=player&&effect.card&&effect.card->getClassName()==promptlist[1]&&effect.from!=p&&p->getMark("bear_lun")<4){
+						room->sendCompulsoryTriggerLog(p, this);
+						p->gainMark("&bear");
+						p->addMark("bear_lun");
+					}
+				}
+			}
+        } else if (event == CardAsked) {
+            QStringList asked = data.toStringList();
+            if(asked.length()<4) return false;
+			player->tag["mobilerenjieAsked"] = data;
+        } else if (event == CardOnEffect) {
+            CardEffectStruct effect = data.value<CardEffectStruct>();
+			if(effect.card->getTypeId()==2){
+				foreach (ServerPlayer *p, room->findPlayersBySkillName(objectName())) {
+					CardEffectStruct asked = p->tag["mobilerenjieEffect"].value<CardEffectStruct>();
+					p->tag.remove("mobilerenjieEffect");
+					if(effect.from!=p&&effect.card==asked.card&&p->getMark("bear_lun")<4){
+						room->sendCompulsoryTriggerLog(p, this);
+						p->gainMark("&bear");
+						p->addMark("bear_lun");
+					}
+				}
+			}
+        } else {
+			player->tag["mobilerenjieEffect"] = data;
+        }
+        return false;
+    }
+};
+
+class MobileLianpo : public TriggerSkill
+{
+public:
+    MobileLianpo() : TriggerSkill("mobilelianpo")
+    {
+        events << Death << EventPhaseStart;
+    }
+    bool triggerable(const ServerPlayer *target) const
+    {
+        return target!=nullptr;
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == Death) {
+            DeathStruct death = data.value<DeathStruct>();
+            if (death.damage&&death.damage->from==player&&player->isAlive()&&player->hasSkill(objectName())){
+				QStringList choices;
+				if(player->getMark("mobilelianpo1")<1)
+					choices << "mobilelianpo1";
+				if(player->hasSkill("mobilejilve",true)){
+					if(!player->hasSkill("guicai",true))
+						choices << "mobilelianpo2=guicai";
+					if(!player->hasSkill("fangzhu",true))
+						choices << "mobilelianpo2=fangzhu";
+					if(!player->hasSkill("jizhi",true))
+						choices << "mobilelianpo2=jizhi";
+					if(!player->hasSkill("zhiheng",true))
+						choices << "mobilelianpo2=zhiheng";
+					if(!player->hasSkill("wansha",true))
+						choices << "mobilelianpo2=wansha";
+				}
+				if(choices.length()>0&&player->askForSkillInvoke(objectName()+"$-1",data)){
+					QString choice = room->askForChoice(player,objectName(),choices.join("+"));
+					if(choice=="mobilelianpo1"){
+						player->addMark("mobilelianpo1");
+					}else{
+						choices = choice.split("=");
+						room->acquireSkill(player,choices.last());
+					}
+				}
+			}
+        } else if(player->getPhase()==Player::NotActive){
+            foreach(ServerPlayer *p, room->getAllPlayers()){
+				if(p->getMark("mobilelianpo1")>0){
+					p->setMark("mobilelianpo1", 0);
+					p->gainAnExtraTurn();
+				}
+			}
+        }
+        return false;
+    }
+};
+
+class MobileBaiyin : public PhaseChangeSkill
+{
+public:
+    MobileBaiyin() : PhaseChangeSkill("mobilebaiyin")
+    {
+        frequency = Wake;
+        waked_skills = "mobilejilve";
+    }
+
+    bool triggerable(const ServerPlayer *player) const
+    {
+        return player && player->isAlive() &&player->getPhase() == Player::Start
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
+    }
+
+    bool onPhaseChange(ServerPlayer *shensimayi, Room *room) const
+    {
+        if (shensimayi->getMark("&bear") >= 4) {
+            LogMessage log;
+            log.type = "#BaiyinWake";
+            log.from = shensimayi;
+            log.arg = QString::number(shensimayi->getMark("&bear"));
+            room->sendLog(log);
+        }else if(!shensimayi->canWake(objectName()))
+			return false;
+        room->broadcastSkillInvoke(objectName());
+        room->notifySkillInvoked(shensimayi, objectName());
+        //room->doLightbox("$BaiyinAnimate");
+        room->doSuperLightbox(shensimayi, objectName());
+
+        room->setPlayerMark(shensimayi, objectName(), 1);
+        if (room->changeMaxHpForAwakenSkill(shensimayi, -1, objectName()))
+            room->acquireSkill(shensimayi, "mobilejilve");
+
+        return false;
+    }
+};
+
+class MobileJilve : public TriggerSkill
+{
+public:
+    MobileJilve() : TriggerSkill("mobilejilve")
+    {
+        events << EventAcquireSkill << EventPhaseStart;
+		waked_skills = "guicai,fangzhu,jizhi,zhiheng,wansha";
+    }
+
+    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+    {
+        if (triggerEvent == EventAcquireSkill) {
+            if (data.toString()==objectName()){
+				room->sendCompulsoryTriggerLog(player,this);
+				room->acquireSkill(player,"guicai");
+				if(player->getKingdom()=="wei")
+					room->acquireSkill(player,"fangzhu");
+				if(player->getKingdom()=="shu")
+					room->acquireSkill(player,"jizhi");
+				if(player->getKingdom()=="wu")
+					room->acquireSkill(player,"zhiheng");
+				if(player->getKingdom()=="qun")
+					room->acquireSkill(player,"wansha");
+			}
+        } else if(player->getPhase()==Player::Play&&player->getMark("&bear")>0){
+				QStringList choices;
+				for (int i = 1; i <= qMin(3,player->getMark("&bear")); i++){
+					choices << "mobilejilve1="+QString::number(i);
+				}
+				int n = player->getMark("mobilejilveUse")+1;
+				if(n<=player->getMark("&bear")){
+					if(!player->hasSkill("guicai",true))
+						choices << "mobilejilve2=guicai="+QString::number(n);
+					if(!player->hasSkill("fangzhu",true))
+						choices << "mobilejilve2=fangzhu="+QString::number(n);
+					if(!player->hasSkill("jizhi",true))
+						choices << "mobilejilve2=jizhi="+QString::number(n);
+					if(!player->hasSkill("zhiheng",true))
+						choices << "mobilejilve2=zhiheng="+QString::number(n);
+					if(!player->hasSkill("wansha",true))
+						choices << "mobilejilve2=wansha="+QString::number(n);
+				}
+				if(choices.length()>0&&player->askForSkillInvoke(objectName()+"$-1",data)){
+					QString choice = room->askForChoice(player,objectName(),choices.join("+"));
+					if(choice.contains("mobilejilve1")){
+						choices = choice.split("=");
+						n = choices.last().toInt();
+						player->loseMark("&bear",n);
+						player->drawCards(n,objectName());
+					}else{
+						choices = choice.split("=");
+						player->loseMark("&bear",n);
+						room->acquireSkill(player,choices[1]);
+						player->addMark("mobilejilveUse");
+					}
+				}
+        }
+        return false;
+    }
+};
+
+
+
+
+
+
 MountainPackage::MountainPackage()
     : Package("mountain")
 {
@@ -1439,7 +2292,6 @@ MountainPackage::MountainPackage()
     dengai->addSkill(new Tuntian);
     dengai->addSkill(new TuntianDistance);
     dengai->addSkill(new Zaoxian);
-    dengai->addRelateSkill("jixi");
     related_skills.insertMulti("tuntian", "#tuntian-dist");
 
     General *jiangwei = new General(this, "jiangwei", "shu"); // SHU 012
@@ -1472,6 +2324,27 @@ MountainPackage::MountainPackage()
     caiwenji->addSkill(new Beige);
     caiwenji->addSkill(new Duanchang);
 
+    General *shenzhaoyun = new General(this, "shenzhaoyun", "god", 2); // LE 007
+    shenzhaoyun->addSkill(new JuejingKeep);
+    shenzhaoyun->addSkill(new Juejing);
+    shenzhaoyun->addSkill(new Longhun);
+    related_skills.insertMulti("juejing", "#juejing-draw");
+
+    General *new_shenzhaoyun = new General(this, "new_shenzhaoyun", "god", 2);
+    new_shenzhaoyun->addSkill(new NewJuejing);
+    new_shenzhaoyun->addSkill(new NewJuejingDraw);
+    new_shenzhaoyun->addSkill(new NewLonghun);
+    related_skills.insertMulti("newjuejing", "#newjuejing-draw");
+
+    General *shensimayi = new General(this, "shensimayi", "god", 4); // LE 008
+    shensimayi->addSkill(new Renjie);
+    shensimayi->addSkill(new Baiyin);
+    related_skills.insertMulti("jilve", "#jilve-clear");
+    shensimayi->addSkill(new Lianpo);
+    shensimayi->addSkill(new LianpoCount);
+    related_skills.insertMulti("lianpo", "#lianpo-count");
+    addMetaObject<JilveCard>();
+
     addMetaObject<QiaobianCard>();
     addMetaObject<TiaoxinCard>();
     addMetaObject<ZhijianCard>();
@@ -1479,8 +2352,13 @@ MountainPackage::MountainPackage()
     addMetaObject<FangquanCard>();
     addMetaObject<GuzhengCard>();
 
-    skills << new ZhibaPindian << new Jixi;
+    skills << new ZhibaPindian << new Jixi << new Jilve << new JilveClear;
+
+    General *mobile_shensimayi = new General(this, "mobile_shensimayi", "god", 4); // LE 008
+    mobile_shensimayi->addSkill(new MobileRenjie);
+    mobile_shensimayi->addSkill(new MobileLianpo);
+    mobile_shensimayi->addSkill(new MobileBaiyin);
+    skills << new MobileJilve;
+
 }
-
 ADD_PACKAGE(Mountain)
-

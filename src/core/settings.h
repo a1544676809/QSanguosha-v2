@@ -10,6 +10,9 @@ class Settings : public QSettings
 public:
     explicit Settings();
     void init();
+#ifdef ANDROID
+    void reinitializeConfigFile();
+#endif
 
     const QRectF Rect;
     QFont BigFont;
@@ -50,6 +53,7 @@ public:
     bool EnableLuckCard;
     ushort ServerPort;
     bool DisableLua;
+    bool AddGodGeneral;
 
     QStringList BossGenerals;
     int BossLevel;
@@ -80,8 +84,9 @@ public:
     bool EnableEffects;
     bool EnableLastWord;
     bool EnableBgMusic;
-    float BGMVolume;
-    float EffectVolume;
+    float BGMVolume, EffectVolume, FrontBGMVolume;
+    bool EnableCardDescription;
+    bool BossModeExp;
 
     QString BackgroundImage;
     int BubbleChatBoxKeepTime;
@@ -93,9 +98,12 @@ public:
     static const int S_MOVE_CARD_ANIMATION_DURATION;
     static const int S_JUDGE_ANIMATION_DURATION;
     static const int S_JUDGE_LONG_DELAY;
+#ifdef ANDROID
+private:
+    static QString getAndroidConfigPath();
+#endif
 };
 
 extern Settings Config;
 
 #endif
-

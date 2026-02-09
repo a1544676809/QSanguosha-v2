@@ -49,6 +49,7 @@ namespace QSanProtocol {
         S_CHEAT_MAX_HP_LOSE,
         S_CHEAT_MAX_HP_RESET,
         S_CHEAT_ICE_DAMAGE,
+        S_CHEAT_GOD_DAMAGE,
         S_CHEAT_HUJIA_GET,
         S_CHEAT_HUJIA_LOSE,
     };
@@ -97,6 +98,7 @@ namespace QSanProtocol {
         S_COMMAND_ASK_PEACH,
         S_COMMAND_SET_MARK,
         S_COMMAND_SET_FLAG,
+        S_COMMAND_CARD_MARK,
         S_COMMAND_CARD_FLAG,
         S_COMMAND_NULLIFICATION,
         S_COMMAND_MULTIPLE_CHOICE,
@@ -164,6 +166,12 @@ namespace QSanProtocol {
         S_COMMAND_SIGNUP,
         S_COMMAND_UPDATE_SKILL,
         S_COMMAND_ADD_ROUND,
+        S_COMMAND_CHANGE_TABLE_BG,
+        S_COMMAND_SKILL_DESCRIPTION_SWAP,
+        S_COMMAND_OPERATION_TIMEOUT,
+        S_COMMAND_WEAPON_RANGE,
+        S_COMMAND_PLAY_AUDIO,
+        S_COMMAND_ADD_EQUIP_AREA
     };
 
     enum GameEventType
@@ -184,7 +192,10 @@ namespace QSanProtocol {
         S_GAME_EVENT_PLAYER_REFORM,
         S_GAME_EVENT_SKILL_INVOKED,
         S_GAME_EVENT_PAUSE,
-        S_GAME_EVENT_REVEAL_PINDIAN
+        S_GAME_EVENT_REVEAL_PINDIAN,
+        S_GAME_EVENT_CHANGE_BGM,
+		S_GAME_EVENT_AVATAR_ICON,
+		S_GAME_EVENT_SORT_HAND
     };
 
     enum AnimateType
@@ -196,7 +207,10 @@ namespace QSanProtocol {
         S_ANIMATE_NULLIFICATION,
         S_ANIMATE_HUASHEN,
         S_ANIMATE_FIRE,
-        S_ANIMATE_LIGHTNING
+        S_ANIMATE_LIGHTNING,
+		S_ANIMATE_ICE,
+		S_ANIMATE_GOD,
+		S_ANIMATE_POISON
     };
 
     enum Game3v3ChooseOrderCommand
@@ -309,4 +323,3 @@ namespace QSanProtocol {
 }
 
 #endif
-

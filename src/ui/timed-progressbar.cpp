@@ -60,7 +60,7 @@ using namespace QSanProtocol;
 QSanCommandProgressBar::QSanCommandProgressBar()
 {
     m_step = Config.S_PROGRESS_BAR_UPDATE_INTERVAL;
-    m_hasTimer = (ServerInfo.OperationTimeout != 0);
+    m_hasTimer = ServerInfo.OperationTimeout > 0;
     m_instanceType = S_CLIENT_INSTANCE;
 }
 
@@ -78,7 +78,7 @@ void QSanCommandProgressBar::paintEvent(QPaintEvent *)
     int max = this->m_max;
     m_mutex.unlock();
     int width = this->width();
-    int height = this->height();
+    int height=this->height();
     QPainter painter(this);
     if (orientation() == Qt::Vertical) {
         painter.translate(0, height);
@@ -100,5 +100,88 @@ void QSanCommandProgressBar::setCountdown(Countdown countdown)
     m_max = countdown.max;
     m_val = countdown.current;
     m_mutex.unlock();
+}
+
+//#include <QGraphicsScene>
+//#include <QGraphicsProxyWidget>
+//#include <QTimer>
+
+TimerLabel::TimerLabel(QGraphicsScene *const scene, QWidget *const parent)
+    : QLabel(parent), m_proxyWidget(nullptr), m_timer(nullptr), m_paused(false)
+{
+    if (scene) {
+        setObjectName("GameTimer");
+        m_proxyWidget = scene->addWidget(this);
+        m_proxyWidget->setParent(scene);
+
+        resetTimeSpan();
+        showTimeFmtStr();
+
+        m_timer = new QTimer(this);
+        connect(m_timer, SIGNAL(timeout()), this, SLOT(recordTiming()));
+    }
+}
+
+TimerLabel::~TimerLabel()
+{
+    if (m_timer)
+        m_timer->stop();
+}
+
+void TimerLabel::setPos(const QPointF &pos)
+{
+    if (m_proxyWidget)
+        m_proxyWidget->setPos(pos);
+}
+
+void TimerLabel::start()
+{
+    if (m_timer) {
+        resetTimeSpan();
+        showTimeFmtStr();
+
+        m_timer->start(1000);
+        m_paused = false;
+    }
+}
+
+void TimerLabel::pause()
+{
+    if (m_timer) {
+        m_timer->stop();
+        m_paused = true;
+    }
+}
+
+void TimerLabel::resume()
+{
+    if (m_timer && m_paused) {
+        m_timer->start(1000);
+        m_paused = false;
+    }
+}
+
+void TimerLabel::stop()
+{
+    if (m_timer) {
+        m_timer->stop();
+        m_paused = false;
+    }
+}
+
+void TimerLabel::showTimeFmtStr()
+{
+    setText(m_timeSpan.toString("hh:mm:ss"));
+}
+
+void TimerLabel::resetTimeSpan()
+{
+    m_timeSpan.setHMS(0, 0, 0);
+}
+
+void TimerLabel::recordTiming()
+{
+    m_timeSpan = m_timeSpan.addSecs(1);
+    showTimeFmtStr();
 }
 

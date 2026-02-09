@@ -28,7 +28,9 @@ public:
 
     Package(const QString &name, Type pack_type = GeneralPack)
     {
-        setObjectName(name);
+		forbid = name.startsWith("~");
+		if(forbid) setObjectName(name.mid(1));
+		else setObjectName(name);
         type = pack_type;
     }
 
@@ -40,6 +42,11 @@ public:
     QList<const Skill *> getSkills() const
     {
         return skills;
+    }
+
+    inline void addSkills(const Skill *skill)
+    {
+        skills << skill;
     }
 
     QMap<QString, const CardPattern *> getPatterns() const
@@ -62,6 +69,11 @@ public:
         return type;
     }
 
+    bool isForbid() const
+    {
+        return forbid;
+    }
+
     template<typename T>
     void addMetaObject()
     {
@@ -79,12 +91,12 @@ public:
     }
 
 protected:
-    QList<const QMetaObject *> metaobjects;
-    QList<const Skill *> skills;
-    QMap<QString, const CardPattern *> patterns;
-    QMultiMap<QString, QString> related_skills;
-    QMultiMap<QString, QString> convert_pairs;
     Type type;
+	bool forbid;
+    QList<const Skill *> skills;
+    QList<const QMetaObject *> metaobjects;
+    QMap<QString, const CardPattern *> patterns;
+    QMultiMap<QString, QString> related_skills, convert_pairs;
 };
 
 typedef QHash<QString, Package *> PackageHash;
@@ -94,7 +106,7 @@ class PackageAdder
 public:
     PackageAdder(const QString &name, Package *pack)
     {
-        packages()[name] = pack;
+		packages()[name] = pack;
     }
 
     static PackageHash &packages(void);
@@ -103,4 +115,3 @@ public:
 #define ADD_PACKAGE(name) static PackageAdder name##PackageAdder(#name, new name##Package);
 
 #endif
-

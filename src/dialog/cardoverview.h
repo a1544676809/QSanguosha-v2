@@ -3,7 +3,6 @@
 
 class Card;
 
-class MainWindow;
 namespace Ui {
     class CardOverview;
 }
@@ -36,4 +35,3 @@ private slots:
 };
 
 #endif
-

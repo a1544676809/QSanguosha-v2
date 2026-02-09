@@ -50,143 +50,119 @@ JsonDocument JsonDocument::fromFilePath(const QString &path, bool allowComment)
 
 bool JsonUtils::isStringArray(const QVariant &var, unsigned from, unsigned to)
 {
-    if (!var.canConvert<JsonArray>())
-        return false;
-
     JsonArray array = var.value<JsonArray>();
-
-    if ((unsigned)array.length() <= to)
-        return false;
-    for (unsigned int i = from; i <= to; i++) {
-        if (!array.at(i).canConvert<QString>())
-            return false;
-    }
-    return true;
+	if((unsigned)array.length() > to){
+		for (unsigned int i = from; i <= to; i++) {
+			if (array.at(i).canConvert<QString>()) continue;
+			return false;
+		}
+		return true;
+	}
+    return false;
 }
 
 bool JsonUtils::isNumberArray(const QVariant &var, unsigned from, unsigned to)
 {
-    if (!var.canConvert<JsonArray>())
-        return false;
-
     JsonArray array = var.value<JsonArray>();
-
-    if ((unsigned)array.length() <= to)
-        return false;
-    for (unsigned int i = from; i <= to; i++) {
-        if (!array.at(i).canConvert<int>())
-            return false;
-    }
-    return true;
+	if((unsigned)array.length() > to){
+		for (unsigned int i = from; i <= to; i++) {
+			if (array.at(i).canConvert<int>()) continue;
+			return false;
+		}
+		return true;
+	}
+    return false;
 }
 
 QVariant JsonUtils::toJsonArray(const QList<int> &intArray)
 {
     JsonArray json;
-    foreach (int number, intArray) {
+    foreach (int number, intArray)
         json << number;
-    }
     return json;
 }
 
 QVariant JsonUtils::toJsonArray(const QStringList &stringArray)
 {
     JsonArray json;
-    foreach (const QString &string, stringArray) {
+    foreach (const QString &string, stringArray)
         json << string;
-    }
     return json;
 }
 
 
 bool JsonUtils::tryParse(const QVariant &arg, int &result)
 {
-    if (!arg.canConvert<int>()) return false;
-    result = arg.toInt();
-    return true;
+    if (arg.canConvert<int>()){
+		result = arg.toInt();
+		return true;
+	}
+	return false;
 }
 
 bool JsonUtils::tryParse(const QVariant &arg, double &result)
 {
-    if (arg.canConvert<double>())
+    if (arg.canConvert<double>()){
         result = arg.toDouble();
-    else
-        return false;
-    return true;
+		return true;
+	}
+	return false;
 }
 
 bool JsonUtils::tryParse(const QVariant &arg, bool &result)
 {
-    if (!arg.canConvert<bool>()) return false;
-    result = arg.toBool();
-    return true;
+    if (arg.canConvert<bool>()){
+		result = arg.toBool();
+		return true;
+	}
+	return false;
 }
 
 bool JsonUtils::tryParse(const QVariant &var, QStringList &list)
 {
-    if (!var.canConvert<JsonArray>())
-        return false;
-
-    JsonArray array = var.value<JsonArray>();
-
-    foreach (const QVariant &var, array) {
-        if (!var.canConvert<QString>()) {
-            return false;
-        }
-    }
-
-    foreach (const QVariant &var, array) {
-        list << var.toString();
-    }
-
-    return true;
+    if (var.canConvert<JsonArray>()){
+		foreach (const QVariant &var, var.value<JsonArray>())
+			list << var.toString();
+		return true;
+	}
+	return false;
 }
 
 bool JsonUtils::tryParse(const QVariant &var, QList<int> &list)
 {
-    if (!var.canConvert<JsonArray>())
-        return false;
-
-    JsonArray array = var.value<JsonArray>();
-
-    foreach (const QVariant &var, array) {
-        if (!var.canConvert<int>()) {
-            return false;
-        }
-    }
-
-    foreach (const QVariant &var, array) {
-        list << var.toInt();
-    }
-
-    return true;
+    if (var.canConvert<JsonArray>()){
+		foreach (const QVariant &var, var.value<JsonArray>())
+			list << var.toInt();
+		return true;
+	}
+	return false;
 }
 
 bool JsonUtils::tryParse(const QVariant &arg, Qt::Alignment &align)
 {
-    if (!JsonUtils::isString(arg)) return false;
-    QString alignStr = arg.toString().toLower();
-    if (alignStr.contains("left"))
-        align = Qt::AlignLeft;
-    else if (alignStr.contains("right"))
-        align = Qt::AlignRight;
-    else if (alignStr.contains("center"))
-        align = Qt::AlignHCenter;
-
-    if (alignStr.contains("top"))
-        align |= Qt::AlignTop;
-    else if (alignStr.contains("bottom"))
-        align |= Qt::AlignBottom;
-    else if (alignStr.contains("center"))
-        align |= Qt::AlignVCenter;
-
-    return true;
+    if (JsonUtils::isString(arg)){
+		QString alignStr = arg.toString().toLower();
+		if (alignStr.contains("left"))
+			align = Qt::AlignLeft;
+		else if (alignStr.contains("right"))
+			align = Qt::AlignRight;
+		else if (alignStr.contains("center"))
+			align = Qt::AlignHCenter;
+		if (alignStr.contains("top"))
+			align |= Qt::AlignTop;
+		else if (alignStr.contains("bottom"))
+			align |= Qt::AlignBottom;
+		else if (alignStr.contains("center"))
+			align |= Qt::AlignVCenter;
+		return true;
+	}
+	return false;
 }
 
 bool JsonUtils::tryParse(const QVariant &arg, QRect &result)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (args.size() != 4) return false;
+    if (args.size() < 4) return false;
 
     result.setLeft(args[0].toInt());
     result.setTop(args[1].toInt());
@@ -199,7 +175,7 @@ bool JsonUtils::tryParse(const QVariant &arg, QRect &result)
 bool JsonUtils::tryParse(const QVariant &arg, QSize &result)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (args.size() != 2) return false;
+    if (args.size() < 2) return false;
     result.setWidth(args[0].toInt());
     result.setHeight(args[1].toInt());
     return true;
@@ -208,7 +184,7 @@ bool JsonUtils::tryParse(const QVariant &arg, QSize &result)
 bool JsonUtils::tryParse(const QVariant &arg, QPoint &result)
 {
     JsonArray args = arg.value<JsonArray>();
-    if (args.size() != 2) return false;
+    if (args.size() < 2) return false;
     result.setX(args[0].toInt());
     result.setY(args[1].toInt());
     return true;
@@ -245,7 +221,6 @@ QByteArray clearComment(const QByteArray &src)
                 result.remove(offset, length);
                 i = offset - 1;
                 max -= length;
-
             } else if (result.at(i + 1) == '/') { // single-line comment
                 int offset = i;
                 i++;
@@ -286,12 +261,9 @@ JsonDocument JsonDocument::fromJson(const QByteArray &json, bool allowComment)
     QJsonDocument jsondoc = QJsonDocument::fromJson(allowComment ? clearComment(json) : json, &error);
 
     JsonDocument doc;
-    if (error.error == QJsonParseError::NoError) {
-        doc.value = jsondoc.toVariant();
-        doc.valid = true;
-    } else {
-        doc.valid = false;
-        doc.error = error.errorString();
-    }
+	doc.valid = error.error == QJsonParseError::NoError;
+    if (doc.valid) doc.value = jsondoc.toVariant();
+    else doc.error = error.errorString();
     return doc;
 }
+

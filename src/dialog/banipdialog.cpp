@@ -1,3 +1,4 @@
+
 /********************************************************************
     Copyright (c) 2013-2014 - QSanguosha-Rara
 
@@ -21,14 +22,14 @@
 #include "banipdialog.h"
 #include "server.h"
 #include "room.h"
-#include "serverplayer.h"
+//#include "serverplayer.h"
 #include "settings.h"
 
 BanIpDialog::BanIpDialog(QWidget *parent, Server *server)
     : QDialog(parent), server(server)
 {
     /*
-        if (Sanguosha->currentRoom() == NULL){
+        if (Sanguosha->currentRoom() == nullptr){
         QMessageBox::warning(this, tr("Warining!"), tr("Game is not started!"));
         return;
         }
@@ -82,9 +83,8 @@ BanIpDialog::BanIpDialog(QWidget *parent, Server *server)
     if (server) {
         connect(server, &Server::newPlayer, this, &BanIpDialog::addPlayer);
         loadIPList();
-    } else {
+    } else
         QMessageBox::warning(this, tr("Warning!"), tr("There is no server running!"));
-    }
 
     loadBannedList();
 
@@ -153,7 +153,7 @@ void BanIpDialog::save()
     for (int i = 0; i < right->count(); i++)
         ip_set << right->item(i)->text();
 
-    QStringList ips = ip_set.toList();
+    QStringList ips = ip_set.values();
     Config.setValue("BannedIP", ips);
 }
 
@@ -177,3 +177,4 @@ void BanIpDialog::removePlayer()
         }
     }
 }
+

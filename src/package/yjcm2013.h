@@ -1,8 +1,8 @@
 #ifndef _YJCM2013_H
 #define _YJCM2013_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "skill.h"
 
 class YJCM2013Package : public Package
@@ -41,7 +41,8 @@ public:
     Q_INVOKABLE ExtraCollateralCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class XiansiCard : public SkillCard
@@ -52,7 +53,7 @@ public:
     Q_INVOKABLE XiansiCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class XiansiSlashCard : public SkillCard
@@ -85,7 +86,7 @@ public:
     Q_INVOKABLE MiejiCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class FenchengCard : public SkillCard
@@ -96,7 +97,7 @@ public:
     Q_INVOKABLE FenchengCard();
 
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class DanshouCard : public SkillCard
@@ -107,7 +108,7 @@ public:
     Q_INVOKABLE DanshouCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class Chengxiang : public MasochismSkill
@@ -118,6 +119,27 @@ public:
 
 protected:
     int total_point;
+};
+
+class NosRenxinCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosRenxinCard();
+
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class NosFenchengCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosFenchengCard();
+
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif

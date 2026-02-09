@@ -3,6 +3,7 @@
 
 #include "player.h"
 //#include "clientstruct.h"
+#include "json.h"
 
 class Client;
 class QTextDocument;
@@ -10,30 +11,36 @@ class QTextDocument;
 class ClientPlayer : public Player
 {
     Q_OBJECT
-    Q_PROPERTY(int handcard READ getHandcardNum WRITE setHandcardNum)
+    //Q_PROPERTY(int handcard READ getHandcardNum WRITE setHandcardNum)
 
 public:
     explicit ClientPlayer(Client *client);
-    QList<const Card *> getHandcards() const;
-    void setCards(const QList<int> &card_ids);
+    //QList<const Card *> getHandcards() const;
+    QList<int> handCards() const;
+    void addHandIds(JsonArray args);
+    void removeHandIds(JsonArray args);
+    void setKnownCards(QList<int> card_ids);
+    void setKnownCards(QList<const Card*> cards);
+    QList<const Card *> getKnownCards() const;
     QTextDocument *getMarkDoc() const;
     void changePile(const QString &name, bool add, QList<int> card_ids);
     QString getDeathPixmapPath() const;
-    void setHandcardNum(int n);
+    //void setHandcardNum(int n);
     QString getGameMode() const;
 
     void setFlags(const QString &flag);
     int aliveCount() const;
-    int getHandcardNum() const;
-    void removeCard(const Card *card, Place place);
-    void addCard(const Card *card, Place place);
+    //int getHandcardNum() const;
+    void removeCard(int id, Place place);
+    void addCard(int id, Place place);
     void addKnownHandCard(const Card *card);
-    bool isLastHandCard(const Card *card, bool contain = false) const;
+    //bool isLastHandCard(const Card *card, bool contain = false) const;
     void setMark(const QString &mark, int value);
 
 private:
     int handcard_num;
     QList<const Card *> known_cards;
+    QList<int> hand_ids;
     QTextDocument *mark_doc;
 
 signals:
@@ -41,7 +48,7 @@ signals:
     void drank_changed();
     void action_taken();
     void duanchang_invoked();
-    void Mark_changed(const QString &name, bool get);
+    void Mark_changed(const QString &name, int mark_num);
 };
 
 extern ClientPlayer *Self;

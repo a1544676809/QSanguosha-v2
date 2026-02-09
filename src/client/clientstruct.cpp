@@ -1,16 +1,16 @@
 #include "clientstruct.h"
 #include "engine.h"
 #include "settings.h"
-#include "package.h"
+//#include "package.h"
 
 ServerInfoStruct ServerInfo;
 
 time_t ServerInfoStruct::getCommandTimeout(QSanProtocol::CommandType command, QSanProtocol::ProcessInstanceType instance)
 {
-    time_t timeOut;
-    if (OperationTimeout == 0)
+    if (OperationTimeout<1)
         return 0;
-    else if (command == QSanProtocol::S_COMMAND_CHOOSE_GENERAL
+    time_t timeOut = OperationTimeout * 1000;
+    if (command == QSanProtocol::S_COMMAND_CHOOSE_GENERAL
         || command == QSanProtocol::S_COMMAND_ASK_GENERAL)
         timeOut = OperationTimeout * 1500;
     else if (command == QSanProtocol::S_COMMAND_SKILL_GUANXING
@@ -18,8 +18,6 @@ time_t ServerInfoStruct::getCommandTimeout(QSanProtocol::CommandType command, QS
         timeOut = OperationTimeout * 2000;
     else if (command == QSanProtocol::S_COMMAND_NULLIFICATION)
         timeOut = NullificationCountDown * 1000;
-    else
-        timeOut = OperationTimeout * 1000;
 
     if (instance == QSanProtocol::S_SERVER_INSTANCE)
         timeOut += Config.S_SERVER_TIMEOUT_GRACIOUS_PERIOD;
@@ -28,7 +26,7 @@ time_t ServerInfoStruct::getCommandTimeout(QSanProtocol::CommandType command, QS
 
 bool ServerInfoStruct::parse(const QString &_str)
 {
-    if (_str.isEmpty()) {
+	if (_str.isEmpty()) {
         DuringGame = false;
     } else {
         DuringGame = true;
@@ -46,18 +44,7 @@ bool ServerInfoStruct::parse(const QString &_str)
         OperationTimeout = str.at(2).toInt();
         NullificationCountDown = str.at(3).toInt();
 
-        QStringList ban_packages = str.at(4).split("+");
-        QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
-        foreach (const Package *package, packages) {
-            if (package->inherits("Scenario"))
-                continue;
-
-            QString package_name = package->objectName();
-            if (ban_packages.contains(package_name))
-                package_name = "!" + package_name;
-
-            Extensions << package_name;
-        }
+        BanPackages = str.at(4).split("+");
 
         QString flags = str.at(5);
 
@@ -135,7 +122,7 @@ ServerInfoWidget::ServerInfoWidget(bool show_lack)
         lack_label = new QLabel;
         layout->addRow(tr("Lack"), lack_label);
     } else
-        lack_label = NULL;
+        lack_label = nullptr;
 
     setLayout(layout);
 }
@@ -170,7 +157,7 @@ void ServerInfoWidget::fill(const ServerInfoStruct &info, const QString &address
     free_choose_label->setText(info.FreeChoose ? tr("Enabled") : tr("Disabled"));
     enable_ai_label->setText(info.EnableAI ? tr("Enabled") : tr("Disabled"));
 
-    if (info.OperationTimeout == 0)
+    if (info.OperationTimeout<1)
         time_limit_label->setText(tr("No limit"));
     else
         time_limit_label->setText(tr("%1 seconds").arg(info.OperationTimeout));
@@ -180,25 +167,23 @@ void ServerInfoWidget::fill(const ServerInfoStruct &info, const QString &address
     static QIcon enabled_icon("image/system/enabled.png");
     static QIcon disabled_icon("image/system/disabled.png");
 
-    foreach (QString extension, info.Extensions) {
-        bool checked = !extension.startsWith("!");
-        if (!checked)
-            extension.remove("!");
+	foreach (const Package *package, Sanguosha->getPackages()) {
+		if (package->inherits("Scenario"))
+			continue;
 
-        QString package_name = Sanguosha->translate(extension);
+        bool disabled = info.BanPackages.contains(package->objectName());
+		QString package_name = Sanguosha->translate(package->objectName());
         QCheckBox *checkbox = new QCheckBox(package_name);
-        checkbox->setChecked(checked);
+        checkbox->setChecked(!disabled);
 
-        new QListWidgetItem(checked ? enabled_icon : disabled_icon, package_name, list_widget);
+        new QListWidgetItem(disabled ? disabled_icon : enabled_icon, package_name, list_widget);
     }
 }
 
 void ServerInfoWidget::updateLack(int count)
 {
-    if (lack_label) {
-        QString path = QString("image/system/number/%1.png").arg(count);
-        lack_label->setPixmap(QPixmap(path));
-    }
+    if (lack_label)
+        lack_label->setPixmap(QPixmap(QString("image/system/number/%1.png").arg(count)));
 }
 
 void ServerInfoWidget::clear()
@@ -218,3 +203,4 @@ void ServerInfoWidget::clear()
     time_limit_label->clear();
     list_widget->clear();
 }
+

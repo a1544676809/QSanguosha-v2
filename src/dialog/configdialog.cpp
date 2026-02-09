@@ -1,9 +1,10 @@
-﻿#include "configdialog.h"
+#include "configdialog.h"
 #include "ui_configdialog.h"
 #include "settings.h"
 #include "roomscene.h"
 #include "mainwindow.h"
 #include "engine.h"
+#include "clientstruct.h"
 
 ConfigDialog::ConfigDialog(QWidget *parent)
     : QDialog(parent), ui(new Ui::ConfigDialog)
@@ -23,16 +24,18 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->enableLastWordCheckBox->setChecked(Config.EnableLastWord);
     connect(ui->enableEffectCheckBox, SIGNAL(toggled(bool)), ui->enableLastWordCheckBox, SLOT(setEnabled(bool)));
 
-    ui->enableBgMusicCheckBox->setChecked(Config.EnableBgMusic);
+    //ui->enableBgMusicCheckBox->setChecked(Config.EnableBgMusic);
 
     bool enabled_full = QFile::exists("skins/fulldefaultSkin.layout.json");
     ui->fullSkinCheckBox->setEnabled(enabled_full);
     ui->fullSkinCheckBox->setChecked(enabled_full && Config.value("UseFullSkin", true).toBool());
-    ui->noIndicatorCheckBox->setChecked(Config.value("NoIndicator", false).toBool());
-    ui->noEquipAnimCheckBox->setChecked(Config.value("NoEquipAnim", false).toBool());
+    ui->noIndicatorCheckBox->setChecked(Config.value("NoIndicator").toBool());
+    ui->noEquipAnimCheckBox->setChecked(Config.value("NoEquipAnim").toBool());
 
-    ui->bgmVolumeSlider->setValue(100 * Config.BGMVolume);
-    ui->effectVolumeSlider->setValue(100 * Config.EffectVolume);
+    ui->bgmVolumeSlider->setValue(Config.BGMVolume*100);
+    ui->effectVolumeSlider->setValue(Config.EffectVolume*100);
+    ui->frontVolumeSlider->setValue(Config.FrontBGMVolume*100);
+	ui->frontVolumeSlider->setToolTip("音频文件地址：audio/system/BGM/front-bgm.ogg 可替换为自己喜欢的音频");
 
     // tab 2
     ui->neverNullifyMyTrickCheckBox->setChecked(Config.NeverNullifyMyTrick);
@@ -43,10 +46,12 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->bubbleChatBoxKeepSpinBox->setSuffix(tr(" millisecond"));
     ui->bubbleChatBoxKeepSpinBox->setValue(Config.BubbleChatBoxKeepTime);
     ui->backgroundChangeCheckBox->setChecked(Config.EnableAutoBackgroundChange);
+    ui->backgroundCardDescription->setChecked(Config.EnableCardDescription);
 
     connect(ui->checkBoxRecorderAutoSave, SIGNAL(toggled(bool)), ui->checkBoxRecorderNetworkOnly, SLOT(setEnabled(bool)));
     ui->checkBoxRecorderAutoSave->setChecked(Config.value("recorder/autosave", true).toBool());
     ui->checkBoxRecorderNetworkOnly->setChecked(Config.value("recorder/networkonly", true).toBool());
+    ui->checkBoxRecorderEventSave->setChecked(Config.value("recorder/eventsave", false).toBool());
 
     connect(this, SIGNAL(accepted()), this, SLOT(saveConfig()));
 
@@ -114,6 +119,9 @@ void ConfigDialog::saveConfig()
     volume = ui->effectVolumeSlider->value() / 100.0;
     Config.EffectVolume = volume;
     Config.setValue("EffectVolume", volume);
+    volume = ui->frontVolumeSlider->value() / 100.0;
+    Config.FrontBGMVolume = volume;
+    Config.setValue("FrontBGMVolume", volume);
 
     bool enabled = ui->enableEffectCheckBox->isChecked();
     Config.EnableEffects = enabled;
@@ -123,9 +131,18 @@ void ConfigDialog::saveConfig()
     Config.EnableLastWord = enabled;
     Config.setValue("EnableLastWord", enabled);
 
-    enabled = ui->enableBgMusicCheckBox->isChecked();
+    /*enabled = ui->enableBgMusicCheckBox->isChecked();
     Config.EnableBgMusic = enabled;
-    Config.setValue("EnableBgMusic", enabled);
+    Config.setValue("EnableBgMusic", enabled);*/
+
+#ifdef AUDIO_SUPPORT
+	if(volume>0){
+		if (!ServerInfo.DuringGame&&QFile::exists("audio/system/BGM/front-bgm.ogg"))
+			Audio::playBGM("audio/system/BGM/front-bgm.ogg");
+		Audio::setBGMVolume(volume);
+	}else
+		Audio::stopBGM();
+#endif
 
     Config.setValue("UseFullSkin", ui->fullSkinCheckBox->isChecked());
     Config.setValue("NoIndicator", ui->noIndicatorCheckBox->isChecked());
@@ -152,23 +169,28 @@ void ConfigDialog::saveConfig()
     Config.EnableAutoBackgroundChange = ui->backgroundChangeCheckBox->isChecked();
     Config.setValue("EnableAutoBackgroundChange", Config.EnableAutoBackgroundChange);
 
+    Config.EnableCardDescription = ui->backgroundCardDescription->isChecked();
+    Config.setValue("EnableCardDescription", Config.EnableCardDescription);
+
     enabled = ui->checkBoxRecorderAutoSave->isChecked();
     Config.setValue("recorder/autosave", enabled);
     enabled = ui->checkBoxRecorderNetworkOnly->isChecked();
     Config.setValue("recorder/networkonly", enabled);
+    enabled = ui->checkBoxRecorderEventSave->isChecked();
+    Config.setValue("recorder/eventsave", enabled);
 
-    /*if (RoomSceneInstance)
-        RoomSceneInstance->updateVolumeConfig();*/
-    MainWindow *mw = static_cast<MainWindow*>(Sanguosha->parent());
-    if (qobject_cast<RoomScene*>(mw->getScene()) == RoomSceneInstance && RoomSceneInstance != NULL)
-        RoomSceneInstance->updateVolumeConfig();
+    if (RoomSceneInstance){
+		MainWindow *mw = static_cast<MainWindow*>(Sanguosha->parent());
+		if (qobject_cast<RoomScene*>(mw->getScene()) == RoomSceneInstance)
+			RoomSceneInstance->updateVolumeConfig();
+	}
 }
 
 void ConfigDialog::on_browseBgMusicButton_clicked()
 {
     QString filename = QFileDialog::getOpenFileName(this,
         tr("Select a background music"),
-        "audio/system",
+        "audio/system/BGM",
         tr("Audio files (*.wav *.mp3 *.ogg)"));
     if (!filename.isEmpty()) {
         QString app_path = QApplication::applicationDirPath();
@@ -177,6 +199,19 @@ void ConfigDialog::on_browseBgMusicButton_clicked()
         ui->bgMusicPathLineEdit->setText(filename);
         Config.setValue("BackgroundMusic", filename);
     }
+    /*QStringList fileNames = QFileDialog::getOpenFileNames(this, tr("Select a background music"), "audio/system", tr("Audio files (*.wav *.mp3 *.ogg)"));
+	if(fileNames.isEmpty()) return;
+    QString app_path = QApplication::applicationDirPath();
+    app_path.replace("\\", "/");
+    int app_path_len = app_path.length();
+    foreach (const QString &name, fileNames) {
+        const_cast<QString &>(name).replace("\\", "/");
+        if (name.startsWith(app_path)) {
+            const_cast<QString &>(name) = name.right(name.length() - app_path_len - 1);
+        }
+    }
+    ui->bgMusicPathLineEdit->setText(fileNames.join(";"));
+	Config.setValue("BackgroundMusic", fileNames.join(";"));*/
 }
 
 void ConfigDialog::on_resetBgMusicButton_clicked()
@@ -198,7 +233,6 @@ void ConfigDialog::on_changeAppFontButton_clicked()
         QApplication::setFont(font);
     }
 }
-
 
 void ConfigDialog::on_setTextEditFontButton_clicked()
 {

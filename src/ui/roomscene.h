@@ -4,19 +4,20 @@
 //#include "photo.h"
 //#include "dashboard.h"
 //#include "table-pile.h"
-#include "card.h"
+//#include "card.h"
 #include "client.h"
 //#include "aux-skills.h"
 //#include "clientlogbox.h"
 //#include "chatwidget.h"
 #include "skin-bank.h"
 //#include "sprite.h"
-//#include "qsanbutton.h"
+#include "timed-progressbar.h"
 
 class Window;
 class Button;
 class CardContainer;
 class GuanxingBox;
+class GuanxingXBox;
 class QSanButton;
 class QGroupBox;
 class BubbleChatBox;
@@ -37,9 +38,9 @@ class QSanSelectableItem;
 class EffectAnimation;
 
 #ifndef Q_OS_WINRT
-#include <QDeclarativeEngine>
-#include <QDeclarativeContext>
-#include <QDeclarativeComponent>
+#include <QQmlEngine>
+#include <QQmlContext>
+#include <QQmlComponent>
 #endif
 
 class ScriptExecutor : public QDialog
@@ -144,6 +145,17 @@ private:
     qreal speed;
 };
 
+class PromptInfoItem : public QGraphicsTextItem
+{
+public:
+    explicit PromptInfoItem(QGraphicsItem *parent = 0);
+
+    //virtual QRectF boundingRect() const;
+    //virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *);
+    virtual void setHtml(const QString &painter);
+
+};
+
 class RoomScene : public QGraphicsScene
 {
     Q_OBJECT
@@ -171,7 +183,7 @@ public:
 
     inline bool isCancelButtonEnabled() const
     {
-        return cancel_button != NULL && cancel_button->isEnabled();
+        return cancel_button != nullptr && cancel_button->isEnabled();
     }
     inline void setGuhuoLog(const QString &log)
     {
@@ -195,7 +207,7 @@ public slots:
         bool handcard_visible, Card::HandlingMethod method, QList<int> disabled_ids, bool can_cancel);
     void chooseKingdom(const QStringList &kingdoms);
     QGroupBox *createOptionBox(const QString &skillName, const QStringList &options, QDialog *dialog, bool enabled = true);
-    void chooseOption(const QString &skillName, const QStringList &options, const QStringList &except_options, const QString &tip);
+    void chooseOption(const QString &skillName, const QStringList &options, const QString &except_options, const QString &tip);
     void chooseOrder(QSanProtocol::Game3v3ChooseOrderCommand reason);
     void chooseRole(const QString &scheme, const QStringList &roles);
     void chooseDirection();
@@ -208,6 +220,7 @@ public slots:
     void updateStatus(Client::Status oldStatus, Client::Status newStatus);
     void killPlayer(const QString &who);
     void revivePlayer(const QString &who);
+    void updateAreas(const QString &who);
     void showServerInformation();
     void surrender();
     void saveReplayRecord();
@@ -253,7 +266,7 @@ private:
     const QSanRoomSkin* _m_roomSkin;
     QGraphicsItem *_m_last_front_item;
     double _m_last_front_ZValue;
-    GenericCardContainer *_getGenericCardContainer(Player::Place place, Player *player);
+    GenericCardContainer *_getGenericCardContainer(Player::Place place, const Player *player = nullptr);
     QMap<int, QList<QList<CardItem *> > > _m_cardsMoveStash;
     Button *add_robot, *start_game, *return_to_main_menu;
     QList<Photo *> photos;
@@ -264,8 +277,7 @@ private:
     QSanButton *ok_button, *cancel_button, *discard_button;
     QSanButton *trust_button;
     QMenu *miscellaneous_menu, *change_general_menu;
-    Window *prompt_box;
-    Window *pindian_box;
+    Window *prompt_box, *pindian_box;
     CardItem *pindian_from_card, *pindian_to_card;
     QGraphicsItem *control_panel;
     QMap<PlayerCardContainer *, const ClientPlayer *> item2player;
@@ -274,7 +286,7 @@ private:
     QGraphicsRectItem *pausing_item;
     QGraphicsSimpleTextItem *pausing_text;
 
-    QString guhuo_log;
+    QString guhuo_log, onsole_target;
 
     QList<QGraphicsPixmapItem *> role_items;
     CardContainer *card_container;
@@ -289,7 +301,11 @@ private:
 
     QList<const Player *> selected_targets;
 
-    GuanxingBox *guanxing_box;
+    QList<int> RenPile;
+
+    GuanxingBox *guanxing_box3,*guanxing_box,*guanxing_box7,*guanxing_box9;
+
+    GuanxingXBox *guanxing_x_box;
 
     QList<CardItem *> gongxin_items;
 
@@ -313,7 +329,11 @@ private:
 
     QMenu *m_add_robot_menu;
 
+    TimerLabel *m_timerLabel;
+
     QMap<QString, BubbleChatBox *> bubbleChatBoxes;
+    //QMap<QString, QGraphicsProxyWidget *> _m_privatePiles;
+    QGraphicsProxyWidget *ren_widget;
 
     // for 3v3 & 1v1 mode
     QSanSelectableItem *selector_box;
@@ -355,8 +375,8 @@ private:
 
     void selectTarget(int order, bool multiple);
     void selectNextTarget(bool multiple);
-    void unselectAllTargets(const QGraphicsItem *except = NULL);
-    void updateTargetsEnablity(const Card *card = NULL);
+    void unselectAllTargets(const QGraphicsItem *except = nullptr);
+    void updateTargetsEnablity(const Card *card = nullptr);
 
     void callViewAsSkill();
     void cancelViewAsSkill();
@@ -402,9 +422,9 @@ private:
 
 #ifndef Q_OS_WINRT
     // for animation effects
-    QDeclarativeEngine *_m_animationEngine;
-    QDeclarativeContext *_m_animationContext;
-    QDeclarativeComponent *_m_animationComponent;
+    QQmlEngine *_m_animationEngine;
+    QQmlContext *_m_animationContext;
+    QQmlComponent *_m_animationComponent;
 #endif
 
 private slots:
@@ -418,10 +438,11 @@ private slots:
     void doTimeout();
     void startInXs();
     void hideAvatars();
-    void changeHp(const QString &who, int delta, DamageStruct::Nature nature, bool losthp);
+    void changeHp(const QString &who, int delta, int nature, int losthj);
     void changeMaxHp(const QString &who, int delta);
-    void moveFocus(const QStringList &who, QSanProtocol::Countdown);
+    void moveFocus(const QStringList &who, QSanProtocol::Countdown, int command);
     void setEmotion(const QString &who, const QString &emotion);
+    void changeTableBg(const QString &tableBg);
     void showSkillInvocation(const QString &who, const QString &skill_name);
     void doAnimation(int name, const QStringList &args);
     void showOwnerButtons(bool owner);
@@ -456,6 +477,7 @@ private slots:
     void updateSkill(const QString &skill_name);
 
     void doGongxin(const QList<int> &card_ids, bool enable_heart, QList<int> enabled_ids);
+    void hideContainer();
 
     void startAssign();
 
@@ -480,17 +502,6 @@ signals:
     void game_over_dialog_rejected();
 };
 
-/*class PromptInfoItem : public QGraphicsTextItem
-{
-public:
-    explicit PromptInfoItem(QGraphicsItem *parent = 0);
-
-    virtual QRectF boundingRect() const;
-    virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *);
-
-};*/
-
 extern RoomScene *RoomSceneInstance;
 
 #endif
-

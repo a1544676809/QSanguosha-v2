@@ -19,12 +19,12 @@ QToolTip{
 QTextEdit{
     border: 10px;
     border-image: url(image/system/border.png) 10 10 10 10;
-    background-color: rgba(43, 45, 31, 120);
+    background-color: rgba(43,45,31,120);
 
 }
 
 QLabel#guhuo_text {
-    background-color: rgba(43, 45, 31, 220);
+    background-color: rgba(43,45,31,220);
     border-radius: 5px;
 }
 
@@ -138,13 +138,13 @@ QPushButton#uniform{
 }
 
 QMenu[treasure = true] {
-    background-color: rgba(64, 52, 0, 200);
+    background-color: rgba(64,52,0,200);
     border-radius: 5px;
     color: white;
 }
 
 QPushButton[treasure = true] {
-    background-color: rgba(64, 52, 0, 200);
+    background-color: rgba(64,52,0,200);
     border-radius: 5px;
     color: white;
 }

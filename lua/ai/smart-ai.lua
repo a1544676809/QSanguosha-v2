@@ -1,16 +1,16 @@
--- This is the Smart AI, and it should be loaded and run at the server side
+-- This is the Smart AI,and it should be loaded and run at the server side
 
 -- "middleclass" is the Lua OOP library written by kikito
 -- more information see: https://github.com/kikito/middleclass
-require "middleclass"
+local middleclass = require "middleclass"
 
 -- initialize the random seed for later use
 math.randomseed(os.time())
 
 -- SmartAI is the base class for all other specialized AI classes
-SmartAI = (require "middleclass").class("SmartAI")
+SmartAI = middleclass.class("SmartAI")
 
-version = "QSanguosha AI 20141006 (V1.32 Alpha)"
+local version = "QSanguosha AI 20141006 (V1.32 Alpha)"
 
 -- checkout https://github.com/haveatry823/QSanguoshaAI for details
 
@@ -19,7309 +19,5369 @@ version = "QSanguosha AI 20141006 (V1.32 Alpha)"
 -- @param player The ServerPlayer object that want to create the AI object
 -- @return The AI object
 function CloneAI(player)
-    return SmartAI(player).lua_ai
+	return SmartAI(player).lua_ai
 end
 
-sgs.ais =                   {}
-sgs.ai_card_intention =     {}
+sgs.ais =				 		{}
+sgs.ai_role = 					{}
+sgs.roleValue = 				{}
+sgs.ai_card_intention =			{}
 sgs.ai_playerchosen_intention = {}
-sgs.ai_Yiji_intention =     {}
-sgs.ai_retrial_intention =  {}
-sgs.role_evaluation =       {}
-sgs.ai_role =               {}
-sgs.ai_keep_value =         {}
-sgs.ai_use_value =          {}
-sgs.ai_use_priority =       {}
-sgs.ai_suit_priority =      {}
-sgs.ai_chaofeng =           {} -- obsolete
-sgs.ai_global_flags =       {}
-sgs.ai_skill_invoke =       {}
-sgs.ai_skill_suit =         {}
-sgs.ai_skill_cardask =      {}
-sgs.ai_skill_choice =       {}
-sgs.ai_skill_askforag =     {}
-sgs.ai_skill_askforyiji =   {}
-sgs.ai_skill_pindian =      {}
-sgs.ai_filterskill_filter = {}
-sgs.ai_skill_playerchosen = {}
-sgs.ai_skill_discard =      {}
-sgs.ai_cardshow =           {}
-sgs.ai_nullification =      {}
-sgs.ai_skill_cardchosen =   {}
-sgs.ai_skill_use =          {}
-sgs.ai_cardneed =           {}
-sgs.ai_skill_use_func =     {}
-sgs.ai_skills =             {}
-sgs.ai_slash_weaponfilter = {}
-sgs.ai_slash_prohibit =     {}
-sgs.ai_view_as = {}
-sgs.ai_cardsview = {}
-sgs.ai_cardsview_valuable = {}
-sgs.dynamic_value =         {
-    damage_card =           {},
-    control_usecard =       {},
-    control_card =          {},
-    lucky_chance =          {},
-    benefit =               {}
+sgs.ai_Yiji_intention =			{}
+sgs.ai_retrial_intention =		{}
+sgs.ai_keep_value =		 		{}
+sgs.ai_use_value =				{}
+sgs.ai_use_priority =			{}
+sgs.ai_suit_priority =			{}
+sgs.ai_chaofeng =				{}
+sgs.ai_skill_invoke =			{}
+sgs.ai_skill_suit =		 		{}
+sgs.ai_skill_cardask =			{}
+sgs.ai_skill_choice =			{}
+sgs.ai_skill_askforag =	 		{}
+sgs.ai_skill_askforyiji =		{}
+sgs.ai_skill_pindian =			{}
+sgs.ai_filterskill_filter = 	{}
+sgs.ai_skill_playerchosen = 	{}
+sgs.ai_skill_discard =			{}
+sgs.ai_cardshow =				{}
+sgs.ai_nullification =			{}
+sgs.ai_skill_cardchosen =		{}
+sgs.ai_skill_use =				{}
+sgs.ai_cardneed =				{}
+sgs.ai_skill_use_func =	 		{}
+sgs.ai_skills =			 		{}
+sgs.ai_slash_weaponfilter = 	{}
+sgs.ai_slash_prohibit =	 		{}
+sgs.ai_view_as =				{}
+sgs.ai_cardsview =				{}
+sgs.ai_cardsview_valuable = 	{}
+sgs.dynamic_value =			 	{
+	damage_card =			{},
+	control_usecard =		{},
+	control_card =			{},
+	lucky_chance =			{},
+	benefit =				{}
 }
-sgs.ai_choicemade_filter =  {
-    cardUsed =              {},
-    cardResponded =         {},
-    skillInvoke =           {},
-    skillChoice =           {},
-    Nullification =         {},
-    playerChosen =          {},
-    cardChosen =            {},
-    Yiji =                  {},
-    viewCards =             {},
-    pindian =               {}
+sgs.ai_choicemade_filter =		{
+	cardUsed =				{},
+	cardResponded =			{},
+	skillInvoke =			{},
+	skillChoice =			{},
+	cardChosen =			{},
+	pindian =				{}
 }
+sgs.ai_need_damaged =			{}
+sgs.ai_event_callback =	 		{}
+sgs.ai_NeedPeach =				{}
+sgs.ai_damage_effect =			{}
+sgs.ai_judgeGood =				{}
+sgs.ai_need_retrial_func =		{}
+sgs.ai_use_revises =			{}
+sgs.ai_guhuo_card =		 		{}
+sgs.ai_target_revises =	 		{}
+sgs.ai_useto_revises =			{}
+sgs.ai_skill_defense = 			{}
+sgs.card_value = 				{}
+sgs.ai_card_priority =			{}
+sgs.ai_poison_card =			{}
+sgs.ai_skill_playerschosen =	{}
+sgs.ai_used_revises =			{}
+sgs.weapon_range = 				{}
 
-sgs.card_lack =             {}
-sgs.ai_need_damaged =       {}
-sgs.ai_debug_func =         {}
-sgs.ai_chat_func =          {}
-sgs.ai_event_callback =     {}
-sgs.explicit_renegade =     false
-sgs.ai_NeedPeach =          {}
-sgs.ai_damage_effect =      {}
-sgs.ai_current_judge =      {}
-sgs.ai_need_retrial_func =  {}
 
-
-for i=sgs.NonTrigger, sgs.NumOfEvents, 1 do
-    sgs.ai_debug_func[i]    ={}
-    sgs.ai_chat_func[i]     ={}
-    sgs.ai_event_callback[i]={}
+for i=sgs.GameStart,sgs.EventForDiy do
+	sgs.ai_event_callback[i] = {}
 end
 
-function setInitialTables()
-    sgs.current_mode_players = { lord = 0, loyalist = 0, rebel = 0, renegade = 0 }
+do
+	sgs.playerRoles = {lord=0,loyalist=0,rebel=0,renegade=0}
+	sgs.aiData = {drawData={},convertData={},damageData={},throwData={}}
 	
-    sgs.ai_type_name = {"Skill", "Basic", "Trick", "Equip"}
+	sgs.ai_type_name = {"SkillCard","BasicCard","TrickCard","EquipCard"}
 	
-    sgs.lose_equip_skill = "kofxiaoji|xiaoji|xuanfeng|nosxuanfeng|tenyearxuanfeng|mobilexuanfeng"
+	sgs.lose_equip_skill = "kofxiaoji|xiaoji|xuanfeng|nosxuanfeng|tenyearxuanfeng|mobilexuanfeng"
 	
-    sgs.need_kongcheng = "lianying|noslianying|kongcheng|sijian|hengzheng"
+	sgs.need_kongcheng = "lianying|noslianying|kongcheng|sijian|hengzheng"
 	
-    sgs.masochism_skill = "guixin|yiji|fankui|jieming|xuehen|neoganglie|ganglie|vsganglie|enyuan|fangzhu|nosenyuan|langgu|quanji|" ..
-                                        "zhiyu|renjie|tanlan|tongxin|huashen|duodao|chengxiang|benyu"
-										
-    sgs.wizard_skill = "guicai|guidao|olguidao|jilve|tiandu|luoying|noszhenlie|huanshi"
+	sgs.masochism_skill = "guixin|yiji|fankui|jieming|xuehen|neoganglie|ganglie|vsganglie|enyuan|"..
+						"fangzhu|nosenyuan|langgu|quanji|zhiyu|renjie|tanlan|tongxin|huashen|duodao|chengxiang|benyu"
 	
-    sgs.wizard_harm_skill = "guicai|guidao|olguidao|jilve"
+	sgs.wizard_skill = "nosguicai|guicai|guidao|olguidao|jilve|tiandu|luoying|noszhenlie|huanshi|jinshenpin"
 	
-    sgs.priority_skill = "dimeng|haoshi|qingnang|nosjizhi|jizhi|guzheng|qixi|jieyin|guose|duanliang|jujian|fanjian|neofanjian|lijian|" ..
-                        "noslijian|manjuan|tuxi|qiaobian|yongsi|zhiheng|luoshen|nosrende|rende|mingce|wansha|gongxin|jilve|anxu|" ..
-                        "qice|yinling|qingcheng|houyuan|zhaoxin|shuangren|zhaxiang|xiansi|junxing|bifa|yanyu|shenxian|jgtianyun"
-    
+	sgs.wizard_harm_skill = "nosguicai|guicai|guidao|olguidao|jilve|jinshenpin|midao|zhenyi"
+	
+	sgs.priority_skill = "dimeng|haoshi|qingnang|nosjizhi|jizhi|guzheng|qixi|jieyin|guose|duanliang|jujian|fanjian|"..
+						"neofanjian|lijian|noslijian|manjuan|tuxi|qiaobian|yongsi|zhiheng|luoshen|nosrende|rende|"..
+						"mingce|wansha|gongxin|jilve|anxu|qice|yinling|qingcheng|houyuan|zhaoxin|shuangren|zhaxiang|"..
+						"xiansi|junxing|bifa|yanyu|shenxian|jgtianyun"
+	
 	sgs.save_skill = "jijiu|buyi|nosjiefan|chunlao|tenyearchunlao|secondtenyearchunlao|longhun|newlonghun"
-    
+	
 	sgs.exclusive_skill = "huilei|duanchang|wuhun|buqu|dushi"
 	
-	sgs.dont_kongcheng_skill = "yuce|tanlan|toudu|qiaobian|jieyuan|anxian|liuli|chongzhen|tianxiang|tenyeartianxiang|oltianxiang|guhuo|nosguhuo|olguhuo|leiji|nosleiji|olleiji|qingguo|yajiao|chouhai|tenyearchouhai|" ..
-						"nosrenxin|taoluan|tenyeartaoluan|huisheng|zhendu|newzhendu|kongsheng|zhuandui|longhun|newlonghun|fanghun|olfanghun|mobilefanghun|zhenshan|jijiu|"..
-						"daigong|yinshicai"
-    
-	sgs.Active_cardneed_skill = "paoxiao|tenyearpaoxiao|olpaoxiao|tianyi|xianzhen|shuangxiong|nosjizhi|jizhi|guose|duanliang|qixi|qingnang|luoyi|" ..
-                                "guhuo|nosguhuo|jieyin|zhiheng|rende|nosrende|nosjujian|luanji|qiaobian|lirang|mingce|"..
-                                "fuhun|spzhenwei|nosfuhun|nosluoyi|yinbing|jieyue|sanyao|xinzhan"
-    
+	sgs.dont_kongcheng_skill = "yuce|tanlan|toudu|qiaobian|jieyuan|anxian|liuli|chongzhen|tianxiang|tenyeartianxiang|"..
+						"oltianxiang|guhuo|nosguhuo|olguhuo|leiji|nosleiji|olleiji|qingguo|yajiao|chouhai|tenyearchouhai|"..
+						"nosrenxin|taoluan|tenyeartaoluan|huisheng|zhendu|newzhendu|kongsheng|zhuandui|longhun|"..
+						"newlonghun|fanghun|olfanghun|mobilefanghun|zhenshan|jijiu|daigong|yinshicai"
+	
+	sgs.Active_cardneed_skill = "paoxiao|tenyearpaoxiao|olpaoxiao|tianyi|xianzhen|shuangxiong|nosjizhi|jizhi|guose|"..
+						"duanliang|qixi|qingnang|luoyi|guhuo|nosguhuo|jieyin|zhiheng|rende|nosrende|nosjujian|luanji|"..
+						"qiaobian|lirang|mingce|fuhun|spzhenwei|nosfuhun|nosluoyi|yinbing|jieyue|sanyao|xinzhan"
+	
 	sgs.notActive_cardneed_skill = "kanpo|guicai|guidao|beige|xiaoguo|liuli|tianxiang|jijiu|leiji|nosleiji"..
-                                   "qingjian|zhuhai|qinxue|jspdanqi|" .. sgs.dont_kongcheng_skill
-    
-	sgs.cardneed_skill =  sgs.Active_cardneed_skill .. "|" .. sgs.notActive_cardneed_skill
-    
+						"qingjian|zhuhai|qinxue|jspdanqi|"..sgs.dont_kongcheng_skill
+	
+	sgs.cardneed_skill = sgs.Active_cardneed_skill.."|"..sgs.notActive_cardneed_skill
+	
 	sgs.drawpeach_skill = "tuxi|qiaobian"
 	
-	sgs.recover_hp_skill = "nosrende|rende|tenyearrende|kofkuanggu|kuanggu|tenyearkuanggu|zaiqi|mobilezaiqi|jieyin|qingnang|shenzhi|longhun|newlonghun|ytchengxiang|quji|" ..
-						"dev_zhiyu|dev_pinghe|dev_qiliao|dev_saodong"
+	sgs.recover_hp_skill = "nosrende|rende|tenyearrende|kofkuanggu|kuanggu|tenyearkuanggu|zaiqi|mobilezaiqi|jieyin|"..
+						"qingnang|shenzhi|longhun|newlonghun|ytchengxiang|quji|dev_zhiyu|dev_pinghe|dev_qiliao|dev_saodong"
 	
-	sgs.recover_skill =  "yinghun|hunzi|nosmiji|zishou|newzishou|olzishou|tenyearzishou|ganlu|xueji|shangshi|nosshangshi|buqu|miji|" .. sgs.recover_hp_skill
-    
-	sgs.use_lion_skill = "longhun|newlonghun|duanliang|qixi|guidao|noslijian|lijian|jujian|nosjujian|zhiheng|mingce|yongsi|fenxun|gongqi|" ..
-                        "yinling|jilve|qingcheng|neoluoyi|diyyicong"
-    
-	sgs.need_equip_skill = "shensu|tenyearshensu|mingce|jujian|beige|yuanhu|huyuan|gongqi|nosgongqi|yanzheng|qingcheng|neoluoyi|longhun|newlonghun|shuijian|yinbing"
-    
-	sgs.judge_reason = "bazhen|EightDiagram|wuhun|supply_shortage|tuntian|nosqianxi|nosmiji|indulgence|lightning|baonue"..
-                                    "|nosleiji|leiji|caizhaoji_hujia|tieji|luoshen|ganglie|neoganglie|vsganglie|kofkuanggu"
-    
+	sgs.recover_skill =	"yinghun|hunzi|nosmiji|zishou|newzishou|olzishou|tenyearzishou|ganlu|xueji|shangshi|nosshangshi|"..
+						"buqu|miji|"..sgs.recover_hp_skill
+	
+	sgs.use_lion_skill = "longhun|newlonghun|duanliang|qixi|guidao|noslijian|lijian|jujian|nosjujian|zhiheng|mingce|"..
+						"yongsi|fenxun|gongqi|yinling|jilve|qingcheng|neoluoyi|diyyicong"
+	
+	sgs.need_equip_skill = "shensu|tenyearshensu|mingce|jujian|beige|yuanhu|huyuan|gongqi|nosgongqi|yanzheng|qingcheng|"..
+						"neoluoyi|longhun|newlonghun|shuijian|yinbing"
+	
 	sgs.straight_damage_skill = "qiangxi|nosxuanfeng|duwu|danshou"
-    
-	sgs.double_slash_skill = "paoxiao|tenyearpaoxiao|olpaoxiao|fuhun|tianyi|xianzhen|zhaxiang|lihuo|jiangchi|shuangxiong|qiangwu|luanji"
-    
-	sgs.need_maxhp_skill = "yingzi|zaiqi|yinghun|hunzi|juejing|ganlu|zishou|miji|chizhong|xueji"..
-                        "|quji|xuehen|shude|neojushou|tannang|fangzhu|nosshangshi|nosmiji|yisuan|xuhe"
-    
+	
+	sgs.double_slash_skill = "paoxiao|tenyearpaoxiao|olpaoxiao|fuhun|tianyi|xianzhen|zhaxiang|lihuo|jiangchi|shuangxiong|"..
+						"qiangwu|luanji"
+	
+	sgs.need_maxhp_skill = "yingzi|zaiqi|yinghun|hunzi|juejing|ganlu|zishou|miji|chizhong|xueji|quji|xuehen|shude|"..
+						"neojushou|tannang|fangzhu|nosshangshi|nosmiji|yisuan|xuhe"
+	
 	sgs.bad_skills = "benghuai|wumou|shiyong|yaowu|zaoyao|chanyuan|chouhai|tenyearchouhai|lianhuo|ranshang"
 	
-	sgs.hit_skill = "wushuang|fuqi|tenyearfuqi|zhuandui|tieji|nostieji|dahe|olqianxi|qianxi|tenyearjianchu|oljianchu|wenji|tenyearbenxi|mobileliyong|olwushen|tenyearliegong|liegong|"..
-		"kofliegong|tenyearqingxi|wanglie|conqueror|zhaxiang|tenyearyijue|yijue|xiongluan|xiying|"
-
-    sgs.Friend_All = 0
-    sgs.Friend_Draw = 1
-    sgs.Friend_Male = 2
-    sgs.Friend_Female = 3
-    sgs.Friend_Wounded = 4
-    sgs.Friend_MaleWounded = 5
-    sgs.Friend_FemaleWounded = 6
-    sgs.Friend_Weak = 7
-
-    for _, aplayer in sgs.qlist(global_room:getAllPlayers()) do
-        table.insert(sgs.role_evaluation, aplayer:objectName())
-        table.insert(sgs.ai_role, aplayer:objectName())
-        if aplayer:isLord() then
-            sgs.role_evaluation[aplayer:objectName()] = {lord = 99999, rebel = 0, loyalist = 99999, renegade = 0}
-            sgs.ai_role[aplayer:objectName()] = "loyalist"
-        else
-            sgs.role_evaluation[aplayer:objectName()] = {rebel = 0, loyalist = 0, renegade = 0}
-            sgs.ai_role[aplayer:objectName()] = "neutral"
-        end
-    end
-
+	sgs.hit_skill = "wushuang|fuqi|tenyearfuqi|zhuandui|tieji|nostieji|dahe|olqianxi|qianxi|tenyearjianchu|oljianchu|"..
+					"wenji|tenyearbenxi|mobileliyong|olwushen|tenyearliegong|liegong|kofliegong|tenyearqingxi|wanglie|"..
+					"conqueror|zhaxiang|tenyearyijue|yijue|xiongluan|xiying|"
+	
+	sgs.Friend_All = 0
+	sgs.Friend_Draw = 1
+	sgs.Friend_Male = 2
+	sgs.Friend_Female = 3
+	sgs.Friend_Wounded = 4
+	sgs.Friend_MaleWounded = 5
+	sgs.Friend_FemaleWounded = 6
+	sgs.Friend_Weak = 7
 end
 
 function SmartAI:initialize(player)
-    self.player = player
-    self.room = player:getRoom()
-    self.role = player:getRole()
-    self.lua_ai = sgs.LuaAI(player)
-    self.lua_ai.callback = function(full_method_name, ...)
-        --The __FUNCTION__ macro is defined as CLASS_NAME::SUBCLASS_NAME::FUNCTION_NAME
-        --in MSVC, while in gcc only FUNCTION_NAME is in place.
-        local method_name_start = 1
-        while true do
-            local found = string.find(full_method_name, "::", method_name_start)
-            if found ~= nil then
-                method_name_start = found + 2
-            else
-                break
-            end
-        end
-        local method_name = string.sub(full_method_name, method_name_start)
-        local method = self[method_name]
-        if method then
-            local success, result1, result2
-            success, result1, result2 = pcall(method, self, ...)
-            if not success then
-                self.room:writeToConsole(result1)
-                self.room:writeToConsole(method_name)
-                self.room:writeToConsole(debug.traceback())
-                self.room:outputEventStack()
-            else
-                return result1, result2
-            end
-        end
-    end
-
-    self.retain = 2
-    self.keepValue = {}
-    self.kept = {}
-    self.keepdata = {}
-    self.predictedRange = 1
-    self.slashAvail = 1
-    if not sgs.initialized then
-        sgs.initialized = true
-        sgs.ais = {}
-        sgs.turncount = 0
-        sgs.debugmode = false
-        global_room = self.room
-        global_room:writeToConsole(version .. ", Powered by " .. _VERSION)
-
-        setInitialTables()
-        if sgs.isRolePredictable() then
-            for _, aplayer in sgs.qlist(global_room:getAllPlayers()) do
-                if aplayer:getRole() == "renegade" then sgs.explicit_renegade = true end
-                if aplayer:getRole() ~= "lord" then
-                    sgs.role_evaluation[aplayer:objectName()][aplayer:getRole()] = 65535
-                    sgs.ai_role[aplayer:objectName()] = aplayer:getRole()
-                end
-            end
-        end
-    end
-
-    sgs.ais[player:objectName()] = self
-
-    sgs.card_lack[player:objectName()] = {}
-    sgs.card_lack[player:objectName()]["Slash"] = 0
-    sgs.card_lack[player:objectName()]["Jink"] = 0
-    sgs.card_lack[player:objectName()]["Peach"] = 0
-    sgs.ai_NeedPeach[player:objectName()] = 0
-
-
-    sgs.updateAlivePlayerRoles()
-    self:updatePlayers()
-    self:assignKeep(true)
+	self.player = player
+	self.room = player:getRoom()
+	self.role = player:getRole()
+	self.lua_ai = sgs.LuaAI(player)
+	self.lua_ai.callback = function(full_method_name,...)
+		--[[if self.room:getTag("callback"):toBool() then
+			self.room:removeTag("callback")
+			sgs.callback_time = os.time()
+		elseif sgs.callback_time and os.time()-sgs.callback_time>9 then
+		 	self.room:writeToConsole(full_method_name)
+			return
+		end]]
+		local method_name = 1
+		while true do
+			local found = string.find(full_method_name,"::",method_name)
+			if type(found)=="number" then method_name = found+2 else break end
+		end
+		method_name = string.sub(full_method_name,method_name)
+		local method = self[method_name]
+		if method then
+			current_self = self
+			local success,result1,result2 = pcall(method,self,...)
+			if success then return result1,result2
+			else
+		 		self.room:writeToConsole(method_name)
+				self.room:writeToConsole(result1)
+				self.room:outputEventStack()
+				for _,w in ipairs({...})do
+					if type(w)=="string" then self.room:writeToConsole(w) end
+				end
+			end
+		end
+	end
+	if self.room:getTag("initialized"):toBool()~=true then
+		sgs.defense = {}
+		sgs.drawData = {}
+		sgs.turncount = 0
+		sgs.throwData = {}
+		sgs.damageData = {}
+		sgs.convertData = {}
+		sgs.recoverData = {}
+		global_room = self.room
+		sgs.sort_time = os.time()
+		sgs.getMode = self.room:getMode()
+		sgs.AIChat = sgs.GetConfig("AIChat",true)
+		global_delay = sgs.GetConfig("OriginAIDelay",0)
+		self.room:setTag("initialized",sgs.QVariant(true))
+		sgs.ai_humanized = sgs.GetConfig("AIHumanized",true)
+		self.room:writeToConsole(version..",Powered by ".._VERSION)
+		for i,ap in sgs.qlist(self.room:getAlivePlayers())do
+			sgs.ai_role[ap:objectName()] = "neutral"
+			sgs.roleValue[ap:objectName()] = {lord=0,loyalist=0,rebel=0,renegade=0}
+			sgs.roleValue[ap:objectName()][ap:getRole()] = 0
+			if ap:getRole()=="lord" then
+				sgs.roleValue[ap:objectName()]["lord"] = 99999
+				sgs.roleValue[ap:objectName()]["loyalist"] = 65535
+				sgs.ai_role[ap:objectName()] = "loyalist"
+			elseif isRolePredictable() then
+				if ap:getRole()=="renegade" then sgs.explicit_renegade = true end
+				sgs.roleValue[ap:objectName()][ap:getRole()] = 65535
+				sgs.ai_role[ap:objectName()] = ap:getRole()
+			end
+			sgs.defense[ap:objectName()] = i
+			sgs.ai_NeedPeach[ap:objectName()] = 0
+		end
+	end
+	self.toUse = {}
+	self.keepdata = {}
+	self.keepValue = {}
+	current_self = self
+	self.harsh_retain = true
+	self.aiUsing = sgs.IntList()
+	self.disabled_ids = sgs.IntList()
+	sgs.ais[player:objectName()] = self
+	self:updatePlayers(false)
 end
 
-function sgs.getCardNumAtCertainPlace(card, player, place)
-    if not card:isVirtualCard() and place == sgs.Player_PlaceHand then return 1
-    elseif card:subcardsLength() == 0 then return 0
-    else
-        local num = 0
-        for _, id in sgs.qlist(card:getSubcards()) do
-            if place == sgs.Player_PlaceHand then
-                if player:handCards():contains(id) then num = num + 1 end
-            elseif place == sgs.Player_PlaceEquip then
-                if player:hasEquip(sgs.Sanguosha:getCard(id)) then num = num + 1 end
-            end
-        end
-        return num
-    end
+function sgs.getPlayerSkillList(player)
+	local skills = {}
+	for _,skill in sgs.qlist(player:getSkillList(true))do
+		if skill:isLordSkill() then if player:hasLordSkill(skill) then table.insert(skills,skill) end
+		elseif player:hasSkill(skill) then table.insert(skills,skill) end
+	end
+	if player:hasSkill("weidi") then
+		local gl = global_room:getLord()
+		if gl and gl~=player then
+			for _,skill in sgs.qlist(gl:getSkillList(true))do
+				if skill:isLordSkill() then table.insert(skills,skill) end
+			end
+		end
+	end
+	return skills
+end
+
+function sgs.getCardNumAtCertainPlace(card,place)
+	local num = 0
+	if card and card:isVirtualCard() then
+		for _,id in sgs.qlist(card:getSubcards())do
+			if global_room:getCardPlace(id)==place
+			then num = num+1 end
+		end
+	elseif place==sgs.Player_PlaceHand
+	then num = 1 end
+	return num
 end
 
 function sgs.getValue(player)
-    if not player then global_room:writeToConsole(debug.traceback()) end
-    return player:getHp() * 2 + player:getHandcardNum()
+	--if type(player)~="userdata" then return 0 end
+	return player:getHp()*2+player:getHandcardNum()+player:getHandPile():length()
 end
 
-function sgs.getDefense(player)
-    if not player then global_room:writeToConsole(debug.traceback()) return 0 end
-    local current_player = global_room:getCurrent()
-    if not current_player then return sgs.getValue(player) end
+local function gdt(di)
+	local n = 0
+	for _,x in ipairs(di)do
+		n = n+x
+	end
+	return n/#di
+end
 
-    local defense = player:getHp() * 2 + player:getHandcardNum()
-
-    if player:getArmor() and player:hasArmorEffect(player:getArmor():objectName()) then defense = defense + 2 end
-    if player:getDefensiveHorse() then defense = defense + 1 end
-
-    if player:hasTreasure("wooden_ox") then defense = defense + player:getPile("wooden_ox"):length() end
-
-    local hasEightDiagram = false
-    if player:hasArmorEffect("eight_diagram") or (player:hasSkill("bazhen") and not player:getArmor())    then
-        hasEightDiagram = true
-    end
-    if hasEightDiagram then
-        if player:hasSkill("tiandu") then defense = defense + 1 end
-        if player:hasSkill("gushou") then defense = defense + 1 end
-        if player:hasSkill("nosleiji") then defense = defense + 2 end
-        if player:hasSkill("leiji") then defense = defense + 2 end
-		if player:hasSkill("olleiji") then defense = defense + 2 end
-        if player:hasSkill("noszhenlie") then defense = defense + 1 end
-        if player:hasSkill("hongyan") then defense = defense + 2 end
-    end
-
-    local m = sgs.masochism_skill:split("|")
-    for _, masochism in ipairs(m) do
-        if player:hasSkill(masochism) and sgs.isGoodHp(player) then
-            defense = defense + 1
-        end
-    end
-    if player:hasSkill("jieming") then defense = defense + 3 end
-    if player:hasSkill("yiji") then defense = defense + 3 end
-    if player:hasSkill("guixin") then defense = defense + player:aliveCount() - 1 end
-    if player:hasSkill("yuce") then defense = defense + 2 end
-    if player:getMark("@tied") > 0 then defense = defense + 1 end
-    if player:hasSkill("chengxiang") then defense = defense + 2 end
-
-    if player:hasLordSkill("shichou") and player:getMark("xhate") == 1 then
-        for _, p in sgs.qlist(global_room:getOtherPlayers(player)) do
-            if p:getMark("hate_" .. player:objectName()) > 0 and p:getMark("@hate_to") > 0 then
-                defense = defense + p:getHp()
-                break
-            end
-        end
-    end
-
-    if player:hasSkill("nosrende") and player:getHp() > 2 and player:getHandcardNum() > 1 then defense = defense + 1 end
-    if player:hasSkill("rende") and player:getHp() > 2 and player:getHandcardNum() > 1 then defense = defense + 1 end
-    if player:hasSkill("kuanggu") and player:getHp() > 1 then defense = defense + 0.5 end
-    if player:hasSkill("kofkuanggu") and player:getHp() > 1 then defense = defense + 1 end
-    if player:hasSkill("zaiqi") and player:getHp() > 1 then defense = defense + player:getLostHp() * 0.5 end
-    if player:hasSkill("tianming") then defense = defense + 0.5 end
-    if player:hasSkill("nosmiji") then defense = defense + player:getLostHp() * 0.5 end
-    if player:hasSkill("keji") then defense = defense + player:getHandcardNum() * 0.25 end
-    if player:hasSkill("aocai") and player:getPhase() == sgs.Player_NotActive then defense = defense + 0.5 end
-    if player:hasSkill("wanrong") and not hasManjuanEffect(player) then defense = defense + 0.5 end
-    if player:hasSkill("tianxiang") then defense = defense + player:getHandcardNum() * 0.5 end
-
-    if player:getHp() > getBestHp(player) then defense = defense + 0.8 end
-    if player:getHp() <= 2 then defense = defense - 0.4 end
-    if player:hasSkill("benghuai") and player:getMaxHp() <= 5 then defense = defense - 1 end
-
-    if isLord(player) then
-        defense = defense - 0.4
-        if sgs.isLordInDanger() then defense = defense - 0.7 end
-    end
-
-    if player:getMark("@skill_invalidity") > 0 then defense = defense - 5 end
-
-    if not player:faceUp() then defense = defense - 1 end
-
-    if player:containsTrick("indulgence") and not player:containsTrick("YanxiaoCard") then defense = defense - 0.5 end
-    if player:containsTrick("supply_shortage") and not player:containsTrick("YanxiaoCard") then defense = defense - 0.5 end
-
-    if player:hasSkill("qianhuan") then defense = defense + 2 + player:getPile("sorcery"):length() end
-    if player:hasSkill("jijiu") then defense = defense + 2 end
-    if player:hasSkill("qingnang") then defense = defense + 2 end
-    if player:hasSkill("dimeng") then defense = defense + 2.5 end
-    if player:hasSkill("guzheng") then defense = defense + 2.5 end
-    if player:hasSkill("qiaobian") then defense = defense + 2.4 end
-    if player:hasSkill("jieyin") then defense = defense + 2.3 end
-    if player:hasSkill("noslijian") then defense = defense + 2.2 end
-    if player:hasSkill("lijian") then defense = defense + 2.1 end
-    if player:hasSkill("nosmiji") and player:isWounded() then defense = defense + 1.5 end
-    if player:hasSkill("xiliang") then defense = defense + 2 end
-    if player:hasSkill("shouye") then defense = defense + 2 end
-    if player:hasSkill("guhuo") then
-        for _, p in sgs.qlist(global_room:getOtherPlayers(player)) do
-            if p:hasSkill("chanyuan") then defense = defense + 1 end
-        end
-    end
-    if player:hasSkills("huashen+xinsheng") then defense = defense + (player:getState() == "online" and 4 or 2) end
-    if player:hasSkill("yishe") then defense = defense + 2 end
-    if player:hasSkill("paiyi") then defense = defense + 1.5 end
-    if player:hasSkill("yongsi") then defense = defense + 2 end
-
-    defense = defense + (player:aliveCount() - (player:getSeat() - current_player:getSeat()) % player:aliveCount()) / 4
-
-    defense = defense + player:getVisibleSkillList(true):length() * 0.25
-
-    return defense
+function sgs.getDefense(player,start)--状态值
+	--if type(player)~="userdata" then return 0 end
+	if start~=true or not sgs.ai_humanized or sgs.turncount<1 then
+		return sgs.getValue(player)+sgs.defense[player:objectName()]
+	end
+	local drawData = {}	
+	for t,st in pairs(sgs.aiData.drawData)do
+		drawData[t] = gdt(st)
+	end
+	local damageData = {}
+	for t,st in pairs(sgs.aiData.damageData)do
+		damageData[t] = gdt(st)
+	end
+	local throwData = {}
+	for t,st in pairs(sgs.aiData.throwData)do
+		throwData[t] = gdt(st)
+	end
+	local convertData = {}
+	for t,st in pairs(sgs.aiData.convertData)do
+		convertData[t] = gdt(st)
+	end
+	local dt = aiConnect(player)
+	local defense = #dt*0.2
+	for _,ac in ipairs(dt)do
+		local invoke = sgs.ai_skill_defense[ac]
+		if type(invoke)=="function"	then
+			invoke = invoke(current_self,player)
+			if type(invoke)=="number" then defense = defense+invoke end
+		elseif type(invoke)=="number" then defense = defense+invoke end
+		invoke = sgs.Sanguosha:getTriggerSkill(ac)
+		if invoke and invoke:hasEvent(sgs.Damaged)
+		then defense = defense+3 end
+		invoke = sgs.Sanguosha:getSkill(ac)
+		if invoke and string.find(invoke:getDescription(),"已损失")
+		then defense = defense+2 end
+		invoke = drawData[ac]
+		if type(invoke)=="number"
+		then defense = defense-invoke end
+		invoke = damageData[ac]
+		if type(invoke)=="number"
+		then defense = defense-invoke end
+		invoke = throwData[ac]
+		if type(invoke)=="number"
+		then defense = defense-invoke end
+		invoke = convertData[ac]
+		if type(invoke)=="number"
+		then defense = defense-invoke end
+	end
+	for k,n in pairs(current_self.keepdata)do
+		for _,c in ipairs(sgs.ais[player:objectName()]:getCard(k,true))do
+			if c:getTypeId()<1 or c:isVirtualCard() then defense = defense-n break end
+		end
+	end
+	for _,masochism in ipairs(sgs.masochism_skill:split("|"))do
+		if player:hasSkill(masochism) and current_self:isGoodHp(player)
+		then defense = defense+1 end
+	end
+	if player:getMark("@tied")>0 then defense = defense+1 end
+	if player:hasSkill("chengxiang") then defense = defense+2 end
+	if player:hasSkill("guixin") then defense = defense+player:aliveCount()-1 end
+	if player:getMark("xhate")>0 and player:hasLordSkill("shichou") then
+		for _,p in sgs.qlist(player:getAliveSiblings())do
+			if p:getMark("hate_"..player:objectName())>0 and p:getMark("@hate_to")>0
+			then defense = defense+p:getHp() break end
+		end
+	end
+	if player:getHp()>2 then
+		if player:getHandcardNum()>1 then
+			if player:hasSkill("rende") then defense = defense+1 end
+			if player:hasSkill("nosrende") then defense = defense+1 end
+		end
+	else
+		defense = defense-0.4
+	end
+	if player:getHp()>1 then
+		if player:hasSkill("kuanggu") then defense = defense+0.5 end
+		if player:hasSkill("kofkuanggu") then defense = defense+1 end
+		if player:hasSkill("zaiqi") then defense = defense+player:getLostHp()*0.5 end
+	end
+	if not player:hasFlag("CurrentPlayer") and player:hasSkill("aocai") then defense = defense+0.5 end
+	if not hasManjuanEffect(player) and player:hasSkill("wanrong") then defense = defense+0.5 end
+	if player:hasSkill("tianxiang") then defense = defense+player:getHandcardNum()*0.5 end
+	if player:getHp()>getBestHp(player) then defense = defense+0.8 end
+	if isLord(player) then
+		defense = defense-0.4
+		if sgs.isLordInDanger()
+		then defense = defense-0.7 end
+	end
+	if not player:faceUp() then defense = defense-1 end
+	if player:getMark("@skill_invalidity")>0 then defense = defense-5 end
+	if player:hasSkill("qianhuan") then defense = defense+player:getPile("sorcery"):length() end
+	if player:hasSkill("qingnang") then defense = defense-2 end
+	if player:hasSkill("qiaobian") then defense = defense-2.4 end
+	if player:hasSkill("jieyin") then defense = defense-2.3 end
+	if player:hasSkill("xiliang") then defense = defense+2 end
+	if player:hasSkill("guhuo") then
+		for _,p in sgs.qlist(player:getAliveSiblings())do
+			if p:hasSkill("chanyuan") then defense = defense+1 end
+		end
+	end
+	if player:hasSkill("yishe") then defense = defense+2 end
+	if player:hasSkill("paiyi") then defense = defense+1.5 end
+	if player:hasSkill("yongsi") then defense = defense-2 end
+	drawData = global_room:getCurrent()
+	if drawData then
+		defense = defense+(player:aliveCount()-(player:getSeat()-drawData:getSeat())%player:aliveCount())/4
+	end
+	return defense
 end
 
 function SmartAI:assignKeep(start)
-    self.keepValue = {}
-    self.kept = {}
-
-    if start then
-        --[[
-            通常的保留顺序
-            "peach-1" = 7,
-            "peach-2" = 5.8, "jink-1" = 5.2,
-            "peach-3" = 4.5, "analeptic-1" = 4.1,
-            "jink-2" = 4.0, "ExNihilo-1" = 3.9, "nullification-1" = 3.8, "thunderslash-1" = 3.66 "fireslash-1" = 3.63
-            "slash-1" = 3.6 indulgence-1 = 3.5 SupplyShortage-1 = 3.48 snatch-1 = 3.46 Dismantlement-1 = 3.44 Duel-1 = 3.42
-            Collateral-1 = 3.40 ArcheryAttack-1 = 3.38 SavageAssault-1 = 3.36 IronChain = 3.34 GodSalvation-1 = 3.32, Fireattack-1 = 3.3 "peach-4" = 3.1
-            "analeptic-2" = 2.9, "jink-3" = 2.7 ExNihilo-2 = 2.7 nullification-2 = 2.6 thunderslash-2 = 2.46 fireslash-2 = 2.43 slash-2 = 2.4
-            ...
-            Weapon-1 = 2.08 Armor-1 = 2.06 DefensiveHorse-1 = 2.04 OffensiveHorse-1 = 2
-            ...
-            AmazingGrace-1 = -9 Lightning-1 = -10
-        ]]
-
-        self.keepdata = {}
-        for k, v in pairs(sgs.ai_keep_value) do
-            self.keepdata[k] = v
-        end
-
-        for _, askill in sgs.qlist(self.player:getVisibleSkillList(true)) do
-            local skilltable = sgs[askill:objectName() .. "_keep_value"]
-            if skilltable then
-                for k, v in pairs(skilltable) do
-                    self.keepdata[k] = v
-                end
-            end
-        end
-    end
-
-    if sgs.turncount <= 1 and #self.enemies == 0 then
-        self.keepdata.Jink = 4.2
-    end
-
-    if not self:isWeak() or self.player:getHandcardNum() >= 4 then
-        for _, friend in ipairs(self.friends_noself) do
-            if self:willSkipDrawPhase(friend) or self:willSkipPlayPhase(friend) then
-                self.keepdata.Nullification = 5.5
-                break
-            end
-        end
-    end
-
-    if self:getOverflow(self.player, true) == 1 then
-        self.keepdata.Analeptic = (self.keepdata.Jink or 5.2) + 0.1
-        -- 特殊情况下还是要留闪，待补充...
-    end
-
-    if not self:isWeak() then
-        local needDamaged = false
-        if self.player:getHp() > getBestHp(self.player) then needDamaged = true end
-        if not needDamaged and not sgs.isGoodTarget(self.player, self.friends, self) then needDamaged = true end
-        if not needDamaged then
-            for _, skill in sgs.qlist(self.player:getVisibleSkillList(true)) do
-                local callback = sgs.ai_need_damaged[skill:objectName()]
-                if type(callback) == "function" and callback(self, nil, self.player) then
-                    needDamaged = true
-                    break
-                end
-            end
-        end
-        if needDamaged then
-            self.keepdata.ThunderSlash = 5.2
-            self.keepdata.FireSlash = 5.1
-            self.keepdata.Slash = 5
-            self.keepdata.Jink = 4.5
-        end
-    end
-
-    for _, enemy in ipairs(self.enemies) do
-        if enemy:hasSkill("nosqianxi") and enemy:distanceTo(self.player) == 1 then
-            self.keepdata.Jink = 6
-        end
-    end
-
-    if self:isWeak() then
-        for _, ap in sgs.qlist(self.room:getAlivePlayers()) do
-            if ap:hasSkill("buyi") and self:isFriend(ap) then
-                self.keepdata = { Peach = 10, TrickCard = 8, EquipCard = 7.9 }
-                break
-            end
-        end
-    end
-
-    for _, card in sgs.qlist(self.player:getCards("he")) do
-        self.keepValue[card:getId()] = self:getKeepValue(card, self.kept, true)
-    end
-
-    local cards = sgs.QList2Table(self.player:getHandcards())
-    self:sortByKeepValue(cards, true)
-
-    local resetCards = function(allcards)
-        local result = {}
-        for _, a in ipairs(allcards) do
-            local found
-            for _, b in ipairs(self.kept) do
-                if a:getEffectiveId() == b:getEffectiveId() then
-                    found = true
-                    break
-                end
-            end
-            if not found then table.insert(result, a) end
-        end
-        return result
-    end
-
-    for i = 1, self.player:getHandcardNum() do
-        for _, card in ipairs(cards) do
-            self.keepValue[card:getId()] = self:getKeepValue(card, self.kept)
-            table.insert(self.kept, card)
-            break
-        end
-        cards = resetCards(cards)
-    end
+	if start then
+		self.keepdata = {}
+		for k,v in pairs(sgs.ai_keep_value)do
+			self.keepdata[k] = v
+		end
+		for _,sk in ipairs(sgs.getPlayerSkillList(self.player))do
+			local kv = sgs[sk:objectName().."_keep_value"]
+			if kv then
+				for k,v in pairs(kv)do
+					self.keepdata[k] = v
+				end
+			end
+		end
+	end
+	if sgs.turncount<=1 or #self.enemies<1 then self.keepdata.Jink = 4.2 end
+	if self:isWeak(nil,false) then
+		self.keepdata.Analeptic = (self.keepdata.Jink or 5.2)+2
+		if self:hasSkills("buyi",self.friends) then
+			self.keepdata.EquipCard = 7.9
+			self.keepdata.TrickCard = 8
+			self.keepdata.Peach = 10
+		end
+	else
+		if self.player:getHandcardNum()>3 then
+			for _,f in ipairs(self.friends_noself)do
+				if f:getJudgingArea():length()>0 and getCardsNum("Nullification",f,self.player)<1--self:willSkipDrawPhase(f) or self:willSkipPlayPhase(f)
+				then self.keepdata.Nullification = 5.5 break end
+			end
+		end
+		if not self:isGoodTarget(self.player,self.friends)
+		or self:needToLoseHp() then
+			self.keepdata.Slash = 5
+			self.keepdata.FireSlash = 5.1
+			self.keepdata.ThunderSlash = 5.2
+			self.keepdata.Jink = 4.5
+		end
+	end
+	for _,enemy in ipairs(self.enemies)do
+		if enemy:hasSkill("nosqianxi",true)
+		and enemy:distanceTo(self.player)==1
+		then self.keepdata.Jink = 6 end
+	end
+	self.keepValue = {}
+	for _,c in sgs.qlist(self.player:getCards("he"))do
+		self.keepValue[c:toString()] = self:getKeepValue(c,true)
+	end
+	local kept = {}
+	for _,h in ipairs(self:sortByKeepValue(self.player:getHandcards(),true))do
+		self.keepValue[h:toString()] = self:getKeepValue(h,kept)
+		table.insert(kept,h)
+	end
 end
 
-function SmartAI:getKeepValue(card, kept, writeMode)
-    if type(card) == "number" then global_room:writeToConsole(debug.traceback()) return 0 end
-    local owner = self.room:getCardOwner(card:getEffectiveId())
-    if owner and owner:objectName() ~= self.player:objectName() then
-        self.room:writeToConsole(debug.traceback())
-        return sgs.ai_keep_value[card:getClassName()] or 0
-    end
-    if not kept then
-        return self.keepValue[card:getId()] or self.keepdata[card:getClassName()] or sgs.ai_keep_value[card:getClassName()] or 0
-    end
+function SmartAI:getKeepValue(card,kept)
+	--if type(card)~="userdata" then return 0 end
+	if kept==nil then
+		return self.keepValue[card:toString()] or self.keepdata[card:getClassName()] or sgs.ai_keep_value[card:getClassName()] or 0
+	end
+	local id = card:getEffectiveId()
+	local class = card:getClassName()
+	local owner = self.room:getCardOwner(id) or self.player
+	local x = self.keepdata[class] or sgs.ai_keep_value[class] or 0
+	if type(kept)=="table" then
+		x = self.keepValue[card:toString()] or x
+		for _,kc in ipairs(kept)do
+			if card:isKindOf("Slash") and isCard("Slash",kc,owner)
+			or isCard(class,kc,owner) then x = x-1.1 end
+		end
+		return x
+	end
+	for k,v in pairs(self.keepdata)do
+		if v>x and isCard(k,card,owner)
+		then x = v end
+	end
+	if self.room:getCardPlace(id)==sgs.Player_PlaceEquip then
+		if self:loseEquipEffect(owner) or #self:poisonCards({card},owner)>0 then
+			if card:isKindOf("OffensiveHorse") then x = x-9
+			elseif card:isKindOf("Weapon") then x = x-8
+			else x = x-7 end
+		elseif self:needKongcheng() then x = x+5 end
+		if card:isKindOf("Armor") then
+			x = x+(self:isWeak() and 3.2 or 2.2)
+			if self:needToThrowArmor() then x = x-7 end
+		elseif card:isKindOf("Weapon") then x = x+(owner:getPhase()<=sgs.Player_Play and self:slashIsAvailable() and 1.4 or 1.2)
+		elseif card:isKindOf("WoodenOx") then x = x+(owner:getPile("wooden_ox"):length()*2.2)
+		elseif card:isKindOf("DefensiveHorse") then x = x+(self:isWeak() and 2.3 or 1.9)
+		elseif card:isKindOf("OffensiveHorse") then x = x+1.7
+		else x = x+1.8 end
+		return x+3
+	end
+	local si,ni,ci,vs,vn = 0,0,0,0,0
+	for _,sk in sgs.qlist(owner:getVisibleSkillList(true))do
+		class = sgs[sk:objectName().."_suit_value"]
+		if class then
+			class = class[card:getSuitString()]
+			if type(class)=="number" then
+				vs = vs+class
+				si = si+1
+			end
+		end
+		class = sgs[sk:objectName().."_number_value"]
+		if class then
+			class = class[card:getNumberString()]
+			if type(class)=="number" then
+				vn = vn+class
+				ni = ni+1
+			end
+		end
+		class = sgs.card_value[sk:objectName()]
+		if class then
+			local cv = class[card:getSuitString()]
+			if type(cv)=="number" then x = x+cv end
+			cv = class[card:getNumberString()]
+			if type(cv)=="number" then x = x+cv end
+			cv = class[card:getClassName()]
+			if type(cv)=="number" then x = x+cv end
+			cv = class[card:objectName()]
+			if type(cv)=="number" then x = x+cv end
+			cv = class[card:getColorString()]
+			if type(cv)=="number" then x = x+cv end
+			cv = class[card:getType()]
+			if type(cv)=="number" then x = x+cv end
+			ci = ci+1
+		end
+	end
+	if ci>0 then x = x/ci end
+	if si>0 then x = x+vs/si end
+	if ni>0 then x = x+vn/ni end
 
-    local maxvalue = self.keepdata[card:getClassName()] or sgs.ai_keep_value[card:getClassName()] or 0
-    local mostvaluable_class = card:getClassName()
-    for k, v in pairs(self.keepdata) do
-        if isCard(k, card, self.player) and v > maxvalue then
-            maxvalue = v
-            mostvaluable_class = k
-        end
-    end
-
-    local cardPlace = self.room:getCardPlace(card:getEffectiveId())
-    if writeMode then
-        if cardPlace == sgs.Player_PlaceEquip then
-            if card:isKindOf("Armor") and self:needToThrowArmor() then return -10
-            elseif self.player:hasSkills(sgs.lose_equip_skill) then
-                if card:isKindOf("OffensiveHorse") then return -10
-                elseif card:isKindOf("Weapon") then return -9.9
-                elseif card:isKindOf("OffensiveHorse") then return -9.8
-                else return -9.7
-                end
-            elseif self.player:hasSkills("bazhen|yizhong") and card:isKindOf("Armor") then return -8
-            elseif self:needKongcheng() then return 5.0
-            end
-            local value = 0
-            if card:isKindOf("Armor") then value = self:isWeak() and 5.2 or 3.2
-            elseif card:isKindOf("DefensiveHorse") then value = self:isWeak() and 4.3 or 3.19
-            elseif card:isKindOf("Weapon") then value = self.player:getPhase() == sgs.Player_Play and self:slashIsAvailable() and 3.39 or 3.2
-            elseif card:isKindOf("OffensiveHorse") then value = 3.17
-            else value = 3.18
-            end
-            if mostvaluable_class ~= card:getClassName() then
-                value = value + maxvalue
-            end
-            return value
-        elseif cardPlace == sgs.Player_PlaceHand then
-            local value_suit, value_number, newvalue = 0, 0, 0
-            local suit_string = card:getSuitString()
-            local number = card:getNumber()
-            local i = 0
-
-            for _, askill in sgs.qlist(self.player:getVisibleSkillList(true)) do
-                if sgs[askill:objectName() .. "_suit_value"] then
-                    local v = sgs[askill:objectName() .. "_suit_value"][suit_string]
-                    if v then
-                        i = i + 1
-                        value_suit = value_suit + v
-                    end
-                end
-            end
-            if i > 0 then value_suit = value_suit / i end
-
-            i = 0
-            for _, askill in sgs.qlist(self.player:getVisibleSkillList(true)) do
-                if sgs[askill:objectName() .. "_number_value"] then
-                    local v = sgs[askill:objectName() .. "_number_value"][tostring(number)]
-                    if v then
-                        i = i + 1
-                        value_number = value_number + v
-                    end
-                end
-            end
-            if i > 0 then value_number = value_number / i end
-
-            newvalue = maxvalue + value_suit + value_number
-            if mostvaluable_class ~= card:getClassName() then newvalue = newvalue + 0.1 end
-            newvalue = self:adjustKeepValue(card, newvalue)
-
-            return newvalue
-        else
-            return self.keepdata[card:getClassName()] or sgs.ai_keep_value[card:getClassName()] or 0
-        end
-    end
-
-    local newvalue = self.keepValue[card:getId()] or self.keepdata[card:getClassName()] or sgs.ai_keep_value[card:getClassName()] or 0
-    if cardPlace == sgs.Player_PlaceHand then
-        local dec = 0
-        for _, acard in ipairs(kept) do
-            if isCard(mostvaluable_class, acard, self.player) then
-                newvalue = newvalue - 1.2 - dec
-                dec = dec + 0.1
-            elseif acard:isKindOf("Slash") and card:isKindOf("Slash") then
-                newvalue = newvalue - 1.2 - dec
-                dec = dec + 0.1
-            end
-        end
-    end
-
-    return newvalue
-end
-
-function SmartAI:adjustKeepValue(card, v)
-    local suits = {"club", "spade", "diamond", "heart"}
-    for _, askill in sgs.qlist(self.player:getVisibleSkillList(true)) do
-        local callback = sgs.ai_suit_priority[askill:objectName()]
-        if type(callback) == "function" then
-            suits = callback(self, card):split("|")
-            break
-        elseif type(callback) == "string" then
-            suits = callback:split("|")
-            break
-        end
-    end
-
-    table.insert(suits, "no_suit")
-    if card:isKindOf("Slash") then
-        if card:isRed() then v = v + 0.002 end
-        if card:isKindOf("NatureSlash") then v = v + 0.003 end
-        if self.player:hasSkill("jiang") and card:isRed() then v = v + 0.004 end
-        if self.player:hasSkills("wushen|olwushen") and card:getSuit() == sgs.Card_Heart then v = v + 0.003 end
-        if self.player:hasSkills("jinjiu|mobilejinjiu") and card:getEffectiveId() >= 0 and sgs.Sanguosha:getEngineCard(card:getEffectiveId()):isKindOf("Analeptic") then v = v - 0.002 end
-    end
-
-    if self.player:getPile("wooden_ox"):contains(card:getEffectiveId()) then
-        v = v - 0.1
-    end
-
-    local suits_value = {}
-    for index,suit in ipairs(suits) do
-        suits_value[suit] = index
-    end
-    v = v + (suits_value[card:getSuitString()] or 0) / 1000
-    v = v + card:getNumber() / 1000
-    return v
+	if card:isKindOf("Slash") then
+		if card:isKindOf("NatureSlash") then x = x+0.03 end
+		if card:isRed() then
+			if owner:hasSkill("jiang") then x = x+0.04 end
+			if card:getSuit()==sgs.Card_Heart and owner:hasSkills("wushen|olwushen") then x = x+0.03 end
+			x = x+0.02
+		end
+		if id>=0 and sgs.Sanguosha:getEngineCard(id):isKindOf("Analeptic")
+		and owner:hasSkills("jinjiu|mobilejinjiu") then x = x-0.02 end
+	end
+	class = owner:getPileName(id)
+	if class=="wooden_ox" or class:contains("&")
+	then x = x-0.1 end
+	class = {}
+	for i,s in ipairs({"club","spade","diamond","heart","no_suit"})do
+		class[s] = i
+	end
+	x = x+(class[card:getSuitString()] or 6)/100
+	return x+card:getNumber()/100
 end
 
 function SmartAI:getUseValue(card)
-    local class_name = card:getClassName()
-    local v = sgs.ai_use_value[class_name] or 0
-    if class_name == "LuaSkillCard" and card:isKindOf("LuaSkillCard") then
-        v = sgs.ai_use_value[card:objectName()] or 0
-    end
-
-    if card:isKindOf("GuhuoCard") or card:isKindOf("NosGuhuoCard") then
-        local userstring = card:toString()
-        userstring = (userstring:split(":"))[3]
-        local guhuocard = sgs.Sanguosha:cloneCard(userstring, card:getSuit(), card:getNumber())
-        local usevalue = self:getUseValue(guhuocard) + #self.enemies * 0.3
-        if sgs.Sanguosha:getCard(card:getSubcards():first()):objectName() == userstring
-            and (card:isKindOf("GuhuoCard") or card:getSuit() == sgs.Card_Heart) then usevalue = usevalue + 3 end
-        return usevalue
-    end
-
-    if card:getTypeId() == sgs.Card_TypeEquip then
-        if self.player:hasEquip(card) then
-            if card:isKindOf("OffensiveHorse") and self.player:getAttackRange() > 2 then return 5.5 end
-            if card:isKindOf("DefensiveHorse") and self:hasEightDiagramEffect() then return 5.5 end
-            return 9
-        end
-        if not self:getSameEquip(card) then v = 6.7 end
-        if self.weaponUsed and card:isKindOf("Weapon") then v = 2 end
-        if self.player:hasSkills("qiangxi|taichen|zhulou") and card:isKindOf("Weapon") then v = 2 end
-        if self.player:hasSkill("kurou") and card:isKindOf("Crossbow") then return 9 end
-        if self.player:hasSkills("bazhen|yizhong") and card:isKindOf("Armor") then v = 2 end
-        if self.role == "loyalist" and self.player:getKingdom()=="wei" and not self.player:hasSkill("bazhen") and getLord(self.player) and getLord(self.player):hasLordSkill("hujia") and card:isKindOf("EightDiagram") then
-            v = 9
-        end
-        if self.player:hasSkills(sgs.lose_equip_skill) then return 10 end
-    elseif card:getTypeId() == sgs.Card_TypeBasic then
-        if card:isKindOf("Slash") then
-            v = sgs.ai_use_value[class_name] or 0
-            if self.player:hasFlag("TianyiSuccess") or self.player:hasFlag("JiangchiInvoke")
-                or self:hasHeavySlashDamage(self.player, card) then v = 8.7 end
-            if self.player:getPhase() == sgs.Player_Play and self:slashIsAvailable() and #self.enemies > 0 and self:getCardsNum("Slash") == 1 then v = v + 5 end
-            if self:hasCrossbowEffect() then v = v + 4 end
-            if card:getSkillName() == "spear"   then v = v - 1 end
-            if card:getSkillName() == "longdan" and self:hasSkills("chongzhen") then v = v + 1 end
-            if card:getSkillName() == "fuhun" then v = v + (self.player:getPhase() == sgs.Player_Play and 1 or -1) end
-        elseif card:isKindOf("Jink") then
-            if self:getCardsNum("Jink") > 1 then v = v-6 end
-            if card:getSkillName() == "longdan" and self.player:hasSkill("chongzhen") then v = v + 1 end
-        elseif card:isKindOf("Peach") then
-            if self.player:isWounded() then v = v + 6 end
-        elseif card:inherits("Shit") and self.player:hasSkill("kuanggu") and card:getSuit()~= sgs.Card_Spade then
-            v = 0.1
-        end
-    elseif card:getTypeId() == sgs.Card_TypeTrick then
-        if self.player:getWeapon() and not self.player:hasSkills(sgs.lose_equip_skill) and card:isKindOf("Collateral") then v = 2 end
-        if card:getSkillName() == "shuangxiong" then v = 6 end
-        if card:isKindOf("Duel") then v = v + self:getCardsNum("Slash") * 2 end
-        if self.player:hasSkill("nosjizhi") then v = v + 4 end
-        if self.player:hasSkill("jizhi") then v = v + 3 end
-        if self.player:hasSkill("wumou") and card:isNDTrick() and not card:isKindOf("AOE") then
-            if not (card:isKindOf("Duel") and self.player:hasUsed("WuqianCard")) then v = 1 end
-        end
-    end
-
-    if self:hasSkills(sgs.need_kongcheng) then
-        if self.player:getHandcardNum() == 1 then v = 10 end
-    end
-
-    if self.player:hasSkill("canshi") and self.player:hasFlag("canshi") then v = v - 2 end
-    if self.player:hasSkills("chouhai|tenyearchouhai") then
-        if self.player:hasFlag("canshi") and self.player:getHandcardNum() == 2 then v = 1 end
-        if self.player:getHandcardNum() == 1 then v = 1 end
-    end
-
-    if self.player:getPile("wooden_ox"):contains(card:getEffectiveId()) then
-        v = v + 1
-    end
-    if self.player:hasSkill("taoxi") and self.player:hasFlag("TaoxiRecord") then
-        local taoxi_id = self.player:getTag("TaoxiId"):toInt()
-        if taoxi_id and taoxi_id == card:getEffectiveId() then
-            v = v + 1
-        end
-    end
-
-    if self.player:hasWeapon("halberd") and card:isKindOf("Slash") and self.player:isLastHandCard(card) then v = 10 end
-    if self.player:getPhase() == sgs.Player_Play then v = self:adjustUsePriority(card, v) end
-    return v
+	--if type(card)~="userdata" then return 0 end
+	local v = sgs.ai_use_value[card:getClassName()] or 0
+	if card:isKindOf("LuaSkillCard")
+	then v = sgs.ai_use_value[card:objectName()] or v
+	elseif card:isKindOf("EquipCard") then
+		if self.player:hasEquip(card) then
+			if #self:poisonCards({card})>0 then v = 0
+			elseif card:isKindOf("OffensiveHorse")
+			and self.player:getAttackRange()>2 then v = v+2.5
+			elseif card:isKindOf("DefensiveHorse")
+			and self.player:hasArmorEffect("EightDiagram")
+			then v = v+2.5 else v = v+3 end
+		else
+			if self:loseEquipEffect() then v = v+10
+			elseif not self:getSameEquip(card) then v = v+2.7 end
+			if card:isKindOf("Weapon")
+			and table.contains(self.toUse,card)
+			then v = v+2 end
+		end
+		if card:isKindOf("EightDiagram")
+		and self.role=="loyalist" and self.player:getKingdom()=="wei"
+		and getLord(self.player) and getLord(self.player):hasLordSkill("hujia")
+		and not self.player:hasSkill("bazhen") then v = v+4 end
+	elseif card:isKindOf("BasicCard") then
+		if card:isKindOf("Slash") then
+			if self.player:hasFlag("TianyiSuccess")
+			or self.player:hasFlag("JiangchiInvoke")
+			then v = 8.7 end
+			if self.player:getPhase()==sgs.Player_Play
+			and #self.enemies>0 and card:isAvailable(self.player)
+			and self:getCardsNum("Slash")==1
+			then v = v+5 end
+			if self:hasCrossbowEffect()
+			then v = v+4 end
+		elseif card:isKindOf("Jink") then
+			if self:getCardsNum("Jink")>1
+			then v = v-6 end
+		elseif card:isKindOf("Peach")
+		and self.player:isWounded()
+		then v = v+6 end
+	elseif card:isKindOf("TrickCard") then
+		if card:isKindOf("Duel") then v = v+self:getCardsNum("Slash")*2
+		elseif card:isKindOf("Collateral") and self.player:getWeapon()
+		and not self:loseEquipEffect() then v = 2 end
+	end
+	if self.player:isLastHandCard(card)
+	and self.player:hasSkills(sgs.need_kongcheng)
+	then v = v+9 end
+	if self.player:getPhase()<=sgs.Player_Play then
+		self.useValue = true
+		v = self:adjustUsePriority(card,v)
+		self.useValue = false
+	end
+	return v
 end
 
 function SmartAI:getUsePriority(card)
-    local class_name = card:getClassName()
-    local v = 0
-    if card:isKindOf("EquipCard") then
-        if self.player:hasSkills(sgs.lose_equip_skill) then return 15 end
-        if card:isKindOf("Armor") and not self.player:getArmor() then v = (sgs.ai_use_priority[class_name] or 0) + 5.2
-        elseif card:isKindOf("Weapon") and not self.player:getWeapon() then v = (sgs.ai_use_priority[class_name] or 0) + 3
-        elseif card:isKindOf("DefensiveHorse") and not self.player:getDefensiveHorse() then v = 5.8
-        elseif card:isKindOf("OffensiveHorse") and not self.player:getOffensiveHorse() then v = 5.5
-        end
-        return v
-    end
-
-    v = sgs.ai_use_priority[class_name] or 0
-    if class_name == "LuaSkillCard" and card:isKindOf("LuaSkillCard") then
-        v = sgs.ai_use_priority[card:objectName()] or 0
-    end
-    return self:adjustUsePriority(card, v)
+	--if type(card)~="userdata" then return 0 end
+	local upv = sgs.ai_use_priority[card:getClassName()] or 0
+	if card:isKindOf("EquipCard") then
+		if self:getSameEquip(card) then
+		elseif card:isKindOf("Weapon") then upv = upv+2
+		elseif card:isKindOf("Armor") then upv = upv+2.2
+		elseif card:isKindOf("DefensiveHorse") then upv = upv+2.8
+		elseif card:isKindOf("OffensiveHorse") then upv = upv+2.5 end
+		if self:loseEquipEffect() then upv = upv+6 end
+	elseif card:getTypeId()<1 then
+		if card:isKindOf("LuaSkillCard")
+		then upv = sgs.ai_use_priority[card:objectName()] or upv end
+		return upv
+	end
+	return self:adjustUsePriority(card,upv)
 end
 
-function SmartAI:adjustUsePriority(card, v)
-    local suits = {"club", "spade", "diamond", "heart"}
-
-    if card:getTypeId() == sgs.Card_Skill then return v end
-
-    for _, askill in sgs.qlist(self.player:getVisibleSkillList(true)) do
-        local callback = sgs.ai_suit_priority[askill:objectName()]
-        if type(callback) == "function" then
-            suits = callback(self, card):split("|")
-            break
-        elseif type(callback) == "string" then
-            suits = callback:split("|")
-            break
-        end
-    end
-
-    table.insert(suits, "no_suit")
-    if card:isKindOf("Slash") then
-        if card:getSkillName() == "spear" then v = v - 0.1 end
-        if card:isRed() then
-            if self.slashAvail == 1 and self.player:hasSkill("jie") then v = v + 0.16 end
-            for _, friend in ipairs(self.friends) do
-                if friend:hasSkill("longyin") and friend:canDiscard(friend, "he") and not hasManjuanEffect(friend) then
-                    v = v + 0.16
-                    break
-                end
-            end
-            v = v - 0.05
-        end
-        if card:isKindOf("NatureSlash") then
-            if self.slashAvail == 1 then
-                v = v + 0.05
-                if card:isKindOf("FireSlash") then
-                    for _, enemy in ipairs(self.enemies) do
-                        if enemy:hasArmorEffect("vine") then v = v + 0.07 break end
-                    end
-                elseif card:isKindOf("ThunderSlash") then
-                    for _, enemy in ipairs(self.enemies) do
-                        if enemy:getMark("&dawu") > 0 then v = v + 0.06 break end
-                    end
-                end
-            else v = v - 0.05
-            end
-        end
-        if card:getSkillName() == "longdan" and self.player:hasSkill("chongzhen") then v = v + 0.08 end
-        if card:getSkillName() == "fuhun" then v = v + (self.player:getPhase() == sgs.Player_Play and 0.06 or -0.05) end
-        if self.player:hasSkill("jiang") and card:isRed() then v = v + 0.05 end
-        if self.player:hasSkills("wushen|olwushen") and card:getSuit() == sgs.Card_Heart then v = v + 0.03 end
-        if self.player:hasSkills("jinjiu|mobilejinjiu") and card:getEffectiveId() >= 0 and sgs.Sanguosha:getEngineCard(card:getEffectiveId()):isKindOf("Analeptic") then v = v + 0.03 end
-        if self.slashAvail == 1 then
-            v = v + math.min(sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget, self.player, card) * 0.1, 0.5)
-            v = v + math.min(sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_DistanceLimit, self.player, card) * 0.05, 0.5)
-            if self.player:hasSkill("lihuo") and card:isKindOf("FireSlash") and card:getSkillName() == "lihuo" then v = v - 0.02 end
-        end
-    end
-    if self.player:hasSkill("mingzhe") and card:isRed() then v = v + (self.player:getPhase() ~= sgs.Player_NotActive and 0.05 or -0.05) end
-
-    if card:isBlack() and (card:isKindOf("Slash") or card:isNDTrick()) and self.player:hasSkill("zenhui") and not self.player:hasFlag("zenhui")
-        and sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget, self.player, card) == 0 then
-        v = v + 0.1
-    end
-
-    if self.player:getPile("wooden_ox"):contains(card:getEffectiveId()) then
-        v = v + 0.1
-    end
-    if self.player:hasSkill("taoxi") and self.player:hasFlag("TaoxiRecord") then
-        local taoxi_id = self.player:getTag("TaoxiId"):toInt()
-        if taoxi_id and taoxi_id == card:getEffectiveId() then
-            v = v + 0.1
-        end
-    end
-
-    local suits_value = {}
-    for index, suit in ipairs(suits) do
-        suits_value[suit] = -index
-    end
-    v = v + (suits_value[card:getSuitString()] or 0) / 1000
-    v = v + (13 - card:getNumber()) / 10000
-    return v
+function SmartAI:adjustUsePriority(card,v)
+	local suits_value,suits = false,{"club","spade","diamond","heart"}
+	for _,s in ipairs(sgs.getPlayerSkillList(self.player))do
+		local cb = sgs.ai_card_priority[s:objectName()]
+		if type(cb)=="table" then
+			cb = cb[card:getSuitString()]
+			if type(cb)=="number" then v = v+cb end
+			cb = cb[card:getNumberString()]
+			if type(cb)=="number" then v = v+cb end
+			cb = cb[card:getClassName()]
+			if type(cb)=="number" then v = v+cb end
+			cb = cb[card:objectName()]
+			if type(cb)=="number" then v = v+cb end
+			cb = cb[card:getColorString()]
+			if type(cb)=="number" then v = v+cb end
+			cb = cb[card:getSkillName()]
+			if type(cb)=="number" then v = v+cb end
+		elseif type(cb)=="function" then
+			cb = cb(self,card,v)
+			if type(cb)=="number" then v = v+cb end
+		end
+		if suits_value then continue end
+		cb = sgs.ai_suit_priority[s]
+		if type(cb)=="function" then
+			suits_value = true
+			suits = cb(self,card):split("|")
+		elseif type(cb)=="string" then
+			suits_value = true
+			suits = cb:split("|")
+		end
+	end
+	table.insert(suits,"no_suit")
+	suits_value = self.player:getPileName(card:getEffectiveId())
+	if suits_value=="wooden_ox" or suits_value:startsWith("&") then v = v+0.2 end
+	if card:targetFixed() then
+		if card:getTypeId()<2 then
+			suits_value = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,self.player,card,self.player);
+			if suits_value~=0 then v = v-math.min(suits_value*0.1,1) end
+		end
+	elseif card:isDamageCard() then
+		for _,p in ipairs(self.enemies)do
+			suits_value = sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,self.player,card,p);
+			if suits_value~=0 then v = v-math.min(suits_value*0.1,1) end
+		end
+	end
+	if card:isVirtualCard() then v = v-card:subcardsLength()*0.15 end
+	suits_value = {}
+	for i,suit in ipairs(suits)do
+		suits_value[suit] = -i
+	end
+	v = v+(suits_value[card:getSuitString()] or 0)/100
+	return v+(13-card:getNumber())/100
 end
 
 function SmartAI:getDynamicUsePriority(card)
-    if not card then return 0 end
-
-    if card:hasFlag("AIGlobal_KillOff") then return 15 end
-    if self.player:getMark("JianyingSuit") == card:getSuit() + 1 and self.player:getMark("JianyingNumber") == card:getNumber() then
-        return self:getUsePriority(card) + 50
-    end
-    local dynamic_value
-
-    -- direct control
-    if card:isKindOf("AmazingGrace") then
-        local zhugeliang = self.room:findPlayerBySkillName("kongcheng")
-        if zhugeliang and self:isEnemy(zhugeliang) and zhugeliang:isKongcheng() then
-            return math.max(sgs.ai_use_priority.Slash, sgs.ai_use_priority.Duel) + 0.1
-        end
-    end
-    if card:isKindOf("Peach") and self.player:hasSkills("kuanggu|kofkuanggu") then return 1.01 end
-    if card:isKindOf("YanxiaoCard") and self.player:containsTrick("YanxiaoCard") then return 0.1 end
-    if card:isKindOf("DelayedTrick") and not card:isKindOf("YanxiaoCard") and #card:getSkillName() > 0 then
-        return (sgs.ai_use_priority[card:getClassName()] or 0.01) - 0.01
-    end
-    if self.player:hasSkill("danshou") and not self.player:hasSkill("jueqing")
-        and (card:isKindOf("Slash") or card:isKindOf("Duel") or card:isKindOf("AOE")
-            or sgs.dynamic_value.damage_card[card:getClassName()]) then
-        return 0
-    end
-    if card:isKindOf("Duel") then
-        --[[if self:getCardsNum("FireAttack") > 0 and dummy_use.to and not dummy_use.to:isEmpty() then
-            for _, p in sgs.qlist(dummy_use.to) do
-                if p:getHp() == 1 then return sgs.ai_use_priority.FireAttack + 0.1 end
-            end
-        end]]
-        if self:hasCrossbowEffect()
-            or self.player:hasFlag("XianzhenSuccess")
-            or self.player:canSlashWithoutCrossbow()
-            or sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue, self.player, sgs.Sanguosha:cloneCard("slash")) > 0
-            or self.player:hasUsed("FenxunCard") then
-            return sgs.ai_use_priority.Slash - 0.1
-        end
-    end
-
-    local value = self:getUsePriority(card) or 0
-    if card:getTypeId() == sgs.Card_TypeEquip then
-        if self.player:hasSkills(sgs.lose_equip_skill) then value = value + 12 end
-        if card:isKindOf("Weapon") and self.player:getPhase() == sgs.Player_Play and #self.enemies > 0 then
-            self:sort(self.enemies)
-            local enemy = self.enemies[1]
-            local v, inAttackRange = self:evaluateWeapon(card, self.player, enemy) / 20
-            value = value + string.format("%3.3f", v)
-            if inAttackRange then value = value + 0.5 end
-        end
-    end
-
-    if card:isKindOf("AmazingGrace") then
-        dynamic_value = 10
-        for _, player in sgs.qlist(self.room:getOtherPlayers(self.player)) do
-            dynamic_value = dynamic_value - 1
-            if self:isEnemy(player) then dynamic_value = dynamic_value - ((player:getHandcardNum() + player:getHp()) / player:getHp()) * dynamic_value
-            else dynamic_value = dynamic_value + ((player:getHandcardNum() + player:getHp()) / player:getHp()) * dynamic_value
-            end
-        end
-        value = value + dynamic_value
-    elseif card:isKindOf("ArcheryAttack") and self.player:hasSkill("luanji") then
-        value = value + 6.0
-    elseif card:isKindOf("Duel") and self.player:hasSkill("shuangxiong") then
-        value = value + 6.3
-    elseif card:isKindOf("Slash") and self.player:hasSkill("cihuai") and self.player:getMark("@cihuai") > 0 then
-        value = value + 99
-    end
-
-    return value
+	--if type(card)~="userdata" then return 0 end
+	if card:hasFlag("AIGlobal_KillOff") then return 15
+	elseif card:isKindOf("DelayedTrick") and #card:getSkillName()>0
+	then return (sgs.ai_use_priority[card:getClassName()] or 0.1)-0.1
+	elseif card:isKindOf("Duel") then
+		if self:hasCrossbowEffect()
+		or self.player:canSlashWithoutCrossbow()
+		then return sgs.ai_use_priority.Slash-0.1 end
+	end
+	local value = self:getUsePriority(card)
+	if card:isKindOf("Weapon") and #self.enemies>0
+	and self.player:getPhase()<=sgs.Player_Play then
+		local vw,inAttackRange = self:evaluateWeapon(card)
+		if inAttackRange then value = value+0.5 end
+		value = value+vw/10
+	elseif card:isKindOf("AmazingGrace") then
+		local dv = 10
+		for _,p in sgs.qlist(self.room:getOtherPlayers(self.player))do
+			dv = dv-1
+			if self:isEnemy(p) then dv = dv-((p:getHandcardNum()+p:getHp())/p:getHp())*dv
+			else dv = dv+((p:getHandcardNum()+p:getHp())/p:getHp())*dv end
+		end
+		value = value+dv
+	end
+	return value
 end
 
 function SmartAI:cardNeed(card)
-    if not self.friends then self.room:writeToConsole(debug.traceback()) self.room:writeToConsole(sgs.turncount) return end
-    local class_name = card:getClassName()
-    local suit_string = card:getSuitString()
-    local value
-    if card:isKindOf("Peach") then
-        self:sort(self.friends,"hp")
-        if self.friends[1]:getHp() < 2 then return 10 end
-        if (self.player:getHp() < 3 or self.player:getLostHp() > 1 and not self:hasSkills("longhun|newlonghun|buqu")) or self:hasSkills("kurou|benghuai") then return 14 end
-        return self:getUseValue(card)
-    end
-    local wuguotai = self.room:findPlayerBySkillName("buyi")
-    if wuguotai and self:isFriend(wuguotai) and not card:isKindOf("BasicCard") then
-        if (self.player:getHp() < 3 or self.player:getLostHp() > 1 and not self:hasSkills("longhun|newlonghun|buqu")) or self:hasSkills("kurou|benghuai") then return 13 end
-    end
-    if self:isWeak() and card:isKindOf("Jink") and self:getCardsNum("Jink") < 1 then return 12 end
-
-    local i = 0
-    for _, askill in sgs.qlist(self.player:getVisibleSkillList(true)) do
-        if sgs[askill:objectName() .. "_keep_value"] then
-            local v = sgs[askill:objectName() .. "_keep_value"][class_name]
-            if v then
-                i = i + 1
-                if value then value = value + v else value = v end
-            end
-        end
-    end
-    if value then return value / i + 4 end
-    i = 0
-    for _, askill in sgs.qlist(self.player:getVisibleSkillList(true)) do
-        if sgs[askill:objectName() .. "_suit_value"] then
-            local v = sgs[askill:objectName() .. "_suit_value"][suit_string]
-            if v then
-                i = i + 1
-                if value then value = value + v else value = v end
-            end
-        end
-    end
-    if value then return value / i + 4 end
-
-    if card:isKindOf("Slash") and self:getCardsNum("Slash") == 0 then return 5.9 end
-    if card:isKindOf("Analeptic") then
-        if self.player:getHp() < 2 then return 10 end
-    end
-    if card:isKindOf("Slash") and (self:getCardsNum("Slash") > 0) then return 4 end
-    if card:isKindOf("Crossbow") and self.player:hasSkills("luoshen|yongsi|kurou|keji|wusheng|tenyearwusheng|wushen|olwushen|chixin") then return 20 end
-    if card:isKindOf("Axe") and self.player:hasSkills("luoyi|jiushi|jiuchi|pojun") then return 15 end
-    if card:isKindOf("Weapon") and (not self.player:getWeapon()) and (self:getCardsNum("Slash") > 1) then return 6 end
-    if card:isKindOf("Nullification") and self:getCardsNum("Nullification") == 0 then
-        if self:willSkipPlayPhase() or self:willSkipDrawPhase() then return 10 end
-        for _, friend in ipairs(self.friends) do
-            if self:willSkipPlayPhase(friend) or self:willSkipDrawPhase(friend) then return 9 end
-        end
-        return 6
-    end
-    return self:getUseValue(card)
+	--if type(card)~="userdata" then return 0 end
+	local value = self:getUseValue(card)
+	if isCard("Peach",card,self.player) then
+		if self:isWeak(self.friends) then value = value+4 end
+		if (self.player:getHp()<3 or self.player:getLostHp()>1)
+		or self.player:hasSkills("kurou|benghuai") then value = value+6 end
+	end
+	if card:getTypeId()>1 and self:hasSkills("buyi",self.friends) then
+		if (self.player:getHp()<3 or self.player:getLostHp()>1 and self:isWeak())
+		or self.player:hasSkills("kurou|benghuai") then value = value+5 end
+	end
+	local i = 1
+	for _,askill in sgs.qlist(self.player:getVisibleSkillList(true))do
+		local v = sgs[askill:objectName().."_keep_value"]
+		if type(v)=="table" then
+			v = v[card:getClassName()]
+			if type(v)=="number" then
+				value = value+v/i
+				i = i+1
+			end
+		end
+		v = sgs[askill:objectName().."_suit_value"]
+		if type(v)=="table" then
+			v = v[card:getSuitString()]
+			if type(v)=="number" then
+				value = value+v/i
+				i = i+1
+			end
+		end
+	end
+	if card:getTypeId()<3 then
+		value = value-(self:getCardsNum(card:getClassName())/4)*value
+		if sgs.ai_poison_card[card:objectName()] then value = value-10 end
+	end
+	if self:isWeak() and isCard("Jink,Analeptic",card,self.player) then value = value+5
+	elseif isCard("Slash",card,self.player) and (self:getCardsNum("Crossbow")>0 or self:hasCrossbowEffect()) then value = value+3
+	elseif card:isKindOf("Crossbow") then
+		if self.player:hasSkills("luoshen|yongsi|kurou|keji|wusheng|tenyearwusheng|wushen|olwushen|chixin")
+		then value = value+self:getCardsNum("Slash")*2 end
+	elseif card:isKindOf("Axe") then
+		if self.player:hasSkills("luoyi|jiushi|jiuchi|pojun")
+		then value = value+5 end
+	elseif card:isKindOf("Nullification")
+	and self:getCardsNum("Nullification")<2 then
+		for _,friend in ipairs(self.friends)do
+			if friend:getJudgingArea():length()>0
+			then value = value+5 break end
+		end
+	end
+	return value
 end
 
--- compare functions
 sgs.ai_compare_funcs = {
-    hp = function(a, b)
-        local c1 = a:getHp()
-        local c2 = b:getHp()
-        if c1 == c2 then
-            return sgs.ai_compare_funcs.defense(a, b)
-        else
-            return c1 < c2
-        end
-    end,
-
-    handcard = function(a, b)
-        local c1 = a:getHandcardNum()
-        local c2 = b:getHandcardNum()
-        if c1 == c2 then
-            return sgs.ai_compare_funcs.defense(a, b)
-        else
-            return c1 < c2
-        end
-    end,
-
-    handcard_defense = function(a, b)
-        local c1 = a:getHandcardNum()
-        local c2 = b:getHandcardNum()
-        if c1 == c2 then
-            return  sgs.ai_compare_funcs.defense(a, b)
-        else
-            return c1 < c2
-        end
-    end,
-
-    value = function(a, b)
-        return sgs.getValue(a) < sgs.getValue(b)
-    end,
-
-    chaofeng = function(a, b)
-        return sgs.getDefense(a) > sgs.getDefense(b)
-    end,
-
-    defense = function(a, b)
-        return sgs.getDefenseSlash(a) < sgs.getDefenseSlash(b)
-    end,
-
-    threat = function(a, b)
-        local players = sgs.QList2Table(a:getRoom():getOtherPlayers(a))
-        local d1 = a:getHandcardNum()
-        for _, player in ipairs(players) do
-            if a:canSlash(player) then
-                d1 = d1 + 10 / (sgs.getDefense(player))
-            end
-        end
-        players = sgs.QList2Table(b:getRoom():getOtherPlayers(b))
-        local d2 = b:getHandcardNum()
-        for _, player in ipairs(players) do
-            if b:canSlash(player) then
-                d2 = d2 + 10 / (sgs.getDefense(player))
-            end
-        end
-
-        return d1 > d2
-    end,
+	value = function(a,b)
+		return sgs.getValue(a)<sgs.getValue(b)
+	end,
+	chaofeng = function(a,b)
+		return sgs.getDefense(a)<sgs.getDefense(b)
+	end,
+	threat = function(a,b)
+		local d1 = a:getHandcardNum()
+		for _,p in sgs.qlist(a:getAliveSiblings())do
+			if a:canSlash(p) then d1 = d1+10/sgs.getDefense(p) end
+		end
+		local d2 = b:getHandcardNum()
+		for _,p in sgs.qlist(b:getAliveSiblings())do
+			if b:canSlash(p) then d2 = d2+10/sgs.getDefense(p) end
+		end
+		return d1>d2
+	end
 }
 
-function SmartAI:sort(players, key)
-    if not players then self.room:writeToConsole(debug.traceback()) end
-    if #players == 0 then return end
-    local func
-    if not key or key == "defense" or key == "defenseSlash" then
-        func = function(a, b)
-            return sgs.getDefenseSlash(a, self) < sgs.getDefenseSlash(b, self)
-        end
-    elseif key == "hp" then
-        func = function(a, b)
-            local c1 = a:getHp() + a:getHujia()
-            local c2 = b:getHp() + b:getHujia()
-            if c1 == c2 then
-				--local d1 = a:getHp()
-				--local d2 = b:getHp()
-				--if d1 == d2 then
-					return sgs.getDefenseSlash(a, self) < sgs.getDefenseSlash(b, self)
-				--else
-					--return d1 < d2
-				--end
-            else
-                return c1 < c2
-            end
-        end
-	elseif key == "HP" then
-        func = function(a, b)
-            local c1 = a:getHp()
-            local c2 = b:getHp()
-            if c1 == c2 then
-				return sgs.getDefenseSlash(a, self) < sgs.getDefenseSlash(b, self)
-            else
-                return c1 < c2
-            end
-        end
-    elseif key == "handcard" then
-        func = function(a, b)
-            local c1 = a:getHandcardNum()
-            local c2 = b:getHandcardNum()
-            if c1 == c2 then
-                return sgs.getDefenseSlash(a, self) < sgs.getDefenseSlash(b, self)
-            else
-                return c1 < c2
-            end
-        end
-    elseif key == "handcard_defense" then
-        func = function(a, b, self)
-            local c1 = a:getHandcardNum()
-            local c2 = b:getHandcardNum()
-            if c1 == c2 then
-                return sgs.getDefenseSlash(a, self) < sgs.getDefenseSlash(b, self)
-            else
-                return c1 < c2
-            end
-        end
-	elseif key == "equip" then
-		func = function(a, b, self)
-            local c1 = a:getEquips():length()
-            local c2 = b:getEquips():length()
-            if c1 == c2 then
-                return sgs.getDefenseSlash(a, self) < sgs.getDefenseSlash(b, self)
-            else
-                return c1 < c2
-            end
-        end
-	elseif key == "maxhp" then
-		func = function(a, b, self)
-            local c1 = a:getMaxHp()
-            local c2 = b:getMaxHp()
-            if c1 == c2 then
-                return sgs.getDefenseSlash(a, self) < sgs.getDefenseSlash(b, self)
-            else
-                return c1 < c2
-            end
-        end
-	elseif key == "maxcards" then
-		func = function(a, b, self)
-            local c1 = a:getMaxCards()
-            local c2 = b:getMaxCards()
-            if c1 == c2 then
-				local d1 = a:getHp()
-				local d2 = b:getHp()
-				if d1 == d2 then
-					return sgs.getDefenseSlash(a, self) < sgs.getDefenseSlash(b, self)
-				else
-					return d1 < d2
-				end
-            else
-                return c1 < c2
-            end
-        end
-    else
-        func = sgs.ai_compare_funcs[key]
-    end
-
-    if not func then self.room:writeToConsole(debug.traceback()) return end
-
-    function _sort(players, key)
-        table.sort(players, func)
-    end
-    if not pcall(_sort, players, key) then self.room:writeToConsole(debug.traceback()) end
+function SmartAI:sort(players,key,anti)
+	players = sgs.QList2Table(players)
+	if #players<2 then return players end
+	if os.time()-sgs.sort_time>1 then
+		for _,p in ipairs(players)do
+			sgs.defense[p:objectName()] = sgs.getDefense(p,true)
+		end
+		sgs.sort_time = os.time()
+	end
+	local func = function(a)
+		return self:getDefenseSlash(a)
+	end
+	if key=="hp" then
+		func = function(a)
+			return a:getHp()+a:getHujia()
+		end
+	elseif key=="HP" then
+		func = function(a)
+			return a:getHp()
+		end
+	elseif key=="handcard" then
+		func = function(a)
+			return a:getHandcardNum()
+		end
+	elseif key=="card" then
+		func = function(a)
+			return a:getCardCount()
+		end
+	elseif key=="handcard_defense" then
+		func = function(a)
+			return a:getHandcardNum()+self:getDefenseSlash(a)
+		end
+	elseif key=="equip" then
+		func = function(a)
+			return a:getEquips():length()
+		end
+	elseif key=="maxhp" then
+		func = function(a)
+			return a:getMaxHp()
+		end
+	elseif key=="maxcards" then
+		func = function(a)
+			return a:getMaxCards()
+		end
+	elseif key=="skill" then
+		func = function(a)
+			return a:getVisibleSkillList():length()
+		end
+	elseif key=="chaofeng" then
+		table.sort(players,sgs.ai_compare_funcs.chaofeng)
+		if anti then players = sgs.reverse(players) end
+		return players
+	end
+	local bcv = {}
+	for _,p in ipairs(players)do
+		bcv[p:objectName()] = func(p) or 0
+	end
+	local function compare_func(a,b)
+		local va = bcv[a:objectName()]
+		local vb = bcv[b:objectName()]
+		if va==vb then
+			return sgs.ai_compare_funcs.chaofeng(a,b)
+		end
+		if anti then return va>vb end
+		return va<vb
+	end
+	table.sort(players,compare_func)
+	return players
 end
 
-function SmartAI:sortByKeepValue(cards, inverse, kept)
-    local compare_func = function(a, b)
-        local v1 = self:getKeepValue(a)
-        local v2 = self:getKeepValue(b)
-
-        if v1 ~= v2 then
-            if inverse then return v1 > v2 end
-            return v1 < v2
-        else
-            if not inverse then return a:getNumber() > b:getNumber() end
-            return a:getNumber() < b:getNumber()
-        end
-    end
-
-    table.sort(cards, compare_func)
+function SmartAI:sortByKeepValue(cards,inverse,flags)
+	cards = sgs.QList2Table(cards)
+	if flags=="j" then
+		for i=#cards,1,-1 do
+			if self.player:isJilei(cards[i]) then table.remove(cards,i) end
+		end
+	end
+	if #cards<2 then return cards end
+	for _,c in ipairs(cards)do
+		local v = self:getKeepValue(c)
+		if table.contains(self.toUse,c) then v = v+2 end
+		if self.player:isLocked(c) then v = v/2 end
+		self.keepValue[c:toString()] = v
+	end
+	local function compare_func(a,b)
+		if inverse then return self:getKeepValue(a)>self:getKeepValue(b) end
+		return self:getKeepValue(a)<self:getKeepValue(b)
+	end
+	table.sort(cards,compare_func)
+	return cards
 end
 
-function SmartAI:sortByUseValue(cards, inverse)
-    local compare_func = function(a, b)
-        local value1 = self:getUseValue(a)
-        local value2 = self:getUseValue(b)
-
-        if value1 ~= value2 then
-            if not inverse then return value1 > value2 end
-            return value1 < value2
-        else
-            if not inverse then return a:getNumber() > b:getNumber() end
-            return a:getNumber() < b:getNumber()
-        end
-    end
-
-    table.sort(cards, compare_func)
+function SmartAI:sortByUseValue(cards,inverse,flags)
+	cards = sgs.QList2Table(cards)
+	if flags=="j" then
+		for i=#cards,1,-1 do
+			if self.player:isJilei(cards[i]) then table.remove(cards,i) end
+		end
+	end
+	if #cards<2 then return cards end
+	local bcv = {}
+	for _,c in ipairs(cards)do
+		bcv[c:toString()] = self:getUseValue(c) or 0
+	end
+	local function compare_func(a,b)
+		if inverse then return bcv[a:toString()]<bcv[b:toString()] end
+		return bcv[a:toString()]>bcv[b:toString()]
+	end
+	table.sort(cards,compare_func)
+	return cards
 end
 
-function SmartAI:sortByUsePriority(cards, player)
-    local compare_func = function(a, b)
-        local value1 = self:getUsePriority(a)
-        local value2 = self:getUsePriority(b)
-
-        if value1 ~= value2 then
-            return value1 > value2
-        else
-            return a:getNumber() > b:getNumber()
-        end
-    end
-    table.sort(cards, compare_func)
+function SmartAI:sortByUsePriority(cards,inverse,flags)
+	cards = sgs.QList2Table(cards)
+	if flags=="j" then
+		for i=#cards,1,-1 do
+			if self.player:isJilei(cards[i]) then table.remove(cards,i) end
+		end
+	end
+	if #cards<2 then return cards end
+	local bcv = {}
+	for _,c in ipairs(cards)do
+		bcv[c:toString()] = self:getUsePriority(c) or 0
+	end
+	local function compare_func(a,b)
+		if inverse then return bcv[a:toString()]<bcv[b:toString()] end
+		return bcv[a:toString()]>bcv[b:toString()]
+	end
+	table.sort(cards,compare_func)
+	return cards
 end
 
-function SmartAI:sortByDynamicUsePriority(cards)
-    local compare_func = function(a,b)
-        local value1 = self:getDynamicUsePriority(a)
-        local value2 = self:getDynamicUsePriority(b)
-
-        if value1 ~= value2 then
-            return value1 > value2
-        else
-            return a and a:getTypeId() ~= sgs.Card_TypeSkill and not (b and b:getTypeId() ~= sgs.Card_TypeSkill)
-        end
-    end
-
-    table.sort(cards, compare_func)
+function SmartAI:sortByDynamicUsePriority(cards,inverse,flags)
+	cards = sgs.QList2Table(cards)
+	if flags=="j" then
+		for i=#cards,1,-1 do
+			if self.player:isJilei(cards[i]) then table.remove(cards,i) end
+		end
+	end
+	if #cards<2 then return cards end
+	local bcv = {}
+	for _,c in ipairs(cards)do
+		bcv[c:toString()] = self:getDynamicUsePriority(c) or 0
+	end
+	local function compare_func(a,b)
+		if inverse then return bcv[a:toString()]<bcv[b:toString()] end
+		return bcv[a:toString()]>bcv[b:toString()]
+	end
+	table.sort(cards,compare_func)
+	return cards
 end
 
-function SmartAI:sortByCardNeed(cards, inverse)
-    local compare_func = function(a,b)
-        local value1 = self:cardNeed(a)
-        local value2 = self:cardNeed(b)
-
-        if value1 ~= value2 then
-            if inverse then return value1 > value2 end
-            return value1 < value2
-        else
-            if not inverse then return a:getNumber() > b:getNumber() end
-            return a:getNumber() < b:getNumber()
-        end
-    end
-
-    table.sort(cards, compare_func)
+function SmartAI:sortByCardNeed(cards,inverse,flags)
+	cards = sgs.QList2Table(cards)
+	if flags=="j" then
+		for i=#cards,1,-1 do
+			if self.player:isJilei(cards[i]) then table.remove(cards,i) end
+		end
+	end
+	if #cards<2 then return cards end
+	local bcv = {}
+	for _,c in ipairs(cards)do
+		bcv[c:toString()] = self:cardNeed(c) or 0
+	end
+	local function compare_func(a,b)
+		if inverse then return bcv[a:toString()]>bcv[b:toString()] end
+		return bcv[a:toString()]<bcv[b:toString()]
+	end
+	table.sort(cards,compare_func)
+	return cards
 end
-
 
 function SmartAI:getPriorTarget()
-    if #self.enemies == 0 then return end
-    self:sort(self.enemies, "defense")
-    return self.enemies[1]
+	if #self.enemies<1 then return end
+	self:sort(self.enemies)
+	return self.enemies[1]
 end
 
-function sgs.evaluatePlayerRole(player)
-    if not player then global_room:writeToConsole(debug.traceback()) return end
-    if player:getRole() == "lord" then return "loyalist" end
-    if sgs.isRolePredictable() then return player:getRole() end
-    return sgs.ai_role[player:objectName()]
+function SmartAI:compareRoleEvaluation(player,first,second)
+	if player:getRole()=="lord" then return "loyalist" end
+	if isRolePredictable() then return player:getRole() end
+	if (first=="renegade" or second=="renegade") and sgs.ai_role[player:objectName()]=="renegade" then return "renegade" end
+	if sgs.ai_role[player:objectName()]==second then return second end
+	if sgs.ai_role[player:objectName()]==first then return first end
+	return "neutral"
 end
 
-function sgs.compareRoleEvaluation(player, first, second)
-    if player:isLord() then return "loyalist" end
-    if sgs.isRolePredictable() then return player:getRole() end
-    if (first == "renegade" or second == "renegade") and sgs.ai_role[player:objectName()] == "renegade" then return "renegade" end
-    if sgs.ai_role[player:objectName()] == first then return first end
-    if sgs.ai_role[player:objectName()] == second then return second end
-    return "neutral"
+function isRolePredictable(classical)
+	return sgs.getMode=="02p" or string.sub(sgs.getMode,3,3)~="p"
+	or not classical and sgs.GetConfig("RolePredictable",false)
 end
 
-function sgs.isRolePredictable(classical)
-    if not classical and sgs.GetConfig("RolePredictable", false) then return true end
-    local mode = string.lower(global_room:getMode())
-    local isMini = (mode:find("mini") or mode:find("custom_scenario"))
-    if (not mode:find("0") and not isMini) or mode =="02p" or mode =="02_1v1" or mode =="04_1v3"
-        or mode =="08_defense" or mode =="04_boss" or mode == "06_3v3" or mode == "06_XMode" or mode == "04_2v2" or mode == "03_1v2"
-        or (not classical and isMini) then return true end
-    return false
+function outputRoleValues(p,level)
+	global_room:writeToConsole(p:getLogName().." "..level..
+	" "..sgs.Sanguosha:translate(sgs.ai_role[p:objectName()])..
+	" 忠值:"..sgs.roleValue[p:objectName()].loyalist..
+	" 内值:"..sgs.roleValue[p:objectName()].renegade..
+	" "..sgs.Sanguosha:translate(sgs.gameProcess())..
+	","..string.format("%3.3f",sgs.gameProcess(true)))
 end
 
-function sgs.findIntersectionSkills(first, second)
-    if type(first) == "string" then first = first:split("|") end
-    if type(second) == "string" then second = second:split("|") end
-
-    local findings = {}
-    for _, skill in ipairs(first) do
-        for _, compare_skill in ipairs(second) do
-            if skill == compare_skill and not table.contains(findings, skill) then table.insert(findings, skill) end
-        end
-    end
-    return findings
+function sgs.updateIntention(from,to,level)
+	if sgs.ai_doNotUpdateIntenion then
+		sgs.ai_doNotUpdateIntenion = false
+		level = 0
+	end
+	if not from or not to
+	or from:objectName()==to:objectName() then return end
+	level = level+to:getMark("Intention"..from:objectName())
+	to:setMark("Intention"..from:objectName(),0)
+	level = level*math.random(0.3,0.5)
+	if from:getRole()=="lord" then
+		if level>0 and sgs.ai_role[to:objectName()]~="rebel" and math.random()<0.2
+		and AIChat(to) and sgs.roleValue[to:objectName()].loyalist>-level/2 then
+			local intention = {
+				"。。。。。。",
+				"我特么....",
+				"<#"..math.random(1,56).."#>",
+				"<#"..math.random(1,56).."#>",
+				"<#44#>",
+				"小心我跳反！"
+			}
+			if from:getPhase()<=sgs.Player_Play then
+				table.insert(intention,"不要乱来啊")
+				table.insert(intention,"主公别乱打啊")
+				table.insert(intention,"盲狙轻点....")
+			end
+			if level>22 then
+				table.insert(intention,"<#20#>")
+				table.insert(intention,"主公你这样就不好了")
+				table.insert(intention,"你乱来，就不要怪我乱来了")
+				to:setMark("revenge"..from:objectName(),level/3)
+			end
+			to:speak(intention[math.random(1,#intention)])
+		end
+	else
+		if sgs.ai_role[to:objectName()]=="neutral" then
+			if level>0 and AIChat(to) then
+				if sgs.ai_role[to:objectName()]==sgs.ai_role[from:objectName()] then
+					if math.random()<0.3 then
+						local intention = {
+							"嗯？",
+							"。。。。",
+							"<#"..math.random(1,56).."#>",
+							"<#"..math.random(1,56).."#>",
+							"<#12#>",
+							"我记下了"
+						}
+						if from:getPhase()<=sgs.Player_Play then
+							table.insert(intention,"警告你")
+							table.insert(intention,"喂喂喂！")
+							table.insert(intention,"我特么....")
+						end
+						if level>22 then
+							table.insert(intention,"你等着！")
+							table.insert(intention,"乱来是吧")
+							table.insert(intention,"找茬是吧")
+							table.insert(intention,"<#19#>")
+							to:setMark("revenge"..from:objectName(),level/2)
+						end
+						to:speak(intention[math.random(1,#intention)])
+					end
+				elseif math.random()<0.2 then
+					local intention = {
+						"看好身份",
+						"<#"..math.random(1,56).."#>",
+						"<#"..math.random(1,56).."#>",
+						"<#6#>",
+						"<#44#>",
+						"。。。。"
+					}
+					if from:getPhase()<=sgs.Player_Play then
+						table.insert(intention,"点读机是吧")
+						table.insert(intention,"我招你惹你了....")
+						table.insert(intention,"我特么....")
+					end
+					if level>22 then
+						table.insert(intention,"你等着！")
+						table.insert(intention,"你歌姬吧")
+						table.insert(intention,"*****")
+						table.insert(intention,"<#7#>")
+						table.insert(intention,"<#15#>")
+						to:setMark("revenge"..from:objectName(),level/2)
+					end
+					to:speak(intention[math.random(1,#intention)])
+				end
+			end
+		elseif sgs.ai_role[to:objectName()]=="rebel" then
+			sgs.roleValue[from:objectName()].loyalist = sgs.roleValue[from:objectName()].loyalist+level
+			if sgs.playerRoles.renegade>0 and (sgs.ai_role[from:objectName()]~="loyalist" and level>0 or sgs.ai_role[from:objectName()]~="rebel" and level<0)
+			then sgs.roleValue[from:objectName()].renegade = sgs.roleValue[from:objectName()].renegade+math.abs(level) end
+		else
+			if to:getRole()~="lord" and (sgs.UnknownRebel or sgs.roleValue[from:objectName()].renegade>0 and not sgs.explicit_renegade) then
+			elseif sgs.playerRoles.rebel+sgs.playerRoles.renegade>0 then sgs.roleValue[from:objectName()].loyalist = sgs.roleValue[from:objectName()].loyalist-level end
+			if sgs.playerRoles.renegade>0 then
+				if sgs.UnknownRebel and level>0 and sgs.playerRoles.loyalist>0 then --反装忠
+				elseif to:getRole()~="lord" and not sgs.explicit_renegade
+				and sgs.playerRoles.rebel<1 and sgs.playerRoles.loyalist>0
+				then--进入主忠内,但此时没人跳过内，则忠臣之间相互攻击，不更新内奸值
+				elseif sgs.ai_role[from:objectName()]~="rebel" and level>0 or sgs.ai_role[from:objectName()]~="loyalist" and level<0 then
+					sgs.roleValue[from:objectName()].renegade = sgs.roleValue[from:objectName()].renegade+math.abs(level)
+				end
+			end
+		end
+		for i,p in sgs.qlist(global_room:getAlivePlayers())do
+			sgs.ais[p:objectName()]:updatePlayers(i<1)
+		end
+		outputRoleValues(from,level)
+	end
 end
 
-function sgs.findUnionSkills(first, second)
-    if type(first) == "string" then first = first:split("|") end
-    if type(second) == "string" then second = second:split("|") end
-
-    local findings = table.copyFrom(first)
-    for _, skill in ipairs(second) do
-        if not table.contains(findings, skill) then table.insert(findings, skill) end
-    end
-
-    return findings
-end
-
-sgs.ai_card_intention.general = function(from, to, level)
-    if sgs.isRolePredictable() then return end
-    if not to then global_room:writeToConsole(debug.traceback()) return end
-    if from:isLord() or level == 0 then return end
-    if sgs.ai_doNotUpdateIntenion then
-        sgs.ai_doNotUpdateIntenion = nil
-        level = 0
-    end
-
-    -- 将level固定为 10或者-10，目的是由原来的忠反值的变化 更改为 统计AI跳身份的行为次数，因为感觉具体的level值不太好把握，容易出现忠反值不合理飙涨的情况
-    level = level > 0 and 10 or -10
-
-    sgs.outputRoleValues(from, level)
-
-    local loyalist_value = sgs.role_evaluation[from:objectName()]["loyalist"]
-    local renegade_value = sgs.role_evaluation[from:objectName()]["renegade"]
-
-    local hasRebel = sgs.current_mode_players["rebel"] > 0
-    local hasRenegade = sgs.current_mode_players["renegade"] > 0
-    local hasLoyalist = sgs.current_mode_players["loyalist"] > 0
-
-    if sgs.evaluatePlayerRole(to) == "loyalist" then
-
-        if not to:isLord() and (sgs.UnknownRebel or sgs.role_evaluation[to:objectName()]["renegade"] > 0 and not sgs.explicit_renegade) then
-        elseif (hasRebel and level > 0) or ((hasRenegade or hasLoyalist) and level < 0) then
-            sgs.role_evaluation[from:objectName()]["loyalist"] = sgs.role_evaluation[from:objectName()]["loyalist"] - level
-        end
-
-        if hasRenegade then
-            if sgs.UnknownRebel and not hasRenegade and hasLoyalist and level > 0 then
-                    --反装忠
-            elseif not hasRebel and not to:isLord() and hasLoyalist and level > 0 and sgs.explicit_renegade == false then
-                    -- 进入主忠内, 但是没人跳过内，这个时候忠臣之间的相互攻击，不更新内奸值
-            elseif hasRenegade and (sgs.ai_role[from:objectName()] == "loyalist" and level > 0
-                                    or sgs.ai_role[from:objectName()] == "renegade" and level > 0
-                                    or sgs.ai_role[from:objectName()] == "rebel" and level < 0) then
-                sgs.role_evaluation[from:objectName()]["renegade"] = sgs.role_evaluation[from:objectName()]["renegade"] + math.abs(level)
-            elseif level > 0 and to:isLord() and hasRenegade and (sgs.ai_role[from:objectName()] == "loyalist" or sgs.ai_role[from:objectName()] == "renegade") then
-                sgs.role_evaluation[from:objectName()]["renegade"] = sgs.role_evaluation[from:objectName()]["renegade"] + math.abs(level)
-            end
-        end
-
-    elseif sgs.evaluatePlayerRole(to) == "rebel" then
-        sgs.role_evaluation[from:objectName()]["loyalist"] = sgs.role_evaluation[from:objectName()]["loyalist"] + level
-
-        if hasRenegade and (sgs.ai_role[from:objectName()] == "loyalist" and level < 0
-                or sgs.ai_role[from:objectName()] == "renegade" and level < 0
-                or sgs.ai_role[from:objectName()] == "rebel" and level > 0) then
-            sgs.role_evaluation[from:objectName()]["renegade"] = sgs.role_evaluation[from:objectName()]["renegade"] + math.abs(level)
-        end
-    end
-
-    for _, p in sgs.qlist(global_room:getAlivePlayers()) do
-        sgs.ais[p:objectName()]:updatePlayers(true, p:isLord())
-    end
-    --[[
-    if global_room:getTag("humanCount") and global_room:getTag("humanCount"):toInt() ==1 then
-        local diffarr = {
-            loyalist_value  = sgs.role_evaluation[from:objectName()]["loyalist"] - loyalist_value ,
-            renegade_value  = sgs.role_evaluation[from:objectName()]["renegade"] - renegade_value
-        }
-
-        local value_changed = false
-
-        for msgtype,diffvalue in pairs(diffarr) do
-            if diffvalue ~= 0 then
-                value_changed = true
-                local log= sgs.LogMessage()
-                log.type = "#" .. msgtype .. (diffvalue > 0 and "_inc" or "_dec")
-                log.from = from
-                log.arg= math.abs(math.ceil(diffvalue))
-                global_room:sendLog(log)
-            end
-        end
-
-        if value_changed then
-            local log= sgs.LogMessage()
-            log.type = sgs.role_evaluation[from:objectName()]["loyalist"] >= 0 and  "#show_intention_loyalist" or "#show_intention_rebel"
-            log.from = from
-            log.arg  = string.format("%d", math.abs(math.ceil(sgs.role_evaluation[from:objectName()]["loyalist"])))
-            log.arg2 = string.format("%d", sgs.role_evaluation[from:objectName()]["renegade"])
-            global_room:sendLog(log)
-        end
-    end
-    ]]
-    sgs.outputRoleValues(from, level)
-end
-
-function sgs.outputRoleValues(player, level)
-    global_room:writeToConsole(player:getGeneralName() .. " " .. level .. " " .. sgs.evaluatePlayerRole(player)
-                                .. " L:" .. math.ceil(sgs.role_evaluation[player:objectName()]["loyalist"])
-                                .. " R:" .. math.ceil(sgs.role_evaluation[player:objectName()]["renegade"])
-                                .. " " .. sgs.gameProcess(player:getRoom()) .. "," .. string.format("%3.3f", sgs.gameProcess(player:getRoom(), 1))
-                                .. " " .. sgs.current_mode_players["loyalist"] .. sgs.current_mode_players["rebel"] .. sgs.current_mode_players["renegade"])
-end
-
-function sgs.updateIntention(from, to, intention, card)
-    if not to then global_room:writeToConsole(debug.traceback()) return end
-    if from:objectName() == to:objectName() then return end
-
-    sgs.ai_card_intention.general(from, to, intention)
-end
-
-function sgs.updateIntentions(from, tos, intention, card)
-    for _, to in ipairs(tos) do
-        sgs.updateIntention(from, to, intention, card)
-    end
+function sgs.updateIntentions(from,tos,intention)
+	for _,to in sgs.list(tos)do
+		sgs.updateIntention(from,to,intention)
+	end
 end
 
 function sgs.isLordHealthy()
-    local lord = global_room:getLord()
-    local lord_hp
-    if not lord then return true end
-    if lord:hasSkill("benghuai") and lord:getHp() > 4 then lord_hp = 4
-    else lord_hp = lord:getHp() end
-    return lord_hp > 3 or (lord_hp > 2 and sgs.getDefense(lord) > 3)
+	for _,p in sgs.qlist(global_room:getAlivePlayers())do
+		if p:getRole()=="lord" then
+			local lord_hp = p:getHp()
+			if lord_hp>4 and p:hasSkill("benghuai") then lord_hp = 4 end
+			return lord_hp>3 or lord_hp>2 and sgs.getDefense(p)>3
+		end
+	end
+	return true
 end
 
 function sgs.isLordInDanger()
-    local lord = global_room:getLord()
-    local lord_hp
-    if not lord then return false end
-    if lord:hasSkill("benghuai") and lord:getHp() > 4 then lord_hp = 4
-    else lord_hp = lord:getHp() end
-    return lord_hp < 3
-end
-
-function sgs.gameProcess(room, arg, update)
-    if not update then
-        if arg then
-            if sgs.ai_gameProcess_arg then return sgs.ai_gameProcess_arg end
-        elseif sgs.ai_gameProcess then return sgs.ai_gameProcess
-        end
-    end
-    local rebel_num = sgs.current_mode_players["rebel"]
-    local loyal_num = sgs.current_mode_players["loyalist"]
-
-    if rebel_num == 0 and loyal_num > 0 then
-        if arg then sgs.ai_gameProcess_arg = 99 return 99
-        else sgs.ai_gameProcess = "loyalist" return "loyalist"
-        end
-    elseif loyal_num == 0 and rebel_num > 1 then
-        if arg then sgs.ai_gameProcess_arg = -99 return -99
-        else sgs.ai_gameProcess = "rebel" return "rebel"
-        end
-    end
-
-    local loyal_value, rebel_value = 0, 0, 0
-    local health = sgs.isLordHealthy()
-    local danger = sgs.isLordInDanger()
-    local lord = room:getLord()
-    local currentplayer = room:getCurrent()
-    for _, aplayer in sgs.qlist(room:getAlivePlayers()) do
-        local role = aplayer:getRole()
-        local hp = aplayer:getHp()
-        if aplayer:hasSkill("benghuai") and aplayer:getHp() > 4 then hp = 4 end
-        if role == "rebel" then
-            rebel_value = rebel_value + hp + math.max(sgs.getDefense(aplayer) - hp * 2, 0) * 0.5
-            if lord and aplayer:inMyAttackRange(lord) then rebel_value = rebel_value + 0.4 end
-        elseif role == "loyalist" or role == "lord" then
-            loyal_value = loyal_value + hp + math.max(sgs.getDefense(aplayer) - hp * 2, 0) * 0.5
-        end
-    end
-    local diff = loyal_value - rebel_value + (loyal_num + 1 - rebel_num) * 3
-    if arg then sgs.ai_gameProcess_arg = diff end
-
-    local process = "neutral"
-    if diff >= 4 then
-        if health then process = "loyalist"
-        else process = "dilemma" end
-    elseif diff >= 2 then
-        if health then process = "loyalish"
-        elseif danger then process = "dilemma"
-        else process = "rebelish" end
-    elseif diff <= -4 then process = "rebel"
-    elseif diff <= -2 then
-        if health then process = "rebelish"
-        else process = "rebel" end
-    elseif not health then process = "rebelish"
-    else process = "neutral"
-    end
-    sgs.ai_gameProcess = process
-    if arg then return diff end
-    return process
-end
-
-function SmartAI:objectiveLevel(player)
-    if player:objectName() == self.player:objectName() then return -2 end
-
-    local players = self.room:getOtherPlayers(self.player)
-    players = sgs.QList2Table(players)
-
-    if #players == 1 then return 5 end
-
-    if sgs.isRolePredictable(true) then
-        if self.lua_ai:isFriend(player) then return -2
-        elseif self.lua_ai:isEnemy(player) then return 5
-        elseif self.lua_ai:relationTo(player) == sgs.AI_Neutrality then
-            if self.lua_ai:getEnemies():isEmpty() then return 4 else return 0 end
-        else return 0 end
-    end
-
-    local rebel_num = sgs.current_mode_players["rebel"]
-    local loyal_num = sgs.current_mode_players["loyalist"]
-    local renegade_num = sgs.current_mode_players["renegade"]
-    local target_role = sgs.evaluatePlayerRole(player)
-
-    if self.role == "renegade" then
-        if player:isLord() and not sgs.GetConfig("EnableHegemony", false) and self.room:getMode() ~= "couple"
-            and player:getHp() <= 0 and player:hasFlag("Global_Dying") then return -2 end
-
-        if target_role == "rebel" and player:getHp() <= 1 and not hasBuquEffect(player) and not player:hasSkills("kongcheng|tianming") and player:isKongcheng()
-            and getCardsNum("Peach", player, self.player) == 0 and getCardsNum("Analepic", player, self.player) == 0 then return 5 end
-
-        if rebel_num == 0 or loyal_num == 0 then
-            if rebel_num > 0 then
-                if rebel_num > 1 then
-                    if player:isLord() then
-                        return -2
-                    elseif target_role == "rebel" then
-                        return 5
-                    else
-                        return 0
-                    end
-                elseif renegade_num > 1 then
-                    if player:isLord() then
-                        return 0
-                    elseif target_role == "renegade" then
-                        return 3
-                    else
-                        return 5
-                    end
-                else
-                    local process = sgs.gameProcess(self.room)
-                    if process == "loyalist" then
-                        if player:isLord() then
-                            if not sgs.isLordHealthy() then return -1
-                            else return 1 end
-                        elseif target_role == "rebel" then
-                            return 0
-                        else
-                            return 5
-                        end
-                    elseif process:match("rebel") then
-                        if target_role == "rebel" then
-                            return 5
-                        else
-                            return -1
-                        end
-                    else
-                        if player:isLord() then
-                            return 0
-                        else
-                            return 5
-                        end
-                    end
-                end
-            elseif loyal_num > 0 then
-                if sgs.explicit_renegade and renegade_num == 1 and sgs.role_evaluation[self.player:objectName()]["renegade"] == 0
-                    and sgs.evaluatePlayerRole(self.player) == "loyalist" then
-                    if target_role == "renegade" then return 5 else return -1 end
-                end
-                if player:isLord() then
-                    if not sgs.explicit_renegade and sgs.role_evaluation[self.player:objectName()]["renegade"] == 0 then return 0 end
-                    if not sgs.isLordHealthy() then return 0
-                    else return 1 end
-                elseif target_role == "renegade" and renegade_num > 1 then
-                    return 3
-                else
-                    return 5
-                end
-            else
-                if player:isLord() then
-                    if sgs.isLordInDanger then return 0
-                    elseif not sgs.isLordHealthy() then return 3
-                    else return 5 end
-                elseif sgs.isLordHealthy() then return 3
-                else
-                    return 5
-                end
-            end
-        end
-        local process = sgs.gameProcess(self.room)
-        if process == "neutral" or (sgs.turncount <= 1 and sgs.isLordHealthy()) then
-            if sgs.turncount <= 1 and sgs.isLordHealthy() then
-                if renegade_num > 1 then return 0
-                elseif self:getOverflow() <= -1 then return 0 end
-                local rebelish = (loyal_num + 1 < rebel_num)
-                if player:isLord() then return rebelish and -1 or 0 end
-                if target_role == "loyalist" then return rebelish and 0 or 3.5
-                elseif target_role == "rebel" then return rebelish and 3.5 or 0
-                else return 0
-                end
-            end
-            if player:isLord() then return -1 end
-            local renegade_attack_skill = string.format("buqu|nosbuqu|%s|%s|%s|%s", sgs.priority_skill, sgs.save_skill, sgs.recover_skill, sgs.drawpeach_skill)
-            for i = 1, #players, 1 do
-                if not players[i]:isLord() and players[i]:hasSkills(renegade_attack_skill) then return 5 end
-            end
-            return self:getOverflow() > 0 and 3 or 0
-        elseif process:match("rebel") then
-            return target_role == "rebel" and 5 or target_role == "neutral" and 0 or -1
-        elseif process:match("dilemma") then
-            if target_role == "rebel" then return 5
-            elseif target_role == "loyalist" or target_role == "renegade" then return 0
-            elseif player:isLord() then return -2
-            else return 5 end
-        elseif process == "loyalish" then
-            if player:isLord() or target_role == "renegade" then return 0 end
-            local rebelish = (sgs.current_mode_players["loyalist"] + 1 < sgs.current_mode_players["rebel"])
-            if target_role == "loyalist" then return rebelish and 0 or 3.5
-            elseif target_role == "rebel" then return rebelish and 3.5 or 0
-            else return 0
-            end
-        else
-            if player:isLord() or target_role == "renegade" then return 0 end
-            return target_role == "rebel" and -2 or 5
-        end
-    end
-
-    if self.player:isLord() or self.role == "loyalist" then
-        if player:isLord() then return -2 end
-
-        if loyal_num == 0 and renegade_num == 0 then return 5 end
-
-        if self.role == "loyalist" and loyal_num == 1 and renegade_num == 0 then return 5 end
-
-        if sgs.ai_role[player:objectName()] == "neutral" then
-            if rebel_num > 0 then
-                local current_friend_num, current_enemy_num, current_renegade_num = 0, 0, 0
-                local mode = self.room:getMode()
-                local consider_renegade = mode == "05p" or mode == "07p" or mode == "09p"
-                local rebelish = sgs.gameProcess(self.room):match("rebel")
-                for _, aplayer in sgs.qlist(self.room:getAlivePlayers()) do
-                    if sgs.ai_role[aplayer:objectName()] == "loyalist" or aplayer:objectName() == self.player:objectName() then
-                        current_friend_num = current_friend_num + 1
-                    elseif sgs.ai_role[aplayer:objectName()] == "renegade" then
-                        current_renegade_num = current_renegade_num + 1
-                    elseif sgs.ai_role[aplayer:objectName()] == "rebel" then
-                        current_enemy_num = current_enemy_num + 1
-                    end
-                end
-                if current_friend_num + ((consider_renegade or rebelish) and current_renegade_num or 0) >= loyal_num + ((rebelish or consider_renegade) and renegade_num or 0) + 1 then
-                    return self:getOverflow() > -1 and 5 or 3
-                elseif current_enemy_num + (consider_renegade and current_renegade_num or rebelish and 0 or current_renegade_num)
-                    >= rebel_num + (consider_renegade and renegade_num or rebelish and 0 or renegade_num) then
-                    return -1
-                elseif self:getOverflow() > -1 and (current_friend_num + ((consider_renegade or rebelish) and current_renegade_num or 0) + 1
-                    == loyal_num + ((rebelish or consider_renegade) and renegade_num or 0) + 1) and current_enemy_num <= 1 and current_enemy_num / rebel_num < 0.35 then
-                    return 1
-                end
-            elseif sgs.explicit_renegade and renegade_num == 1 then return -1 end
-        end
-
-        if rebel_num == 0 then
-            if #players == 2 and self.role == "loyalist" then return 5 end
-
-            if self.player:isLord() and not self.player:hasFlag("stack_overflow_jijiang") and player:getHp() <= 2 and self:hasHeavySlashDamage(self.player, nil, player) then
-                return 0
-            end
-
-            if not sgs.explicit_renegade then
-                self:sort(players, "hp")
-                local maxhp = players[#players]:isLord() and players[#players - 1]:getHp() or players[#players]:getHp()
-                if maxhp > 2 then return player:getHp() == maxhp and 5 or 0 end
-                if maxhp == 2 then return self.player:isLord() and 0 or (player:getHp() == maxhp and 5 or 1) end
-                return self.player:isLord() and 0 or 5
-            else
-                if self.player:isLord() then
-                    if target_role == "loyalist" then return -2
-                    elseif target_role == "renegade" and sgs.role_evaluation[player:objectName()]["renegade"] > 50 then
-                        return 5
-                    else
-                        return player:getHp() > 1 and 4 or 0
-                    end
-                else
-                    if self.role == "loyalist" and sgs.ai_role[self.player:objectName()] == "renegade" then
-                        local renegade_value, renegade_player = 0
-                        for _, p in ipairs(players) do
-                            if sgs.role_evaluation[p:objectName()]["renegade"] > 0 then
-                                renegade_value = sgs.role_evaluation[p:objectName()]["renegade"]
-                                renegade_player = p
-                            end
-                        end
-                        if renegade_player then return renegade_player:objectName() == player:objectName() and 5 or -2
-                        else return 4 end
-                    else
-                        if target_role == "loyalist" then return -2
-                        else return 4 end
-                    end
-                end
-            end
-        end
-        if loyal_num == 0 then
-            if rebel_num > 2 then
-                if target_role == "renegade" then return -1 end
-            elseif rebel_num > 1 then
-                if target_role == "renegade" then return (tonumber(player:getHp()) - 1) end
-            elseif target_role == "renegade" then return sgs.isLordInDanger() and -1 or (tonumber(player:getHp()) + 1) end
-        end
-        if renegade_num == 0 then
-            if sgs.ai_role[player:objectName()] == "loyalist" then return -2 end
-
-            if rebel_num > 0 and sgs.turncount > 1 then
-                local hasRebel
-                for _, p in ipairs(players) do
-                    if sgs.ai_role[p:objectName()] == "rebel" then hasRebel = true sgs.UnknownRebel = false break end
-                end
-                if not hasRebel then
-                    sgs.UnknownRebel = true
-                    local newplayers = {}
-                    for _, p in ipairs(players) do
-                        table.insert(newplayers, p)
-                    end
-                    self:sort(newplayers, "hp")
-                    local maxhp = newplayers[#newplayers]:isLord() and newplayers[#newplayers - 1]:getHp() or newplayers[#newplayers]:getHp()
-                    if maxhp > 2 then return player:getHp() == maxhp and 5 or 0 end
-                    if maxhp == 2 then return self.player:isLord() and 0 or (player:getHp() == maxhp and 5 or 1) end
-                    return self.player:isLord() and 0 or 5
-                end
-            end
-        end
-
-        if sgs.ai_role[player:objectName()] == "rebel" then return 5
-        elseif sgs.ai_role[player:objectName()] == "loyalist" then return -2 end
-        if target_role == "renegade" then
-            if sgs.gameProcess(self.room):match("rebel") then return -2
-            else return sgs.isLordInDanger() and 0 or (tonumber(player:getHp()) + 1) end
-        end
-        return 0
-    elseif self.role == "rebel" then
-
-        if loyal_num == 0 and renegade_num == 0 then return player:isLord() and 5 or -2 end
-
-        if sgs.ai_role[player:objectName()] == "neutral" then
-            local current_friend_num, current_enemy_num, current_renegade_num = 0, 0, 0
-            for _, aplayer in sgs.qlist(self.room:getAlivePlayers()) do
-                if sgs.ai_role[aplayer:objectName()] == "rebel" or aplayer:objectName() == self.player:objectName() then
-                    current_friend_num = current_friend_num + 1
-                elseif sgs.ai_role[aplayer:objectName()] == "renegade" then current_renegade_num = current_renegade_num + 1
-                elseif sgs.ai_role[aplayer:objectName()] == "loyalist" then current_enemy_num = current_enemy_num + 1 end
-            end
-            local loyalish = sgs.gameProcess(self.room):match("loyal")
-            local mode = self.room:getMode()
-            local consider_renegade = mode == "05p" or mode == "07p" or mode == "09p"
-            if current_friend_num + ((consider_renegade or loyalish) and current_renegade_num or 0) >= rebel_num + ((consider_renegade or loyalish) and renegade_num or 0) then
-                return self:getOverflow() > -1 and 5 or 3
-            elseif current_enemy_num + (consider_renegade and current_renegade_num or loyalish and 0 or current_renegade_num)
-                >= loyal_num + (consider_renegade and renegade_num or loyalish and 0 or renegade_num) + 1 then
-                return -1
-            elseif loyal_num + renegade_num > 0 and self:getOverflow() > -1 and (current_friend_num + ((consider_renegade or loyalish) and current_renegade_num or 0) + 1
-                == rebel_num + ((consider_renegade or loyalish) and renegade_num or 0)) and current_enemy_num <= 1 and current_enemy_num / (loyal_num + renegade_num) < 0.35 then
-                return 1
-            else
-                return 0
-            end
-        end
-
-        if player:isLord() then return 5
-        elseif sgs.ai_role[player:objectName()] == "loyalist" then return 5 end
-        local gameProcess = sgs.gameProcess(self.room)
-        if target_role == "rebel" then return (rebel_num > 1 or renegade_num > 0 and gameProcess:match("loyal")) and -2 or 5 end
-        if target_role == "renegade" then return gameProcess:match("loyal") and -1 or (tonumber(player:getHp()) + 1) end
-        return 0
-    end
-    return 0
-end
-
-function SmartAI:isFriend(other, another)
-    if not other then self.room:writeToConsole(debug.traceback()) return end
-    if another then
-        local of, af = self:isFriend(other), self:isFriend(another)
-        return of ~= nil and af ~= nil and of == af
-    end
-    if sgs.isRolePredictable(true) and self.lua_ai:relationTo(other) ~= sgs.AI_Neutrality then return self.lua_ai:isFriend(other) end
-    if self.player:objectName() == other:objectName() then return true end
-    local obj_level = self:objectiveLevel(other)
-    if obj_level < 0 then return true
-    elseif obj_level == 0 then return nil end
-    local mode = string.lower(global_room:getMode())
-    return false
-end
-
-function SmartAI:isEnemy(other, another)
-    if not other then self.room:writeToConsole(debug.traceback()) return end
-    if another then
-        local of, af = self:isFriend(other), self:isFriend(another)
-        return of ~= nil and af ~= nil and of ~= af
-    end
-    if sgs.isRolePredictable(true) and self.lua_ai:relationTo(other) ~= sgs.AI_Neutrality then return self.lua_ai:isEnemy(other) end
-    if self.player:objectName() == other:objectName() then return false end
-    local obj_level = self:objectiveLevel(other)
-    if obj_level > 0 then return true
-    elseif obj_level == 0 then return nil end
-    local mode = string.lower(global_room:getMode())
-    return false
-end
-
-function SmartAI:getFriendsNoself(player)
-    player = player or self.player
-    local friends_noself = {}
-    for _, p in sgs.qlist(self.room:getAlivePlayers()) do
-        if self:isFriend(p, player) and p:objectName() ~= player:objectName() then table.insert(friends_noself, p) end
-    end
-    return friends_noself
-end
-
-function SmartAI:getFriends(player)
-    player = player or self.player
-    local friends = {}
-    for _, p in sgs.qlist(self.room:getAlivePlayers()) do
-        if self:isFriend(p, player) then table.insert(friends, p) end
-    end
-    return friends
-end
-
-function SmartAI:getEnemies(player)
-    local enemies = {}
-    for _, p in sgs.qlist(self.room:getAlivePlayers()) do
-        if self:isEnemy(p, player) then table.insert(enemies, p) end
-    end
-    return enemies
-end
-
-function SmartAI:sortEnemies(players)
-    local comp_func = function(a, b)
-        local alevel = self:objectiveLevel(a)
-        local blevel = self:objectiveLevel(b)
-
-        if alevel ~= blevel then return alevel > blevel end
-        return sgs.getDefenseSlash(a, self) < sgs.getDefenseSlash(b, self)
-    end
-    table.sort(players, comp_func)
-end
-
-function sgs.updateAlivePlayerRoles()
-    for _, arole in ipairs({"lord", "loyalist", "rebel", "renegade"}) do
-        sgs.current_mode_players[arole] = 0
-    end
-    for _, aplayer in sgs.qlist(global_room:getAllPlayers()) do
-        sgs.current_mode_players[aplayer:getRole()] = sgs.current_mode_players[aplayer:getRole()] + 1
-    end
-end
-
-function SmartAI:updatePlayers(clear_flags, update)
-    if clear_flags ~= false then clear_flags = true end
-    if update ~= false then update = true end
-    if self.role ~= self.player:getRole() then
-        if not ((self.role == "lord" and self.player:getRole() == "loyalist") or (self.role == "loyalist" and self.player:getRole() == "lord")) then
-            sgs.role_evaluation[self.player:objectName()]["loyalist"] = 0
-            sgs.role_evaluation[self.player:objectName()]["rebel"] = 0
-            sgs.role_evaluation[self.player:objectName()]["renegade"] = 0
-        end
-        self.role = self.player:getRole()
-    end
-    if sgs.isRolePredictable() and sgs.ai_role[self.player:objectName()] ~= self.player:getRole()
-            and not (self.player:getRole() == "lord" and sgs.ai_role[self.player:objectName()] == "loyalist") then self:adjustAIRole() end
-    if clear_flags then
-        for _, aflag in ipairs(sgs.ai_global_flags) do
-            sgs[aflag] = nil
-        end
-    end
-
-    sgs.updateAlivePlayerRoles()
-
-    if update then
-        sgs.updateAlivePlayerRoles()
-        sgs.gameProcess(self.room, 1, true)
-    end
-
-    if sgs.isRolePredictable(true) then
-        self.friends = {}
-        self.friends_noself = {}
-        local friends = sgs.QList2Table(self.lua_ai:getFriends())
-        for i = 1, #friends, 1 do
-            if friends[i]:isAlive() and friends[i]:objectName() ~= self.player:objectName() then
-                table.insert(self.friends, friends[i])
-                table.insert(self.friends_noself, friends[i])
-            end
-        end
-        table.insert(self.friends, self.player)
-
-        local enemies = sgs.QList2Table(self.lua_ai:getEnemies())
-        for i = 1, #enemies, 1 do
-            if enemies[i]:isDead() or enemies[i]:objectName() == self.player:objectName() then table.remove(enemies, i) end
-        end
-        self.enemies = enemies
-
-        self.retain = 2
-        self.harsh_retain = false
-        if #self.enemies == 0 then
-            local neutrality = {}
-            for _, aplayer in sgs.qlist(self.room:getOtherPlayers(self.player)) do
-                if self.lua_ai:relationTo(aplayer) == sgs.AI_Neutrality and not aplayer:isDead() then table.insert(neutrality, aplayer) end
-            end
-            local function compare_func(a, b)
-                return self:objectiveLevel(a) > self:objectiveLevel(b)
-            end
-            table.sort(neutrality, compare_func)
-            table.insert(self.enemies, neutrality[1])
-        end
-        return
-    end
-
-    if update and not sgs.isRolePredictable() then sgs.evaluateAlivePlayersRole() end
-    self.enemies = {}
-    self.friends = {}
-    self.friends_noself = {}
-
-    self.retain = 2
-    self.harsh_retain = true
-
-    for _, player in sgs.qlist(self.room:getOtherPlayers(self.player)) do
-        local level = self:objectiveLevel(player)
-        if level < 0 then
-            table.insert(self.friends_noself, player)
-            table.insert(self.friends, player)
-        elseif level > 0 then
-            table.insert(self.enemies, player)
-        end
-    end
-    table.insert(self.friends, self.player)
-end
-
-function sgs.evaluateAlivePlayersRole()
-    local players = sgs.QList2Table(global_room:getAlivePlayers())
-    sgs.explicit_renegade = false
-    local cmp = function(a, b)
-        local ar_value, br_value = sgs.role_evaluation[a:objectName()]["renegade"], sgs.role_evaluation[b:objectName()]["renegade"]
-        local al_value, bl_value = sgs.role_evaluation[a:objectName()]["loyalist"], sgs.role_evaluation[b:objectName()]["loyalist"]
-        return (ar_value > br_value) or (ar_value == br_value and al_value > bl_value)
-    end
-    table.sort(players, cmp)
-
-    local l_count, R_count, r_count = sgs.current_mode_players["loyalist"], sgs.current_mode_players["renegade"], sgs.current_mode_players["rebel"]
-    local renegade, loyalist, rebel = 0, 0, 0
-
-    for i = 1, #players, 1 do
-        local p = players[i]
-        if i <= sgs.current_mode_players["renegade"] and sgs.role_evaluation[p:objectName()]["renegade"] >= 10
-            and not (sgs.role_evaluation[p:objectName()]["renegade"] <= 10 and sgs.role_evaluation[p:objectName()]["loyalist"] <= -50) then
-            renegade = renegade + 1
-            sgs.ai_role[p:objectName()] = "renegade"
-            sgs.explicit_renegade = sgs.role_evaluation[p:objectName()]["renegade"] >= (sgs.current_mode_players["rebel"] == 0 and 10 or 20)
-        else
-            if sgs.role_evaluation[p:objectName()]["loyalist"] > 0 and sgs.current_mode_players["loyalist"] > 0 or p:isLord() then
-                sgs.ai_role[p:objectName()] = "loyalist"
-                loyalist = loyalist + 1
-            elseif sgs.role_evaluation[p:objectName()]["loyalist"] < 0 and sgs.current_mode_players["rebel"] > 0 then
-                sgs.ai_role[p:objectName()] = "rebel"
-                rebel = rebel + 1
-            else
-                if sgs.current_mode_players["renegade"] > renegade and (sgs.role_evaluation[p:objectName()]["loyalist"] > 0 or sgs.role_evaluation[p:objectName()]["loyalist"] < 0) then
-                    sgs.ai_role[p:objectName()] = "renegade"
-                    sgs.explicit_renegade = true
-                    renegade = renegade + 1
-                else
-                    sgs.ai_role[p:objectName()] = "neutral"
-                end
-            end
-        end
-        if sgs.current_mode_players["rebel"] == 0 and sgs.current_mode_players["loyalist"] == 0 and not p:isLord() then
-            renegade = renegade + 1
-            sgs.ai_role[p:objectName()] = "renegade"
-            sgs.explicit_renegade = true
-        end
-    end
-
-    if renegade > 0 and loyalist + renegade > l_count + R_count and rebel < r_count then
-        local lR_players = {}
-        for _, p in ipairs(players) do
-            if sgs.ai_role[p:objectName()] == "loyalist" or sgs.ai_role[p:objectName()] == "renegade" then
-                table.insert(lR_players, p)
-            end
-        end
-        cmp_rebel = function(a, b)
-            return sgs.role_evaluation[a:objectName()]["loyalist"] < sgs.role_evaluation[b:objectName()]["loyalist"]
-        end
-        table.sort(lR_players, cmp_rebel)
-        for _, p in ipairs(lR_players) do
-            local name = p:objectName()
-            if sgs.role_evaluation[name]["loyalist"] < 0 and sgs.role_evaluation[name]["renegade"] > 0 then
-                sgs.role_evaluation[name]["loyalist"] = math.min(-sgs.role_evaluation[name]["renegade"], sgs.role_evaluation[name]["loyalist"])
-                sgs.role_evaluation[name]["renegade"] = 0
-                sgs.ai_role[name] = "rebel"
-                sgs.outputRoleValues(p, 0)
-                global_room:writeToConsole("rebel:" .. p:getGeneralName() .." Modified Success!")
-                rebel = rebel + 1
-                if rebel == r_count then break end
-            end
-        end
-    end
-end
-
----查找room内指定objectName的player
-function findPlayerByObjectName(room, name, include_death, except)
-    if not room then
-        return
-    end
-    local players = nil
-    if include_death then
-        players = room:getPlayers()
-    else
-        players = room:getAllPlayers()
-    end
-    if except then
-        players:removeOne(except)
-    end
-    for _,p in sgs.qlist(players) do
-        if p:objectName() == name then
-            return p
-        end
-    end
-end
-
-function getTrickIntention(trick_class, target)
-    local intention = sgs.ai_card_intention[trick_class]
-    if type(intention) == "number" then
-        return intention
-    elseif type(intention == "function") then
-        if trick_class == "IronChain" then
-            if target and target:isChained() then return -60 else return 60 end
-        elseif trick_class == "Drowning" then
-            if target and target:getArmor() and target:hasSkills("yizhong|bazhen") then return 0 else return 60 end
-        end
-    end
-    if trick_class == "Collateral" then return 0 end
-    if sgs.dynamic_value.damage_card[trick_class] then
-        return 70
-    end
-    if sgs.dynamic_value.benefit[trick_class] then
-        return -40
-    end
-    if target then
-        if trick_class == "Snatch" or trick_class == "Dismantlement" then
-            local judgelist = target:getCards("j")
-            if not judgelist or judgelist:isEmpty() then
-                if not target:hasArmorEffect("silver_lion") or not target:isWounded() then
-                    return 80
-                end
-            end
-        end
-    end
-    return 0
-end
-
-sgs.ai_choicemade_filter.Nullification.general = function(self, player, promptlist)
-    local trick_class = promptlist[2]
-    local target_objectName = promptlist[3]
-    if trick_class == "Nullification" then
-        if not sgs.nullification_source or not sgs.nullification_intention or type(sgs.nullification_intention) ~= "number" then
-            self.room:writeToConsole(debug.traceback())
-            return
-        end
-        sgs.nullification_level = sgs.nullification_level + 1
-        if sgs.nullification_level % 2 == 0 then
-            sgs.updateIntention(player, sgs.nullification_source, sgs.nullification_intention)
-        elseif sgs.nullification_level % 2 == 1 then
-            sgs.updateIntention(player, sgs.nullification_source, -sgs.nullification_intention)
-        end
-    else
-        sgs.nullification_source = findPlayerByObjectName(global_room, target_objectName)
-        sgs.nullification_level = 1
-        sgs.nullification_intention = getTrickIntention(trick_class, sgs.nullification_source)
-        if player:objectName() ~= target_objectName then
-            sgs.updateIntention(player, sgs.nullification_source, -sgs.nullification_intention)
-        end
-    end
-end
-
-sgs.ai_choicemade_filter.playerChosen.general = function(self, from, promptlist)
-    if from:objectName() == promptlist[3] then return end
-    local reason = string.gsub(promptlist[2], "%-", "_")
-    local to = findPlayerByObjectName(self.room, promptlist[3])
-    local callback = sgs.ai_playerchosen_intention[reason]
-    if callback then
-        if type(callback) == "number" then
-            sgs.updateIntention(from, to, sgs.ai_playerchosen_intention[reason])
-        elseif type(callback) == "function" then
-            callback(self, from, to)
-        end
-    end
-end
-
-sgs.ai_choicemade_filter.viewCards.general = function(self, from, promptlist)
-    local to = findPlayerByObjectName(self.room, promptlist[#promptlist])
-    if to and not to:isKongcheng() then
-        local flag = string.format("%s_%s_%s", "visible", from:objectName(), to:objectName())
-        for _, card in sgs.qlist(to:getHandcards()) do
-            if not card:hasFlag("visible") then card:setFlags(flag) end
-        end
-    end
-end
-
-sgs.ai_choicemade_filter.Yiji.general = function(self, from, promptlist)
-    local from = findPlayerByObjectName(self.room, promptlist[3])
-    local to = findPlayerByObjectName(self.room, promptlist[4])
-    local reason = promptlist[2]
-    local cards = {}
-    local card_ids = promptlist[5]:split("+")
-    for _, id in ipairs(card_ids) do
-        local card = sgs.Sanguosha:getCard(tonumber(id))
-        table.insert(cards, card)
-    end
-    if from and to then
-        local callback = sgs.ai_Yiji_intention[reason]
-        if callback then
-            if type(callback) == "number" and not (self:needKongcheng(to, true) and #cards == 1)
-                and not (to:hasSkill("manjuan") and to:getPhase() == sgs.Player_NotActive) then
-                sgs.updateIntention(from, to, sgs.ai_Yiji_intention[reason])
-            elseif type(callback) == "function" then
-                callback(self, from, to, cards)
-            end
-        elseif not (self:needKongcheng(to, true) and #cards == 1) and not (to:hasSkill("manjuan") and to:getPhase() == sgs.Player_NotActive) then
-            sgs.updateIntention(from, to, -10)
-        end
-    end
-end
-
-function SmartAI:filterEvent(event, player, data)
-    if not sgs.recorder then
-        sgs.recorder = self
-        --self.player:speak(version)
-    end
-    if player:objectName() == self.player:objectName() then
-        if sgs.debugmode and type(sgs.ai_debug_func[event]) == "table" then
-            for _, callback in pairs(sgs.ai_debug_func[event]) do
-                if type(callback) == "function" then callback(self, player, data) end
-            end
-        end
-        if type(sgs.ai_chat_func[event]) == "table" and sgs.GetConfig("AIChat", false) and sgs.GetConfig("OriginAIDelay", 0) > 0 then
-            for _, callback in pairs(sgs.ai_chat_func[event]) do
-                if type(callback) == "function" then callback(self, player, data) end
-            end
-        end
-        if type(sgs.ai_event_callback[event]) == "table" then
-            for _, callback in pairs(sgs.ai_event_callback[event]) do
-                if type(callback) == "function" then callback(self, player, data) end
-            end
-        end
-    end
-
-    if sgs.DebugMode_Niepan and event == sgs.AskForPeaches then endlessNiepan(data:toDying().who) end
-
-    sgs.lastevent = event
-    sgs.lasteventdata = data
-    if event == sgs.ChoiceMade and (self == sgs.recorder or self.player:objectName() == sgs.recorder.player:objectName()) then
-        local carduse = data:toCardUse()
-        if carduse and carduse.card ~= nil then
-            for _, aflag in ipairs(sgs.ai_global_flags) do
-                sgs[aflag] = nil
-            end
-            for _, callback in ipairs(sgs.ai_choicemade_filter.cardUsed) do
-                if type(callback) == "function" then
-                    callback(self, player, carduse)
-                end
-            end
-        elseif data:toString() then
-            promptlist = data:toString():split(":")
-            local callbacktable = sgs.ai_choicemade_filter[promptlist[1]]
-            if callbacktable and type(callbacktable) == "table" then
-                local index = 2
-                if promptlist[1] == "cardResponded" then
-
-                    if promptlist[2]:match("jink") then sgs.card_lack[player:objectName()]["Jink"] = promptlist[#promptlist] == "_nil_" and 1 or 0
-                    elseif promptlist[2]:match("slash") then sgs.card_lack[player:objectName()]["Slash"] = promptlist[#promptlist] == "_nil_" and 1 or 0
-                    elseif promptlist[2]:match("peach") then sgs.card_lack[player:objectName()]["Peach"] = promptlist[#promptlist] == "_nil_" and 1 or 0
-                    end
-
-                    index = 3
-                end
-                local callback = callbacktable[promptlist[index]] or callbacktable.general
-                if type(callback) == "function" then
-                    callback(self, player, promptlist)
-                end
-            end
-            if data:toString() == "skillInvoke:fenxin:yes" then
-                for _, aplayer in sgs.qlist(self.room:getAllPlayers()) do
-                    if aplayer:hasFlag("FenxinTarget") then
-                        local temp_table = sgs.role_evaluation[player:objectName()]
-                        sgs.role_evaluation[player:objectName()] = sgs.role_evaluation[aplayer:objectName()]
-                        sgs.role_evaluation[aplayer:objectName()] = temp_table
-                        self:updatePlayers()
-                        break
-                    end
-                end
-            end
-        end
-    elseif event == sgs.CardFinished or event == sgs.GameReady or event == sgs.EventPhaseStart then
-        self:updatePlayers(true, self == sgs.recorder)
-    elseif event == sgs.BuryVictim or event == sgs.HpChanged or event == sgs.MaxHpChanged then
-        self:updatePlayers(false, self == sgs.recorder)
-    end
-
-    if event == sgs.BuryVictim then
-        if self == sgs.recorder then sgs.updateAlivePlayerRoles() end
-    end
-
-    if self.player:objectName() == player:objectName() and event == sgs.AskForPeaches then
-        local dying = data:toDying()
-        if self:isFriend(dying.who) and dying.who:getHp() < 1 then
-            sgs.card_lack[player:objectName()]["Peach"]=1
-        end
-    end
-    if self.player:objectName() == player:objectName() and player:getPhase() ~= sgs.Player_Play and event == sgs.CardsMoveOneTime then
-        local move = data:toMoveOneTime()
-        if move.to and move.to:objectName() == player:objectName() and move.to_place == sgs.Player_PlaceHand and player:getHandcardNum() > 1 then
-            self:assignKeep()
-        end
-    end
-
-    if self ~= sgs.recorder then return end
-
-    if event == sgs.TargetConfirmed then
-        local struct = data:toCardUse()
-        local from  = struct.from
-        local card = struct.card
-        if from and from:objectName() == player:objectName() and not from:hasFlag("ZenhuiUser_" .. card:toString()) then
-            if card:isKindOf("SingleTargetTrick") then sgs.TrickUsefrom = from end
-            local to = sgs.QList2Table(struct.to)
-            local callback = sgs.ai_card_intention[card:getClassName()]
-            if callback then
-                if type(callback) == "function" then
-                    callback(self, card, from, to)
-                elseif type(callback) == "number" then
-                    sgs.updateIntentions(from, to, callback, card)
-                end
-            end
-            if card:getClassName() == "LuaSkillCard" and card:isKindOf("LuaSkillCard") then
-                local luaskillcardcallback = sgs.ai_card_intention[card:objectName()]
-                if luaskillcardcallback then
-                    if type(luaskillcardcallback) == "function" then
-                        luaskillcardcallback(self, card, from, to)
-                    elseif type(luaskillcardcallback) == "number" then
-                        sgs.updateIntentions(from, to, luaskillcardcallback, card)
-                    end
-                end
-            end
-        end
-
-        local lord = getLord(player)
-        if lord and struct.card and lord:getHp() == 1 and self:aoeIsEffective(struct.card, lord, from) then
-            if struct.card:isKindOf("SavageAssault") and struct.to:contains(lord) then
-                sgs.ai_lord_in_danger_SA = true
-            elseif struct.card:isKindOf("ArcheryAttack") and struct.to:contains(lord) then
-                sgs.ai_lord_in_danger_AA = true
-            end
-        end
-
-        local to = sgs.QList2Table(struct.to)
-        local isneutral = true
-        for _, p in ipairs(to) do
-            if sgs.ai_role[p:objectName()] ~= "neutral" then isneutral = false break end
-        end
-        local who = to[1]
-        if sgs.turncount <= 1 and lord and who and from and from:objectName() == player:objectName() and sgs.evaluatePlayerRole(from) == "neutral" then
-                if (card:isKindOf("FireAttack")
-                    or ((card:isKindOf("Dismantlement") or card:isKindOf("Snatch"))
-                        and not self:needToThrowArmor(who) and not who:hasSkills("tuntian+zaoxian")
-                        and not (who:getCards("j"):length() > 0 and not who:containsTrick("YanxiaoCard"))
-                        and not (who:getCards("e"):length() > 0 and self:hasSkills(sgs.lose_equip_skill, who))
-                        and not (self:needKongcheng(who) and who:getHandcardNum() == 1))
-                    or (card:isKindOf("YinlingCard") and not self:needToThrowArmor(who) and not who:hasSkills("tuntian+zaoxian")
-                        and not (who:getCards("e"):length() > 0 and self:hasSkills(sgs.lose_equip_skill, who))
-                        and not (self:needKongcheng(who) and who:getHandcardNum() == 1))
-                    or (card:isKindOf("Slash") and not (self:getDamagedEffects(who, player, true) or self:needToLoseHp(who, player, true, true))
-                        and not ((who:hasSkills("leiji|nosleiji|olleiji") or who:hasSkills("tuntian+zaoxian")) and getCardsNum("Jink", who, from) > 0))
-                    or (card:isKindOf("Duel") and card:getSkillName() ~= "lijian" and card:getSkillName() ~= "noslijian"
-                        and not (self:getDamagedEffects(who, player) or self:needToLoseHp(who, player, nil, true, true))))
-                then
-                local exclude_lord = #self:exclude({lord}, card, from) > 0
-                if CanUpdateIntention(from) and exclude_lord and sgs.evaluatePlayerRole(who) == "neutral" and isneutral then sgs.updateIntention(from, lord, -10)
-                else sgs.updateIntention(from, who, 10)
-                end
-            end
-        end
-
-        if from and sgs.ai_role[from:objectName()] == "rebel" and not self:isFriend(from, from:getNextAlive())
-            and (card:isKindOf("SavageAssault") or card:isKindOf("ArcheryAttack") or card:isKindOf("Duel") or card:isKindOf("Slash")) then
-            for _, target in ipairs(to) do
-                if self:isFriend(target, from) and sgs.ai_role[target:objectName()] == "rebel" and target:getHp() == 1 and target:isKongcheng()
-                and sgs.isGoodTarget(target, nil, self) and getCardsNum("Analeptic", target, from) + getCardsNum("Peach", target, from) == 0
-                and self:getEnemyNumBySeat(from, target) > 0 then
-                    if not target:hasFlag("AI_doNotSave") then target:setFlags("AI_doNotSave") end
-                end
-            end
-        end
-
-        if card:isKindOf("AOE") and self.player:objectName() == player:objectName() then
-            for _, t in sgs.qlist(struct.to) do
-                if t:hasSkill("fangzhu") then sgs.ai_AOE_data = data break end
-                if t:hasSkill("guidao") and t:hasSkills("leiji|nosleiji|olleiji") and card:isKindOf("ArcheryAttack") then sgs.ai_AOE_data = data break end
-            end
-        end
-
-        if card:getSkillName() == "qice" and (card:isKindOf("SavageAssault") or card:isKindOf("ArcheryAttack") or card:isKindOf("Duel") or card:isKindOf("FireAttack")) then
-            sgs.ai_qice_data = data
-        end
-
-    elseif event == sgs.CardEffect then
-        local struct = data:toCardEffect()
-        local card = struct.card
-        local from = struct.from
-        local to = struct.to
-        local card = struct.card
-        local lord = getLord(player)
-
-        if card and card:isKindOf("AOE") and to and to:isLord() and (sgs.ai_lord_in_danger_SA or sgs.ai_lord_in_danger_AA) then
-            sgs.ai_lord_in_danger_SA = nil
-            sgs.ai_lord_in_danger_AA = nil
-        end
-
-        if from and to and (to:hasSkills("longdan+chongzhen") or (to:hasSkills("fanghun|olfanghun|mobilefanghun") and to:getMark("&meiying") > 0 and to:hasSkill("chongzhen"))) and
-			(card:isKindOf("AOE") or card:isKindOf("Slash")) then
-            sgs.chongzhen_target = from
-        end
-
-    elseif event == sgs.PreDamageDone then
-        local damage = data:toDamage()
-        local clear = true
-        if damage.card and damage.card:hasFlag("nosjiefan-slash") then clear = false end
-        if clear and damage.to:isChained() then
-            for _, p in sgs.qlist(self.room:getOtherPlayers(damage.to)) do
-                if p:isChained() and damage.nature ~= sgs.DamageStruct_Normal then
-                    clear = false
-                    break
-                end
-            end
-        end
-        if not clear then
-            if damage.nature ~= sgs.DamageStruct_Normal and not damage.chain then
-                local jxd = self.room:findPlayerBySkillName("wuling")
-                for _, p in sgs.qlist(self.room:getAlivePlayers()) do
-                    local added = 0
-                    if p:objectName() == damage.to:objectName() and p:isChained() and p:getHp() <= damage.damage then
-                        sgs.ai_NeedPeach[p:objectName()] = damage.damage + 1 - p:getHp()
-                    elseif p:objectName() ~= damage.to:objectName() and p:isChained() and self:damageIsEffective(p, damage.nature, damage.from) then
-                        if damage.nature == sgs.DamageStruct_Fire then
-                            added = p:hasArmorEffect("vine") and added + 1 or added
-                            added = jxd and jxd:getMark("@wind") > 0 and added + 1 or added
-                            sgs.ai_NeedPeach[p:objectName()] = damage.damage + 1 + added - p:getHp()
-                        elseif damage.nature == sgs.DamageStruct_Thunder then
-                            added = jxd and jxd:getMark("@thunder") > 0 and added + 1 or added
-                            sgs.ai_NeedPeach[p:objectName()] = damage.damage + 1 + added - p:getHp()
-                        end
-                    end
-                end
-            end
-        else
-            for _, p in sgs.qlist(self.room:getAlivePlayers()) do
-                sgs.ai_NeedPeach[p:objectName()] = 0
-            end
-        end
-    elseif event == sgs.Damaged then
-        local damage = data:toDamage()
-        local card = damage.card
-        local from = damage.from
-        local to = damage.to
-        local source = self.room:getCurrent()
-        local reason = damage.reason
-
-        if not damage.card then
-            local intention
-            if sgs.ai_quhu_effect then
-                sgs.ai_quhu_effect = false
-                local xunyu = self.room:findPlayerBySkillName("quhu")
-                intention = 80
-                from = xunyu
-            elseif from and (from:hasFlag("ShenfenUsing") or from:hasFlag("FenchengUsing")) then
-                intention = 0
-            elseif reason == "zhendu" then
-                intention = 0
-            else
-                intention = 100
-            end
-
-            if damage.transfer or damage.chain then intention = 0 end
-
-            if from and intention ~= 0 then sgs.updateIntention(from, to, intention) end
-        end
-    elseif event == sgs.CardUsed then
-        local struct = data:toCardUse()
-        local card = struct.card
-        local lord = getLord(player)
-        local who
-        if not struct.to:isEmpty() then who = struct.to:first() end
-
-        if card and lord and card:isKindOf("Duel") and lord:hasFlag("AIGlobal_NeedToWake") then
-            lord:setFlags("-AIGlobal_NeedToWake")
-        end
-
-        if sgs.chongzhen_target then sgs.chongzhen_target = nil end
-
-        if card:isKindOf("Snatch") or card:isKindOf("Dismantlement") then
-            for _, p in sgs.qlist(struct.to) do
-                for _, c in sgs.qlist(p:getCards("hej")) do
-                    self.room:setCardFlag(c, "-AIGlobal_SDCardChosen_"..card:objectName())
-                end
-            end
-        end
-
-        if card:isKindOf("AOE") and sgs.ai_AOE_data then
-            sgs.ai_AOE_data = nil
-        end
-
-        if card:getSkillName() == "qice" and sgs.ai_qice_data then
-            sgs.ai_qice_data = nil
-        end
-
-        if card:isKindOf("Slash") and struct.from:objectName() == self.room:getCurrent():objectName() and struct.m_reason == sgs.CardUseStruct_CARD_USE_REASON_PLAY
-            and struct.m_addHistory then struct.from:setFlags("hasUsedSlash") end
-
-        if card:isKindOf("Collateral") then sgs.ai_collateral = false end
-
-    elseif event == sgs.CardsMoveOneTime then
-        local move = data:toMoveOneTime()
-        local from = nil   -- convert move.from from const Player * to ServerPlayer *
-        local to   = nil   -- convert move.to to const Player * to ServerPlayer *
-        if move.from then from = findPlayerByObjectName(self.room, move.from:objectName(), true) end
-        if move.to   then to   = findPlayerByObjectName(self.room, move.to:objectName(), true) end
-        local reason = move.reason
-        local from_places = sgs.QList2Table(move.from_places)
-        local lord = getLord(player)
-
-        if self.room:findPlayerBySkillName("fenji") then
-            sgs.ai_fenji_target = nil
-            if from and from:isAlive() and move.from_places:contains(sgs.Player_PlaceHand)
-                and ((move.reason.m_reason == sgs.CardMoveReason_S_REASON_DISMANTLE and move.reason.m_playerId ~= move.reason.m_targetId)
-                        or (to and to:objectName() ~= from:objectName() and move.to_place == sgs.Player_PlaceHand)) then
-                sgs.ai_fenji_target = from
-            end
-        end
-
-        for i = 0, move.card_ids:length()-1 do
-            local place = move.from_places:at(i)
-            local card_id = move.card_ids:at(i)
-            local card = sgs.Sanguosha:getCard(card_id)
-
-            if place == sgs.Player_DrawPile
-                or (move.to_place == sgs.Player_DrawPile and not (from and tonumber(from:property("zongxuan_move"):toString()) == card_id)) then
-                self.top_draw_pile_id = nil
-            end
-
-            if move.to_place == sgs.Player_PlaceHand and to and player:objectName() == to:objectName() then
-                if card:hasFlag("visible") then
-                    if isCard("Slash",card, player) then sgs.card_lack[player:objectName()]["Slash"] = 0 end
-                    if isCard("Jink",card, player) then sgs.card_lack[player:objectName()]["Jink"] = 0 end
-                    if isCard("Peach",card, player) then sgs.card_lack[player:objectName()]["Peach"] = 0 end
-                else
-                    sgs.card_lack[player:objectName()]["Slash"] = 0
-                    sgs.card_lack[player:objectName()]["Jink"] = 0
-                    sgs.card_lack[player:objectName()]["Peach"] = 0
-                end
-            end
-
-            if move.to_place == sgs.Player_PlaceHand and to and place ~= sgs.Player_DrawPile then
-                if from and player:objectName() == from:objectName()
-                    and from:objectName() ~= to:objectName() and place == sgs.Player_PlaceHand and not card:hasFlag("visible") then
-                    local flag = string.format("%s_%s_%s", "visible", from:objectName(), to:objectName())
-                    global_room:setCardFlag(card_id, flag, from)
-                end
-            end
-
-            if reason.m_skillName == "qiaobian" and from and to and self.room:getCurrent():objectName() == player:objectName() then
-                if table.contains(from_places, sgs.Player_PlaceDelayedTrick) then
-                    if card:isKindOf("YanxiaoCard") then
-                        sgs.updateIntention(player, from, 80)
-                        sgs.updateIntention(player, to, -80)
-                    end
-                    if card:isKindOf("SupplyShortage") or card:isKindOf("Indulgence") then
-                        sgs.updateIntention(player, from, -80)
-                        sgs.updateIntention(player, to, 80)
-                    end
-                end
-
-                if table.contains(from_places, sgs.Player_PlaceEquip) then
-                    sgs.updateIntention(player, to, -80)
-                end
-
-            end
-
-            -- 张角用
-            if player:hasFlag("AI_Playing") and player:hasSkills("leiji|nosleiji|olleiji") and player:getPhase() == sgs.Player_Discard and isCard("Jink", card, player)
-            and player:getHandcardNum() >= 2 and reason.m_reason == sgs.CardMoveReason_S_REASON_RULEDISCARD then sgs.card_lack[player:objectName()]["Jink"] = 2 end
-
-            if player:hasFlag("AI_Playing") and sgs.turncount <= 3 and player:getPhase() == sgs.Player_Discard
-                and reason.m_reason == sgs.CardMoveReason_S_REASON_RULEDISCARD
-                and not (player:hasSkills("renjie+baiyin") and not player:hasSkill("jilve")) and not player:hasFlag("ShuangrenSkipPlay") then
-
-                local is_neutral = sgs.evaluatePlayerRole(player) == "neutral" and CanUpdateIntention(player)
-
-                if isCard("Slash", card, player) and not player:hasFlag("hasUsedSlash") or player:hasFlag("JiangchiInvoke") then
-                    for _, target in sgs.qlist(self.room:getOtherPlayers(player)) do
-                        local has_slash_prohibit_skill = false
-                        for _, askill in sgs.qlist(target:getVisibleSkillList(true)) do
-                            local s_name = askill:objectName()
-                            local filter = sgs.ai_slash_prohibit[s_name]
-                            if filter and type(filter) == "function" and not (s_name == "tiandu" or s_name == "hujia" or s_name == "huilei" or s_name == "weidi") then
-                                if s_name == "xiangle" then
-                                    local basic_num = 0
-                                    for _, c_id in sgs.qlist(move.card_ids) do
-                                        local c = sgs.Sanguosha:getCard(c_id)
-                                        if c:isKindOf("BasicCard") then
-                                            basic_num = basic_num + 1
-                                        end
-                                    end
-                                    if basic_num < 2 then has_slash_prohibit_skill = true break end
-                                else
-                                    has_slash_prohibit_skill = true
-                                    break
-                                end
-                            end
-                        end
-
-                        if target:hasSkill("fangzhu") and target:getLostHp() < 2 then
-                            has_slash_prohibit_skill = true
-                        end
-
-                        if player:canSlash(target, card, true) and self:slashIsEffective(card, target)
-                                and not has_slash_prohibit_skill and sgs.isGoodTarget(target,self.enemies, self) then
-                            if is_neutral then
-                                sgs.updateIntention(player, target, -35)
-                            end
-                        end
-                    end
-                end
-
-                local zhanghe = self.room:findPlayerBySkillName("qiaobian")
-                if not (zhanghe and lord and self:playerGetRound(zhanghe) <= self:playerGetRound(lord) and self:isFriend(zhanghe, lord)) then
-                    if isCard("Indulgence", card, player) and lord and not lord:hasSkill("qiaobian") then
-                        for _, target in sgs.qlist(self.room:getOtherPlayers(player)) do
-                            if not (target:containsTrick("indulgence") or target:containsTrick("YanxiaoCard") or target:hasSkill("qiaobian")) then
-                                local aplayer = self:exclude( {target}, card, player)
-                                if #aplayer == 1 and is_neutral then
-                                    sgs.updateIntention(player, target, -35)
-                                end
-                            end
-                        end
-                    end
-
-                    if isCard("SupplyShortage", card, player) and lord and not lord:hasSkill("qiaobian") then
-                        for _, target in sgs.qlist(self.room:getOtherPlayers(player)) do
-                            if player:distanceTo(target) <= (player:hasSkill("duanliang") and 2 or 1) and
-                                    not (target:containsTrick("supply_shortage") or target:containsTrick("YanxiaoCard") or target:hasSkill("qiaobian")) then
-                                local aplayer = self:exclude( {target}, card, player)
-                                if #aplayer == 1 and is_neutral then
-                                    sgs.updateIntention(player, target, -35)
-                                end
-                            end
-                        end
-                    end
-                end
-
-            end
-        end
-
-    elseif event == sgs.StartJudge then
-        local judge = data:toJudge()
-        local reason = judge.reason
-        if reason == "beige" then
-            local caiwenji = self.room:findPlayerBySkillName("beige")
-            local intention = -60
-            if player:objectName() == caiwenji:objectName() then intention = 0 end
-            sgs.updateIntention(caiwenji, player, intention)
-        end
-        local judgex = { who = judge.who, reason = judge.reason, good = judge:isGood() }
-        table.insert(sgs.ai_current_judge, judgex)
-    elseif event == sgs.AskForRetrial then
-        local judge = data:toJudge()
-        local judge_len = #sgs.ai_current_judge
-        local last_judge = sgs.ai_current_judge[judge_len]
-        table.remove(sgs.ai_current_judge, judge_len)
-        local intention = nil
-        local callback = sgs.ai_retrial_intention[last_judge.reason]
-        if type(callback) == "function" then
-            intention = callback(self, player, last_judge.who, judge, last_judge)
-        end
-        if type(intention) ~= "number" then
-            if not last_judge.good and judge:isGood() then
-                intention = -30
-            elseif last_judge.good and not judge:isGood() then
-                intention = 30
-            end
-        end
-        if type(intention) == "number" and intention ~= 0 then
-            sgs.updateIntention(player, last_judge.who, intention)
-        end
-        last_judge.good = judge:isGood()
-        table.insert(sgs.ai_current_judge, last_judge)
-    elseif event == sgs.FinishJudge then
-        table.remove(sgs.ai_current_judge, #sgs.ai_current_judge)
-    elseif event == sgs.EventPhaseEnd and player:getPhase() == sgs.Player_Play then
-        player:setFlags("AI_Playing")
-    elseif event == sgs.EventPhaseStart and player:getPhase() == sgs.Player_NotActive then
-        if player:isLord() then sgs.turncount = sgs.turncount + 1 end
-
-        sgs.debugmode = io.open("lua/ai/debug")
-        if sgs.debugmode then sgs.debugmode:close() end
-
-        if sgs.turncount == 1 and player:isLord() then
-            local msg = ""
-            local humanCount = 0
-            for _, aplayer in sgs.qlist(self.room:getAllPlayers()) do
-                if aplayer:getState() ~= "robot" then humanCount = humanCount +1 end
-                if not aplayer:isLord() then
-                    msg = msg..string.format("%s\t%s\r\n",aplayer:getGeneralName(),aplayer:getRole())
-                end
-            end
-            self.room:setTag("humanCount",sgs.QVariant(humanCount))
-
-            if humanCount == 1 and not sgs.isRolePredictable() and not sgs.GetConfig("EnableHegemony", false) then
-                -- global_room:writeToConsole(msg)
-            end
-        end
-
-    elseif event == sgs.GameReady then
-        sgs.debugmode = io.open("lua/ai/debug")
-        if sgs.debugmode then sgs.debugmode:close() end
-        --self.room:acquireSkill(self.room:getOwner(),"shenwei")
-        --self.room:acquireSkill(self.room:getOwner(),"qianxun")
-        if player:isLord() then
-            if sgs.debugmode then logmsg("ai.html","<meta charset='utf-8'/>") end
-        end
-
-    end
-end
-
-function SmartAI:askForSuit(reason)
-    if not reason then return sgs.ai_skill_suit.fanjian(self) end -- this line is kept for back-compatibility
-    local callback = sgs.ai_skill_suit[reason]
-    if type(callback) == "function" then
-        if callback(self) then return callback(self) end
-    end
-    return math.random(0, 3)
-end
-
-function SmartAI:askForSkillInvoke(skill_name, data)
-    skill_name = string.gsub(skill_name, "%-", "_")
-    local invoke = sgs.ai_skill_invoke[skill_name]
-    if type(invoke) == "boolean" then
-        return invoke
-    elseif type(invoke) == "function" then
-        return invoke(self, data)
-    else
-        local skill = sgs.Sanguosha:getSkill(skill_name)
-        return skill and skill:getFrequency() == sgs.Skill_Frequent
-    end
-end
-
-function SmartAI:askForChoice(skill_name, choices, data)
-    local choice = sgs.ai_skill_choice[skill_name]
-    if type(choice) == "string" then
-        return choice
-    elseif type(choice) == "function" then
-        return choice(self, choices, data)
-    else
-        local skill = sgs.Sanguosha:getSkill(skill_name)
-        if skill and choices:match(skill:getDefaultChoice(self.player)) then
-            return skill:getDefaultChoice(self.player)
-        else
-            local choice_table = choices:split("+")
-            for index, achoice in ipairs(choice_table) do
-                if achoice == "benghuai" then table.remove(choice_table, index) break end
-            end
-            local r = math.random(1, #choice_table)
-            return choice_table[r]
-        end
-    end
-end
-
-function getChoice(choices, choice_name, n)
-	n = n or 1
-	if type(choices) ~= "table" then
-		choices = choices:split("+")
-	end
-	
-	for _,choice in ipairs(choices) do
-		local new_choices = choice:split("=")
-		if #new_choices < n then continue end
-		if new_choices[n] == choice_name then
-			return choice
+	for _,p in sgs.qlist(global_room:getAlivePlayers())do
+		if p:getRole()=="lord" then
+			local lord_hp = p:getHp()
+			if lord_hp>4 and p:hasSkill("benghuai")
+			then lord_hp = 4 end
+			return lord_hp<3
 		end
-	end
-	return nil
-end
-
-function SmartAI:askForDiscard(reason, discard_num, min_num, optional, include_equip)
-    min_num = min_num or discard_num
-    local exchange = self.player:hasFlag("Global_AIDiscardExchanging")
-    local callback = sgs.ai_skill_discard[reason]
-    self:assignKeep(true)
-    if type(callback) == "function" then
-        local cb = callback(self, discard_num, min_num, optional, include_equip)
-        if cb then
-            if type(cb) == "number" and not self.player:isJilei(sgs.Sanguosha:getCard(cb)) then return { cb }
-            elseif type(cb) == "table" then
-                for _, card_id in ipairs(cb) do
-                    if not exchange and self.player:isJilei(sgs.Sanguosha:getCard(card_id)) then
-                        return {}
-                    end
-                end
-                return cb
-            end
-            return {}
-        end
-    elseif optional then
-        return min_num == 1 and self:needToThrowArmor() and self.player:getArmor():getEffectiveId() or {}
-    end
-
-    local flag = "h"
-    if include_equip and (self.player:getEquips():isEmpty() or not self.player:isJilei(self.player:getEquips():first())) then flag = flag .. "e" end
-    local cards = self.player:getCards(flag)
-    cards = sgs.QList2Table(cards)
-    self:sortByKeepValue(cards)
-    local to_discard, temp = {}, {}
-
-    local least = min_num
-    if discard_num - min_num > 1 then
-        least = discard_num - 1
-    end
-    for _, card in ipairs(cards) do
-        if exchange or not self.player:isJilei(card) then
-            place = self.room:getCardPlace(card:getEffectiveId())
-            if discardEquip and place == sgs.Player_PlaceEquip then
-                table.insert(temp, card:getEffectiveId())
-            elseif self:getKeepValue(card) >= 4.1 then
-                table.insert(temp, card:getEffectiveId())
-            else
-                table.insert(to_discard, card:getEffectiveId())
-            end
-            if self.player:hasSkills(sgs.lose_equip_skill) and place == sgs.Player_PlaceEquip then discardEquip = true end
-        end
-        if (self.player:hasSkill("qinyin") and #to_discard >= least) or #to_discard >= discard_num then break end
-    end
-    if #to_discard < discard_num then
-        for _, id in ipairs(temp) do
-            table.insert(to_discard, id)
-            if (self.player:hasSkill("qinyin") and #to_discard >= least) or #to_discard >= discard_num then break end
-        end
-    end
-    return to_discard
-end
-
-sgs.ai_skill_discard.gamerule = function(self, discard_num, min_num)
-
-    local cards = sgs.QList2Table(self.player:getHandcards())
-    self:sortByKeepValue(cards)
-    local to_discard = {}
-
-    local least = min_num
-    if discard_num - min_num > 1 then least = discard_num - 1 end
-
-    for _, card in ipairs(cards) do
-        if not self.player:isCardLimited(card, sgs.Card_MethodDiscard, true) then
-            table.insert(to_discard, card:getId())
-        end
-        if (self.player:hasSkill("qinyin") and #to_discard >= least) or #to_discard >= discard_num or self.player:isKongcheng() then break end
-    end
-
-    return to_discard
-
-
-    --[[
-    local cards = sgs.QList2Table(self.player:getCards("h"))
-    local to_discard = {}
-    local peaches, jinks, analeptics, nullifications, slashes = {}, {}, {}, {}, {}
-    local keeparr = {}
-    local debugprint = false
-
-    local keepdata = {"peach1", "peach2", "jink1", "peach3", "analeptic", "jink2", "nullification", "slash" }
-
-    if not self:isWeak() and (self.player:getHp() > getBestHp(self.player) or self:getDamagedEffects(self.player) or not sgs.isGoodTarget(self.player)) then
-        keepdata = {"peach1", "peach2", "analeptic","peach3", "nullification", "slash" }
-    end
-
-    for _, name in ipairs(keepdata) do  keeparr[name] = nil end
-
-    local compare_func = function(a, b)
-        local v1 = self:adjustUsePriority(a,1)
-        local v2 = self:adjustUsePriority(b,1)
-        if a:isKindOf("NatureSlash") then v1 = v1 - 0.1 end
-        if b:isKindOf("NatureSlash") then v2 = v2 - 0.1 end
-        return  v1 < v2
-    end
-
-    local resetCards = function(allcards, keepcards)
-        local result = {}
-        for _, acard in ipairs(allcards) do
-            local found = false
-            for _, keepcard in pairs(keepcards) do
-                if keepcard and keepcard:getEffectiveId() == acard:getEffectiveId() then
-                    found = true
-                    break
-                end
-            end
-            if not found then table.insert(result, acard) end
-        end
-        return result
-    end
-
-    for _, card in ipairs(cards) do
-        if isCard("Peach", card, self.player) then table.insert(peaches, card) end
-    end
-    table.sort(peaches, compare_func)
-    if #peaches >= 1 and table.contains(keepdata, "peach1") then keeparr.peach1 = peaches[1] end
-    if #peaches >= 2 and table.contains(keepdata, "peach2") then keeparr.peach2 = peaches[2] end
-    if #peaches >= 3 and table.contains(keepdata, "peach3") then keeparr.peach3 = peaches[3] end
-
-    cards = resetCards(cards, keeparr)
-    for _, card in ipairs(cards) do
-        if isCard("Jink", card, self.player) then table.insert(jinks, card) end
-    end
-    table.sort(jinks, compare_func)
-    if #jinks >= 1 and table.contains(keepdata, "jink1") then keeparr.jink1 = jinks[1] end
-    if #jinks >= 2 and table.contains(keepdata, "jink2") then keeparr.jink2 = jinks[2] end
-
-    cards = resetCards(cards, keeparr)
-    for _, card in ipairs(cards) do
-        if isCard("Analeptic", card, self.player) then table.insert(analeptics, card) end
-    end
-    table.sort(analeptics, compare_func)
-    if #analeptics >= 1 and table.contains(keepdata, "analeptic") then keeparr.analeptic = analeptics[1] end
-
-    cards = resetCards(cards, keeparr)
-    for _, card in ipairs(cards) do
-        if isCard("Nullification", card, self.player) then table.insert(nullifications, card) end
-    end
-    table.sort(nullifications, compare_func)
-    if #nullifications >= 1 and table.contains(keepdata, "nullification") then keeparr.nullification = nullifications[1] end
-
-    cards = resetCards(cards, keeparr)
-    for _, card in ipairs(cards) do
-        if isCard("Slash", card, self.player) then table.insert(slashes, card) end
-    end
-    table.sort(slashes, compare_func)
-    if #slashes >= 1 and table.contains(keepdata, "slash") then keeparr.slash = slashes[1] end
-
-    cards = resetCards(cards,keeparr)
-    self:sortByUseValue(cards)
-    self:sortByKeepValue(cards, true)
-
-    if debugprint then
-        logmsg("discard.html", "<meta charset='utf-8'/><pre>")
-        logmsg("discard.html", "========================="..self.player:getGeneralName().."=================================")
-        logmsg("discard.html", "")
-    end
-
-    local sortedCards = {}
-    for _, name in ipairs(keepdata) do
-        if keeparr[name] then
-            table.insert(sortedCards, keeparr[name])
-            if debugprint then logmsg("discard.html", "keep :  "  ..keeparr[name]:getLogName()) end
-        end
-    end
-
-    for _, card in ipairs(cards) do
-        table.insert(sortedCards, card)
-        if debugprint then logmsg("discard.html", "other :  "  ..card:getLogName()) end
-    end
-
-    if debugprint then logmsg("discard.html", ":::") end
-
-
-    local least = min_num
-    if discard_num - min_num > 1 then
-        least = discard_num -1
-    end
-
-    for i = #sortedCards, 1, -1 do
-        if not self.player:isJilei(sortedCards[i]) then
-            table.insert(to_discard, sortedCards[i]:getId())
-            if debugprint then logmsg("discard.html", "discard :  "  ..sortedCards[i]:getLogName()) end
-        end
-        if (self.player:hasSkill("qinyin") and #to_discard >= least) or #to_discard >= discard_num or self.player:isKongcheng() then break end
-    end
-    return to_discard
-    ]]
-end
-
-
----询问无懈可击--
-function SmartAI:askForNullification(trick, from, to, positive)
-    if self.player:isDead() then return nil end
-    local null_card
-    null_card = self:getCardId("Nullification") --无懈可击
-    local null_num = self:getCardsNum("Nullification")
-    local menghuo = self.room:findPlayerBySkillName("huoshou") --祸首
-    if null_card then null_card = sgs.Card_Parse(null_card) else return nil end --没有无懈可击
-    if self.player:isLocked(null_card) then return nil end
-    if (from and from:isDead()) or (to and to:isDead()) then return nil end --已死
-    local jgyueying = self.room:findPlayerBySkillName("jgjingmiao")
-    if jgyueying and self:isEnemy(jgyueying) and self.player:getHp() == 1 then return nil end
-    if self.player:hasSkill("wumou") then
-        if self.player:getMark("&wrath") == 0 and (self:isWeak() or self.player:isLord()) then return nil end
-        if to:objectName() == self.player:objectName() and not self:isWeak() and (trick:isKindOf("AOE") or trick:isKindOf("Duel") or trick:isKindOf("FireAttack")) then
-            return
-        end
-    end
-
-    if trick:isKindOf("FireAttack") then
-        if to:isKongcheng() or from:isKongcheng() then return nil end
-        if self.player:objectName() == from:objectName() and self.player:getHandcardNum() == 1 and self.player:handCards():first() == null_card:getId() then return nil end
-    end
-
-    if ("snatch|dismantlement"):match(trick:objectName()) and to:isAllNude() then return nil end
-
-    if self:isFriend(to) and to:hasFlag("AIGlobal_NeedToWake") then return end
-
-    if from and not hasJueqingEffect(from, to) then
-        if (trick:isKindOf("Duel") or trick:isKindOf("FireAttack") or trick:isKindOf("AOE")) and
-            (to:hasSkill("wuyan") or (self:getDamagedEffects(to, from) and self:isFriend(to))) then
-            return nil
-        end --“绝情”“无言”、决斗、火攻、AOE
-        if (trick:isKindOf("Duel") or trick:isKindOf("AOE")) and not self:damageIsEffective(to, sgs.DamageStruct_Normal) then return nil end --决斗、AOE
-        if trick:isKindOf("FireAttack") and not self:damageIsEffective(to, sgs.DamageStruct_Fire) then return nil end --火攻
-    end
-    if (trick:isKindOf("Duel") or trick:isKindOf("FireAttack") or trick:isKindOf("AOE")) and self:needToLoseHp(to, from) and self:isFriend(to) then
-        return nil --扣减体力有利
-    end
-    if trick:isKindOf("Drowning") and self:needToThrowArmor(to) and self:isFriend(to) then return nil end
-
-    local callback = sgs.ai_nullification[trick:getClassName()]
-    if type(callback) == "function" then
-        local shouldUse = callback(self, trick, from, to, positive)
-        if shouldUse then return null_card end
-    end
-
-    if positive then
-        if from and (trick:isKindOf("FireAttack") or trick:isKindOf("Duel") or trick:isKindOf("AOE")) and (self:needDeath(to) or self:cantbeHurt(to, from)) then
-            if self:isFriend(from) then return null_card end
-            return
-        end
-        if ("snatch|dismantlement"):match(trick:objectName()) and not to:containsTrick("YanxiaoCard") and (to:containsTrick("indulgence") or to:containsTrick("supply_shortage")) then
-            if self:isEnemy(from) then return null_card end
-            if self:isFriend(to) and to:isNude() then return nil end
-        end
-
-        if trick:getSkillName() == "lijian" and trick:isKindOf("Duel") then
-            if to:getHp() == 1 and sgs.ai_role[to:objectName()] == "rebel" and from and sgs.ai_role[from:objectName()] == "rebel" then return end
-            if self:isFriend(to) and (self:isWeak(to) or null_num > 1 or self:getOverflow() or not self:isWeak()) then return null_card end
-            return
-        end
-
-        if from and self:isEnemy(from) and (sgs.evaluatePlayerRole(from) ~= "neutral" or sgs.isRolePredictable()) then
-            --使用者是敌方，自己有技能“空城”且无懈可击为最后一张手牌->命中
-            if self.player:hasSkill("kongcheng") and self.player:getHandcardNum() == 1 and self.player:isLastHandCard(null_card) and trick:isKindOf("SingleTargetTrick") then
-                return null_card
-            end
-             --敌方在虚弱、需牌技、漫卷中使用无中生有->命中
-            if trick:isKindOf("ExNihilo") and (self:isWeak(from) or from:hasSkills(sgs.cardneed_skill) or from:hasSkill("manjuan"))
-                and not (self.role == "rebel" and not hasExplicitRebel(self.room) and sgs.turncount == 0 and self.room:getCurrent():getNextAlive():objectName() ~= self.player:objectName()) then
-                return null_card
-            end
-            --铁索连环的目标没有藤甲->不管
-            if trick:isKindOf("IronChain") and not to:hasArmorEffect("vine") then return nil end
-            if self:isFriend(to) then
-                if trick:isKindOf("Dismantlement") then
-                    --敌方拆友方威胁牌、价值牌、最后一张手牌->命中
-                    if self:getDangerousCard(to) or self:getValuableCard(to) then return null_card end
-                    if to:getHandcardNum() == 1 and not self:needKongcheng(to) then
-                        if (getKnownCard(to, self.player, "TrickCard", false) == 1 or getKnownCard(to, self.player, "EquipCard", false) == 1 or getKnownCard(to, self.player, "Slash", false) == 1) then
-                            return nil
-                        end
-                        return null_card
-                    end
-                else
-                    if trick:isKindOf("Snatch") then return null_card end
-                    if trick:isKindOf("Duel") and not from:hasSkill("wuyan") and self:isWeak(to) then return null_card end
-                    if trick:isKindOf("FireAttack") and from:objectName() ~= to:objectName() and not from:hasSkill("wuyan") then
-                        if from:getHandcardNum() > 2
-                            or self:isWeak(to)
-                            or to:hasArmorEffect("vine")
-                            or to:getMark("&kuangfeng") > 0
-                            or to:isChained() and not self:isGoodChainTarget(to, from)
-                            then return null_card end
-                    end
-                end
-            elseif self:isEnemy(to) then
-                 --敌方顺手牵羊、过河拆桥敌方判定区延时性锦囊->命中
-                if (trick:isKindOf("Snatch") or trick:isKindOf("Dismantlement")) and to:getCards("j"):length() > 0 then
-                    return null_card
-                end
-            end
-        end
-
-        if self:isFriend(to) then
-            if not (to:hasSkill("guanxing") and global_room:alivePlayerCount() > 4) then
-                --无观星友方判定区有乐不思蜀->视“突袭”、“巧变”情形而定
-                if trick:isKindOf("Indulgence") and not to:isSkipped(sgs.Player_Play) then
-                    if to:getHp() - to:getHandcardNum() >= 2 then return nil end
-                    if to:hasSkill("tuxi") and to:getHp() > 2 then return nil end
-                    if to:hasSkill("qiaobian") and not to:isKongcheng() then return nil end
-                    if (to:containsTrick("supply_shortage") or self:willSkipDrawPhase(to)) and null_num <= 1 and self:getOverflow(to) < -1 then return nil end
-                    return null_card
-                end
-                --无观星友方判定区有兵粮寸断->视“鬼道”、“天妒”、“溃围”、“巧变”情形而定
-                if trick:isKindOf("SupplyShortage") and not to:isSkipped(sgs.Player_Draw) then
-                    if self:hasSkills("guidao|tiandu",to) then return nil end
-                    if to:getMark("@kuiwei") == 0 then return nil end
-                    if to:hasSkill("qiaobian") and not to:isKongcheng() then return nil end
-                    if (to:containsTrick("indulgence") or self:willSkipPlayPhase(to)) and null_num <= 1 and self:getOverflow(to) > 1 then return nil end
-                    return null_card
-                end
-            end
-            --非无言来源使用多目标攻击性非延时锦囊
-            if trick:isKindOf("AOE") and not (from:hasSkill("wuyan") and not (menghuo and trick:isKindOf("SavageAssault"))) then
-                local lord = getLord(self.player)
-                local currentplayer = self.room:getCurrent()
-                --主公
-                if lord and self:isFriend(lord) and self:isWeak(lord) and self:aoeIsEffective(trick, lord) and
-                    ((lord:getSeat() - currentplayer:getSeat()) % (self.room:alivePlayerCount())) >
-                    ((to:getSeat() - currentplayer:getSeat()) % (self.room:alivePlayerCount())) and not
-                    (self.player:objectName() == to:objectName() and self.player:getHp() == 1 and not self:canAvoidAOE(trick)) then
-                    return nil
-                end
-                --自己
-                if self.player:objectName() == to:objectName() then
-                    if self:hasSkills("jieming|yiji|guixin", self.player) and
-                        (self.player:getHp() > 1 or self:getCardsNum("Peach") > 0 or self:getCardsNum("Analeptic") > 0) then
-                        return nil
-                    elseif not self:canAvoidAOE(trick) then
-                        return null_card
-                    end
-                end
-                --队友
-                if self:isWeak(to) and self:aoeIsEffective(trick, to) then
-                    if ((to:getSeat() - currentplayer:getSeat()) % (self.room:alivePlayerCount())) >
-                    ((self.player:getSeat() - currentplayer:getSeat()) % (self.room:alivePlayerCount())) or null_num > 1 then
-                        return null_card
-                    elseif self:canAvoidAOE(trick) or self.player:getHp() > 1 or (isLord(to) and self.role == "loyalist") then
-                        return null_card
-                    end
-                end
-            end
-            --非无言来源对自己使用决斗
-            if trick:isKindOf("Duel") and not from:hasSkill("wuyan") then
-                if self.player:objectName() == to:objectName() then
-                    if self:hasSkills(sgs.masochism_skill, self.player) and
-                        (self.player:getHp() > 1 or self:getCardsNum("Peach") > 0 or self:getCardsNum("Analeptic") > 0) then
-                        return nil
-                    elseif self:getCardsNum("Slash") == 0 then
-                        return null_card
-                    end
-                end
-            end
-        end
-        --虚弱敌方遇到桃园结义->命中
-        if from then
-            if self:isEnemy(to) then
-                if trick:isKindOf("GodSalvation") and self:isWeak(to) then
-                    return null_card
-                end
-            end
-        end
-
-        if trick:isKindOf("AmazingGrace") and self:isEnemy(to) then
-            local NP = to:getNextAlive()
-            if self:isFriend(NP) then
-                local ag_ids = self.room:getTag("AmazingGrace"):toIntList()
-                local peach_num, exnihilo_num, snatch_num, analeptic_num, crossbow_num, indulgence_num = 0, 0, 0, 0, 0, 0
-                local fa_card
-                for _, ag_id in sgs.qlist(ag_ids) do
-                    local ag_card = sgs.Sanguosha:getCard(ag_id)
-                    if ag_card:isKindOf("Peach") then peach_num = peach_num + 1 end
-                    if ag_card:isKindOf("ExNihilo") then exnihilo_num = exnihilo_num + 1 end
-                    if ag_card:isKindOf("Snatch") then snatch_num = snatch_num + 1 end
-                    if ag_card:isKindOf("Analeptic") then analeptic_num = analeptic_num + 1 end
-                    if ag_card:isKindOf("Crossbow") then crossbow_num = crossbow_num + 1 end
-                    if ag_card:isKindOf("FireAttack") then fa_card = ag_card end
-                    if ag_card:isKindOf("Indulgence") then indulgence_num = indulgence_num + 1 end
-                end
-                if (peach_num == 1 and to:getHp() < getBestHp(to))
-                    or (peach_num > 0 and (self:isWeak(to) or (NP:getHp() < getBestHp(NP) and self:getOverflow(NP) <= 0))) then
-                    return null_card
-                end
-                if peach_num == 0 and not self:willSkipPlayPhase(NP) then
-                    if exnihilo_num > 0 then
-                        if NP:hasSkills("nosjizhi|jizhi|nosrende|zhiheng")
-                            or (NP:hasSkill("rende") and not NP:hasUsed("RendeCard"))
-                            or (NP:hasSkill("jilve") and NP:getMark("&bear") > 0) then return null_card end
-                    else
-                        for _, enemy in ipairs(self.enemies) do
-                            if indulgence_num > 0 and not self:willSkipPlayPhase(enemy, true) then
-                                return null_card
-                            elseif snatch_num > 0 and to:distanceTo(enemy) == 1 and (self:willSkipPlayPhase(enemy, true) or self:willSkipDrawPhase(enemy, true)) then
-                                return null_card
-                            elseif analeptic_num > 0 and (enemy:hasWeapon("axe") or getCardsNum("Axe", enemy, self.player) > 0) then
-                                return null_card
-                            elseif crossbow_num > 0 and getCardsNum("Slash", enemy, self.player) >= 3 then
-                                local slash = sgs.Sanguosha:cloneCard("slash")
-                                for _, friend in ipairs(self.friends) do
-                                    if enemy:distanceTo(friend) == 1 and self:slashIsEffective(slash, friend, enemy) then
-                                        return null_card
-                                    end
-                                end
-                            end
-                        end
-                        if not from:hasSkill("jueqing") and fa_card then
-                            if to:hasSkill("shaoying") and to:getHandcardNum() > 2 then return null_card end
-                            for _, friend in ipairs(self.friends) do
-                                local jxd = self.room:findPlayerBySkillName("wuling")
-                                if (friend:hasArmorEffect("vine") or friend:getMark("&kuangfeng") > 0 or jxd and jxd:getMark("@wind") > 0) and self:hasTrickEffective(fa_card, friend, to) and to:getHandcardNum() > 2 then
-                                    return null_card
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-
-    else
-        if from then
-            if (trick:isKindOf("FireAttack") or trick:isKindOf("Duel") or trick:isKindOf("AOE")) and (self:needDeath(to) or self:cantbeHurt(to, from)) then
-                if self:isEnemy(from) then return null_card end
-                return
-            end
-            if trick:getSkillName() == "lijian" and trick:isKindOf("Duel") then
-                if self:isEnemy(to) and (self:isWeak(to) or null_num > 1 or self:getOverflow() > 0 or not self:isWeak()) then return null_card end
-                return
-            end
-            if from:objectName() == to:objectName() then
-                if self:isFriend(from) then return null_card else return end
-            end
-            if not (trick:isKindOf("GlobalEffect") or trick:isKindOf("AOE")) then
-                if self:isFriend(from) and not self:isFriend(to) then
-                    if ("snatch|dismantlement"):match(trick:objectName()) and to:isNude() then
-                    elseif trick:isKindOf("FireAttack") and to:isKongcheng() then
-                    else return null_card end
-                end
-            end
-        else
-            if self:isEnemy(to) and (sgs.evaluatePlayerRole(to) ~= "neutral" or sgs.isRolePredictable()) then return null_card else return end
-        end
-    end
-end
-
-function SmartAI:getCardRandomly(who, flags)
-    local cards = who:getCards(flags)
-    if cards:isEmpty() then return end
-    local r = math.random(0, cards:length() - 1)
-    local card = cards:at(r)
-    if who:hasArmorEffect("silver_lion") then
-        if self:isEnemy(who) and who:isWounded() and card == who:getArmor() then
-            if r ~= (cards:length() - 1) then
-                card = cards:at(r + 1)
-            elseif r > 0 then
-                card = cards:at(r - 1)
-            end
-        end
-    end
-    return card:getEffectiveId()
-end
-
-function SmartAI:askForCardChosen(who, flags, reason, method)
-    local isDiscard = (method == sgs.Card_MethodDiscard)
-    local cardchosen = sgs.ai_skill_cardchosen[string.gsub(reason, "%-", "_")]
-    local card
-    if type(cardchosen) == "function" then
-        card = cardchosen(self, who, flags, method)
-        if type(card) == "number" then return card
-        elseif card then return card:getEffectiveId() end
-    elseif type(cardchosen) == "number" then
-        sgs.ai_skill_cardchosen[string.gsub(reason, "%-", "_")] = nil
-        for _, acard in sgs.qlist(who:getCards(flags)) do
-            if acard:getEffectiveId() == cardchosen then return cardchosen end
-        end
-    end
-
-    if ("snatch|dismantlement|yinling|danshou"):match(reason) then
-        local flag = "AIGlobal_SDCardChosen_" .. reason
-        local to_choose
-        for _, card in sgs.qlist(who:getCards(flags)) do
-            if card:hasFlag(flag) then
-                card:setFlags("-" .. flag)
-                to_choose = card:getId()
-                break
-            end
-        end
-        if to_choose then
-            local is_handcard
-            if not who:isKongcheng() and who:handCards():contains(to_choose) then is_handcard = true end
-            if is_handcard and reason == "dismantlement" and self.room:getMode() == "02_1v1" and sgs.GetConfig("1v1/Rule", "Classical") == "2013" then
-                local cards = sgs.QList2Table(who:getHandcards())
-                local peach, jink
-                for _, card in ipairs(cards) do
-                    if not peach and isCard("Peach", card, who) then peach = card:getId() end
-                    if not jink and isCard("Jink", card, who) then jink = card:getId() end
-                    if peach and jink then break end
-                end
-                if peach or jink then return peach or jink end
-                self:sortByKeepValue(cards, true)
-                return cards[1]:getEffectiveId()
-            else
-                return to_choose
-            end
-        end
-    end
-
-    if self:isFriend(who) then
-        if flags:match("j") and not who:containsTrick("YanxiaoCard") and not (who:hasSkill("qiaobian") and who:getHandcardNum() > 0) then
-            local tricks = who:getCards("j")
-            local lightning, indulgence, supply_shortage
-            for _, trick in sgs.qlist(tricks) do
-                if trick:isKindOf("Lightning") and (not isDiscard or self.player:canDiscard(who, trick:getId())) then
-                    lightning = trick:getId()
-                elseif trick:isKindOf("Indulgence") and (not isDiscard or self.player:canDiscard(who, trick:getId()))  then
-                    indulgence = trick:getId()
-                elseif not trick:isKindOf("Disaster") and (not isDiscard or self.player:canDiscard(who, trick:getId())) then
-                    supply_shortage = trick:getId()
-                end
-            end
-
-            if self:hasWizard(self.enemies) and lightning then
-                return lightning
-            end
-
-            if indulgence and supply_shortage then
-                if who:getHp() < who:getHandcardNum() then
-                    return indulgence
-                else
-                    return supply_shortage
-                end
-            end
-
-            if indulgence or supply_shortage then
-                return indulgence or supply_shortage
-            end
-        end
-
-        if flags:match("e") then
-            if who:getArmor() and self:needToThrowArmor(who, reason == "moukui") and (not isDiscard or self.player:canDiscard(who, who:getArmor():getEffectiveId())) then
-                return who:getArmor():getEffectiveId()
-            end
-            if who:getArmor() and self:evaluateArmor(who:getArmor(), who) < -5 and (not isDiscard or self.player:canDiscard(who, who:getArmor():getEffectiveId())) then
-                return who:getArmor():getEffectiveId()
-            end
-            if who:hasSkills(sgs.lose_equip_skill) and self:isWeak(who) then
-                if who:getWeapon() and (not isDiscard or self.player:canDiscard(who, who:getWeapon():getEffectiveId())) then return who:getWeapon():getEffectiveId() end
-                if who:getOffensiveHorse() and (not isDiscard or self.player:canDiscard(who, who:getOffensiveHorse():getEffectiveId())) then return who:getOffensiveHorse():getEffectiveId() end
-            end
-        end
-    else
-        local dangerous = self:getDangerousCard(who)
-        if flags:match("e") and dangerous and (not isDiscard or self.player:canDiscard(who, dangerous)) then return dangerous end
-        if flags:match("e") and who:getTreasure() and who:getPile("wooden_ox"):length() > 1 and (not isDiscard or self.player:canDiscard(who, who:getTreasure():getId())) then
-            return who:getTreasure():getEffectiveId()
-        end
-        if flags:match("e") and who:hasArmorEffect("eight_diagram") and who:getArmor() and not self:needToThrowArmor(who, reason == "moukui")
-            and (not isDiscard or self.player:canDiscard(who, who:getArmor():getId())) then return who:getArmor():getId() end
-        if flags:match("e") and who:hasSkills("jijiu|beige|mingce|weimu|qingcheng") and not self:doNotDiscard(who, "e", false, 1, reason) then
-            if who:getDefensiveHorse() and (not isDiscard or self.player:canDiscard(who, who:getDefensiveHorse():getEffectiveId())) then return who:getDefensiveHorse():getEffectiveId() end
-            if who:getArmor() and not self:needToThrowArmor(who, reason == "moukui") and (not isDiscard or self.player:canDiscard(who, who:getArmor():getEffectiveId())) then return who:getArmor():getEffectiveId() end
-            if who:getOffensiveHorse() and (not who:hasSkill("jijiu") or who:getOffensiveHorse():isRed()) and (not isDiscard or self.player:canDiscard(who, who:getOffensiveHorse():getEffectiveId())) then
-                return who:getOffensiveHorse():getEffectiveId()
-            end
-            if who:getWeapon() and (not who:hasSkill("jijiu") or who:getWeapon():isRed()) and (not isDiscard or self.player:canDiscard(who, who:getWeapon():getEffectiveId())) then
-                return who:getWeapon():getEffectiveId()
-            end
-        end
-        if flags:match("e") then
-            local valuable = self:getValuableCard(who)
-            if valuable and (not isDiscard or self.player:canDiscard(who, valuable)) then
-                return valuable
-            end
-        end
-        if flags:match("h") and (not isDiscard or self.player:canDiscard(who, "h")) then
-            if who:hasSkills("jijiu|qingnang|qiaobian|jieyin|beige|buyi|manjuan")
-                and not who:isKongcheng() and who:getHandcardNum() <= 2 and not self:doNotDiscard(who, "h", false, 1, reason) then
-                return self:getCardRandomly(who, "h")
-            end
-            local cards = sgs.QList2Table(who:getHandcards())
-            local flag = string.format("%s_%s_%s", "visible", self.player:objectName(), who:objectName())
-            if #cards <= 2 and not self:doNotDiscard(who, "h", false, 1, reason) then
-                for _, cc in ipairs(cards) do
-                    if (cc:hasFlag("visible") or cc:hasFlag(flag)) and (cc:isKindOf("Peach") or cc:isKindOf("Analeptic")) then
-                        return self:getCardRandomly(who, "h")
-                    end
-                end
-            end
-        end
-
-        if flags:match("j") then
-            local tricks = who:getCards("j")
-            local lightning, yanxiao
-            for _, trick in sgs.qlist(tricks) do
-                if trick:isKindOf("Lightning") and (not isDiscard or self.player:canDiscard(who, trick:getId())) then
-                    lightning = trick:getId()
-                elseif trick:isKindOf("YanxiaoCard") and (not isDiscard or self.player:canDiscard(who, trick:getId())) then
-                    yanxiao = trick:getId()
-                end
-            end
-            if self:hasWizard(self.enemies, true) and lightning then
-                return lightning
-            end
-            if yanxiao then
-                return yanxiao
-            end
-        end
-
-        if flags:match("h") and not self:doNotDiscard(who, "h") then
-            if (who:getHandcardNum() == 1 and sgs.getDefenseSlash(who, self) < 3 and who:getHp() <= 2) or who:hasSkills(sgs.cardneed_skill) then
-                return self:getCardRandomly(who, "h")
-            end
-        end
-
-        if flags:match("e") and not self:doNotDiscard(who, "e") then
-            if who:getDefensiveHorse() and (not isDiscard or self.player:canDiscard(who, who:getDefensiveHorse():getEffectiveId())) then return who:getDefensiveHorse():getEffectiveId() end
-            if who:getArmor() and not self:needToThrowArmor(who, reason == "moukui") and (not isDiscard or self.player:canDiscard(who, who:getArmor():getEffectiveId())) then return who:getArmor():getEffectiveId() end
-            -- if who:getTreasure() and (not isDiscard or self.player:canDiscard(who, who:getTreasure():getEffectiveId())) then return who:getTreasure():getEffectiveId() end
-            if who:getOffensiveHorse() and (not isDiscard or self.player:canDiscard(who, who:getOffensiveHorse():getEffectiveId())) then return who:getOffensiveHorse():getEffectiveId() end
-            if who:getWeapon() and (not isDiscard or self.player:canDiscard(who, who:getWeapon():getEffectiveId())) then return who:getWeapon():getEffectiveId() end
-        end
-
-        if flags:match("h") then
-            if (not who:isKongcheng() and who:getHandcardNum() <= 2) and not self:doNotDiscard(who, "h", false, 1, reason) then
-                return self:getCardRandomly(who, "h")
-            end
-        end
-    end
-    return -1
-end
-
-function sgs.ai_skill_cardask.nullfilter(self, data, pattern, target)
-    if self.player:isDead() then return "." end
-    local damage_nature = sgs.DamageStruct_Normal
-    local effect
-    if type(data) == "userdata" then
-        effect = data:toSlashEffect()
-
-        if effect and effect.slash then
-            damage_nature = effect.nature
-            if effect.slash:hasFlag("nosjiefan-slash") then
-                local dying = self.room:getTag("NosJiefanTarget"):toPlayer()
-                local handang = self.room:findPlayerBySkillName("nosjiefan")
-                if self:isFriend(dying) and not self:isEnemy(handang) then return "." end
-            end
-        end
-    end
-    if effect and self:hasHeavySlashDamage(target, effect.slash, self.player) then return end
-    if target and target:hasSkill("jueqing") and self:needToLoseHp() then return "." end
-    if target and target:hasSkill("jueqing") then return end
-    if effect and effect.from and effect.from:hasSkill("nosqianxi") and effect.from:distanceTo(self.player) == 1 then return end
-    if not self:damageIsEffective(nil, damage_nature, target) then return "." end
-    if target and target:hasSkill("guagu") and self.player:isLord() then return "." end
-    if effect and target and target:hasWeapon("ice_sword") and self.player:getCards("he"):length() > 1 then return end
-    if self:getDamagedEffects(self.player, target) or self:needToLoseHp() then return "." end
-
-    if target and sgs.ai_role[target:objectName()] == "rebel" and self.role == "rebel" and self.player:hasFlag("AI_doNotSave") then return "." end
-    if target and self:needDeath() then return "." end
-    if self:needBear() and self.player:getHp() > 2 then return "." end
-    if self.player:hasSkill("zili") and not self.player:hasSkill("paiyi") and self.player:getLostHp() < 2 then return "." end
-    if self.player:hasSkill("wumou") and self.player:getMark("&wrath") < 7 and self.player:getHp() > 2 then return "." end
-    if self.player:hasSkill("tianxiang") then
-        local dmgStr = {damage = 1, nature = damage_nature or sgs.DamageStruct_Normal}
-        local willTianxiang = sgs.ai_skill_use["@@tianxiang"](self, dmgStr, sgs.Card_MethodDiscard)
-        if willTianxiang ~= "." then return "." end
-    elseif self.player:hasSkill("longhun") and self.player:getHp() > 1 then
-        return "."
-    end
-end
-
-function SmartAI:askForCard(pattern, prompt, data)
-    local target, target2
-    local parsedPrompt = prompt:split(":")
-    local players
-    if parsedPrompt[2] then
-        local players = self.room:getPlayers()
-        players = sgs.QList2Table(players)
-        for _, player in ipairs(players) do
-            if player:getGeneralName() == parsedPrompt[2] or player:objectName() == parsedPrompt[2] then target = player break end
-        end
-        if parsedPrompt[3] then
-            for _, player in ipairs(players) do
-                if player:getGeneralName() == parsedPrompt[3] or player:objectName() == parsedPrompt[3] then target2 = player break end
-            end
-        end
-    end
-    local arg, arg2 = parsedPrompt[4], parsedPrompt[5]
-    local callback = sgs.ai_skill_cardask[parsedPrompt[1]]
-    if type(callback) == "function" then
-        local ret = callback(self, data, pattern, target, target2, arg, arg2)
-        if ret then return ret end
-    end
-
-    if data and type(data) == "number" then return end
-    local card
-    if pattern == "slash" then
-        card = sgs.ai_skill_cardask.nullfilter(self, data, pattern, target) or self:getCardId("Slash") or "."
-        if card == "." then sgs.card_lack[self.player:objectName()]["Slash"] = 1 end
-    elseif pattern == "jink" then
-        card = sgs.ai_skill_cardask.nullfilter(self, data, pattern, target) or self:getCardId("Jink") or "."
-        if card == "." then sgs.card_lack[self.player:objectName()]["Jink"] = 1 end
-    end
-    return card
-end
-
-function SmartAI:askForUseCard(pattern, prompt, method)
-    local use_func = sgs.ai_skill_use[pattern]
-    if use_func then
-        return use_func(self, prompt, method) or "."
-    else
-        return "."
-    end
-end
-
-function SmartAI:askForAG(card_ids, refusable, reason)
-    local cardchosen = sgs.ai_skill_askforag[string.gsub(reason, "%-", "_")]
-    if type(cardchosen) == "function" then
-        local card_id = cardchosen(self, card_ids)
-        if card_id then return card_id end
-    end
-
-    if refusable and reason == "xinzhan" then
-        local next_player = self.player:getNextAlive()
-        if self:isFriend(next_player) and next_player:containsTrick("indulgence") and not next_player:containsTrick("YanxiaoCard") then
-            if #card_ids == 1 then return -1 end
-        end
-        for _, card_id in ipairs(card_ids) do
-            if not sgs.Sanguosha:getCard(card_id):isKindOf("Shit") then
-                return card_id
-            end
-        end
-        return -1
-    end
-    local ids = card_ids
-    local cards = {}
-    for _, id in ipairs(ids) do
-        table.insert(cards, sgs.Sanguosha:getCard(id))
-    end
-    for _, card in ipairs(cards) do
-        if card:isKindOf("Peach") then return card:getEffectiveId() end
-    end
-    for _, card in ipairs(cards) do
-        if card:isKindOf("Indulgence") and not (self:isWeak() and self:getCardsNum("Jink") == 0) then return card:getEffectiveId() end
-        if card:isKindOf("AOE") and not (self:isWeak() and self:getCardsNum("Jink") == 0) then return card:getEffectiveId() end
-    end
-    self:sortByCardNeed(cards)
-    return cards[#cards]:getEffectiveId()
-end
-
-function SmartAI:askForCardShow(requestor, reason)
-    local func = sgs.ai_cardshow[reason]
-    if func then
-        return func(self, requestor)
-    else
-        return self.player:getRandomHandCard()
-    end
-end
-
-function sgs.ai_cardneed.bignumber(to, card, self)
-    if not self:willSkipPlayPhase(to) and self:getUseValue(card) < 6 then
-        return card:getNumber() > 10
-    end
-end
-
-function sgs.ai_cardneed.equip(to, card, self)
-    if not self:willSkipPlayPhase(to) then
-        return card:getTypeId() == sgs.Card_TypeEquip
-    end
-end
-
-function sgs.ai_cardneed.weapon(to, card, self)
-    if not self:willSkipPlayPhase(to) then
-        return card:isKindOf("Weapon")
-    end
-end
-
-function SmartAI:getEnemyNumBySeat(from, to, target, include_neutral)
-    target = target or from
-    local players = sgs.QList2Table(self.room:getAllPlayers())
-    local to_seat = (to:getSeat() - from:getSeat()) % #players
-    local enemynum = 0
-    for _, p in ipairs(players) do
-        if  (self:isEnemy(target, p) or (include_neutral and not self:isFriend(target, p))) and ((p:getSeat() - from:getSeat()) % #players) < to_seat then
-            enemynum = enemynum + 1
-        end
-    end
-    return enemynum
-end
-
-function SmartAI:getFriendNumBySeat(from, to)
-    local players = sgs.QList2Table(self.room:getAllPlayers())
-    local to_seat = (to:getSeat() - from:getSeat()) % #players
-    local friendnum = 0
-    for _, p in ipairs(players) do
-        if self:isFriend(from, p) and ((p:getSeat() - from:getSeat()) % #players) < to_seat then
-            friendnum = friendnum + 1
-        end
-    end
-    return friendnum
-end
-
-function SmartAI:hasHeavySlashDamage(from, slash, to, getValue)
-    from = from or self.room:getCurrent()
-    slash = slash or self:getCard("Slash", from)
-    to = to or self.player
-    if not from or not to then self.room:writeToConsole(debug.traceback()) return false end
-	
-    if not hasJueqingEffect(from, to) and (to:hasArmorEffect("silver_lion") and not IgnoreArmor(from, to)) then
-        if getValue then return 1
-        else return false end
-    end
-    local jiaren_zidan = self.room:findPlayerBySkillName("jgchiying")
-    if jiaren_zidan and jiaren_zidan:getRole() == to:getRole() then
-        if getValue then return 1
-        else return false end
-    end
-    local dmg = 1
-    local fireSlash = slash and (slash:isKindOf("FireSlash") or
-        (slash:objectName() == "slash" and (from:hasWeapon("fan") or (from:hasSkill("lihuo") and not self:isWeak(from)))))
-    local thunderSlash = slash and slash:isKindOf("ThunderSlash")
-    local jinxuandi = self.room:findPlayerBySkillName("wuling")
-    if jinxuandi and jinxuandi:getMark("@fire") > 0 then
-        fireSlash = true
-        thunderSlash = false
-    end
-    if (slash and slash:hasFlag("drank")) then
-        dmg = dmg + 1
-    elseif from:getMark("drank") > 0 then
-        dmg = dmg + from:getMark("drank")
-    end
-    
-    if slash and from:hasSkill("wenjiu") and slash:isBlack() then dmg = dmg + 1 end
-    if slash and from:hasFlag("shenli") and from:getMark("@struggle") > 0 then dmg = dmg + math.min(3, from:getMark("@struggle")) end
-	if slash and from:getMark("&mobileliyong-PlayClear") > 0 then dmg = dmg + 1 end
-	if slash and from:hasSkill("wangong") and from:getMark("&wangong") + from:getMark("wangong") > 0 then dmg = dmg + 1 end
-	if slash then dmg = dmg + from:getMark("&kannan") end
-	if slash then
-		local add = 0
-		for _,flag in ipairs(slash:getFlags()) do
-			if not flag:startsWith("cuijinAddDamage_") then continue end
-			local flags = flag:split("_")
-			if #flags ~= 2 then continue end
-			add = tonumber(flags[#flags])
-			if add > 0 then break end
-		end
-		if add > 0 then
-			dmg = dmg + add
-		end
-	end
-	
-    if not hasJueqingEffect(from, to) then
-		if from:hasFlag("nosluoyi") then dmg = dmg + 1 end
-		if from:hasFlag("neoluoyi") then dmg = dmg + 1 end
-		if slash and from:hasSkill("jie") and slash:isRed() then dmg = dmg + 1 end
-        if from:hasSkill("anjian") and not to:inMyAttackRange(from) then dmg = dmg + 1 end
-
-        local guanyu = self.room:findPlayerBySkillName("zhongyi")
-        if guanyu and guanyu:getPile("loyal"):length() > 0 and self:isFriend(guanyu, from) then dmg = dmg + 1 end
-
-        if to:hasArmorEffect("vine") and not IgnoreArmor(from, to) and fireSlash then dmg = dmg + 1 end
-        if to:getMark("&kuangfeng") > 0 and fireSlash then dmg = dmg + 1 end
-        if fireSlash and jinxuandi and jinxuandi:getMark("@wind") > 0 then dmg = dmg + 1 end
-        if thunderSlash and jinxuandi and jinxuandi:getMark("@thunder") > 0 then dmg = dmg + 1 end
-        if from:hasWeapon("guding_blade") and slash and to:isKongcheng() then dmg = dmg + 1 end
-        if to:hasSkills("chouhai|tenyearchouhai") and slash and to:isKongcheng() then dmg = dmg + 1 end
-        if from:hasSkill("jieyuan") and to:getHp() >= from:getHp() and from:getHandcardNum() >= 3 then dmg = dmg + 1 end
-        if to:hasSkill("jieyuan") and from:getHp() >= to:getHp()
-            and (to:getHandcardNum() > 3 or (getKnownCard(to, from, "heart") + getKnownCard(to, from, "diamond")) > 0)
-        then
-            dmg = dmg - 1
-        end
-        if to:hasSkill("jiaojin") and from:isMale() and to:getEquips():length() > 0 then dmg = dmg - 1 end
-        if (fireSlash or thunderSlash) and jinxuandi and jinxuandi:getMark("@earth") > 0 and dmg > 1 then dmg = 1 end
-		
-		local faceup_from, faceup_to = from:faceUp(), to:faceUp()
-		if faceup_from ~= faceup_to then
-			if from:hasSkill("zhuixi") then dmg = dmg + 1 end
-			if to:hasSkill("zhuixi") then dmg = dmg + 1 end
-		end
-		
-		if slash then dmg = dmg + from:getMark("&olpaoxiao_missed-Clear") end
-		if slash and slash:hasFlag("yb_canqu1_add_damage") then dmg = dmg + 1 end
-		if slash then dmg = dmg + to:getMark("&yise") end
-    end
-    if getValue then return dmg end
-    return (dmg > 1)
-end
-
-function SmartAI:needKongcheng(player, keep)
-    player = player or self.player
-    if keep then
-        return player:isKongcheng() and (player:hasSkill("kongcheng") or (player:hasSkill("zhiji") and player:getMark("zhiji") == 0) or
-		(player:hasSkill("mobilezhiji") and player:getMark("mobilezhiji") == 0) or (player:hasSkill("olzhiji") and player:getMark("olzhiji") == 0))
-    end
-
-    if not player:hasFlag("stack_overflow_xiangle") then
-        if player:hasSkill("beifa") and not player:isKongcheng() then
-            local slash = sgs.Sanguosha:cloneCard("slash", sgs.Card_NoSuit, 0)
-            for _, to in ipairs(self:getEnemies(player)) do
-                if player:canSlash(to, slash) and not self:slashProhibit(slash, to)
-                  and self:slashIsEffective(slash, to) and not self:getDamagedEffects(to, player, true)
-                  and not self:needToLoseHp(to, player, true, true) then
-                    return true
-                end
-            end
-        end
-    end
-
-    if not self:hasLoseHandcardEffective(player) and not player:isKongcheng() then return true end
-    if player:hasSkill("zhiji") and player:getMark("zhiji") == 0 then return true end
-	if player:hasSkill("mobilezhiji") and player:getMark("mobilezhiji") == 0 then return true end
-	if player:hasSkill("olzhiji") and player:getMark("olzhiji") == 0 then return true end
-    if player:hasSkill("shude") and player:getPhase() == sgs.Player_Play then return true end
-    return player:hasSkills(sgs.need_kongcheng)
-end
-
-function SmartAI:needToThrowLastHandcard(player, handnum)
-	player = player or self.player
-	handnum = handnum or 1
-	if player:getHandcardNum() > handnum then return false end
-	if player:hasSkill("kongcheng") or (player:hasSkill("zhiji") and player:getMark("zhiji") == 0) or (player:hasSkill("mobilezhiji") and player:getMark("mobilezhiji") == 0) or
-		(player:hasSkill("olzhiji") and player:getMark("olzhiji") == 0)	then
-		return true
 	end
 	return false
 end
 
-function SmartAI:getLeastHandcardNum(player)
-    player = player or self.player
-    local least = 0
-    if player:hasSkills("lianying|noslianying") and least < 1 then least = 1 end
-    local jwfy = self.room:findPlayerBySkillName("shoucheng")
-    if least < 1 and jwfy and self:isFriend(jwfy, player) then least = 1 end
-    if player:hasSkill("shangshi") and least < math.min(2, player:getLostHp()) then least = math.min(2, player:getLostHp()) end
-    if player:hasSkill("nosshangshi") and least < player:getLostHp() then least = player:getLostHp() end
-    return least
+function sgs.gameProcess(arg,update)
+	if not update then
+		if arg then
+			if sgs.ai_gameProcess_arg then return sgs.ai_gameProcess_arg end
+		elseif sgs.ai_gameProcess then return sgs.ai_gameProcess end
+	end
+	if sgs.playerRoles.rebel<1 and sgs.playerRoles.loyalist>0 then
+		if arg then sgs.ai_gameProcess_arg = 99 return 99
+		else sgs.ai_gameProcess = "loyalist" return "loyalist" end
+	elseif sgs.playerRoles.loyalist<1 and sgs.playerRoles.rebel>1 then
+		if arg then sgs.ai_gameProcess_arg = -99 return -99
+		else sgs.ai_gameProcess = "rebel" return "rebel" end
+	end
+	local diff = (sgs.playerRoles.loyalist+1-sgs.playerRoles.rebel)*3
+	for _,ap in sgs.qlist(global_room:getAlivePlayers())do
+		local role = sgs.ai_role[ap:objectName()]--ap:getRole()
+		local hp = ap:getHp()
+		if hp>4 and ap:hasSkill("benghuai") then hp = 4 end
+		if role=="rebel" then
+			local lord = global_room:getLord()
+			diff = diff-hp+math.max(sgs.getDefense(ap)-hp*2,0)*0.5
+			if lord and ap:inMyAttackRange(lord) then diff = diff-0.4 end
+		elseif role=="loyalist" or role=="lord" then
+			diff = diff+hp+math.max(sgs.getDefense(ap)-hp*2,0)*0.5
+		end
+	end
+	sgs.ai_gameProcess_arg = diff
+	local process = "neutral"
+	if diff>=4 then
+		if sgs.isLordHealthy() then process = "loyalist"
+		else process = "dilemma" end
+	elseif diff>=2 then
+		if sgs.isLordHealthy() then process = "loyalish"
+		elseif sgs.isLordInDanger() then process = "dilemma"
+		else process = "rebelish" end
+	elseif diff<=-4 then process = "rebel"
+	elseif diff<=-2 then
+		if sgs.isLordHealthy() then process = "rebelish"
+		else process = "rebel" end
+	elseif not sgs.isLordHealthy() then process = "rebelish" end
+	sgs.ai_gameProcess = process
+	return arg and diff or process
 end
 
-function SmartAI:hasLoseHandcardEffective(player, num)
-    player = player or self.player
+function SmartAI:objectiveLevel(to)
+	--if type(to)~="userdata" then return 0 end
+	if to:objectName()==self.player:objectName() then return -3 end
+	local players = self.room:getAlivePlayers()
+	players:removeOne(self.player)
+	players = sgs.QList2Table(players)
+	if #players<2 then
+		if self.role~="renegade" and sgs.ai_role[to:objectName()]==sgs.ai_role[self.player:objectName()]
+		then return -1 else return 5 end
+	elseif self.player:getMark("revenge"..to:objectName())>0 then--报复仇恨
+		self.player:removeMark("revenge"..to:objectName())
+		return 3
+	elseif isRolePredictable(true) then--明身份
+		to = BeMan(self.room,to)
+		if self.lua_ai:isFriend(to) then return -2
+		elseif self.lua_ai:isEnemy(to) then return 5
+		elseif self.lua_ai:relationTo(to)==sgs.AI_Neutrality
+		and self.lua_ai:getEnemies():isEmpty() then return 4 end
+	elseif self.player:getMark("roleRobot")>0 then--添加点随机仇恨
+		self.player:removeMark("roleRobot")
+		if sgs.ai_role[to:objectName()]==sgs.ai_role[self.player:objectName()]
+		then return 4-to:getHp() end
+	end
+	local process = sgs.gameProcess(nil,true)
+	if self.role=="renegade" then
+		if to:getRole()=="lord" and sgs.getMode~="couple" and to:hasFlag("Global_Dying")
+		and not sgs.GetConfig("EnableHegemony",false) then return -2 end
+		if sgs.playerRoles.loyalist<1 or sgs.playerRoles.rebel<1 then
+			if sgs.playerRoles.rebel>0 then
+				if sgs.playerRoles.rebel>1 then
+					if to:getRole()=="lord" then return -2
+					elseif sgs.ai_role[to:objectName()]=="rebel" then return 5 end
+					return 0
+				elseif sgs.playerRoles.renegade>1 then
+					if to:getRole()=="lord" then return 0
+					elseif sgs.ai_role[to:objectName()]=="renegade" then return 3 end
+				else
+					if process=="loyalist" then
+						if to:getRole()=="lord" then
+							return sgs.isLordHealthy() and 1 or -1
+						elseif sgs.ai_role[to:objectName()]=="rebel" then return 0 end
+					elseif process:contains("rebel") then
+						if sgs.ai_role[to:objectName()]~="rebel" then return -1 end
+					elseif to:getRole()=="lord" then return 0 end
+				end
+			elseif sgs.playerRoles.loyalist>0 then
+				if sgs.explicit_renegade and sgs.playerRoles.renegade>1
+				and sgs.ai_role[self.player:objectName()]~="renegade"
+				then return sgs.ai_role[to:objectName()]~="loyalist" and 5 or -1 end
+				if to:getRole()=="lord" then
+					if not sgs.explicit_renegade and sgs.roleValue[self.player:objectName()].renegade<30
+					or not sgs.isLordHealthy() then return 0 else return 1 end
+				elseif sgs.ai_role[to:objectName()]=="renegade" and sgs.playerRoles.renegade>1
+				then return 3 end
+			else
+				if to:getRole()=="lord" then
+					if sgs.isLordInDanger() then return 0
+					elseif not sgs.isLordHealthy() then return 3 end
+				elseif sgs.isLordHealthy() then return 3 end
+				process = sgs.getDefense(to)
+				return sgs.getDefense(self.player)<process and process or 0
+			end
+			return 5
+		end
+		if process=="neutral"
+		or sgs.turncount<2 and sgs.isLordHealthy() then
+			if process~="neutral" then
+				if sgs.playerRoles.renegade>1 or self:getOverflow()<0 then return 0 end
+				if sgs.ai_role[to:objectName()]=="loyalist" and to:getRole()~="lord" and sgs.playerRoles.loyalist+1>=sgs.playerRoles.rebel then return 3.5
+				elseif sgs.ai_role[to:objectName()]=="rebel" and sgs.playerRoles.loyalist+1<sgs.playerRoles.rebel then return 3.5 end
+			end
+			if to:getRole()=="lord" then return -1 end
+			for _,p in ipairs(players)do
+				if p:getRole()~="lord"
+				and p:hasSkills("buqu|nosbuqu|"..sgs.priority_skill.."|"..sgs.save_skill.."|"..sgs.recover_skill.."|"..sgs.drawpeach_skill)
+				then return 5 end
+			end
+			return self:getOverflow()>0 and 3 or 0
+		elseif process:contains("rebel") then
+			return sgs.ai_role[to:objectName()]=="rebel" and 5
+			or sgs.ai_role[to:objectName()]=="neutral" and 0 or -1
+		elseif process=="dilemma" then
+			if to:getRole()=="lord" then return -2
+			elseif sgs.ai_role[to:objectName()]=="neutral"
+			or sgs.ai_role[to:objectName()]=="rebel" then return 5 end
+		elseif process=="loyalish" then
+			if sgs.ai_role[to:objectName()]~="neutral" and sgs.playerRoles.loyalist+1>=sgs.playerRoles.rebel and to:getRole()~="lord"
+			then return 3.5 end
+		else
+			if to:getRole()=="lord" or sgs.ai_role[to:objectName()]=="renegade" then return 0 end
+			return sgs.ai_role[to:objectName()]=="rebel" and -2 or 5
+		end
+	elseif self.player:getRole()=="lord" or self.role=="loyalist" then
+		if to:getRole()=="lord" then return -2 end
+		if self.role=="loyalist" and sgs.playerRoles.loyalist<2 and (sgs.playerRoles.renegade<1 or sgs.playerRoles.rebel<1)
+		or sgs.playerRoles.loyalist+sgs.playerRoles.renegade<1 then return 5 end
+		if sgs.ai_role[to:objectName()]=="neutral" then
+			if sgs.playerRoles.rebel>0 then
+				local fn,en,rn = 1,0,0
+				for _,ap in sgs.qlist(self.player:getAliveSiblings())do
+					if sgs.ai_role[ap:objectName()]=="loyalist" then fn = fn+1
+					elseif sgs.ai_role[ap:objectName()]=="renegade" then rn = rn+1
+					elseif sgs.ai_role[ap:objectName()]=="rebel" then en = en+1 end
+				end
+				local rebelish = process:contains("rebel")
+				local cr = sgs.getMode=="05p" or sgs.getMode=="07p" or sgs.getMode=="09p"
+				if fn+((cr or rebelish) and rn or 0)>=sgs.playerRoles.loyalist+((rebelish or cr) and sgs.playerRoles.renegade or 0)+1
+				then return self:getOverflow()>-1 and 5 or 3
+				elseif en+(cr and rn or rebelish and 0 or rn)>=sgs.playerRoles.rebel+(cr and sgs.playerRoles.renegade or rebelish and 0 or sgs.playerRoles.renegade)
+				then return -1
+				elseif en<=1 and en/sgs.playerRoles.rebel<0.35
+				and fn+((cr or rebelish) and rn or 0)+1==sgs.playerRoles.loyalist+((rebelish or cr) and sgs.playerRoles.renegade or 0)+1
+				and self:getOverflow()>-1
+				then return 1 end
+			elseif sgs.explicit_renegade
+			and sgs.playerRoles.renegade==1
+			then return -1 end
+		end
+		self:sort(players,sgs.turncount<1 and "hp" or "chaofeng")
+		if sgs.playerRoles.rebel<1 then
+			if #players==2 and self.role=="loyalist" and to:getRole()~="lord" then return 5 end
+			if self.player:getRole()=="lord" and not self.player:hasFlag("stack_overflow_jijiang")
+			and players[1]==to then return 0 end
+			if sgs.explicit_renegade then
+				if self.player:getRole()=="lord" then
+					if sgs.ai_role[to:objectName()]=="loyalist" then return -2
+					elseif sgs.ai_role[to:objectName()]=="renegade" and sgs.roleValue[to:objectName()].renegade>50
+					then return 5 else return to:getHp()>1 and 4 or 0 end
+				else
+					if self.role=="loyalist"
+					and sgs.ai_role[self.player:objectName()]=="renegade" then
+						for _,p in ipairs(players)do
+							if sgs.roleValue[p:objectName()].renegade>0
+							then return to:objectName()==p:objectName() and 5 or -2 end
+						end
+					else
+						if sgs.ai_role[to:objectName()]=="loyalist"
+						then return -2 end
+					end
+					return 4
+				end
+			else
+				local maxhp = players[#players]:getRole()=="lord" and players[#players-1]:getHp() or players[#players]:getHp()
+				if maxhp>2 then return to:getHp()>=maxhp and 5 or 0 end
+				if maxhp==2 then return self.player:getRole()=="lord" and 0 or (to:getHp()>=maxhp and 5 or 1) end
+				return self.player:getRole()=="lord" and 0 or 5
+			end
+		end
+		if sgs.playerRoles.loyalist<1
+		and sgs.ai_role[to:objectName()]=="renegade" then
+			if sgs.playerRoles.rebel>2 then return -1
+			elseif sgs.playerRoles.rebel>1 then return to:getHp()-1 end
+			return sgs.isLordInDanger() and -1 or to:getHp()+1
+		end
+		local rn = 0
+		for _,p in ipairs(players)do
+			if sgs.ai_role[p:objectName()]=="rebel"
+			then rn = rn+1 end
+		end
+		sgs.UnknownRebel = rn<sgs.playerRoles.rebel
+		if sgs.playerRoles.renegade<1 then
+			if sgs.ai_role[to:objectName()]=="loyalist" then return -2 end
+			if sgs.playerRoles.rebel>0 and sgs.turncount>1 then
+				if not sgs.UnknownRebel then
+					rn = players[#players]:getRole()=="lord" and players[#players-1]:getHp() or players[#players]:getHp()
+					if rn>2 then return to:getHp()>=rn and 5 or 0 end
+					if rn==2 then return self.player:getRole()=="lord" and 0 or (to:getHp()>=rn and 5 or 1) end
+					return self.player:getRole()=="lord" and 0 or 5
+				end
+			end
+		end
+		if sgs.ai_role[to:objectName()]=="rebel" then return 5
+		elseif sgs.ai_role[to:objectName()]=="loyalist" then return -2
+		elseif sgs.ai_role[to:objectName()]=="renegade" then
+			if process:contains("rebel") then return -2 end
+			return sgs.isLordInDanger() and 0 or to:getHp()+1
+		end
+	elseif self.role=="rebel" then
+		if sgs.playerRoles.loyalist+sgs.playerRoles.renegade<1
+		then return to:getRole()=="lord" and 5 or -2 end
+		if sgs.ai_role[to:objectName()]=="neutral" then
+			local fn,en,rn = 1,0,0
+			for _,ap in sgs.qlist(self.player:getAliveSiblings())do
+				if sgs.ai_role[ap:objectName()]=="rebel" then fn = fn+1
+				elseif sgs.ai_role[ap:objectName()]=="renegade" then rn = rn+1
+				elseif sgs.ai_role[ap:objectName()]=="loyalist" then en = en+1 end
+			end
+			local loyalish = process:contains("loyal")
+			local cr = sgs.getMode=="05p" or sgs.getMode=="07p" or sgs.getMode=="09p"
+			if fn+((cr or loyalish) and rn or 0)>=sgs.playerRoles.rebel+((cr or loyalish) and sgs.playerRoles.renegade or 0)
+			then return self:getOverflow()>-1 and 5 or 3
+			elseif en+(cr and rn or loyalish and 0 or rn)>=sgs.playerRoles.loyalist+(cr and sgs.playerRoles.renegade or loyalish and 0 or sgs.playerRoles.renegade)+1
+			then return -1
+			elseif sgs.playerRoles.loyalist+sgs.playerRoles.renegade>0
+			and fn+((cr or loyalish) and rn or 0)+1==sgs.playerRoles.rebel+((cr or loyalish) and sgs.playerRoles.renegade or 0)
+			and en<=1 and en/(sgs.playerRoles.loyalist+sgs.playerRoles.renegade)<0.35
+			and self:getOverflow()>=0
+			then return 1 end
+		end
+		if to:getRole()=="lord" then return 5
+		elseif sgs.ai_role[to:objectName()]=="loyalist" then return 4 end
+		if sgs.ai_role[to:objectName()]=="rebel" then
+			return (sgs.playerRoles.rebel>1 or sgs.playerRoles.renegade>0 and process:contains("loyal")) and -2 or 5
+		elseif sgs.ai_role[to:objectName()]=="renegade" then
+			if sgs.playerRoles.loyalist<1 then return to:getHp() end
+			return process:contains("loyal") and -1 or to:getHp()+1
+		end
+	end
+	return 0
+end
+
+function SmartAI:isFriend(other,another)
+	if another then return self:isFriend(other)==self:isFriend(another) end
+	return table.contains(self.friends,other,true)--self:objectiveLevel(other)<0
+end
+
+function SmartAI:isEnemy(other,another)
+	if another then return self:isFriend(other)==self:isEnemy(another) end
+	return table.contains(self.enemies,other,true)--self:objectiveLevel(other)>0
+end
+
+function SmartAI:getFriends(player,no_self)
+	player = player or self.player
+	local friends = {}
+	for _,p in sgs.qlist(self.room:getAlivePlayers())do
+		if not(no_self and p~=player) and self:isFriend(p,player)
+		then table.insert(friends,p) end
+	end
+	return friends
+end
+
+function SmartAI:getEnemies(player)
+	player = player or self.player
+	local enemies = {}
+	for _,p in sgs.qlist(self.room:getAlivePlayers())do
+		if self:isEnemy(p,player) then table.insert(enemies,p) end
+	end
+	return enemies
+end
+
+function SmartAI:sortEnemies(players)
+	local pvl,pds = {},{}
+	for _,p in ipairs(players)do
+		pvl[p:objectName()] = self:objectiveLevel(p)
+		pds[p:objectName()] = self:getDefenseSlash(p)
+	end
+	local function comp_func(a,b)
+		if pvl[a:objectName()]~=pvl[b:objectName()] then
+			return pvl[a:objectName()]>pvl[b:objectName()]
+		end
+		return pds[a:objectName()]<pds[b:objectName()]
+	end
+	table.sort(players,comp_func)
+end
+
+function updateAlivePlayerRoles()
+	for _,ap in sgs.qlist(global_room:getPlayers())do
+		sgs.playerRoles[ap:getRole()] = 0
+	end
+	for _,ap in sgs.qlist(global_room:getAlivePlayers())do
+		sgs.playerRoles[ap:getRole()] = sgs.playerRoles[ap:getRole()]+1
+	end
+end
+
+function SmartAI:updatePlayers(update)
+	if self.role~=self.player:getRole() then
+		if self.player:getRole()~="lord" then
+			sgs.roleValue[self.player:objectName()]["loyalist"] = 0
+			sgs.roleValue[self.player:objectName()]["renegade"] = 0
+			sgs.roleValue[self.player:objectName()]["rebel"] = 0
+		end
+		self.role = self.player:getRole()
+	end
+	updateAlivePlayerRoles()
+	if update~=false then sgs.gameProcess(true,true) end
+	local neutrality = {}
+	self.enemies = {}
+	self.friends = {}
+	self.friends_noself = {}
+	if isRolePredictable(true) then
+		for _,p in sgs.qlist(self.room:getAlivePlayers())do
+			if self.lua_ai:isFriend(p) then
+				table.insert(self.friends,p)
+				if p~=self.player then table.insert(self.friends_noself,p) end
+			elseif self.lua_ai:isEnemy(p) then table.insert(self.enemies,p)
+			elseif self.lua_ai:relationTo(p)==sgs.AI_Neutrality
+			then table.insert(neutrality,p) end
+		end
+		self.harsh_retain = false
+		if #self.enemies<#neutrality then
+			table.sort(neutrality,sgs.ai_compare_funcs.chaofeng)
+			table.insert(self.enemies,neutrality[1])
+		end
+	else
+		if sgs.GetConfig("RolePredictable",false) then
+			if sgs.ai_role[self.player:objectName()]~=self.player:getRole()
+			and self.player:getRole()~="lord" then self:adjustAIRole() end
+		elseif update~=false then evaluateAlivePlayersRole() end
+		for _,p in sgs.qlist(self.room:getAlivePlayers())do
+			local n = self:objectiveLevel(p)
+			if n<0 then
+				table.insert(self.friends,p)
+				if p~=self.player then table.insert(self.friends_noself,p) end
+			elseif n>0 then table.insert(self.enemies,p)
+			else table.insert(neutrality,p) end
+		end
+		if #self.enemies<#neutrality
+		and #self.toUse<3 and self:getOverflow()>0 then
+			table.sort(neutrality,sgs.ai_compare_funcs.chaofeng)
+			table.insert(self.enemies,neutrality[#neutrality])
+		end
+	end
+end
+
+function evaluateAlivePlayersRole()
+	local function cmp(a,b)
+		return sgs.roleValue[a:objectName()].loyalist>sgs.roleValue[b:objectName()].loyalist
+	end
+	sgs.explicit_renegade = false
+	local rebel,loyalist,renegade = 0,0,0
+	local aps = sgs.QList2Table(global_room:getAlivePlayers())
+	table.sort(aps,cmp)
+	for _,p in ipairs(aps)do
+		if p:hasShownRole() then
+			sgs.ai_role[p:objectName()] = p:getRole()
+			if p:getRole()=="lord" then sgs.ai_role[p:objectName()] = "loyalist" end
+		elseif sgs.playerRoles.rebel+sgs.playerRoles.loyalist<1 then
+			sgs.explicit_renegade = true
+			sgs.ai_role[p:objectName()] = "renegade"
+		elseif sgs.playerRoles.renegade+sgs.playerRoles.loyalist<1 then
+			sgs.ai_role[p:objectName()] = "rebel"
+			rebel = rebel+1
+		elseif sgs.roleValue[p:objectName()].loyalist>5
+		and sgs.playerRoles.loyalist>loyalist then
+			sgs.ai_role[p:objectName()] = "loyalist"
+			loyalist = loyalist+1
+		elseif sgs.playerRoles.renegade>renegade
+		and sgs.roleValue[p:objectName()].loyalist>-15
+		and sgs.roleValue[p:objectName()].renegade>10 then
+			sgs.explicit_renegade = sgs.roleValue[p:objectName()].renegade>(sgs.playerRoles.rebel<1 and 30 or 50)
+			sgs.ai_role[p:objectName()] = "renegade"
+			renegade = renegade+1
+		elseif sgs.roleValue[p:objectName()].loyalist<-10
+		and sgs.playerRoles.rebel>rebel then
+			sgs.ai_role[p:objectName()] = "rebel"
+			rebel = rebel+1
+		else
+			sgs.ai_role[p:objectName()] = "neutral"
+			if sgs.playerRoles.renegade>renegade and sgs.roleValue[p:objectName()].renegade>10 then
+				sgs.explicit_renegade = sgs.roleValue[p:objectName()].renegade>40
+				sgs.ai_role[p:objectName()] = "renegade"
+				renegade = renegade+1
+			end
+		end
+	end
+	if rebel<sgs.playerRoles.rebel then
+		for _,p in ipairs(sgs.reverse(aps))do
+			if sgs.ai_role[p:objectName()]=="rebel"
+			or p:hasShownRole() then continue end
+			if sgs.roleValue[p:objectName()].loyalist<-5
+			and sgs.roleValue[p:objectName()].renegade>5 then
+				sgs.roleValue[p:objectName()].loyalist = math.min(-sgs.roleValue[p:objectName()].renegade,sgs.roleValue[p:objectName()].loyalist)
+				sgs.roleValue[p:objectName()].renegade = 0
+				sgs.ai_role[p:objectName()] = "rebel"
+				outputRoleValues(p,0)
+				rebel = rebel+1
+				global_room:writeToConsole("rebel:"..p:getGeneralName().." Modified Success!")
+				if rebel>=sgs.playerRoles.rebel then break end
+			end
+		end
+	end
+end
+
+function getTrickIntention(trick_class,target)
+	local intention = sgs.ai_card_intention[trick_class]
+	if type(intention)=="number" then return intention
+	elseif type(intention)=="function" then
+		if trick_class=="IronChain"
+		then if target:isChained() then return -60 else return 60 end
+		elseif trick_class=="Drowning" then
+			if target:getArmor() and target:hasSkills("yizhong|bazhen") then return 0 end
+			if target:isChained() then return -60 else return 60 end
+		end
+	end
+	if sgs.dynamic_value.damage_card[trick_class] then return 70 end
+	if sgs.dynamic_value.benefit[trick_class] then return -40 end
+	if ("Snatch|Dismantlement|Zhujinqiyuan"):match(trick_class) then
+		if target:getJudgingArea():isEmpty() then
+			if not(target:hasArmorEffect("SilverLion")
+			and target:isWounded())
+			then return 80 end
+		end
+	end
+	return 0
+end
+
+sgs.ai_choicemade_filter.Nullification = function(self,player,promptlist)
+	if promptlist[2]=="Nullification" then
+		sgs.filter_level = sgs.filter_level+1
+		if sgs.filter_level%2==0 then sgs.updateIntention(player,sgs.filter_source,sgs.filter_intention)
+		else sgs.updateIntention(player,sgs.filter_source,-sgs.filter_intention) end
+	else
+		sgs.filter_level = 1
+		sgs.filter_source = BeMan(self.room,promptlist[3])
+		sgs.filter_intention = getTrickIntention(promptlist[2],sgs.filter_source)
+		sgs.updateIntention(player,sgs.filter_source,-sgs.filter_intention)
+	end
+end
+
+sgs.ai_choicemade_filter.playerChosen = function(self,from,promptlist)
+	if from:objectName()==promptlist[3] then return end
+	local reason = string.gsub(promptlist[2],"%-","_")
+	local to = BeMan(self.room,promptlist[3])
+	local callback = sgs.ai_playerchosen_intention[reason]
+	if type(callback)=="number" then sgs.updateIntention(from,to,sgs.ai_playerchosen_intention[reason])
+	elseif type(callback)=="function" then callback(self,from,to) end
+end
+
+sgs.ai_choicemade_filter.viewCards = function(self,from,promptlist)
+	local to = BeMan(self.room,promptlist[2])
+	if to then
+		for _,h in sgs.qlist(to:getHandcards())do
+			self.room:setCardFlag(h,"visible_"..from:objectName().."_"..promptlist[2])
+		end
+	end
+end
+
+sgs.ai_choicemade_filter.Yiji = function(self,from,promptlist)
+	local to = BeMan(self.room,promptlist[3])
+	if to then
+		local cards = {}
+		for _,id in sgs.list(promptlist[4]:split("+"))do
+			local c = sgs.Sanguosha:getCard(id)
+			self.room:setCardFlag(c,"visible_"..from:objectName().."_"..promptlist[3])
+			table.insert(cards,c)
+		end
+		local callback = sgs.ai_Yiji_intention[promptlist[2]]
+		if type(callback)=="number" and not hasManjuanEffect(to)
+		and not(self:needKongcheng(to,true) and #cards==1) then sgs.updateIntention(from,to,callback)
+		elseif type(callback)=="function" then callback(self,from,to,cards)
+		elseif not(self:needKongcheng(to,true) and #cards==1 or hasManjuanEffect(to))
+		then sgs.updateIntention(from,to,-10) end
+	end
+end
+
+sgs.aiResponse = {Slash = "Jink"}
+sgs.cardEffect = nil
+
+function SmartAI:filterEvent(event,player,data)
+	for _,callback in pairs(sgs.ai_event_callback[event])do
+		--if type(callback)=="function" then callback(self,player,data) end
+		callback(self,player,data)
+	end
+	if sgs.aiHandCardVisible and sgs.turncount>0 then
+		local file = io.open("lua/ai/cstringEvent", "w")
+		file:write("event-"..event.."|"..player:getLogName().."|"..data:toString())
+		file:close()
+	end
+	if event==sgs.Death then
+		local de = data:toDeath()
+		sgs.ai_role[de.who:objectName()] = de.who:getRole()
+		if de.damage and de.damage.from==player and sgs.turncount>1 then
+			local intention = 99
+			if de.damage.transfer or de.damage.chain then intention = intention/3 end
+			sgs.updateIntention(player,de.who,intention)
+		end
+	elseif event==sgs.BeforeGameOverJudge or event==sgs.Revived then
+		for i,p in sgs.qlist(self.room:getAlivePlayers())do
+			sgs.ais[p:objectName()]:updatePlayers(i<1)
+		end
+	--[[elseif event==sgs.AskForPeaches then
+		local dying = data:toDying()
+		if sgs.DebugMode_Niepan then endlessNiepan(dying.who) end]]
+	elseif event==sgs.TargetSpecified then
+		local struct = data:toCardUse()
+		if struct.card:isDamageCard() then
+			if sgs.ai_role[player:objectName()]=="rebel"
+			and not self:isFriend(player:getNextAlive()) then
+				for _,p in sgs.qlist(struct.to)do
+					if p:getHp()<2 and p:isKongcheng() and sgs.ai_role[p:objectName()]=="rebel"
+					and self:isFriend(p) and self:isGoodTarget(p,nil,struct.card) and getCardsNum("Peach,Analeptic",p,player)<1
+					and self:getEnemyNumBySeat(player,p)>0 then p:setFlags("AI_doNotSave") end
+				end
+			end
+			if struct.card:isKindOf("AOE") then
+				self.aoeTos = struct.to
+				local lord = getLord(player)
+				if lord and lord:getHp()<2 and struct.to:contains(lord) and self:aoeIsEffective(struct.card,lord,player)
+				then sgs[struct.card:getClassName().."HasLord"] = true end
+				self.aoeTos = nil
+			end
+		end
+		sgs.ai_collateral = struct.card:objectName()=="collateral"
+		if struct.to:length()>0 and sgs.UsedData.card==struct.card and sgs.UsedData.from==player then
+			local callback = sgs.ai_card_intention[struct.card:getClassName()]
+			if callback then
+				if type(callback)=="number" then sgs.updateIntentions(player,struct.to,callback)
+				else callback(self,struct.card,player,sgs.QList2Table(struct.to)) end
+			end
+		end
+	elseif event==sgs.ChoiceMade then
+		local struct = data:toString()
+		if struct=="" then return end
+		local list = struct:split(":")
+		local call = sgs.ai_choicemade_filter[list[1]]
+		if type(call)=="table" then
+			local i = 2
+			if list[1]=="cardResponded"
+			or list[1]=="cardUsed" then i = 3 end
+			call = call[list[i]]
+		end
+		if type(call)=="function" then call(self,player,list) end
+		if struct:contains("fenxin:yes") then
+			for _,ap in sgs.qlist(self.room:getAlivePlayers())do
+				if ap:hasFlag("FenxinTarget") then
+					sgs.roleValue[player:objectName()] = sgs.roleValue[ap:objectName()]
+					sgs.ai_role[player:objectName()] = sgs.ai_role[ap:objectName()]
+					self:updatePlayers(false)
+					break
+				end
+			end
+		elseif struct:contains("cardChosen") then
+			if list[5]=="visible" then
+				call = BeMan(self.room,list[4])
+				for _,h in sgs.qlist(call:getHandcards())do
+					self.room:setCardFlag(h,"visible_"..player:objectName().."_"..list[4])
+				end
+			end
+		end
+	elseif event==sgs.CardEffect then
+		local struct = data:toCardEffect()
+		if struct.card:isKindOf("AOE") and struct.to:getRole()=="lord"
+		then sgs[struct.card:getClassName().."HasLord"] = false end
+		if sgs.cardEffect and sgs.cardEffect.card then sgs.cardEffect.card:deleteLater() end
+		if struct.card:getTypeId()>0 then
+			struct.card = sgs.Sanguosha:cloneCard(struct.card)
+			sgs.cardEffect = struct
+		end
+	elseif event==sgs.DamageInflicted then
+		local damage = data:toDamage()
+		for _,p in sgs.qlist(self.room:getAlivePlayers())do
+			sgs.ai_NeedPeach[p:objectName()] = 0
+		end
+		if damage.nature~=sgs.DamageStruct_Normal
+		and not damage.chain and player:isChained() then
+			local n = 0
+			for _,p in sgs.qlist(player:getAliveSiblings())do
+				if p:isChained() then
+					sgs.ai_NeedPeach[p:objectName()] = damage.damage-p:getHp()
+					n = n+1
+				end
+			end
+			self.room:setTag("is_chained",ToData(n))
+		end
+		local r = damage.reason
+		if damage.card then
+			sgs.card_damage_nature[damage.card:getClassName()] = damage.nature
+			if sgs.ai_card_intention[damage.card:getClassName()] then return end
+			if r=="" then r = damage.card:getSkillName() end
+		end
+		local intention = damage.damage*40
+		local from = self.room:findPlayerBySkillName(r,true) or damage.from
+		if r~="" then sgs.damageData[r] = (sgs.damageData[r] or 0)+damage.damage end
+		if sgs.ai_quhu_effect or r:contains("quhu") then sgs.ai_quhu_effect = false intention = damage.damage*30
+		elseif from and (from:hasFlag("ShenfenUsing") or from:hasFlag("FenchengUsing") or r:contains("zhendu")) then intention = damage.damage*10 end
+		if damage.transfer or damage.chain then intention = damage.damage*20 end
+		if from then sgs.updateIntention(from,player,intention) end
+	elseif event==sgs.PreCardUsed then
+		local struct = data:toCardUse()
+		local sn = getLord(player)
+		if sn and struct.card:isKindOf("Duel") then sn:setFlags("-AIGlobal_NeedToWake") end
+		sn = struct.card:getSkillName()
+		if sn~="" and struct.card:getTypeId()>0 then sgs.convertData[sn] = (sgs.convertData[sn] or 0)+self:getUseValue(struct.card) end
+		if struct.whocard then sgs.aiResponse[struct.whocard:getClassName()] = struct.card:getClassName() end
+		if struct.m_reason==sgs.CardUseStruct_CARD_USE_REASON_PLAY then
+			if struct.card:isKindOf("Slash") then struct.from:setFlags("hasUsedSlash")
+			else struct.from:setFlags("hasUsed"..struct.card:getClassName()) end
+		end
+		sgs.UsedData = struct
+		sn = struct.card:objectName()
+		sn = sgs.ai_choicemade_filter[sn=="" and struct.card:getClassName() or sn]
+		if type(sn)=="function" then sn(self,player,struct) end
+	elseif event==sgs.HpRecover then
+		local rec = data:toRecover()
+		local aci = rec.card and sgs.ai_card_intention[rec.card:getClassName()]
+		if type(aci)=="function" or type(aci)=="number" then return end
+		if rec.who then sgs.updateIntention(rec.who,player,-66*rec.recover) end
+	elseif event==sgs.ShowCards then
+		local struct = data:toString()
+		local lists = struct:split(":")
+		if #lists>1 then
+			for _,id in ipairs(lists[1]:split("+"))do
+				if player:handCards():contains(tonumber(id)) then
+					self.room:setCardFlag(tonumber(id),"visible_"..lists[2].."_"..player:objectName())
+				end
+			end
+		end
+	elseif event==sgs.CardsMoveOneTime then
+		local move = data:toMoveOneTime()
+		local mf = BeMan(self.room,move.from)
+		if move.reason.m_skillName=="fenji" then sgs.ai_fenji_target = mf end
+		for i,id in sgs.qlist(move.card_ids)do
+			local mp = move.from_places:at(i)
+			local mc = sgs.Sanguosha:getCard(id)
+			if mp==sgs.Player_PlaceHand and player==self.room:getCurrent() then
+				for _,f in ipairs(mc:getFlags())do
+					if f:contains("visible_") then
+						self.room:setCardFlag(mc,"-"..f)
+					end
+				end
+			end
+			if move.to_place==sgs.Player_PlaceHand and player:objectName()==move.to:objectName() then
+				if not mc:hasFlag("visible") then
+					if mp==sgs.Player_PlaceHand and player:handCards():contains(id) then
+						self.room:setCardFlag(mc,"visible_"..mf:objectName().."_"..player:objectName())
+					end
+				end
+			end
+			if move.to and move.to:objectName()==player:objectName()
+			and (move.reason.m_reason==sgs.CardMoveReason_S_REASON_GIVE or move.to:getTag("PresentCard"):toString()==mc:toString()) then
+				local m_player = BeMan(self.room,move.reason.m_playerId)
+				if m_player then
+					local mpl = -33
+					if move.to_place~=sgs.Player_PlaceHand or mc:hasFlag("visible") then
+						if #self:poisonCards({mc})>0 then mpl = 33
+						else mpl = -self:getUseValue(mc)*2 end
+					end
+					sgs.updateIntention(m_player,player,mpl)
+				end
+			end
+			if mf==nil then continue end
+			if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
+				if move.reason.m_playerId~=player:objectName() then
+					if mf==player then
+						local m_player = BeMan(self.room,move.reason.m_playerId)
+						if m_player then
+							if mp==sgs.Player_PlaceEquip and (sgs.ai_poison_card[mc:objectName()] or self:evaluateArmor(mc)<-5)
+							or mp==sgs.Player_PlaceDelayedTrick then mc = -55 else mc = 55 end
+							sgs.updateIntention(m_player,player,mc)
+						end
+					end
+				elseif move.reason.m_reason==sgs.CardMoveReason_S_REASON_RULEDISCARD
+				and mf:getPhase()<=sgs.Player_Discard then
+					if sgs.ai_role[mf:objectName()]=="neutral"
+					and not mf:isSkipped(sgs.Player_Play) and CanUpdateIntention(mf)
+					and not mf:hasSkill("baiyin",true) then
+						mp = isCard("DelayedTrick",mc,mf)
+						if mp and not mp:targetFixed() then
+							local zhanghe = self.room:findPlayerBySkillName("qiaobian")
+							for _,p in ipairs(self.enemies)do
+								if p==zhanghe or p:containsTrick("YanxiaoCard")
+								or zhanghe and self:playerGetRound(zhanghe)<=self:playerGetRound(p) and self:isFriend(zhanghe,p) then continue end
+								if mf:canUse(mp,p) then player:addMark("Intention"..mf:objectName(),35) break end
+							end
+						end
+						if mf:hasFlag("JiangchiInvoke")
+						or mf:hasFlag("hasUsed"..mc:getClassName())
+						or mc:isKindOf("Slash") and mf:hasFlag("hasUsedSlash") then
+						elseif mc:isDamageCard() or not mc:targetFixed() then
+							for _,p in ipairs(self.enemies)do
+								if mf:canUse(mc,p) and self:isGoodTarget(p,nil,mc)
+								then player:addMark("Intention"..mf:objectName(),35) break end
+							end
+							for _,p in ipairs(self.friends)do
+								if sgs.ai_role[p:objectName()]~="neutral" and mf:canUse(mc,p) and self:isGoodTarget(p,nil,mc)
+								then player:addMark("Intention"..mf:objectName(),-35) break end
+							end
+						end
+					end
+				end
+			elseif move.reason.m_skillName:contains("qiaobian") and move.to and self.room:getCurrent()==player then
+				if #self:poisonCards({mc},mf)>0 then mp = -70 else mp = 70 end
+				sgs.updateIntention(player,mf,mp)
+				if #self:poisonCards({mc},move.to)>0 then mp = 70 else mp = -70 end
+				sgs.updateIntention(player,BeMan(self.room,move.to),mp)
+			end
+		end
+		if move.to_place==sgs.Player_PlaceHand and move.to:objectName()==player:objectName() then
+			local cstring = {}
+			if sgs.aiHandCardVisible
+			and player:getPhase()<=sgs.Player_Play then
+				for _,c in sgs.qlist(player:getHandcards())do
+					table.insert(cstring,sgs.Sanguosha:translate(c:objectName()).."["..sgs.Sanguosha:translate(c:getSuitString().."_char")..c:getNumberString().."]")
+				end
+				cstring = player:getLogName()..":HC="..table.concat(cstring,"、")
+				--self.room:writeToConsole(cstring)
+				local file = io.open("lua/ai/cstring", "r")
+				local _file = file:read("*all")
+				file:close()
+				file = io.open("lua/ai/cstring", "w")
+				file:write(_file.."\n"..cstring)
+				file:close()
+			end
+			cstring = move.reason.m_skillName
+			if cstring~="" then sgs.drawData[cstring] = (sgs.drawData[cstring] or 0)+move.card_ids:length() end
+			self:assignKeep(player:getPhase()<sgs.Player_Play)
+		elseif move.to_place==sgs.Player_PlaceEquip and move.to:objectName()==player:objectName() then
+			self:assignKeep()
+		end
+	elseif event==sgs.StartJudge then
+		local judge = data:toJudge()
+		if judge.reason:contains("beige") then
+			local caiwenji = self.room:findPlayerBySkillName(judge.reason)
+			sgs.updateIntention(caiwenji,player,-60)
+		end
+		sgs.ai_judgestring[judge.reason] = {judge.pattern,judge.good}
+		sgs.ai_judgeGood[judge.reason] = judge:isGood()
+		if judge:isGood() and math.random()<0.4 then
+			if self:speak(judge.reason.."IsGood") or judge.pattern=="."
+			or math.random()<0.4 then return end
+			self:speak("judgeIsGood")
+		end
+	elseif event==sgs.AskForRetrial then
+		local judge = data:toJudge()
+		local intention = sgs.ai_retrial_intention[judge.reason]
+		if type(intention)=="function" then intention = intention(self,judge,sgs.ai_judgeGood[judge.reason]) end
+		if type(intention)~="number" then
+			if sgs.ai_judgeGood[judge.reason]
+			then if judge:isBad() then intention = 30 end
+			elseif judge:isGood() then intention = -30 end
+		end
+		if type(intention)=="number" then sgs.updateIntention(player,judge.who,intention) end
+		sgs.ai_judgeGood[judge.reason] = judge:isGood()
+	elseif event==sgs.RoundStart then
+		if player==self.room:getCurrent() then
+			sgs.turncount = data:toInt()
+			if sgs.turncount<=1 then
+				local hc = 0
+				for _,ap in sgs.qlist(self.room:getPlayers())do
+					if ap:getState()~="robot" then hc = hc+1 end
+				end
+				self.room:setTag("humanCount",ToData(hc))
+				if sgs.aiHandCardVisible then
+					local file = io.open("lua/ai/cstring", "w")
+					file:write("humanCount:"..hc)
+					file:close()
+				end
+			end
+			sgs.aiData = GetAiData() or sgs.aiData
+			saveItemData("drawData")
+			saveItemData("convertData")
+			saveItemData("damageData")
+			saveItemData("throwData")
+			if not sgs.aiData["aiResponse"] then sgs.aiData["aiResponse"] = {} end
+			for c,r in pairs(sgs.aiResponse)do
+				sgs.aiData["aiResponse"][c] = r
+			end
+			sgs.aiResponse = sgs.aiData["aiResponse"]
+			if not sgs.aiData["card_damage_nature"] then sgs.aiData["card_damage_nature"] = {} end
+			for c,n in pairs(sgs.card_damage_nature)do
+				sgs.aiData["card_damage_nature"][c] = n
+			end
+			sgs.card_damage_nature = sgs.aiData["card_damage_nature"]
+			SetAiData(sgs.aiData)--[[
+			if sgs.aiHandCardVisible then
+				local allp = sgs.Sanguosha:getSkillNames()--self.room:getTag("AllGenerals"):toStringList()
+				local ai_files = sgs.GetFileNames("audio/skill")
+				for _,g in sgs.list(ai_files)do
+					local has = false
+					for _,tg in sgs.list(allp)do
+						if g:startsWith(tg) then
+							has = true
+							break
+						end
+					end
+					if has then continue end
+					self.room:writeToConsole("noAudio-"..g)
+				end
+			end]]
+		elseif sgs.ai_humanized and math.random()<0.2-sgs.turncount*0.01
+		then player:addMark("roleRobot",math.random(1,11)) end
+	elseif event==sgs.GameReady and player:getRole()=="lord" then
+		sgs.debugmode = io.open("lua/ai/debug")
+		if sgs.debugmode then
+			sgs.debugmode:close()
+			logmsg("ai.html","<meta charset='utf-8'/>")
+		end
+	end
+end
+
+function SetAiData(td)
+	local file = io.open("lua/ai/data/AiData","w")
+	file:write(json.encode(td))
+	file:close()
+end
+
+function GetAiData()
+	local file = io.open("lua/ai/data/AiData","r")
+	if file then
+		local _file = file:read("*all")
+		file:close()
+		return json.decode(_file)
+	else
+		local td = {}
+		for _,item in ipairs({"drawData","convertData","damageData","throwData"})do
+			td[item] = {}
+			local st = io.open("lua/ai/data/"..item,"r")
+			if st==nil then continue end
+			local _st = st:read("*all"):split("\n")
+			st:close()
+			for _,tm in ipairs(_st)do
+				if tm=="" then continue end
+				local t = tm:split(":")
+				td[item][t[1]] = {}
+				for _,t2 in ipairs(t[2]:split(","))do
+					if t2=="" then continue end
+					table.insert(td[item][t[1]],t2)
+				end
+			end
+			st = io.open("lua/ai/data/"..item,"w")
+			st:write()
+			st:close()
+		end
+		file = io.open("lua/ai/data/AiData","w")
+		file:write(json.encode(td))
+		file:close()
+		return td
+	end
+end
+
+function saveItemData(dataName)
+	for s,n in pairs(sgs[dataName])do
+		if not sgs.aiData[dataName][s] then sgs.aiData[dataName][s]={} end
+		for _,ap in sgs.qlist(global_room:getAlivePlayers())do
+			if ap:hasSkill(s,true) then
+				table.insert(sgs.aiData[dataName][s],n)
+				if #sgs.aiData[dataName][s]>99 then table.remove(sgs.aiData[dataName][s],1) end
+				sgs[dataName][s] = 0
+				break
+			end
+		end
+	end
+end
+
+function SmartAI:askForSuit(reason)
+	local callback = sgs.ai_skill_suit[reason]
+	if type(callback)=="function" then callback = callback(self) end
+	if type(callback)=="number" then return callback end
+	return sgs.ai_skill_suit.nosfanjian(self)
+end
+
+function SmartAI:askForSkillInvoke(skill_name,data)
+	skill_name = string.gsub(skill_name,"%-","_")
+	local invoke = sgs.ai_skill_invoke[skill_name]
+	if type(invoke)=="function" then
+		invoke = invoke(self,data)
+	elseif type(invoke)~="boolean" then
+		invoke = sgs.Sanguosha:getSkill(skill_name)
+		invoke = invoke and invoke:getFrequency()==sgs.Skill_Frequent
+	end
+	if sgs.jl_bingfen and math.random()>0.8 then
+		if jl_bingfen1 and math.random()>0.6
+		then self.player:speak(jl_bingfen1[math.random(1,#jl_bingfen1)]) end
+		sgs.JLBFto = self.player
+		invoke = not invoke
+	end
+	return invoke 
+end
+
+function SmartAI:askForChoice(skill_name,choices,data)
+	local choice = sgs.ai_skill_choice[skill_name]
+	if type(choice)=="function" then choice = choice(self,choices,data) end
+	if type(choice)=="string" or type(choice)=="number" then return choice end
+	choice = choices:split("+")
+	table.removeOne(choice,"benghuai")
+	return choice[math.random(1,#choice)]
+end
+
+function getChoice(choices,choice_name,n)
+	if type(choices)~="table" then
+		choices = choices:split("+")
+	end
+	n = n or 1
+	for _,choice in sgs.list(choices)do
+		local new_choices = choice:split("=")
+		if #new_choices<n then continue end
+		if new_choices[n]==choice_name
+		then return choice end
+	end
+end
+
+function SmartAI:askForDiscard(reason,max_num,min_num,optional,equiped,pattern)
+	local exchange = self.player:hasFlag("Global_AIDiscardExchanging")
+	if not(optional or exchange) then sgs.throwData[reason] = (sgs.throwData[reason] or 0)+min_num end
+	if type(pattern)=="string" then self:assignKeep() else pattern = "." end
+	local callback = sgs.ai_skill_discard[reason]
+	if type(callback)=="function" then
+		callback = callback(self,max_num,min_num,optional,equiped,pattern)
+	end
+	local to_discard = {}
+	if type(callback)=="number" then 
+		if exchange or self.player:canDiscard(self.player,callback)
+		then to_discard = {callback} end
+	elseif type(callback)=="table" then
+		for _,id in ipairs(callback)do
+			if type(id)~="number" then id = id:getId() end
+			if exchange or self.player:canDiscard(self.player,id)
+			then table.insert(to_discard,id) end
+		end
+	elseif optional and equiped then
+		for _,c in ipairs(self:poisonCards("e"))do
+			if (exchange or self.player:canDiscard(self.player,c:getId()))
+			and sgs.Sanguosha:matchExpPattern(pattern,self.player,c)
+			then table.insert(to_discard,c:getId()) end
+			if #to_discard>=max_num then break end
+		end
+	end
+	if #to_discard<min_num then
+		if optional then return {} end
+		callback = self.player:getCards(equiped and "he" or "h")
+		if exchange then
+			for _,c in ipairs(self:poisonCards(callback))do
+				if #to_discard>=min_num or table.contains(to_discard,c:getId()) then continue end
+				table.insert(to_discard,c:getId())
+			end
+		end
+		local temp = {}
+		for _,c in ipairs(self:sortByKeepValue(callback,nil,not exchange and "j"))do
+			if #to_discard>=min_num or table.contains(to_discard,c:getId()) then continue end
+			if sgs.Sanguosha:matchExpPattern(pattern,self.player,c) then
+				if self.player:hasEquip(c) and self:loseEquipEffect() or self:getUseValue(c)<6
+				then table.insert(to_discard,c:getId()) else table.insert(temp,c:getId()) end
+			end
+		end
+		for _,id in ipairs(temp)do
+			if #to_discard>=min_num or table.contains(to_discard,id) then continue end
+			table.insert(to_discard,id)
+		end
+	end
+	return to_discard
+end
+
+sgs.ai_skill_discard.gamerule = function(self,x,n)
+	local discard = {}
+	for _,c in ipairs(self:sortByKeepValue(self.player:getHandcards()))do
+		if self.player:isCardLimited(c,sgs.Card_MethodDiscard,true) then continue end
+		table.insert(discard,c:getEffectiveId())
+		if #discard>=n then break end
+	end
+	return discard
+end
+
+function aiConnect(owner)
+	local cts = {}
+	for _,s in ipairs(sgs.getPlayerSkillList(owner))do
+		table.insert(cts,s:objectName())
+		if s:inherits("ViewAsEquipSkill") then
+			local va = sgs.Sanguosha:getViewAsEquipSkill(cts[#cts]):viewAsEquip(owner)
+			if va=="" then continue end
+			for _,en in ipairs(va:split(","))do
+				table.insert(cts,en)
+			end
+		end
+	end
+	for _,m in ipairs(owner:getMarkNames())do
+		if m:startsWith("&") or m:startsWith("@")
+		then table.insert(cts,m:split("+")[1]) end
+	end
+	for _,pn in ipairs(owner:getPileNames())do
+		if table.contains(cts,pn) then continue end
+		table.insert(cts,pn)
+	end
+	return cts
+end
+
+function dummy(is_dummy,et,ct)
+	return {isDummy = is_dummy~=false, extra_target = et or 0, current_targets = ct or {}, to = sgs.SPlayerList()}
+end
+
+
+
+
+
+--ai：谋攻篇
+--更新Lua教程--将旧写法改为新写法，现有的lua技能加入其中，
+--剧情模式不更新角色Flags
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---询问无懈可击--
+function SmartAI:askForNullification(trick,from,to,positive)
+	if from and from:isDead() or to:isDead() or to:hasFlag("AIGlobal_NeedToWake")
+	or ("snatch|dismantlement|zhujinqiyuan"):match(trick:objectName()) and to:isAllNude() then return end
+	self.null_num = self:getCard("Nullification",true)
+	if #self.null_num<1 or from and not self:isFriend(from) and from:hasSkill("funan")
+	or self.player:getHp()<2 and self:hasSkills("jgjingmiao",self.enemies) then return end
+	local null_card = self.null_num[1]
+	self.null_num = #self.null_num
+	if trick:isDamageCard() and positive then
+		if self:needToLoseHp(to,from,trick)
+		or self:canDamageHp(from,trick,to) then
+			if math.random()>=1/self.null_num
+			and from~=self.player and self:isEnemy(to)
+			and not self:isWeak(to) then
+				self:speak("null_card")
+				return null_card
+			end
+			return nil
+		elseif from and self:isFriend(to) then
+			local adn = math.abs(self:ajustDamage(from,to,1,trick))
+			if adn>1 or adn>=to:getHp() then return null_card end
+		end
+	end
+	self.to = to
+	self.from = from
+	self.trick = trick
+	self.positive = positive
+	for _,ac in ipairs(aiConnect(to))do
+		local can = sgs.ai_nullification[ac]
+		if type(can)=="function" then
+			can = can(self,trick,from,to,positive,self.null_num)
+			if can then return null_card elseif can~=nil then return end
+		end
+	end
+	local callback = sgs.ai_nullification[trick:getClassName()]
+	if type(callback)=="function" then
+		callback = callback(self,trick,from,to,positive,self.null_num)
+		if callback then return null_card elseif callback~=nil then return end
+	end
+	if positive then
+		if from and trick:isDamageCard() and self:isFriend(from)
+		and (self:needDeath(to) or self:cantbeHurt(to,from)) then return null_card
+		elseif ("snatch|dismantlement|zhujinqiyuan"):match(trick:objectName())
+		and self:isEnemy(from) and sgs.ai_role[from:objectName()]~="neutral" then
+			if self:isFriend(to) then--敌方拆友方威胁牌、价值牌、最后一张手牌->命中
+				if to==self.player or to:containsTrick("YanxiaoCard")
+				or self:getDangerousCard(to) or self:getValuableCard(to) then return null_card end
+				if to:getHandcardNum()==1 and not self:needKongcheng(to) then
+					if getKnownCard(to,self.player,"TrickCard,EquipCard,Slash")==1
+					then return else return null_card end
+				end
+			elseif self:isEnemy(to) then--敌方顺手牵羊、过河拆桥敌方判定区延时性锦囊->命中
+				if to:getJudgingArea():length()>0 then return null_card end
+			end
+		end
+		if trick:isKindOf("AOE") and self:isFriend(to) then--多目标攻击性锦囊
+			local lord,current = getLord(self.player),self.room:getCurrent()
+			if lord and self:isFriend(lord) and self:isWeak(lord) and self:aoeIsEffective(trick,lord)
+			and (lord:getSeat()-current:getSeat())%to:aliveCount()>(to:getSeat()-current:getSeat())%to:aliveCount()
+			and not(self.player==to and self.player:getHp()<2 and not self:canAvoidAOE(trick)) then return end--主公
+			if self.player==to and not self:canAvoidAOE(trick) then return null_card end--自己
+			if self:isWeak(to) and self:aoeIsEffective(trick,to) then--队友
+				if self.null_num>1 or self.player:getHp()>1 or isLord(to) and self.role=="loyalist" or self:canAvoidAOE(trick)
+				or (to:getSeat()-current:getSeat())%to:aliveCount()>(self.player:getSeat()-current:getSeat())%to:aliveCount()
+				then return null_card end
+			end
+		end
+	else
+		if from then
+			if trick:isDamageCard() and self:isEnemy(from) and (self:needDeath(to) or self:cantbeHurt(to,from))
+			or trick:targetFixed() and trick:isKindOf("SingleTargetTrick") and self:isFriend(to) then return null_card end
+			if trick:isKindOf("SingleTargetTrick") and self:isFriend(from) and not self:isFriend(to) then
+				if ("snatch|dismantlement|zhujinqiyuan"):match(trick:objectName()) and to:isNude()
+				then else return null_card end
+			end
+		elseif self:isEnemy(to)
+		and math.random()>1/(self.null_num+1)
+		then return null_card end
+	end
+end
+
+function SmartAI:getCardRandomly(who,flags,no_dis)
+	if who==self.player then
+		for _,c in sgs.list(self:sortByKeepValue(who:getCards(flags)))do
+			local id = c:getEffectiveId()
+			if not self.disabled_ids:contains(id)
+			and (no_dis~=false or self.player:canDiscard(who,id))
+			then return id end
+		end
+		return -1
+	end
+	local ids = {}
+	for _,c in sgs.qlist(who:getCards(flags))do
+		local id = c:getEffectiveId()
+		if not self.disabled_ids:contains(id)
+		and (no_dis~=false or self.player:canDiscard(who,id))
+		then table.insert(ids,id) end
+	end
+	if #ids<1 then return -1 end
+	local mr = math.random(1,#ids)
+	local id = ids[mr]
+	if sgs.Sanguosha:getCard(id):isKindOf("SilverLion")
+	and who:isWounded() and self:isEnemy(who) and who:hasArmorEffect("SilverLion") then
+		if mr~=#ids then id = ids[mr+1] elseif mr>1 then id = ids[mr-1] end
+	end
+	return id
+end
+
+function SmartAI:askForCardChosen(who,flags,reason,method)
+	self.disabled_ids = self.player:getTag("cardChosenForAI"):toIntList()
+	local no_dis = false
+	if method~=sgs.Card_MethodDiscard then no_dis = true
+	else sgs.throwData[reason] = (sgs.throwData[reason] or 0)+1 end
+	for _,s in sgs.list(sgs.getPlayerSkillList(who))do
+		local chosen = sgs.ai_skill_cardchosen["#"..s:objectName()]
+		if type(chosen)=="function" then
+			local cid = chosen(self,who,flags,method)
+			if cid then
+				if type(cid)~="number" then cid = cid:getEffectiveId() end
+				if not self.disabled_ids:contains(cid) then return cid end
+				return cid
+			end
+		end
+	end
+	local chosen = sgs.ai_skill_cardchosen[string.gsub(reason,"%-","_")]
+	if type(chosen)=="function" then
+		local cid = chosen(self,who,flags,method)
+		if cid then
+			if type(cid)~="number" then cid = cid:getEffectiveId() end
+			if not self.disabled_ids:contains(cid) then return cid end
+		end
+	elseif type(chosen)=="number" then
+		sgs.ai_skill_cardchosen[string.gsub(reason,"%-","_")] = nil
+		if not self.disabled_ids:contains(chosen) then return chosen end
+	end
+	if reason=="dismantlement" and sgs.getMode=="02_1v1"
+	and sgs.GetConfig("1v1/Rule","Classical")=="2013" then
+		local cards,jink = who:getHandcards(),nil
+		for _,c in sgs.qlist(cards)do
+			if self.disabled_ids:contains(c:getId()) then continue end
+			if isCard("Peach",c,who) then return c:getId() end
+			if isCard("Jink",c,who) then jink = c:getId() end
+		end
+		if jink then return jink end
+		for _,c in sgs.list(self:sortByKeepValue(cards,true))do
+			if self.disabled_ids:contains(c:getEffectiveId()) then continue end
+			return c:getEffectiveId()
+		end
+	end
+	if self:isFriend(who) then
+		if flags:contains("j") and not(who:hasSkill("qiaobian") and who:getHandcardNum()>0) then
+			local lightning,indulgence,supply_shortage
+			for _,trick in sgs.qlist(who:getJudgingArea())do
+				local id = trick:getEffectiveId()
+				if self:doDisCard(who,id,no_dis) then
+					if trick:isDamageCard() then lightning = id
+					elseif trick:isKindOf("Indulgence") then indulgence = id
+					elseif not trick:isKindOf("Disaster") then supply_shortage = id end
+				end
+			end
+			if lightning and self:hasWizard(self.enemies) then return lightning
+			elseif supply_shortage and who:getHp()>=who:getHandcardNum() then return supply_shortage
+			elseif indulgence then return indulgence
+			elseif supply_shortage then return supply_shortage end
+		end
+		if flags:contains("e") then
+			local cid = who:getEquips()
+			cid = sgs.ais[who:objectName()]:sortByKeepValue(cid)
+			for _,e in sgs.list(cid)do
+				if self:doDisCard(who,e:getId(),no_dis)
+				then return e:getId() end
+			end
+			if #cid>0 and self:loseEquipEffect(who) and self:isWeak(who)
+			and self:doDisCard(who,cid[1]:getId(),no_dis)
+			then return cid[1]:getId() end
+		end
+		if flags:contains("j") then
+			for _,id in sgs.qlist(who:getJudgingAreaID())do
+				if self:doDisCard(who,id,no_dis)
+				then return id end
+			end
+		end
+		if flags:contains("h") and who:getHandcardNum()>0
+		then return self:getCardRandomly(who,"h",no_dis) end
+	else
+		if flags:contains("e") then
+			local cid = self:getDangerousCard(who)
+			if cid and self:doDisCard(who,cid,no_dis)
+			then return cid end
+			cid = self:getValuableCard(who)
+			if cid and self:doDisCard(who,cid,no_dis)
+			then return cid end
+			for _,e in sgs.list(sgs.ais[who:objectName()]:sortByKeepValue(who:getEquips(),true))do
+				if self:doDisCard(who,e:getId(),no_dis) then return e:getId() end
+			end
+		end
+		if flags:contains("h") and who:getHandcardNum()<=2 and self:doDisCard(who,"h",no_dis) then
+			if who:hasSkills("jijiu|qingnang|qiaobian|jieyin|beige|buyi|manjuan")
+			then return self:getCardRandomly(who,"h",no_dis) end
+			for _,h in sgs.qlist(who:getHandcards())do
+				if (h:hasFlag("visible") or h:hasFlag("visible_"..self.player:objectName().."_"..who:objectName()))
+				and isCard("Peach,Analeptic",h,who) then return self:getCardRandomly(who,"h",no_dis) end
+			end
+		end
+		if flags:contains("j") then
+			local lightning,yanxiao
+			for _,trick in sgs.qlist(who:getJudgingArea())do
+				local id = trick:getEffectiveId()
+				if trick:isDamageCard() and self:doDisCard(who,id,no_dis) then lightning = id
+				elseif trick:isKindOf("YanxiaoCard") and self:doDisCard(who,id,no_dis) then yanxiao = id end
+			end
+			if lightning and self:getFinalRetrial(who)>1 then return lightning
+			elseif yanxiao then return yanxiao end
+		end
+		if flags:contains("h") and self:doDisCard(who,"h",no_dis) then
+			if who:getHandcardNum()<=2 or who:hasSkills(sgs.cardneed_skill)
+			or (who:getHandcardNum()==1 and who:getHp()<=2 and self:getDefenseSlash(who)<3)
+			then return self:getCardRandomly(who,"h",no_dis) end
+		end
+	end
+	return self:getCardRandomly(who,flags,no_dis)
+end
+
+function SmartAI:doDisCard(to,fid,obtain,n)
+	fid = fid or "hej"
+	if not(obtain or self.player:canDiscard(to,fid)) then return end
+	if type(fid)=="number" then
+		if not obtain and to:getEquips():length()<2 and to:getEquipsId():contains(fid) and to:hasSkill("xixiu")
+		or self.disabled_ids:contains(fid) then return end
+		if self:isFriend(to) then
+			if to:getJudgingAreaID():contains(fid) then
+				local c = sgs.Sanguosha:getCard(fid)
+				if c:isKindOf("Xumou") or to:containsTrick("YanxiaoCard")
+				or c:isDamageCard() and self:getFinalRetrial(to)==1
+				then return end
+				return true
+			end
+			return #self:poisonCards({fid},to)>0
+		else
+			if to:getJudgingAreaID():contains(fid) then
+				local c = sgs.Sanguosha:getCard(fid)
+				if c:isKindOf("Xumou") then return end
+				if c:isDamageCard() and self:getFinalRetrial(to)>1
+				or c:isKindOf("YanxiaoCard") then return true end
+			else
+				if to:getEquipsId():contains(fid) and (self:loseEquipEffect(to) or to:getMark("&dev_die")>0)
+				or #self.enemies>1 and not to:hasFlag("CurrentPlayer") and to:hasSkill("zaoxian",true)
+				then return end
+			end
+			return #self:poisonCards({fid},to)<1
+		end
+	else
+		n = n or 1
+		local is_friend = self:isFriend(to)
+		if not is_friend and #self.enemies>1 and not to:hasFlag("CurrentPlayer")
+		and to:hasSkill("zaoxian",true) then return end
+		if fid:contains("e") then
+			if not obtain and to:getEquips():length()==1 and to:getCards(fid):length()<2
+			and to:hasSkill("xixiu") then return end
+			if is_friend then
+				if #self:poisonCards("e",to)>=n/2
+				then return true end
+			else
+				if fid=="he" then
+					if to:hasEquip() then
+						if to:getHandcardNum()<=n/2 and (self:loseEquipEffect(to) or to:getMark("&dev_die")>0)
+						then return end
+					else
+						if to:getHandcardNum()<=n and self:needKongcheng(to)
+						or self:getLeastHandcardNum(to)>=n then return end
+					end
+					return to:getCardCount()>n/2
+				end
+				if not obtain and #self.enemies>1 and to:hasSkill("lirang") then return end
+				if #self:poisonCards("e",to)<to:getEquips():length()
+				and not(self:loseEquipEffect(to) or to:getMark("&dev_die")>0)
+				then return true end
+			end
+		end
+		if fid:contains("h") and to:getHandcardNum()>0 then
+			if is_friend then
+				if to:getHandcardNum()<=n and self:needKongcheng(to)
+				or not obtain and to:hasSkill("lirang") and #self:getFriends(to,true)>0
+				or self:getLeastHandcardNum(to)>=n then return true end
+			else
+				if not self:needKongcheng(to)
+				or self:getLeastHandcardNum(to)<n
+				then return true end
+			end
+		end
+		if fid:contains("j") then
+			if is_friend then
+				return #self:poisonCards("j",to)>0
+			else
+				for _,j in sgs.qlist(to:getJudgingAreaID())do
+					if self:doDisCard(to,j,obtain)
+					then return true end
+				end
+			end
+		end
+	end
+end
+
+function sgs.ai_skill_cardask.nullfilter(self,data,pattern,target)
+	if self.player:getHp()>2 and self:needBear() then return "." end
+	local effect = type(data)=="userdata" and data:toCardEffect()
+	if effect and effect.card then
+		if effect.card:hasFlag("nosjiefan-slash")
+		and self:isFriend(self.room:getTag("NosJiefanTarget"):toPlayer())
+		and not self:isEnemy(self.room:findPlayerBySkillName("nosjiefan"))
+		then return "." end
+	end
+	if target then
+		if self.player:getRole()=="lord" and target:hasSkill("guagu")
+		or self:ajustDamage(target,nil,1,effect and effect.card)==0 or self:needDeath()
+		or sgs.ai_role[target:objectName()]=="rebel" and self.role=="rebel" and self.player:hasFlag("AI_doNotSave")
+		or self:needToLoseHp(self.player,target,effect and effect.card)
+		then return "." end
+	end
+end
+
+function SmartAI:askForCard(pattern,prompt,data,method)
+	local compulsive,parsed = pattern:endsWith("!"),prompt:split(":")
+	if compulsive then pattern = string.sub(pattern,1,-2) end
+	local callback = type(data)=="userdata" and data:toCardEffect()
+	if callback and callback.from and not compulsive and callback.card:isDamageCard()
+	and self:canDamageHp(callback.from,callback.card) then return "." end
+	if #parsed>=2 then
+		for _,p in sgs.qlist(self.room:getPlayers())do
+			if p:getGeneralName()==parsed[2] or p:objectName()==parsed[2]
+			then self.target = p break end
+		end
+		if #parsed>=3 then
+			for _,p in sgs.qlist(self.room:getPlayers())do
+				if p:getGeneralName()==parsed[3] or p:objectName()==parsed[3]
+				then self.target2 = p break end
+			end
+		end
+	end
+	callback = sgs.ai_skill_cardask[parsed[1]]
+	if type(callback)=="function" then
+		local call = callback(self,data,pattern,self.target,self.target2,parsed[4],parsed[5])
+		if type(call)=="number" or type(call)=="string" then
+			if not(compulsive and call==".") then return call end
+		else
+			if call then compulsive = true
+			elseif compulsive==call then return "." end
+		end
+	end
+	if (method==sgs.Card_MethodUse or method==sgs.Card_MethodResponse)
+	and sgs.ai_skill_cardask.nullfilter(self,data,pattern,self.target)~="." then
+		parsed = {}
+		for _,c in ipairs(self:addHandPile("he"))do
+			callback = c:isKindOf("Slash") and "Slash" or c:getClassName()
+			if table.contains(parsed,callback) then continue end
+			if pattern:contains(c:objectName()) or sgs.Sanguosha:matchPattern(pattern,self.player,c)
+			then table.insert(parsed,callback) end
+		end
+		for cn,pn in pairs(patterns(true))do
+			if table.contains(parsed,cn) then continue end
+			callback = dummyCard(pn)
+			if callback then
+				if pattern:contains(pn) or sgs.Sanguosha:matchPattern(pattern,self.player,callback)
+				then table.insert(parsed,cn) end
+			end
+		end
+		for _,cn in ipairs(parsed)do
+			for _,c in ipairs(self:getCard(cn,true))do
+				callback = c
+				if c:getTypeId()<1 then
+					callback = dummyCard(cn)
+					if callback then
+						callback:setSkillName(c:getSkillName())
+						if not c:willThrow() then callback:addSubcards(c:getSubcards()) end
+						if self.player:isCardLimited(callback,method) then continue end
+					else continue end
+				end
+				if sgs.Sanguosha:matchPattern(pattern,self.player,callback)
+				then return c:toString() end
+			end
+		end
+	end
+	if compulsive then
+		for _,c in ipairs(self:sortByKeepValue(self:addHandPile("he")))do
+			if sgs.Sanguosha:matchPattern(pattern,self.player,c)
+			and not self.player:isCardLimited(c,method)
+			then return c:toString() end
+		end
+	end
+	return "."
+end
+
+for cn,name in pairs(patterns(true))do
+	sgs.ai_skill_use[name] = function(self,prompt,method)
+		for _,c in ipairs(self:getCard(cn,true))do
+			local dc = c
+			if c:getTypeId()<1 then
+				dc = c:toString():split(":")
+				dc = dummyCard(dc[#dc])
+				if dc then
+					if not c:willThrow() then dc:addSubcards(c:getSubcards()) end
+					if self.player:isLocked(dc) then continue end
+				end
+			end
+			if dc then
+				local d = self:aiUseCard(dc)
+				if d.card then
+					if dc:canRecast() and d.to:length()<1
+					and method~=sgs.Card_MethodRecast
+					then continue end
+					dc = {}
+					for _,p in sgs.list(d.to)do
+						table.insert(dc,p:objectName())
+					end
+					return c:toString().."->"..table.concat(dc,"+")
+				end
+			end
+		end
+	end
+	sgs.ai_skill_use[cn] = function(self,prompt,method)
+		for _,c in ipairs(self:getCard(cn,true))do
+			local dc = c
+			if c:getTypeId()<1 then
+				dc = c:toString():split(":")
+				dc = dummyCard(dc[#dc])
+				if dc then
+					if not c:willThrow() then dc:addSubcards(c:getSubcards()) end
+					if self.player:isLocked(dc) then continue end
+				end
+			end
+			if dc then
+				local d = self:aiUseCard(dc)
+				if d.card then
+					if dc:canRecast() and d.to:length()<1
+					and method~=sgs.Card_MethodRecast
+					then continue end
+					dc = {}
+					for _,p in sgs.list(d.to)do
+						table.insert(dc,p:objectName())
+					end
+					return c:toString().."->"..table.concat(dc,"+")
+				end
+			end
+		end
+	end
+end
+
+sgs.armorName = {}
+
+for id=0,sgs.Sanguosha:getCardCount()-1 do
+	local c = sgs.Sanguosha:getEngineCard(id)
+	if c:isDamageCard() then sgs.dynamic_value.damage_card[c:getClassName()] = true
+	elseif c:targetFixed() then sgs.dynamic_value.benefit[c:getClassName()] = true end
+	if c:isKindOf("Weapon") then sgs.weapon_range[c:getClassName()] = c:toWeapon():getRange()
+	elseif c:isKindOf("Armor") then sgs.armorName[c:objectName()] = true end
+	sgs.ai_skill_use[c:toString()] = function(self,prompt,method,pattern)
+		local dc = sgs.Sanguosha:getCard(id)
+		if self.player:isLocked(dc) then return "." end
+		local d = self:aiUseCard(dc)
+		if d.card then
+			if dc:canRecast() and d.to:length()<1
+			and method~=sgs.Card_MethodRecast
+			then return "." end
+			local c_tos = {}
+			for _,p in sgs.list(d.to)do
+				table.insert(c_tos,p:objectName())
+			end
+			return dc:toString().."->"..table.concat(c_tos,"+")
+		end
+	end
+end
+
+function SmartAI:askForUseCard(pattern,prompt,method)
+	local func = sgs.ai_skill_use[pattern]
+	local compulsive = pattern:endsWith("!")
+	if compulsive then pattern = string.sub(pattern,1,-2) end
+	if type(func)=="function" then
+		local tofunc = func(self,prompt,method,pattern)
+		if type(tofunc)=="string" and not(compulsive and tofunc==".")
+		then return tofunc end
+	end
+	if sgs.cardEffect and not(compulsive or pattern:startsWith("@")) then
+		local effect = sgs.cardEffect
+		if effect.card and string.find(prompt,effect.card:objectName()) and effect.card:isDamageCard()
+		and effect.from and effect.to==self.player and self:canDamageHp(effect.from,effect.card)
+		then return "." end
+	end
+	func = sgs.ai_skill_use[prompt:split(":")[1]]
+	if type(func)=="function" then
+		local tofunc = func(self,prompt,method,pattern)
+		if type(tofunc)=="string" and not(compulsive and tofunc==".")
+		then return tofunc end
+	end
+	if pattern:startsWith("@") or method~=sgs.Card_MethodUse then return "." end
+	local cns = {}
+	for _,c in ipairs(self:addHandPile("he"))do
+		local cn = c:isKindOf("Slash") and "Slash" or c:getClassName()
+		if table.contains(cns,cn) then continue end
+		if pattern:contains(c:objectName()) or sgs.Sanguosha:matchExpPattern(pattern,self.player,c)
+		then table.insert(cns,cn) end
+	end
+	for cn,pn in pairs(patterns(true))do
+		if table.contains(cns,cn) then continue end
+		local dc = dummyCard(pn)
+		if dc then
+			if pattern:contains(pn) or sgs.Sanguosha:matchExpPattern(pattern,self.player,dc)
+			then table.insert(cns,cn) end
+		end
+	end
+	for _,pn in ipairs(cns)do
+		for _,c in ipairs(self:getCard(pn,true))do
+			if c:getTypeId()<1 then
+				func = dummyCard(pn)
+				if func then
+					func:setSkillName(c:getSkillName())
+					if not c:willThrow() then func:addSubcards(c:getSubcards()) end
+					if self.player:isLocked(func) then continue end
+				else continue end
+			else func = c end
+			if sgs.Sanguosha:matchExpPattern(pattern,self.player,func) then
+				local d = self:aiUseCard(func)
+				if d.card then
+					if func:canRecast() and d.to:length()<1
+					and method~=sgs.Card_MethodResponse
+					then continue end
+					local tos = {}
+					for _,p in sgs.qlist(d.to)do
+						table.insert(tos,p:objectName())
+					end
+					return c:toString().."->"..table.concat(tos,"+")
+				end
+			end
+		end
+	end
+	return "."
+end
+
+function SmartAI:askForAG(card_ids,refusable,reason)
+	if #card_ids<1 then return -1 end
+	local cardchosen = sgs.ai_skill_askforag[string.gsub(reason,"%-","_")]
+	if type(cardchosen)=="function" then cardchosen = cardchosen(self,card_ids) end
+	if type(cardchosen)=="number" then
+		if table.contains(card_ids,cardchosen) then return cardchosen
+		elseif refusable then return -1 end
+	end
+	if refusable and reason=="xinzhan" then
+		cardchosen = self.player:getNextAlive()
+		if self:isFriend(cardchosen) and cardchosen:containsTrick("indulgence")
+		and not cardchosen:containsTrick("YanxiaoCard")
+		then if #card_ids==1 then return -1 end end
+		for _,id in sgs.list(card_ids)do
+			if sgs.Sanguosha:getCard(id):isKindOf("Shit")
+			then else return id end
+		end
+		return -1
+	end
+	for _,id in sgs.list(card_ids)do
+		if isCard("Peach",id,self.player)
+		then return id end
+	end
+	for _,id in sgs.list(card_ids)do
+		if isCard("Indulgence",id,self.player)
+		and not(self:isWeak() and self:getCardsNum("Jink")<1)
+		then return id end
+		if isCard("AOE",id,self.player)
+		and not(self:isWeak() and self:getCardsNum("Jink")<1)
+		then return id end
+	end
+	return sgs.ai_skill_askforag.amazing_grace(self,card_ids)
+end
+
+sgs.ai_skill_askforag.AgCardsToName = function(self,card_ids)
+	for _,id in sgs.list(card_ids)do
+		if self.ACTN==sgs.Sanguosha:getCard(id):objectName()
+		then return id end
+	end
+end
+
+function SmartAI:askForCardShow(requestor,reason)
+	local func = sgs.ai_cardshow[reason]
+	if func then
+		func = func(self,requestor)
+		if func then return func end
+	end
+	return self.player:getRandomHandCard()
+end
+
+function sgs.ai_cardneed.bignumber(to,card,self)
+	if not self:willSkipPlayPhase(to) and self:getUseValue(card)<6
+	then return card:getNumber()>10 end
+end
+
+function sgs.ai_cardneed.equip(to,card,self)
+	if not self:willSkipPlayPhase(to) then
+		return card:isKindOf("EquipCard")
+	end
+end
+
+function sgs.ai_cardneed.weapon(to,card,self)
+	if not self:willSkipPlayPhase(to) then
+		return card:isKindOf("Weapon")
+	end
+end
+
+function SmartAI:getEnemyNumBySeat(from,to,target,include_neutral)
+	local players = self.room:getAlivePlayers()
+	local to_seat,enemynum = (to:getSeat()-from:getSeat())%players:length(),0
+	target = target or from
+	for _,p in sgs.qlist(players)do
+		if (p:getSeat()-from:getSeat())%players:length()<to_seat
+		and (self:isEnemy(target,p) or include_neutral and not self:isFriend(target,p))
+		then enemynum = enemynum+1 end
+	end
+	return enemynum
+end
+
+function SmartAI:getFriendNumBySeat(from,to)
+	local players,friendnum = sgs.QList2Table(self.room:getAlivePlayers()),0
+	for _,p in sgs.list(players)do
+		if self:isFriend(from,p) and (p:getSeat()-from:getSeat())%#players<(to:getSeat()-from:getSeat())%#players
+		then friendnum = friendnum+1 end
+	end
+	return friendnum
+end
+
+function SmartAI:needKongcheng(player,keep)
+	player = player or self.player
+	if keep then
+		return player:getHandcardNum()<1
+		and (player:hasSkill("kongcheng") or player:hasSkill("zhiji") and player:getMark("zhiji")<1
+		or player:hasSkill("mobilezhiji") and player:getMark("mobilezhiji")<1 or player:hasSkill("olzhiji") and player:getMark("olzhiji")<1)
+	end
+	if not player:hasFlag("stack_overflow_xiangle")
+	and player:getHandcardNum()>0 and player:hasSkill("beifa")
+	and sgs.ais[player:objectName()]:aiUseCard(dummyCard()).card
+	then return true end
+	if player:getHandcardNum()>0 and not self:hasLoseHandcardEffective(player) then return true end
+	if player:getMark("zhiji")<1 and player:hasSkill("zhiji") then return true end
+	if player:getMark("mobilezhiji")<1 and player:hasSkill("mobilezhiji") then return true end
+	if player:getMark("olzhiji")<1 and player:hasSkill("olzhiji") then return true end
+	if player:getPhase()==sgs.Player_Play and player:hasSkill("shude") then return true end
+	return player:hasSkills(sgs.need_kongcheng)
+end
+
+function SmartAI:needToThrowLastHandcard(player,handnum)
+	handnum = handnum or 1
+	player = player or self.player
+	if player:getHandcardNum()>handnum then return false end
+	return player:hasSkill("kongcheng")
+	or player:hasSkill("zhiji") and player:getMark("zhiji")<1
+	or player:hasSkill("mobilezhiji") and player:getMark("mobilezhiji")<1
+	or player:hasSkill("olzhiji") and player:getMark("olzhiji")<1
+end
+
+function SmartAI:getLeastHandcardNum(player)
+	local least = 0
+	player = player or self.player
+	if player:hasSkills("lianying|noslianying|kezhuanmanjuan") then least = 1 end
+	if least<1 and self:hasSkills("shoucheng",self:getFriends(player)) then least = 1 end
+	if least<math.min(2,player:getLostHp()) and player:hasSkill("shangshi") then least = math.min(2,player:getLostHp()) end
+	if least<player:getLostHp() and player:hasSkill("nosshangshi") then least = player:getLostHp() end
+	return least
+end
+
+function SmartAI:hasLoseHandcardEffective(player,num)
+	player = player or self.player
 	num = num or player:getHandcardNum()
-    return num > self:getLeastHandcardNum(player)
+	return num>self:getLeastHandcardNum(player)
 end
 
 function SmartAI:hasCrossbowEffect(player)
-    player = player or self.player
-    return player:hasWeapon("crossbow") or player:hasSkills("paoxiao|tenyearpaoxiao|olpaoxiao")
-end
-
-function SmartAI:getCardNeedPlayer(cards, include_self, _friends)
-    cards = cards or sgs.QList2Table(self.player:getHandcards())
-
-    if #self.enemies > 0 then
-        self:sort(self.enemies, "hp")
-        for _,acard in ipairs(cards) do
-            if acard:isKindOf("Shit") then
-                return acard, self.enemies[1]
-            end
-        end
-    end
-    
-    local cardtogivespecial = {}
-    local specialnum = 0
-    local keptslash = 0
-    local friends={}
-    local cmpByAction = function(a,b)
-        return a:getRoom():getFront(a, b):objectName() == a:objectName()
-    end
-
-    local cmpByNumber = function(a,b)
-        return a:getNumber() > b:getNumber()
-    end
-	
-	local friends_table
-	if not _friends then
-		friends_table = include_self and self.friends or self.friends_noself
-	else
-		if type(_friends) ~= "table" then
-			friends_table = sgs.QList2Table(_friends)
-		else
-			friends_table = _friends
+	player = player or self.player
+	if player:hasSkills("paoxiao|tenyearpaoxiao|olpaoxiao")
+	or player:hasWeapon("crossbow") then return true end
+	local num,slashs,tps = 0,0,self:getEnemies(player)
+	for _,kc in ipairs(getKnownCards(player,self.player,"&he"))do
+		local s = isCard("Slash",kc,player)
+		if s then
+			slashs = slashs+1
+			for _,p in ipairs(tps)do
+				num = num+sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue,player,s,p)
+			end
 		end
 	end
-	
-	if #friends_table == 0 then return nil, nil end
-	
-    for _, player in ipairs(friends_table) do
-        local exclude = self:needKongcheng(player) or self:willSkipPlayPhase(player)
-        if player:hasSkills("keji|qiaobian|shensu") or player:getHp() - player:getHandcardNum() >= 3
-            or (player:isLord() and self:isWeak(player) and self:getEnemyNumBySeat(self.player, player) >= 1) then
-            exclude = false
-        end
-        if self:objectiveLevel(player) <= -2 and not hasManjuanEffect(player) and not exclude then
-            table.insert(friends, player)
-        end
-    end
-
-    local AssistTarget = self:AssistTarget()
-    if AssistTarget and (self:needKongcheng(AssistTarget, true) or self:willSkipPlayPhase(AssistTarget) or AssistTarget:hasSkill("manjuan")) then
-        AssistTarget = nil
-    end
-
-    if self.role ~= "renegade" then
-        local R_num = sgs.current_mode_players["renegade"]
-        if R_num > 0 and #friends > R_num then
-            local k = 0
-            local temp_friends, new_friends = {}, {}
-            for _, p in ipairs(friends) do
-                if k < R_num and sgs.explicit_renegade and sgs.ai_role[p:objectName()] == "renegade" then
-                    if AssistTarget and p:objectName() == AssistTarget:objectName() then AssistTarget = nil end
-                    k = k + 1
-                else table.insert(temp_friends, p) end
-            end
-            if k == R_num then friends = temp_friends
-            else
-                local cmp = function(a, b)
-                    local ar_value, br_value = sgs.role_evaluation[a:objectName()]["renegade"], sgs.role_evaluation[b:objectName()]["renegade"]
-                    local al_value, bl_value = sgs.role_evaluation[a:objectName()]["loyalist"], sgs.role_evaluation[b:objectName()]["loyalist"]
-                    return (ar_value > br_value) or (ar_value == br_value and al_value > bl_value)
-                end
-                table.sort(temp_friends, cmp)
-                for _, p in ipairs(temp_friends) do
-                    if k < R_num and sgs.role_evaluation[p:objectName()]["renegade"] > 0 then
-                        k = k + 1
-                        if AssistTarget and p:objectName() == AssistTarget:objectName() then AssistTarget = nil end
-                    else table.insert(new_friends, p) end
-                end
-                friends = new_friends
-            end
-        end
-    end
-    -- special move between liubei and xunyu and huatuo
-    for _, player in ipairs(friends) do
-        if player:hasSkill("jieming") or player:hasSkill("jijiu") then
-            specialnum = specialnum + 1
-        end
-    end
-    if specialnum > 1 and #cardtogivespecial == 0 and self.player:hasSkill("nosrende") and self.player:getPhase() == sgs.Player_Play then
-        local xunyu = self.room:findPlayerBySkillName("jieming")
-        local huatuo = self.room:findPlayerBySkillName("jijiu")
-        local no_distance = self.slash_distance_limit
-        local redcardnum = 0
-        for _, acard in ipairs(cards) do
-            if isCard("Slash", acard, self.player) then
-                if self.player:canSlash(xunyu, nil, not no_distance) and self:slashIsEffective(acard, xunyu) then
-                    keptslash = keptslash + 1
-                end
-                if keptslash > 0 then
-                    table.insert(cardtogivespecial, acard)
-                end
-            elseif isCard("Duel", acard, self.player) then
-                table.insert(cardtogivespecial, acard)
-            end
-        end
-        for _, hcard in ipairs(cardtogivespecial) do
-            if hcard:isRed() then redcardnum = redcardnum + 1 end
-        end
-        if self.player:getHandcardNum() > #cardtogivespecial and redcardnum > 0 then
-            for _, hcard in ipairs(cardtogivespecial) do
-                if hcard:isRed() then return hcard, huatuo end
-                return hcard, xunyu
-            end
-        end
-    end
-
-    -- keep a jink
-    local cardtogive = {}
-    local keptjink = 0
-    for _, acard in ipairs(cards) do
-        if isCard("Jink", acard, self.player) and keptjink < 1 then
-            keptjink = keptjink + 1
-        else
-            table.insert(cardtogive, acard)
-        end
-    end
-
-    -- weak
-    self:sort(friends, "defense")
-    for _, friend in ipairs(friends) do
-        if self:isWeak(friend) and friend:getHandcardNum() < 3  then
-            for _, hcard in ipairs(cards) do
-                if hcard:isKindOf("Shit") then
-                elseif isCard("Peach",hcard,friend) or (isCard("Jink",hcard,friend) and self:getEnemyNumBySeat(self.player,friend)>0) or isCard("Analeptic",hcard,friend) then
-                    return hcard, friend
-                end
-            end
-        end
-    end
-
-    if (self.player:hasSkill("nosrende") and self.player:isWounded() and self.player:getMark("nosrende") < 2) then
-        if (self.player:getHandcardNum() < 2 and self.player:getMark("nosrende") == 0) then return end
-    end
-    if (self.player:hasSkill("rende") and not self.player:hasUsed("RendeCard") and self.player:isWounded() and self.player:getMark("rende") < 2) then
-        if (self.player:getHandcardNum() < 2 and self.player:getMark("rende") == 0) then return end
-
-        if ((self.player:getHandcardNum() == 2 and self.player:getMark("rende") == 0) or
-            (self.player:getHandcardNum() == 1 and self.player:getMark("rende") == 1)) and self:getOverflow() <= 0 then
-
-            for _, enemy in ipairs(self.enemies) do
-                if enemy:hasWeapon("guding_blade") and
-                (enemy:canSlash(self.player) or enemy:hasSkill("shensu") or enemy:hasSkills("wushen|olwushen") or enemy:hasSkill("jiangchi")) then return end
-                if enemy:canSlash(self.player, nil, true) and enemy:hasSkill("nosqianxi") and enemy:distanceTo(self.player) == 1 then return end
-            end
-        end
-    end
-
-    -- Armor,DefensiveHorse
-    for _, friend in ipairs(friends) do
-        if friend:getHp()<=2 and friend:faceUp() then
-            for _, hcard in ipairs(cards) do
-                if (hcard:isKindOf("Armor") and not friend:getArmor() and not self:hasSkills("yizhong|bazhen",friend))
-                            or (hcard:isKindOf("DefensiveHorse") and not friend:getDefensiveHorse()) then
-                    return hcard, friend
-                end
-            end
-        end
-    end
-
-    -- jijiu, jieyin
-    self:sortByUseValue(cards, true)
-    for _, friend in ipairs(friends) do
-        if friend:hasSkills("jijiu|jieyin") and friend:getHandcardNum() < 4 then
-            for _, hcard in ipairs(cards) do
-                if (hcard:isRed() and friend:hasSkill("jijiu")) or friend:hasSkill("jieyin") then
-                    return hcard, friend
-                end
-            end
-        end
-    end
-
-    --Crossbow
-    for _, friend in ipairs(friends) do
-        if friend:hasSkills("longdan|ollongdan|wusheng|tenyearwusheng|keji|chixin") and not self:hasCrossbowEffect(friend) and friend:getHandcardNum() >= 2 then
-            for _, hcard in ipairs(cards) do
-                if hcard:isKindOf("Crossbow") then
-                    return hcard, friend
-                end
-            end
-        end
-    end
-
-    for _, friend in ipairs(friends) do
-        if getKnownCard(friend, self.player, "Crossbow") > 0 then
-            for _, p in ipairs(self.enemies) do
-                if sgs.isGoodTarget(p, self.enemies, self) and friend:distanceTo(p) <= 1 then
-                    for _, hcard in ipairs(cards) do
-                        if isCard("Slash", hcard, friend) then
-                            return hcard, friend
-                        end
-                    end
-                end
-            end
-        end
-    end
-
-    table.sort(friends, cmpByAction)
-
-    for _, friend in ipairs(friends) do
-        if friend:faceUp() then
-            local can_slash = false
-            for _, p in sgs.qlist(self.room:getOtherPlayers(friend)) do
-                if self:isEnemy(p) and sgs.isGoodTarget(p, self.enemies, self) and friend:distanceTo(p) <= friend:getAttackRange() then
-                    can_slash = true
-                    break
-                end
-            end
-            local flag = string.format("weapon_done_%s_%s",self.player:objectName(),friend:objectName())
-            if not can_slash then
-                for _, p in sgs.qlist(self.room:getOtherPlayers(friend)) do
-                    if self:isEnemy(p) and sgs.isGoodTarget(p, self.enemies, self) and friend:distanceTo(p) > friend:getAttackRange() then
-                        for _, hcard in ipairs(cardtogive) do
-                            if hcard:isKindOf("Weapon") and friend:distanceTo(p) <= friend:getAttackRange() + (sgs.weapon_range[hcard:getClassName()] or 0)
-                                    and not friend:getWeapon() and not friend:hasFlag(flag) then
-                                self.room:setPlayerFlag(friend, flag)
-                                return hcard, friend
-                            end
-                            if hcard:isKindOf("OffensiveHorse") and friend:distanceTo(p) <= friend:getAttackRange() + 1
-                                    and not friend:getOffensiveHorse() and not friend:hasFlag(flag) then
-                                self.room:setPlayerFlag(friend, flag)
-                                return hcard, friend
-                            end
-                        end
-                    end
-                end
-            end
-
-        end
-    end
-
-
-    table.sort(cardtogive, cmpByNumber)
-
-    for _, friend in ipairs(friends) do
-        if not self:needKongcheng(friend, true) and friend:faceUp() then
-            for _, hcard in ipairs(cardtogive) do
-                for _, askill in sgs.qlist(friend:getVisibleSkillList(true)) do
-                    local callback = sgs.ai_cardneed[askill:objectName()]
-                    if type(callback)=="function" and callback(friend, hcard, self) then
-                        return hcard, friend
-                    end
-                end
-            end
-        end
-    end
-    
-    -- shit
-    for _, shit in ipairs(cardtogive) do
-        if shit:isKindOf("Shit") then
-            for _,friend in ipairs(friends) do
-                if self:isWeak(friend) then
-                elseif shit:getSuit() == sgs.Card_Spade or friend:hasSkill("jueqing") then
-                    if friend:hasSkill("zhaxiang") then
-                        return shit, friend
-                    end
-                elseif self:hasSkills("guixin|jieming|yiji|nosyiji|chengxiang|noschengxiang|jianxiong", friend) then
-                    return shit, friend
-                end
-            end
-        end
-    end
-
-
-    -- slash
-    if self.role == "lord" and self.player:hasLordSkill("jijiang") then
-        for _, friend in ipairs(friends) do
-            if friend:getKingdom() == "shu" and friend:getHandcardNum() < 3  then
-                for _, hcard in ipairs(cardtogive) do
-                    if isCard("Slash", hcard, friend) then
-                        return hcard, friend
-                    end
-                end
-            end
-        end
-    end
-
-
-    -- kongcheng
-    self:sort(self.enemies, "defense")
-    if #self.enemies > 0 and self.enemies[1]:isKongcheng() and self.enemies[1]:hasSkill("kongcheng")
-        and not hasManjuanEffect(self.enemies[1]) then
-        for _, acard in ipairs(cardtogive) do
-            if acard:isKindOf("Lightning") or acard:isKindOf("Collateral") or (acard:isKindOf("Slash") and self.player:getPhase() == sgs.Player_Play)
-                or acard:isKindOf("OffensiveHorse") or acard:isKindOf("Weapon") or acard:isKindOf("AmazingGrace") then
-                return acard, self.enemies[1]
-            end
-        end
-    end
-
-    if AssistTarget then
-        for _, hcard in ipairs(cardtogive) do
-            return hcard, AssistTarget
-        end
-    end
-
-    self:sort(friends, "defense")
-    for _, hcard in ipairs(cardtogive) do
-        for _, friend in ipairs(friends) do
-            if not self:needKongcheng(friend, true) and not friend:hasSkill("manjuan") and not self:willSkipPlayPhase(friend) and self:hasSkills(sgs.priority_skill,friend)
-                and (self:getOverflow() > 0 or self.player:getHandcardNum() > 3) and friend:getHandcardNum() <= 3 then
-                return hcard, friend
-            end
-        end
-    end
-
-    local shoulduse = self.player:isWounded() and (self.player:hasSkill("rende") and not self.player:hasUsed("RendeCard") and self.player:getMark("rende") < 2)
-                    or (self.player:hasSkill("nosrende") and self.player:getMark("nosrende") < 2)
-
-    if #cardtogive == 0 and shoulduse then cardtogive = cards end
-
-    self:sort(friends, "handcard")
-    for _, hcard in ipairs(cardtogive) do
-        for _, friend in ipairs(friends) do
-            if not self:needKongcheng(friend, true) and not friend:hasSkill("manjuan") then
-                if friend:getHandcardNum() <= 3 and (self:getOverflow() > 0 or self.player:getHandcardNum() > 3 or shoulduse) then
-                    return hcard, friend
-                end
-            end
-        end
-    end
-
-
-    for _, hcard in ipairs(cardtogive) do
-        for _, friend in ipairs(friends) do
-            if (not self:needKongcheng(friend, true) or #friends == 1) and not friend:hasSkill("manjuan") then
-                if self:getOverflow() > 0 or self.player:getHandcardNum() > 3 or shoulduse then
-                    return hcard, friend
-                end
-            end
-        end
-    end
-
-    for _, hcard in ipairs(cardtogive) do
-        for _, friend in ipairs(friends_table) do
-            if (not self:needKongcheng(friend, true) or #friends_table == 1) and not friend:hasSkill("manjuan") then
-                if self:getOverflow() > 0 or self.player:getHandcardNum() > 3 or shoulduse then
-                    return hcard, friend
-                end
-            end
-        end
-    end
-
-    if #cards > 0 and shoulduse then
-        local need_rende = (sgs.current_mode_players["rebel"] ==0 and sgs.current_mode_players["loyalist"] > 0 and self.player:isWounded()) or
-                (sgs.current_mode_players["rebel"] >0 and sgs.current_mode_players["renegade"] >0 and sgs.current_mode_players["loyalist"] ==0 and self:isWeak())
-        if need_rende then
-            local players=sgs.QList2Table(self.room:getOtherPlayers(self.player))
-            self:sort(players,"defense")
-            self:sortByUseValue(cards, true)
-            return cards[1], players[1]
-        end
-    end
-
+	return num>slashs/2
 end
 
-function SmartAI:getTagPlayers(change_into_table, tag)
-	if not tag or tag == "" then
-		tag = "askForyiji_ForAI"
-	end
-	if not change_into_table then change_into_table = true end
+function SmartAI:getCardNeedPlayer(cards,include_self,tos)
+	cards = cards or self.player:getHandcards()
+	tos = tos or include_self and self.room:getAlivePlayers() or self.room:getOtherPlayers(self.player)
+	tos = sgs.QList2Table(tos)	
+	if #tos<1 then return end
 	
-	local players = sgs.SPlayerList()
-	local player_names = self.player:getTag(tag):toString():split("+")
+	local pcs = self:poisonCards(cards)
 	
-	for _, name in ipairs(player_names) do
-		local p = self.room:findPlayerByObjectName(name)
-		if p then
-			players:append(p)
+	local friends = {}
+	for _,p in sgs.list(tos)do
+		local exclude = self:needKongcheng(p) or self:willSkipPlayPhase(p)
+		if p:getHp()-p:getHandcardNum()>=3 or p:hasSkills("keji|qiaobian|shensu")
+		or p:getRole()=="lord" and self:isWeak(p) and self:getEnemyNumBySeat(self.player,p)>=1
+		then exclude = false end
+		local pl = self:objectiveLevel(p)
+		if pl<=-2 and not hasManjuanEffect(p) and not exclude
+		then table.insert(friends,p)
+		elseif pl>=0 then
+			for _,c in sgs.list(pcs)do
+				if c:getTypeId()<3 then return c,p end
+			end
 		end
 	end
-	if not change_into_table then return players end
-	if players:isEmpty() then return {} end
-	return sgs.QList2Table(players)
-end
 
-function SmartAI:getTagCardIds(change_into_table, tag)
-	if not tag or tag == "" then
-		tag = "askForCardChosen_ForAI"
+	local AssistTarget = self:AssistTarget()
+	if AssistTarget and (self:needKongcheng(AssistTarget,true) or self:willSkipPlayPhase(AssistTarget) or AssistTarget:hasSkill("manjuan"))
+	then AssistTarget = nil end
+
+	if self.role~="renegade" then
+		local R_num = sgs.playerRoles.renegade
+		if R_num>0 and #friends>R_num then
+			local k,temp_friends,new_friends = 0,{},{}
+			for _,p in sgs.list(friends)do
+				if k<R_num and sgs.explicit_renegade and sgs.ai_role[p:objectName()]=="renegade" then
+					k = k+1
+					if AssistTarget and p:objectName()==AssistTarget:objectName() then AssistTarget = nil end
+				else table.insert(temp_friends,p) end
+			end
+			if k==R_num then
+				friends = temp_friends
+			else
+				local cmp = function(a,b)
+					local ar_value,br_value = sgs.roleValue[a:objectName()]["renegade"],sgs.roleValue[b:objectName()]["renegade"]
+					local al_value,bl_value = sgs.roleValue[a:objectName()]["loyalist"],sgs.roleValue[b:objectName()]["loyalist"]
+					return ar_value>br_value or ar_value==br_value and al_value>bl_value
+				end
+				table.sort(temp_friends,cmp)
+				for _,p in sgs.list(temp_friends)do
+					if k<R_num and sgs.roleValue[p:objectName()]["renegade"]>0 then
+						if AssistTarget and p:objectName()==AssistTarget:objectName()
+						then AssistTarget = nil end
+						k = k+1
+					else table.insert(new_friends,p) end
+				end
+				friends = new_friends
+			end
+		end
 	end
-	if not change_into_table then change_into_table = true end
-	
-	local card_ids = self.player:getTag(tag):toIntList()
-	
-	if not change_into_table then return card_ids end
-	if card_ids:isEmpty() then return {} end
-	return sgs.QList2Table(card_ids)
+	local specialnum = 0
+	-- special move between liubei and xunyu and huatuo
+	for _,p in sgs.list(friends)do
+		if p:hasSkill("jieming") or p:hasSkill("jijiu")
+		then specialnum = specialnum+1 end
+		for _,c in sgs.list(pcs)do
+			if c:getTypeId()>2 then return c,p end
+		end
+	end
+	if specialnum>1 and self.player:getPhase()==sgs.Player_Play
+	and self.player:hasSkill("nosrende") then
+		local xunyu = self.room:findPlayerBySkillName("jieming")
+		local keptslash,cardtogivespecial = 0,{}
+		for _,c in sgs.list(cards)do
+			if isCard("Slash",c,self.player) then
+				if xunyu and self.player:canSlash(xunyu)
+				and self:slashIsEffective(c,xunyu) then keptslash = keptslash+1 end
+				if keptslash>0 then table.insert(cardtogivespecial,c) end
+			elseif isCard("Duel",c,self.player)
+			then table.insert(cardtogivespecial,c) end
+		end
+		local redcardnum = 0
+		for _,c in sgs.list(cardtogivespecial)do
+			if c:isRed() then redcardnum = redcardnum+1 end
+		end
+		local huatuo = self.room:findPlayerBySkillName("jijiu")
+		if redcardnum>0 and xunyu and huatuo
+		and self.player:getHandcardNum()>#cardtogivespecial then
+			for _,c in sgs.list(cardtogivespecial)do
+				if c:isRed() then return c,huatuo end
+				return c,xunyu
+			end
+		end
+	end
+
+	self:sort(friends)
+	local cardtogive,keptjink = {},0
+	for _,acard in sgs.list(cards)do
+		if isCard("Jink",acard,self.player)
+		and keptjink<1 then keptjink = keptjink+1
+		else table.insert(cardtogive,acard) end
+		for _,friend in sgs.list(friends)do
+			if friend:getHandcardNum()<3 and self:isWeak(friend) then
+				if acard:isKindOf("Shit") then
+				elseif isCard("Peach,Analeptic",acard,friend)
+				or isCard("Jink",acard,friend) and self:getEnemyNumBySeat(self.player,friend)>0
+				then return acard,friend end
+			end
+		end
+	end
+
+	if self.player:isWounded() and self.player:getMark("nosrende")<2 and self.player:hasSkill("nosrende") then
+		if self.player:getHandcardNum()<2 and self.player:getMark("nosrende")<1 then return end
+	end
+	if self.player:isWounded() and self.player:getMark("rende")<2
+	and self.player:hasSkill("rende") and not self.player:hasUsed("RendeCard") then
+		if self.player:getHandcardNum()<2 and self.player:getMark("rende")<1 then return end
+
+		if (self.player:getHandcardNum()==2 and self.player:getMark("rende")==0
+		or self.player:getHandcardNum()==1 and self.player:getMark("rende")==1)
+		and self:getOverflow()<=0 then
+			for _,enemy in sgs.list(self.enemies)do
+				if enemy:hasWeapon("GudingDlade")
+				and (enemy:canSlash(self.player) or enemy:hasSkill("shensu") or enemy:hasSkills("wushen|olwushen") or enemy:hasSkill("jiangchi")) then return end
+				if enemy:canSlash(self.player,nil,true) and enemy:hasSkill("nosqianxi") and enemy:distanceTo(self.player)==1 then return end
+			end
+		end
+	end
+
+	-- Armor,DefensiveHorse
+	for _,friend in sgs.list(friends)do
+		if friend:getHp()<=2 and friend:faceUp() then
+			for _,hcard in sgs.list(cards)do
+				if hcard:isKindOf("Armor") and not friend:getArmor() and not friend:hasSkills("yizhong|bazhen")
+				or hcard:isKindOf("DefensiveHorse") and not friend:getDefensiveHorse()
+				then return hcard,friend end
+			end
+		end
+	end
+
+	-- jijiu,jieyin
+	cards = self:sortByUseValue(cards,true)
+	for _,friend in sgs.list(friends)do
+		if friend:getHandcardNum()<4 and friend:hasSkills("jijiu|jieyin") then
+			for _,h in sgs.list(cards)do
+				if h:isRed() and friend:hasSkill("jijiu")
+				or friend:hasSkill("jieyin")
+				then return h,friend end
+			end
+		end
+	end
+
+	--Crossbow
+	for _,friend in sgs.list(friends)do
+		if friend:getHandcardNum()>=2 and friend:hasSkills("longdan|ollongdan|wusheng|tenyearwusheng|keji|chixin")
+		and not self:hasCrossbowEffect(friend) then
+			for _,hcard in sgs.list(cards)do
+				if hcard:isKindOf("Crossbow")
+				then return hcard,friend end
+			end
+		end
+	end
+
+	for _,friend in sgs.list(friends)do
+		if getKnownCard(friend,self.player,"Crossbow")>0 then
+			for _,p in sgs.list(self.enemies)do
+				if self:isGoodTarget(p,self.enemies,dummyCard())
+				and friend:distanceTo(p)<=1 then
+					for _,hcard in sgs.list(cards)do
+						if isCard("Slash",hcard,friend)
+						then return hcard,friend end
+					end
+				end
+			end
+		end
+	end
+	local cmpByAction = function(a,b)
+		return a:getRoom():getFront(a,b)==a
+	end
+	table.sort(friends,cmpByAction)
+	for _,friend in sgs.list(friends)do
+		if friend:faceUp() then
+			local can_slash = false
+			for _,p in sgs.list(self.enemies)do
+				if self:isGoodTarget(p,self.enemies,dummyCard()) and friend:distanceTo(p)<=friend:getAttackRange()
+				then can_slash = true break end
+			end
+			if not can_slash then
+				local flag = string.format("weapon_done_%s_%s",self.player:objectName(),friend:objectName())
+				for _,p in sgs.list(self.enemies)do
+					if self:isGoodTarget(p,self.enemies,dummyCard())
+					and friend:distanceTo(p)>friend:getAttackRange() then
+						for _,hcard in sgs.list(cardtogive)do
+							if hcard:isKindOf("Weapon") and friend:distanceTo(p)<=friend:getAttackRange()+(sgs.weapon_range[hcard:getClassName()] or 0)
+							and not friend:getWeapon() and not friend:hasFlag(flag) then
+								friend:setFlags(flag)
+								return hcard,friend
+							end
+							if hcard:isKindOf("OffensiveHorse") and friend:distanceTo(p)<=friend:getAttackRange()+1
+							and not friend:getOffensiveHorse() and not friend:hasFlag(flag) then
+								friend:setFlags(flag)
+								return hcard,friend
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	local cmpByNumber = function(a,b)
+		return a:getNumber()>b:getNumber()
+	end
+	table.sort(cardtogive,cmpByNumber)
+
+	for _,friend in sgs.list(friends)do
+		if friend:faceUp() and not self:needKongcheng(friend,true) then
+			for _,askill in sgs.list(friend:getVisibleSkillList(true))do
+				local callback = sgs.ai_cardneed[askill:objectName()]
+				if type(callback)=="function" then
+					for _,hcard in sgs.list(cardtogive)do
+						if callback(friend,hcard,self)
+						then return hcard,friend end
+					end
+				end
+			end
+		end
+	end
+
+	-- shit
+	for _,shit in sgs.list(cardtogive)do
+		if shit:isKindOf("Shit") then
+			for _,friend in sgs.list(friends)do
+				if self:isWeak(friend) then
+				elseif shit:getSuit()==sgs.Card_Spade
+				or friend:hasSkill("jueqing") then
+					if friend:hasSkill("zhaxiang") then return shit,friend end
+				elseif friend:hasSkills("guixin|jieming|yiji|nosyiji|chengxiang|noschengxiang|jianxiong")
+				then return shit,friend end
+			end
+		end
+	end
+
+	-- slash
+	if self.role=="lord" and self.player:hasLordSkill("jijiang") then
+		for _,friend in sgs.list(friends)do
+			if friend:getKingdom()=="shu" and friend:getHandcardNum()<3 then
+				for _,hcard in sgs.list(cardtogive)do
+					if isCard("Slash",hcard,friend)
+					then return hcard,friend end
+				end
+			end
+		end
+	end
+
+	-- kongcheng
+	self:sort(self.enemies)
+	if #self.enemies>0 and self.enemies[1]:isKongcheng() and self.enemies[1]:hasSkill("kongcheng")
+	and not hasManjuanEffect(self.enemies[1]) then
+		for _,acard in sgs.list(cardtogive)do
+			if acard:isKindOf("Lightning") or acard:isKindOf("Collateral") or (acard:isKindOf("Slash") and self.player:getPhase()==sgs.Player_Play)
+			or acard:isKindOf("OffensiveHorse") or acard:isKindOf("Weapon") or acard:isKindOf("AmazingGrace")
+			then return acard,self.enemies[1] end
+		end
+	end
+
+	if AssistTarget and table.contains(tos,AssistTarget) then
+		for _,hcard in sgs.list(cardtogive)do
+			return hcard,AssistTarget
+		end
+	end
+
+	self:sort(friends)
+	for _,friend in sgs.list(friends)do
+		if #cardtogive<1 then break end
+		if not self:needKongcheng(friend,true) and not friend:hasSkill("manjuan")
+		and not self:willSkipPlayPhase(friend) and self:hasSkills(sgs.priority_skill,friend)
+		and (self:getOverflow()>0 or self.player:getHandcardNum()>3) and friend:getHandcardNum()<=3
+		then return cardtogive[1],friend end
+	end
+
+	local shoulduse = self.player:isWounded() and (self.player:hasSkill("rende") and not self.player:hasUsed("RendeCard") and self.player:getMark("rende")<2)
+	or (self.player:hasSkill("nosrende") and self.player:getMark("nosrende")<2)
+
+	if #cardtogive<1 and shoulduse then cardtogive = cards end
+
+	self:sort(friends,"handcard")
+	for _,friend in sgs.list(friends)do
+		if #cardtogive<1 then break end
+		if not self:needKongcheng(friend,true) and not friend:hasSkill("manjuan") then
+			if friend:getHandcardNum()<=3 and (self:getOverflow()>0 or self.player:getHandcardNum()>3 or shoulduse)
+			then return hcard,friend end
+		end
+	end
+
+	for _,friend in sgs.list(friends)do
+		if #cardtogive<1 then break end
+		if (not self:needKongcheng(friend,true) or #friends==1) and not friend:hasSkill("manjuan") then
+			if shoulduse or self.player:getHandcardNum()>3 or self:getOverflow()>0
+			then return hcard,friend end
+		end
+	end
+
+	for _,friend in sgs.list(tos)do
+		if #cardtogive<1 then break end
+		if sgs.turncount>1 and (not self:needKongcheng(friend,true) or #tos==1)
+		and not self:isEnemy(friend) and not hasManjuanEffect(friend) then
+			if self:getOverflow()>0 or shoulduse
+			then return hcard,friend end
+		end
+	end
+
+	if #cardtogive>0 then cards = cardtogive end
+
+	if #cards>0 and shoulduse then
+		if sgs.playerRoles.rebel<1 and sgs.playerRoles.loyalist>0 and self.player:isWounded()
+		or sgs.playerRoles.rebel>0 and sgs.playerRoles.renegade>0 and sgs.playerRoles.loyalist<1 and self:isWeak() then
+			self:sort(tos)
+			return cards[1],tos[1]
+		end
+	end
 end
 
-function SmartAI:askForYiji(card_ids, reason)
-    if reason then
-        local callback = sgs.ai_skill_askforyiji[string.gsub(reason,"%-","_")]
-        if type(callback) == "function" then
-            local target, cardid = callback(self, card_ids)
-            if target and cardid then return target, cardid end
-        end
-    end
-    return nil, -1
+function SmartAI:askForYiji(card_ids,reason)
+	local targets = sgs.SPlayerList()
+	local pns = self.player:getTag("yijiForAI"):toStringList()
+	for _,p in sgs.qlist(self.room:getPlayers())do
+		if table.contains(pns,p:objectName())
+		then targets:append(p) end
+	end
+	local callback = sgs.ai_skill_askforyiji[string.gsub(reason,"%-","_")]
+	if type(callback)=="function" then
+		local p,cid = callback(self,card_ids,targets)
+		if p and table.contains(card_ids,cid)
+		then return p,cid end
+	end
+	pns = {}
+	for _,id in sgs.list(card_ids)do
+		table.insert(pns,sgs.Sanguosha:getCard(id))
+	end
+	local c,p = self:getCardNeedPlayer(pns,true,targets)
+	if c and p then return p,c:getEffectiveId() end
+	return nil,-1
 end
 
-function SmartAI:askForPindian(requestor, reason)
-    local passive = { "mizhao", "lieren" }
-    if self.player:objectName() == requestor:objectName() and not table.contains(passive, reason) then
-        if self[reason .. "_card"] then
-            if reason == "zhiba_pindian" or reason == "songshu" or reason == "kannan" or reason == "jinshidu" then return self[reason .. "_card"] end
-            local id = self[reason .. "_card"]
-            self[reason .. "_card"] = nil
-            if not self.room:getCardOwner(id) or self.room:getCardOwner(id):objectName() ~= self.player:objectName() or self.room:getCardPlace(id) ~= sgs.Player_PlaceHand then
-                id = nil
-            end
-            if id then return id end
-        else
-            self.room:writeToConsole("Pindian card for " .. reason .. " not found!!")
-            return self:getMaxCard(self.player):getId()
-        end
-    end
-    local cards = sgs.QList2Table(self.player:getHandcards())
-    local compare_func = function(a, b)
-        return a:getNumber() < b:getNumber()
-    end
-    table.sort(cards, compare_func)
-    local maxcard, mincard, minusecard
-    for _, card in ipairs(cards) do
-        if self:getUseValue(card) < 6 then mincard = card break end
-    end
-    for _, card in ipairs(sgs.reverse(cards)) do
-        if self:getUseValue(card) < 6 then maxcard = card break end
-    end
-    self:sortByUseValue(cards, true)
-    minusecard = cards[1]
-    maxcard = maxcard or minusecard
-    mincard = mincard or minusecard
-
-    local sameclass, c1 = true
-    for _, c2 in ipairs(cards) do
-        if not c1 then c1 = c2
-        elseif c1:getClassName() ~= c2:getClassName() then sameclass = false end
-    end
-    if sameclass then
-        if self:isFriend(requestor) then return self:getMinCard()
-        else return self:getMaxCard() end
-    end
-
-    local callback = sgs.ai_skill_pindian[reason]
-    if type(callback) == "function" then
-        local ret = callback(minusecard, self, requestor, maxcard, mincard)
-        if ret then return ret end
-    end
-    if self:isFriend(requestor) then return mincard else return maxcard end
+function SmartAI:askForPindian(requestor,reason)
+	local passive = "mizhao|lieren"
+	if self.player==requestor
+	and not passive:match(reason) then
+		passive = self[reason.."_card"]
+		if passive then
+			if type(passive)=="number" then passive = sgs.Sanguosha:getCard(passive) end
+			return passive
+		end
+		self.room:writeToConsole("Pindian card for "..reason.." not found!!")
+		return self:getMaxCard()
+	end
+	local cards = self.player:getHandcards()
+	cards = self:sortByUseValue(cards)
+	local maxcard,mincard = cards[1],cards[1]
+	function compare_func(a,b)
+		return a:getNumber()<b:getNumber()
+	end
+	table.sort(cards,compare_func)
+	for _,c in sgs.list(cards)do
+		if self:getUseValue(c)<6
+		then mincard = c break end
+	end
+	for _,c in sgs.list(sgs.reverse(cards))do
+		if self:getUseValue(c)<6 then maxcard = c break end
+	end
+	self:sortByUseValue(cards)
+	passive = sgs.ai_skill_pindian[reason]
+	if type(passive)=="function" then
+		passive = passive(cards[1],self,requestor,maxcard,mincard)
+		if passive then return passive end
+	end
+	passive = cards[1]
+	local sameclass = true
+	for _,c in sgs.list(cards)do
+		if passive:getClassName()~=c:getClassName()
+		then sameclass = false break end
+	end
+	if sameclass then
+		if self:isFriend(requestor) then return self:getMinCard()
+		else return self:getMaxCard() end
+	end
+	if self:isFriend(requestor) then return mincard
+	else return maxcard end
 end
 
-sgs.ai_skill_playerchosen.damage = function(self, targets)
-    local targetlist = sgs.QList2Table(targets)
-    self:sort(targetlist, "hp")
-    for _, target in ipairs(targetlist) do
-        if self:isEnemy(target) then return target end
-    end
-    return targetlist[#targetlist]
+sgs.ai_skill_playerchosen.damage = function(self,targets)
+	local targetlist = self:sort(targets,"hp")
+	for _,p in sgs.list(targetlist)do
+		if self:isEnemy(p) and self:damageIsEffective(p,"N",self.player)
+		then return p end
+	end
+	for _,p in sgs.list(targetlist)do
+		if not self:isFriend(p) and self:damageIsEffective(p,"N",self.player)
+		then return p end
+	end
+	return targetlist[#targetlist]
 end
 
-function SmartAI:askForPlayerChosen(targets, reason)
-    local playerchosen = sgs.ai_skill_playerchosen[string.gsub(reason, "%-", "_")]
-    local target = nil
-    if type(playerchosen) == "function" then
-        target = playerchosen(self, targets)
-        return target
-    end
-    local r = math.random(0, targets:length() - 1)
-    return targets:at(r)
+function SmartAI:askForPlayerChosen(targets,reason)
+	local chosen = sgs.ai_skill_playerchosen[string.gsub(reason,"%-","_")]
+	if sgs.jl_bingfen and math.random()>0.67 then chosen = nil end
+	if type(chosen)=="function" then
+		chosen = chosen(self,targets)
+	end
+	if type(chosen)=="userdata" and targets:contains(chosen)
+	then return chosen end
 end
 
-function SmartAI:ableToSave(saver, dying)
-    local current = self.room:getCurrent()
-    if current and current:getPhase() ~= sgs.Player_NotActive and current:hasSkill("wansha")
-        and current:objectName() ~= saver:objectName() and current:objectName() ~= dying:objectName()
-        and not saver:hasSkills("jiuzhu|chunlao|tenyearchunlao|secondtenyearchunlao|nosjiefan|renxin") then
-        return false
-    end
-    local peach = sgs.Sanguosha:cloneCard("peach", sgs.Card_NoSuitRed, 0)
-    if saver:isCardLimited(peach, sgs.Card_MethodUse, true) and not saver:hasSkills("jiuzhu|chunlao|tenyearchunlao|secondtenyearchunlao|nosjiefan|renxin") then return false end
-    return true
+function SmartAI:askForPlayersChosen(targets,reason,max_num,min_num)
+	local chosen = sgs.ai_skill_playerschosen[reason]
+	local tos = {}
+	if type(chosen)=="function" then
+		chosen = chosen(self,targets,max_num,min_num)
+		if type(chosen)==type(targets)
+		or type(chosen)=="table" then
+			for _,p in sgs.list(chosen)do
+				if targets:contains(p)
+				then table.insert(tos,p) end
+			end
+			if sgs.jl_bingfen and math.random()>0.67 then tos = {} end
+			if #tos>=min_num then return tos end
+		end
+	end
+	for _,p in sgs.list(RandomList(targets))do
+		if #tos>=min_num or table.contains(tos,p)
+		then continue end
+		table.insert(tos,p)
+	end
+	return tos
 end
 
-function SmartAI:willUsePeachTo(dying)
-    local card_str
-    local forbid = sgs.Sanguosha:cloneCard("peach")
-    if self.player:isLocked(forbid) or dying:isLocked(forbid) then return "." end
-    if self.player:objectName() == dying:objectName() and not self:needDeath(dying) then
-        local analeptic = sgs.Sanguosha:cloneCard("analeptic")
-        if not self.player:isLocked(analeptic) and self:getCardId("Analeptic") then return self:getCardId("Analeptic") end
-        if self:getCardId("Peach") then return self:getCardId("Peach") end
-    end
---[[ 
-该段代码仅影响某些情况下内奸出桃救主公，但维护麻烦，会导致一些未写入该段的模式出桃错误
-    local mode = string.lower(self.room:getMode())
-    if not (mode == "couple" or mode =="02p" or mode =="02_1v1" or mode =="04_1v3"
-    or mode =="08_defense" or mode =="04_boss" or mode == "06_XMode") then
-        if (self.role == "loyalist" or self.role == "renegade") and isLord(dying) and self.player:aliveCount() > 2 then
-            return self:getCardId("Peach")
-        end
-    end
---]]
-    if not sgs.GetConfig("EnableHegemony", false) and self.role == "renegade" and not (dying:isLord() or dying:objectName() == self.player:objectName())
-        and (sgs.current_mode_players["loyalist"] + 1 == sgs.current_mode_players["rebel"]
-                or sgs.current_mode_players["loyalist"] == sgs.current_mode_players["rebel"]
-                or self.room:getCurrent():objectName() == self.player:objectName()
-                or sgs.gameProcess(self.room) == "neutral")
-            then
-        return "."
-    end
-
-    if isLord(self.player) and dying:objectName() ~= self.player:objectName() and self:getEnemyNumBySeat(self.room:getCurrent(), self.player, self.player) > 0 and
-        self:getCardsNum("Peach") == 1 and self:isWeak() and self.player:getHp() == 1 then return "." end
-
-    if sgs.ai_role[dying:objectName()] == "renegade" and dying:objectName() ~= self.player:objectName() then
-        if self.role == "loyalist" or self.role == "lord" or self.role == "renegade" then
-            if sgs.current_mode_players["loyalist"] + sgs.current_mode_players["renegade"] >= sgs.current_mode_players["rebel"] then return "."
-            elseif sgs.gameProcess(self.room) == "loyalist" or sgs.gameProcess(self.room) == "loyalish" or sgs.gameProcess(self.room) == "dilemma" then return "."
-            end
-        end
-        if self.role == "rebel" or self.role == "renegade" then
-            if sgs.current_mode_players["rebel"] + sgs.current_mode_players["renegade"] - 1 >= sgs.current_mode_players["loyalist"] + 1 then return "."
-            elseif sgs.gameProcess(self.room) == "rebelish" or sgs.gameProcess(self.room) == "rebel" or sgs.gameProcess(self.room) == "dilemma" then return "."
-            end
-        end
-    end
-
-    if self:isFriend(dying) then
-        if self:needDeath(dying) then return "." end
-
-        local lord = getLord(self.player)
-        if not sgs.GetConfig("EnableHegemony", false) and self.player:objectName() ~= dying:objectName() and not dying:isLord() and
-        (self.role == "loyalist" or self.role == "renegade" and self.room:alivePlayerCount() > 2) and
-            ((self:getCardsNum("Peach") <= sgs.ai_NeedPeach[lord:objectName()]) or
-            (sgs.ai_lord_in_danger_SA and lord and getCardsNum("Slash", lord, self.player) < 1 and self:getCardsNum("Peach") < 2) or
-            (sgs.ai_lord_in_danger_AA and lord and getCardsNum("Jink", lord, self.player) < 1 and self:getCardsNum("Peach") < 2)) then
-            return "."
-        end
-
-        if self:getCardsNum("Peach") + self:getCardsNum("Analeptic") <= sgs.ai_NeedPeach[self.player:objectName()] and not isLord(dying) then return "." end
-
-        if math.ceil(self:getAllPeachNum()) < 1 - dying:getHp() and not isLord(dying) then return "." end
-
-        if not dying:isLord() and dying:objectName() ~= self.player:objectName() then
-            local possible_friend = 0
-            for _, friend in ipairs(self.friends_noself) do
-                if (self:getKnownNum(friend) == friend:getHandcardNum() and getCardsNum("Peach", friend, self.player) == 0)
-                    or (self:playerGetRound(friend) < self:playerGetRound(self.player)) then
-                elseif sgs.card_lack[friend:objectName()]["Peach"] == 1 then
-                elseif not self:ableToSave(friend, dying) then
-                elseif friend:getHandcardNum() > 0 or getCardsNum("Peach", friend, self.player) > 0 then
-                    possible_friend = possible_friend + 1
-                end
-            end
-            if possible_friend == 0 and self:getCardsNum("Peach") < 1 - dying:getHp() then
-                return "."
-            end
-        end
-
-        local CP = self.room:getCurrent()
-        if lord then
-            if dying:objectName() ~= lord:objectName() and dying:objectName() ~= self.player:objectName() and lord:getHp() == 1 and
-                self:isFriend(lord) and self:isEnemy(CP) and CP:canSlash(lord, nil, true) and getCardsNum("Peach", lord, self.player) < 1 and
-                getCardsNum("Analeptic", lord, self.player) < 1 and #self.friends_noself <= 2 and self:slashIsAvailable(CP) and
-                self:damageIsEffective(CP, nil, lord) and self:getCardsNum("Peach") <= self:getEnemyNumBySeat(CP, lord, self.player) + 1 then
-                return "."
-            end
-        end
-
-        local buqu = dying:getPile("buqu")
-        local weaklord = 0
-        if not buqu:isEmpty() then
-            local same = false
-            for i, card_id in sgs.qlist(buqu) do
-                for j, card_id2 in sgs.qlist(buqu) do
-                    if i ~= j and sgs.Sanguosha:getCard(card_id):getNumber() == sgs.Sanguosha:getCard(card_id2):getNumber() then
-                        same = true
-                        break
-                    end
-                end
-            end
-            if not same then return "." end
-        end
-        if dying:hasFlag("Kurou_toDie") and (not dying:getWeapon() or dying:getWeapon():objectName() ~= "Crossbow") then return "." end
-        if self.player:objectName() ~= dying:objectName() and dying:hasSkill("jiushi") and dying:faceUp() and dying:getHp()== 0 then
-            return "."
-        end
-
-        if (self.player:objectName() == dying:objectName()) then
-            card_str = self:getCardId("Analeptic")
-            if not card_str then
-                card_str = self:getCardId("Peach")
-            end
-        elseif dying:isLord() then
-            card_str = self:getCardId("Peach")
-        elseif self:doNotSave(dying) then return "."
-        else
-            for _, friend in ipairs(self.friends_noself) do
-                if friend:getHp() == 1 and friend:isLord() and not friend:hasSkill("buqu") then  weaklord = weaklord + 1 end
-            end
-            for _, enemy in ipairs(self.enemies) do
-                if enemy:getHp() == 1 and enemy:isLord() and not enemy:hasSkill("buqu") and self.player:getRole() == "renegade" then weaklord = weaklord + 1 end
-            end
-            if weaklord < 1 or self:getAllPeachNum() > 1 then
-                card_str = self:getCardId("Peach")
-            end
-        end
-    else --救对方的情形
-        if dying:hasSkill("wuhun") then --濒死者有技能“武魂”
-            if not sgs.GetConfig("EnableHegemony", false) then
-                local should = self.role == "renegade" and self.room:alivePlayerCount() > 2
-                                or (self.role == "lord" or self.role == "loyalist") and sgs.current_mode_players["rebel"] + sgs.current_mode_players["renegade"] > 1
-                if should then --可能有救的必要
-                    local willKillLord = false
-                    local revengeTargets = self:getWuhunRevengeTargets() --武魂复仇目标
-                    if #revengeTargets > 0 then
-                        local lord = getLord(self.player)
-                        if lord then
-                            for _, target in pairs(revengeTargets) do
-                                if target:objectName() == lord:objectName() then
-                                    willKillLord = true
-                                    break
-                                end
-                            end
-                        end
-                    end
-                    if willKillLord then --主公会被武魂带走，真的有必要……
-                        local finalRetrial, wizard = self:getFinalRetrial(self.room:getCurrent(), "wuhun")
-                        if finalRetrial == 0 then --没有判官，需要考虑观星、心战、攻心的结果（已忽略）
-                            card_str = self:getCardId("Peach")
-                        elseif finalRetrial == 1 then --己方后判，需要考虑最后的判官是否有桃或桃园结义改判（已忽略）
-                            local flag = wizard:hasSkill("huanshi") and "he" or "h"
-                            if getKnownCard(wizard, self.player, "Peach", false, flag) > 0 or getKnownCard(wizard, self.player, "GodSalvation", false, flag) > 0 then return "." end
-                            card_str = self:getCardId("Peach")
-                        elseif finalRetrial == 2 then --对方后判，这个一定要救了……
-                            card_str = self:getCardId("Peach")
-                        end
-                    end
-                end
-            end
-        end
-       -- 鞭尸...
-        if not dying:hasSkills(sgs.masochism_skill) and not hasBuquEffect(dying)
-            and not sgs.GetConfig("EnableHegemony", false)
-            and not (dying:hasSkill("niepan") and dying:getMark("@nirvana") > 0)
-            and not (dying:hasSkill("fuli") and dying:getMark("@laoji") > 0) then
-            local mode = string.lower(self.room:getMode())
-            if mode == "couple" or mode == "fangcheng" or mode == "guandu" or mode == "custom_scenario"
-                or string.find(mode, "mini") or mode == "04_1v3" then
-            elseif mode == "06_3v3"  then
-                if #self.enemies == 1 and self.enemies[1]:isNude() and #self.friends == 3 then
-                    local hasWeakfriend
-                    for _, friend in ipairs(self.friends) do
-                        if self:isWeak(friend) then hasWeakfriend = true break end
-                    end
-                    if not hasWeakfriend then
-                        card_str = self:getCardId("Peach")
-                        if card_str then
-                            self:speak("bianshi", dying:isFemale())
-                            sgs.ai_doNotUpdateIntenion = true
-                        end
-                    end
-                end
-            elseif string.find(mode, "p") and mode >= "03p" and sgs.current_mode_players.renegade == 0 then
-                if (self.role == "lord" or self.role == "loyalist") and sgs.current_mode_players.rebel == 1 and #self.enemies == 1 and self.enemies[1]:isNude() and
-                    self.room:getCurrent():getNextAlive():objectName() ~= self.enemies[1]:objectName() and #self.friends >= 3 then
-                    card_str = self:getCardId("Peach")
-                    if card_str then
-                        self:speak("bianshi", dying:isFemale())
-                        sgs.ai_doNotUpdateIntenion = true
-                    end
-                elseif self.role == "rebel" and sgs.current_mode_players.loyalist == 0 and #self.enemies == 1 and self.enemies[1]:isNude() and
-                    self.room:getCurrent():getNextAlive():objectName() ~= self.enemies[1]:objectName() and #self.friends >= 3 then
-                    local hasWeakfriend
-                    for _, friend in ipairs(self.friends) do
-                        if self:isWeak(friend) then hasWeakfriend = true break end
-                    end
-                    if not hasWeakfriend then
-                        card_str = self:getCardId("Peach")
-                        if card_str then
-                            self:speak("bianshi", dying:isFemale())
-                            sgs.ai_doNotUpdateIntenion = true
-                        end
-                    end
-                end
-            end
-        end
-
-    end
-    if not card_str then return nil end
-    return card_str
+function SmartAI:ableToSave(saver,dying)
+	local current = self.room:getCurrent()
+	if current and current~=saver and current~=dying and current:hasSkill("wansha")
+	and not saver:hasSkills("jiuzhu|chunlao|tenyearchunlao|secondtenyearchunlao|nosjiefan|renxin")
+	then return false end
+	if not saver:hasSkills("jiuzhu|chunlao|tenyearchunlao|secondtenyearchunlao|nosjiefan|renxin")
+	and saver:isCardLimited(dummyCard("peach"),sgs.Card_MethodUse)
+	then return false end
+	return true
 end
 
 function SmartAI:askForSinglePeach(dying)
-    local card_str = self:willUsePeachTo(dying)
-    return card_str or "."
+	if self:needDeath(dying) then return "." end
+	local peach_str
+	function usePeachTo(str)
+		if peach_str then return peach_str end
+		for _,c in ipairs(self:getCard(str or "Peach",true))do
+			if self.player:isProhibited(dying,c) then continue end
+			return c:toString()
+		end
+	end
+	if self.player==dying then
+		peach_str = usePeachTo("Peach,Analeptic")
+		if peach_str and dying:getState()=="robot" and sgs.ai_humanized and math.random()<sgs.turncount*0.1
+		and #self.friends<dying:aliveCount()/2 and #self:getCard("Analeptic,Peach",true)<2 then
+			self.room:getThread():delay(global_delay*2)
+			self:speak("no_peach",dying:isFemale())
+			peach_str = "."
+		end
+		return peach_str or "."
+	elseif sgs.ai_humanized then
+		self.room:getThread():delay(global_delay*math.random(1.5,2.5))
+	end
+	local lord = getLord(self.player)
+	local process = sgs.gameProcess()
+	local cp = self.room:getCurrent()
+	if lord==self.player and self:isWeak() and self:getEnemyNumBySeat(cp,self.player,self.player)>0
+	or self.role=="renegade" and dying~=lord and (cp==self.player or process=="neutral" or sgs.playerRoles.loyalist>=sgs.playerRoles.rebel)
+	or hasBuquEffect(dying) then return "." end
+	if sgs.ai_role[dying:objectName()]=="renegade" then
+		if self.role=="loyalist" or self.role=="renegade" or self.role=="lord" then
+			if sgs.playerRoles.loyalist+sgs.playerRoles.renegade>=sgs.playerRoles.rebel
+			or process=="loyalist" or process=="loyalish" or process=="dilemma" then return "." end
+		end
+		if self.role=="rebel" or self.role=="renegade" then
+			if sgs.playerRoles.rebel+sgs.playerRoles.renegade-1>=sgs.playerRoles.loyalist+1
+			or process=="rebelish" or process=="dilemma" or process=="rebel" then return "." end
+		end
+	end
+	if self:isFriend(dying) then
+		if dying==lord then peach_str = usePeachTo()
+		elseif lord then
+			local pn = self:getCardsNum("Peach")
+			if (self.role=="loyalist" or self.role=="renegade" and dying:aliveCount()>2)
+			and pn<=sgs.ai_NeedPeach[lord:objectName()]
+			or (pn<2 and (sgs.SavageAssaultHasLord and getCardsNum("Slash",lord,self.player)<1
+			or sgs.ArcheryAttackHasLord and getCardsNum("Jink",lord,self.player)<1))
+			then return "." end
+			for _,friend in sgs.list(self.friends_noself)do
+				if self:playerGetRound(friend)<self:playerGetRound(self.player)
+				or not self:ableToSave(friend,dying) then continue end
+				pn = pn+getCardsNum("Peach",friend,self.player)
+			end
+			if pn+dying:getHp()<1 then return "." end
+			if dying~=lord and lord:getHp()<2 and self:isFriend(lord)
+			and self:isEnemy(cp) and cp:canSlash(lord)
+			and getCardsNum("Peach,Analeptic",lord,self.player)<1
+			and #self.friends_noself<=2 and self:slashIsAvailable(cp)
+			and pn<=self:getEnemyNumBySeat(cp,lord,self.player)+1
+			and self:damageIsEffective(cp,nil,lord)
+			then return "." end
+			if lord:getHp()<2 and not hasBuquEffect(lord)
+			and (self:isFriend(lord) or self.role=="renegade")
+			or self:getAllPeachNum()+dying:getHp()>0
+			then peach_str = usePeachTo() end
+		elseif dying:hasFlag("Kurou_toDie") and getCardsNum("Crossbow",dying,self.player)<1
+		or dying:faceUp() and dying:getHp()>=0 and dying:hasSkill("jiushi")
+		or self:doNotSave(dying)
+		then return "." end
+	else --救对方的情形
+		if dying:hasSkill("wuhun") --濒死者有技能“武魂”
+		and self.role~=sgs.ai_role[dying:objectName()] then --可能有救的必要
+			if lord and self.player:aliveCount()>2
+			or sgs.playerRoles.rebel+sgs.playerRoles.renegade>1 then
+				for _,target in ipairs(self:getWuhunRevengeTargets(dying))do --武魂复仇目标
+					if target:getRole()=="lord" then--主公会被武魂带走，真的有必要……
+						local finalRetrial,wizard = self:getFinalRetrial(nil,"wuhun")
+						if finalRetrial==0 --没有判官，需要考虑观星、心战、攻心的结果（已忽略）
+						or finalRetrial==2 --对方后判，这个一定要救了……
+						then peach_str = usePeachTo()
+						elseif finalRetrial==1 then --己方后判，需要考虑最后的判官是否有桃或桃园结义改判
+							local flag = wizard:hasSkill("huanshi") and "he" or "h"
+							if getKnownCard(wizard,self.player,"Peach,GodSalvation",false,flag)>0
+							then return "." else peach_str = usePeachTo() end
+						end
+					end
+				end
+			end
+		elseif sgs.ai_humanized and lord
+		and not dying:hasSkills(sgs.masochism_skill)
+		and not canNiepan(dying) then -- 鞭尸...
+			local mode = string.lower(sgs.getMode)
+			if mode=="06_3v3" and #self.enemies<2 and dying:isNude()
+			and #self.friends>2 and not self:isWeak(self.friends) then
+				peach_str = usePeachTo()
+				if peach_str then
+					self:speak("bianshi",dying:isFemale())
+					sgs.ai_doNotUpdateIntenion = true
+				end
+			elseif string.find(mode,"p") and sgs.playerRoles.renegade<1
+			and mode>="03p" and dying:isNude() and #self.friends>2
+			and #self.enemies<2 and cp:getNextAlive()~=dying then
+				if (self.role=="lord" or self.role=="loyalist")
+				and sgs.playerRoles.rebel==1 then
+					peach_str = usePeachTo()
+					if peach_str then
+						self:speak("bianshi",dying:isFemale())
+						sgs.ai_doNotUpdateIntenion = true
+					end
+				elseif self.role=="rebel"
+				and sgs.playerRoles.loyalist<1
+				and not self:isWeak(self.friends) then
+					peach_str = usePeachTo()
+					if peach_str then
+						self:speak("bianshi",dying:isFemale())
+						sgs.ai_doNotUpdateIntenion = true
+					end
+				end
+			end
+			if sgs.jl_bingfen
+			and math.random()<0.30 then
+				peach_str = usePeachTo()
+				if peach_str and jl_bingfen3 then
+					sgs.JLBFto = self.player
+					self.room:getThread():delay(global_delay*2)
+					self.player:speak(jl_bingfen3[math.random(1,#jl_bingfen3)])
+				end
+			end
+		end
+	end
+	return peach_str or "."
+end
+
+function SmartAI:addHandPile(cards,player)
+	player = player or self.player
+	cards = sgs.QList2Table(type(cards)=="string" and player:getCards(cards) or cards or player:getHandcards())
+	for _,id in sgs.qlist(player:getHandPile())do
+		table.insert(cards,sgs.Sanguosha:getCard(id))
+	end
+	return cards
 end
 
 function SmartAI:getTurnUse()
-    local cards = {}
-    for _ ,c in sgs.qlist(self.player:getHandcards()) do
-        if c:isAvailable(self.player) then table.insert(cards, c) end
-    end
-    for _, id in sgs.qlist(self.player:getPile("wooden_ox")) do
-        local c = sgs.Sanguosha:getCard(id)
-        if c:isAvailable(self.player) then table.insert(cards, c) end
-    end
-    if self.player:hasSkill("taoxi") and self.player:hasFlag("TaoxiRecord") then
-        local taoxi_id = self.player:getTag("TaoxiId"):toInt()
-        if taoxi_id and taoxi_id >= 0 then
-            local taoxi_card = sgs.Sanguosha:getCard(taoxi_id)
-            table.insert(cards, taoxi_card)
-        end
-    end
-
-    local turnUse = {}
-    local slash = sgs.Sanguosha:cloneCard("slash")
-    local slashAvail = 1 + sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_Residue, self.player, slash)
-    self.slashAvail = slashAvail
-    self.predictedRange = self.player:getAttackRange()
-    self.slash_distance_limit = (1 + sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_DistanceLimit, self.player, slash) > 50)
-
-    self.weaponUsed = false
-    self:fillSkillCards(cards)
-    self:sortByUseValue(cards)
-
-    if self.player:hasWeapon("crossbow") or #self.player:property("extra_slash_specific_assignee"):toString():split("+") > 1 then
-        slashAvail = 100
-        self.slashAvail = slashAvail
-    elseif self.player:hasWeapon("vscrossbow") then
-        slashAvail = slashAvail + 3
-        self.slashAvail = slashAvail
-    end
-
-    for _, card in ipairs(cards) do
-        local dummy_use = { isDummy = true }
-
-        local type = card:getTypeId()
-        self["use" .. sgs.ai_type_name[type + 1] .. "Card"](self, card, dummy_use)
-
-        if dummy_use.card then
-            if dummy_use.card:isKindOf("Slash") then
-                if slashAvail > 0 then
-                    slashAvail = slashAvail - 1
-                    table.insert(turnUse, dummy_use.card)
-                elseif dummy_use.card:hasFlag("AIGlobal_KillOff") then table.insert(turnUse, dummy_use.card) end
-            else
-                if self.player:hasFlag("InfinityAttackRange") or self.player:getMark("InfinityAttackRange") > 0 then
-                    self.predictedRange = 10000
-                elseif dummy_use.card:isKindOf("Weapon") then
-                    self.predictedRange = sgs.weapon_range[card:getClassName()]
-                    self.weaponUsed = true
-                else
-                    self.predictedRange = 1
-                end
-                if dummy_use.card:objectName() == "Crossbow" then slashAvail = 100 self.slashAvail = slashAvail end
-                if dummy_use.card:objectName() == "VSCrossbow" then slashAvail = slashAvail + 3 self.slashAvail = slashAvail end
-                table.insert(turnUse, dummy_use.card)
-            end
-        end
-    end
-
-    return turnUse
+	local turnUse = {}
+	function canMethodUse(c)
+		if c:getTypeId()~=1 or c:hasFlag("AIGlobal_KillOff") then return c:isAvailable(self.player) end
+		local cn = c:isKindOf("Slash") and "Slash" or c:getClassName()
+		local n = 0
+		for _,tc in ipairs(turnUse)do
+			if tc:isKindOf(cn) then n = n+1 end
+		end
+		self.player:addHistory(cn,n)
+		local canA = c:isAvailable(self.player)
+		self.player:addHistory(cn,-n)
+		return canA
+	end
+	self.use_to = {}
+	for _,c in ipairs(self:sortByDynamicUsePriority(self:fillSkillCards(self:addHandPile())))do
+		if canMethodUse(c) then
+			if sgs.aiHandCardVisible then
+				local file = io.open("lua/ai/cstring", "r")
+				local _file = file:read("*all")
+				file:close()
+				file = io.open("lua/ai/cstring", "w")
+				if c:isVirtualCard() then file:write(_file.."\n"..c:toString())
+				else file:write(_file.."\n"..c:getFullName(true)) end
+				file:close()
+				--self.room:writeToConsole(c:getFullName(true))
+			end
+			local d = self:aiUseCard(c,dummy(false))
+			if d.card then
+				if d.card~=c and self.player:isCardLimited(d.card,d.card:getHandlingMethod()) then continue end
+				self.use_to[d.card:toString()] = d.to
+				table.insert(turnUse,d.card)
+			elseif c:canRecast() and c:getTypeId()>0 then
+				if self.player:getHandPile():contains(c:getEffectiveId())
+				or self.player:isCardLimited(c,sgs.Card_MethodRecast) then continue end
+				self.use_to[c:toString()] = sgs.SPlayerList()
+				table.insert(turnUse,c)
+			end
+			if #turnUse>9 then break end
+		end
+	end
+	self.toUse = turnUse
+	return turnUse
 end
 
 function SmartAI:activate(use)
-    self:updatePlayers()
-    self:assignKeep(true)
-    self.toUse = self:getTurnUse()
-    self:sortByDynamicUsePriority(self.toUse)
-    for _, card in ipairs(self.toUse) do
-		if not self.player:isCardLimited(card, card:getHandlingMethod())
-			or (card:canRecast() and not self.player:isCardLimited(card, sgs.Card_MethodRecast)) then
-			local type = card:getTypeId()
-			self["use" .. sgs.ai_type_name[type + 1] .. "Card"](self, card, use)
+	if sgs.aiHandCardVisible then
+		local file = io.open("lua/ai/cstring", "r")
+		local _file = file:read("*all")
+		file:close()
+		file = io.open("lua/ai/cstring", "w")
+		file:write(_file.."\nTurnUse：")
+		file:close()
+		--self.room:writeToConsole("TurnUse：")
+	end
+	if #self.toUse<1 then self:getTurnUse() end
+	for _,c in ipairs(self:getTurnUse())do
+		use.to = self.use_to[c:toString()]
+		use.card = c
+		--[[if c:isAvailable(self.player) then
+			if self:aiUseCard(c,use).card then break
+			elseif c:canRecast() then use.card = c break end
+		end--]]
+		break
+	end
+end
 
-			if use:isValid(nil) then
-				self.toUse = nil
-				return
-			end
+function SmartAI:getOverflow(player,isMax)
+	player = player or self.player
+	local m = player:getMaxCards()
+	if player:hasSkill("qiaobian") then m = math.max(self.player:getHandcardNum()-1,m) end
+	if player:hasSkill("keji") and not player:hasFlag("KejiSlashInPlayPhase")
+	or player:hasSkill("zaoyao") then m = self.player:getHandcardNum() end
+	if isMax and m>0 then return m end
+	if player:getPhase()<sgs.Player_Finish and player:hasSkill("yongsi")
+	and not(player:hasSkill("keji") and not player:hasFlag("KejiSlashInPlayPhase"))
+	and not player:hasSkill("conghui") then
+		local kingdom_num = {}
+		for _,ap in sgs.qlist(self.room:getAlivePlayers())do
+			if table.contains(kingdom_num,ap:getKingdom()) then continue end
+			table.insert(kingdom_num,ap:getKingdom())
 		end
-    end
-    self.toUse = nil
+		kingdom_num = #kingdom_num
+		if kingdom_num>0 then
+			if player:getCardCount()>kingdom_num
+			then m = math.min(m,player:getCardCount()-kingdom_num)
+			else m = 0 end
+		end
+	end
+	if isMax then return m end
+	for _,c in ipairs(getKnownCards(player,self.player))do
+		if player:isCardLimited(c,sgs.Card_MethodIgnore)
+		then m = m+1 end
+	end
+	return player:getHandcardNum()-m
 end
 
-function SmartAI:getOverflow(player, getMaxCards)
-    player = player or self.player
-    local kingdom_num = 0
-    if player:hasSkill("yongsi") and player:getPhase() ~= sgs.Player_NotActive and player:getPhase() ~= sgs.Player_Finish
-        and not (player:hasSkill("keji") and not player:hasFlag("KejiSlashInPlayPhase")) and not player:hasSkill("conghui") then
-            local kingdoms = {}
-            for _, ap in sgs.qlist(self.room:getAlivePlayers()) do
-                if not kingdoms[ap:getKingdom()] then
-                    kingdoms[ap:getKingdom()] = true
-                    kingdom_num = kingdom_num + 1
-                end
-            end
-    end
-
-    local MaxCards = 0
-    if player:hasSkill("qiaobian") then MaxCards = math.max(self.player:getHandcardNum() - 1, player:getMaxCards()) end
-    if player:hasSkill("keji") and not player:hasFlag("KejiSlashInPlayPhase") then MaxCards = self.player:getHandcardNum() end
-    if player:hasSkill("zaoyao") then MaxCards = self.player:getHandcardNum() end
-    if getMaxCards and MaxCards > 0 then return MaxCards end
-    MaxCards = player:getMaxCards()
-    if kingdom_num > 0 then
-        if player:getCardCount(true) <= kingdom_num then MaxCards = 0
-        else MaxCards = math.min(player:getMaxCards(), player:getCardCount(true) - kingdom_num)
-        end
-        if getMaxCards then return MaxCards end
-    end
-    if getMaxCards then return player:getMaxCards() end
-
-    return player:getHandcardNum() - MaxCards
-end
-
-function SmartAI:isWeak(player)
-    player = player or self.player
-	
-	if type(player) == "table" then
-		for _,p in ipairs(player) do
-			if self:isWeak(p) then
-				return true
-			end
+function SmartAI:isWeak(player,getAP)
+	if type(player)=="table" then
+		for _,p in ipairs(player)do
+			if self:isWeak(p,getAP)
+			then return true end
 		end
 		return false
 	end
-	
-	local hujia = player:getHujia()
-	if self:hasSkills("dev_nvshen", self:getEnemies(player)) then hujia = 0 end
-	
-    local hcard = player:getHandcardNum()
-    if hasBuquEffect(player) or player:inYinniState() then return false end
-	if player:hasSkill("dev_shanbi") then return false end
-    if player:hasSkills("longhun|newlonghun") and player:getCards("he"):length() > 2 then return false end
-    if player:hasSkill("hunzi") and player:getMark("hunzi") == 0 and player:getHp() + hujia > 1 then return false end
-    if player:hasSkill("mobilehunzi") and player:getMark("mobilehunzi") == 0 and player:getHp() + hujia > 2 then return false end
-	if (player:getHp() + hujia <= 2 and hcard <= 2) or player:getHp() + hujia <= 1 then return true end
-    return false
+	player = player or self.player
+	if hasBuquEffect(player) or player:inYinniState() or player:hasSkill("dev_shanbi")
+	or player:getCardCount()>2 and player:hasSkills("longhun|newlonghun")
+	or player:getHandcardNum()>1 and player:hasSkills("yingba+pinghe")
+	then return false end
+	local hp = player:getHp()
+	if player:getMark("hunzi")<1 and hp>1 and player:hasSkill("hunzi")
+	or player:getMark("mobilehunzi")<1 and hp>2 and player:hasSkill("mobilehunzi")
+	then return false end
+	for _,m in ipairs(player:getMarkNames())do
+		if m:contains("ai_hp") then hp = hp+player:getMark(m) end
+	end
+	if self:hasSkills("dev_nvshen",self:getEnemies(player))
+	then else hp = hp+player:getHujia() end
+	if hp>2 then return false end
+	if getAP~=false then
+		if player==self.player then hp = hp+self:getCardsNum("Analeptic,Peach")
+		else hp = hp+getCardsNum("Analeptic,Peach",player,self.player) end
+	end
+	return hp<=1 or hp<=2 and player:getHandcardNum()+player:getHandPile():length()<=2
 end
 
-function SmartAI:useCardByClassName(card, use)
-    if not card then global_room:writeToConsole(debug.traceback()) return end
-    local class_name = card:getClassName()
-    local use_func = self["useCard" .. class_name]
-
-    if use_func then
-        use_func(self, card, use)
-    end
+function SmartAI:hasWizard(players,onlyharm)
+	local skill = onlyharm and sgs.wizard_harm_skill or sgs.wizard_skill
+	for _,player in sgs.list(players)do
+		if player:hasSkills(skill)
+		then return true end
+	end
 end
 
-function SmartAI:hasWizard(players, onlyharm)
-    local skill
-    if onlyharm then skill = sgs.wizard_harm_skill else skill = sgs.wizard_skill end
-    for _, player in ipairs(players) do
-        if player:hasSkills(skill) then
-            return true
-        end
-    end
+function SmartAI:canRetrial(player,reason)
+	player = player or self.player
+	if player:hasSkill("guidao") and reason~="wuhun" then
+		local blacknum = #self:addHandPile(nil,player)
+		for _,e in sgs.qlist(player:getEquips())do
+			if e:isBlack() then blacknum = blacknum+1 end
+		end
+		if blacknum>0 then return true end
+	end
+	if player:hasSkill("nosguicai") and #self:addHandPile(nil,player)>0
+	or player:hasSkill("jilve") and player:getCardCount()>0 and player:getMark("&bear")>0
+	or player:hasSkill("midao") and player:getPile("rice"):length()>0
+	or player:hasSkill("zhenyi") and player:getMark("@flziwei")>0
+	then return true end
+	for _,sk in ipairs(sgs.getPlayerSkillList(player))do
+		sk = sgs.Sanguosha:getTriggerSkill(sk:objectName())
+		if sk and sk:hasEvent(sgs.AskForRetrial)
+		and player:getCardCount()>0
+		then return true end
+	end
 end
 
-function SmartAI:canRetrial(player, to_retrial, reason)
-    player = player or self.player
-    to_retrial = to_retrial or self.player
-    if player:hasSkill("guidao") and not (reason and reason == "wuhun") then
-        local blackequipnum = 0
-        for _, equip in sgs.qlist(player:getEquips()) do
-            if equip:isBlack() then blackequipnum = blackequipnum + 1 end
-        end
-        if blackequipnum + player:getHandcardNum() > 0 then return true end
-    end
-    if player:hasSkill("guicai") and player:getHandcardNum() > 0 then return true end
-    if player:hasSkill("huanshi") and not player:isNude() then return true end
-    if player:hasSkill("jilve") and player:getHandcardNum() > 0 and player:getMark("&bear") > 0 then return true end
-    return
-end
-
-function SmartAI:getFinalRetrial(player, reason)
-    local maxfriendseat = -1
-    local maxenemyseat = -1
-    local tmpfriend
-    local tmpenemy
-    local wizardf, wizarde
-    player = player or self.room:getCurrent()
-    for _, aplayer in ipairs(self.friends) do
-        if aplayer:hasSkills(sgs.wizard_harm_skill .. "|huanshi") and self:canRetrial(aplayer, player, reason) then
-            tmpfriend = (aplayer:getSeat() - player:getSeat()) % (global_room:alivePlayerCount())
-            if tmpfriend > maxfriendseat then
-                maxfriendseat = tmpfriend
-                wizardf = aplayer
-            end
-        end
-    end
-    for _, aplayer in ipairs(self.enemies) do
-        if aplayer:hasSkills(sgs.wizard_harm_skill .. "|huanshi") and self:canRetrial(aplayer, player, reason) then
-            tmpenemy = (aplayer:getSeat() - player:getSeat()) % (global_room:alivePlayerCount())
-            if tmpenemy > maxenemyseat then
-                maxenemyseat = tmpenemy
-                wizarde = aplayer
-            end
-        end
-    end
-    if maxfriendseat == -1 and maxenemyseat == -1 then return 0, nil
-    elseif maxfriendseat > maxenemyseat then return 1, wizardf
-    else return 2, wizarde end
+function SmartAI:getFinalRetrial(owner,reason)
+	local maxenemyseat,wizardf,players = 0,nil,{}
+	owner = owner or self.room:getCurrent()
+	table.insert(players,owner)
+	local na = owner:getNextAlive()
+	while na:objectName()~=owner:objectName()do
+		table.insert(players,na)
+		na = na:getNextAlive()
+	end
+	for _,ap in sgs.list(players)do
+		if self:canRetrial(ap,reason) then
+			maxenemyseat = self:isFriend(ap) and 1 or 2
+			wizardf = ap
+		end
+	end
+	return maxenemyseat,wizardf
 end
 
 --- Determine that the current judge is worthy retrial
 -- @param judge The JudgeStruct that contains the judge information
 -- @return True if it is needed to retrial
 function SmartAI:needRetrial(judge)
-    local reason = judge.reason
-    local lord = getLord(self.player)
-    local who = judge.who
-    local isFriend = self:isFriend(who)
-    local isGood = judge:isGood()
-    if reason == "lightning" then
-        if who:hasSkills("wuyan|hongyan") then return false end
-
-        if lord and (who:isLord() or (who:isChained() and lord:isChained())) and self:objectiveLevel(lord) <= 3 then
-            if lord:hasArmorEffect("silver_lion") and lord:getHp() >= 2 and self:isGoodChainTarget(lord, self.player, sgs.DamageStruct_Thunder) then return false end
-            return self:damageIsEffective(lord, sgs.DamageStruct_Thunder) and not judge:isGood()
-        end
-
-        if who:hasArmorEffect("silver_lion") and who:getHp() > 1 then return false end
-
-        if self:isFriend(who) then
-            if who:isChained() and self:isGoodChainTarget(who, self.player, sgs.DamageStruct_Thunder, 3) then return false end
-        else
-            if who:isChained() and not self:isGoodChainTarget(who, self.player, sgs.DamageStruct_Thunder, 3) then return judge:isGood() end
-        end
-    end
-
-    if reason == "indulgence" then
-        if who:isSkipped(sgs.Player_Draw) and who:isKongcheng() then
-            if (who:hasSkill("shenfen") and who:getMark("&wrath") >= 6)
-                or (who:hasSkill("kurou") and who:getHp() >= 3)
-                or (who:hasSkill("jixi") and who:getPile("field"):length() > 2)
-                or (who:hasSkill("lihun") and self:isLihunTarget(self:getEnemies(who), 0))
-                or (who:hasSkill("xiongyi") and who:getMark("@arise") > 0) then
-                if self:isFriend(who) then
-                    return not judge:isGood()
-                else
-                    return judge:isGood()
-                end
-            end
-        end
-        if self:isFriend(who) then
-            local drawcardnum = self:ImitateResult_DrawNCards(who, who:getVisibleSkillList(true))
-            if who:getHp() - who:getHandcardNum() >= drawcardnum and self:getOverflow() < 0 then return false end
-            if who:hasSkill("tuxi") and who:getHp() > 2 and self:getOverflow() < 0 then return false end
-            return not judge:isGood()
-        else
-            return judge:isGood()
-        end
-    end
-
-    if reason == "supply_shortage" then
-        if self:isFriend(who) then
-            if self:hasSkills("guidao|tiandu",who) then return false end
-            return not judge:isGood()
-        else
-            return judge:isGood()
-        end
-    end
-
-    if reason == "luoshen" then
-        if self:isFriend(who) then
-            if who:getHandcardNum() > 30 then return false end
-            if self:hasCrossbowEffect(who) or getKnownCard(who, self.player, "Crossbow", false) > 0 then return not judge:isGood() end
-            if self:getOverflow(who) > 1 and self.player:getHandcardNum() < 3 then return false end
-            return not judge:isGood()
-        else
-            return judge:isGood()
-        end
-    end
-
-    if reason == "tuntian" then
-        if not who:hasSkill("zaoxian") and who:getMark("zaoxian") == 0 then return false end
-    end
-
-    if reason == "beige" then return true end
-
-    local callback = sgs.ai_need_retrial_func[reason]
-    if type(callback) == "function" then
-        local need = callback(self, judge, isGood, who, isFriend, lord)
-        if type(need) == "boolean" then
-            return need
-        end
-    elseif type(callback) == "boolean" then
-        return callback
-    end
-    
-    if self:isFriend(who) then
-        return not judge:isGood()
-    elseif self:isEnemy(who) then
-        return judge:isGood()
-    else
-        return false
-    end
+	local lord = getLord(self.player)
+	self.isWeak_judge = false
+	if judge.reason=="lightning" then
+		if lord and (judge.who:getRole()=="lord" or judge.who:isChained() and lord:isChained())
+		and self:objectiveLevel(lord)<=3 then
+			if lord:hasArmorEffect("SilverLion") and lord:getHp()>=2
+			and self:isGoodChainTarget(lord,"T") then return false end
+			return judge:isBad() and self:damageIsEffective(lord,"T")
+		end
+		if judge.who:getHp()>1
+		and judge.who:hasArmorEffect("SilverLion")
+		then return false end
+		if self:isFriend(judge.who) then
+			if judge.who:isChained()
+			and self:isGoodChainTarget(judge.who,"T",nil,3)
+			then return false end
+		else
+			if judge.who:isChained()
+			and not self:isGoodChainTarget(judge.who,"T",nil,3)
+			then return judge:isGood() end
+		end
+	elseif judge.reason=="indulgence" then
+		if judge.who:isKongcheng() and judge.who:isSkipped(sgs.Player_Draw) then
+			if judge.who:hasSkill("shenfen") and judge.who:getMark("&wrath")>=6
+			or judge.who:hasSkill("jixi") and judge.who:getPile("field"):length()>2
+			or judge.who:hasSkill("lihun") and self:isLihunTarget(self:getEnemies(judge.who),0)
+			or judge.who:hasSkill("xiongyi") and judge.who:getMark("@arise")>0
+			or judge.who:hasSkill("kurou") and judge.who:getHp()>=3 then
+				if self:isFriend(judge.who) then return judge:isBad()
+				else return judge:isGood() end
+			end
+		end
+		if self:isFriend(judge.who) then
+			if judge.who:getHp()-judge.who:getHandcardNum()>=self:ImitateResult_DrawNCards(judge.who,judge.who:getVisibleSkillList(true))
+			and self:getOverflow()<0 then return false end
+			if judge.who:hasSkill("tuxi") and judge.who:getHp()>2
+			and self:getOverflow()<0 then return false end
+			return judge:isBad()
+		else return judge:isGood() end
+	elseif judge.reason=="supply_shortage" then
+		if self:isFriend(judge.who) then
+			if self:hasSkills("guidao|tiandu",judge.who)
+			then return false end
+			return judge:isBad()
+		else return judge:isGood() end
+	elseif judge.reason:contains("luoshen") then
+		if self:isFriend(judge.who) then
+			if judge.who:getHandcardNum()>30
+			then return false end
+			if self:hasCrossbowEffect(judge.who)
+			or getKnownCard(judge.who,self.player,"Crossbow",false)>0
+			then return judge:isBad() end
+			if self:getOverflow(judge.who)>1
+			and self.player:getHandcardNum()<3
+			then return false end
+			return judge:isBad()
+		else return judge:isGood() end
+	elseif judge.reason:contains("tuntian") then
+		if not judge.who:hasSkill("zaoxian")
+		and judge.who:getMark("zaoxian")<1
+		then return false end
+	elseif judge.reason:contains("beige")
+	then return true end
+	local callback = sgs.ai_need_retrial_func[judge.reason]
+	if type(callback)=="function" then
+		callback = callback(self,judge,judge:isGood(),judge.who,self:isFriend(judge.who),lord)
+	end
+	if type(callback)=="boolean" then return callback end
+	if self:isFriend(judge.who) then return judge:isBad()
+	elseif self:isEnemy(judge.who) then return judge:isGood()
+	else
+		self.isWeak_judge = true
+		if self:isWeak(judge.who) then return judge:isBad()
+		else return judge:isGood() end
+	end
 end
 
 --- Get the retrial cards with the lowest keep value
 -- @param cards the table that contains all cards can use in retrial skill
 -- @param judge the JudgeStruct that contains the judge information
 -- @return the retrial card id or -1 if not found
-function SmartAI:getRetrialCardId(cards, judge, self_card)
-    if self_card == nil then self_card = true end
-    local can_use = {}
-    local reason = judge.reason
-    local who = judge.who
-
-    local other_suit, hasSpade = {}
-    for _, card in ipairs(cards) do
-        local card_x = sgs.Sanguosha:getEngineCard(card:getEffectiveId())
-        if who:hasSkill("hongyan") and card_x:getSuit() == sgs.Card_Spade then
-            card_x = sgs.Sanguosha:cloneCard(card_x:objectName(), sgs.Card_Heart, card:getNumber())
-        end
-        if reason == "beige" and not isCard("Peach", card_x, self.player) then
-            local damage = self.room:getTag("CurrentDamageStruct"):toDamage()
-            if damage.from then
-                if self:isFriend(damage.from) then
-                    if not self:toTurnOver(damage.from, 0) and judge.card:getSuit() ~= sgs.Card_Spade and card_x:getSuit() == sgs.Card_Spade then
-                        table.insert(can_use, card)
-                        hasSpade = true
-                    elseif (not self_card or self:getOverflow() > 0) and judge.card:getSuit() ~= card_x:getSuit() then
-                        local retr = true
-                        if (judge.card:getSuit() == sgs.Card_Heart and who:isWounded() and self:isFriend(who))
-                            or (judge.card:getSuit() == sgs.Card_Diamond and self:isEnemy(who) and hasManjuanEffect(who))
-                            or (judge.card:getSuit() == sgs.Card_Club and self:needToThrowArmor(damage.from)) then
-                            retr = false
-                        end
-                        if retr
-                            and ((self:isFriend(who) and card_x:getSuit() == sgs.Card_Heart and who:isWounded())
-                                or (card_x:getSuit() == sgs.Card_Diamond and self:isEnemy(who) and hasManjuanEffect(who))
-                                or (card_x:getSuit() == sgs.Card_Diamond and self:isFriend(who) and not hasManjuanEffect(who))
-                                or (card_x:getSuit() == sgs.Card_Club and (self:needToThrowArmor(damage.from) or damage.from:isNude())))
-                                or (judge.card:getSuit() == sgs.Card_Spade and self:toTurnOver(damage.from, 0)) then
-                            table.insert(other_suit, card)
-                        end
-                    end
-                else
-                    if not self:toTurnOver(damage.from, 0) and card_x:getSuit() ~= sgs.Card_Spade and judge.card:getSuit() == sgs.Card_Spade then
-                        table.insert(can_use, card)
-                    end
-                end
-            end
-        elseif self:isFriend(who) and judge:isGood(card_x)
-                and not (self_card and (self:getFinalRetrial() == 2 or self:dontRespondPeachInJudge(judge)) and isCard("Peach", card_x, self.player)) then
-            table.insert(can_use, card)
-        elseif self:isEnemy(who) and not judge:isGood(card_x)
-                and not (self_card and (self:getFinalRetrial() == 2 or self:dontRespondPeachInJudge(judge)) and isCard("Peach", card_x, self.player)) then
-            table.insert(can_use, card)
-        end
-    end
-    if not hasSpade and #other_suit > 0 then table.insertTable(can_use, other_suit) end
-    
-    if reason ~= "lightning" then
-        for _, aplayer in sgs.qlist(self.room:getAllPlayers()) do
-            if aplayer:containsTrick("lightning") then
-                for i, card in ipairs(can_use) do
-                    if card:getSuit() == sgs.Card_Spade and card:getNumber() >= 2 and card:getNumber() <= 9 then
-                        table.remove(can_use, i)
-                        break
-                    end
-                end
-            end
-        end
-    end
-    
-    if next(can_use) then
-        if self:needToThrowArmor() then
-            for _, c in ipairs(can_use) do
-                if c:getEffectiveId() == self.player:getArmor():getEffectiveId() then return c:getEffectiveId() end
-            end
-        end
-        self:sortByKeepValue(can_use)
-        return can_use[1]:getEffectiveId()
-    else
-        return -1
-    end
+function SmartAI:getRetrialCardId(cards,judge,self_card,exchange)
+	local can_use,other_suit,hasSpade = {},{},false
+	for _,c in sgs.list(cards)do
+		local x = CardFilter(c,judge.who)
+		if judge.reason:contains("beige") and not isCard("Peach",c,self.player) then
+			local damage = self.room:getTag("CurrentDamageStruct"):toDamage()
+			if damage.from then
+				if self:isFriend(damage.from) then
+					if not self:toTurnOver(damage.from,0)
+					and judge.card:getSuit()~=0
+					and x:getSuit()==0 then
+						hasSpade = true
+						table.insert(can_use,c)
+					elseif (self_card==false or self:getOverflow()>0)
+					and judge.card:getSuit()~=x:getSuit() then
+						if judge.card:getSuit()==2 and judge.who:isWounded() and self:isFriend(judge.who)
+						or judge.card:getSuit()==3 and self:isEnemy(judge.who) and hasManjuanEffect(judge.who)
+						or judge.card:getSuit()==1 and self:needToThrowArmor(damage.from) then 
+						elseif (self:isFriend(judge.who) and x:getSuit()==2 and judge.who:isWounded()
+						or x:getSuit()==3 and self:isEnemy(judge.who) and hasManjuanEffect(judge.who)
+						or x:getSuit()==3 and self:isFriend(judge.who) and not hasManjuanEffect(judge.who)
+						or x:getSuit()==1 and (self:needToThrowArmor(damage.from) or damage.from:isNude()))
+						or judge.card:getSuit()==1 and self:toTurnOver(damage.from,0)
+						then table.insert(other_suit,c) end
+					end
+				else
+					if not self:toTurnOver(damage.from,0)
+					and x:getSuit()~=0 and judge.card:getSuit()==0
+					then table.insert(can_use,c) end
+				end
+			end
+		elseif (self:isFriend(judge.who) and judge:isGood(x) or self:isEnemy(judge.who) and not judge:isGood(x))
+		and not(self_card~=false and (self:getFinalRetrial(nil,judge.reason)>1 or self:dontRespondPeachInJudge(judge)) and isCard("Peach",c,self.player) and not self:isWeak(self.friends))
+		then table.insert(can_use,c) end
+	end
+	if not hasSpade and #other_suit>0
+	then InsertList(can_use,other_suit) end
+	if judge.reason~="lightning" then
+		for _,ap in sgs.qlist(self.room:getAllPlayers())do
+			if ap:containsTrick("lightning") then
+				for i=#can_use,1,-1 do
+					local dc = CardFilter(can_use[i],ap)
+					if dc:getSuit()==sgs.Card_Spade
+					and dc:getNumber()>=2 and dc:getNumber()<=9
+					then table.remove(can_use,i) break end
+				end
+			end
+		end
+	end
+	if #can_use<1 and exchange then
+		for _,c in sgs.list(cards)do
+			if judge:isGood(CardFilter(c,judge.who))
+			then if judge:isGood() then table.insert(can_use,c) end
+			elseif judge:isBad() then table.insert(can_use,c) end
+			if judge.pattern=="." then table.insert(can_use,c) end
+		end
+	end
+	for _,c in sgs.list(can_use)do
+		local id = c:getEffectiveId()
+		if self:doDisCard(self.player,id)
+		then return id end
+	end
+	if #can_use>0 then
+		self:sortByKeepValue(can_use)
+		return can_use[1]:getEffectiveId()
+	end
+	return -1
 end
 
-function SmartAI:damageIsEffective(to, nature, from)
-    local damageStruct = {}
-    damageStruct.to = to or self.player
-    damageStruct.from = from or self.room:getCurrent()
-    damageStruct.nature = nature or sgs.DamageStruct_Normal
-    return self:damageIsEffective_(damageStruct)
+function CardFilter(cid,owner,place)
+	local gc,tc = cid,nil
+	if type(cid)=="userdata" then cid = cid:getEffectiveId()
+	else gc = sgs.Sanguosha:getCard(cid) end
+	for _,s in ipairs(sgs.getPlayerSkillList(owner))do
+		if s:inherits("FilterSkill") then
+			local cp = global_room:getCardPlace(cid)
+			if cp==sgs.Player_PlaceEquip then break end
+			owner = BeMan(global_room,owner)
+			local co,cl = global_room:getCardOwner(cid),sgs.CardList()
+			global_room:setCardMapping(cid,owner,place or sgs.Player_PlaceJudge)
+			local vas = sgs.Sanguosha:getViewAsSkill(s:objectName())
+			if vas:viewFilter(cl,gc) then
+				cl:append(gc)
+				tc = vas:viewAs(cl)
+				if tc then
+					tc = sgs.Sanguosha:cloneCard(tc)
+					tc:setId(-1)
+					tc:deleteLater()
+				end
+			end
+			global_room:setCardMapping(cid,co,cp)
+			if cl:length()>0 then global_room:filterCards(co or owner,cl,true) end
+		end
+	end
+	return tc or gc
 end
 
-function SmartAI:damageIsEffective_(damageStruct)
-
-    if type(damageStruct) ~= "table" and type(damageStruct) ~= "userdata" then self.room:writeToConsole(debug.traceback()) return end
-    if not damageStruct.to then self.room:writeToConsole(debug.traceback()) return end
-    local to = damageStruct.to
-    local nature = damageStruct.nature or sgs.DamageStruct_Normal
-    local damage = damageStruct.damage or 1
-    local from = damageStruct.from
-    if hasJueqingEffect(from, to) then return true end
-	
-	if getSpecialMark("&tiansuan1", to) > 0 then return false end
-
-    local jinxuandi = self.room:findPlayerBySkillName("wuling")
-    if jinxuandi and jinxuandi:getMark("@fire") > 0 then nature = sgs.DamageStruct_Fire end
-
-    if to:hasSkill("shenjun") and to:getGender() ~= from:getGender() and nature ~= sgs.DamageStruct_Thunder then
-        return false
-    end
-    if to:getMark("@fenyong") > 0 and to:hasSkill("fenyong")  then
-        return false
-    end
-    if to:getMark("&dawu") > 0 and nature ~= sgs.DamageStruct_Thunder then
-        return false
-    end
-    if to:hasSkills("jgyuhuo|shixin") and nature == sgs.DamageStruct_Fire then
-        return false
-    end
-	if to:getMark("&jinxuanmu-Clear") > 0 then return false end
-	if from:hasFlag("tenyearzishou") and from:objectName() ~= to:objectName() then return false end
-	if from:hasFlag("olzishou") and from:objectName() ~= to:objectName() then return false end
-	if from:hasSkill("olchezheng") and from:getPhase() == sgs.Player_Play and not to:inMyAttackRange(from) then return false end
-    if to:hasSkill("mingshi") and from:getEquips():length() - (self.equipsToDec or 0) <= to:getEquips():length() then
-        damage = damage - 1
-        if damage == 0 then return false end
-    end
-    if to:hasSkill("yuce") and not to:isKongcheng() and to:getHp() > 1 then
-        if self:isFriend(to, from) then return false
-        else
-            if from:objectName() ~= self.player:objectName() then
-                if from:getHandcardNum() <= 2 then return false end
-            else
-                if (getKnownCard(to, self.player, "TrickCard", false, "h") + getKnownCard(to, self.player, "EquipCard", false, "h") < to:getHandcardNum()
-                    and getCardsNum("TrickCard", from, self.player) + getCardsNum("EquipCard", from, self.player) - from:getEquips():length() < 1)
-                    or getCardsNum("BasicCard", from, self.player) < 2 then
-                    return false
-                end
-            end
-        end
-    end
-    if to:hasLordSkill("shichou") and to:getMark("xhate") == 1 then
-        for _, p in sgs.qlist(self.room:getOtherPlayers(to)) do
-            if p:getMark("hate_" .. to:objectName()) > 0 and p:getMark("@hate_to") > 0 then return self:damageIsEffective(p, nature, from) end
-        end
-    end
-
-    local DoubleDamage = false
-    if getKnownCard(from, self.player, "TrickCard") > 1
-        or (getKnownCard(from, self.player, "Slash") > 1 and ((getKnownCard(from, self.player, "Crossbow") > 0 or from:hasSkills(sgs.double_slash_skill))))
-        or from:hasSkills(sgs.straight_damage_skill)
-        or from:getHandcardNum() > 5
-        then
-        DoubleDamage = true
-    end
-    if to:hasSkill("shibei") then
-        if to:getMark("shibei") == 0 and damage < to:getHp() then
-            damage = damage - 1
-            if damage == 0 and not DoubleDamage then return false end
-        else damage = damage + 1
-        end
-    end
-
-    for _, callback in ipairs(sgs.ai_damage_effect) do
-        if type(callback) == "function" then
-            local is_effective = callback(self, to, nature, from)
-            if not is_effective then return false end
-        end
-    end
-
-    return true
+function SmartAI:damageIsEffective(to,card_nature,from)
+	local struct = {}
+	struct.to = to or self.player
+	struct.from = from or self.room:getCurrent() or self.player
+	if type(card_nature)=="userdata" then struct.card = card_nature
+	else struct.nature = card_nature end
+	return self:damageStruct(struct)
 end
 
-function SmartAI:getDamagedEffects(to, from, isSlash)
-    from = from or self.room:getCurrent()
-    to = to or self.player
-    if hasJueqingEffect(from, to) then return false end
-    if isSlash and to:hasSkill("sizhan") then return false end
+sgs.card_damage_nature = {}
 
-    if isSlash then
-        if from:hasSkill("nosqianxi") and from:distanceTo(to) == 1 and not self:isFriend(from, to) then
-            return false
-        end
-        if from:hasWeapon("ice_sword") and to:getCards("he"):length() > 1 and not self:isFriend(from, to) then
-            return false
-        end
-    end
-    if to:hasLordSkill("shichou") then
-        return sgs.ai_need_damaged.shichou(self, from, to) == 1
-    end
-
-    if from:objectName() ~= to:objectName() and self:hasHeavySlashDamage(from, nil, to) then return false end
-
-	if to:hasSkill("dev_110") and to:getMark("dev_110_first_time") <= 0 and from:faceUp() and self:isWeak(from) and to:getPhase() == sgs.Player_NotActive then return true end  --据守、放逐什么的再说吧
-
-    if sgs.isGoodHp(to) then
-        for _, askill in sgs.qlist(to:getVisibleSkillList(true)) do
-            local callback = sgs.ai_need_damaged[askill:objectName()]
-            if type(callback) == "function" and callback(self, from, to) then return true end
-        end
-    end
-    return false
+function SmartAI:damageStruct(struct)
+	if type(struct)~="table" and type(struct)~="userdata"
+	or type(struct.to)~="userdata" then self.room:writeToConsole(debug.traceback())
+	elseif self:ajustDamage(struct.from,struct.to,struct.damage,struct.card,struct.nature)>0
+	then return not sgs.ai_humanized or math.random()<0.95 end
 end
 
-local function prohibitUseDirectly(card, player)
-    if player:isCardLimited(card, card:getHandlingMethod()) then return true end
-    if card:isKindOf("Peach") and player:getMark("Global_PreventPeach") > 0 then return true end
-    return false
+function prohibitUseDirectly(card,player)
+	return player:isCardLimited(card,card:getHandlingMethod())
 end
 
-function sgs.getPlayerSkillList(player)
-    local skills = sgs.QList2Table(player:getVisibleSkillList(true))
-    if player:hasSkill("weidi") and not player:isLord() then
-        local lord = player:getRoom():getLord()
-        if lord then
-            for _, skill in sgs.qlist(lord:getVisibleSkillList()) do
-                if skill:isLordSkill() then table.insert(skills, skill) end
-            end
-        end
-    end
-    return skills
+function SmartAI:cardsView(class_name)
+	local card_name = patterns(class_name)
+	if (class_name=="Peach" or class_name=="Analeptic")
+	and global_room:getCurrentDyingPlayer()==self.player
+	then card_name = "peach+analeptic" end
+	local cvs = {}
+	for _,s in ipairs(sgs.getPlayerSkillList(self.player))do
+		local cv = sgs.ai_cardsview_valuable[s:objectName()]
+		if type(cv)=="function" then
+			local vs = sgs.Sanguosha:getViewAsSkill(s:objectName())
+			if vs and vs:isEnabledAtResponse(self.player,card_name) then
+				vs = cv(self,class_name,self.player)
+				if vs then
+					if type(vs)=="table" then
+						for _,c in ipairs(vs)do
+							table.insert(cvs,c)
+						end
+					else
+						table.insert(cvs,vs)
+					end
+				end
+			end
+		end
+		cv = sgs.ai_cardsview[s:objectName()]
+		if type(cv)=="function" then
+			local vs = sgs.Sanguosha:getViewAsSkill(s:objectName())
+			if vs and vs:isEnabledAtResponse(self.player,card_name) then
+				vs = cv(self,class_name,self.player)
+				if vs then
+					if type(vs)=="table" then
+						for _,c in ipairs(vs)do
+							table.insert(cvs,c)
+						end
+					else
+						table.insert(cvs,vs)
+					end
+				end
+			end
+		end
+	end
+	return cvs
 end
 
-local function cardsViewValuable(self, class_name, player)
-    for _, skill in ipairs(sgs.getPlayerSkillList(player)) do
-        local askill = skill:objectName()
-        if player:hasSkill(askill) or player:hasLordSkill(askill) then
-            local callback = sgs.ai_cardsview_valuable[askill]
-            if type(callback) == "function" then
-                local ret = callback(self, class_name, player)
-                if ret then return ret end
-            end
-        end
-    end
+function getSkillViewCard(class_name,card,player,place)
+	for _,s in ipairs(sgs.getPlayerSkillList(player))do
+		local va = sgs.ai_view_as[s:objectName()]
+		if type(va)=="function" then
+			local vs = sgs.Sanguosha:getViewAsSkill(s:objectName())
+			if vs==nil then continue end
+			local card_name = patterns(class_name)
+			if (class_name=="Peach" or class_name=="Analeptic")
+			and global_room:getCurrentDyingPlayer()==player then card_name = "peach+analeptic" end
+			if vs:isEnabledAtResponse(player,card_name) then
+				place = place or global_room:getCardPlace(card:getId())
+				if place==sgs.Player_PlaceSpecial and player:getHandPile():contains(card:getId()) then
+					if sgs.Sanguosha:getCurrentCardUseReason()==sgs.CardUseStruct_CARD_USE_REASON_RESPONSE_USE
+					or sgs.Sanguosha:getCurrentCardUseReason()==sgs.CardUseStruct_CARD_USE_REASON_RESPONSE
+					then place = sgs.Player_PlaceHand end
+				end
+				vs = va(card,player,place,class_name)
+				if vs==nil then continue end
+				vs = sgs.Card_Parse(vs)
+				if vs and vs:isKindOf(class_name)
+				then return vs end
+			end
+		end
+	end
 end
 
-local function cardsView(self, class_name, player)
-    for _, skill in ipairs(sgs.getPlayerSkillList(player)) do
-        local askill = skill:objectName()
-        if player:hasSkill(askill) or player:hasLordSkill(askill) then
-            local callback = sgs.ai_cardsview_valuable[askill]
-            if type(callback) == "function" then
-                local ret = callback(self, class_name, player)
-                if ret then return ret end
-            end
-        end
-    end
-    for _, skill in ipairs(sgs.getPlayerSkillList(player)) do
-        local askill = skill:objectName()
-        if player:hasSkill(askill) or player:hasLordSkill(askill) then
-            local callback = sgs.ai_cardsview[askill]
-            if type(callback) == "function" then
-                local ret = callback(self, class_name, player)
-                if ret then return ret end
-            end
-        end
-    end
+function isCard(class_name,card,player)
+	if type(class_name)~="string" then return end
+	if class_name:contains(",") then
+		for _,cn in ipairs(class_name:split(","))do
+			local c = isCard(cn,card,player)
+			if c then return c end
+		end
+	else
+		if type(card)~="userdata" then card = sgs.Sanguosha:getCard(card) end
+		if card:isKindOf(class_name) then return card end
+		local cf = CardFilter(card,player,sgs.Player_PlaceHand)
+		if cf:isKindOf(class_name) then return card end
+		cf = global_room:getCardOwner(card:getEffectiveId())
+		cf = cf~=player and sgs.Player_PlaceHand
+		return getSkillViewCard(class_name,card,player,cf)
+	end
 end
 
-local function getSkillViewCard(card, class_name, player, card_place)
-    for _, skill in ipairs(sgs.getPlayerSkillList(player)) do
-        local askill = skill:objectName()
-        if player:hasSkill(askill) or player:hasLordSkill(askill) then
-            local callback = sgs.ai_view_as[askill]
-            if type(callback) == "function" then
-                local skill_card_str = callback(card, player, card_place, class_name)
-                if skill_card_str then
-                    local skill_card = sgs.Card_Parse(skill_card_str)
-                    if skill_card:isKindOf(class_name) and not player:isCardLimited(skill_card, skill_card:getHandlingMethod()) then return skill_card_str end
-                end
-            end
-        end
-    end
+function string:isCard(card,player)
+	return isCard(self,card,player)
 end
 
-function isCard(class_name, card, player)
-    if not player or not card then global_room:writeToConsole(debug.traceback()) end
-    if not card:isKindOf(class_name) then
-        local place
-        local id = card:getEffectiveId()
-        if global_room:getCardOwner(id) == nil or global_room:getCardOwner(id):objectName() ~= player:objectName() then place = sgs.Player_PlaceHand
-        else place = global_room:getCardPlace(card:getEffectiveId()) end
-        if getSkillViewCard(card, class_name, player, place) then return true end
-        if player:hasSkills("wushen|olwushen") and card:getSuit() == sgs.Card_Heart and class_name == "Slash" then return true end
-        if player:hasSkills("jinjiu|mobilejinjiu") and card:isKindOf("Analeptic") and class_name == "Slash" then return true end
-		if player:hasFlag("longnu2") and card:isKindOf("TrickCard") and class_name == "ThunderSlash" then return true end
-		if player:hasFlag("longnu1") and card:isRed() and class_name == "FireSlash" then return true end
-		if player:hasSkill("shizhi") and player:getHp() == 1 and card:isKindOf("Jink") and class_name == "Slash" then return true end
-    else
-        if player:hasSkills("wushen|olwushen") and card:getSuit() == sgs.Card_Heart and class_name ~= "Slash" then return false end
-        if player:hasSkills("jinjiu|mobilejinjiu") and class_name == "Analeptic" then return false end
-		if player:hasFlag("longnu2") and card:isKindOf("TrickCard") and class_name ~= "ThunderSlash" then return false end
-		if player:hasFlag("longnu1") and card:isRed() and class_name ~= "FireSlash" then return false end
-		if player:hasSkill("shizhi") and player:getHp() == 1 and card:isKindOf("Jink") and class_name ~= "Slash" then return false end
-        if not prohibitUseDirectly(card, player) then return true end
-    end
-    return false
+function SmartAI:getMaxCard(player,cards)
+	player = player or self.player
+	cards = cards or player:getHandcards()
+	cards = sgs.QList2Table(cards)
+	if #cards<1 then return end
+	local max_card,max_point = nil,0
+	for _,card in ipairs(cards)do
+		if player==self.player and self:isValuableCard(card) then continue end
+		if self.player:canSeeHandcard(player) or card:hasFlag("visible")
+		or card:hasFlag("visible_"..self.player:objectName().."_"..player:objectName()) then
+			local point = card:getNumber()
+			if player:hasSkill("tianbian") and card:getSuit()==sgs.Card_Heart then point = 13 end
+			if point>max_point then max_point = point max_card = card end
+		end
+	end
+	if player==self.player and not max_card then
+		for _,card in ipairs(cards)do
+			local point = card:getNumber()
+			if player:hasSkill("tianbian") and card:getSuit()==sgs.Card_Heart then point = 13 end
+			if point>max_point then max_point = point max_card = card end
+		end
+	end
+	if player~=self.player then return max_card end
+	if max_point>0 then
+		if self.player:hasFlag("AI_XiechanUsing") or player:hasSkills("tianyi|dahe|xianzhen") then
+			for _,card in ipairs(cards)do
+				if card:getNumber()==max_point
+				and not isCard("Slash",card,player)
+				then return card end
+			end
+		end
+		if player:hasSkill("qiaoshui") then
+			for _,card in ipairs(cards)do
+				if card:getNumber()==max_point
+				and not card:isNDTrick()
+				then return card end
+			end
+		end
+	end
+	return max_card
 end
 
-function SmartAI:getMaxCard(player, cards)
-    player = player or self.player
-
-    if player:isKongcheng() then
-        return nil
-    end
-
-    cards = cards or player:getHandcards()
-    local max_card, max_point = nil, 0
-    for _, card in sgs.qlist(cards) do
-        local flag = string.format("%s_%s_%s", "visible", global_room:getCurrent():objectName(), player:objectName())
-        if (player:objectName() == self.player:objectName() and not self:isValuableCard(card)) or card:hasFlag("visible") or card:hasFlag(flag) or
-			(player:objectName() ~= self.player:objectName() and self.player:canSeeHandcard(player))then
-            local point = card:getNumber()
-			if player:hasSkill("tianbian") and card:getSuit() == sgs.Card_Heart then point = 13 end
-            if point > max_point then
-                max_point = point
-                max_card = card
-            end
-        end
-    end
-    if player:objectName() == self.player:objectName() and not max_card then
-        for _, card in sgs.qlist(cards) do
-            local point = card:getNumber()
-			if player:hasSkill("tianbian") and card:getSuit() == sgs.Card_Heart then point = 13 end
-            if point > max_point then
-                max_point = point
-                max_card = card
-            end
-        end
-    end
-
-    if player:objectName() ~= self.player:objectName() then return max_card end
-
-    if (player:hasSkills("tianyi|dahe|xianzhen") or self.player:hasFlag("AI_XiechanUsing")) and max_point > 0 then
-        for _, card in sgs.qlist(cards) do
-            if card:getNumber() == max_point and not isCard("Slash", card, player) then
-                return card
-            end
-        end
-    end
-    if player:hasSkill("qiaoshui") and max_point > 0 then
-        for _, card in sgs.qlist(cards) do
-            if card:getNumber() == max_point and not card:isNDTrick() then
-                return card
-            end
-        end
-    end
-
-    return max_card
-end
-
-function SmartAI:getMinCard(player, cards)
-    player = player or self.player
-
-    if player:isKongcheng() then
-        return nil
-    end
-
-    cards = cards or player:getHandcards()
-    local min_card, min_point = nil, 14
-    for _, card in sgs.qlist(cards) do
-        local flag = string.format("%s_%s_%s", "visible", global_room:getCurrent():objectName(), player:objectName())
-        if player:objectName() == self.player:objectName() or card:hasFlag("visible") or card:hasFlag(flag) or self.player:canSeeHandcard(player) then
-            local point = card:getNumber()
-			if player:hasSkill("tianbian") and card:getSuit() == sgs.Card_Heart then point = 13 end
-            if point < min_point then
-                min_point = point
-                min_card = card
-            end
-        end
-    end
-
-    return min_card
+function SmartAI:getMinCard(player,cards)
+	player = player or self.player
+	cards = cards or player:getHandcards()
+	cards = sgs.QList2Table(cards)
+	if #cards<1 then return end
+	local min_card,min_point = nil,14
+	for _,card in ipairs(cards)do
+		if card:hasFlag("visible") or self.player:canSeeHandcard(player)
+		or card:hasFlag("visible_"..self.player:objectName().."_"..player:objectName()) then
+			local point = card:getNumber()
+			if card:getSuit()==sgs.Card_Heart and player:hasSkill("tianbian") then point = 13 end
+			if point<min_point then min_point = point min_card = card end
+		end
+	end
+	return min_card
 end
 
 function SmartAI:getKnownNum(player)
-    player = player or self.player
-    if not player then
-        return self.player:getHandcardNum()
-    else
-        local cards = player:getHandcards()
-        for _, id in sgs.qlist(player:getPile("wooden_ox")) do
-            cards:append(sgs.Sanguosha:getCard(id))
-        end
-        local known = 0
-        for _, card in sgs.qlist(cards) do
-            local flag=string.format("%s_%s_%s","visible",global_room:getCurrent():objectName(),player:objectName())
-            if card:hasFlag("visible") or card:hasFlag(flag) or (self.player:canSeeHandcard(player) and player:hasCard(card)) then
-                known = known + 1
-            end
-        end
-        if player:hasSkill("taoxi") and player:hasFlag("TaoxiRecord") then
-            local taoxi_id = player:getTag("TaoxiId"):toInt()
-            if taoxi_id and taoxi_id >= 0 then
-                known = known + 1
-            end
-        end
-        return known
-    end
+	if player and player~=self.player
+	then return #getKnownCards(player,self.player)
+	else return #self:addHandPile() end
 end
 
-function getKnownNum(player, anotherplayer)
-    if not player then global_room:writeToConsole(debug.traceback()) return end
-    local cards = player:getHandcards()
-    for _, id in sgs.qlist(player:getPile("wooden_ox")) do
-        cards:append(sgs.Sanguosha:getCard(id))
-    end
-    local known = 0
-    anotherplayer = anotherplayer or global_room:getCurrent()
-    if not anotherplayer then global_room:writeToConsole("cheat?") return 0 end
-    for _, card in sgs.qlist(cards) do
-        local flag=string.format("%s_%s_%s", "visible", anotherplayer:objectName(), player:objectName())
-        if card:hasFlag("visible") or card:hasFlag(flag) or (anotherplayer:canSeeHandcard(player) and player:hasCard(card)) then
-            known = known + 1
-        end
-    end
-    if player:hasSkill("taoxi") and player:hasFlag("TaoxiRecord") then
-        local taoxi_id = player:getTag("TaoxiId"):toInt()
-        if taoxi_id and taoxi_id >= 0 then
-            known = known + 1
-        end
-    end
-    return known
+function getKnownNum(player,ap)
+	return #getKnownCards(player,ap)
 end
 
-function getKnownCard(player, from, class_name, viewas, flags)
-    if not player or (flags and type(flags) ~= "string") then global_room:writeToConsole(debug.traceback()) return 0 end
-    flags = flags or "h"
-    player = findPlayerByObjectName(global_room, player:objectName(), true)
-    local forbid = false
-    if not from and global_room:getCurrent() and player:objectName() == global_room:getCurrent():objectName() then
-        forbid = true
-    end
-    from = from or global_room:getCurrent()
-    local cards = player:getCards(flags)
-    if flags:match("h") then
-        for _, id in sgs.qlist(player:getPile("wooden_ox")) do
-            cards:append(sgs.Sanguosha:getCard(id))
-        end
-        if player:hasSkill("taoxi") and player:hasFlag("TaoxiRecord") then
-            local taoxi_id = player:getTag("TaoxiId"):toInt()
-            if taoxi_id and taoxi_id >= 0 then
-                cards:append(sgs.Sanguosha:getCard(taoxi_id))
-            end
-        end
-    end
-    local known = 0
-    local suits = {["club"] = 1, ["spade"] = 1, ["diamond"] = 1, ["heart"] = 1}
-    for _, card in sgs.qlist(cards) do
-        local flag = string.format("%s_%s_%s", "visible", from:objectName(), player:objectName())
-        if card:hasFlag("visible") or card:hasFlag(flag) or not forbid and player:objectName() == from:objectName() then
-            if (viewas and isCard(class_name, card, player)) or card:isKindOf(class_name)
-                or (suits[class_name] and card:getSuitString() == class_name)
-                or (class_name == "red" and card:isRed()) or (class_name == "black" and card:isBlack())  then
-                known = known + 1
-            end
-		elseif from:canSeeHandcard(player) then
-			known = known + 1
-        end
-    end
-    return known
+function getKnownCard(player,from,class_name,viewas,flags)
+	if type(class_name)~="string" then return 0 end
+	local known = 0
+	if class_name:contains(",") then
+		for _,cn in ipairs(class_name:split(","))do
+			known = known+getKnownCard(player,from,cn,viewas,flags)
+		end
+		return known
+	end
+	local kcs = getKnownCards(player,from,flags)
+	for _,kc in ipairs(kcs)do
+		if kc:isKindOf(class_name) or kc:getColorString()==class_name or kc:getSuitString()==class_name
+		or viewas and isCard(class_name,kc,player) then known = known+1 end
+	end
+	local n = player:getHandcardNum()
+	if #kcs<n/2 and n>2 and known<n/3
+	and not(from or global_room:getCurrent()):hasFlag("Global_Dying")
+	then known = known+1 end
+	return known
 end
 
-function getKnownCardTable(player, from, flag, suit)
+function string:getKnownCard(to,from,viewas,flags)
+	return getKnownCard(player,from,self,viewas,flags)
+end
+
+function getKnownCards(player,from,flags)
+	if type(player)~="userdata" then global_room:writeToConsole(debug.traceback()) return {} end
+	from = from or global_room:getCurrent() or current_self.player
+	if type(flags)~="string" then flags = "&h" end
 	local cards = {}
-	from = from or self.player
-	flag = flag or "h"
-	
-	local flag = string.format("%s_%s_%s", "visible", from:objectName(), player:objectName())
-	for _,c in sgs.qlist(player:getCards(flag)) do
-		if from:canSeeHandcard(player) or c:hasFlag(flag) or c:hasFlag("visible") or player:objectName() == from:objectName() then
-			if suit and c:getSuit() == suit then
-				table.insert(cards, c)
-			elseif not suit then
-				table.insert(cards, c)
+	if flags:contains("h") then
+		for _,h in sgs.qlist(player:getHandcards())do
+			if h:hasFlag("visible") or from:canSeeHandcard(player)
+			or h:hasFlag("visible_"..from:objectName().."_"..player:objectName())
+			then table.insert(cards,h) end
+		end
+		if flags:contains("&") then
+			for _,id in sgs.qlist(player:getHandPile())do
+				if player:pileOpen(player:getPileName(id),from:objectName())
+				then table.insert(cards,sgs.Sanguosha:getCard(id)) end
+			end
+		end
+	end
+	if flags:contains("e") then
+		for _,e in sgs.qlist(player:getEquips())do
+			table.insert(cards,e)
+		end
+	end
+	return cards
+end
+
+function SmartAI:getCard(class_name,islist)
+	if type(class_name)~="string" then return islist and {} end
+	local cardArrs = {}
+	if class_name:contains(",") then
+		sgs.isSplit = 1
+		for _,cn in ipairs(class_name:split(","))do
+			table.insertTable(cardArrs,self:getCard(cn,true))
+		end
+		sgs.isSplit = 0
+		self:sortByUsePriority(cardArrs)
+		return islist and cardArrs or cardArrs[1]
+	end
+	for _,cs in ipairs(self:getGuhuoCard(class_name))do
+		table.insert(cardArrs,sgs.Card_Parse(cs))
+	end
+	for _,cs in ipairs(self:cardsView(class_name))do
+		table.insert(cardArrs,sgs.Card_Parse(cs))
+	end
+	local cards = self.player:getCards("he")
+	local handp = self.player:getHandPile()
+	for _,id in sgs.qlist(handp)do
+		cards:append(sgs.Sanguosha:getCard(id))
+	end
+	for _,c in sgs.qlist(cards)do
+		if c:hasFlag("using") then continue end
+		local cp = self.room:getCardPlace(c:getId())
+		if (c:isKindOf(class_name) or class_name==".")
+		and (cp~=sgs.Player_PlaceSpecial or handp:contains(c:getId()))
+		then table.insert(cardArrs,c)
+		else
+			cp = getSkillViewCard(class_name,c,self.player,cp)
+			if cp then table.insert(cardArrs,cp) end
+		end
+	end
+	for i=#cardArrs,1,-1 do
+		if cardArrs[i]:isKindOf("Jinchantuoqiao")
+		or cardArrs[i]:toString():contains("jinchantuoqiao") then
+			local ids = self.player:handCards()
+			for _,id in sgs.qlist(cardArrs[i]:getSubcards())do
+				if ids:contains(id) then ids:removeOne(id) end
+			end
+			handp = 0
+			for _,id in sgs.qlist(ids)do
+				if sgs.Sanguosha:getCard(id):isKindOf("Jinchantuoqiao") then continue end
+				handp = 1
+				break
+			end
+			if handp==1 then
+				table.remove(cardArrs,i)
+				continue
+			end
+		end
+		if self.player:isLocked(cardArrs[i])
+		then table.remove(cardArrs,i) end
+	end
+	if sgs.isSplit~=1 then self:sortByUsePriority(cardArrs) end
+	return islist and cardArrs or cardArrs[1]
+end
+
+function SmartAI:getCardId(class_name,islist)
+	local cards = self:getCard(class_name,islist)
+	if cards then
+		if islist then
+			local viewArr = {}
+			for _,c in ipairs(cards)do
+				table.insert(viewArr,c:toString())
+			end
+			return viewArr
+		end
+		return cards:toString()
+	end
+end
+
+function SmartAI:getCards(class_name,flags,acards)
+	local cards = {}
+	if type(class_name)~="string" then return cards
+	elseif class_name:contains(",") then
+		for _,cn in ipairs(class_name:split(","))do
+			table.insertTable(cards,self:getCards(cn,flags,acards))
+		end
+		return cards
+	end
+	local haspile = type(flags)~="string"
+	flags = self.player:getCards(haspile and "he" or flags)
+	if acards then
+		flags = acards
+		for _,c in sgs.list(acards)do
+			self.player:addCard(c,sgs.Player_PlaceHand)
+		end
+	elseif haspile then
+		for _,id in sgs.qlist(self.player:getHandPile())do
+			flags:append(sgs.Sanguosha:getCard(id))
+		end
+	end
+	haspile = self.player:getHandPile()
+	for _,c in sgs.list(flags)do
+		if c:hasFlag("using") then continue end
+		local cp = self.room:getCardPlace(c:getId())
+		if (c:isKindOf(class_name) or class_name==".")
+		and (cp~=sgs.Player_PlaceSpecial or haspile:contains(c:getId()))
+		then table.insert(cards,c)
+		else
+			cp = getSkillViewCard(class_name,c,self.player,cp)
+			if cp then table.insert(cards,cp) end
+		end
+	end
+	for _,cs in ipairs(self:cardsView(class_name))do
+		table.insert(cards,sgs.Card_Parse(cs))
+	end
+	if acards then
+		for _,c in sgs.list(acards)do
+			self.player:removeCard(c,sgs.Player_PlaceHand)
+		end
+	end
+	--self.aiUsing = sgs.IntList()
+	for i=#cards,1,-1 do
+		if self.player:isLocked(cards[i]) then table.remove(cards,i) end
+	end
+	return cards
+end
+
+function getCardsNum(class_name,to,from)
+	return getKnownCard(to,from,class_name,true,"he")
+end
+
+function string:getCardsNum(to,from)
+	return getCardsNum(self,to,from)
+end
+
+function SmartAI:getCardsNum(class_name,flag,selfonly)
+	local n = 0
+	if type(class_name)=="table" then
+		for _,class in ipairs(class_name)do
+			n = n+self:getCardsNum(class,flag,selfonly)
+		end
+		return n
+	end
+	if type(class_name)~="string" then return 0 end
+	for _,c in ipairs(self:getCards(class_name,flag))do
+		if ("spear|fuhun"):match(c:getSkillName())
+		then n = n+math.floor(#self:addHandPile()/2)
+		elseif c:getSkillName()=="jiuzhu"
+		then n = math.max(n,math.max(0,math.min(self.player:getCardCount(),self.player:getHp()-1)))
+		elseif c:getSkillName():contains("chunlao")
+		then n = n+self.player:getPile("wine"):length()
+		else n = n+1 end
+	end
+	if selfonly then return n end
+	if class_name:contains("Jink") then
+		if self.player:hasLordSkill("hujia") then
+			for _,liege in sgs.list(self.room:getLieges("wei",self.player))do
+				if self:isFriend(liege) then n = n+getCardsNum("Jink",liege,self.player) end
+			end
+		end
+	elseif class_name:contains("Slash") then
+		if self.player:hasLordSkill("jijiang") then
+			for _,liege in sgs.list(self.room:getLieges("shu",self.player))do
+				if self:isFriend(liege) then n = n+getCardsNum("Slash",liege,self.player) end
+			end
+		end
+	end
+	return n
+end
+
+function SmartAI:getAllPeachNum(player)
+	local pn = 0
+	player = player or self.player
+	local ws = (self.room:getCurrent() or self.player):hasSkill("wansha")
+	for _,friend in ipairs(self:getFriends(player))do
+		local cn = "Peach"
+		if player==friend then cn = "Peach,Analeptic"
+		elseif ws then continue end
+		pn = pn+getCardsNum(cn,friend,self.player)
+	end
+	return pn
+end
+
+function SmartAI:getRestCardsNum(class_name,yuji)
+	sgs.discard_pile = self.room:getDiscardPile()
+	yuji = yuji or self.player
+	local knownnum = 0
+	for _,id in sgs.qlist(sgs.discard_pile)do
+		if sgs.Sanguosha:getCard(id):isKindOf(class_name)
+		then knownnum = knownnum+1 end
+	end
+	for _,ap in sgs.qlist(self.room:getOtherPlayers(yuji))do
+		knownnum = knownnum+getKnownCard(ap,yuji,class_name)
+	end
+	local m = #PatternsCard(class_name,true)
+	return m-knownnum-(sgs.ai_humanized and math.random(0,m/2) or 0)
+end
+
+function SmartAI:hasSuit(suit_strings,include_equip,player)
+	return self:getSuitNum(suit_strings,include_equip,player)>0
+end
+
+function SmartAI:getSuitNum(suit_strings,include_equip,player)
+	player = player or self.player
+	local n,allcards = 0,player:getCards(include_equip and "he" or "h")
+	if player~=self.player then
+		allcards = getKnownCards(player,self.player,include_equip and "he" or "h")
+	end
+	for _,c in sgs.list(allcards)do
+		for _,s in ipairs(suit_strings:split("|"))do
+			if c:getColorString()==s
+			or c:getSuitString()==s
+			then n = n+1 end
+		end
+	end
+	return n
+end
+
+function SmartAI:hasSkill(skill)
+	if type(skill)=="table" then skill = skill.name
+	elseif type(skill)~="string" then skill = skill:objectName() end
+	local gs = sgs.Sanguosha:getSkill(skill)
+	if gs and gs:isLordSkill() then return self.player:hasLordSkill(skill)
+	else return self.player:hasSkill(skill) end
+end
+
+function SmartAI:hasSkills(skill_names,player)
+	player = player or self.player
+	if type(player)=="table" then
+		for _,p in ipairs(player)do
+			if p:hasSkills(skill_names)
+			then return p end
+		end
+	else
+		return player:hasSkills(skill_names)
+	end
+end
+
+sgs.ai_fill_skill = {}
+
+function SmartAI:fillSkillCards(cards)
+	--[[
+	for _,skill in ipairs(sgs.ai_skills)do
+		if (self:hasSkill(skill.name) or self.player:getMark("ViewAsSkill_"..skill.name.."Effect")>0)
+		and sgs.Sanguosha:getViewAsSkill(skill.name):isEnabledAtPlay(self.player) then
+			local gc = skill.getTurnUseCard(self,#cards<1)
+			if type(gc)=="table" then InsertList(cards,gc)
+			elseif gc then table.insert(cards,gc) end
+		end
+	end--]]
+	for _,skill in ipairs(sgs.getPlayerSkillList(self.player))do
+		local fs = sgs.ai_fill_skill[skill:objectName()]
+		if type(fs)=="function" then
+			local vs = sgs.Sanguosha:getViewAsSkill(skill:objectName())
+			if vs==nil or vs:isEnabledAtPlay(self.player) then
+				vs = fs(self,#cards<1)
+				if type(vs)=="userdata"
+				then table.insert(cards,vs)
+				elseif type(vs)=="table" then
+					for _,c in ipairs(vs)do
+						table.insert(cards,c)
+					end
+				end
+			end
+		end
+	end
+	for _,m in ipairs(self.player:getMarkNames())do
+		if self.player:getMark(m)>0 and m:startsWith("ViewAsSkill_") then
+			m = string.gsub(m,"ViewAsSkill_","")
+			m = string.gsub(m,"Effect","")
+			local fs = sgs.ai_fill_skill[m]
+			if type(fs)=="function" then
+				local vs = sgs.Sanguosha:getViewAsSkill(m)
+				if vs==nil or vs:isEnabledAtPlay(self.player) then
+					vs = fs(self,#cards<1)
+					if type(vs)=="userdata"
+					then table.insert(cards,vs)
+					elseif type(vs)=="table" then
+						for _,c in ipairs(vs)do
+							table.insert(cards,c)
+						end
+					end
+				end
 			end
 		end
 	end
 	return cards
 end
 
-function SmartAI:getCardId(class_name, player, acard)
-    player = player or self.player
-    local cards
-    if acard then cards = { acard }
-    else
-        cards = player:getCards("he")
-        for _, key in sgs.list(player:getPileNames()) do
-            for _, id in sgs.qlist(player:getPile(key)) do
-                cards:append(sgs.Sanguosha:getCard(id))
-            end
-        end
-        if player:hasSkill("taoxi") and player:hasFlag("TaoxiRecord") then
-            local taoxi_id = player:getTag("TaoxiId"):toInt()
-            if taoxi_id and taoxi_id >= 0 then
-                cards:append(sgs.Sanguosha:getCard(taoxi_id))
-            end
-        end
-        cards = sgs.QList2Table(cards)
-    end
-    self:sortByUsePriority(cards, player)
-
-    local card_str = cardsViewValuable(self, class_name, player)
-    if card_str then return card_str end
-
-    local guhuo_str = self:getGuhuoCard(class_name, false)
-    if guhuo_str then return guhuo_str end
-
-    local viewArr, cardArr = {}, {}
-
-    for _, card in ipairs(cards) do
-        local viewas, cardid
-        local card_place = self.room:getCardPlace(card:getEffectiveId())
-        viewas = getSkillViewCard(card, class_name, player, card_place)
-
-        local isCard = card:isKindOf(class_name) and not prohibitUseDirectly(card, self.player)
-                        and (card_place ~= sgs.Player_PlaceSpecial or self.player:getPile("wooden_ox"):contains(card:getEffectiveId()))
-        if viewas then
-            table.insert(viewArr, viewas)
-        end
-        if isCard then
-            table.insert(cardArr, card:getEffectiveId())
-        end
-    end
-    if #viewArr > 0 or #cardArr > 0 then
-        local viewas, cardid
-        viewas = #viewArr > 0 and viewArr[1]
-        cardid = #cardArr > 0 and cardArr[1]
-        local viewCard
-        if viewas then viewCard = sgs.Card_Parse(viewas) end
-        return (player:hasSkill("chongzhen") and viewCard and viewCard:getSkillName() == "longdan") and (viewas or cardid) or (cardid or viewas)
-    end
-    return cardsView(self, class_name, player)
-end
-
-function SmartAI:getCard(class_name, player)
-    player = player or self.player
-    local card_id = self:getCardId(class_name, player)
-    if card_id then return sgs.Card_Parse(card_id) end
-end
-
-function SmartAI:getCards(class_name, flag)
-    local player = self.player
-    local room = self.room
-    if flag and type(flag) ~= "string" then room:writeToConsole(debug.traceback()) return {} end
-
-    local private_pile
-    if not flag then private_pile = true end
-    flag = flag or "he"
-    local all_cards = player:getCards(flag)
-    if private_pile then
-        for _, key in sgs.list(player:getPileNames()) do
-            for _, id in sgs.qlist(player:getPile(key)) do
-                all_cards:append(sgs.Sanguosha:getCard(id))
-            end
-        end
-    elseif flag:match("h") then
-        for _, id in sgs.qlist(self.player:getPile("wooden_ox")) do
-            all_cards:append(sgs.Sanguosha:getCard(id))
-        end
-    end
-
-    local cards = {}
-    local card_place, card_str
-
-    card_str = cardsViewValuable(self, class_name, player)
-    if card_str then
-        card_str = sgs.Card_Parse(card_str)
-        table.insert(cards, card_str)
-    end
-
-    for _, card in sgs.qlist(all_cards) do
-        card_place = room:getCardPlace(card:getEffectiveId())
-
-        if card:hasFlag("AI_Using") then
-        elseif class_name == "." and card_place ~= sgs.Player_PlaceSpecial then table.insert(cards, card)
-        elseif card:isKindOf(class_name) and not prohibitUseDirectly(card, player) and card_place ~= sgs.Player_PlaceSpecial then table.insert(cards, card)
-        else
-            card_str = getSkillViewCard(card, class_name, player, card_place)
-            if card_str then
-                card_str = sgs.Card_Parse(card_str)
-                table.insert(cards, card_str)
-            end
-        end
-    end
-
-    card_str = cardsView(self, class_name, player)
-    if card_str then
-        card_str = sgs.Card_Parse(card_str)
-        table.insert(cards, card_str)
-    end
-
-    return cards
-end
-
-function getCardsNum(class_name, player, from)
-    if not player then
-        global_room:writeToConsole(debug.traceback())
-        return 0
-    end
-    local cards = sgs.QList2Table(player:getHandcards())
-    for _, id in sgs.qlist(player:getPile("wooden_ox")) do
-        table.insert(cards, sgs.Sanguosha:getCard(id))
-    end
-    local num = 0
-    local shownum = 0
-    local redpeach = 0
-    local redslash = 0
-    local blackcard = 0
-    local blacknull = 0
-    local equipnull = 0
-    local equipcard = 0
-    local heartslash = 0
-    local heartpeach = 0
-    local spadenull = 0
-    local spadewine = 0
-    local spadecard = 0
-    local diamondcard = 0
-    local clubcard = 0
-    local slashjink = 0
-
-    local forbid = false
-    if not from and global_room:getCurrent() and player:objectName() == global_room:getCurrent():objectName() then
-        forbid = true
-    end
-
-    from = from or global_room:getCurrent()
-
-    if not player then
-        return #getCards(class_name, player)
-    else
-        for _, card in ipairs(cards) do
-            local flag = string.format("%s_%s_%s", "visible", from:objectName(), player:objectName())
-            if card:hasFlag("visible") or card:hasFlag(flag) or (from:canSeeHandcard(player) and player:hasCard(card)) or not forbid and from:objectName() == player:objectName() then
-                shownum = shownum + 1
-                if card:isKindOf(class_name) then
-                    num = num + 1
-                end
-                if card:isKindOf("EquipCard") then
-                    equipcard = equipcard + 1
-                end
-                if card:isKindOf("Slash") or card:isKindOf("Jink") then
-                    slashjink = slashjink + 1
-                end
-                if card:isRed() then
-                    if not card:isKindOf("Slash") then
-                        redslash = redslash + 1
-                    end
-                    if not card:isKindOf("Peach") then
-                        redpeach = redpeach + 1
-                    end
-                end
-                if card:isBlack() then
-                    blackcard = blackcard + 1
-                    if not card:isKindOf("Nullification") then
-                        blacknull = blacknull + 1
-                    end
-                end
-                if card:getSuit() == sgs.Card_Heart then
-                    if not card:isKindOf("Slash") then
-                        heartslash = heartslash + 1
-                    end
-                    if not card:isKindOf("Peach") then
-                        heartpeach = heartpeach + 1
-                    end
-                end
-                if card:getSuit() == sgs.Card_Spade then
-                    if not card:isKindOf("Nullification") then
-                        spadenull = spadenull + 1
-                    end
-                    if not card:isKindOf("Analeptic") then
-                        spadewine = spadewine + 1
-                    end
-                end
-                if card:getSuit() == sgs.Card_Diamond and not card:isKindOf("Slash") then
-                    diamondcard = diamondcard + 1
-                end
-                if card:getSuit() == sgs.Card_Club then
-                    clubcard = clubcard + 1
-                end
-            end
-        end
-    end
-    local ecards = player:getCards("e")
-    for _, card in sgs.qlist(ecards) do
-        equipcard = equipcard + 1
-        if player:getHandcardNum() > player:getHp() then
-            equipnull = equipnull + 1
-        end
-        if card:isRed() then
-            redpeach = redpeach + 1
-            redslash = redslash + 1
-        end
-        if card:getSuit() == sgs.Card_Heart then
-            heartpeach = heartpeach + 1
-        end
-        if card:getSuit() == sgs.Card_Spade then
-            spadecard = spadecard + 1
-        end
-        if card:getSuit() == sgs.Card_Diamond  then
-            diamondcard = diamondcard + 1
-        end
-        if card:getSuit() == sgs.Card_Club then
-            clubcard = clubcard + 1
-        end
-    end
-
-    if class_name == "Slash" then
-        local slashnum
-        if player:hasSkills("wusheng|tenyearwusheng") then
-            slashnum = redslash + num + (player:getHandcardNum() - shownum) * 0.69
-        elseif player:hasSkills("wushen|olwushen") then
-            slashnum = heartslash + num + (player:getHandcardNum() - shownum)*0.5
-        elseif player:hasSkills("longhun|newlonghun") then
-            slashnum = diamondcard + num + (player:getHandcardNum() - shownum)*0.5
-        elseif player:hasSkill("nosgongqi") then
-            slashnum = equipcard + num + (player:getHandcardNum() - shownum)*0.5
-        elseif player:hasSkills("longdan|ollongdan|chixin") or (player:hasSkills("fanghun|olfanghun|mobilefanghun") and player:getMark("&meiying") > 0) then
-            slashnum = slashjink + (player:getHandcardNum() - shownum)*0.72
-        else
-            slashnum = num+(player:getHandcardNum() - shownum)*0.35
-        end
-        return player:hasSkill("wushuang") and slashnum*2 or slashnum
-    elseif class_name == "Jink" then
-        if player:hasSkill("qingguo") then
-            return blackcard + num + (player:getHandcardNum() - shownum)*0.85
-        elseif player:hasSkills("longdan|ollongdan") or (player:hasSkills("fanghun|olfanghun|mobilefanghun") and player:getMark("&meiying") > 0) then
-            return slashjink + (player:getHandcardNum() - shownum)*0.72
-        elseif player:hasSkills("longhun|newlonghun") then
-            return clubcard + num + (player:getHandcardNum() - shownum)*0.65
-        elseif player:hasSkill("kofqingguo") then
-            return num + (player:getHandcardNum() - shownum) * 0.6 + player:getEquips():length()
-        else
-            return num + (player:getHandcardNum() - shownum)*0.6
-        end
-    elseif class_name == "Peach" then
-        if player:hasSkill("jijiu") then
-            return num + redpeach + (player:getHandcardNum() - shownum)*0.6
-        elseif player:hasSkills("longhun|newlonghun") then
-            return num + heartpeach + (player:getHandcardNum() - shownum)*0.5
-        elseif player:hasSkills("chunlao|tenyearchunlao|secondtenyearchunlao") then
-            return num + player:getPile("wine"):length()
-        elseif player:hasSkill("jiuzhu") then
-            return math.max(num, math.max(0, math.min(player:getCardCount(true), player:getHp() - 1)))
-        else
-            return num
-        end
-    elseif class_name == "Analeptic" then
-        if player:hasSkill("jiuchi") then
-            return num + spadewine + (player:getHandcardNum() - shownum)*0.3
-        elseif player:hasSkill("jiushi") then
-            return num + 1
-        else
-            return num
-        end
-    elseif class_name == "Nullification" then
-        if player:hasSkill("kanpo") then
-            return num + blacknull + (player:getHandcardNum() - shownum)*0.5
-        elseif player:hasSkill("yanzheng") then
-            return num + equipnull
-        else
-            return num
-        end
-    else
-        return num
-    end
-end
-
-function SmartAI:getCardsNum(class_name, flag, selfonly)
-    local player = self.player
-    local n = 0
-    if type(class_name) == "table" then
-        for _, each_class in ipairs(class_name) do
-            n = n + self:getCardsNum(each_class, flag, selfonly)
-        end
-        return n
-    end
-    n = #self:getCards(class_name, flag)
-
-    local card_str = cardsView(self, class_name, player)
-    if card_str then
-        card_str = sgs.Card_Parse(card_str)
-        if card_str then
-            if card_str:getSkillName() == "spear" or card_str:getSkillName() == "fuhun" then
-                n = n + math.floor(player:getHandcardNum() / 2) - 1
-            elseif card_str:getSkillName() == "jiuzhu" then
-                n = math.max(n, math.max(0, math.min(player:getCardCount(), player:getHp() - 1)))
-            elseif card_str:getSkillName() == "chunlao" or card_str:getSkillName() == "tenyearchunlao" or card_str:getSkillName() == "secondtenyearchunlao" then
-                n = n + player:getPile("wine"):length() - 1
-            elseif card_str:getSkillName() == "renxin" then
-                n = n + 1
-            end
-        end
-    end
-
-    if selfonly then return n end
-    if class_name == "Jink" then
-        if player:hasLordSkill("hujia") then
-            local lieges = self.room:getLieges("wei", player)
-            for _, liege in sgs.qlist(lieges) do
-                if self:isFriend(liege, player) then
-                    n = n + getCardsNum("Jink", liege, self.player)
-                end
-            end
-        end
-    elseif class_name == "Slash" then
-        if player:hasLordSkill("jijiang") then
-            local lieges = self.room:getLieges("shu", player)
-            for _, liege in sgs.qlist(lieges) do
-                if self:isFriend(liege, player) then
-                n = n + getCardsNum("Slash", liege, self.player)
-                end
-            end
-        end
-    end
-    return n
-end
-
-function SmartAI:getAllPeachNum(player)
-    player = player or self.player
-    local n = 0
-    for _, friend in ipairs(self:getFriends(player)) do
-        local num = self.player:objectName() == friend:objectName() and self:getCardsNum("Peach") or getCardsNum("Peach", friend, self.player)
-        n = n + num
-    end
-    return n
-end
-
-function SmartAI:getRestCardsNum(class_name, yuji)
-    yuji = yuji or self.player
-    local ban = sgs.Sanguosha:getBanPackages()
-    ban = table.concat(ban, "|")
-    sgs.discard_pile = self.room:getDiscardPile()
-    local totalnum = 0
-    local discardnum = 0
-    local knownnum = 0
-    local card
-    for i=1, sgs.Sanguosha:getCardCount() do
-        card = sgs.Sanguosha:getEngineCard(i-1)
-        -- if card:isKindOf(class_name) and not ban:match(card:getPackage()) then totalnum = totalnum+1 end
-        if card:isKindOf(class_name) then totalnum = totalnum + 1 end
-    end
-    for _, card_id in sgs.qlist(sgs.discard_pile) do
-        card = sgs.Sanguosha:getEngineCard(card_id)
-        if card:isKindOf(class_name) then discardnum = discardnum + 1 end
-    end
-    for _, player in sgs.qlist(self.room:getOtherPlayers(yuji)) do
-        knownnum = knownnum + getKnownCard(player, self.player, class_name)
-    end
-    return totalnum - discardnum - knownnum
-end
-
-function SmartAI:hasSuit(suit_strings, include_equip, player)
-    return self:getSuitNum(suit_strings, include_equip, player) > 0
-end
-
-function SmartAI:getSuitNum(suit_strings, include_equip, player)
-    player = player or self.player
-    local n = 0
-    local flag = include_equip and "he" or "h"
-    local allcards
-    if player:objectName() == self.player:objectName() then
-        allcards = sgs.QList2Table(player:getCards(flag))
-    else
-        allcards = include_equip and sgs.QList2Table(player:getEquips()) or {}
-        local handcards = sgs.QList2Table(player:getHandcards())
-        local flag = string.format("%s_%s_%s", "visible", self.player:objectName(), player:objectName())
-        for i = 1, #handcards, 1 do
-            if handcards[i]:hasFlag("visible") or handcards[i]:hasFlag(flag) then
-                table.insert(allcards, handcards[i])
-            end
-        end
-    end
-    for _, card in ipairs(allcards) do
-        for _, suit_string in ipairs(suit_strings:split("|")) do
-            if card:getSuitString() == suit_string
-                or (suit_string == "black" and card:isBlack()) or (suit_string == "red" and card:isRed()) then
-                n = n + 1
-            end
-        end
-    end
-    return n
-end
-
-function SmartAI:hasSkill(skill)
-    local skill_name = skill
-    if type(skill) == "table" then
-        skill_name = skill.name
-    end
-
-    local real_skill = sgs.Sanguosha:getSkill(skill_name)
-    if real_skill and real_skill:isLordSkill() then
-        return self.player:hasLordSkill(skill_name)
-    else
-        return self.player:hasSkill(skill_name)
-    end
-end
-
-function SmartAI:hasSkills(skill_names, player)
-    player = player or self.player
-    if type(player) == "table" then
-        for _, p in ipairs(player) do
-            if p:hasSkills(skill_names) then return true end
-        end
-        return false
-    end
-    if type(skill_names) == "string" then
-        return player:hasSkills(skill_names)
-    end
-    return false
-end
-
-function SmartAI:fillSkillCards(cards)
-    local i = 1
-    while i <= #cards do
-        if prohibitUseDirectly(cards[i], self.player) then
-            table.remove(cards, i)
-        else
-            i = i + 1
-        end
-    end
-    for _, skill in ipairs(sgs.ai_skills) do
-        if self:hasSkill(skill) or self.player:getMark("ViewAsSkill_" .. skill.name .. "Effect") > 0 then
-            local skill_card = skill.getTurnUseCard(self, #cards == 0)
-            if skill_card then table.insert(cards, skill_card) end
-        end
-    end
-end
-
-function SmartAI:useSkillCard(card, use)
-    local name
-    if card:isKindOf("LuaSkillCard") then
-        name = "#" .. card:objectName()
-    else
-        name = card:getClassName()
-    end
-    if sgs.ai_skill_use_func[name] then
-        sgs.ai_skill_use_func[name](card, use, self)
-        if use.to then
-            if not use.to:isEmpty() and sgs.dynamic_value.damage_card[name] then
-                for _, target in sgs.qlist(use.to) do
-                    if self:damageIsEffective(target) then return end
-                end
-                use.card = nil
-            end
-        end
-        return
-    end
-    if self["useCard"..name] then
-        self["useCard"..name](self, card, use)
-    end
-    if use.card then
-        local shit = 0
-        local subcards = use.card:getSubcards()
-        for _,c in sgs.qlist(subcards) do
-            if c:isKindOf("Shit") then
-                shit = shit + 1
-            end
-        end
-        if shit > 0 and shit >= self.player:getHp() then
-            if shit - self.player:getHp() > self:getAllPeachNum() then
-                use.card = nil
-            end
-        end
-    end    
-end
-
-function SmartAI:useBasicCard(card, use)
-    if not card then global_room:writeToConsole(debug.traceback()) return end
-    if self.player:hasSkill("ytchengxiang") and self.player:getHandcardNum() < 8 and card:getNumber() < 7 then return end
-    if not (card:isKindOf("Peach") and self.player:getLostHp() > 1) and self:needBear() then return end
-    if self:needRende() then return end
-    self:useCardByClassName(card, use)
-end
-
-function SmartAI:aoeIsEffective(card, to, source)
-    local players = self.room:getAlivePlayers()
-    players = sgs.QList2Table(players)
-    source = source or self.room:getCurrent()
-
-    if to:hasArmorEffect("vine") then
-        return false
-    end
-    if self.room:isProhibited(self.player, to, card) then
-        return false
-    end
-    if to:isLocked(card) then
-        return false
-    end
-
-    if source:hasSkill("noswuyan") or to:hasSkill("noswuyan") then
-        return false
-    end
-	
-	if to:hasSkill("yinshi") and to:getMark("&dragon_signet") == 0 and to:getMark("&phoenix_signet") == 0 and not to:getEquip(1) and not hasJueqingEffect(source, to) then
-		return false
+function SmartAI:useSkillCard(card,use)
+	local name = card:getClassName()
+	if card:isKindOf("LuaSkillCard")
+	then name = "#"..card:objectName() end
+	local invoke = sgs.ai_skill_use_func[name]
+	if type(invoke)=="function"
+	then invoke(card,use,self)
+	else
+		invoke = self["useCard"..name]
+		if invoke then invoke(self,card,use) end
 	end
-	
-    if (source:hasSkill("wuyan") and to:hasSkill("wuyan")) and not hasJueqingEffect(source, to) then
-        return false
-    end
+	if use.card and use.card:willThrow()
+	and use.card:subcardsLength()>0 then
+		invoke = self.player:getHp()
+		for _,id in sgs.qlist(use.card:getSubcards())do
+			local c = sgs.Sanguosha:getCard(id)
+			if c:isKindOf("Poison") or c:isKindOf("Shit")
+			then invoke = invoke-1 end
+		end
+		if invoke<1 and invoke+self:getAllPeachNum()<1
+		then use.card = nil end
+	end	
+end
 
-    if card:isKindOf("SavageAssault") then
-        if to:hasSkills("huoshou|juxiang|manyi|olzhennan") then
-            return false
-        end
-    end
+function SmartAI:aoeIsEffective(card,to,player)
+	if self:hasHuangenEffect(to) then return end
+	return self:hasTrickEffective(card,to,player)
+end
 
-    if to:getMark("@late") > 0 then
-        return false
-    end
-
-    if to:hasSkill("danlao") and #players > 2 then
-        return false
-    end
-
-    local liuxie = self.room:findPlayerBySkillName("huangen")
-    if liuxie and liuxie:getHp() > 0 and #players > 2 then
-        local friends = self:getFriends(liuxie)
-        self:sort(friends, "defense")
-        local n = math.min(liuxie:getHp(), #friends)
-        if n > 0 then
-            for i = 1, n, 1 do
-                if to:objectName() == friends[i]:objectName() then return false end
-            end
-        end
-    end
-
-    if not self:hasTrickEffective(card, to, source) or not self:damageIsEffective(to, sgs.DamageStruct_Normal, source) then
-        return false
-    end
-    return true
+function SmartAI:hasHuangenEffect(to)
+	for _,lx in sgs.qlist(self.room:findPlayersBySkillName("huangen"))do
+		local friends = self:getFriends(lx)
+		if math.min(lx:getHp(),#friends)>0 then
+			to = to or self.player
+			if type(to)~="table" then to = {to} end
+			for _,p in ipairs(to)do
+				if table.contains(friends,p)
+				then return lx end
+			end
+		end
+	end
 end
 
 function SmartAI:canAvoidAOE(card)
-    if not self:aoeIsEffective(card, self.player) then return true end
-    if card:isKindOf("SavageAssault") then
-        if self:getCardsNum("Slash") > 0 then
-            return true
-        end
-    end
-    if card:isKindOf("ArcheryAttack") then
-        if self:getCardsNum("Jink") > 0 or (self:hasEightDiagramEffect() and self.player:getHp() > 1) then
-            return true
-        end
-    end
-    return false
+	if not self:aoeIsEffective(card,self.player)
+	or card:isKindOf("SavageAssault") and self:getCardsNum("Slash")>0
+	then return true end
+	if card:isKindOf("ArcheryAttack") then
+		if self:getCardsNum("Jink")>0
+		or self.player:getHp()>1 and self.player:hasArmorEffect("EightDiagram")
+		then return true end
+	end
 end
 
-function SmartAI:getDistanceLimit(card, from, to)
-    from = from or self.player
-    if (card:isKindOf("Snatch") or card:isKindOf("SupplyShortage")) and card:getSkillName() ~= "qiaoshui" then
-        return 1 + sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_DistanceLimit, from, card, to)
-    elseif card:isKindOf("Slash") then
-        return from:getAttackRange() + sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_DistanceLimit, from, card, to)
-    end
+function SmartAI:exclude(players,card,from)
+	local excluded = {}
+	for _,p in sgs.list(players)do
+		if (from or self.player):canUse(card,p)
+		then table.insert(excluded,p) end
+	end
+	return excluded
 end
-
-function SmartAI:exclude(players, card, from)
-    from = from or self.player
-    local excluded = {}
-    local range_fix = 0
-
-    if type(players) ~= "table" then players = sgs.QList2Table(players) end
-
-    if card:isVirtualCard() then
-        for _, id in sgs.qlist(card:getSubcards()) do
-            if from:getOffensiveHorse() and from:getOffensiveHorse():getEffectiveId() == id then range_fix = range_fix + 1 end
-        end
-        if card:getSkillName() == "jixi" then range_fix = range_fix + 1 end
-    end
-
-    for _, player in ipairs(players) do
-        if not self.room:isProhibited(from, player, card) then
-            local should_insert = true
-			local limit = self:getDistanceLimit(card, from, player)
-            if limit then
-                should_insert = from:distanceTo(player, range_fix) <= limit
-            end
-            if should_insert then
-                table.insert(excluded, player)
-            end
-        end
-    end
-    return excluded
-end
-
 
 function SmartAI:getJiemingChaofeng(player)
-    local max_x, chaofeng = 0, 0
-    for _, friend in ipairs(self:getFriends(player)) do
-        local x = math.min(friend:getMaxHp(), 5) - friend:getHandcardNum()
-        if x > max_x then
-            max_x = x
-        end
-    end
-    if max_x < 2 then
-        chaofeng = 5 - max_x * 2
-    else
-        chaofeng = (-max_x) * 2
-    end
-    return chaofeng
+	local max_x,chaofeng = 0,0
+	for _,friend in sgs.list(self:getFriends(player))do
+		local x = math.min(friend:getMaxHp(),5)-friend:getHandcardNum()
+		if x>max_x then max_x = x end
+	end
+	if max_x<2 then chaofeng = 5-max_x*2
+	else chaofeng = -max_x*2 end
+	return chaofeng
 end
 
-function SmartAI:getAoeValueTo(card, to, from)
-    local value, sj_num = 0, 0
-    if card:isKindOf("ArcheryAttack") then sj_num = getCardsNum("Jink", to, from) end
-    if card:isKindOf("SavageAssault") then sj_num = getCardsNum("Slash", to, from) end
-
-    if self:aoeIsEffective(card, to, from) then
-        local jink = sgs.Sanguosha:cloneCard("jink")
-        local slash = sgs.Sanguosha:cloneCard("slash")
-        local isLimited
-        if card:isKindOf("ArcheryAttack") and to:isCardLimited(jink, sgs.Card_MethodResponse) then isLimited = true
-        elseif card:isKindOf("SavageAssault") and to:isCardLimited(slash, sgs.Card_MethodResponse) then isLimited = true end
-        if card:isKindOf("SavageAssault") and sgs.card_lack[to:objectName()]["Slash"] == 1
-            or card:isKindOf("ArcheryAttack") and sgs.card_lack[to:objectName()]["Jink"] == 1
-            or sj_num < 1 or isLimited then
-            value = -70
-        else
-            value = -50
-        end
-        value = value + math.min(20, to:getHp() * 5)
-
-        if self:getDamagedEffects(to, from) then value = value + 40 end
-        if self:needToLoseHp(to, from, nil, true) then value = value + 10 end
-
-        if card:isKindOf("ArcheryAttack") then
-            if to:hasSkills("leiji|nosleiji|olleiji") and (sj_num >= 1 or self:hasEightDiagramEffect(to)) and self:findLeijiTarget(to, 50, from) then
-                value = value + 100
-                if self:hasSuit("spade", true, to) then value = value + 150
-                else value = value + to:getHandcardNum()*35
-                end
-            elseif self:hasEightDiagramEffect(to) then
-                value = value + 20
-                if self:getFinalRetrial(to) == 2 then
-                    value = value - 15
-                elseif self:getFinalRetrial(to) == 1 then
-                    value = value + 10
-                end
-            end
-        end
-
-        if card:isKindOf("ArcheryAttack") and sj_num >= 1 then
-            if to:hasSkills("mingzhe|gushou") then value = value + 8 end
-            if to:hasSkill("xiaoguo") then value = value - 4 end
-        elseif card:isKindOf("SavageAssault") and sj_num >= 1 then
-            if to:hasSkill("gushou") then value = value + 8 end
-            if to:hasSkill("xiaoguo") then value = value - 4 end
-        end
-
-        if (to:hasSkills("longdan+chongzhen") or (to:hasSkills("fanghun|olfanghun|mobilefanghun") and to:getMark("&meiying") > 0 and to:hasSkill("chongzhen"))) and
-			self:isEnemy(to) then
-            if card:isKindOf("ArcheryAttack") and getCardsNum("Slash", to, from) >= 1 then
-                value = value + 15
-            elseif card:isKindOf("SavageAssault") and getCardsNum("Jink", to, from) >= 1 then
-                value = value + 15
-            end
-        end
-
-        --xiemu
-        if to:hasSkill("xiemu") and to:getMark("@xiemu_" .. from:getKingdom()) > 0 and card:isBlack() then value = value + 35 end
-
-
-        local wansha = self.room:getCurrent() and self.room:getCurrent():hasSkill("wansha")
-        if wansha and to:getHp() == 1 and (sgs.card_lack[to:objectName()]["Peach"] == 1 or getCardsNum("Peach", to, from) == 0) then
-            value = value - 30
-            if self:isFriend(to) and self:getCardsNum("Peach") >= 1 then
-                value = value + 10
-            end
-        end
-
-        if not from:hasSkill("jueqing") then
-            if self.room:getMode() ~= "06_3v3" and self.room:getMode() ~= "06_XMode" then
-                if to:getHp() == 1 and isLord(from) and sgs.evaluatePlayerRole(to) == "loyalist" and self:getCardsNum("Peach") == 0 then
-                    value = value - from:getCardCount() * 20
-                end
-            end
-
-            if to:getHp() > 1 then
-                if to:hasSkill("quanji") then value = value + 10 end
-                if to:hasSkill("langgu") and self:isEnemy(to, from) then value = value - 15 end
-
-                if to:hasSkill("jianxiong") then
-                    value = value + ((card:isVirtualCard() and card:subcardsLength()*10) or 10)
-                end
-                if to:hasSkills("fenyong+xuehen") and to:getMark("@fenyong") == 0 then
-                    value = value + 30
-                end
-
-                if to:hasSkill("shenfen") and to:hasSkill("kuangbao") then
-                    value = value + math.min(25, to:getMark("&wrath")*5)
-                end
-
-                if to:hasSkill("beifa") and to:getHandcardNum() == 1 and self:needKongcheng(to) then
-                    if sj_num == 1 or getCardsNum("Nullification", to, from) == 1 then
-                        value = value + 20
-                    elseif self:getKnownNum(to) < 1 then
-                        value = value + 5
-                    end
-                end
-
-                if to:hasSkill("tanlan") and self:isEnemy(to) and not from:isKongcheng() then value = value + 10 end
-            end
-        end
-
-    else
-        value = value + 10
-        if to:hasSkill("juxiang") and not card:isVirtualCard() then value = value + 20 end
-        if to:hasSkill("danlao") and self.player:aliveCount() > 2 then value = value + 20 end
-    end
-
-    return value
+function SmartAI:getAoeValueTo(card,to,from)
+	local value,sj_num = 0,0
+	if card:isKindOf("ArcheryAttack") then
+		value = -50
+		sj_num = getCardsNum("Jink",to,self.player)
+		if sj_num<1 or to:isCardLimited(dummyCard("jink"),sgs.Card_MethodResponse)
+		then value = -70 end
+		if to:hasSkills("leiji|nosleiji|olleiji")
+		and (sj_num>=1 or to:hasArmorEffect("EightDiagram"))
+		and self:findLeijiTarget(to,50,self.player) then
+			value = value+100
+			if self:hasSuit("spade",true,to) then value = value+150
+			else value = value+to:getHandcardNum()*35 end
+		elseif to:hasArmorEffect("EightDiagram") then
+			value = value+20
+			if self:getFinalRetrial()==2 then value = value-15
+			elseif self:getFinalRetrial()==1 then value = value+10 end
+		end
+		if sj_num>=1 and to:hasSkills("mingzhe|gushou") then value = value+8 end
+		if sj_num>=1 and to:hasSkill("xiaoguo") then value = value-4 end
+	elseif card:isKindOf("SavageAssault") then
+		value = -50
+		sj_num = getCardsNum("Slash",to,self.player)
+		if sj_num<1 or to:isCardLimited(dummyCard(),sgs.Card_MethodResponse)
+		then value = -70 end
+		if sj_num>=1 and to:hasSkill("gushou") then value = value+8 end
+		if sj_num>=1 and to:hasSkill("xiaoguo") then value = value-4 end
+	end
+	value = value+math.min(20,to:getHp()*5)
+	if self:needToLoseHp(to,from,card,true) then value = value+30 end
+	if to:hasSkill("chongzhen") and self:isEnemy(to)
+	and getCardsNum("Slash,Jink",to,self.player)>=1
+	then value = value+15 end
+	--xiemu
+	if to:hasSkill("xiemu") and to:getMark("@xiemu_"..from:getKingdom())>0 and card:isBlack() then value = value+35 end
+	if to:getHp()<2 and self:getAllPeachNum(to)<1
+	then value = value-30 end
+	if not hasJueqingEffect(from,to) then
+		if sgs.getMode~="06_3v3" and sgs.getMode~="06_XMode" and to:getHp()<2
+		and isLord(from) and sgs.ai_role[to:objectName()]=="loyalist" and self:getCardsNum("Peach")<1
+		then value = value-from:getCardCount()*20 end
+		if to:getHp()>1 then
+			if to:hasSkill("quanji") then value = value+10 end
+			if to:hasSkill("langgu") and self:isEnemy(to) then value = value-15 end
+			if to:hasSkill("jianxiong") then
+				value = value+(card:isVirtualCard() and card:subcardsLength()*10 or 10)
+			end
+			if to:hasSkills("fenyong+xuehen") and to:getMark("@fenyong")<1
+			then value = value+30 end
+			if to:hasSkill("shenfen") and to:hasSkill("kuangbao") then
+				value = value+math.min(25,to:getMark("&wrath")*5)
+			end
+			if to:hasSkill("beifa") and to:getHandcardNum()==1 and self:needKongcheng(to) then
+				if sj_num==1 or getCardsNum("Nullification",to,self.player)==1 then value = value+20
+				elseif self:getKnownNum(to)<1 then value = value+5 end
+			end
+			if to:hasSkill("tanlan") and self:isEnemy(to) and from:getCardCount()>0 then value = value+10 end
+		end
+	end
+	if to:hasSkill("juxiang") and not card:isVirtualCard()
+	or to:hasSkill("danlao") and to:aliveCount()>2
+	or self:hasHuangenEffect(to)
+	then value = value+20 end
+	return value
 end
 
 function getLord(player)
-    if not player then global_room:writeToConsole(debug.traceback()) return end
-
-    if sgs.GetConfig("EnableHegemony", false) then return nil end
-    local room = global_room
-    player = findPlayerByObjectName(room, player:objectName(), true)
-
-    local mode = string.lower(room:getMode())
-    if mode == "06_3v3" then
-        if player:getRole() == "lord" or player:getRole() == "renegade" then return player end
-        if player:getRole() == "loyalist" then return room:getLord() end
-        for _, p in sgs.qlist(room:getAllPlayers()) do
-            if p:getRole() == "renegade" then return p end
-        end
-    end
-    return room:getLord() or player
+	if sgs.GetConfig("EnableHegemony",false) then return end
+	local gl = global_room:getLord()
+	if gl then return gl
+	elseif player:getRole()~="renegade" then
+		for _,p in sgs.list(global_room:getOtherPlayers(player))do
+			if p:getRole()==player:getRole() then return p end
+		end
+	end
+	return player
 end
 
 function isLord(player)
-    return player and getLord(player) and getLord(player):objectName() == player:objectName()
+	return getLord(player)==player
 end
 
-function SmartAI:getAoeValue(card, player)
-    local attacker = player or self.player
-    local good, bad = 0, 0
-    local lord = getLord(self.player)
-
-    local canHelpLord = function()
-        if not lord or self:isEnemy(lord, attacker) then return false end
-        if self.player:hasSkill("qice") and card:isVirtualCard() then return false end
-
-        local peach_num, null_num, slash_num, jink_num = 0, 0, 0, 0
-        if card:isVirtualCard() and card:subcardsLength() > 0 then
-            for _, subcardid in sgs.qlist(card:getSubcards()) do
-                local subcard = sgs.Sanguosha:getCard(subcardid)
-                if isCard("Peach", subcard, attacker) then peach_num = peach_num - 1 end
-                if isCard("Slash", subcard, attacker) then slash_num = slash_num - 1 end
-                if isCard("Jink", subcard, attacker) then jink_num = jink_num - 1 end
-                if isCard("Nullification", subcard, attacker) then null_num = null_num - 1 end
-            end
-        end
-
-        if card:isKindOf("SavageAssault") and lord:hasLordSkill("jijiang") and self.player:getKingdom() == "shu" and
-            self:getCardsNum("Slash") > slash_num then return true end
-
-        if card:isKindOf("ArcheryAttack") and lord:hasLordSkill("hujia") and self.player:getKingdom() == "wei" and
-            self:getCardsNum("Jink") > jink_num then return true end
-
-        if self:getCardsNum("Peach") > peach_num then return true end
-
-        local goodnull, badnull = 0, 0
-        for _, p in sgs.qlist(self.room:getAlivePlayers()) do
-            if self:isFriend(lord, p) then
-                goodnull = goodnull +  getCardsNum("Nullification", p, attacker)
-            else
-                badnull = badnull +  getCardsNum("Nullification", p, attacker)
-            end
-        end
-        return goodnull - null_num - badnull >= 2
-    end
-
-    if card:isKindOf("SavageAssault") then
-        local menghuo = self.room:findPlayerBySkillName("huoshou")
-        attacker = menghuo or attacker
-    end
-
-    local isEffective_F, isEffective_E = 0, 0
-    for _, friend in ipairs(self:getFriendsNoself(attacker)) do
-        good = good + self:getAoeValueTo(card, friend, attacker)
-        if self:aoeIsEffective(card, friend, attacker) then isEffective_F = isEffective_F + 1 end
-    end
-
-    for _, enemy in ipairs(self:getEnemies(attacker)) do
-        bad = bad + self:getAoeValueTo(card, enemy, attacker)
-        if self:aoeIsEffective(card, enemy, attacker) then isEffective_E = isEffective_E + 1 end
-    end
-
-    if isEffective_F == 0 and isEffective_E == 0 then
-        return attacker:hasSkills("jizhi|nosjizhi") and 10 or -100
-    elseif isEffective_E == 0 then
-        return -100
-    end
-    if not sgs.GetConfig("EnableHegemony", false) then
-        if self.role ~= "lord" and sgs.isLordInDanger() and self:aoeIsEffective(card, lord, attacker) and not canHelpLord() and not hasBuquEffect(lord) then
-            if self:isEnemy(lord) then
-                good = good + (lord:getHp() == 1 and 200 or 150)
-                if lord:getHp() <= 2 then
-                    if #self.enemies == 1 then good = good + 150 - lord:getHp() * 50 end
-                    if lord:isKongcheng() then good = good + 150 - lord:getHp() * 50 end
-                end
-            else
-                bad = bad + (lord:getHp() == 1 and 2013 or 250)
-            end
-        end
-    end
-
-    if isEffective_E + isEffective_F > 1 then
-        for _, player in sgs.qlist(self.room:getAlivePlayers()) do
-            if player:hasSkill("huangen") then
-                if self:isFriend(player, attacker) then
-                    if player:getHp() >= #self:getFriendsNoself(attacker) then
-                        good = good + 300
-                    else
-                        good = good + player:getHp() * 50
-                    end
-                elseif self:isEnemy(player, attacker) then
-                    if player:getHp() >= #self:getEnemies(attacker) then
-                        bad = bad + 300
-                    else
-                        bad = bad + player:getHp() * 50
-                    end
-                end
-            end
-        end
-    end
-
-    local enemy_number = 0
-    for _, player in sgs.qlist(self.room:getOtherPlayers(attacker)) do
-        if self:cantbeHurt(player, attacker) and self:aoeIsEffective(card, player, attacker) then
-            if player:hasSkill("wuhun") and not self:isWeak(player) and attacker:getMark("&nightmare") == 0 then
-                if attacker:objectName() == self.player:objectName() and self.role ~= "renegade" and self.role ~= "lord" then
-                elseif attacker:objectName() ~= self.player:objectName() and not (self:isFriend(attacker) and attacker:objectName() == lord:objectName()) then
-                else
-                    bad = bad + 250
-                end
-            else
-                bad = bad + 250
-            end
-        end
-
-        if player:hasSkill("dushi") and not attacker:hasSkill("benghuai") and self:isFriend(attacker) and self:isWeak(player) then bad = bad + 40 end
-
-        if self:aoeIsEffective(card, player, attacker) and not self:isFriend(player, attacker) then enemy_number = enemy_number + 1 end
-    end
-
-    local forbid_start = true
-    if attacker:hasSkills("nosjizhi|jizhi") then
-        forbid_start = false
-        good = good + 51
-    end
-    if attacker:hasSkills("shenfen+kuangbao") then
-        forbid_start = false
-        good = good + 3 * enemy_number
-        if not attacker:hasSkill("wumou") then
-            good = good + 3 * enemy_number
-        end
-        if self.player:getMark("&wrath") > 0 then
-            good = good + enemy_number
-        end
-    end
-    if not sgs.GetConfig("EnableHegemony", false) then
-        if forbid_start and sgs.turncount < 2 and attacker:getSeat() <= 3 and card:isKindOf("SavageAssault") and enemy_number > 0 then
-            if self.role ~= "rebel" then
-                good = good + (isEffective_E > 0 and 50 or 0)
-            else
-                bad = bad + (isEffective_F > 0 and 50 or 0)
-            end
-        end
-        if sgs.current_mode_players["rebel"] == 0 and attacker:getRole() ~= "lord" and sgs.current_mode_players["loyalist"] > 0 and self:isWeak(lord) then
-            bad = bad + 300
-        end
-    end
-    if attacker:hasSkills("jianxiong|luanji|qice|manjuan") then good = good + 2 * enemy_number end
-
-    local xiahou = self.room:findPlayerBySkillName("yanyu")
-    if xiahou and self:isEnemy(xiahou) and xiahou:getMark("YanyuDiscard2") > 0 then bad = bad + 50 end
-
-    return good - bad
-end
-
-function SmartAI:hasTrickEffective(card, to, from)
-    from = from or self.room:getCurrent()
-    to = to or self.player
-	if to:isDead() then return false end
-    if self.room:isProhibited(from, to, card) then return false end
-    if to:getMark("@late") > 0 and not card:isKindOf("DelayedTrick") then return false end
-    if to:getPile("dream"):length() > 0 and to:isLocked(card) then return false end
-	if (card:isKindOf("ArcheryAttack") or card:isKindOf("SavageAssault") or card:isKindOf("Chuqibuyi")) and to:hasArmorEffect("vine") then return false end
-
-    if to:objectName() ~= from:objectName() then
-        if from:hasSkill("noswuyan") or to:hasSkill("noswuyan") then
-            if card:isKindOf("TrickCard") and not card:isKindOf("DelayedTrick") then
-                return false
-            end
-        end
-    end
-
-    if to:hasSkills("wuyan|hongyan|olhongyan") and card:isKindOf("Lightning") then return false end
-
-    if ((from:hasSkill("wuyan") or to:hasSkill("wuyan")) or (to:hasSkill("yinshi") and to:getMark("&dragon_signet") == 0 and to:getMark("&phoenix_signet") == 0 and not to:getEquip(1)))
-	and not hasJueqingEffect(from, to) then
-        if card:isKindOf("TrickCard") and
-            (card:isKindOf("Duel") or card:isKindOf("FireAttack") or card:isKindOf("Drowning")
-            or card:isKindOf("ArcheryAttack") or card:isKindOf("SavageAssault")) then
-            return false
-        end
-    end
-
-    local nature = sgs.DamageStruct_Normal
-    if card:isKindOf("FireAttack") then nature = sgs.DamageStruct_Fire end
-
-    local jinxuandi = self.room:findPlayerBySkillName("wuling")
-    if jinxuandi and jinxuandi:getMark("@fire") > 0 then nature = sgs.DamageStruct_Fire end
-
-    if (card:isKindOf("Duel") or card:isKindOf("FireAttack") or card:isKindOf("ArcheryAttack") or card:isKindOf("SavageAssault")) then
-        self.equipsToDec = sgs.getCardNumAtCertainPlace(card, from, sgs.Player_PlaceEquip)
-        local eff = self:damageIsEffective(to, nature, from)
-        self.equipsToDec = 0
-        if not eff then return false end
-    end
-
-    if to:hasSkill("nosqianxun") and card:isKindOf("Snatch") then return false end
-    if to:hasSkills("nosqianxun|jgjiguan") and card:isKindOf("Indulgence") then return false end
-	if to:hasSkill("tenyearzongshi") and to:getHandcardNum() >= to:getMaxCards() and to:getPhase() == sgs.Player_NotActive then
-		if card:isKindOf("DelayedTrick") then return false end
-		if card:isKindOf("TrickCard") and not card:isBlack() and not card:isRed() then return false end
+function SmartAI:getAoeValue(card,from)
+	local lord,good = getLord(self.player),0
+	from = from or self.player
+	function canHelpLord()
+		local goodnull,kd = 0,{}
+		if card:isVirtualCard() and card:subcardsLength()>0
+		and from==self.player then
+			for _,id in sgs.qlist(card:getSubcards())do
+				if isCard("Nullification",id,from) then goodnull = goodnull-1 end
+			end
+		end
+		if card:isKindOf("SavageAssault") then
+			for _,s in ipairs(sgs.getPlayerSkillList(lord))do
+				if s:objectName():contains("jijiang")
+				or s:objectName():contains("qinwang") and lord:getCardCount()>0
+				then kd["shu"] = "Slash" break end
+			end
+		elseif card:isKindOf("ArcheryAttack") then
+			for _,s in ipairs(sgs.getPlayerSkillList(lord))do
+				if s:objectName():contains("hujia")
+				then kd["wei"] = "Jink" break end
+			end
+		end
+		for _,p in sgs.qlist(self.room:getAlivePlayers())do
+			if self:isFriend(lord,p) then
+				if getCardsNum("Peach",p,self.player)>0 then return true end
+				if kd[p:getKingdom()] and getCardsNum(kd[p:getKingdom()],p,self.player)>0 then return true end
+				goodnull = goodnull+getCardsNum("Nullification",p,self.player)
+			else goodnull = goodnull-getCardsNum("Nullification",p,self.player) end
+		end
+		return goodnull>=2
 	end
-    return true
+	local isEffective_F,isEffective_E,enemy_number = 0,0,0
+	self.aoeTos = self.room:getOtherPlayers(from)
+	for _,p in sgs.qlist(self.aoeTos)do
+		if self:hasTrickEffective(card,p,from) then
+			if self:isFriend(p) then
+				isEffective_F = isEffective_F+1
+				good = good+self:getAoeValueTo(card,p,from)
+				if lord==p and not canHelpLord()
+				and sgs.isLordInDanger() and not hasBuquEffect(p)
+				then good = good-(p:getHp()<2 and 2013 or 250) end
+				if p:hasSkill("dushi") and not from:hasSkill("benghuai")
+				and self:isWeak(p) then good = good-40 end
+			else
+				enemy_number = enemy_number+1
+				if self:isEnemy(p) then
+					isEffective_E = isEffective_E+1
+					good = good-self:getAoeValueTo(card,p,from)
+					if lord==p and not canHelpLord()
+					and sgs.isLordInDanger() and not hasBuquEffect(p) then
+						good = good+300-p:getHp()*100
+						if #self.enemies==1 or p:isKongcheng()
+						then good = good+200 end
+					end
+				end
+			end
+			if self:cantbeHurt(p,from) then
+				if p:hasSkill("wuhun") and not self:isWeak(p) and from:getMark("&nightmare+#"..p:objectName())<1 then
+					if from==self.player and self.role~="renegade" and self.role~="lord"
+					or from~=self.player and not(self:isFriend(from) and from==lord)
+					then else good = good-250 end
+				else good = good-250 end
+			end
+		end
+	end
+	self.aoeTos = nil
+	if from:hasSkills("nosjizhi|jizhi") then good = good+50 end
+	if isEffective_F+isEffective_E<1 then return good
+	elseif isEffective_E<1 then good = good-500 end
+	if from:hasSkills("shenfen+kuangbao") then
+		good = good+3*enemy_number
+		if not from:hasSkill("wumou") then good = good+3*enemy_number end
+		if from:getMark("&wrath")>0 then good = good+enemy_number end
+	end
+	if from:hasSkills("jianxiong|luanji|qice|manjuan") then good = good+2*enemy_number end
+	if from:getMark("AI_fangjian-Clear")>0 then good = good+300 end
+	local xiahou = self.room:findPlayerBySkillName("yanyu")
+	if xiahou and self:isEnemy(xiahou) and xiahou:getMark("YanyuDiscard2")>0 then good = good-50 end
+	return good
 end
 
-function SmartAI:useTrickCard(card, use)
-    if not card then global_room:writeToConsole(debug.traceback()) return end
-    if self.player:hasSkill("ytchengxiang") and self.player:getHandcardNum() < 8 and card:getNumber() < 7 then return end
-    if self:needBear() and not ("amazing_grace|ex_nihilo|snatch|iron_chain|collateral"):match(card:objectName()) then return end
-    if self.player:hasSkill("wumou") and self.player:getMark("&wrath") < 7 then
-        if not (card:isKindOf("AOE") or card:isKindOf("DelayedTrick") or card:isKindOf("IronChain") or card:isKindOf("Drowning"))
-            and not (card:isKindOf("Duel") and self.player:getMark("&wrath") > 0) then return end
-    end
-    if self:needRende() and not card:isKindOf("ExNihilo") then return end
-    if card:isKindOf("AOE") then
-        local others = self.room:getOtherPlayers(self.player)
-        others = sgs.QList2Table(others)
-        local avail = #others
-        local avail_friends = 0
-        for _, other in ipairs(others) do
-            if self.room:isProhibited(self.player, other, card) then
-                avail = avail - 1
-            elseif self:isFriend(other) then
-                avail_friends = avail_friends + 1
-            end
-        end
-        if avail < 1 then return end
-
-        local menghuo = nil
-        if card:isKindOf("SavageAssault") then menghuo = self.room:findPlayerBySkillName("huoshou") end
-        if self.player:hasSkill("noswuyan")
-            or (self.player:hasSkill("wuyan") and not self.player:hasSkill("jueqing")
-                and not (menghuo and (not menghuo:hasSkill("wuyan") or menghuo:hasSkill("jueqing")) and avail > 1)) then
-            if self.player:hasSkill("huangen") and self.player:getHp() > 0 and avail > 1 and avail_friends > 0 then use.card = card else return end
-        end
-
-        if self:hasSkill("luanji") and self.player:isLord() and sgs.turncount < 2 then
-            local Rate = math.random()
-            if Rate > 0.6 then
-                self.player:setFlags("AI_fangjian")
-            end
-        end
-
-        local mode = global_room:getMode()
-        if mode:find("p") and mode >= "04p" then
-            if self.player:isLord() and sgs.turncount < 2 and card:isKindOf("ArcheryAttack") and self:getOverflow() < 1
-                and not self.player:hasFlag("AI_fangjian") then return end
-            if self.role == "loyalist" and sgs.turncount < 2 and card:isKindOf("ArcheryAttack") then return end
-            if self.role == "rebel" and sgs.turncount < 2 and card:isKindOf("SavageAssault") then return end
-        end
-
-        local good = self:getAoeValue(card)
-        if self.player:hasFlag("AI_fangjian") and sgs.turncount < 2 then good = good + 300 end
-        if good > 0 then
-            use.card = card
-        end
-    else
-        self:useCardByClassName(card, use)
-    end
-    if use.to then
-        if not use.to:isEmpty() and sgs.dynamic_value.damage_card[card:getClassName()] then
-            local nature = card:isKindOf("FireAttack") and sgs.DamageStruct_Fire or sgs.DamageStruct_Normal
-            for _, target in sgs.qlist(use.to) do
-                if self:damageIsEffective(target, nature) then return end
-            end
-            use.card = nil
-        end
-    end
+function SmartAI:hasTrickEffective(card,to,from)
+	from = from or self.room:getCurrent() or self.player
+	to = to or self.player
+	if from:isProhibited(to,card)
+	or card:isDamageCard() and self:ajustDamage(from,to,1,card)==0 then return end
+	local use = {card=card,from=from,to=self.aoeTos or sgs.SPlayerList()}
+	if not use.to:contains(to) then use.to:append(to) end
+	for _,sk in ipairs(aiConnect(to))do
+		local tr = sgs.ai_target_revises[sk]
+		if type(tr)=="function"
+		and tr(to,card,self,use)
+		then return end
+	end
+	return true
 end
 
-sgs.weapon_range = {}
-
-function SmartAI:hasEightDiagramEffect(player)
-    player = player or self.player
-    return player:hasArmorEffect("eight_diagram") or player:hasArmorEffect("bazhen")
+function SmartAI:hasEightDiagramEffect(owner)
+	owner = owner or self.player
+	return owner:hasArmorEffect("EightDiagram")
 end
 
 sgs.ai_weapon_value = {}
 
-function SmartAI:evaluateWeapon(card, player, target)
-    player = player or self.player
-    local deltaSelfThreat, inAttackRange = 0
-    local currentRange
-    local enemies = target and { target } or self:getEnemies(player)
-    if not card then return -1
-    else
-        currentRange = sgs.weapon_range[card:getClassName()] or 0
-    end
-    for _, enemy in ipairs(enemies) do
-        if player:distanceTo(enemy) <= currentRange then
-            inAttackRange = true
-            local def = sgs.getDefenseSlash(enemy, self) / 2
-            if def < 0 then def = 6 - def
-            elseif def <= 1 then def = 6
-            else def = 6 / def
-            end
-            deltaSelfThreat = deltaSelfThreat + def
-        end
-    end
-
-    local slash_num = player:objectName() == self.player:objectName() and self:getCardsNum("Slash") or getCardsNum("Slash", player, self.player)
-    local analeptic_num = player:objectName() == self.player:objectName() and self:getCardsNum("Analeptic") or getCardsNum("Analeptic", player, self.player)
-    local peach_num = player:objectName() == self.player:objectName() and self:getCardsNum("Peach") or getCardsNum("Peach", player, self.player)
-    if card:isKindOf("Crossbow") and not player:hasSkills("paoxiao|tenyearpaoxiao|olpaoxiao") and inAttackRange then
-        deltaSelfThreat = deltaSelfThreat + slash_num * 3 - 2
-        if player:hasSkill("kurou") then deltaSelfThreat = deltaSelfThreat + peach_num + analeptic_num + self.player:getHp() end
-        if player:getWeapon() and not self:hasCrossbowEffect(player) and not player:canSlashWithoutCrossbow() and slash_num > 0 then
-            for _, enemy in ipairs(enemies) do
-                if player:distanceTo(enemy) <= currentRange
-                    and (sgs.card_lack[enemy:objectName()]["Jink"] == 1 or slash_num >= enemy:getHp()) then
-                    deltaSelfThreat = deltaSelfThreat + 10
-                end
-            end
-        end
-    end
-    local callback = sgs.ai_weapon_value[card:objectName()]
-    if type(callback) == "function" then
-        deltaSelfThreat = deltaSelfThreat + (callback(self, nil, player) or 0)
-        for _, enemy in ipairs(enemies) do
-            if player:distanceTo(enemy) <= currentRange and callback then
-                local added = sgs.ai_slash_weaponfilter[card:objectName()]
-                if type(added) == "function" and added(self, enemy, player) then deltaSelfThreat = deltaSelfThreat + 1 end
-                deltaSelfThreat = deltaSelfThreat + (callback(self, enemy, player) or 0)
-            end
-        end
-    end
-
-    if player:hasSkill("jijiu") and card:isRed() then deltaSelfThreat = deltaSelfThreat + 0.5 end
-    if player:hasSkills("qixi|guidao") and card:isBlack() then deltaSelfThreat = deltaSelfThreat + 0.5 end
-
-    return deltaSelfThreat, inAttackRange
+function SmartAI:evaluateWeapon(card,owner,target)
+	if type(card)~="userdata" or not card:isKindOf("Weapon") then return -1 end
+	local currentRange = sgs.weapon_range[card:getClassName()] or 1
+	owner = owner or self.player
+	local deltaSelfThreat,inAttackRange = 0,false
+	local w_enemies = target and {target} or self:getEnemies(owner)
+	self:sort(w_enemies)
+	for i,enemy in ipairs(w_enemies)do
+		if owner:distanceTo(enemy)<=currentRange then
+			local w_def = self:getDefenseSlash(enemy)/2
+			if w_def<0 then w_def = 6-w_def
+			elseif w_def<=1 then w_def = 6
+			else w_def = 6/w_def end
+			deltaSelfThreat = deltaSelfThreat+w_def+#w_enemies-i
+			inAttackRange = true
+		end
+	end
+	if inAttackRange and card:isKindOf("Crossbow") then
+		local w_slash_num = getCardsNum("Slash",owner,self.player)
+		deltaSelfThreat = deltaSelfThreat+w_slash_num*2
+		if owner:hasSkill("kurou") then deltaSelfThreat = deltaSelfThreat+getCardsNum("Peach,Analeptic",owner,self.player)+self.player:getHp() end
+		if w_slash_num>0 and owner:getWeapon() and not self:hasCrossbowEffect(owner) then
+			for _,enemy in ipairs(w_enemies)do
+				if owner:distanceTo(enemy)<=currentRange
+				and (w_slash_num>1 or getCardsNum("Jink",enemy,self.player)<1)
+				then deltaSelfThreat = deltaSelfThreat+5 end
+			end
+		end
+	end
+	local w_callback = sgs.ai_weapon_value[card:objectName()]
+	if type(w_callback)=="function" then
+		deltaSelfThreat = deltaSelfThreat+(w_callback(self,nil,owner) or 0)
+		for _,enemy in ipairs(w_enemies)do
+			if owner:distanceTo(enemy)<=currentRange then
+				local added = sgs.ai_slash_weaponfilter[card:objectName()]
+				if type(added)=="function" and added(self,enemy,owner) then deltaSelfThreat = deltaSelfThreat+1 end
+				deltaSelfThreat = deltaSelfThreat+(w_callback(self,enemy,owner) or 0)
+			end
+		end
+	end
+	if owner:hasSkill("jijiu") and card:isRed() then deltaSelfThreat = deltaSelfThreat+0.5 end
+	if owner:hasSkills("qixi|guidao") and card:isBlack() then deltaSelfThreat = deltaSelfThreat+0.5 end
+	return deltaSelfThreat,inAttackRange
 end
 
 sgs.ai_armor_value = {}
 
-function SmartAI:evaluateArmor(card, player)
-    player = player or self.player
-    local ecard = card or player:getArmor()
-    if not ecard then return 0 end
-
-    local value = 0
-    if player:hasSkill("jijiu") and ecard:isRed() then value = value + 0.5 end
-    if player:hasSkills("qixi|guidao") and ecard:isBlack() then value = value + 0.5 end
-    for _, askill in sgs.qlist(player:getVisibleSkillList(true)) do
-        local callback = sgs.ai_armor_value[askill:objectName()]
-        if type(callback) == "function" then
-            return value + (callback(ecard, player, self) or 0)
-        end
-    end
-    local callback = sgs.ai_armor_value[ecard:objectName()]
-    if type(callback) == "function" then
-        return value + (callback(player, self) or 0)
-    end
-    return value + 0.5
+function SmartAI:evaluateArmor(card,owner)
+	owner = owner or self.player
+	if type(card)=="number" then card = sgs.Sanguosha:getCard(card)
+	else card = card or owner:getArmor() end
+	local a_value = 0
+	for _,as in sgs.qlist(owner:getVisibleSkillList(true))do
+		local cb = sgs.ai_armor_value[as:objectName()]
+		if type(cb)=="function" then a_value = a_value+(cb(owner,self,card) or 0)
+		elseif type(cb)=="number" then a_value = a_value+cb end
+	end
+	if card then
+		a_value = a_value+0.1
+		if card:isRed() then
+			if owner:hasSkill("jijiu") then a_value = a_value+0.5 end
+		elseif card:isBlack() then
+			if owner:hasSkills("qixi|guidao") then a_value = a_value+0.5 end
+		end
+		local cb = sgs.ai_armor_value[card:objectName()]
+		if type(cb)=="function" then a_value = a_value+(cb(owner,self,card) or 0)
+		elseif type(cb)=="number" then a_value = a_value+cb end
+	end
+	return a_value
 end
 
-function SmartAI:getSameEquip(card, player)
-    player = player or self.player
-    if not card then return end
-    if card:isKindOf("Weapon") then return player:getWeapon()
-    elseif card:isKindOf("Armor") then return player:getArmor()
-    elseif card:isKindOf("DefensiveHorse") then return player:getDefensiveHorse()
-    elseif card:isKindOf("OffensiveHorse") then return player:getOffensiveHorse()
-    elseif card:isKindOf("Treasure") then return player:getTreasure()
-    end
+function SmartAI:getSameEquip(card,owner)
+	if card and card:isKindOf("EquipCard") then
+		owner = owner or self.player
+		return owner:getEquip(card:getRealCard():toEquipCard():location())
+	end
 end
 
-function SmartAI:useEquipCard(card, use)
-    if not card then global_room:writeToConsole(debug.traceback()) return end
-	if not self.player:canUse(card) then return end
-    if self.player:hasSkill("ytchengxiang") and self.player:getHandcardNum() < 8 and card:getNumber() < 7 and self:getSameEquip(card) then return end
-    if self:hasSkills("kofxiaoji|xiaoji") and self:evaluateArmor(card) > -5 then
-        use.card = card
-        return
-    end
-    if self.player:hasSkills(sgs.lose_equip_skill) and self:evaluateArmor(card) > -5 and #self.enemies > 1 then
-        use.card = card
-        return
-    end
-    if self.player:getHandcardNum() == 1 and self:needKongcheng() and self:evaluateArmor(card) > -5 then
-        use.card = card
-        return
-    end
-    local same = self:getSameEquip(card)
-    local zzzh, isfriend_zzzh, isenemy_zzzh = self.room:findPlayerBySkillName("guzheng")
-    if zzzh then
-        if self:isFriend(zzzh) then isfriend_zzzh = true
-        else isenemy_zzzh = true
-        end
-    end
-    if same then
-        if (self:hasSkill("nosgongqi") and self:slashIsAvailable())
-            or (self.player:hasSkill("nosrende") and self:findFriendsByType(sgs.Friend_Draw))
-            or (self.player:hasSkill("rende") and not self.player:hasUsed("RendeCard") and self:findFriendsByType(sgs.Friend_Draw))
-            or (self.player:hasSkills("yongsi|renjie") and self:getOverflow() < 2)
-            or (self.player:hasSkills("qixi|duanliang|yinling") and (card:isBlack() or same:isBlack()))
-            or (self.player:hasSkills("guose|longhun") and (card:getSuit() == sgs.Card_Diamond or same:getSuit() == sgs.Card_Diamond))
-            or (self.player:hasSkill("jijiu") and (card:isRed() or same:isRed()))
-            or (self.player:hasSkill("guidao") and same:isBlack() and card:isRed())
-            or self.player:hasSkill("junxing")
-            or isfriend_zzzh
-            then return end
-    end
-    local canUseSlash = self:getCardId("Slash") and self:slashIsAvailable(self.player)
-    self:useCardByClassName(card, use)
-    if use.card then return end
-    if card:isKindOf("Weapon") then
-        if self:needBear() then return end
-        if self.player:hasSkill("jiehuo") and self.player:getMark("jiehuo") < 0 and card:isRed() then return end
-        if self.player:hasSkill("zhulou") and same then return end
-        if self.player:hasSkill("taichen") and same then
-            local dummy_use = { isDummy = true }
-            self:useSkillCard(sgs.Card_Parse("@TaichenCard=" .. same:getEffectiveId()), dummy_use)
-            if dummy_use.card then return end
-        end
-        if same and self.player:hasSkill("qiangxi") and not self.player:hasUsed("QiangxiCard") then
-            local dummy_use = { isDummy = true }
-            self:useSkillCard(sgs.Card_Parse("@QiangxiCard=" .. same:getEffectiveId()), dummy_use)
-            if dummy_use.card and dummy_use.card:getSubcards():length() == 1 then return end
-        end
-        if self.player:hasSkill("nosrende") or (self.player:hasSkill("rende") and not self.player:hasUsed("RendeCard")) then
-            for _, friend in ipairs(self.friends_noself) do
-                if not friend:getWeapon() then return end
-            end
-        end
-        if self:hasSkills("paoxiao|tenyearpaoxiao|olpaoxiao|nosfuhun", self.player) and card:isKindOf("Crossbow") then return end
-        if not use.to and not self:needKongcheng() and not self:hasSkills(sgs.lose_equip_skill) and self:getOverflow() <= (canUseSlash and self.slashAvail or 0)
-            and not canUseSlash and not card:isKindOf("Crossbow") and not card:isKindOf("VSCrossbow") then return end
-        -- if (not use.to) and self.player:getWeapon() and not self:hasSkills(sgs.lose_equip_skill) then return end
-        if (self.player:hasSkill("zhiheng") or self.player:hasSkill("jilve") and self.player:getMark("&bear") > 0)
-            and not self.player:hasUsed("ZhihengCard") and self.player:getWeapon() and not card:isKindOf("Crossbow") then return end
-        if not self:needKongcheng() and self.player:getHandcardNum() <= self.player:getHp() - 2 then return end
-        if not self.player:getWeapon() or self:evaluateWeapon(card) > self:evaluateWeapon(self.player:getWeapon()) then
-            use.card = card
-        end
-    elseif card:isKindOf("Armor") then
-        if self:needBear() and self.player:getLostHp() == 0 then return end
-        local lion = self:getCard("SilverLion")
-        if lion and self.player:isWounded() and not self.player:hasArmorEffect("silver_lion") and not card:isKindOf("SilverLion")
-            and not (self:hasSkills("bazhen|yizhong") and not self.player:getArmor()) then
-            use.card = lion
-            return
-        end
-        if (self.player:hasSkill("nosrende") or (self.player:hasSkill("rende") and not self.player:hasUsed("RendeCard"))) and self:evaluateArmor(card) < 4 then
-            for _, friend in ipairs(self.friends_noself) do
-                if not friend:getArmor() then return end
-            end
-        end
-        if self:evaluateArmor(card) > self:evaluateArmor() or isenemy_zzzh and self:getOverflow() > 0 then use.card = card end
-        return
-    elseif self:needBear() then return
-    elseif card:isKindOf("OffensiveHorse") then
-        if self.player:hasSkill("jiehuo") and self.player:getMark("jiehuo") < 0 and card:isRed() then return end
-        if (self.player:hasSkill("nosrende") or (self.player:hasSkill("rende") and not self.player:hasUsed("RendeCard"))) then
-            for _,friend in ipairs(self.friends_noself) do
-                if not friend:getOffensiveHorse() then return end
-            end
-            use.card = card
-            return
-        else
-            if not self:hasSkills(sgs.lose_equip_skill) and self:getOverflow() <= 0 and not (canUseSlash or self:getCardId("Snatch")) then
-                return
-            else
-                if self.lua_ai:useCard(card) then
-                    use.card = card
-                    return
-                end
-            end
-        end
-    elseif card:isKindOf("DefensiveHorse") then
-        local tiaoxin = true
-        if self.player:hasSkill("tiaoxin") then
-            local dummy_use = { isDummy = true, defHorse = true }
-            self:useSkillCard(sgs.Card_Parse("@TiaoxinCard=."), dummy_use)
-            if not dummy_use.card then tiaoxin = false end
-        end
-        if tiaoxin and self.lua_ai:useCard(card) then
-            use.card = card
-        end
-    elseif card:isKindOf("Treasure") then
-        if not card:isKindOf("WoodenOx") and not self.player:getTreasure()then
-            for _, friend in ipairs(self.friends) do
-                if (friend:getTreasure() and friend:getPile("wooden_ox"):length() > 1) then
-                    return
-                end
-            end
-        end
-        if not self.player:getTreasure() then
-            use.card = card
-        end
-    elseif self.lua_ai:useCard(card) then
-        use.card = card
-    end
+function SmartAI:damageMinusHp(enemy,type)
+	if not enemy then return 0 end
+	local trick_effectivenum,slash_damagenum,analepticpowerup,effectivefireattacknum,basicnum = 0,0,0,0,0
+	local cards = self.player:getCards("he")
+	for _,acard in sgs.list(cards)do
+		if acard:getTypeId()==sgs.Card_TypeBasic and not acard:isKindOf("Peach") then basicnum = basicnum+1 end
+	end
+	for _,acard in sgs.list(cards)do
+		if acard:isDamageCard() and not self.player:isProhibited(enemy,acard)
+		or acard:isKindOf("AOE") and self:aoeIsEffective(acard,enemy) then
+			if acard:isKindOf("FireAttack") then
+				if not enemy:isKongcheng()
+				then effectivefireattacknum = effectivefireattacknum+1
+				else trick_effectivenum = trick_effectivenum-1 end
+			end
+			trick_effectivenum = trick_effectivenum+1
+		elseif acard:isKindOf("Slash") and self:slashIsEffective(acard,enemy)
+		and self.player:distanceTo(enemy)<=self.player:getAttackRange()
+		and (slash_damagenum<1 or self:hasCrossbowEffect()) then
+			if not(basicnum<2 and enemy:hasSkill("xiangle")) then slash_damagenum = slash_damagenum+1 end
+			if analepticpowerup<1 and not IgnoreArmor(self.player,enemy) and self:getCardsNum("Analeptic")>0
+			and not(enemy:hasArmorEffect("SilverLion") or enemy:hasArmorEffect("EightDiagram")) then
+				slash_damagenum = slash_damagenum+1
+				analepticpowerup = analepticpowerup+1
+			end
+			if self.player:hasWeapon("GudingDlade")
+			and (enemy:isKongcheng() or self.player:hasSkill("lihun") and enemy:isMale() and not enemy:hasSkill("kongcheng"))
+			and not(not IgnoreArmor(self.player,enemy) and enemy:hasArmorEffect("SilverLion"))
+			then slash_damagenum = slash_damagenum+1 end
+		end
+	end
+	if type==0 then return trick_effectivenum+slash_damagenum-effectivefireattacknum-enemy:getHp()
+	else return trick_effectivenum+slash_damagenum-enemy:getHp() end
+	return -10
 end
 
-function SmartAI:damageMinusHp(self, enemy, type)
-        local trick_effectivenum = 0
-        local slash_damagenum = 0
-        local analepticpowerup = 0
-        local effectivefireattacknum = 0
-        local basicnum = 0
-        local cards = self.player:getCards("he")
-        cards = sgs.QList2Table(cards)
-        for _, acard in ipairs(cards) do
-            if acard:getTypeId() == sgs.Card_TypeBasic and not acard:isKindOf("Peach") then basicnum = basicnum + 1 end
-        end
-        for _, acard in ipairs(cards) do
-            if ((acard:isKindOf("Duel") or acard:isKindOf("SavageAssault") or acard:isKindOf("ArcheryAttack") or acard:isKindOf("FireAttack"))
-            and not self.room:isProhibited(self.player, enemy, acard))
-            or ((acard:isKindOf("SavageAssault") or acard:isKindOf("ArcheryAttack")) and self:aoeIsEffective(acard, enemy)) then
-                if acard:isKindOf("FireAttack") then
-                    if not enemy:isKongcheng() then
-                    effectivefireattacknum = effectivefireattacknum + 1
-                    else
-                    trick_effectivenum = trick_effectivenum -1
-                    end
-                end
-                trick_effectivenum = trick_effectivenum + 1
-            elseif acard:isKindOf("Slash") and self:slashIsEffective(acard, enemy) and (slash_damagenum == 0 or self:hasCrossbowEffect())
-                and (self.player:distanceTo(enemy) <= self.player:getAttackRange()) then
-                if not (enemy:hasSkill("xiangle") and basicnum < 2) then slash_damagenum = slash_damagenum + 1 end
-                if self:getCardsNum("Analeptic") > 0 and analepticpowerup == 0
-                    and not (enemy:hasArmorEffect("silver_lion") or self:hasEightDiagramEffect(enemy))
-                    and not IgnoreArmor(self.player, enemy) then
-                    slash_damagenum = slash_damagenum + 1
-                    analepticpowerup = analepticpowerup + 1
-                end
-                if self.player:hasWeapon("guding_blade")
-                    and (enemy:isKongcheng() or (self.player:hasSkill("lihun") and enemy:isMale() and not enemy:hasSkill("kongcheng")))
-                    and not (enemy:hasArmorEffect("silver_lion") and not IgnoreArmor(self.player, enemy)) then
-                    slash_damagenum = slash_damagenum + 1
-                end
-            end
-        end
-        if type == 0 then return (trick_effectivenum + slash_damagenum - effectivefireattacknum - enemy:getHp())
-        else return (trick_effectivenum + slash_damagenum - enemy:getHp()) end
-    return -10
+function getBestHp(owner)
+	if owner:getCardCount()>2 and owner:hasSkill("longhun") then return 1 end
+	if owner:getMark("hunzi")<1 and owner:hasSkill("hunzi") then return 2 end
+	local n = owner:getMaxHp()
+	for s,d in pairs({ganlu=1,yinghun=2,nosmiji=1,xueji=1,baobian=math.max(0,n-3)})do
+		if owner:hasSkill(s) then
+			return math.max((owner:getRole()=="lord" and 3 or 2),n-d)
+		end
+	end
+	if owner:getMark("baiyin")<1 and owner:hasSkills("renjie+baiyin")
+	or owner:getMark("zili")<1 and owner:hasSkills("quanji+zili")
+	then n = n-1 end
+	return n
 end
 
-function SmartAI:needRende()
-    return self.player:getLostHp() > 1 and self:findFriendsByType(sgs.Friend_Draw)
-            and ((self.player:hasSkill("nosrende") and self.player:getMark("nosrende") < 2)
-                or (self.player:hasSkill("rende") and not self.player:hasUsed("RendeCard") and self.player:getMark("rende") < 2))
+function SmartAI:isGoodHp(to)
+	to = to or self.player
+	if to:getHp()>1 or hasBuquEffect(to) or canNiepan(to)
+	or getCardsNum("Peach,Analeptic",to,self.player)>0 then return true
+	elseif not(self.room:getCurrent() and self.room:getCurrent():hasSkill("wansha")) then
+		for _,p in sgs.list(self:getFriends(to,true))do
+			if getCardsNum("Peach",p,self.player)>0
+			then return true end
+		end
+	end
 end
 
-
-function getBestHp(player)
-    local arr = {ganlu = 1, yinghun = 2, nosmiji = 1, xueji = 1, baobian = math.max(0, player:getMaxHp() - 3)}
-    if player:hasSkill("longhun") and player:getCards("he"):length() > 2 then return 1 end
-    if player:hasSkill("hunzi") and player:getMark("hunzi") == 0 then return 2 end
-    for skill,dec in pairs(arr) do
-        if player:hasSkill(skill) then
-            return math.max( (player:isLord() and 3 or 2) ,player:getMaxHp() - dec)
-        end
-    end
-    if player:hasSkills("renjie+baiyin") and player:getMark("baiyin") == 0 then return (player:getMaxHp() - 1) end
-    if player:hasSkills("quanji+zili") and player:getMark("zili") == 0 then return (player:getMaxHp() - 1) end
-    return player:getMaxHp()
+function SmartAI:needToLoseHp(to,from,card,passive,recover)
+	from = from or self.room:getCurrent() or self.player
+	to = to or self.player
+	local n = self:ajustDamage(from,to,1,card)
+	if n<0 then
+		if to:hasSkills(sgs.masochism_skill)
+		then return end
+	else
+		if card and card:isKindOf("Slash") then
+			if n>1 or to:hasSkill("sizhan")
+			or from:hasWeapon("IceSword") and to:getCardCount()>1 and not self:isFriend(from,to)
+			or from:hasSkill("nosqianxi") and from:distanceTo(to)==1 and not self:isFriend(from,to)
+			then return end
+		end
+		if to:hasLordSkill("shichou") then
+			return sgs.ai_need_damaged.shichou(self,from,to)==1
+		end
+		if to:getMark("dev_110_first_time")<1
+		and to:getPhase()==sgs.Player_NotActive and from:faceUp()
+		and self:isWeak(from) and to:hasSkill("dev_110")
+		then return true end--据守、放逐什么的再说吧
+		if self:isGoodHp(to) then
+			for _,as in ipairs(aiConnect(to))do
+				local nd = sgs.ai_need_damaged[as]
+				if type(nd)=="function" and nd(self,from,to,card)
+				then return not sgs.ai_humanized or math.random()<0.95 end
+			end
+		end
+	end
+	if n>=to:getHp() then return end
+	n = getBestHp(to)
+	if not passive and to:getMaxHp()>2 then
+		local of = self:getOverflow()
+		if to:hasSkills("longluo|miji|yinghun") and self:findFriendsByType(sgs.Friend_Draw,to)
+		or to:hasSkills("nosrende|rende") and not self:willSkipPlayPhase(to) and self:findFriendsByType(sgs.Friend_Draw,to)
+		or of==0 and to:hasSkill("jspdanqi") then n = math.min(n,to:getMaxHp()-1) end
+		local count = self.room:getPlayers():length()
+		if (of==1 and count>=7 or of==2 and count<7) and to:hasSkill("qinxue")
+		or count>=3 and to:hasSkill("canshi") then n = math.min(n,to:getMaxHp()-1) end
+	end
+	local xiangxiang = self.room:findPlayerBySkillName("jieyin")
+	if xiangxiang and xiangxiang:isWounded() and not to:isWounded()
+	and to:isMale() and self:isFriend(xiangxiang,to) then
+		local need_jieyin = true
+		for _,f in ipairs(self:getFriends(to,true))do
+			if f:isMale() and f:isWounded() then need_jieyin = false break end
+		end
+		if need_jieyin then n = math.min(n,to:getMaxHp()-1) end
+	end
+	return (to:getHp()>n or recover and to:getHp()>=n)
+	and (not sgs.ai_humanized or math.random()<0.95)
 end
 
-function SmartAI:needToLoseHp(to, from, isSlash, passive, recover)
-    from = from or self.room:getCurrent()
-    to = to or self.player
-    if isSlash and not from:hasSkill("jueqing") then
-        if from:hasSkill("nosqianxi") and from:distanceTo(to) == 1 and not self:isFriend(from, to) then
-            return false
-        end
-        if from:hasWeapon("ice_sword") and to:getCards("he"):length() > 1 and not self:isFriend(from, to) then
-            return false
-        end
-    end
-    if self:hasHeavySlashDamage(from, nil, to) then return false end
-    if from:hasSkills("jueqing|gangzhi") and self:hasSkills(sgs.masochism_skill, to) then return false end
-    local n = getBestHp(to)
-
-    if not passive then
-        if to:getMaxHp() > 2 then
-            if to:hasSkills("longluo|miji|yinghun") and self:findFriendsByType(sgs.Friend_Draw, to) then n = math.min(n, to:getMaxHp() - 1) end
-            if to:hasSkills("nosrende|rende") and not self:willSkipPlayPhase(to) and self:findFriendsByType(sgs.Friend_Draw, to) then n = math.min(n, to:getMaxHp() - 1) end
-            if to:hasSkill("jspdanqi") and self:getOverflow() == 0 then n = math.min(n, to:getMaxHp() - 1) end
-            local count = sgs.Sanguosha:getPlayerCount(self.room:getMode())
-            if to:hasSkill("qinxue") and ((self:getOverflow() == 1 and count >= 7 ) or (self:getOverflow() == 2 and count < 7 )) then n = math.min(n, to:getMaxHp() - 1) end
-            if to:hasSkill("canshi") and count >= 3 then n = math.min(n, to:getMaxHp() - 1) end
-        end
-    end
-
-    local friends = self:getFriendsNoself(to)
-    local need_jieyin
-    local xiangxiang = self.room:findPlayerBySkillName("jieyin")
-    if xiangxiang and xiangxiang:isWounded() and self:isFriend(xiangxiang, to) and not to:isWounded() and to:isMale() then
-        need_jieyin = true
-        self:sort(friends, "hp")
-        for _, friend in ipairs(friends) do
-            if friend:isMale() and friend:isWounded() then need_jieyin = false end
-        end
-        if need_jieyin then n = math.min(n, to:getMaxHp() - 1) end
-    end
-    if recover then return to:getHp() >= n end
-    return to:getHp() > n
+function IgnoreArmor(from,to)
+	return from:hasWeapon("QinggangSword")
+	or not to:hasArmorEffect(nil)
 end
 
-function IgnoreArmor(from, to)
-    if not from or not to then global_room:writeToConsole(debug.traceback()) return end
-	if (from:hasWeapon("qinggang_sword") and to:getMark("Equips_of_Others_Nullified_to_You") == 0) or not to:hasArmorEffect(nil) then
-		-- or #to:getTag("Qinggang"):toStringList() > 0 then
+function SmartAI:needToThrowArmor(player,reason)
+	player = player or self.player
+	if type(player)~="userdata" or not player:hasArmorEffect(nil) then return false end
+	if player:getArmor() and not player:getArmor():isKindOf("EightDiagram") and player:hasSkills("bazhen|yizhong")
+	or self:evaluateArmor(nil,player)<=-2 then return true end
+	if player:isWounded() and player:hasArmorEffect("SilverLion") then
+		if player~=self.player and self:isFriend(player)
+		then return self:isWeak(player) and not player:hasSkills(sgs.use_lion_skill) end
 		return true
 	end
-    return false
+	return reason~="moukui"
+	and self.player:getPhase()==sgs.Player_Play
+	and getCardsNum("Jink",player,self.player)<1
+	and self:isEnemy(player) and player:hasArmorEffect("Vine")
+	and not self:slashProhibit(dummyCard("fire_slash"),player)
+	and self:slashIsAvailable() and not IgnoreArmor(self.player,player)
+	and (self:getCard("FireSlash") or (self:getCard("Slash") and (self.player:hasSkills("lihuo|zonghuo") or self:getCardsNum("fan")>0)))
 end
 
-function SmartAI:needToThrowArmor(player)
-    player = player or self.player
-    if not player:getArmor() or not player:hasArmorEffect(player:getArmor():objectName()) then return false end
-	--if not player:canDiscard(player, player:getArmor():getEffectiveId()) then return false end
-    if player:hasSkills("bazhen|yizhong") and not player:getArmor():isKindOf("EightDiagram") then return true end
-    if self:evaluateArmor(player:getArmor(), player) <= -2 then return true end
-    if player:hasArmorEffect("silver_lion") and player:isWounded() then
-        if self:isFriend(player) then
-            if player:objectName() == self.player:objectName() then
-                return true
-            else
-                return self:isWeak(player) and not player:hasSkills(sgs.use_lion_skill)
-            end
-        else
-            return true
-        end
-    end
-    local FS = sgs.Sanguosha:cloneCard("fire_slash", sgs.Card_NoSuit, 0)
-    if not self.player:hasSkill("moukui") and player:hasArmorEffect("vine") and player:objectName() ~= self.player:objectName() and self:isEnemy(player)
-        and self.player:getPhase() == sgs.Player_Play and self:slashIsAvailable() and not self:slashProhibit(FS, player, self.player) and not IgnoreArmor(self.player, player)
-        and (self:getCard("FireSlash") or (self:getCard("Slash") and (self.player:hasWeapon("fan") or self.player:hasSkills("lihuo|zonghuo") or self:getCardsNum("fan") >= 1)))
-        and (player:isKongcheng() or sgs.card_lack[player:objectName()]["Jink"] == 1 or getCardsNum("Jink", player, self.player) < 1) then
-        return true
-    end
-    return false
+function SmartAI:loseEquipEffect(to)
+	to = to or self.player
+	if to:hasSkills(sgs.lose_equip_skill) then return true end
+	for _,sk in ipairs(sgs.getPlayerSkillList(to))do
+		local dp = sk:getDescription()
+		if string.find(dp,"装备区") and string.find(dp,"失去") then
+			local t = sgs.Sanguosha:getTriggerSkill(sk:objectName())
+			if t and t:hasEvent(sgs.CardsMoveOneTime)
+			then return true end
+		end
+	end
 end
 
-function SmartAI:doNotDiscard(to, flags, conservative, n, cant_choose)
-    if not to then global_room:writeToConsole(debug.traceback()) return end
-    n = n or 1
-    flags = flags or "he"
-    if to:isNude() then return true end
-    conservative = conservative or (sgs.turncount <= 2 and self.room:alivePlayerCount() > 2)
-    local enemies = self:getEnemies(to)
-    if #enemies == 1 and self:hasSkills("noswuyan|qianxun|weimu", enemies[1]) and self.room:alivePlayerCount() == 2 then conservative = false end
-    if to:hasSkill("tuntian") and to:hasSkill("zaoxian") and to:getPhase() == sgs.Player_NotActive and (conservative or #self.enemies > 1) then return true end
-
-    if cant_choose then
-        if to:hasSkill("lirang") and #self.enemies > 1 then return true end
-        if self:needKongcheng(to) and to:getHandcardNum() <= n then return true end
-        if self:getLeastHandcardNum(to) <= n then return true end
-        if self:hasSkills(sgs.lose_equip_skill, to) and to:hasEquip() then return true end
-		if to:hasSkill("dev_quanneng") and to:getMark("&dev_die") > 0 and to:hasEquip() then return true end
-        if self:needToThrowArmor(to) then return true end
-    else
-        if flags:match("e") then
-            if to:hasSkills("jieyin+xiaoji") and to:getDefensiveHorse() then return false end
-            if to:hasSkills("jieyin+xiaoji") and to:getArmor() and not to:getArmor():isKindOf("SilverLion") then return false end
-        end
-        if flags == "h" or (flags == "he" and not to:hasEquip()) then
-            if to:isKongcheng() or not self.player:canDiscard(to, "h") then return true end
-            if not self:hasLoseHandcardEffective(to) then return true end
-            if to:getHandcardNum() == 1 and self:needKongcheng(to) then return true end
-            if #self.friends > 1 and to:getHandcardNum() == 1 and to:hasSkill("sijian") then return false end
-        elseif flags == "e" or (flags == "he" and to:isKongcheng()) then
-            if not to:hasEquip() then return true end
-            if self:hasSkills(sgs.lose_equip_skill, to) then return true end
-			if to:hasSkill("dev_quanneng") and to:getMark("&dev_die") > 0 then return true end
-            if to:getCardCount(true) == 1 and self:needToThrowArmor(to) then return true end
-        end
-        if flags == "he" and n == 2 then
-            if not self.player:canDiscard(to, "e") then return true end  --why?
-            if to:getCardCount(true) < 2 then return true end
-            if not to:hasEquip() then
-                if not self:hasLoseHandcardEffective(to) then return true end
-                if to:getHandcardNum() <= 2 and self:needKongcheng(to) then return true end
-            end
-            if self:hasSkills(sgs.lose_equip_skill, to) and to:getHandcardNum() < 2 then return true end
-			if to:hasSkill("dev_quanneng") and to:getMark("&dev_die") > 0 and to:getHandcardNum() < 2 then return true end
-            if to:getCardCount(true) <= 2 and self:needToThrowArmor(to) then return true end
-        end
-    end
-    if flags == "he" and n > 2 then
-        if not self.player:canDiscard(to, "e") then return true end  --why?
-        if to:getCardCount() < n then return true end
-    end
-    return false
-end
-
-function SmartAI:findPlayerToDiscard(flags, include_self, isDiscard, players, return_table, reason)
-    local player_table = {}
-    if isDiscard == nil then isDiscard = true end
-    local friends, enemies = {}, {}
-    if not players then
-        friends = include_self and self.friends or self.friends_noself
-        enemies = self.enemies
-    else
-		if type(players) == "table" then
-			for _, player in ipairs(players) do
-				if self:isFriend(player) and (include_self or player:objectName() ~= self.player:objectName()) then table.insert(friends, player)
-				elseif self:isEnemy(player) then table.insert(enemies, player) end
-			end
-        else
-			for _, player in sgs.qlist(players) do
-				if self:isFriend(player) and (include_self or player:objectName() ~= self.player:objectName()) then table.insert(friends, player)
-				elseif self:isEnemy(player) then table.insert(enemies, player) end
-			end
-        end
-    end
-    flags = flags or "he"
+function SmartAI:findPlayerToDiscard(flags,include_self,no_dis,players,reason)
+	local friends,enemies = {},{}
+	if players then
+		for _,p in sgs.list(players)do
+			if self:isEnemy(p) then table.insert(enemies,p)
+			elseif self:isFriend(p) and (include_self or p:objectName()~=self.player:objectName())
+			then table.insert(friends,p) end
+		end
+	else
+		friends = include_self and self.friends or self.friends_noself
+		enemies = self.enemies
+	end
+	flags = flags or "he"
 	reason = reason or ""
-	
-	function _isDiscard(from, to)
-		if reason == "zhujinqiyuan" then
-			if from:distanceTo(to) == 1 then
-				isDiscard = false
-			else
-				isDiscard = true
+	local player_table = {}
+	no_dis = no_dis==false
+	function IsDis(from,to)
+		if reason=="zhujinqiyuan" then
+			if from:distanceTo(to)>1
+			then no_dis = false else no_dis = true end
+		end
+	end
+	if type(flags)~="string" then return {} end
+	self:sort(enemies)
+	if flags:contains("e") then
+		for _,enemy in sgs.list(enemies)do
+			IsDis(self.player,enemy)
+			local dangerous = self:getDangerousCard(enemy)
+			if dangerous and self:doDisCard(enemy,dangerous,no_dis)
+			then table.insert(player_table,enemy) end
+		end
+		for _,enemy in sgs.list(enemies)do
+			IsDis(self.player,enemy)
+			if enemy:hasArmorEffect("EightDiagram")
+			and enemy:getArmor() and not self:needToThrowArmor(enemy) then
+				if self:doDisCard(enemy,enemy:getArmor():getEffectiveId(),no_dis)
+				then table.insert(player_table,enemy) end
 			end
 		end
 	end
-	
-    self:sort(enemies, "defense")
-    if flags:match("e") then
-        for _, enemy in ipairs(enemies) do
-			_isDiscard(self.player, enemy)
-            if (isDiscard and self.player:canDiscard(enemy, "e")) or (not isDiscard and not enemy:isKongcheng()) then
-                local dangerous = self:getDangerousCard(enemy)
-                if dangerous and (not isDiscard or self.player:canDiscard(enemy, dangerous)) then
-                    table.insert(player_table, enemy)
-                end
-            end
-        end
-        for _, enemy in ipairs(enemies) do
-			_isDiscard(self.player, enemy)
-            if enemy:hasArmorEffect("eight_diagram") and enemy:getArmor() and not self:needToThrowArmor(enemy) then
-				if (isDiscard and self.player:canDiscard(enemy, enemy:getArmor():getEffectiveId())) or not isDiscard then
-					table.insert(player_table, enemy)
-				end
-            end
-        end
-    end
-
-    if flags:match("j") then
-        for _, friend in ipairs(friends) do
-			_isDiscard(self.player, friend)
-            if ((friend:containsTrick("indulgence") and not friend:hasSkill("keji")) or friend:containsTrick("supply_shortage"))
-                and not friend:containsTrick("YanxiaoCard") and not (friend:hasSkill("qiaobian") and not friend:isKongcheng())
-                and (not isDiscard or self.player:canDiscard(friend, "j")) then
-                table.insert(player_table, friend)
-            end
-        end
-        for _, friend in ipairs(friends) do
-			_isDiscard(self.player, friend)
-            if friend:containsTrick("lightning") and self:hasWizard(enemies, true) and (not isDiscard or self.player:canDiscard(friend, "j")) then table.insert(player_table, friend) end
-        end
-        for _, enemy in ipairs(enemies) do
-			_isDiscard(self.player, enemy)
-            if enemy:containsTrick("lightning") and self:hasWizard(enemies, true) and (not isDiscard or self.player:canDiscard(enemy, "j")) then table.insert(player_table, enemy) end
-        end
-    end
-
-    if flags:match("e") then
-        for _, friend in ipairs(friends) do
-			_isDiscard(self.player, friend)
-            if self:needToThrowArmor(friend) and (not isDiscard or self.player:canDiscard(friend, friend:getArmor():getEffectiveId())) then
-                table.insert(player_table, friend)
-            end
-        end
-        for _, enemy in ipairs(enemies) do
-			_isDiscard(self.player, enemy)
-            if self.player:canDiscard(enemy, "e") then
-                local valuable = self:getValuableCard(enemy)
-                if valuable and (not isDiscard or self.player:canDiscard(enemy, valuable)) then
-                    table.insert(player_table, enemy)
-                end
-            end
-        end
-        for _, enemy in ipairs(enemies) do
-			_isDiscard(self.player, enemy)
-            if enemy:hasSkills("jijiu|beige|mingce|weimu|qingcheng") and not self:doNotDiscard(enemy, "e") then
-                if enemy:getDefensiveHorse() and (not isDiscard or self.player:canDiscard(enemy, enemy:getDefensiveHorse():getEffectiveId())) then table.insert(player_table, enemy) end
-                if enemy:getArmor() and not self:needToThrowArmor(enemy) and (not isDiscard or self.player:canDiscard(enemy, enemy:getArmor():getEffectiveId())) then table.insert(player_table, enemy) end
-                if enemy:getOffensiveHorse() and (not enemy:hasSkill("jijiu") or enemy:getOffensiveHorse():isRed()) and (not isDiscard or self.player:canDiscard(enemy, enemy:getOffensiveHorse():getEffectiveId())) then
-                    table.insert(player_table, enemy)
-                end
-                if enemy:getWeapon() and (not enemy:hasSkill("jijiu") or enemy:getWeapon():isRed()) and (not isDiscard or self.player:canDiscard(enemy, enemy:getWeapon():getEffectiveId())) then
-                    table.insert(player_table, enemy)
-                end
-            end
-        end
-    end
-
-    if flags:match("h") then
-        for _, enemy in ipairs(enemies) do
-			_isDiscard(self.player, enemy)
-            local cards = sgs.QList2Table(enemy:getHandcards())
-            local flag = string.format("%s_%s_%s","visible", self.player:objectName(), enemy:objectName())
-            if #cards <= 2 and not enemy:isKongcheng() and not (enemy:hasSkills("tuntian+zaoxian") and enemy:getPhase() == sgs.Player_NotActive) then
-                for _, cc in ipairs(cards) do
-                    if (cc:hasFlag("visible") or cc:hasFlag(flag)) and (cc:isKindOf("Peach") or cc:isKindOf("Analeptic")) and (not isDiscard or self.player:canDiscard(enemy, cc:getId())) then
-                        table.insert(player_table, enemy)
-                    end
-                end
-            end
-        end
-    end
-
-    if flags:match("e") then
-        for _, enemy in ipairs(enemies) do
-			_isDiscard(self.player, enemy)
-            if enemy:hasEquip() and not self:doNotDiscard(enemy, "e") and (not isDiscard or self.player:canDiscard(enemy, "e")) then
-                table.insert(player_table, enemy)
-            end
-        end
-    end
-
-    if flags:match("j") then
-        for _, enemy in ipairs(enemies) do
-			_isDiscard(self.player, enemy)
-            if enemy:containsTrick("YanxiaoCard") and (not isDiscard or self.player:canDiscard(enemy, "j")) then table.insert(player_table, enemy) end
-        end
-    end
-
-    if flags:match("h") then
-        self:sort(enemies, "handcard")
-        for _, enemy in ipairs(enemies) do
-			_isDiscard(self.player, enemy)
-            if (not isDiscard or self.player:canDiscard(enemy, "h")) and not self:doNotDiscard(enemy, "h") then
-                table.insert(player_table, enemy)
-            end
-        end
-    end
-
-    if flags:match("h") then
-        local zhugeliang = self.room:findPlayerBySkillName("kongcheng")
-		_isDiscard(self.player, zhugeliang)
-        if zhugeliang and self:isFriend(zhugeliang) and zhugeliang:getHandcardNum() == 1 and self:getEnemyNumBySeat(self.player, zhugeliang) > 0
-            and zhugeliang:getHp() <= 2 and (not isDiscard or self.player:canDiscard(zhugeliang, "h")) then
-            table.insert(player_table, zhugeliang)
-        end
-    end
-	
-	local new_player_table = {}  --有的角色重复加入了，需要去重
-	for _, p in ipairs(player_table) do
-		if not table.contains(new_player_table, p) then
-			table.insert(new_player_table, p)
+	if flags:contains("j") then
+		for _,friend in sgs.list(friends)do
+			IsDis(self.player,friend)
+			if (friend:containsTrick("indulgence") and not friend:hasSkill("keji") or friend:containsTrick("supply_shortage"))
+			and not friend:containsTrick("YanxiaoCard") and not (friend:hasSkill("qiaobian") and not friend:isKongcheng())
+			and self:doDisCard(friend,"j",no_dis)
+			then table.insert(player_table,friend) end
+		end
+		for _,friend in sgs.list(friends)do
+			IsDis(self.player,friend)
+			if self:hasWizard(enemies,true)
+			and friend:containsTrick("lightning")
+			and self:doDisCard(friend,"j",no_dis)
+			then table.insert(player_table,friend) end
+		end
+		for _,enemy in sgs.list(enemies)do
+			IsDis(self.player,enemy)
+			if self:hasWizard(enemies,true)
+			and enemy:containsTrick("lightning")
+			and self:doDisCard(enemy,"j",no_dis)
+			then table.insert(player_table,enemy) end
 		end
 	end
+	if flags:contains("e") then
+		for _,friend in sgs.list(friends)do
+			IsDis(self.player,friend)
+			if self:doDisCard(friend,"e",no_dis)
+			then table.insert(player_table,friend) end
+		end
+		for _,enemy in sgs.list(enemies)do
+			IsDis(self.player,enemy)
+			if self:doDisCard(enemy,"e",no_dis) then
+				local valuable = self:getValuableCard(enemy)
+				if valuable and self:doDisCard(enemy,valuable,no_dis)
+				then table.insert(player_table,enemy) end
+			end
+		end
+		for _,enemy in sgs.list(enemies)do
+			IsDis(self.player,enemy)
+			if enemy:hasSkills("jijiu|beige|mingce|weimu|qingcheng") then
+				for _,e in sgs.list(enemy:getEquips())do
+					if self:doDisCard(enemy,e:getId(),no_dis)
+					then table.insert(player_table,enemy) break end
+				end
+			end
+		end
+	end
+	if flags:contains("h") then
+		for _,enemy in sgs.list(enemies)do
+			IsDis(self.player,enemy)
+			if enemy:getHandcardNum()<=2 and enemy:getHandcardNum()>0
+			and not(enemy:hasSkills("tuntian+zaoxian") and not enemy:hasFlag("CurrentPlayer")) then
+				local flag = string.format("%s_%s_%s","visible",self.player:objectName(),enemy:objectName())
+				for _,h in sgs.list(enemy:getHandcards())do
+					if (h:hasFlag("visible") or h:hasFlag(flag))
+					and (h:isKindOf("Peach") or h:isKindOf("Analeptic")) 
+					and self:doDisCard(enemy,h:getEffectiveId(),no_dis)
+					then table.insert(player_table,enemy) end
+				end
+			end
+		end
+	end
+	if flags:contains("e") then
+		for _,enemy in sgs.list(enemies)do
+			IsDis(self.player,enemy)
+			if enemy:hasEquip()
+			and self:doDisCard(enemy,"e",no_dis)
+			then table.insert(player_table,enemy) end
+		end
+	end
+	if flags:contains("j") then
+		for _,enemy in sgs.list(enemies)do
+			IsDis(self.player,enemy)
+			if self:doDisCard(enemy,"j",no_dis)
+			then table.insert(player_table,enemy) end
+		end
+	end
+	if flags:contains("h") then
+		self:sort(enemies,"handcard")
+		for _,enemy in sgs.list(enemies)do
+			IsDis(self.player,enemy)
+			if self:doDisCard(enemy,"h",no_dis)
+			then table.insert(player_table,enemy) end
+		end
+		local zhugeliang = self.room:findPlayerBySkillName("kongcheng")
+		if zhugeliang then
+			IsDis(self.player,zhugeliang)
+			if self:isFriend(zhugeliang) and zhugeliang:getHandcardNum()==1
+			and self:getEnemyNumBySeat(self.player,zhugeliang)>0 and zhugeliang:getHp()<=2
+			and self:doDisCard(zhugeliang,"h",no_dis)
+			then table.insert(player_table,zhugeliang) end
+		end
+	end
+ 	local new_player_table = {}	--有的角色重复加入了，需要去重
+	for _,p in sgs.list(player_table)do
+		if table.contains(new_player_table,p)
+		then else table.insert(new_player_table,p) end
+	end
+	return new_player_table
+end
+
+function SmartAI:findPlayerToDraw(include_self,drawnum,count)
+	drawnum = drawnum or 1
+	local friends,tos = {},{}
+	for _,p in sgs.list(include_self and self.room:getAlivePlayers() or self.room:getOtherPlayers(self.player))do
+		if self:isFriend(p) and not hasManjuanEffect(p)
+		and not(drawnum<=2 and p:isKongcheng() and p:hasSkill("kongcheng"))
+		then table.insert(friends,p) end
+	end
+	if #friends<1 then return count and {} end
+
+	self:sort(friends)
+	for _,friend in sgs.list(friends)do
+		if friend:getHandcardNum()<2 and not self:needKongcheng(friend) and not self:willSkipPlayPhase(friend) then
+			if not table.contains(tos,friend) then table.insert(tos,friend) end
+		end
+	end
+
+	local at = self:AssistTarget()
+	if at and table.contains(friends,at) and not self:willSkipPlayPhase(at)
+	and (at:getHandcardNum()<at:getMaxCards()*2 or at:getHandcardNum()<self.player:getHandcardNum()) then
+		if not table.contains(tos,at) then table.insert(tos,at) end
+	end
+
+	for _,friend in sgs.list(friends)do
+		if friend:hasSkills(sgs.cardneed_skill) and not self:willSkipPlayPhase(friend) then
+			if not table.contains(tos,friend) then table.insert(tos,friend) end
+		end
+	end
+
+	self:sort(friends,"handcard")
+	for _,friend in sgs.list(friends)do
+		if not self:needKongcheng(friend) and not self:willSkipPlayPhase(friend) then
+			if not table.contains(tos,friend) then table.insert(tos,friend) end
+		end
+	end
+	return count and tos or tos[1]
+end
+
+function SmartAI:findPlayerToDamage(damage,player,nature,targets,include_self,base_value)
+	damage = damage or 1
+	nature = nature or "N"
+	base_value = base_value or 0	
+	targets = targets or include_self~=false and self.room:getOtherPlayers(player) or self.room:getAlivePlayers()
+	targets = sgs.QList2Table(targets)
+	if #targets<2 then return targets end
 	
-    if return_table then
-		return new_player_table
-    else
-        if #new_player_table == 0 then return nil else return new_player_table[1] end
-    end
-end
-
-function SmartAI:findPlayerToDraw(include_self, drawnum, count)
-    drawnum = drawnum or 1
-    local players = sgs.QList2Table(include_self and self.room:getAllPlayers() or self.room:getOtherPlayers(self.player))
-    local friends = {}
-    local player_list = sgs.SPlayerList()
-    for _, player in ipairs(players) do
-        if self:isFriend(player) and not hasManjuanEffect(player)
-            and not (player:hasSkill("kongcheng") and player:isKongcheng() and drawnum <= 2) then
-            table.insert(friends, player)
-        end
-    end
-    if #friends == 0 then return nil end
-
-    self:sort(friends, "defense")
-    for _, friend in ipairs(friends) do
-        if friend:getHandcardNum() < 2 and not self:needKongcheng(friend) and not self:willSkipPlayPhase(friend) then
-            if count then
-                if not player_list:contains(friend) then player_list:append(friend) end
-                if count == player_list:length() then return sgs.QList2Table(player_list) end
-            else return friend end
-        end
-    end
-
-    local AssistTarget = self:AssistTarget()
-    if AssistTarget and not self:willSkipPlayPhase(AssistTarget) and (AssistTarget:getHandcardNum() < AssistTarget:getMaxCards() * 2 or AssistTarget:getHandcardNum() < self.player:getHandcardNum())then
-        for _, friend in ipairs(friends) do
-            if friend:objectName() == AssistTarget:objectName() and not self:willSkipPlayPhase(friend) then
-                if count then
-                    if not player_list:contains(friend) then player_list:append(friend) end
-                    if count == player_list:length() then return sgs.QList2Table(player_list) end
-                else return friend end
-            end
-        end
-    end
-
-    for _, friend in ipairs(friends) do
-        if self:hasSkills(sgs.cardneed_skill, friend) and not self:willSkipPlayPhase(friend) then
-            if count then
-                if not player_list:contains(friend) then player_list:append(friend) end
-                if count == player_list:length() then return sgs.QList2Table(player_list) end
-            else return friend end
-        end
-    end
-
-    self:sort(friends, "handcard")
-    for _, friend in ipairs(friends) do
-        if not self:needKongcheng(friend) and not self:willSkipPlayPhase(friend) then
-            if count then
-                if not player_list:contains(friend)  then player_list:append(friend) end
-                if count == player_list:length() then return sgs.QList2Table(player_list) end
-            else return friend end
-        end
-    end
-    if count then return sgs.QList2Table(player_list) end
-    return nil
-end
-
-function SmartAI:findPlayerToDamage(damage, source, nature, targets, include_self, base_value, return_table)
-    damage = damage or 1
-    nature = nature or sgs.DamageStruct_Normal
-    source = source or nil
-    base_value = base_value or 0
-    if include_self == nil then include_self = true end
-    
-    local victims
-    if targets then
-        victims = targets
-    else
-        victims = include_self and self.room:getOtherPlayers(self.player) or self.room:getAlivePlayers()
-    end
-    if type(victims) ~= "table" then
-        victims = sgs.QList2Table(victims)
-    end
-    if #victims == 0 then
-        if return_table then
-            return {}
-        else
-            return nil
-        end
-    end
-    
-    local JinXuanDi = self.room:findPlayerBySkillName("wuling")
-    local windEffect = ( JinXuanDi and JinXuanDi:getMark("@wind") > 0 )
-    if windEffect and nature == sgs.DamageStruct_Fire then
-        damage = damage + 1
-    end
-    local thunderEffect = ( JinXuanDi and JinXuanDi:getMark("@thunder") > 0 )
-    if thunderEffect and nature == sgs.DamageStruct_Thunder then
-        damage = damage + 1
-    end
-    
-    local isSourceFriend = ( source and self:isFriend(source) )
-    local isSourceEnemy = ( source and self:isEnemy(source) )
-    
-    local function getDamageValue(target, self_only)
-        local value = 0
-        local isFriend = self:isFriend(target)
-        local isEnemy = self:isEnemy(target)
-        local careLord = ( self.role == "renegade" and target:isLord() and self.room:alivePlayerCount() > 2 )
-        local count = damage
-        if self:damageIsEffective(target, nature, source) then
-            if target:hasSkill("chouhai") and target:isKongcheng() then
-                count = count + 1
-            end
-            if nature == sgs.DamageStruct_Fire then
-                if target:hasArmorEffect("vine") or target:hasArmorEffect("gale_shell") then
-                    count = count + 1
-                elseif target:hasArmorEffect("bossmanjia") then
-                    count = count + 1
-                end
-                if target:getMark("&kuangfeng") > 0 then
-                    count = count + 1
-                end
-            end
-            if count > 1 and target:hasArmorEffect("silver_lion") then
-                count = 1
-            end
-        else
-            count = 0
-        end
-        if count > 0 then
-            value = value + count * 20 --设1牌价值为10，且1体力价值2牌，1回合价值2.5牌，下同
-            local hp = target:getHp()
-            local deathFlag = false
-            if count >= hp then
-                deathFlag = ( count >= hp + self:getAllPeachNum(target) )
-            end
-            if deathFlag then
-                value = value + 500
-            else
-                if hp >= getBestHp(target) + count then
-                    value = value - 2
-                end
-                if self:needToLoseHp(target, source) then
-                    value = value - 5
-                end
-                if self:isWeak(target) then
-                    value = value + 15
-                else
-                    value = value + 12 - sgs.getDefense(target)
-                end
-                if hp <= count then
-                    if target:hasSkill("jiushi") and target:faceUp() then
-                        value = value + 25
-                    end
-                end
-                if self:getDamagedEffects(target, source) then
-                    if target:hasSkill("nosyiji") then
-                        value = value - 20 * count
-                    end
-                    if target:hasSkill("yiji") then
-                        value = value - 10 * count
-                    end
-                    if target:hasSkill("jieming") then
-                        local chaofeng = self:getJiemingChaofeng(target)
-                        if chaofeng > 0 then --chaofeng = 5 - draw * 2, draw < 2
-                            value = value - ( 5 - chaofeng ) * 5
-                        else --chaofeng = - draw * 2, draw >= 2
-                            value = value + chaofeng * 5
-                        end
-                    end
-                    if target:hasSkill("guixin") then
-                        value = value + 25
-                        local others = self.room:getOtherPlayers(target)
-                        local x = 0
-                        for _,p in sgs.qlist(others) do
-                            if not p:isAllNude() then
-                                x = x + 1
-                                if self:isFriend(p, target) then
-                                    if not p:getJudgingArea():isEmpty() then
-                                        value = value - 5
-                                    end
-                                elseif p:isNude() then
-                                    value = value + 5
-                                end
-                            end
-                        end
-                        if not hasManjuanEffect(target) then
-                            value = value - x * 10
-                        end
-                    end
-                    if target:hasSkill("chengxiang") then
-                        value = value + 15
-                    end
-                    if target:hasSkill("noschengxiang") then
-                        value = value + 15
-                    end
-                end
-            end
-            if isFriend then
-                value = - value
-            elseif not isEnemy then
-                value = value / 2
-            end
-            if self_only or nature == sgs.DamageStruct_Normal then
-            elseif target:isChained() then
-                local others = self.room:getOtherPlayers(target)
-                for _,p in sgs.qlist(others) do
-                    if p:isChained() then
-                        --local v = values[p:objectName()] or getDamageValue(p, true)  --values在下面才定义
-						v = getDamageValue(p, true)
-                        value = value + v
-                    end
-                end
-            end
-            if self:cantbeHurt(target, source, count) then
-                value = value - 800
-            end
-            if deathFlag and careLord then
-                value = value - 1000
-            end
-        end
-        return value
-    end
-    
-    local values = {}
-    for _,victim in ipairs(victims) do
-        values[victim:objectName()] = getDamageValue(victim, false) or 0
-    end
-    
-    local compare_func = function(a, b)
-        local valueA = values[a:objectName()] or 0
-        local valueB = values[b:objectName()] or 0
-        return valueA >= valueB
-    end
-    
-    table.sort(victims, compare_func)
-    
-    if return_table then
-        local result = {}
-        for _,victim in ipairs(victims) do
-            if values[victim:objectName()] > base_value then
-                table.insert(result, victim)
-            end
-        end
-        return result
-    end
-    
-    local victim = victims[1]
-    local value = values[victim:objectName()] or 0
-    if value > base_value then
-        return victim
-    end
-    
-    return nil
+	function getDamageValue(target,self_only)
+		local value,count = 0,self:ajustDamage(player,target,damage,nil,nature)
+		if count>0 then
+			value = value+count*20 --设1牌价值为10，且1体力价值2牌，1回合价值2.5牌，下同
+			local hp = target:getHp()
+			local deathFlag = count>=hp and count>=hp+self:getAllPeachNum(target)
+			if deathFlag then
+				value = value+500
+			else
+				if hp>=getBestHp(target)+count then value = value-2 end
+				if self:isWeak(target) then value = value+15
+				else value = value+12-sgs.getDefense(target) end
+				if hp<=count then
+					if target:faceUp() and target:hasSkill("jiushi")
+					then value = value+25 end
+				end
+				if self:needToLoseHp(target,player) then
+					value = value-5
+					if target:hasSkill("nosyiji") then value = value-20*count end
+					if target:hasSkill("yiji") then value = value-10*count end
+					if target:hasSkill("jieming") then
+						local chaofeng = self:getJiemingChaofeng(target)
+						if chaofeng>0 then value = value-(5-chaofeng)*5
+						else value = value+chaofeng*5 end
+					end
+					if target:hasSkill("guixin") then
+						local x = 0
+						value = value+25
+						for _,p in sgs.list(self.room:getOtherPlayers(target))do
+							if p:getCardCount(true,true)>0 then
+								if self:isFriend(p,target)
+								then if p:getJudgingArea():length()>0 then value = value-5 end
+								elseif p:isNude() then value = value+5 end
+								x = x+1
+							end
+						end
+						if not hasManjuanEffect(target)
+						then value = value-x*10 end
+					end
+					if target:hasSkill("chengxiang") then value = value+15 end
+					if target:hasSkill("noschengxiang") then value = value+15 end
+				end
+			end
+			if self:isFriend(target) then value = -value
+			elseif not self:isEnemy(target) then value = value/2 end
+			if self_only or nature=="N" then
+			elseif target:isChained() then
+				for _,p in sgs.list(self.room:getOtherPlayers(target))do
+					if p:isChained() then
+						value = value+getDamageValue(p,true)
+					end
+				end
+			end
+			if self:cantbeHurt(target,player,count) then value = value-800 end
+			if deathFlag and self.role=="renegade" and target:getRole()=="lord"
+			and target:aliveCount()>2 then value = value-1000 end
+		end
+		return value
+	end
+	local bcv = {}
+	for _,p in sgs.list(targets)do
+		bcv[p:objectName()] = getDamageValue(p)
+	end
+	local function func(a,b)
+		return bcv[a:objectName()]>bcv[b:objectName()]
+	end
+	table.sort(targets,func)
+	local result = {}
+	for _,p in sgs.list(targets)do
+		if bcv[p:objectName()]>base_value
+		then table.insert(result,p) end
+	end
+	return result
 end
 
 function SmartAI:dontRespondPeachInJudge(judge)
-    if not judge or type(judge) ~= "userdata" then self.room:writeToConsole(debug.traceback()) return end
-    local peach_num = self:getCardsNum("Peach")
-    if peach_num == 0 then return false end
-    if self:willSkipPlayPhase() and self:getCardsNum("Peach") > self:getOverflow(self.player, true) then return false end
-
-    local card = self:getCard("Peach")
-    local dummy_use = { isDummy = true }
-    self:useBasicCard(card, dummy_use)
-    if dummy_use.card then return true end
-
-    if peach_num <= self.player:getLostHp() then return true end
-
-    if peach_num > self.player:getLostHp() then
-        for _, friend in ipairs(self.friends) do
-            if self:isWeak(friend) then return true end
-        end
-    end
-
-    --judge.reason:baonue,neoganglie,ganglie,caizhaoji_hujia
-    if judge.reason == "tuntian" and judge.who:getMark("zaoxian") == 0 and judge.who:getPile("field"):length() < 2 then return true
-    elseif (judge.reason == "EightDiagram" or judge.reason == "bazhen") and
-        self:isFriend(judge.who) and (not self:isWeak(judge.who) or judge.who:hasSkills(sgs.masochism_skill)) then return true
-    elseif judge.reason == "nosmiji" and judge.who:getLostHp() == 1 then return true
-    elseif judge.reason == "shaoying" and sgs.shaoying_target then
-        local target = sgs.shaoying_target
-        if target:hasArmorEffect("vine") and target:getHp() > 3 or target:getHp() > 2 then return true end
-    elseif judge.reason == "tieji" then return true
-    elseif judge.reason == "nosqianxi" or judge.reason == "qianxi" then return true
-    elseif judge.reason == "beige" then return true
-    end
-
-    return false
+	local peach_num = self:getCardsNum("Peach")
+	if peach_num<1 then return false end
+	if self:willSkipPlayPhase() and peach_num>self:getOverflow(self.player,true) then return false end
+	local card = self:getCard("Peach")
+	local dummy = dummy()
+	self:useBasicCard(card,dummy)
+	if dummy.card then return true end
+	if peach_num<=self.player:getLostHp()
+	or self:isWeak(self.friends)
+	then return true end
+	--judge.reason:baonue,neoganglie,ganglie,caizhaoji_hujia
+	if judge.reason=="tuntian" and judge.who:getMark("zaoxian")<1
+	and judge.who:getPile("field"):length()<2 then return true
+	elseif (judge.reason=="EightDiagram" or judge.reason=="bazhen")
+	and (not self:isWeak(judge.who) or judge.who:hasSkills(sgs.masochism_skill))
+	and self:isFriend(judge.who) then return true
+	elseif judge.reason=="nosmiji" and judge.who:getLostHp()==1
+	then return true
+	elseif judge.reason=="shaoying"
+	and sgs.shaoying_target then
+		if sgs.shaoying_target:hasArmorEffect("Vine") and sgs.shaoying_target:getHp()>3
+		or sgs.shaoying_target:getHp()>2 then return true end
+	elseif judge.reason:contains("tieji")
+	or judge.reason:contains("qianxi")
+	or judge.reason:contains("beige")
+	then return true end
+	return false
 end
 
-function CanUpdateIntention(player)
-    if not player then global_room:writeToConsole(debug.traceback()) end
-    local current_rebel_num, current_loyalist_num = 0, 0
-    local rebel_num = sgs.current_mode_players["rebel"]
-
-    for _, aplayer in sgs.qlist(global_room:getAlivePlayers()) do
-        if sgs.ai_role[aplayer:objectName()] == "rebel" then current_rebel_num = current_rebel_num + 1 end
-    end
-
-    if sgs.ai_role[player:objectName()] == "rebel" and current_rebel_num >= rebel_num then return false
-    elseif sgs.ai_role[player:objectName()] == "neutral" and current_rebel_num + 2 >= rebel_num then return false end
-
-    return true
+function CanUpdateIntention(p)
+	local rn = 0
+	for _,ap in sgs.qlist(global_room:getAlivePlayers())do
+		if sgs.ai_role[ap:objectName()]=="rebel" then rn = rn+1 end
+	end
+	return not(sgs.ai_role[p:objectName()]=="rebel" and rn>=sgs.playerRoles.rebel
+	or sgs.ai_role[p:objectName()]=="neutral" and rn>sgs.playerRoles.rebel/2)
 end
 
 function SmartAI:AssistTarget()
-    if sgs.ai_AssistTarget_off then return end
-    local human_count, player = 0
-    if not sgs.ai_AssistTarget then
-        for _, p in sgs.qlist(self.room:getAlivePlayers()) do
-            if p:getState() ~= "robot" then
-                human_count = human_count + 1
-                player = p
-            end
-        end
-        if human_count == 1 and player then
-            sgs.ai_AssistTarget = player
-        else
-            sgs.ai_AssistTarget_off = true
-        end
-    end
-    player = sgs.ai_AssistTarget
-    if player and player:isAlive() and self:isFriend(player) and player:objectName() ~= self.player:objectName() and self:getOverflow(player) > 1
-        and not player:hasSkill("nosjuejing") and self:getOverflow(player) < 3 then
-        return player
-    end
-    return
-end
-
-function SmartAI:findFriendsByType(prompt, player)
-    player = player or self.player
-    local friends = self:getFriendsNoself(player)
-    if #friends < 1 then return false end
-    if prompt == sgs.Friend_Draw then
-        for _, friend in ipairs(friends) do
-            if not friend:hasSkill("manjuan") and not self:needKongcheng(friend, true) then return true end
-        end
-    elseif prompt == sgs.Friend_Male then
-        for _, friend in ipairs(friends) do
-            if friend:isMale() then return true end
-        end
-    elseif prompt == sgs.Friend_MaleWounded then
-        for _, friend in ipairs(friends) do
-            if friend:isMale() and friend:isWounded() then return true end
-        end
-    elseif prompt == sgs.Friend_All then
-        return true
-    elseif prompt == sgs.Friend_Weak then
-        for _, friend in ipairs(friends) do
-            if self:isWeak(friend) then return true end
-        end
-    else
-        global_room:writeToConsole(debug.traceback())
-        return
-    end
-    return false
-end
-
-function SmartAI:willSkipPlayPhase(player, NotContains_Null)
-	local player = player or self.player
-
-	if player:isSkipped(sgs.Player_Play) then return true end
-
-	local fuhuanghou = self.room:findPlayerBySkillName("noszhuikong")
-	if fuhuanghou and fuhuanghou:objectName() ~= player:objectName() and self:isEnemy(player, fuhuanghou)
-		and fuhuanghou:isWounded() and fuhuanghou:getHandcardNum() > 1 and not player:isKongcheng() and not self:isWeak(fuhuanghou) then
-		local max_card = self:getMaxCard(fuhuanghou)
-		local player_max_card = self:getMaxCard(player)
-		if (max_card and player_max_card and max_card:getNumber() > player_max_card:getNumber()) or (max_card and max_card:getNumber() >= 12) then return true end
+	if self.ai_AssistTarget_off then return end
+	if not self.ai_AssistTarget or self.ai_AssistTarget:isDead() then
+		local human_count = 0
+		for _,p in sgs.qlist(self.room:getAlivePlayers())do
+			if p:getState()~="robot" then
+				human_count = human_count+1
+				self.ai_AssistTarget = p
+			end
+		end
+		self.ai_AssistTarget_off = human_count~=1
 	end
+	if self.ai_AssistTarget and self.ai_AssistTarget~=self.player and self:isFriend(self.ai_AssistTarget)
+	and self:getOverflow(self.ai_AssistTarget)==2 and not self.ai_AssistTarget:hasSkill("nosjuejing")
+	then return self.ai_AssistTarget end
+end
 
-	local friend_null = 0
-	local friend_snatch_dismantlement = 0
-	local cp = self.room:getCurrent()
-	if cp and self.player:objectName() == cp:objectName() and self.player:objectName() ~= player:objectName() and self:isFriend(player) then
-		for _, hcard in sgs.qlist(self.player:getCards("he")) do
-			if (isCard("Snatch", hcard, self.player) and self.player:distanceTo(player) == 1) or isCard("Dismantlement", hcard, self.player) then
-				local trick = sgs.Sanguosha:cloneCard(hcard:objectName(), hcard:getSuit(), hcard:getNumber())
-				if self:hasTrickEffective(trick, player) then friend_snatch_dismantlement = friend_snatch_dismantlement + 1 end
+function SmartAI:findFriendsByType(prompt,player)
+	player = player or self.player
+	local friends = self:getFriends(player,true)
+	if #friends<1 then return false end
+	if prompt==sgs.Friend_Draw then
+		for _,friend in sgs.list(friends)do
+			if not friend:hasSkill("manjuan") and not self:needKongcheng(friend,true) then return true end
+		end
+	elseif prompt==sgs.Friend_Male then
+		for _,friend in sgs.list(friends)do
+			if friend:isMale() then return true end
+		end
+	elseif prompt==sgs.Friend_MaleWounded then
+		for _,friend in sgs.list(friends)do
+			if friend:isMale() and friend:isWounded() then return true end
+		end
+	elseif prompt==sgs.Friend_Weak then
+		for _,friend in sgs.list(friends)do
+			if self:isWeak(friend) then return true end
+		end
+	end
+	return prompt==sgs.Friend_All
+end
+
+function SmartAI:willSkipPlayPhase(player,NotContains_Null)
+	player = player or self.player
+	if player:isSkipped(sgs.Player_Play) then return true end
+	local fhh = self.room:findPlayerBySkillName("noszhuikong")
+	if fhh and fhh~=player and fhh:getHandcardNum()>1 and fhh:isWounded()
+	and self:isEnemy(player,fhh) and not player:isKongcheng() and not self:isWeak(fhh) then
+		local max_card = self:getMaxCard(fhh)
+		local player_max_card = self:getMaxCard(player)
+		if max_card and player_max_card and max_card:getNumber()>player_max_card:getNumber()
+		or max_card and max_card:getNumber()>=12 then return true end
+	end
+	local friend_snatch_dismantlement,friend_null = 0,0
+	if self.player:getPhase()<=sgs.Player_Play and self.player~=player and self:isFriend(player) then
+		for _,h in sgs.qlist(self.player:getCards("he"))do
+			if isCard("Snatch",h,self.player) and self.player:distanceTo(player)==1
+			or isCard("Dismantlement",h,self.player) then
+				local trick = dummyCard("dismantlement")
+				trick:addSubcard(h)
+				if self:hasTrickEffective(trick,player,self.player)
+				then friend_snatch_dismantlement = friend_snatch_dismantlement+1 end
 			end
 		end
 	end
-	if not NotContains_Null then
-		for _, p in sgs.qlist(self.room:getAllPlayers()) do
-			if self:isFriend(p, player) then friend_null = friend_null + getCardsNum("Nullification", p, self.player) end
-			if self:isEnemy(p, player) then friend_null = friend_null - getCardsNum("Nullification", p, self.player) end
+	if NotContains_Null~=true then
+		for _,p in sgs.qlist(self.room:getAlivePlayers())do
+			if self:isFriend(p,player) then friend_null = friend_null+getCardsNum("Nullification",p,self.player)
+			elseif self:isEnemy(p,player) then friend_null = friend_null-getCardsNum("Nullification",p,self.player) end
 		end
 	end
-	if player:containsTrick("Indulgence") then
-		if player:containsTrick("YanxiaoCard") or self:hasSkills("keji|conghui",player) or (player:hasSkill("qiaobian") and not player:isKongcheng()) then return false end
-		if friend_null + friend_snatch_dismantlement > 1 then return false end
+	if player:containsTrick("indulgence") then
+		if player:containsTrick("YanxiaoCard") or player:hasSkills("keji|conghui")
+		or player:getHandcardNum()>0 and player:hasSkill("qiaobian") then return false end
+		if friend_null+friend_snatch_dismantlement>1 then return false end
+		local i,to = self:getFinalRetrial(player)
+		if i==1 and self:getSuitNum("heart",true,to)>0
+		then return false end
 		return true
 	end
 	return false
 end
 
-function SmartAI:willSkipDrawPhase(player, NotContains_Null)
-	local player = player or self.player
-	
-	if player:getMark("&yizheng") > 0 then return true end
-	if player:getMark("&zhibian") > 0 then return true end
-	if player:getMark("kuanshi_skip") > 0 then return true end
-	
-	local friend_null = 0
-	local friend_snatch_dismantlement = 0
-	local cp = self.room:getCurrent()
-	if not NotContains_Null then
-		for _, p in sgs.qlist(self.room:getAllPlayers()) do
-			if self:isFriend(p, player) then friend_null = friend_null + getCardsNum("Nullification", p, self.player) end
-			if self:isEnemy(p, player) then friend_null = friend_null - getCardsNum("Nullification", p, self.player) end
+function SmartAI:willSkipDrawPhase(player,NotContains_Null)
+	player = player or self.player
+	if player:getMark("&yizheng")+player:getMark("&zhibian")+player:getMark("kuanshi_skip")>0
+	then return true end
+	local friend_null,friend_snatch_dismantlement = 0,0
+	if NotContains_Null~=true then
+		for _,p in sgs.qlist(self.room:getAlivePlayers())do
+			if self:isFriend(p,player) then friend_null = friend_null+getCardsNum("Nullification",p,self.player)
+			elseif self:isEnemy(p,player) then friend_null = friend_null-getCardsNum("Nullification",p,self.player) end
 		end
 	end
-	if cp and self.player:objectName() == cp:objectName() and self.player:objectName() ~= player:objectName() and self:isFriend(player) then
-		for _, hcard in sgs.qlist(self.player:getCards("he")) do
-			if (isCard("Snatch", hcard, self.player) and self.player:distanceTo(player) == 1) or isCard("Dismantlement", hcard, self.player) then
-				local trick = sgs.Sanguosha:cloneCard(hcard:objectName(), hcard:getSuit(), hcard:getNumber())
-				if self:hasTrickEffective(trick, player) then friend_snatch_dismantlement = friend_snatch_dismantlement + 1 end
+	if self.player:getPhase()<=sgs.Player_Play
+	and self.player~=player and self:isFriend(player) then
+		for _,h in sgs.qlist(self.player:getCards("he"))do
+			if isCard("Snatch",h,self.player) and self.player:distanceTo(player)==1
+			or isCard("Dismantlement",h,self.player) then
+				local trick = dummyCard("dismantlement")
+				trick:addSubcard(h)
+				if self:hasTrickEffective(trick,player,self.player)
+				then friend_snatch_dismantlement = friend_snatch_dismantlement+1 end
 			end
 		end
 	end
 	if player:containsTrick("supply_shortage") then
-		if player:containsTrick("YanxiaoCard") or self:hasSkills("shensu|jisu", player) or (player:hasSkill("qiaobian") and not player:isKongcheng()) then return false end
-		if friend_null + friend_snatch_dismantlement > 1 then return false end
+		if player:containsTrick("YanxiaoCard") or player:hasSkills("shensu|jisu")
+		or player:getHandcardNum()>0 and player:hasSkill("qiaobian") then return false end
+		if friend_null+friend_snatch_dismantlement>1 then return false end
+		local i,to = self:getFinalRetrial(player)
+		if i==1 and self:getSuitNum("club",true,to)>0
+		then return false end
 		return true
 	end
 	return false
 end
 
 function SmartAI:willSkipDiscardPhase(player)
-	local player = player or self.player
+	player = player or self.player
 	--克己、巧变、界神速、奋励
-	if player:hasSkill("conghui") then return true end
-	if player:getMark("&mobilexinyinju") > 0 then return true end
+	if player:getMark("&mobilexinyinju")>0
+	or player:hasSkill("conghui")
+	then return true end
 	if player:hasSkill("xingzhao") then
 		local wounded = 0
-		for _,p in sgs.qlist(self.room:getAlivePlayers()) do
-			if not p:isWounded() then continue end
-			wounded = wounded + 1
-			if wounded >= 3 then break end
+		for _,p in sgs.qlist(self.room:getAlivePlayers())do
+			if p:isWounded() then wounded = wounded+1 end
+			if wounded>=3 then return true end
 		end
-		if wounded >= 3 then return true end
 	end
 	return false
 end
 
 function hasBuquEffect(player)
-    return (player:hasSkill("buqu") and player:getPile("buqu"):length() <= 4) or (player:hasSkill("nosbuqu") and player:getPile("nosbuqu"):length() <= 4)
+	return player:getPile("buqu"):length()<=4 and player:hasSkill("buqu")
+	or player:getPile("nosbuqu"):length()<=4 and player:hasSkill("nosbuqu")
 end
 
 function canNiepan(player)
-	return (player:hasSkill("niepan") and player:getMark("@nirvana") > 0) or (player:hasSkill("mobileniepan") and player:getMark("@mobileniepanMark") > 0) or
-		(player:hasSkill("olniepan") and player:getMark("@olniepanMark") > 0)
+	return player:getMark("@nirvana")>0 and player:hasSkill("niepan")
+	or player:getMark("@mobileniepanMark")>0 and player:hasSkill("mobileniepan")
+	or player:getMark("@olniepanMark")>0 and player:hasSkill("olniepan")
+	or player:getMark("@laoji")>0 and player:hasSkill("fuli")
 end
 
 function SmartAI:adjustAIRole()
-    sgs.explicit_renegade = false
-    for _, player in sgs.qlist(self.room:getAlivePlayers()) do
-        if player:getRole() == "renegade" then sgs.explicit_renegade = true end
-        if player:getRole() ~= "lord" then
-            sgs.role_evaluation[player:objectName()]["loaylist"] = 0
-            sgs.role_evaluation[player:objectName()]["renegade"] = 0
-            local role = player:getRole()
-            if role == "rebel" then
-                sgs.role_evaluation[player:objectName()]["loaylist"] = -65535
-            else
-                sgs.role_evaluation[player:objectName()][role] = 65535
-            end
-            sgs.ai_role[player:objectName()] = role
-        end
-    end
+	sgs.explicit_renegade = false
+	for _,ap in sgs.qlist(self.room:getAlivePlayers())do
+		if ap:getRole()~="lord" then
+			sgs.roleValue[ap:objectName()]["renegade"] = 0
+			if ap:getRole()=="renegade" then sgs.explicit_renegade = true end
+			if ap:getRole()=="rebel" then sgs.roleValue[ap:objectName()]["loaylist"] = -65535
+			else sgs.roleValue[ap:objectName()][ap:getRole()] = 65535 end
+			sgs.ai_role[ap:objectName()] = ap:getRole()
+		end
+	end
 end
 
 function hasWulingEffect(element)
-    if not element:startsWith("@") then element = "@" .. element end
-    for _, p in sgs.qlist(global_room:getAlivePlayers()) do
-        if p:hasSkill("wuling") and p:getMark(element) > 0 then return true end
-    end
-    return
-end
-
-function hasTuntianEffect(to, need_zaoxian)
-	if need_zaoxian ~= false then need_zaoxian = true end
-	if not (to:hasSkills("tuntian|mobiletuntian|oltuntian") and to:getPhase() == sgs.Player_NotActive) then return false end
-	if not need_zaoxian then
-		return true
-	else
-		return to:hasSkills("zaoxian|olzaoxian")
+	if not element:startsWith("@") then element = "@"..element end
+	for _,p in sgs.list(global_room:getAlivePlayers())do
+		if p:getMark(element)>0 and p:hasSkill("wuling")
+		then return true end
 	end
 end
 
-function SmartAI:isValueSkill(skill_name, player, HighValue)
-	if not skill_name then return false end
+function hasTuntianEffect(to,need_zaoxian)
+	if to:hasSkills("tuntian|mobiletuntian|oltuntian") and to:getPhase()==sgs.Player_NotActive
+	then return not need_zaoxian or to:hasSkills("zaoxian|olzaoxian") end
+end
+
+function SmartAI:isValueSkill(skill_name,player,HighValue)
 	player = player or self.player
-	
-	if string.find(sgs.bad_skills, skill_name) then return false end
-	if (skill_name == "buqu" or skill_name == "nosbuqu") and hasBuquEffect(player) and (not HighValue or player:getHp() <= 1) then return true end
+	if string.find(sgs.bad_skills,skill_name) then return false end
+	if (skill_name=="buqu" or skill_name=="nosbuqu") and hasBuquEffect(player) and (not HighValue or player:getHp()<=1) then return true end
 	if not HighValue then
-		local powerful_skills = {"zhiheng", "tenyearzhiheng", "jijiu"}  --待补充
-		if table.contains(powerful_skills, skill_name) then return true end
+		local powerful_skills = {"zhiheng","tenyearzhiheng","jijiu"}	--待补充
+		if table.contains(powerful_skills,skill_name) then return true end
 	end
-	
 	local skill = sgs.Sanguosha:getSkill(skill_name)
 	if not skill then return false end
-	if skill:isLimitedSkill() and skill:getLimitMark() ~= "" and player:getMark(skill:getLimitMark()) > 0 then return true end
-	if skill:getFrequency() == sgs.Skill_Wake and player:getMark(skill_name) == 0 then
+	if skill:isLimitedSkill() and skill:getLimitMark()~="" and player:getMark(skill:getLimitMark())>0 then return true end
+	if skill:getFrequency()==sgs.Skill_Wake and player:getMark(skill_name)==0 then
 		if not HighValue then return true end
-		if player:canWake(skill:objectName()) then return true end
-		if skill_name == "fengliang" then return true end
-		if skill_name == "baiyin" and (player:getMark("&bear") >= 4 or player:hasSkill("renjie")) then return true end
-		if skill_name == "chuyuan" and (player:getPile("cychu"):length() >= 3 or player:hasSkill("chuyuan")) then return true end
-		if skill_name == "tianxing" and (player:getPile("cychu"):length() >= 3 or player:hasSkill("chuyuan")) then return true end
-		if skill_name == "baoling" and player:getMark("HengzhengUsed") >= 1 then return true end
-		if skill_name == "poshi" and (not player:hasequipArea() or player:getHp() == 1) then return true end
-		if (skill_name == "hongju" or skill_name == "olhongju" or skill_name == "mobilehongju") and  --暂且不管需不需要有死亡角色了
-			(player:getPile("rong"):length() >= 3 or player:hasSkills("zhengrong|olzhengrong|mobilezhengrong")) then return true end
-		if (skill_name == "zhiji" or skill_name == "mobilezhiji" or skill_name == "olzhiji") and player:isKongcheng() then return true end
-		if skill_name == "mobilehunzi" and player:getHp() <= 2 then return true end
-		if skill_name == "hunzi" and player:getHp() == 1 then return true end
-		if skill_name == "mobilechengzhang" and player:getMark("&mobilechengzhang") + player:getMark("mobilechengzhang_num") >= 7 then return true end
-		if (skill_name == "zaoxian" or skill_name == "olzaoxian") and
-			(player:getPile("field"):length() >= 3 or player:hasSkills("tuntian|mobiletuntian|oltuntian")) then return true end
-		if (skill_name == "ruoyu" or skill_name == "olruoyu") and player:isLowestHpPlayer() then return true end
-		if skill_name == "nosbaijiang" and player:getEquips():length() >= 3 then return true end
-		if skill_name == "noszili" and (player:getPile("nospower"):length() >= 3 or player:hasSkill("nosyexin")) then return true end
-		if skill_name == "zili" and (player:getPile("power"):length() >= 3 or player:hasSkills("quanji|mobilequanji")) then return true end
-		if skill_name == "zhiri" and (player:getPile("burn"):length() >= 3 or player:hasSkill("fentian")) then return true end
-		if skill_name == "oljixi" and player:getMark("oljixi_turn") >= 2 then return true end
-		if (skill_name == "wuji" or skill_name == "newwuji") and player:getMark("damage_point_round") >= 3 then return true end
-		if skill_name == "juyi" and player:isWounded() and player:getMaxHp() > player:aliveCount() then return true end
-		if skill_name == "oljuyi" and player:getMaxHp() > player:aliveCount() then return true end
-		if skill_name == "choujue" and math.abs(player:getHandcardNum() - player:getHp()) >= 3 then return true end
-		if skill_name == "beishui" and (player:getHandcardNum() < 2 or player:getHp() < 2) then return true end
-		if skill_name == "longyuan" and player:getMark("&yizan") >= 3 then return true end
-		if skill_name == "zhanyuan" and player:getMark("&zhanyuan_num") + player:getMark("zhanyuan_num") > 7 then return true end
-		if skill_name == "secondzhanyuan" and player:getMark("&secondzhanyuan_num") + player:getMark("secondzhanyuan_num") > 7 then return true end
-		if skill_name == "baijia" and player:getMark("&baijia_num") + player:getMark("baijia_num") >= 7 then return true end
-		if skill_name == "diaoling" and player:getMark("&mubing") + player:getMark("mubing_num") >= 6 then return true end
-		if skill_name == "shanli" and player:getTag("BaiyiUsed"):toBool() and #player:getTag("Jinglve_targets"):toStringList() >= 2 then return true end
-		if skill_name == "zhanshen" and player:isWounded() and (player:getMark("zhanshen_fight") > 0 or player:getMark("@fight") > 0) then return true end
-		if skill_name == "qianxin" and player:isWounded() then return true end
-		if skill_name == "qinxue" then
-			local n = player:getHandcardNum() - player:getHp()
-			local m = sgs.Sanguosha:getPlayerCount(self.room:getMode())
-			if (m >= 7 and n >= 2) or n >= 3 then return true end
+		if skill_name=="fengliang" then return true end
+		if skill_name=="baiyin" and (player:getMark("&bear")>=4 or player:hasSkill("renjie")) then return true end
+		if skill_name=="chuyuan" and (player:getPile("cychu"):length()>=3 or player:hasSkill("chuyuan")) then return true end
+		if skill_name=="tianxing" and (player:getPile("cychu"):length()>=3 or player:hasSkill("chuyuan")) then return true end
+		if skill_name=="baoling" and player:getMark("HengzhengUsed")>=1 then return true end
+		if skill_name=="poshi" and (not player:hasequipArea() or player:getHp()==1) then return true end
+		if (skill_name=="hongju" or skill_name=="olhongju" or skill_name=="mobilehongju")	--暂且不管需不需要有死亡角色了
+		and (player:getPile("rong"):length()>=3 or player:hasSkills("zhengrong|olzhengrong|mobilezhengrong")) then return true end
+		if (skill_name=="zhiji" or skill_name=="mobilezhiji" or skill_name=="olzhiji") and player:isKongcheng() then return true end
+		if skill_name=="mobilehunzi" and player:getHp()<=2 then return true end
+		if skill_name=="hunzi" and player:getHp()==1 then return true end
+		if skill_name=="mobilechengzhang" and player:getMark("&mobilechengzhang")+player:getMark("mobilechengzhang_num")>=7 then return true end
+		if (skill_name=="zaoxian" or skill_name=="olzaoxian")
+		and (player:getPile("field"):length()>=3 or player:hasSkills("tuntian|mobiletuntian|oltuntian")) then return true end
+		if (skill_name=="ruoyu" or skill_name=="olruoyu") and player:isLowestHpPlayer() then return true end
+		if skill_name=="nosbaijiang" and player:getEquips():length()>=3 then return true end
+		if skill_name=="noszili" and (player:getPile("nospower"):length()>=3 or player:hasSkill("nosyexin")) then return true end
+		if skill_name=="zili" and (player:getPile("power"):length()>=3 or player:hasSkills("quanji|mobilequanji")) then return true end
+		if skill_name=="zhiri" and (player:getPile("burn"):length()>=3 or player:hasSkill("fentian")) then return true end
+		if skill_name=="oljixi" and player:getMark("oljixi_turn")>=2 then return true end
+		if (skill_name=="wuji" or skill_name=="newwuji") and player:getMark("damage_point_round")>=3 then return true end
+		if skill_name=="juyi" and player:isWounded() and player:getMaxHp()>player:aliveCount() then return true end
+		if skill_name=="choujue" and math.abs(player:getHandcardNum()-player:getHp())>=3 then return true end
+		if skill_name=="beishui" and (player:getHandcardNum()<2 or player:getHp()<2) then return true end
+		if skill_name=="longyuan" and player:getMark("&yizan")>=3 then return true end
+		if skill_name=="zhanyuan" and player:getMark("&zhanyuan_num")+player:getMark("zhanyuan_num")>7 then return true end
+		if skill_name=="secondzhanyuan" and player:getMark("&secondzhanyuan_num")+player:getMark("secondzhanyuan_num")>7 then return true end
+		if skill_name=="baijia" and player:getMark("&baijia_num")+player:getMark("baijia_num")>=7 then return true end
+		if skill_name=="diaoling" and player:getMark("&mubing")+player:getMark("mubing_num")>=6 then return true end
+		if skill_name=="shanli" and player:getTag("BaiyiUsed"):toBool() and #player:getTag("Jinglve_targets"):toStringList()>=2 then return true end
+		if skill_name=="zhanshen" and player:isWounded() and (player:getMark("zhanshen_fight")>0 or player:getMark("@fight")>0) then return true end
+		if skill_name=="qianxin" and player:isWounded() then return true end
+		if skill_name=="qinxue" then
+			n = player:getHandcardNum()-player:getHp()
+			if sgs.Sanguosha:getPlayerCount(sgs.getMode)>=7 and n>=2
+			or n>=3 then return true end
 		end
-		if skill_name == "jiehuo" and player:getMark("@shouye") >= 7 then return true end
-		if skill_name == "kegou" and player:getKingdom() == "wu" then
-			for _, p in sgs.qlist(self.room:getOtherPlayers(player)) do
-				if p:getKingdom() == "wu" and not p:isLord() then return false end
+		if skill_name=="jiehuo" and player:getMark("@shouye")>=7 then return true end
+		if skill_name=="kegou" and player:getKingdom()=="wu" then
+			for _,p in sgs.list(player:getAliveSiblings())do
+				if p:getKingdom()=="wu" and not p:getRole()=="lord" then return false end
 			end
 			return true
 		end
-		if skill_name == "fanxiang" then
-			for _, p in sgs.qlist(self.room:getAlivePlayers()) do
-				if p:getTag("liangzhu_draw" .. player:objectName()).toBool() and p:isWounded() then return true end
+		if skill_name=="fanxiang" then
+			for _,p in sgs.list(self.room:getAlivePlayers())do
+				if p:getTag("liangzhu_draw"..player:objectName()):toBool() and p:isWounded() then return true end
 			end
 		end
-		if skill_name == "jspdanqi" and player:getHandcardNum() > player:getHp() and self.room:getLord() ~= nil and not string.find(self.room:getLord():getGeneralName(), "liubei")
-			and (not self.room:getLord():getGeneral2() or not string.find(self.room:getLord():getGeneral2Name(), "liubei")) then return true end
-		if skill_name == "danji" and player:getHandcardNum() > player:getHp() and self.room:getLord() ~= nil and not string.find(self.room:getLord():getGeneralName(), "caocao") and
-			(not self.room:getLord():getGeneral2() or not string.find(self.room:getLord():getGeneral2Name(), "caocao")) then return true end
-		if skill_name == "jinsanchen" and (player:getMark("&jinsanchen") >= 3 or player:hasSkill("jinsanchen")) then return true end
-		if skill_name == "mobilezhisanchen" and (player:getMark("&mobilezhiwuku") >= 3 or player:hasSkill("mobilezhiwuku")) then return true end
-		if skill_name == "zongfan" and player:getMark("tunjiang_skip_play-Clear") <= 0 and player:getMark("mouni-Clear") > 0 then return true end
-		if skill_name == "tenyearmoucheng" and player:getMark("tenyearlianji_choice_1") > 0 and player:getMark("tenyearlianji_choice_2") > 0 then return true end
-		if skill_name == "olmoucheng" and (player:getMark("&ollianji") >= 3 or player:hasSkill("ollianji")) then return true end
-		if skill_name == "secondolmoucheng" and player:getMark("&ollianjidamage") > 0 then return true end
-		if skill_name == "mobilemoucheng" and player:getMark("&mobilelianji") > 2 then return true end
-		if skill_name == "zhuangrong" and (player:getHp() == 1 or player:getHandcardNum() == 1) then return true end
-		if skill_name == "moucuan" then
-			local kingdoms = {}
-			for _,p in sgs.qlist(self.room:getAlivePlayers()) do
-				local kingdom = p:getKingdom()
-				if table.contains(kingdoms, kingdom) then continue end
-				table.insert(kingdoms, kingdom)
-			end
-			if player:getPile("jbbing"):length() >= #kingdoms then return true end
-		end
-		if skill_name == "mengqing" then
-			local wounded = 0
-			for _,p in sgs.qlist(self.room:getAlivePlayers()) do
-				if p:isWounded() then
-					wounded = wounded + 1
-				end
-			end
-			if wounded > player:getHp() then return true end
-		end
-		if skill_name == "godtianyi" then
-			for _,p in sgs.qlist(room:getAlivePlayers()) do
-				if p:getMark("godtianyi_record") <= 0 then
-					return false
-				end
-			end
-			return true
-		end
+		if skill_name=="jspdanqi" and player:getHandcardNum()>player:getHp() and self.room:getLord()~=nil and not string.find(self.room:getLord():getGeneralName(),"liubei")
+		and (not self.room:getLord():getGeneral2() or not string.find(self.room:getLord():getGeneral2Name(),"liubei")) then return true end
+		if skill_name=="danji" and player:getHandcardNum()>player:getHp() and self.room:getLord()~=nil and not string.find(self.room:getLord():getGeneralName(),"caocao")
+		and (not self.room:getLord():getGeneral2() or not string.find(self.room:getLord():getGeneral2Name(),"caocao")) then return true end
+		if skill_name=="jinsanchen" and (player:getMark("&jinsanchen")>=3 or player:hasSkill("jinsanchen")) then return true end
+		if skill_name=="mobilezhisanchen" and (player:getMark("&mobilezhiwuku")>=3 or player:hasSkill("mobilezhiwuku")) then return true end
+		if skill_name=="zongfan" and player:getMark("tunjiang_skip_play-Clear")<=0 and player:getMark("mouni-Clear")>0 then return true end
+		if skill_name=="tenyearmoucheng" and player:getMark("tenyearlianji_choice_1")>0 and player:getMark("tenyearlianji_choice_2")>0 then return true end
+		if skill_name=="olmoucheng" and (player:getMark("&ollianji")>=3 or player:hasSkill("ollianji")) then return true end
+		if skill_name=="secondolmoucheng" and player:getMark("&ollianjidamage")>0 then return true end
+		if skill_name=="mobilemoucheng" and player:getMark("&mobilelianji")>2 then return true end
 	end
 	return false
 end
 
-function SmartAI:needToThrowCard(to, flags, dis, give, draw)
+function SmartAI:needToThrowCard(to,flags,dis,give,draw)
 	to = to or self.player
-    flags = flags or "he"
+	flags = flags or "he"
 	if not give and not draw then dis = true end
-	if flags:match("h") and not to:isKongcheng() then
-		if not self:hasLoseHandcardEffective(to) and not dis then return true end
-		if (dis or give) and self:needKongcheng(to, false, true) then return true end
-		if draw and to:hasSkill("lirang") and self:findFriendsByType(sgs.Friend_Draw, to) then return true end
-		if draw and to:hasSkill("shangjian") and to:getMark("shangjian-Clear") < to:getHp() then return true end
-		if hasTuntianEffect(to) then return true end
+	if flags:contains("h") and not to:isKongcheng() then
+		if not self:hasLoseHandcardEffective(to) and not dis
+		or (dis or give) and self:needKongcheng(to,false,true)
+		or draw and to:hasSkill("lirang") and self:findFriendsByType(sgs.Friend_Draw,to)
+		or draw and to:hasSkill("shangjian") and to:getMark("shangjian-Clear")<to:getHp()
+		or hasTuntianEffect(to)
+		then return true end
 	end
-	if flags:match("e") and to:hasEquip() and not (to:getCards("e"):length() == 1 and self:keepWoodenOx(to)) then
-        if self:hasSkills(sgs.lose_equip_skill, to) and (to:getOffensiveHorse() or to:getWeapon()) then return true end
-		if draw and to:hasSkill("shangjian") and to:getMark("shangjian_lose_card_num-Clear") < to:getHp() and (to:getOffensiveHorse() or to:getWeapon()) then return true end
-        if not dis and to:hasArmorEffect("silver_lion") and to:isWounded() and not self:needToLoseHp(to, self.player, false, true, true) 
-		and not to:hasSkill("dingpan") then 
-			return true
-		end
-		if self:needToThrowArmor(to) then return true end
-		if hasTuntianEffect(to) then return true end
-		if draw and to:hasSkill("shanjia") and to:getMark("&shanjia") < 3 then return true end
+	if flags:contains("e") and to:hasEquip()
+	and not(to:getEquips():length()==1 and self:keepWoodenOx(to)) then
+		if self:loseEquipEffect(to) and (to:getOffensiveHorse() or to:getWeapon())
+		or draw and to:hasSkill("shangjian") and to:getMark("shangjian_lose_card_num-Clear")<to:getHp() and (to:getOffensiveHorse() or to:getWeapon())
+		or not dis and to:hasArmorEffect("SilverLion") and to:isWounded() and not self:needToLoseHp(to,self.player,false,true,true) and not to:hasSkill("dingpan")
+		or draw and to:hasSkill("shanjia") and to:getMark("&shanjia")<3
+		or self:needToThrowArmor(to)
+		or hasTuntianEffect(to)
+		then return true end
 	end
-	if flags:match("j") then
+	if flags:contains("j") then
 		if (to:containsTrick("indulgence") or to:containsTrick("supply_shortage")) and not to:containsTrick("YanxiaoCard") then return true end
 	end
 	return false
 end
 
-function SmartAI:keepCard(c, p, disPeach, asPeach)
+function SmartAI:keepCard(c,p,disPeach,asPeach)
+	if not c then return true end
 	p = p or self.player
-    if not c then return true end
-	if c:isKindOf("WoodenOx") and p:getPile("wooden_ox"):length() > 0 then 
+	if c:isKindOf("WoodenOx")
+	and p:getPile("wooden_ox"):length()>0 then 
 		if asPeach then 
-			for _, id in sgs.qlist(p:getPile("wooden_ox")) do
-				local c = sgs.Sanguosha:getCard(id)
-				if isCard("Peach", c, p) then return true end
+			for _,id in sgs.list(p:getPile("wooden_ox"))do
+				if isCard("Peach",id,p) then return true end
 			end
 			return false
 		end
@@ -7331,711 +5391,1970 @@ function SmartAI:keepCard(c, p, disPeach, asPeach)
 	return false
 end
 
-function SmartAI:keepWoodenOx(p, flag)
+function SmartAI:keepWoodenOx(p,flag)
 	p = p or self.player
-	flag = flag or "e"
-	if not p:hasTreasure("wooden_ox") or p:getPile("wooden_ox"):length() < 1 then return false end
-	return p:getCards(flag):length() == 1
+	if not p:hasTreasure("wooden_ox") or p:getPile("wooden_ox"):length()<1 then return false end
+	return p:getCards(flag or "e"):length()==1
 end
 
-function SmartAI:hasZhenguEffect(to, from)
+function SmartAI:hasZhenguEffect(to,from)
 	if not to or not to:hasSkill("zhengu") then return false end
-	if self:isWeak(to) and to:getHp() < 2 and to:getHandcardNum() < 2 then return false end
+	if to:getHp()<2 and to:getHandcardNum()<2 and self:isWeak(to)
+	then return false end
 	from = from or self.player
-	for _, p in sgs.qlist(self.room:getAlivePlayers()) do
-		if p:getMark("&zhengu") > 0 and self:isEnemy(p, from) and not self:needKongcheng(p, true) then
-			return true
-		end
+	for _,p in sgs.qlist(self.room:getAlivePlayers())do
+		if p:getMark("&zhengu")>0 and self:isEnemy(p,from) and not self:needKongcheng(p,true)
+		then return true end
 	end
 	return false
 end
 
-function SmartAI:needDraw(to, notDraw)
+function SmartAI:needDraw(to,notDraw)
 	if not to then return false end
-	if to:hasSkills("manjuan|zishu") and to:getPhase() ~= sgs.Player_NotActive then return true end
-	if not notDraw and to:hasSkill("zhanji") and to:getPhase() == sgs.Player_Play then return true end
-	if to:hasSkill("zhengu") and to:getHandcardNum() < 5 then
-		for _, p in sgs.qlist(self.room:getAlivePlayers()) do
-			if p:getMark("&zhengu") > 0 and self:isFriend(p, to) then
-				return true
-			end
+	if to:hasSkills("manjuan|zishu") and to:getPhase()~=sgs.Player_NotActive then return true end
+	if not notDraw and to:hasSkill("zhanji") and to:getPhase()==sgs.Player_Play then return true end
+	if to:getHandcardNum()<5 and to:hasSkill("zhengu") then
+		for _,p in sgs.list(self.room:getAlivePlayers())do
+			if p:getMark("&zhengu")>0 and self:isFriend(p,to)
+			then return true end
 		end
 	end
 	return false
 end
 
 function SmartAI:hasJieyingyEffect(player)
-    player = player or self.player
-	if player:getMark("&jygying") > 0 and not player:hasSkill("jieyingg") then 
-		local shengannings = self.room:findPlayersBySkillName("jieyingg")
-		if not shengannings:isEmpty() then
-			for _,shenganning in sgs.qlist(shengannings) do
-				if not self:isFriend(shenganning, player) then return true end
-			end
+	player = player or self.player
+	if player:getMark("&jygying")>0 and not player:hasSkill("jieyingg") then
+		for _,shenganning in sgs.list(self.room:findPlayersBySkillName("jieyingg"))do
+			if not self:isFriend(shenganning,player) then return true end
 		end
 	end
-	local gexuans = self.room:findPlayersBySkillName("zhafu")
-	if not gexuans:isEmpty() then
-		for _,gexuan in sgs.qlist(gexuans) do
-			if table.contains(player:property("zhafu_from"):toStringList(), gexuan:objectName()) then
-				if not self:isFriend(gexuan, player) then
-					return true
-				end
-			end
+	for _,gexuan in sgs.list(self.room:findPlayersBySkillName("zhafu"))do
+		if table.contains(player:property("zhafu_from"):toStringList(),gexuan:objectName()) then
+			if not self:isFriend(gexuan,player)
+			then return true end
 		end
 	end
 	return false
 end
 
-function SmartAI:canDraw(to, from)
+function SmartAI:canDraw(to,from)
 	to = to or self.player
-	if self:needKongcheng(to, true) then return false end
-	if hasManjuanEffect(to) then return false end
-	if self:hasJieyingyEffect(to) and to:getPhase() == sgs.Player_Finish then return false end
+	if self:needKongcheng(to,true) or hasManjuanEffect(to)
+	or self:hasJieyingyEffect(to) and to:getPhase()>4 and to:getPhase()<7
+	then return false end
 	from = from or self.player
-	if self:hasZhenguEffect(to, from) then return false end
-	return true
+	return not self:hasZhenguEffect(to,from)
 end
 
-function SmartAI:noChoice(targets, reason)
-	reason = reason or "draw"
-	if reason == "draw" then
-		for _, player in sgs.qlist(targets) do
-			if not self:canDraw(player) then continue end
-			if sgs.evaluatePlayerRole(player) == "neutral" then continue end
-			sgs.updateIntention(self.player, player, 10)
+function SmartAI:noChoice(targets,reason)
+	if reason=="damage" then
+		for _,p in sgs.list(targets)do
+			if self:needToLoseHp(p,self.player,nil,true)
+			or sgs.ai_role[p:objectName()]=="neutral" then continue end
+			if self:damageIsEffective(p,nil,self.player)
+			then sgs.updateIntention(self.player,p,-10) end
 		end
-	end
-	if reason == "damage" then
-		for _, player in sgs.qlist(targets) do
-			if not self:damageIsEffective(player, nil, self.player) then continue end
-			if self:getDamagedEffects(player, self.player) or self:needToLoseHp(player, self.player, nil, true) then continue end
-			if sgs.evaluatePlayerRole(player) == "neutral" then continue end
-			sgs.updateIntention(self.player, player, -10)
+	elseif reason=="change" then
+		for _,p in sgs.list(targets)do
+			if hasManjuanEffect(p) or p:isNude()
+			or sgs.ai_role[p:objectName()]=="neutral"
+			then continue end
+			sgs.updateIntention(self.player,p,10)
 		end
-	end
-	if reason == "change" then
-		for _, player in sgs.qlist(targets) do
-			if hasManjuanEffect(player) then continue end
-			if player:isNude() then continue end
-			if sgs.evaluatePlayerRole(player) == "neutral" then continue end
-			sgs.updateIntention(self.player, player, 10)
+	elseif reason=="discard" then
+		for _,p in sgs.list(targets)do
+			if self:doDisCard(p)
+			or sgs.ai_role[p:objectName()]=="neutral"
+			then continue end
+			sgs.updateIntention(self.player,p,-10)
 		end
-	end
-	if reason == "discard" then
-		for _, player in sgs.qlist(targets) do
-			if self:doNotDiscard(player) then continue end
-			if sgs.evaluatePlayerRole(player) == "neutral" then continue end
-			sgs.updateIntention(self.player, player, -10)
+	elseif reason=="letDis" then
+		for _,p in sgs.list(targets)do
+			if self:needToThrowCard(p) or p:isNude()
+			or sgs.ai_role[p:objectName()]=="neutral"
+			then continue end
+			sgs.updateIntention(self.player,p,-10)
 		end
-	end
-	if reason == "letDis" then
-		for _, player in sgs.qlist(targets) do
-			if self:needToThrowCard(player) then continue end
-			if player:isNude() then continue end
-			if sgs.evaluatePlayerRole(player) == "neutral" then continue end
-			sgs.updateIntention(self.player, player, -10)
+	else
+		for _,p in sgs.list(targets)do
+			if sgs.ai_role[p:objectName()]=="neutral"
+			or not self:canDraw(p)
+			then continue end
+			sgs.updateIntention(self.player,p,10)
 		end
 	end
 end
 
-function SmartAI:canDamage(to, from, slash, nature, card)
-	from = from or self.room:getCurrent()
+function SmartAI:canDamage(to,from,slash)
+	from = from or self.room:getCurrent() or self.player
 	to = to or self.player
-	nature = nature or sgs.DamageStruct_Normal
-	if not self:damageIsEffective(to, nature, from, card) then return false end
-	if self:isEnemy(to) and self:isFriend(from) and self:cantbeHurt(to, from) then return false end
-	if self:isEnemy(to) then return not self:getDamagedEffects(to, from, slash) and not self:needToLoseHp(to, from, slash, true) end
-	if self:isFriend(to) then return self:getDamagedEffects(to, from, slash) or self:needToLoseHp(to, from, slash, true) end
-	return not self:isFriend(to)
+	if not self:damageIsEffective(to,slash,from) then return false
+	elseif self:isEnemy(to) then return not(self:needToLoseHp(to,from,slash,true) or self:isFriend(from) and self:cantbeHurt(to,from))
+	elseif self:isFriend(to) then return self:needToLoseHp(to,from,slash,true) else return true end
 end
 
 function SmartAI:findPlayerToLoseHp(must)
 	local second
-	self:sort(self.enemies, "hp")
-	for _, enemy in ipairs(self.enemies) do
-		if not enemy:hasSkill("zhaxiang") and not self:needToLoseHp(enemy, self.player, false, true) then return enemy end
+	self:sort(self.enemies,"hp")
+	for _,enemy in sgs.list(self.enemies)do
+		if not hasZhaxiangEffect(enemy) and not self:needToLoseHp(enemy,self.player,false,true) then return enemy end
 		if must and not second then second = enemy end
 	end
 	if must then
-		self:sort(self.friends_noself, "hp")
-		self.friends_noself = sgs.reverse(self.friends_noself)
-		for _, friend in ipairs(self.friends_noself) do
-			if friend:hasSkill("zhaxiang") and not self:isWeak(friend) then return friend end
-			if self:needToLoseHp(friend, self.player, false, true) then return friend end
+		self:sort(self.friends_noself,"hp",true)
+		for _,friend in sgs.list(self.friends_noself)do
+			if hasZhaxiangEffect(friend) and not self:isWeak(friend)
+			or self:needToLoseHp(friend,self.player,false,true)
+			then return friend end
 		end
 	end
 	return second
 end
 
-function SmartAI:willUse(player, card, ignoreDistance, disWeapon, play)
-	if not card then self.room:writeToConsole(debug.traceback()) return false end
-	local from = player or self.player
-	if play then
-		if card:isKindOf("BasicCard") then
-			if card:isKindOf("Peach") and not from:isWounded() then return false end
-			if card:isKindOf("Jink") then return false end
-			local dummyuse = { isDummy = true , to = sgs.SPlayerList()}
-			self:useBasicCard(card, dummyuse)
-			if dummyuse.card and (dummyuse.card:targetFixed() or not dummyuse.to:isEmpty()) then
-				return true
-			end
-		end
-		if card:isKindOf("TrickCard") then
-			local dummyuse = { isDummy = true }
-			self:useTrickCard(card, dummyuse)
-			if dummyuse.card then
-				return true
-			end
-		end
-		if card:isKindOf("EquipCard") then
-			local dummy_use = { isDummy = true }
-			self:useEquipCard(card, dummy_use)
-			if dummy_use.card then return true end
-		end
-	else
-		if card:isKindOf("Slash") then
-			for _,to in ipairs(self.enemies) do
-				local far = false
-				if from:hasSkill("tenyearliegong") or from:hasFlag("TianyiSuccess") or from:hasFlag("JiangchiInvoke") or from:hasFlag("InfinityAttackRange") or
-				from:getMark("InfinityAttackRange") > 0 then far = true end
-				if disWeapon then
-					if from:distanceTo(to) > 1 and not far then continue end
-					if to:hasArmorEffect("renwang_shield") and card:isBlack() then continue end
-					if to:hasArmorEffect("vine") and not card:isKindOf("NatureSlash") then continue end
-				end
-				if (from:canSlash(to, card, not ignoreDistance) or far) and self:slashIsEffective(card, to, from) and sgs.isGoodTarget(to, self.enemies, self, true) 
-					and not self:slashProhibit(card, to, from) then
-						return true
-				end
-			end
-		end
-		if card:isKindOf("SupplyShortage") then
-			if from:hasSkill("jizhi") then ignoreDistance = true end
-			for _,to in ipairs(self.enemies) do
-				if not ignoreDistance and from:distanceTo(to) > 1 then continue end
-				if to:containsTrick("supply_shortage") or to:containsTrick("YanxiaoCard") then continue end
-				if not self.room:isProhibited(from, to, card) then return true end
-			end
-		end
-		if card:isKindOf("Snatch") then
-			if from:hasSkill("jizhi") then ignoreDistance = true end
-			for _,to in ipairs(self.enemies) do
-				if not ignoreDistance and from:distanceTo(to) > 1 then continue end
-				if self:hasTrickEffective(card, to, from) and not self:doNotDiscard(to) then return true end
-			end
-		end
-		if card:isKindOf("TrickCard") and from:objectName() == self.player:objectName() then
-			local dummyuse = { isDummy = true }
-			self:useTrickCard(card, dummyuse)
-			if dummyuse.card then
-				return true
-			end
-		end
-		if card:isKindOf("EquipCard") and from:objectName() == self.player:objectName() then
-			local dummy_use = { isDummy = true }
-			self:useEquipCard(card, dummy_use)
-			if dummy_use.card then return true end
-		end
-	end
-	return false
-end
-
-function SmartAI:disEquip(hand_only, equip_only)
-	local player = self.player
+function SmartAI:disEquip(hand_only,equip_only)
 	if self:needToThrowArmor() then
-		return player:getArmor():getEffectiveId()
+		return self.player:getArmor():getEffectiveId()
 	end
-	if hand_only and equip_only then return nil end
-	
-	local cards = player:getCards("he")
-	if hand_only then cards = player:getCards("h") end
-	if equip_only then cards = player:getCards("e") end
-	
+	if hand_only and equip_only then return -1 end
+	local cards = self.player:getCards("he")
+	if hand_only then cards = self.player:getHandcards() end
+	if equip_only then cards = self.player:getEquips() end
 	local equips = {}
-	for _,c in sgs.qlist(cards) do
+	for _,c in sgs.list(cards)do
 		if c:isKindOf("EquipCard") then
-			if c:isKindOf("WoodenOx") and not player:getPile("wooden_ox"):isEmpty() then continue end
-			table.insert(equips, c)
+			if c:isKindOf("WoodenOx") and self.player:getPile("wooden_ox"):length()>0 then continue end
+			table.insert(equips,c)
 		end
 	end
-	if #equips == 0 then return nil end
-	
+	if #equips<1 then return end
 	self:sortByKeepValue(equips)
 	return equips[1]:getEffectiveId()
 end
 
 function hasOrangeEffect(player)
-	local luji = global_room:findPlayerBySkillName("huaiju")
-	if not luji then return false end
-	return player:getMark("&orange") > 0
+	return global_room:findPlayerBySkillName("huaiju") and player:getMark("&orange")>0
 end
 
-function SmartAI:cantDamageMore(from, to)
-	from = from or self.room:getCurrent()
+function SmartAI:cantDamageMore(from,to)
+	from = from or self.room:getCurrent() or self.player
 	to = to or self.player
-	if not hasJueqingEffect(from, to) then
-		if to:hasArmorEffect("silver_lion") and not IgnoreArmor(from, to) then
-			return true
-		end
+	if not hasJueqingEffect(from,to) then
+		if to:hasArmorEffect("SilverLion") and not IgnoreArmor(from,to)
+		or to:hasSkill("gongqing") and from:getAttackRange()<3
+		or hasOrangeEffect(to)
+		then return true end
 		local jiaren_zidan = self.room:findPlayerBySkillName("jgchiying")
-		if jiaren_zidan and jiaren_zidan:getRole() == to:getRole() then
-			return true
-		end
-		if to:hasSkill("gongqing") then
-			if from:getAttackRange() < 3 then return true end
-		end
-		if hasOrangeEffect(to) then return true end
-		if getSpecialMark("&tiansuan4", to) + getSpecialMark("&tiansuan5", to) <= 0 then
-			if getSpecialMark("&tiansuan2", to) > 0 then return true end
-			if getSpecialMark("&tiansuan3", to) > 0 then return true end  --受到火焰伤害会加伤待补充
+		if jiaren_zidan and jiaren_zidan:getRole()==to:getRole()
+		then return true end
+		if getSpecialMark("&tiansuan4",to)+getSpecialMark("&tiansuan5",to)<1 then
+			if getSpecialMark("&tiansuan2",to)>0 or getSpecialMark("&tiansuan3",to)>0
+			then return true end --受到火焰伤害会加伤待补充
 		end
 	end
 	return false
 end
 
 function canJiaozi(player)
-	if not player then global_room:writeToConsole(debug.traceback()) return end
-	if not player:hasSkill("jiaozi") then return false end
-	for _, p in sgs.qlist(global_room:getOtherPlayers(player)) do
-		if p:getHandcardNum() >= player:getHandcardNum() then return false end
+	if player:hasSkill("jiaozi") then
+		for _,p in sgs.qlist(player:getAliveSiblings())do
+			if p:getHandcardNum()>=player:getHandcardNum() then return end
+		end
+		return true
 	end
-	return true
 end
 
-function beFriend(to, from)
-	if not from or not to then return false end
-	if from:objectName() == to:objectName() then return true end
-	if from:isLord() or from:getRole() == "loyalist" then
-		if to:isLord() or to:getRole() == "loyalist" then return true end
-		if sgs.turncount <= 1 and to:getRole() == "renegade" and from:aliveCount() > 7 then return true end
+function beFriend(to,from)
+	if not(from and to) then return false end
+	if from:objectName()==to:objectName() then return true end
+	if from:getRole()=="lord" or from:getRole()=="loyalist" then
+		if sgs.turncount<=1 and to:getRole()=="renegade" and from:aliveCount()>7
+		or to:getRole()=="lord" or to:getRole()=="loyalist"
+		then return true end
 	end	
-	if from:getRole() == "rebel" and to:getRole() == "rebel" then return true end
-	if from:getRole() == "renegade" then
-		if to:isLord() and from:aliveCount() > 2 then return true end
-		if sgs.turncount <= 1 and to:getRole() == "loyalist" and from:aliveCount() > 7 then return true end
+	if from:getRole()=="rebel" and to:getRole()=="rebel" then return true end
+	if from:getRole()=="renegade" then
+		if sgs.turncount<=1 and to:getRole()=="loyalist" and from:aliveCount()>7
+		or to:getRole()=="lord" and from:aliveCount()>2
+		then return true end
 	end
 	return false
 end
 
-function SmartAI:ajustDamage(from, to, damage_num)
-	from = from or self.room:getCurrent()
+sgs.ai_ajustdamage_to = {}
+sgs.ai_ajustdamage_from = {}
+
+function SmartAI:ajustDamage(from,to,dmg,card,nature)
+	from = from or self.room:getCurrent() or self.player
 	to = to or self.player
-	local dmg = damage_num or 1
-    if self:cantDamageMore(from, to) then return 1 end
-	if not hasJueqingEffect(from, to) then
-		if to:hasSkill("gongqing") then
-			if from:getAttackRange() > 3 then dmg = dmg + 1 end
+	dmg = dmg or 1
+	if hasJueqingEffect(from,to) then return -dmg end
+	if self:cantDamageMore(from,to) then return 1 end
+	if getSpecialMark("&tiansuan1",to)>0 then return 0 end
+	if type(nature)~="string" then
+		if type(nature)~="number" then
+			nature = card and sgs.card_damage_nature[card:getClassName()] or sgs.DamageStruct_Normal
 		end
-		if from:hasSkill("jiaozi") and canJiaozi(from) then dmg = dmg + 1 end
-		if to:hasSkill("jiaozi") and canJiaozi(to) then dmg = dmg + 1 end
-		if from:hasSkill("xionghuo") and to:getMark("@brutal") > 0 then dmg = dmg + 1 end
-       	if from:hasSkill("jieyuan") and not beFriend(to, from) and (to:getHp() >= from:getHp() or from:getMark("jieyuan_rebel-Keep") > 0)
-			and (from:getHandcardNum() >= 3 or (from:getMark("jieyuan_renegade-Keep") > 0 and not from:isNude())) then dmg = dmg + 1 
-		end
-		if to:hasSkill("chouhai") and to:isKongcheng() then dmg = dmg + 1 end
-		if from:hasSkill("jiedao") and from:getLostHp() > 0 and not beFriend(to, from) then dmg = dmg + from:getLostHp() end
-		if from:hasSkill("lingren") and from:getPhase() == sgs.Player_Play then
-			if to:hasFlag("lingren_damage_to") > 0 then
-				dmg = dmg + 1
-			end
-		end
-		local faceup_from, faceup_to = from:faceUp(), to:faceUp()
-		if faceup_from ~= faceup_to then
-			if from:hasSkill("zhuixi") then dmg = dmg + 1 end
-			if to:hasSkill("zhuixi") then dmg = dmg + 1 end
-		end
-		dmg = dmg + getSpecialMark("&tiansuan4", to) + getSpecialMark("&tiansuan5", to)
+		local na = {
+			[sgs.DamageStruct_Normal]="N",
+			[sgs.DamageStruct_Fire]="F",
+			[sgs.DamageStruct_Thunder]="T",
+			[sgs.DamageStruct_Ice]="I",
+			[sgs.DamageStruct_Poison]="P",
+			[sgs.DamageStruct_God]="G",
+		}
+		nature = na[nature] or "N"
 	end
-	return dmg
-end
-
-function SmartAI:hasHeavyDamage(from, card, to, nature)
-    from = from or self.room:getCurrent()
-    to = to or self.player
-	if card and card:isKindOf("Slash") then return self:hasHeavySlashDamage(from, card, to, true) end
-    if not from or not to then self.room:writeToConsole(debug.traceback()) return false end
-    if self:cantDamageMore(from, to) then return 1 end
-	local dmg = self:ajustDamage(from, to)
-    if card and card:isKindOf("Duel") then
-		if from:hasFlag("luoyi") then dmg = dmg + 1 end
-		if from:hasFlag("neoluoyi") then dmg = dmg + 1 end
-		if from:getMark("@luoyi") > 0 then dmg = dmg + 1 end
+	if nature=="F" or hasWulingEffect("@fire") then
+		if hasWulingEffect("@wind") then dmg = dmg+1 end
+		if hasWulingEffect("@earth") and not to:hasSkill("ranshang") then return 1 end
+		nature = "F"
 	end
-	if not hasJueqingEffect(from, to) then
-		if (nature and nature == "fire") or hasWulingEffect("@fire") then
-			if to:hasSkill("ranshang") then dmg = dmg + 1 end
-			if hasWulingEffect("@earth") and not to:hasSkill("ranshang") then return 1 end
-			if hasWulingEffect("@wind") then dmg = dmg + 1 end	
-			if to:getMark("&kuangfeng") > 0 then dmg = dmg + 1 end
-			if to:hasArmorEffect("vine") and not IgnoreArmor(from, to, true) then dmg = dmg + 1 end
-		end
-		if nature and nature == "thunder" then 
-			if hasWulingEffect("@earth") then return 1 end
-			if hasWulingEffect("@thunder") then dmg = dmg + 1 end
-		end
-		if card and (card:isKindOf("ArcheryAttack") or card:isKindOf("SavageAssault")) then
-			if card:hasFlag("hanyong") then dmg = dmg + 1 end
-		end
-		if card and card:hasFlag("yb_canqu1_add_damage") then dmg = dmg + 1 end
+	if to:getMark("&shouli_debuff-Clear")>0 then
+		dmg = dmg+to:getMark("&shouli_debuff-Clear")
+		nature = "T"
 	end
-    return dmg > 1
-end
-
-function hasYinshiEffect(to, hasArmor)
-	if hasArmor then return to:hasSkill("yinshi") and to:getMark("&dragon_signet") + to:getMark("&phoenix_signet") == 0 end
-	return to:hasSkill("yinshi") and to:getMark("&dragon_signet") + to:getMark("&phoenix_signet") == 0 and not to:getArmor()
-end
-
-function SmartAI:isExtraTarget(to, card, distance)
-	if not to or not card then return false end
-	if card:isNDTrick() then
-		if not self:hasTrickEffective(card, to, self.player) then return false end
-		local liuxie = self.room:findPlayerBySkillName("huangen")
-		local he_e, he_f
-		if liuxie and liuxie:getHp() > 0 then
-			if self:isEnemy(liuxie) then he_e = true end
-			if self:isFriend(liuxie) then he_f = true end
+	self.to = to
+	self.from = from
+	self.card = card
+	self.nature = nature
+	for _,s in ipairs(aiConnect(from))do
+		local ad = sgs.ai_ajustdamage_from[s]
+		if type(ad)=="function" then
+			ad = ad(self,from,to,card,nature)
+			if type(ad)=="number" then dmg = dmg+ad end
 		end
-		if self:isEnemy(to) and he_e then return false end
-		if self:isEnemy(to) and self:hasSkills("danlao|huangen|sheyan", to) then return false end
-		if card:isKindOf("IronChain") then 
-			if self:isEnemy(to) and not to:isChained() then
-				return true
-			end
-			if self:isFriend(to) and ((to:isChained() and not to:hasSkill("jieying")) or he_f) then
-				return true
-			end
-		end
-		if card:isKindOf("Snatch") then
-			if distance and not self.player:hasSkills("qicai|nosqicai") and self.player:distanceTo(to) > 1 then return false end
-			if self:isEnemy(to) and not self:doNotDiscard(to) then
-				return true
-			end
-			if self:isFriend(to) and self:needToThrowCard(to, "hej", true) then
-				return true
-			end
-		end
-		if card:isKindOf("Dismantlement") then
-			if self:isEnemy(to) and not self:doNotDiscard(to) then
-				return true
-			end
-			if self:isFriend(to) then
-				if self:needToThrowCard(to, "hj", false, true) then return true end
-				if not to:hasSkill("qicai") and self:needToThrowCard(to, "e", false, true) then return true end
-			end
-		end
+	end
+	if nature=="T" then
+		if hasWulingEffect("@earth") then return 1 end
+		if hasWulingEffect("@thunder") then dmg = dmg+1 end
+	end
+	if canJiaozi(from) then dmg = dmg+1 end
+	if canJiaozi(to) then dmg = dmg+1 end
+	if card then
 		if card:isKindOf("Duel") then
-			if not self:canDamage(to, self.player) then return false end
-			if self:isFriend(to) then return true end
-			if self:isEnemy(to) and getCardsNum("Slash", self.player) >= getCardsNum("Slash", to) then
-				return true
-			end
+			if from:hasFlag("luoyi") then dmg = dmg+1 end
+			if from:hasFlag("neoluoyi") then dmg = dmg+1 end
+		elseif card:isKindOf("Slash") then
+			if card:hasFlag("drank") then dmg = dmg+math.max(1,card:getTag("drank"):toInt()) end
+			if from:hasFlag("nosluoyi") then dmg = dmg+1 end
+			if from:hasFlag("neoluoyi") then dmg = dmg+1 end
+			dmg = dmg+from:getMark("&olpaoxiao_missed-Clear")+to:getMark("&yise")
+			if card:hasFlag("yj_nvzhuang_debuff") then dmg = dmg+1 end
+			local guanyu = self.room:findPlayerBySkillName("zhongyi")
+			if guanyu and guanyu:getPile("loyal"):length()>0 and self:isFriend(guanyu,from) then dmg = dmg+1 end
+		elseif card:isKindOf("AOE") and card:hasFlag("hanyong") then dmg = dmg+1 end
+		if card:hasFlag("yb_canqu1_add_damage") then dmg = dmg+1 end
+		if card:hasFlag("cuijinAddDamage_1") then dmg = dmg+1 end
+		if card:hasFlag("cuijinAddDamage_2") then dmg = dmg+2 end
+	end
+	dmg = dmg+getSpecialMark("&tiansuan4",to)+getSpecialMark("&tiansuan5",to)
+	for _,s in ipairs(aiConnect(to))do
+		local ad = sgs.ai_ajustdamage_to[s]
+		if type(ad)=="function" then
+			ad = ad(self,from,to,card,nature)
+			if type(ad)=="number" then dmg = dmg+ad end
 		end
-		if card:isKindOf("FireAttack") then
-			if not self:canDamage(to, self.player) then return false end
-			if self:isEnemy(to) and not to:isKongcheng() then
-				return true
-			end
-		end
-		if card:isKindOf("ExNihilo") and self:isFriend(to) then
-			return not hasManjuanEffect(to)
-		end	
 	end
-	if card:isKindOf("Peach") then
-		return self:isFriend(to) and to:isWounded() and not self:needToLoseHp(to, nil, false, false, true)
-	end
-	if card:isKindOf("Slash") and self:slashIsEffective(card, to, self.player) then
-		if distance and not self.player:canSlash(to) then return false end
-		return self:canDamage(to, self.player, true)
-	end
-	return false
+	return dmg<-10 and 0 or dmg
 end
 
-function hasJueqingEffect(from, to)
-	if from:hasSkills("jueqing|gangzhi") then return true end
-	if from:hasSkill("tenyearjueqing") and from:getMark("tenyearjueqing") > 0 then return true end
+function SmartAI:hasHeavyDamage(from,card,to,nature)
+	return self:ajustDamage(from,to,1,card,nature)>1
+end
+
+function hasYinshiEffect(to,hasArmor)
+	if hasArmor then return to:getMark("&dragon_signet")+to:getMark("&phoenix_signet")<1 and to:hasSkill("yinshi") end
+	return to:getMark("&dragon_signet")+to:getMark("&phoenix_signet")<1 and not to:getArmor() and to:hasSkill("yinshi")
+end
+
+function hasJueqingEffect(from,to)
+	if from and from:hasSkills("jueqing|gangzhi") then return true end
+	if from and from:hasSkill("tenyearjueqing") and from:getMark("tenyearjueqing")>0 then return true end
 	if to and to:hasSkill("gangzhi") then return true end
 	return false
 end
 
-function SmartAI:dontHurt(to, from)  --针对队友
-	if hasJueqingEffect(from, to) then return true end
-	if not hasJueqingEffect(from, to) and hasOrangeEffect(to) then return true end
-	if to:hasSkills("sizhan|lixun") then return true end
-	return false
+function hasZhaxiangEffect(to)
+	if to:hasSkill("zhaxiang") then return true end
 end
 
-function SmartAI:justDamage(to, from, isSlash, lock)  --针对敌人
-	if from:hasFlag("NosJiefanUsed") then return true end
-	if self:isFriend(to, from) then return false end
-	if self:dontHurt(to, from) then return true end
-	if from:hasSkill("nosdanshou") then return true end
-	if from:hasSkill("duorui") and #from:property("duorui_skills"):toStringList() == 0 then return true end
-	if from:hasSkill("olduorui") then return true end
-	if to:getHp() <= 2 and to:hasSkill("chanyuan") then return true end
-	
-	if isSlash and from:hasSkill("chuanxin") then
-		if to:getEquips():length() > 0 and not to:hasSkill("zhaxiang") and not self:doNotDiscard(to, "e") then return true end
-		if to:getMark("@chuanxin") < 1 and not to:hasSkills(sgs.bad_skills) then
-			local n = 0
-			for _, skill in sgs.qlist(to:getVisibleSkillList()) do
-				n = n + 1
-				if n > 1 then return true end
-			end
-		end		
-	end
-	if from:hasSkills("zhiman|tenyearzhiman") and not self:doNotDiscard(to, "e") then return true end
-	if isSlash then
-		if not lock and from:hasSkill("tieji") then return true end
-		if from:hasSkill("nosqianxi") and from:distanceTo(to) == 1 then
-            return true
-        end
-        if from:hasWeapon("ice_sword") and not self:doNotDiscard(to, "he") then
-            return true
-        end
-    end
-	return false
+function SmartAI:hasGuanxingEffect(owner)
+	owner = owner or self.player
+	if owner:aliveCount()>3 and owner:hasSkills("guanxing|tenyearguanxing")
+	or owner:getCardCount()>2 and owner:hasSkill("zhiming")
+	then return true end
 end
 
-function SmartAI:goodJudge(p, reason, c)
-	if not reason then return false end
-        if p:hasSkills("qianxi|olqianxi") and not self:isFriend(p) then return false end
-	if reason == "lightning" and not p:hasSkills("hongyan|olhongyan|wuyan") then
-		if self:isFriend(p) then
-			if not (c:getSuit() == sgs.Card_Spade and c:getNumber() >= 2 and c:getNumber() <= 9) then return true end
-		elseif self:isEnemy(p) then
-			if c:getSuit() == sgs.Card_Spade and c:getNumber() >= 2 and c:getNumber() <= 9 then return true end
-		end
-	elseif reason == "indulgence" then
-		if self:isFriend(p) then
-			if c:getSuit() == sgs.Card_Heart or (p:hasSkill("hongyan|olhongyan") and c:getSuit() == sgs.Card_Spade) then return true end
-		elseif self:isEnemy(p) then
-			if c:getSuit() ~= sgs.Card_Heart and not (p:hasSkill("hongyan|olhongyan") and c:getSuit() == sgs.Card_Spade) then return true end
-		end
-	elseif reason == "supply_shortage" then
-		if self:isFriend(p) then
-			if c:getSuit() == sgs.Card_Club then return true end			
-		elseif self:isEnemy(p) then
-			if c:getSuit() ~= sgs.Card_Club then return true end
-		end
-	elseif reason == "black" then
-		if self:isFriend(p) then
-			if c:isBlack() then return true end
-		elseif self:isEnemy(p) then
-			if c:isRed() then return true end
-		end
-	end
-	return false
-end
-
-function SmartAI:canUse(card, players, from)
-	players = players or self.room:getAlivePlayers()
-	from = from or self.player
-	if type(players) == "table" then
-		local new_players = sgs.SPlayerList()
-		for _, p in ipairs(players) do
-			new_players:append(p)
-		end
-		players = new_players
-	end
-	if players:isEmpty() then return false end
-	if from:canUse(c, players) then
-		return true
-	end
-	return false
-end
-
-function SmartAI:GetAskForPeachActionOrderSeat(player)
-	player = player or self.player
-	local nextAlive = self.room:getCurrent()
-	local max_seat_num = self.room:alivePlayerCount()
-	local another_seat = {}
-	for i = 1, max_seat_num, 1 do
-		table.insert(another_seat, nextAlive)
-		nextAlive = nextAlive:getNextAlive()
-	end
-	for i = 1, #another_seat, 1 do
-		if another_seat[i]:objectName() == player:objectName() then
-			return i
-		end
-	end
-	return -1
-end
-
-function SmartAI:throwEquipArea(choices, player)
+function SmartAI:throwEquipArea(choices,player)
 	player = player or self.player
 	local items = choices:split("+")
-	if self:isFriend(player) then  --友方有sgs.lose_equip_skill待补充
-		if self:needToThrowArmor(player) and player:hasEquipArea(1) and table.contains(items, "1") then
-			return "1"
-		elseif player:hasEquipArea(4) and not player:getTreasure() and table.contains(items, "4") then
-			return "4"
-		elseif player:hasEquipArea(1) and not player:getArmor() and table.contains(items, "1") then
-			return "1"	
-		elseif player:hasEquipArea(0) and not player:getWeapon() and table.contains(items, "0") then
-			return "0"
-		elseif player:hasEquipArea(3) and not player:getOffensiveHorse() and table.contains(items, "3") then
-			return "3"	
-		elseif player:hasEquipArea(2) and not player:getDefensiveHorse() and table.contains(items, "2") then
-			return "2"
-		elseif player:hasEquipArea(4) and not self:keepWoodenOx(player) and table.contains(items, "4") then
-			return "4"
-		elseif player:hasEquipArea(1) and table.contains(items, "1") then
-			return "1"	
-		elseif player:hasEquipArea(0) and table.contains(items, "0") then
-			return "0"	
-		elseif player:hasEquipArea(3) and table.contains(items, "3") then
-			return "3"
-		elseif player:hasEquipArea(2) and table.contains(items, "2") then
-			return "2"
+	if self:isFriend(player) then--友方有sgs.lose_equip_skill待补充
+		if self:needToThrowArmor(player) and player:hasEquipArea(1) and table.contains(items,"1")
+		then return "1"
+		elseif player:hasEquipArea(4) and not player:getTreasure() and table.contains(items,"4")
+		then return "4"
+		elseif player:hasEquipArea(1) and not player:getArmor() and table.contains(items,"1")
+		then return "1"	
+		elseif player:hasEquipArea(0) and not player:getWeapon() and table.contains(items,"0")
+		then return "0"
+		elseif player:hasEquipArea(3) and not player:getOffensiveHorse() and table.contains(items,"3")
+		then return "3"	
+		elseif player:hasEquipArea(2) and not player:getDefensiveHorse() and table.contains(items,"2")
+		then return "2"
+		elseif player:hasEquipArea(4) and not self:keepWoodenOx(player) and table.contains(items,"4")
+		then return "4"
+		elseif player:hasEquipArea(1) and table.contains(items,"1")
+		then return "1"
+		elseif player:hasEquipArea(0) and table.contains(items,"0")
+		then return "0"
+		elseif player:hasEquipArea(3) and table.contains(items,"3")
+		then return "3"
+		elseif player:hasEquipArea(2) and table.contains(items,"2")
+		then return "2"
 		else
 			return items[1]
 		end
 	else
 		--待补充
 	end
-	return items[math.random(1, #items)]
+	return items[#items]
 end
 
-function SmartAI:moveField(player, flag, froms, tos)
-	player = player or self.player
+function SmartAI:moveField(player,flag,froms,tos)
 	froms = froms or self.room:getAlivePlayers()
 	tos = tos or self.room:getAlivePlayers()
+	player = player or self.player
 	flag = flag or "ej"
-	--optional = optional or false
-	
-	if type(froms) == "table" then
-		local players = sgs.SPlayerList()
-		for _, p in ipairs(froms) do
-			players:append(p)
-		end
-		froms = players
+	local from_friends,from_enemies,to_friends,to_enemies = {},{},{},{}
+	for _,p in sgs.list(froms)do
+		if self:isFriend(p) then table.insert(from_friends,p)
+		else table.insert(from_enemies,p) end
 	end
-	if type(tos) == "table" then
-		local players = sgs.SPlayerList()
-		for _, p in ipairs(tos) do
-			players:append(p)
-		end
-		tos = players
+	for _,p in sgs.list(tos)do
+		if self:isFriend(p) then table.insert(to_friends,p)
+		else table.insert(to_enemies,p) end
 	end
-	
-	local from_friends, from_enemies, to_friends, to_enemies = {}, {}, {}, {}
-	for _, p in sgs.qlist(froms) do
-		if self:isFriend(p) then
-			table.insert(from_friends, p)
-		else
-			table.insert(from_enemies, p)
-		end
-	end
-	for _, p in sgs.qlist(tos) do
-		if self:isFriend(p) then
-			table.insert(to_friends, p)
-		else
-			table.insert(to_enemies, p)
-		end
-	end
-	
 	local from_friends_noself = {}
-	for _, p in ipairs(from_friends) do
-		if p:objectName() == player:objectName() then continue end
-		table.insert(from_friends_noself, p)
+	for _,p in sgs.list(from_friends)do
+		if p:objectName()==player:objectName() then continue end
+		table.insert(from_friends_noself,p)
 	end
-	
-	self:sort(from_enemies, "defense")
-	self:sort(from_friends, "defense")
-	self:sort(from_friends_noself, "defense")
-	
-	if flag:match("j") then
-		for _, friend in ipairs(from_friends) do
-			if not friend:getCards("j"):isEmpty() and not friend:containsTrick("YanxiaoCard") and card_for_qiaobian(self, friend, ".", flag, to_friends, to_enemies) then
-				return friend, card_for_qiaobian(self, friend, "card", flag, to_friends, to_enemies), card_for_qiaobian(self, friend, "target", flag, to_friends, to_enemies)
+	self:sort(from_enemies)
+	self:sort(from_friends)
+	self:sort(from_friends_noself)
+	if flag:contains("j") then
+		for _,friend in sgs.list(from_friends)do
+			if friend:getJudgingArea():length()>0
+			and not friend:containsTrick("YanxiaoCard") then
+				local to,c = self:card_for_qiaobian(friend,flag,to_friends,to_enemies)
+				if to and c then return friend,c,to end
 			end
 		end
-		for _, enemy in ipairs(from_enemies) do
-			if not enemy:getCards("j"):isEmpty() and enemy:containsTrick("YanxiaoCard") and card_for_qiaobian(self, enemy, ".", flag, to_friends, to_enemies) then
-				return enemy, card_for_qiaobian(self, enemy, "card", flag, to_friends, to_enemies), card_for_qiaobian(self, enemy, "target", flag, to_friends, to_enemies)
+		for _,enemy in sgs.list(from_enemies)do
+			if enemy:getJudgingArea():length()>0
+			and enemy:containsTrick("YanxiaoCard") then
+				local to,c = self:card_for_qiaobian(enemy,flag,to_friends,to_enemies)
+				if to and c then return enemy,c,to end
 			end
 		end
 	end
-	
-	if flag:match("e") then
-		for _, friend in ipairs(from_friends_noself) do
-			if not friend:getCards("e"):isEmpty() and self:hasSkills(sgs.lose_equip_skill, friend) and card_for_qiaobian(self, friend, ".", flag, to_friends, to_enemies) then
-				return friend, card_for_qiaobian(self, friend, "card", flag, to_friends, to_enemies), card_for_qiaobian(self, friend, "target", flag, to_friends, to_enemies)
+	if flag:contains("e") then
+		for _,friend in sgs.list(from_friends_noself)do
+			if friend:hasEquip() and self:loseEquipEffect(friend) then
+				local to,c = self:card_for_qiaobian(friend,flag,to_friends,to_enemies)
+				if to and c then return friend,c,to end
 			end
 		end
 		local targets = {}
-		for _, enemy in ipairs(self.enemies) do
-			if not self:hasSkills(sgs.lose_equip_skill, enemy) and card_for_qiaobian(self, enemy, ".", flag, to_friends, to_enemies) then
-				table.insert(targets, enemy)
-			end
+		for _,enemy in sgs.list(self.enemies)do
+			if not self:loseEquipEffect(enemy)
+			and self:card_for_qiaobian(enemy,flag,to_friends,to_enemies)
+			then table.insert(targets,enemy) end
 		end
-
-		if #targets > 0 then
-			self:sort(targets, "defense")
-			return targets[1], card_for_qiaobian(self, targets[1], "card", flag, to_friends, to_enemies), card_for_qiaobian(self, targets[1], "target", flag, to_friends, to_enemies)
+		if #targets>0 then
+			self:sort(targets)
+			local to,c = self:card_for_qiaobian(targets[1],flag,to_friends,to_enemies)
+			if to and c then return targets[1],c,to end
 		end
 	end
-	return nil
+end
+
+function SmartAI:dontHurt(to,from)	--针对队友
+	if hasJueqingEffect(from,to)
+	or hasOrangeEffect(to)
+	then return true end
+	if to:hasSkills("sizhan|lixun")
+	then return true end
+	return false
+end
+
+function SmartAI:justDamage(to,from,isSlash,lock)	--针对敌人
+	if from:hasFlag("NosJiefanUsed") then return true end
+	if self:isFriend(to,from) then return false end
+	if self:dontHurt(to,from) then return true end
+	if from:hasSkill("nosdanshou") then return true end
+	if #from:property("duorui_skills"):toStringList()<1 and from:hasSkill("duorui") then return true end
+	if from:hasSkill("olduorui") then return true end
+	if to:getHp()<=2 and to:hasSkill("chanyuan") then return true end
+	if isSlash and from:hasSkill("chuanxin") then
+		if to:getEquips():length()>0 and not hasZhaxiangEffect(to)
+		and self:doDisCard(to,"e") then return true end
+		if to:getMark("@chuanxin")<1 and not to:hasSkills(sgs.bad_skills) then
+			if to:getVisibleSkillList():length()>1 then return true end
+		end		
+	end
+	if from:hasSkills("zhiman|tenyearzhiman")
+	and self:doDisCard(to,"e") then return true end
+	if isSlash then
+		if not lock and from:hasSkill("tieji") then return true end
+		if from:hasSkill("nosqianxi") and from:distanceTo(to)==1
+		then return true end
+		if from:hasWeapon("IceSword") and self:doDisCard(to,"he")
+		then return true end
+	end
+	return false
+end
+
+function SmartAI:goodJudge(p,reason,c)
+	if not reason then return false end
+	if p:hasSkills("qianxi|olqianxi") and not self:isFriend(p) then return false end
+	c = CardFilter(c,p)
+	if reason=="lightning" and not p:hasSkills("wuyan") then
+		if self:isFriend(p) then return not (c:getSuit()==sgs.Card_Spade and c:getNumber()>=2 and c:getNumber()<=9)
+		elseif self:isEnemy(p) then return c:getSuit()==sgs.Card_Spade and c:getNumber()>=2 and c:getNumber()<=9 end
+	elseif reason=="indulgence" then
+		if self:isFriend(p) then return c:getSuit()==sgs.Card_Heart
+		elseif self:isEnemy(p) then return c:getSuit()~=sgs.Card_Heart end
+	elseif reason=="supply_shortage" then
+		if self:isFriend(p) then return c:getSuit()==sgs.Card_Club			
+		elseif self:isEnemy(p) then return c:getSuit()~=sgs.Card_Club end
+	elseif reason=="black" then
+		if self:isFriend(p) then return c:isBlack()
+		elseif self:isEnemy(p) then return c:isRed() end
+	end
+	return false
+end
+
+function SmartAI:canUse(card,players,from)
+	players = players or self.room:getAlivePlayers()
+	from = from or self.player
+	if type(players)=="table" then
+		local new_players = sgs.SPlayerList()
+		for _,p in sgs.list(players)do
+			new_players:append(p)
+		end
+		players = new_players
+	end
+	if players:isEmpty() then return false end
+	return from:canUse(card,players)
+end
+
+function SmartAI:willUse(player,card,ignoreDistance,disWeapon,play)
+	from = player or self.player
+	if play then
+		if self:aiUseCard(card).card
+		then return true end
+	else
+		if card:isKindOf("Slash") then
+			for _,to in sgs.list(self.enemies)do
+				local far = false
+				if from:hasSkill("tenyearliegong") or from:hasFlag("TianyiSuccess")
+				or from:hasFlag("JiangchiInvoke") or from:hasFlag("InfinityAttackRange")
+				or from:getMark("InfinityAttackRange")>0 then far = true end
+				if disWeapon then
+					if from:distanceTo(to)>1 and not far
+					or to:hasArmorEffect("renwang_shield") and card:isBlack()
+					or to:hasArmorEffect("Vine") and not card:isKindOf("NatureSlash")
+					then continue end
+				end
+				if (from:canSlash(to,card,not ignoreDistance) or far)
+				and self:slashIsEffective(card,to,from) and self:isGoodTarget(to,self.enemies,card) 
+				and not self:slashProhibit(card,to,from)
+				then return true end
+			end
+		elseif card:isKindOf("SupplyShortage") then
+			if from:hasSkill("jizhi") then ignoreDistance = true end
+			for _,to in sgs.list(self.enemies)do
+				if not ignoreDistance and from:distanceTo(to)>1
+				or to:containsTrick("supply_shortage")
+				or to:containsTrick("YanxiaoCard")
+				then continue end
+				if self.room:isProhibited(from,to,card)
+				then else return true end
+			end
+		elseif card:isKindOf("Snatch") then
+			if from:hasSkill("jizhi") then ignoreDistance = true end
+			for _,to in sgs.list(self.enemies)do
+				if not ignoreDistance and from:distanceTo(to)>1 then continue end
+				if self:hasTrickEffective(card,to,from) and self:doDisCard(to) then return true end
+			end
+		end
+		if card:getTypeId()>1 and from:objectName()==self.player:objectName()
+		and self:aiUseCard(card).card then return true end
+	end
+	return false
+end
+
+function SmartAI:GetAskForPeachActionOrderSeat(player)
+	local another_seat,nextAlive = {},self.room:getCurrent()
+	player = player or self.player
+	for i=1,self.room:alivePlayerCount()do
+		table.insert(another_seat,nextAlive)
+		nextAlive = nextAlive:getNextAlive()
+	end
+	for i=1,#another_seat do
+		if another_seat[i]:objectName()==player:objectName()
+		then return i end
+	end
+	return -1
 end
 
 function ZishuEffect(player)
 	local n = 0
-	if player:hasSkill("zhanji") and player:getPhase() == sgs.Player_Play then n = n + 1 end
-	if player:hasSkill("zishu") and player:getPhase() ~= sgs.Player_NotActive then n = n + 1 end
+	if player:getPhase()==sgs.Player_Play and player:hasSkill("zhanji") then n = n+1 end
+	if player:getPhase()~=sgs.Player_NotActive and player:hasSkill("zishu") then n = n+1 end
 	return n
 end
 
-function SmartAI:addHandPile(cards, player)
-	player = player or self.player
-	if type(cards) ~= "table" then
-		cards = sgs.QList2Table(cards)
-	end
-	for _,id in sgs.qlist(player:getHandPile()) do
-		table.insert(cards, sgs.Sanguosha:getCard(id))
+function canAiSkills(name)
+	if type(name)=="string" then
+		for fname,fs in pairs(sgs.ai_fill_skill)do
+			if fname==name then return {name=fname,ai_fill_skill=fs} end
+		end
+	else
+		local cas,bp = {},sgs.Sanguosha:getBanPackages()
+		for _,g in sgs.list(sgs.Sanguosha:getAllGenerals())do
+			if table.contains(bp,g:getPackage()) or g:isHidden()
+			or g:isTotallyHidden() then continue end
+			for _,s in sgs.list(g:getSkillList())do
+				local fs = {name=s:objectName()}
+				fs.ai_fill_skill = sgs.ai_fill_skill[s:objectName()]
+				if fs.ai_fill_skill then table.insert(cas,fs) end
+			end
+		end
+		return cas
 	end
 end
 
-dofile "lua/ai/debug-ai.lua"
-dofile "lua/ai/imagine-ai.lua"
-dofile "lua/ai/standard_cards-ai.lua"
-dofile "lua/ai/maneuvering-ai.lua"
-dofile "lua/ai/classical-ai.lua"
-dofile "lua/ai/standard-ai.lua"
-dofile "lua/ai/chat-ai.lua"
-dofile "lua/ai/basara-ai.lua"
-dofile "lua/ai/hegemony-ai.lua"
-dofile "lua/ai/hulaoguan-ai.lua"
-dofile "lua/ai/jiange-defense-ai.lua"
-dofile "lua/ai/boss-ai.lua"
+sgs.ai_can_damagehp = {}
+
+function SmartAI:canDamageHp(from,card,to)
+	to = to or self.player
+	for _,s in ipairs(aiConnect(to))do
+		local d = sgs.ai_can_damagehp[s]
+		if type(d)=="function" then
+			d = d(self,from,card,to)
+			if d then return true
+			elseif d~=nil then return end
+		end
+	end
+	if to:inYinniState() and to:objectName()==self.player:objectName() then
+		local general = sgs.Sanguosha:getGeneral(to:property("yinni_general"):toString())
+		if general then
+			for _,s in sgs.list(general:getSkillList())do
+				local d = sgs.ai_can_damagehp[s:objectName()]
+				if type(d)=="function" then
+					d = d(self,from,card,self.player)
+					if d then return true
+					elseif d~=nil then return end
+				end
+			end
+		end
+		general = sgs.Sanguosha:getGeneral(to:property("yinni_general2"):toString())
+		if general then
+			for _,s in sgs.list(general:getSkillList())do
+				local d = sgs.ai_can_damagehp[s:objectName()]
+				if type(d)=="function" then
+					d = d(self,from,card,self.player)
+					if d then return true
+					elseif d~=nil then return end
+				end
+			end
+		end
+	end
+	for _,m in sgs.list(to:getMarkNames())do
+		if m:startsWith("canDamage") and to:getMark(m)>0 then
+			if m:startsWith("canDamage_") then
+				if from and m:endsWith(from:objectName())
+				then else continue end
+			end
+			return self:canLoseHp(from,card,to)
+		end
+	end
+end
+
+function SmartAI:canLoseHp(from,card,to)
+	from = from or self.room:getCurrent() or self.player
+	to = to or self.player
+	local n = self:ajustDamage(from,to,1,card)
+	if n<0 then return end
+	if not self:isFriend(to,from) then
+		if from:getMark("jinyimie-Clear")<1
+		and from:hasSkill("jinyimie")
+		then return end
+		if from:getHp()<=to:getHp()
+		and from:getHandcardNum()>0
+		and from:hasSkill("jieyuan")
+		then return end
+		if self:isWeak(to) then
+			if from:getMark("@flyuqing")>0
+			and from:hasSkill("zhenyi")
+			then return end
+			if from:hasSkill("pojun")
+			then return end
+		end
+		if from:getMark("jiedao-Clear")>0
+		and from:getLostHp()>=to:getHp()
+		and from:hasSkill("jiedao")
+		then return end
+		if to:getJudgingArea():isEmpty()
+		and from:hasSkill("shanzhuan")
+		then return end
+		if #from:property("duorui_skills"):toStringList()<1
+		and from:hasSkill("duorui")
+		then return end
+		if from:hasSkill("nosdanshou")
+--		and self:isWeak(to)
+		then return end
+		if from:hasSkill("chuanxin")
+		then return end
+		if from:distanceTo(to)==1 then
+			if card and card:isKindOf("Slash")
+			and from:hasSkill("nosqianxi")
+			then return end
+			if from:hasSkill("kuanggu")
+			then return end
+		end
+	end
+	if self:isWeak(to) then
+		if to:getMark("@brutal")>0
+		and from:hasSkill("xionghuo")
+		then return end
+		if from:hasSkill("zhuixi")
+		and (from:faceUp() and not to:faceUp() or to:faceUp() and not from:faceUp())
+		then return end
+	end
+	if n>=to:getHp() then return end
+	if card and card:isKindOf("Slash")
+	and from:getMark("&kannan")>=to:getHp()
+	then return end
+	if from:hasSkill("jiaozi")
+	and from:getHandcardNum()>to:getHandcardNum()
+	then return end
+	if from:getPhase()~=sgs.Player_NotActive
+	and from:hasSkill("ov_equan")
+	then return end
+	return true
+end
+
+sgs.ai_poison_card.shit = true
+
+function SmartAI:poisonCards(flags,owner)
+	owner = owner or self.player
+	local cards = {}
+	flags = flags or "h"
+	if type(flags)=="string" then flags = owner:getCards(flags) end
+	for _,cid in sgs.list(flags)do
+		local c,id = cid,cid
+		if type(cid)=="number" then c = sgs.Sanguosha:getCard(cid)
+		else id = cid:getEffectiveId() end
+		if owner:handCards():contains(id) then
+			local has = false
+			for _,kc in ipairs(getKnownCards(owner,self.player))do
+				has = kc:getId()==id
+				if has then break end
+			end
+			if has==false then continue end
+		end
+		local ap = sgs.ai_poison_card[c:objectName()]
+		if ap==true or type(ap)=="function" and ap(self,c,owner)
+		or owner:getEquipsId():contains(id) and self:evaluateArmor(c,owner)<-5
+		or owner:getJudgingAreaID():contains(id) and not(owner:containsTrick("YanxiaoCard") or c:isKindOf("Xumou"))
+		then table.insert(cards,c) end
+	end
+	return cards
+end
+
+function addAiSkills(sk)
+	local ai_sk = {}
+	ai_sk.name=sk
+	table.insert(sgs.ai_skills,ai_sk)
+	return ai_sk
+end
+
+function SmartAI:useCardByClassName(card,use)
+	local usefunc = self["useCard"..card:getClassName()]
+	if usefunc then
+		self.aiUsing = card:getSubcards()
+		return usefunc(self,card,use)
+	end
+end
+
+function SmartAI:targetRevises(use)
+	if use.card:getTypeId()==3 then return end
+	local tos = {}
+	if use.card:isKindOf("AOE") then
+		for _,p in sgs.qlist(self.room:getAlivePlayers())do
+			if self.player~=p and not self.player:isProhibited(p,use.card) then table.insert(tos,p) end
+		end
+	elseif use.card:isKindOf("GlobalEffect") then
+		for _,p in sgs.qlist(self.room:getAlivePlayers())do
+			if not self.player:isProhibited(p,use.card) then table.insert(tos,p) end
+		end
+	elseif use.to:length()>0 then
+		for _,p in sgs.qlist(use.to)do
+			table.insert(tos,p)
+		end
+	elseif use.card:targetFixed()
+	then tos = {self.player} end
+	local utr,uc = {},use.card
+	for i,to in ipairs(tos)do
+		local tx = use.to:length()>1
+		if tx and use.card:isKindOf("SingleTargetTrick")
+		and use.to:length()>1+sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,use.card,to) then
+			if i%2~=1 then continue end
+			tx = use.to:length()>2
+		end
+		if tx and use.card:isKindOf("TrickCard") and (not sgs.ai_humanized or math.random()<0.95)
+		and self:isEnemy(to) and self:hasHuangenEffect(to) then table.insert(utr,to)
+		else
+			tx = use.card:hasFlag("Qinggang") or not to:hasArmorEffect(nil)
+			for _,ac in ipairs(aiConnect(to))do
+				if tx and sgs.armorName[ac] then continue end
+				local tr = sgs.ai_target_revises[ac]
+				if type(tr)=="function" and tr(to,use.card,self,use)
+				and (not sgs.ai_humanized or math.random()<0.95)
+				then table.insert(utr,to) break end
+				if use.card~=uc then return end
+			end
+		end
+	end
+	if #utr<1 then return end
+	for _,p in ipairs(utr)do
+		p:setProperty("aiNoTo",sgs.QVariant(true))
+	end
+	use.card = nil
+	use.to = sgs.SPlayerList()
+	self.aiUsing = uc:getSubcards()
+	self["use"..sgs.ai_type_name[uc:getTypeId()+1]](self,uc,use)
+	for _,p in ipairs(utr)do
+		p:setProperty("aiNoTo",sgs.QVariant(false))
+	end
+end
+
+function SmartAI:aiUseCard(card,use)
+	if type(card)~="userdata" then global_room:writeToConsole(debug.traceback()) return end
+	use = use or dummy()
+	if card:getTypeId()<1 then
+		self:useSkillCard(card,use)
+		return use
+	end
+	local ai_connect = aiConnect(self.player)
+	for _,ac in ipairs(ai_connect)do
+		local invoke = sgs.ai_use_revises[ac]
+		if type(invoke)=="function"	then
+			invoke = invoke(self,card,use)
+			if type(invoke)=="boolean" then
+				if invoke then
+					if use.card then break end
+					self:useCardByClassName(card,use)
+				else return use end
+			end
+		end
+	end
+	for _,p in sgs.qlist(self.room:getAlivePlayers())do
+		for _,ac in sgs.list(aiConnect(p))do
+			local invoke = sgs.ai_useto_revises[ac]
+			if type(invoke)=="function" then
+				invoke = invoke(self,card,use,p)
+				if type(invoke)=="boolean" then
+					if invoke then
+						if use.card then break end
+						self:useCardByClassName(card,use)
+					else return use end
+				end
+			end
+		end
+		for _,j in sgs.qlist(p:getJudgingArea())do
+			local invoke = sgs.ai_useto_revises[j:objectName()]
+			if type(invoke)=="function" then
+				invoke = invoke(self,card,use,p)
+				if type(invoke)=="boolean" then
+					if invoke then
+						if use.card then break end
+						self:useCardByClassName(card,use)
+					else return use end
+				end
+			end
+		end
+	end
+	if not use.card then
+		self.aiUsing = card:getSubcards()
+		self["use"..sgs.ai_type_name[card:getTypeId()+1]](self,card,use)
+	end
+	if use.card then
+		self:targetRevises(use)
+		if use.card and not use.isDummy then
+			for _,ac in ipairs(ai_connect)do
+				local tr = sgs.ai_used_revises[ac]
+				if type(tr)=="function" and (not sgs.ai_humanized or math.random()<0.95)
+				then tr(self,use) end
+			end
+		end
+	end
+	return use
+end
+
+function SmartAI:getGuhuoCard(class_name)
+	local ghs = {}
+	local card_name = patterns(class_name)
+	for _,s in ipairs(sgs.getPlayerSkillList(self.player))do
+		local gc = sgs.ai_guhuo_card[s:objectName()]
+		if type(gc)=="function" then
+			local vs = sgs.Sanguosha:getViewAsSkill(s:objectName())
+			if vs==nil then continue end
+			if (card_name=="peach" or card_name=="analeptic")
+			and self.room:getCurrentDyingPlayer()==self.player
+			then card_name = "peach+analeptic" end
+			if vs:isEnabledAtResponse(self.player,card_name) then
+				vs = gc(self,patterns(class_name),class_name)
+				if vs then
+					if type(vs)=="table" then
+						for _,st in ipairs(vs)do
+							table.insert(ghs,st)
+						end
+					else
+						table.insert(ghs,vs)
+					end
+				end
+			end
+		end
+	end
+	return ghs
+end
+
+function SmartAI:useBasicCard(card,use)
+	self:useCardByClassName(card,use)
+end
+
+function SmartAI:useEquipCard(card,use)
+	local ea = self:evaluateArmor(card)
+	if self.player:getHandcardNum()<=1 and ea>-5 and self:needKongcheng()
+	or ea>-5 and #self.enemies>1 and self:loseEquipEffect()
+	then use.card = card return end
+	local same = self:getSameEquip(card)
+	if same and self:hasSkills("guzheng",self.friends) and self:evaluateArmor(same)>-5
+	or self:useCardByClassName(card,use) then return end
+	local gof = self:getOverflow()
+	if card:isKindOf("Weapon") then
+		local canUseSlash = self:slashIsAvailable()
+		if gof<=(canUseSlash and 1 or 0) then
+			if canUseSlash or self.player:hasWeapon("Crossbow")
+			or self:needKongcheng() then else return end
+		end
+		if same and gof>0 and #self.toUse<2 and self:evaluateWeapon(card)>=self:evaluateWeapon(same)
+		then use.card = card return end
+	elseif card:isKindOf("Armor") then
+		if card:isKindOf("SilverLion") and self.player:isWounded() and not self.player:hasArmorEffect(nil)
+		or ea>0 and self.player:hasArmorEffect("SilverLion") and self:aiUseCard(dummyCard("peach")).card
+		or not same and ea>0 and self:isWeak() then use.card = card return end
+	elseif card:isKindOf("OffensiveHorse") then
+		if same and not(self:slashIsAvailable() or self:getCard("Snatch")) then return end
+	elseif card:isKindOf("DefensiveHorse") then
+		if not same and ea>0 and self:isWeak()
+		then use.card = card return end
+	elseif card:isKindOf("Treasure") then
+		for _,p in sgs.list(self.friends_noself)do
+			if p:getPile("wooden_ox"):length()>1
+			then return end
+		end
+	end
+	if ea>-5 and gof>1
+	and self:hasSkills("guzheng",self.enemies)
+	then use.card = card
+	else
+		same = same and self:evaluateArmor(same)
+		if type(same)=="number" then if gof<1 and same>1 then return end
+		else same = card:isKindOf("Armor") and self:evaluateArmor() or -1 end
+		if ea>same or ea>1 then use.card = card end
+	end
+end
+
+function SmartAI:useTrickCard(card,use)
+	if self:useCardByClassName(card,use)
+	or use.card then return end
+	if card:isKindOf("AOE") then
+		if sgs.getMode:find("p")
+		and sgs.getMode>="04p" then
+			if card:isKindOf("ArcheryAttack") and self.player:getMark("AI_fangjian-Clear")>0 and self:getOverflow()<1
+			or sgs.turncount<2 and (self.role=="loyalist" and card:isKindOf("ArcheryAttack") or self.role=="rebel" and card:isKindOf("SavageAssault"))
+			then return end
+		end
+		if self:getAoeValue(card)>0
+		then use.card = card end
+	end
+end
+
+do
+sgs.ai_use_revises.god_sword = function(self,card,use)
+	if card:isKindOf("Slash") then
+		card:setFlags("Qinggang")
+	end
+end
+
+sgs.ai_use_revises.qinggang_sword = function(self,card,use)
+	if card:isKindOf("Slash") then
+		card:setFlags("Qinggang")
+	end
+end
+
+sgs.ai_nullification.FireAttack = function(self,trick,from,to,positive,null_num)
+	if to:isKongcheng() or from:isKongcheng() or self.player==from and self.player:getHandcardNum()==1
+	then return false
+	elseif positive then
+		if self:isEnemy(from)
+		and self:isFriend(to) then
+			if from:getHandcardNum()>2
+			or to:isChained() and not self:isGoodChainTarget(to,trick,from)
+			then return true end
+		end
+	else
+		
+	end
+end
+
+sgs.ai_nullification.ExNihilo = function(self,trick,from,to,positive,null_num)
+	if positive then
+		if self:isEnemy(to) and (self:isWeak(to) or to:hasSkills(sgs.cardneed_skill) or ZishuEffect(to)>0 or to:hasSkill("manjuan"))
+		and not(self.role=="rebel" and not self:hasExplicitRebel() and sgs.turncount<1 and self.room:getCurrent():getNextAlive()~=self.player)
+		then return true end--敌方在虚弱、需牌技、漫卷中使用无中生有->命中
+	else
+		
+	end
+end
+
+sgs.ai_nullification.IronChain = function(self,trick,from,to,positive,null_num)
+	if positive then
+		if self:isEnemy(from) and self:isFriend(to)
+		and not to:isChained() and self:hasHeavyDamage(from,nil,to,"F")
+		then return true end--铁索连环的目标有加伤->命中
+	else
+		
+	end
+end
+
+sgs.ai_nullification.Duel = function(self,trick,from,to,positive,null_num)
+	if positive then
+		if to==self.player then
+			if self:hasSkills(sgs.masochism_skill)
+			and (self.player:getHp()>1 or self:getCardsNum("Analeptic,Peach")>0)
+			then elseif self:getCardsNum("Slash")<1 then return true end
+		end
+		if to:getHp()<2 and sgs.ai_role[to:objectName()]=="rebel"
+		and sgs.ai_role[from:objectName()]=="rebel"
+		then return end
+		if self:isFriend(to) then
+			if self:isEnemy(from) and self:isWeak(to)
+			or (self:isWeak(to) or null_num>1 or self:getOverflow()>0 or not self:isWeak())
+			then return true end
+		end
+	else
+		if self:isEnemy(to)
+		and (self:isWeak(to) or null_num>1 or self:getOverflow()>0 or not self:isWeak())
+		then return true end
+	end
+end
+
+sgs.ai_nullification.Indulgence = function(self,trick,from,to,positive,null_num)
+	if positive then
+		if self:isFriend(to)
+		and not(self:hasGuanxingEffect(to) or to:isSkipped(sgs.Player_Play))
+		then--无观星友方判定区有乐不思蜀->视“突袭”、“巧变”情形而定
+			if to:getHp()-to:getHandcardNum()>=2
+			or to:getHp()>2 and to:hasSkill("tuxi")
+			or null_num<2 and self:getOverflow(to)<-1
+			or not to:isKongcheng() and to:hasSkill("qiaobian")
+			and (to:containsTrick("supply_shortage") or self:willSkipDrawPhase(to))
+			then else return true end
+		end
+	else
+		
+	end
+end
+
+sgs.ai_nullification.SupplyShortage = function(self,trick,from,to,positive,null_num)
+	if positive then
+		if self:isFriend(to)
+		and not(self:hasGuanxingEffect(to) or to:isSkipped(sgs.Player_Draw))
+		then--无观星友方判定区有兵粮寸断->视“鬼道”、“天妒”、“溃围”、“巧变”情形而定
+			if self:hasSkills("guidao|tiandu",to)
+			or to:getMark("@kuiwei")<1
+			or null_num<=1 and self:getOverflow(to)>1
+			or not to:isKongcheng() and to:hasSkill("qiaobian")
+			and (to:containsTrick("indulgence") or self:willSkipPlayPhase(to))
+			then else return true end
+		end
+	else
+		
+	end
+end
+
+sgs.ai_nullification.GodSalvation = function(self,trick,from,to,positive,null_num)
+	if positive then
+		if self:isEnemy(to) and self:isWeak(to)
+		and to:getLostHp()>0
+		then return true end
+	else
+		
+	end
+end
+
+sgs.ai_nullification.AmazingGrace = function(self,trick,from,to,positive,null_num)
+	if positive then
+		local use = self.room:getUseStruct(trick)
+		if use.to:last()~=to and self:isEnemy(to) then
+			for i=1,null_num do
+				local NP = to:getNextAlive(i)
+				while not use.to:contains(NP) do
+					NP = NP:getNextAlive()
+				end
+				if self:isFriend(NP) then
+					local t = {p=0,e=0,s=0,a=0,c=0,i=0}
+					for _,id in sgs.list(self.room:getTag("AmazingGrace"):toIntList())do
+						local c = sgs.Sanguosha:getCard(id)
+						if isCard("Peach",c,NP) then t.p = t.p+1 end
+						if isCard("ExNihilo",c,NP) then t.e = t.e+1 end
+						if isCard("Snatch",c,NP) then t.s = t.s+1 end
+						if isCard("Analeptic",c,NP) then t.a = t.a+1 end
+						if isCard("Crossbow",c,NP) then t.c = t.c+1 end
+						if isCard("Indulgence",c,NP) then t.i = t.i+1 end
+						if c:isDamageCard() then
+							for _,friend in sgs.list(self.friends)do
+								if to:canUse(c,friend) and to:getHandcardNum()>2
+								and self:ajustDamage(to,friend,1,c)>1
+								then return true end
+							end
+						end
+					end
+					if t.p==1 and to:getHp()<getBestHp(to)
+					or t.p>0 and (self:isWeak(to) or NP:getHp()<getBestHp(NP) and self:getOverflow(NP)<1)
+					then return true end
+					if t.p<1 and not self:willSkipPlayPhase(NP) then
+						if t.p>0 then
+							if NP:hasSkills("nosjizhi|jizhi|nosrende|zhiheng")
+							or NP:hasSkill("rende") and not NP:hasUsed("RendeCard")
+							or NP:hasSkill("jilve") and NP:getMark("&bear")>0
+							then return true end
+						else
+							for _,enemy in sgs.list(self.enemies)do
+								if t.i>0 and not self:willSkipPlayPhase(enemy,true)
+								or t.s>0 and to:distanceTo(enemy)==1 and (self:willSkipPlayPhase(enemy,true) or self:willSkipDrawPhase(enemy,true))
+								or t.a>0 and (enemy:hasWeapon("Axe") or getCardsNum("Axe",enemy,self.player)>0)
+								then return true
+								elseif t.c>0
+								and getCardsNum("Slash",enemy,self.player)>2 then
+									for _,friend in sgs.list(self.friends)do
+										if enemy:distanceTo(friend)==1
+										and self:slashIsEffective(dummyCard(),friend,enemy)
+										then return true end
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	else
+		
+	end
+end
+
+sgs.ai_can_damagehp.zili = function(self,from,card,to)
+	return not(self:isWeak(to) or to:hasSkill("paiyi"))
+	and self:ajustDamage(from,to,1,card)>0
+end
+
+sgs.ai_can_damagehp.wumou = function(self,from,card,to)
+	return to:getMark("&wrath")<7 and not self:isWeak(to)
+	and self:ajustDamage(from,to,1,card)>0
+end
+
+sgs.ai_can_damagehp.longhun = function(self,from,card,to)
+	return to:getHp()>1 and self:ajustDamage(from,to,1,card)~=0
+end
+
+sgs.ai_can_damagehp.tianxiang = function(self,from,card,to)
+	local d = {damage=1}
+	d.nature = card and sgs.card_damage_nature[card:getClassName()] or sgs.DamageStruct_Normal
+	return sgs.ai_skill_use["@@tianxiang"](self,d,sgs.Card_MethodDiscard)~="."
+end
+
+sgs.ai_guhuo_card.guhuo = function(self,cname,class_name)
+	local handcards = self:addHandPile("h")
+	if #handcards>0 then
+		handcards = self:sortByKeepValue(handcards) -- 按保留值排序
+		local hc,fake,question = {},{},#self.enemies
+		local all = sgs.getMode=="_mini_48"
+		for _,enemy in sgs.list(self.enemies)do
+			if enemy:hasSkill("chanyuan")
+			or enemy:hasSkill("hunzi") and enemy:getMark("hunzi")<1
+			then question = question-1 end
+			if question<1 then all = true end
+		end
+		for _,h in sgs.list(handcards)do
+			if h:isKindOf(class_name) then table.insert(hc,h)
+			elseif self:getCardsNum(class_name)>0
+			then table.insert(fake,h) end
+		end
+		if all then hc = handcards end
+		if #hc>1 or #hc>0 and all then
+			local index = 1
+			if not all and (class_name=="Peach" or class_name=="Analeptic" or class_name=="Jink")
+			then index = #hc end
+			return "@GuhuoCard="..hc[index]:getEffectiveId()..":"..cname
+		end
+	 	question = question<1 and 100 or #self.enemies/question
+		if #fake>0 and math.random(1,5)<=question
+		then return "@GuhuoCard="..fake[1]:getEffectiveId()..":"..cname end
+		if #hc>0 then return "@GuhuoCard="..hc[1]:getEffectiveId()..":"..cname end
+		if self:isWeak() then
+			if class_name=="Analeptic" and self:getCardsNum("Peach,Analeptic")<1
+			then return "@GuhuoCard="..handcards[1]:getEffectiveId()..":"..cname end
+			if class_name=="Jink" then return "@GuhuoCard="..handcards[1]:getEffectiveId()..":"..cname end
+		end
+		if class_name=="Jink" and math.random(1,#handcards+1)<(#handcards+1)/2
+		then return "@GuhuoCard="..handcards[1]:getEffectiveId()..":"..cname
+		elseif class_name=="Slash" and math.random(1,#handcards+2)>(#handcards+1)/2
+		then return "@GuhuoCard="..handcards[1]:getEffectiveId()..":"..cname
+		elseif class_name=="Peach" or class_name=="Analeptic" then
+			question = self.room:getCurrentDyingPlayer()
+			if question and self:isFriend(question) and math.random(1,#handcards+1)>(#handcards+1)/2
+			then return "@GuhuoCard="..handcards[1]:getEffectiveId()..":"..cname end
+		end
+	end
+end
+
+sgs.ai_guhuo_card.nosguhuo = function(self,cname,class_name)
+	if self.player:hasFlag(cname.."nosguhuoFailed") then return end
+	local handcards = self:addHandPile("h")
+	if #handcards>0 then
+		handcards = self:sortByKeepValue(handcards) -- 按保留值排序
+		local hc,fake,question = {},{},#self.enemies
+		for _,enemy in sgs.list(self.enemies)do
+			if enemy:getHp()<2 then question = question-1 end
+		end
+		for _,h in sgs.list(handcards)do
+	 		if h:isKindOf(class_name) and h:getSuit()==2
+			then table.insert(hc,h) end
+		end
+		for _,h in sgs.list(handcards)do
+			if h:isKindOf(class_name)
+			then if h:getSuit()~=2 then table.insert(hc,h) end
+			elseif self:getCardsNum(class_name)>0
+			then table.insert(fake,h) end
+		end
+		if question<1 then hc = handcards end
+		self.player:setFlags(cname.."nosguhuoFailed")
+		question = self.room:getCurrentDyingPlayer()
+		if question and self:isFriend(question) and #hc>0
+		then return "@NosGuhuoCard="..hc[1]:getEffectiveId()..":"..cname end
+		if self:isWeak() then
+			for _,h in sgs.list(handcards)do
+				if class_name=="Analeptic" and not isCard("Peach,Analeptic",h,self.player)
+				then return "@NosGuhuoCard="..h:getEffectiveId()..":"..cname end
+			end
+			if #hc>0 then return"@NosGuhuoCard="..hc[1]:getEffectiveId()..":"..cname end
+			if class_name=="Jink" then return"@NosGuhuoCard="..handcards[1]:getEffectiveId()..":"..cname end
+		end
+		if #fake>0 and self:isWeak()
+		then return "@NosGuhuoCard="..fake[1]:getEffectiveId()..":"..cname end
+	 	if #hc>1 or #hc>0 and hc[1]:getSuit()==2 then
+			local index = 1
+			if class_name=="Peach" or class_name=="Jink"
+			or class_name=="Analeptic" then index = #hc end
+			return "@NosGuhuoCard="..hc[index]:getEffectiveId()..":"..cname
+		end
+	end
+end
+
+sgs.ai_guhuo_card.taoluan = function(self,cname,class_name)
+	if self:getCardsNum(class_name)<1 and self.player:getCardCount()>0 then
+		local he = self.player:getCards("he")
+		he = self:sortByKeepValue(he,nil,"l") -- 按保留值排序
+	 	self:sort(self.friends_noself,"card",true)
+		if #self.friends_noself>0 and self.friends_noself[1]:getCardCount()>1 or self.player:getHp()>1
+		then return "@TaoluanCard="..he[1]:getEffectiveId()..":"..cname end
+	end
+end
+
+sgs.ai_ajustdamage_to.shenjun = function(self,from,to,card,nature)
+	if to:getGender()~=from:getGender() and nature~="T"
+	then return -99 end
+end
+
+sgs.ai_ajustdamage_to.fenyong = function(self,from,to,card,nature)
+	if to:getMark("@fenyong")>0
+	then return -99 end
+end
+
+sgs.ai_ajustdamage_to["&dawu"] = function(self,from,to,card,nature)
+	if nature~="T"
+	then return -99 end
+end
+
+sgs.ai_ajustdamage_to["&ollie"] = function(self,from,to,card,nature)
+	--return -99
+end
+
+sgs.ai_ajustdamage_to.jgyuhuo = function(self,from,to,card,nature)
+	if nature=="F" then return -99 end
+end
+
+sgs.ai_ajustdamage_to.shixin = function(self,from,to,card,nature)
+	if nature=="F" then return -99 end
+end
+
+sgs.ai_ajustdamage_to["&jinxuanmu-Clear"] = function(self,from,to,card,nature)
+	return -99
+end
+
+sgs.ai_ajustdamage_from.tenyearzishou = function(self,from,to,card,nature)
+	if from:objectName()~=to:objectName()
+	then return -99 end
+end
+
+sgs.ai_ajustdamage_from.olzishou = function(self,from,to,card,nature)
+	if from:hasFlag("olzishou") and from:objectName()~=to:objectName()
+	then return -99 end
+end
+
+sgs.ai_ajustdamage_from.olchezheng = function(self,from,to,card,nature)
+	if from:getPhase()==sgs.Player_Play and not to:inMyAttackRange(from)
+	then return -99 end
+end
+
+sgs.ai_ajustdamage_to.shichou = function(self,from,to,card,nature)
+	if to:getMark("xhate")>0 then
+		for _,p in sgs.list(self.room:getOtherPlayers(to))do
+			if p:getMark("hate_"..to:objectName())>0 and p:getMark("@hate_to")>0
+			then return self:ajustDamage(from,p,0,card,nature) end
+		end
+	end
+end
+
+sgs.ai_ajustdamage_to.yuce = function(self,from,to,card,nature)
+	if not to:isKongcheng() and to:getHp()>1 then
+		if self:isFriend(to,from) then return -1
+		else
+			if from:objectName()~=self.player:objectName() then
+				if from:getHandcardNum()<=2
+				then return -1 end
+			else
+				if getKnownCard(to,self.player,"TrickCard,EquipCard",false,"h")<to:getHandcardNum()
+				and getCardsNum("TrickCard,EquipCard",from,self.player)-from:getEquips():length()<1
+				or getCardsNum("BasicCard",from,self.player)<2
+				then return -1 end
+			end
+		end
+	end
+end
+
+sgs.ai_ajustdamage_to.shibei = function(self,from,to,card,nature)
+	if getKnownCard(from,self.player,"TrickCard")>1
+	or getKnownCard(from,self.player,"Slash")>1 and (getKnownCard(from,self.player,"Crossbow")>0 or from:hasSkills(sgs.double_slash_skill))
+	or from:hasSkills(sgs.straight_damage_skill)
+	or self:getOverflow(from)>0 then
+	else
+		return to:getMark("shibei")<1
+	end
+end
+
+sgs.ai_card_priority.jianying = function(self,card,v)
+	if self.player:getMark("JianyingSuit")==card:getSuit()+1
+	or self.player:getMark("JianyingNumber")==card:getNumber()
+	then return 10 end
+end
+
+sgs.ai_card_priority.yanxiao = function(self,card,v)
+	if card:isKindOf("YanxiaoCard") and self.player:containsTrick("YanxiaoCard")
+	then v = 0.10 end
+end
+
+sgs.ai_card_priority.luanji = function(self,card,v)
+	if card:isKindOf("ArcheryAttack")
+	then return 6 end
+end
+
+sgs.ai_card_priority.sp_moonspear = function(self,card,v)
+	if card:isBlack() and self.player:getPhase()==sgs.Player_NotActive
+	then return 5 end
+end
+
+sgs.ai_card_priority.moon_spear = function(self,card,v)
+	if card:isBlack() and self.player:getPhase()==sgs.Player_NotActive
+	then return 5 end
+end
+
+sgs.ai_card_priority.shuangxiong = function(self,card,v)
+	if card:isKindOf("Duel")
+	then return 6.3 end
+end
+
+sgs.ai_card_priority.cihuai = function(self,card,v)
+	if card:isKindOf("Slash")
+	and self.player:getMark("@cihuai")>0
+	then return 9 end
+end
+
+sgs.ai_card_priority.danshou = function(self,card,v)
+	if (card:isDamageCard() or sgs.dynamic_value.damage_card[card:getClassName()])
+	and not self.player:hasSkill("jueqing")
+	then v = 0 end
+end
+
+sgs.ai_card_priority.kuanggu = function(self,card,v)
+	if card:isKindOf("Peach")
+	then v = 1.09 end
+end
+
+sgs.ai_card_priority.kofkuanggu = function(self,card,v)
+	if card:isKindOf("Peach")
+	then v = 1.09 end
+end
+
+sgs.ai_ajustdamage_to.mingshi = function(self,from,to,card,nature)
+	local x = self.equipsToDec or 0
+	if card then x = sgs.getCardNumAtCertainPlace(card,sgs.Player_PlaceEquip) end
+	if from:getEquips():length()-x<=to:getEquips():length() then return -1 end
+end
+
+sgs.ai_ajustdamage_to.ranshang = function(self,from,to,card,nature)
+	if nature=="F"
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_to["&kuangfeng"] = function(self,from,to,card,nature)
+	if nature=="F"
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_to.vine = function(self,from,to,card,nature)
+	if nature=="F" and not IgnoreArmor(from,to)
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_to.gongqing = function(self,from,to,card,nature)
+	if from:getAttackRange()>3
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_from.xionghuo = function(self,from,to,card,nature)
+	if to:getMark("@brutal")>0
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_from.jinjian = function(self,from,to,card,nature)
+	if from:getMark("&jinjianreduce-Clear")>0
+	then return -from:getMark("&jinjianreduce-Clear") end
+	if not self:isFriend(from)
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_to.jinjian = function(self,from,to,card,nature)
+	if to:getMark("&jinjianadd-Clear")>0
+	then return to:getMark("&jinjianadd-Clear") end
+end
+
+sgs.ai_ajustdamage_from.jieyuan = function(self,from,to,card,nature)
+	if not beFriend(to,from)
+	and (to:getHp()>=from:getHp() or from:getMark("jieyuan_rebel-Keep")>0)
+	and (from:getHandcardNum()>=3 or (from:getMark("jieyuan_renegade-Keep")>0 and not from:isNude()))
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_to.chouhai = function(self,from,to,card,nature)
+	if to:isKongcheng()
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_from.jiedao = function(self,from,to,card,nature)
+	if from:getLostHp()>0 and not beFriend(to,from)
+	then return from:getLostHp() end
+end
+
+sgs.ai_ajustdamage_from.lingren = function(self,from,to,card,nature)
+	if from:getPhase()==sgs.Player_Play and to:hasFlag("lingren_damage_to")
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_from.zhuixi = function(self,from,to,card,nature)
+	if from:faceUp()~=to:faceUp()
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_to.zhuixi = function(self,from,to,card,nature)
+	if from:faceUp()~=to:faceUp()
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_from["@luoyi"] = function(self,from,to,card,nature)
+	if card and card:isKindOf("Duel")
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_to.yj_yinfengyi = function(self,from,to,card,nature)
+	if card and card:isKindOf("TrickCard")
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_to.zl_yinfengjia = function(self,from,to,card,nature)
+	if card and card:isKindOf("TrickCard")
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_to.yinshi = function(self,from,to,card,nature)
+	if card and hasYinshiEffect(to) and (card:getTypeId()==2 or card:isKindOf("NatureSlash") or nature~="N")
+	then return -99 end
+end
+
+sgs.ai_ajustdamage_from.wenjiu = function(self,from,to,slash,nature)
+	if slash and slash:isKindOf("Slash") and slash:isBlack()
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_from.shenli = function(self,from,to,slash,nature)
+	if slash and slash:isKindOf("Slash") and from:getMark("@struggle")>0
+	then return math.min(3,from:getMark("@struggle")) end
+end
+
+sgs.ai_ajustdamage_from["&mobileliyong"] = function(self,from,to,slash,nature)
+	if slash and slash:isKindOf("Slash")
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_from.wangong = function(self,from,to,slash,nature)
+	if slash and slash:isKindOf("Slash") and from:getMark("&wangong")+from:getMark("wangong")>0
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_from["&kannan"] = function(self,from,to,slash,nature)
+	if slash and slash:isKindOf("Slash")
+	then return from:getMark("&kannan") end
+end
+
+sgs.ai_ajustdamage_from.jie = function(self,from,to,slash,nature)
+	if slash and slash:isKindOf("Slash") and slash:isRed()
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_from.zonghuo = function(self,from,to,slash,nature)
+	if slash and slash:isKindOf("Slash")
+	then nature = "F" end
+end
+
+sgs.ai_ajustdamage_from.anjian = function(self,from,to,slash,nature)
+	if slash and slash:isKindOf("Slash") and not to:inMyAttackRange(from)
+	then return 1 end
+end
+
+sgs.ai_ajustdamage_to.jiaojin = function(self,from,to,slash,nature)
+	if slash and slash:isKindOf("Slash") and from:isMale() and to:getEquips():length()>0
+	then return -1 end
+end
+
+sgs.ai_ajustdamage_from.guding_blade = function(self,from,to,slash,nature)
+	if slash and slash:isKindOf("Slash") and to:isKongcheng()
+	then return 1 end
+end
+
+sgs.ai_card_priority.zhulou = function(self,card,v)
+	if self.useValue
+	and card:isKindOf("Weapon")
+	then v = 2 end
+end
+
+sgs.ai_card_priority.taichen = function(self,card,v)
+	if self.useValue
+	and card:isKindOf("Weapon")
+	then v = 2 end
+end
+
+sgs.ai_card_priority.qiangxi = function(self,card,v)
+	if self.useValue
+	and card:isKindOf("Weapon")
+	then v = 2 end
+end
+
+sgs.ai_card_priority.kurou = function(self,card,v)
+	if self.useValue
+	and card:isKindOf("Crossbow")
+	then return 9 end
+end
+
+sgs.ai_card_priority.yizhong = function(self,card,v)
+	if self.useValue
+	and card:isKindOf("Armor")
+	then v = 2 end
+end
+
+sgs.ai_card_priority.bazhen = function(self,card,v)
+	if self.useValue
+	and card:isKindOf("Armor")
+	then v = 2 end
+end
+
+sgs.ai_card_priority.kuanggu = function(self,card,v)
+	if self.useValue
+	and card:inherits("Shit")
+	and card:getSuit()~=sgs.Card_Spade
+	then v = 0.1 end
+end
+
+sgs.ai_card_priority.jizhi = function(self,card,v)
+	if self.useValue
+	and card:isKindOf("TrickCard")
+	then v = v+3 end
+end
+
+sgs.ai_card_priority.nosjizhi = function(self,card,v)
+	if self.useValue
+	and card:isNDTrick()
+	then v = v+4 end
+end
+
+sgs.ai_card_priority.shuangxiong = function(self,card,v)
+	if self.useValue
+	and card:getSkillName()=="shuangxiong"
+	then v = 6 end
+end
+
+sgs.ai_card_priority.wumou = function(self,card,v)
+	if self.useValue and card:isNDTrick() and not card:isKindOf("AOE")
+	and not (card:isKindOf("Duel") and self.player:hasUsed("WuqianCard"))
+	then v = 1 end
+end
+
+sgs.ai_card_priority.tenyearchouhai = function(self,card,v)
+	if self.useValue
+	and self.player:getHandcardNum()<=1
+	then v = 1 end
+end
+
+sgs.ai_card_priority.chouhai = function(self,card,v)
+	if self.useValue
+	and self.player:hasFlag("canshi")
+	and self.player:getHandcardNum()<=2
+	then v = 1 end
+end
+
+sgs.ai_card_priority.canshi = function(self,card,v)
+	if self.useValue and self.player:hasFlag("canshi")
+	then v = v-2 end
+end
+
+sgs.ai_card_priority.halberd = function(self,card,v)
+	if self.useValue and card:isKindOf("Slash")
+	and self.player:isLastHandCard(card)
+	then v = 10 end
+end
+
+sgs.ai_card_priority.spear = function(self,card)
+	if card:getSkillName()=="spear"
+	then
+		if self.useValue
+		then return -1 end
+		return -0.2
+	end
+end
+
+sgs.ai_card_priority.jie = function(self,card)
+	if card:isKindOf("Slash") and card:isRed()
+	then return 0.16 end
+end
+
+sgs.ai_card_priority.chongzhen = function(self,card)
+	if card:getSkillName()=="longdan"
+	then
+		if self.useValue
+		then return 1 end
+		return 0.08
+	end
+end
+
+sgs.ai_card_priority.fuhun = function(self,card)
+	if card:getSkillName()=="fuhun"
+	then
+		if self.useValue
+		then return self.player:getPhase()==sgs.Player_Play and 1 or -1 end
+		return self.player:getPhase()==sgs.Player_Play and 0.06 or -0.05
+	end
+end
+
+sgs.ai_card_priority.jiang = function(self,card)
+	if card:isKindOf("Slash") and card:isRed()
+	then return 0.05 end
+end
+
+sgs.ai_card_priority.wushen = function(self,card)
+	if card:isKindOf("Slash") and card:getSuit()==sgs.Card_Heart
+	then return 0.03 end
+end
+
+sgs.ai_card_priority.olwushen = function(self,card)
+	if card:isKindOf("Slash") and card:getSuit()==sgs.Card_Heart
+	then return 0.03 end
+end
+
+sgs.ai_card_priority.lihuo = function(self,card)
+	if card:getSkillName()=="lihuo"
+	then return -0.02 end
+end
+
+sgs.ai_card_priority.mingzhe = function(self,card)
+	if card:isRed() then return self.player:getPhase()~=sgs.Player_NotActive and 0.05 or -0.05 end
+end
+
+sgs.ai_card_priority.zenhui = function(self,card)
+	if card:isBlack() and (card:isKindOf("Slash") or card:isNDTrick())
+	and sgs.Sanguosha:correctCardTarget(sgs.TargetModSkill_ExtraTarget,self.player,card)<1
+	and not self.player:hasFlag("zenhui")
+	then return 0.1 end
+end
+
+sgs.ai_target_revises.god_diagram = function(to,card)
+	if card:isKindOf("Slash")
+	then return true end
+end
+
+sgs.ai_target_revises.vine = function(to,card)
+	if card:isKindOf("SavageAssault")
+	or card:isKindOf("ArcheryAttack")
+	or card:isKindOf("Chuqibuyi")
+	or card:objectName()=="slash"
+	then return true end
+end
+
+sgs.ai_nullification.kongcheng = function(self,trick,from,to,positive,null_num)
+	if positive and from and self:isEnemy(from) and self:isFriend(to)
+	and sgs.ai_role[from:objectName()]~="neutral"
+	and self.player:getHandcardNum()<=null_num 
+	then return true end
+end
+
+sgs.ai_nullification.wumou = function(self,trick,from,to,positive,null_num)
+	if self.player:getMark("&wrath")<1 and self:isWeak()
+	or not self:isWeak() and to:objectName()==self.player:objectName() and trick:isDamageCard()
+	then return false end
+end
+
+sgs.ai_target_revises["dream"] = function(to,card)
+	if to:isLocked(card) then return true end
+end
+
+sgs.ai_target_revises.huoshou = function(to,card)
+	if card:isKindOf("SavageAssault")
+	then return true end
+end
+
+sgs.ai_target_revises.danlao = function(to,card,self,use)
+	if card:isKindOf("TrickCard") and use.to:length()>1
+	and not self:isFriend(to)
+	then return true end
+end
+
+sgs.ai_target_revises.xiemu = function(to,card,self,use)
+	if card:getTypeId()>0 and card:isBlack() and self:isEnemy(to)
+	and to:getMark("@xiemu_"..self.player:getKingdom())>0
+	and not(self:isWeak(to) and card:isDamageCard())
+	then return true end
+end
+
+sgs.ai_target_revises.juxiang = function(to,card)
+	if card:isKindOf("SavageAssault")
+	then return true end
+end
+
+sgs.ai_target_revises.manyi = function(to,card)
+	if card:isKindOf("SavageAssault")
+	then return true end
+end
+
+sgs.ai_target_revises.olzhennan = function(to,card)
+	if card:isKindOf("SavageAssault")
+	then return true end
+end
+
+sgs.ai_target_revises.tenyearzongshi = function(to,card)
+	if (card:isKindOf("DelayedTrick") or not card:isBlack() and not card:isRed())
+	and to:getPhase()==sgs.Player_NotActive and to:getHandcardNum()>=to:getMaxCards()
+	then return true end
+end
+
+sgs.ai_target_revises["@late"] = function(to,card,self)
+	return card:isKindOf("Slash") or card:isNDTrick()
+end
+
+sgs.ai_target_revises.noswuyan = function(to,card,self)
+	return card:isNDTrick() and self.player~=to
+	and not hasJueqingEffect(self.player,to)
+end
+
+sgs.ai_target_revises.wuyan = function(to,card,self)
+	return card:isNDTrick() and card:isDamageCard()
+	and not hasJueqingEffect(self.player,to)
+end
+
+sgs.ai_use_revises.wuyan = function(self,card,use)
+	if card:isKindOf("SavageAssault") then
+		local menghuo = self.room:findPlayerBySkillName("huoshou")
+		if menghuo and (not menghuo:hasSkill("wuyan") or hasJueqingEffect(menghuo))
+		then else return false end
+	elseif card:isKindOf("AOE") then
+		if self:hasHuangenEffect(self.friends_noself)
+		then else return false end
+	elseif card:isNDTrick() and card:isDamageCard()
+	and not hasJueqingEffect(self.player)
+	then return false end
+end
+
+sgs.ai_use_revises.noswuyan = function(self,card,use)
+	if card:isKindOf("AOE") then
+		if self:hasHuangenEffect(self.friends_noself)
+		then else return false end
+	elseif card:isKindOf("AmazingGrace") then use.card = card
+	elseif card:isKindOf("GlobalEffect") then
+		if self.player:isWounded() or self.player:hasSkills("nosjizhi|jizhi")
+		then use.card = card else return false end
+	elseif card:isNDTrick() and not card:targetFixed()
+	then use.card = nil return false end
+end
+
+sgs.ai_use_revises.luanji = function(self,card,use)
+	if card:isKindOf("AOE") and self.player:getRole()=="lord" and sgs.turncount<2 and math.random()>0.7
+	then self.player:addMark("AI_fangjian-Clear") end
+end
+
+sgs.ai_use_revises.nosgongqi = function(self,card,use)
+	if card:isKindOf("EquipCard") and self:getSameEquip(card)
+	and self:slashIsAvailable() then return false end
+end
+
+sgs.ai_use_revises.xiaoji = function(self,card,use)
+	if card:isKindOf("EquipCard") and self:evaluateArmor(card)>-5
+	then use.card = card return true end
+end
+
+sgs.ai_use_revises.kofxiaoji = function(self,card,use)
+	if card:isKindOf("EquipCard") and self:evaluateArmor(card)>-5
+	then use.card = card return true end
+end
+
+sgs.ai_use_revises.yongsi = function(self,card,use)
+	if card:isKindOf("EquipCard") and self:getOverflow()<2
+	then return false end
+end
+
+sgs.ai_use_revises.qixi = function(self,card,use)
+	if card:isKindOf("EquipCard")
+	and card:isBlack()
+	then
+		local same = self:getSameEquip(card)
+		if same and same:isBlack()
+		then return false end
+	end
+end
+
+sgs.ai_use_revises.duanliang = function(self,card,use)
+	if card:isKindOf("EquipCard")
+	and card:isBlack()
+	then
+		local same = self:getSameEquip(card)
+		if same and same:isBlack()
+		then return false end
+	end
+end
+
+sgs.ai_use_revises.yinling = function(self,card,use)
+	if card:isKindOf("EquipCard")
+	and card:isBlack()
+	then
+		local same = self:getSameEquip(card)
+		if same and same:isBlack()
+		then return false end
+	end
+end
+
+sgs.ai_use_revises.guose = function(self,card,use)
+	if card:isKindOf("EquipCard")
+	and card:getSuit()==sgs.Card_Diamond
+	then
+		local same = self:getSameEquip(card)
+		if same and same:getSuit()==sgs.Card_Diamond
+		then return false end
+	end
+end
+
+sgs.ai_use_revises.longhun = function(self,card,use)
+	if card:isKindOf("EquipCard")
+	and card:getSuit()==sgs.Card_Diamond
+	then
+		local same = self:getSameEquip(card)
+		if same and same:getSuit()==sgs.Card_Diamond
+		then return false end
+	end
+end
+
+sgs.ai_use_revises.jijiu = function(self,card,use)
+	if card:isKindOf("EquipCard") and card:isRed() then
+		local same = self:getSameEquip(card)
+		if same and same:isRed() then return false end
+	end
+end
+
+sgs.ai_use_revises.guidao = function(self,card,use)
+	if card:isKindOf("EquipCard")
+	and card:isBlack()
+	then
+		local same = self:getSameEquip(card)
+		if same and same:isBlack()
+		then return false end
+	end
+end
+
+sgs.ai_use_revises.junxing = function(self,card,use)
+	if card:isKindOf("EquipCard")
+	and self:getSameEquip(card)
+	then return false end
+end
+
+sgs.ai_use_revises.jiehuo = function(self,card,use)
+	if (card:isKindOf("Weapon") or card:isKindOf("OffensiveHorse"))
+	and self.player:getMark("jiehuo")<0 and card:isRed()
+	then return false end
+end
+
+sgs.ai_use_revises.zhulou = function(self,card,use)
+	if card:isKindOf("Weapon") and self:getSameEquip(card)
+	then return false end
+end
+
+sgs.ai_use_revises.taichen = function(self,card,use)
+	if card:isKindOf("Weapon")
+	then
+		local same = self:getSameEquip(card)
+		if same
+		then
+			same = sgs.Card_Parse("@TaichenCard="..same:getEffectiveId())
+			if self:aiUseCard(same).card
+			then return false end
+		end
+	end
+end
+
+sgs.ai_use_revises.qiangxi = function(self,card,use)
+	if card:isKindOf("Weapon")
+	and not self.player:hasUsed("QiangxiCard")
+	then
+		local same = self:getSameEquip(card)
+		if same
+		then
+			same = sgs.Card_Parse("@QiangxiCard="..same:getEffectiveId())
+			same = self:aiUseCard(same)
+			if same.card and same.card:subcardsLength()==1
+			then return false end
+		end
+	end
+end
+
+sgs.ai_use_revises.paoxiao = function(self,card,use)
+	if card:isKindOf("Crossbow")
+	then return false end
+end
+
+sgs.ai_use_revises.tenyearpaoxiao = function(self,card,use)
+	if card:isKindOf("Crossbow")
+	then return false end
+end
+
+sgs.ai_use_revises.olpaoxiao = function(self,card,use)
+	if card:isKindOf("Crossbow")
+	then return false end
+end
+
+sgs.ai_use_revises.nosfuhun = function(self,card,use)
+	if card:isKindOf("Crossbow")
+	then return false end
+end
+
+sgs.ai_use_revises.zhiheng = function(self,card,use)
+	if card:isKindOf("Weapon")
+	and not card:isKindOf("Crossbow")
+	and self:getSameEquip(card)
+	and not self.player:hasUsed("ZhihengCard")
+	then return false end
+end
+
+sgs.ai_use_revises.jilve = function(self,card,use)
+	if card:isKindOf("Weapon")
+	and self.player:getMark("&bear")>0
+	and not card:isKindOf("Crossbow")
+	and self:getSameEquip(card)
+	and not self.player:hasUsed("ZhihengCard")
+	then return false end
+end
+
+sgs.ai_use_revises.tiaoxin = function(self,card,use)
+	if card:isKindOf("DefensiveHorse") then
+		local dummy = dummy()
+		dummy.defHorse = true
+		if self:aiUseCard(sgs.Card_Parse("@TiaoxinCard=."),dummy).card
+		then return false end
+	end
+end
+
+end
+
+
+dofile"lua/ai/debug-ai.lua"
+dofile"lua/ai/imagine-ai.lua"
+dofile"lua/ai/standard_cards-ai.lua"
+dofile"lua/ai/maneuvering-ai.lua"
+dofile"lua/ai/classical-ai.lua"
+dofile"lua/ai/standard-ai.lua"
+dofile"lua/ai/chat-ai.lua"
+dofile"lua/ai/basara-ai.lua"
+dofile"lua/ai/hegemony-ai.lua"
+dofile"lua/ai/hulaoguan-ai.lua"
+dofile"lua/ai/jiange-defense-ai.lua"
+dofile"lua/ai/boss-ai.lua"
 
 local loaded = "standard|standard_cards|maneuvering|sp"
 
 local ai_files = sgs.GetFileNames("lua/ai")
 
-for _, aextension in ipairs(sgs.Sanguosha:getExtensions()) do
-    if not loaded:match(aextension) then
-        for _, ai_file in ipairs(ai_files) do
-            if string.lower(aextension) .. "-ai.lua" == string.lower(ai_file) then
-                dofile("lua/ai/" .. string.lower(aextension) .. "-ai.lua")
-                break
-            end
-        end
-    end
+for _,aextension in ipairs(sgs.Sanguosha:getExtensions())do
+	if loaded:match(aextension) then continue end
+	local sl = string.lower(aextension).."-ai.lua"
+	for _,ai_file in ipairs(ai_files)do
+		if sl==string.lower(ai_file)
+		then dofile("lua/ai/"..sl) break end
+	end
 end
 
-dofile "lua/ai/sp-ai.lua"
-dofile "lua/ai/special3v3-ai.lua"
+dofile"lua/ai/sp-ai.lua"
+dofile"lua/ai/special3v3-ai.lua"
 
-for _, ascenario in ipairs(sgs.Sanguosha:getModScenarioNames()) do
-    if not loaded:match(ascenario) then
-        for _, ai_file in ipairs(ai_files) do
-            if string.lower(ascenario) .. "-ai.lua" == string.lower(ai_file) then
-                dofile("lua/ai/" .. string.lower(ascenario) .. "-ai.lua")
-                break
-            end
-        end
-    end
+for _,ascenario in ipairs(sgs.Sanguosha:getModScenarioNames())do
+	if loaded:match(ascenario) then continue end
+	local sl = string.lower(ascenario).."-ai.lua"
+	for _,ai_file in ipairs(ai_files)do
+		if sl==string.lower(ai_file)
+		then dofile("lua/ai/"..sl) break end
+	end
 end
 
+for _,skill in ipairs(sgs.ai_skills)do
+	sgs.ai_fill_skill[skill.name] = skill.getTurnUseCard
+end

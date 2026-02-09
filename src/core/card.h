@@ -4,7 +4,6 @@
 class Room;
 class Player;
 class ServerPlayer;
-class Client;
 class ClientPlayer;
 class CardItem;
 
@@ -48,7 +47,8 @@ public:
     };
     enum HandlingMethod
     {
-        MethodNone, MethodUse, MethodResponse, MethodDiscard, MethodRecast, MethodPindian
+        MethodNone, MethodUse, MethodResponse, MethodDiscard, MethodRecast,
+		MethodPindian, MethodIgnore, MethodEffect, MethodPlay
     };
 
     static const Suit AllSuits[4];
@@ -60,7 +60,13 @@ public:
     };
 
     // constructor
-    Card(Suit suit, int number, bool target_fixed = false, bool damage_card = false, bool is_gift = false, bool single_target = false);
+    Card(Suit suit = SuitToBeDecided, int number = -1, bool target_fixed = false, bool damage_card = false, bool is_gift = false, bool single_target = false);
+
+    inline QString objectName(bool different_slash = true) const
+    {
+		Q_ASSERT(different_slash);
+		return QObject::objectName();
+    }
 
     // property getters/setters
     QString getSuitString() const;
@@ -86,8 +92,10 @@ public:
     QString getFullName(bool include_suit = false) const;
     QString getLogName() const;
     QString getName() const;
+    int nameLength() const;
     QString getSkillName(bool removePrefix = true) const;
     virtual void setSkillName(const QString &skill_name);
+    virtual void addCharTag(QString tag);
     QString getDescription() const;
     virtual bool isGift() const;
     virtual void setGift(bool flag);
@@ -99,6 +107,15 @@ public:
     virtual bool hasPreAction() const;
     virtual Card::HandlingMethod getHandlingMethod() const;
     void setCanRecast(bool can);
+
+    void addMark(const QString &mark, int add_num = 1) const;
+    void removeMark(const QString &mark, int remove_num = 1) const;
+    virtual void setMark(const QString &mark, int value) const;
+    int getMark(const QString &mark) const;
+    QStringList getMarkNames() const;
+
+    void addChange(const Card *card);
+    QStringList getSkillNames(bool removePrefix = true) const;
 
     virtual void setFlags(const QString &flag) const;
     inline virtual void setFlags(const QStringList &fs)
@@ -118,7 +135,7 @@ public:
     {
         return metaObject()->className();
     }
-    virtual bool isVirtualCard() const;
+    virtual bool isVirtualCard(bool include_filter = false) const;
     virtual bool isEquipped() const;
     virtual QString getCommonEffectName() const;
     virtual bool match(const QString &pattern) const;
@@ -140,6 +157,7 @@ public:
     virtual void setDamageCard(bool flag);
     virtual bool isSingleTargetCard() const;
     virtual void setSingleTargetCard(bool flag);
+    virtual bool isZhinangCard() const;
 
     // card target selection
     virtual bool targetFixed() const;
@@ -157,9 +175,9 @@ public:
     virtual const Card *validateInResponse(ServerPlayer *user) const;
 
     virtual void doPreAction(Room *room, const CardUseStruct &card_use) const;
-    virtual void onUse(Room *room, const CardUseStruct &card_use) const;
+    virtual void onUse(Room *room, CardUseStruct &card_use) const;
     virtual void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    virtual void onEffect(const CardEffectStruct &effect) const;
+    virtual void onEffect(CardEffectStruct &effect) const;
     virtual bool isCancelable(const CardEffectStruct &effect) const;
 
     inline virtual bool isKindOf(const char *cardType) const
@@ -192,6 +210,7 @@ public:
     virtual QString toString(bool hidden = false) const;
 
     mutable QVariantMap tag;
+    mutable QList<const Card *> change_cards;
 
 protected:
     QList<int> subcards;
@@ -235,13 +254,12 @@ class DummyCard : public SkillCard
     Q_OBJECT
 
 public:
-    DummyCard();
-    DummyCard(const QList<int> &subcards);
+    DummyCard(const QList<int> &subcards = QList<int>());
 
     QString getSubtype() const;
     QString getType() const;
     QString toString(bool hidden = false) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 #endif
-

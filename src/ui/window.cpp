@@ -1,4 +1,4 @@
-﻿#include "window.h"
+#include "window.h"
 #include "settings.h"
 #include "button.h"
 
@@ -7,10 +7,10 @@ Window::Window(const QString &title, const QSizeF &size, const QString &path)
 {
     setFlags(ItemIsMovable);
 
-    if (!path.isEmpty())
-        bg = new QPixmap(path);
-    else
-        bg = size.width() > size.height() ? new QPixmap("image/system/tip.png") : new QPixmap("image/system/about.png");
+    if (!path.isEmpty()) bg = new QPixmap(path);
+    else if(size.width() > size.height()) bg = new QPixmap("image/system/tip.png");
+	else bg = new QPixmap("image/system/about.png");
+
     QImage bgimg = bg->toImage();
     outimg = new QImage(size.toSize(), QImage::Format_ARGB32);
 
@@ -43,13 +43,13 @@ Window::Window(const QString &title, const QSizeF &size, const QString &path)
     scaleTransform = new QGraphicsScale(this);
     scaleTransform->setXScale(1.05);
     scaleTransform->setYScale(0.95);
-    scaleTransform->setOrigin(QVector3D(this->boundingRect().width() / 2, this->boundingRect().height() / 2, 0));
+    scaleTransform->setOrigin(QVector3D(boundingRect().width() / 2, boundingRect().height() / 2, 0));
 
     QList<QGraphicsTransform *> transforms;
     transforms << scaleTransform;
     setTransformations(transforms);
 
-    this->setOpacity(0.0);
+    setOpacity(0.0);
 
     titleItem = new QGraphicsTextItem(this);
     setTitle(title);
@@ -94,7 +94,7 @@ Button *Window::addCloseButton(const QString &label)
 void Window::shift(int pos_x, int pos_y)
 {
     resetTransform();
-    setTransform(QTransform::fromTranslate((pos_x - size.width()) / 2, (pos_y - size.height()) / 2), true);
+    setTransform(QTransform::fromTranslate((pos_x-size.width())/1.5, (pos_y-size.height())/1.5), true);
 }
 
 void Window::keepWhenDisappear()
@@ -130,7 +130,6 @@ void Window::appear()
     group->addAnimation(opacity);
 
     group->start(QAbstractAnimation::DeleteWhenStopped);
-
 }
 
 void Window::disappear()
@@ -160,9 +159,6 @@ void Window::setTitle(const QString &title)
     style.append("color:#77c379; ");
     style.append(QString("font-family: %1").arg(Config.SmallFont.family()));
 
-    QString content;
-    content.append(QString("<h style=\"%1\">%2</h>").arg(style).arg(title));
-
-    titleItem->setHtml(content);
-    titleItem->setPos(size.width() / 2 - titleItem->boundingRect().width() / 2, 10);
+    titleItem->setHtml(QString("<h style=\"%1\">%2</h>").arg(style).arg(title));
+    titleItem->setPos(size.width() / 2 - titleItem->boundingRect().width() / 2, 0);
 }

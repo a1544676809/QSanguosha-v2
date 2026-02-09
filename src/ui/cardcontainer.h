@@ -73,17 +73,17 @@ class GuanxingBox : public QSanSelectableItem
     Q_OBJECT
 
 public:
-    GuanxingBox();
+    GuanxingBox(const QString &box = "image/system/guanxing-box.png");
     void clear();
     void reply();
 
 public slots:
-    void doGuanxing(const QList<int> &card_ids, bool up_only);
+    void doGuanxing(const QList<int> &card_ids, int type);
     void adjust();
 
 private:
     QList<CardItem *> up_items, down_items;
-    bool up_only;
+    int type;
 
     static const int start_x = 76;
     static const int start_y1 = 105;
@@ -92,5 +92,22 @@ private:
     static const int skip = 102;
 };
 
-#endif
+class GuanxingXBox : public GuanxingBox
+{
+    Q_OBJECT
 
+public:
+    GuanxingXBox();
+    void clear();
+    void reply();
+public slots:
+    void doGuanxing(const QList<int> &card_ids, int type);
+    void addBox3(GuanxingBox* box);
+    void addBox7(GuanxingBox* box);
+    void addBox9(GuanxingBox* box);
+private:
+    int n;
+	GuanxingBox *guanxing_box3, *guanxing_box7, *guanxing_box9;
+};
+
+#endif

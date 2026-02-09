@@ -1,18 +1,18 @@
 #include "tw.h"
-#include "sp.h"
-#include "client.h"
-#include "general.h"
-#include "skill.h"
-#include "standard-skillcards.h"
+//#include "sp.h"
+//#include "client.h"
+//#include "general.h"
+//#include "skill.h"
+//#include "standard-generals.h"
 #include "engine.h"
-#include "maneuvering.h"
-#include "json.h"
-#include "settings.h"
+//#include "maneuvering.h"
+//#include "json.h"
+//#include "settings.h"
 #include "clientplayer.h"
-#include "util.h"
-#include "wrapped-card.h"
+//#include "util.h"
+//#include "wrapped-card.h"
 #include "room.h"
-#include "roomthread.h"
+//#include "roomthread.h"
 
 class Yinqin : public PhaseChangeSkill
 {
@@ -52,7 +52,7 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.card != NULL && (damage.card->isKindOf("Slash") || damage.card->isKindOf("Duel")) && !damage.chain && !damage.transfer && damage.by_user) {
+        if (damage.card != nullptr && (damage.card->isKindOf("Slash") || damage.card->isKindOf("Duel")) && !damage.chain && !damage.transfer && damage.by_user) {
             if (damage.to->getKingdom() == player->getKingdom()) {
                 if (player->askForSkillInvoke(this, data)) {
                     if (damage.to->getHandcardNum() < damage.to->getMaxHp()) {
@@ -91,14 +91,14 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
         if (triggerEvent == TargetSpecifying) {
-            if (use.from != NULL && use.card != NULL && use.card->isKindOf("Slash") && use.to.length() == 1) {
+            if (use.from != nullptr && use.card != nullptr && use.card->isKindOf("Slash") && use.to.length() == 1) {
                 ServerPlayer *zumao = room->findPlayerBySkillName(objectName());
                 if (!TriggerSkill::triggerable(zumao) || use.from == zumao || !use.from->inMyAttackRange(zumao))
                     return false;
@@ -125,11 +125,11 @@ public:
                 }
             }
         } else {
-            if (use.from != NULL && use.card != NULL) {
+            if (use.from != nullptr && use.card != nullptr) {
                 QVariantMap tijin_map = use.from->tag.value("tijin").toMap();
                 if (tijin_map.contains(use.card->toString())) {
                     ServerPlayer *zumao = tijin_map.value(use.card->toString()).value<ServerPlayer *>();
-                    if (zumao != NULL && zumao->isAlive() && zumao->canDiscard(use.from, "he")) {
+                    if (zumao != nullptr && zumao->isAlive() && zumao->canDiscard(use.from, "he")) {
                         int id = room->askForCardChosen(zumao, use.from, "he", objectName(), false, Card::MethodDiscard);
                         room->throwCard(id, use.from, zumao);
                     }
@@ -154,14 +154,14 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->isAlive();
+        return target != nullptr && target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         if (triggerEvent == TargetConfirming) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (use.card != NULL && use.card->isKindOf("Slash") && use.to.length() == 1) {
+            if (use.card->isKindOf("Slash") && use.to.length() == 1) {
                 ServerPlayer *caoang = room->findPlayerBySkillName(objectName());
                 if (!TriggerSkill::triggerable(caoang) || use.to.first() == caoang)
                     return false;
@@ -190,18 +190,17 @@ public:
             }
         } else {
             DamageStruct damage = data.value<DamageStruct>();
-            if (damage.card != NULL) {
+            if (damage.card != nullptr) {
                 if (!player->tag.value("xiaolian").canConvert(QVariant::Map))
                     return false;
 
                 QVariantMap xiaolian_map = player->tag.value("xiaolian").toMap();
                 if (xiaolian_map.contains(damage.card->toString())) {
                     ServerPlayer *target = xiaolian_map.value(damage.card->toString()).value<ServerPlayer *>();
-                    if (target != NULL && player->getCardCount(true) > 0) {
+                    if (target != nullptr && player->getCardCount(true) > 0) {
                         const Card *c = room->askForExchange(player, objectName(), 1, 1, true, "@xiaolian-put", true);
-                        if (c != NULL)
+                        if (c != nullptr)
                             target->addToPile("xlhorse", c);
-                        delete c;
                     }
                 }
                 xiaolian_map.remove(damage.card->toString());
@@ -234,105 +233,104 @@ public:
 TaiwanSPPackage::TaiwanSPPackage()
     : Package("Taiwan_sp")
 {
-    General *tw_caocao = new General(this, "tw_caocao$", "wei", 4, true, true); // TW SP 019
+    General *tw_caocao = new General(this, "tw_caocao$", "wei", 4, true); // TW SP 019
     tw_caocao->addSkill("nosjianxiong");
     tw_caocao->addSkill("hujia");
 
-    General *tw_simayi = new General(this, "tw_simayi", "wei", 3, true, true);
+    General *tw_simayi = new General(this, "tw_simayi", "wei", 3, true);
     tw_simayi->addSkill("nosfankui");
     tw_simayi->addSkill("nosguicai");
 
-    General *tw_xiahoudun = new General(this, "tw_xiahoudun", "wei", 4, true, true); // TW SP 025
+    General *tw_xiahoudun = new General(this, "tw_xiahoudun", "wei", 4, true); // TW SP 025
     tw_xiahoudun->addSkill("nosganglie");
 
-    General *tw_zhangliao = new General(this, "tw_zhangliao", "wei", 4, true, true); // TW SP 013
+    General *tw_zhangliao = new General(this, "tw_zhangliao", "wei", 4, true); // TW SP 013
     tw_zhangliao->addSkill("nostuxi");
 
-    General *tw_xuchu = new General(this, "tw_xuchu", "wei", 4, true, true);
+    General *tw_xuchu = new General(this, "tw_xuchu", "wei", 4, true);
     tw_xuchu->addSkill("nosluoyi");
 
-    General *tw_guojia = new General(this, "tw_guojia", "wei", 3, true, true); // TW SP 015
+    General *tw_guojia = new General(this, "tw_guojia", "wei", 3, true); // TW SP 015
     tw_guojia->addSkill("tiandu");
     tw_guojia->addSkill("nosyiji");
 
-    General *tw_zhenji = new General(this, "tw_zhenji", "wei", 3, false, true); // TW SP 007
+    General *tw_zhenji = new General(this, "tw_zhenji", "wei", 3, false); // TW SP 007
     tw_zhenji->addSkill("qingguo");
     tw_zhenji->addSkill("luoshen");
 
-    General *tw_liubei = new General(this, "tw_liubei$", "shu", 4, true, true); // TW SP 017
+    General *tw_liubei = new General(this, "tw_liubei$", "shu", 4, true); // TW SP 017
     tw_liubei->addSkill("rende");
     tw_liubei->addSkill("jijiang");
 
-    General *tw_guanyu = new General(this, "tw_guanyu", "shu", 4, true, true); // TW SP 018
+    General *tw_guanyu = new General(this, "tw_guanyu", "shu", 4, true); // TW SP 018
     tw_guanyu->addSkill("wusheng");
 
-    General *tw_zhangfei = new General(this, "tw_zhangfei", "shu", 4, true, true);
+    General *tw_zhangfei = new General(this, "tw_zhangfei", "shu", 4, true);
     tw_zhangfei->addSkill("paoxiao");
 
-    General *tw_zhugeliang = new General(this, "tw_zhugeliang", "shu", 3, true, true); // TW SP 012
+    General *tw_zhugeliang = new General(this, "tw_zhugeliang", "shu", 3, true); // TW SP 012
     tw_zhugeliang->addSkill("guanxing");
     tw_zhugeliang->addSkill("kongcheng");
 
-    General *tw_zhaoyun = new General(this, "tw_zhaoyun", "shu", 4, true, true); // TW SP 006
+    General *tw_zhaoyun = new General(this, "tw_zhaoyun", "shu", 4, true); // TW SP 006
     tw_zhaoyun->addSkill("longdan");
 
-    General *tw_machao = new General(this, "tw_machao", "shu", 4, true, true); // TW SP 010
+    General *tw_machao = new General(this, "tw_machao", "shu", 4, true); // TW SP 010
     tw_machao->addSkill("mashu");
     tw_machao->addSkill("nostieji");
 
-    General *tw_huangyueying = new General(this, "tw_huangyueying", "shu", 3, false, true); // TW SP 011
+    General *tw_huangyueying = new General(this, "tw_huangyueying", "shu", 3, false); // TW SP 011
     tw_huangyueying->addSkill("nosjizhi");
     tw_huangyueying->addSkill("nosqicai");
 
-    General *tw_sunquan = new General(this, "tw_sunquan$", "wu", 4, true, true); // TW SP 021
+    General *tw_sunquan = new General(this, "tw_sunquan$", "wu", 4, true); // TW SP 021
     tw_sunquan->addSkill("zhiheng");
     tw_sunquan->addSkill("jiuyuan");
 
-    General *tw_ganning = new General(this, "tw_ganning", "wu", 4, true, true); // TW SP 009
+    General *tw_ganning = new General(this, "tw_ganning", "wu", 4, true); // TW SP 009
     tw_ganning->addSkill("qixi");
 
-    General *tw_lvmeng = new General(this, "tw_lvmeng", "wu", 4, true, true);
+    General *tw_lvmeng = new General(this, "tw_lvmeng", "wu", 4, true);
     tw_lvmeng->addSkill("keji");
 
-    General *tw_huanggai = new General(this, "tw_huanggai", "wu", 4, true, true); // TW SP 014
+    General *tw_huanggai = new General(this, "tw_huanggai", "wu", 4, true); // TW SP 014
     tw_huanggai->addSkill("noskurou");
 
-    General *tw_zhouyu = new General(this, "tw_zhouyu", "wu", 3, true, true);
+    General *tw_zhouyu = new General(this, "tw_zhouyu", "wu", 3, true);
     tw_zhouyu->addSkill("nosyingzi");
     tw_zhouyu->addSkill("nosfanjian");
 
-    General *tw_daqiao = new General(this, "tw_daqiao", "wu", 3, false, true); // TW SP 005
+    General *tw_daqiao = new General(this, "tw_daqiao", "wu", 3, false); // TW SP 005
     tw_daqiao->addSkill("nosguose");
     tw_daqiao->addSkill("liuli");
 
-    General *tw_luxun = new General(this, "tw_luxun", "wu", 3, true, true); // TW SP 016
+    General *tw_luxun = new General(this, "tw_luxun", "wu", 3, true); // TW SP 016
     tw_luxun->addSkill("nosqianxun");
     tw_luxun->addSkill("noslianying");
 
-    General *tw_sunshangxiang = new General(this, "tw_sunshangxiang", "wu", 3, false, true); // TW SP 028
+    General *tw_sunshangxiang = new General(this, "tw_sunshangxiang", "wu", 3, false); // TW SP 028
     tw_sunshangxiang->addSkill("jieyin");
     tw_sunshangxiang->addSkill("xiaoji");
 
-    General *tw_huatuo = new General(this, "tw_huatuo", "qun",3, true, true);
+    General *tw_huatuo = new General(this, "tw_huatuo", "qun",3, true);
     tw_huatuo->addSkill("qingnang");
     tw_huatuo->addSkill("jijiu");
 
-    General *tw_lvbu = new General(this, "tw_lvbu", "qun", 4, true, true); // TW SP 008
+    General *tw_lvbu = new General(this, "tw_lvbu", "qun", 4, true); // TW SP 008
     tw_lvbu->addSkill("wushuang");
 
-    General *tw_diaochan = new General(this, "tw_diaochan", "qun", 3, false, true); // TW SP 002
+    General *tw_diaochan = new General(this, "tw_diaochan", "qun", 3, false); // TW SP 002
     tw_diaochan->addSkill("noslijian");
     tw_diaochan->addSkill("biyue");
 
-    General *tw_xiaoqiao = new General(this, "tw_xiaoqiao", "wu", 3, false, true);
+    General *tw_xiaoqiao = new General(this, "tw_xiaoqiao", "wu", 3, false);
     tw_xiaoqiao->addSkill("tianxiang");
     tw_xiaoqiao->addSkill("hongyan");
 
-    General *tw_yuanshu = new General(this, "tw_yuanshu", "qun", 4, true, true); // TW SP 004
+    General *tw_yuanshu = new General(this, "tw_yuanshu", "qun", 4, true); // TW SP 004
     tw_yuanshu->addSkill("yongsi");
     tw_yuanshu->addSkill("weidi");
 }
-
 ADD_PACKAGE(TaiwanSP)
 
 TaiwanYJCMPackage::TaiwanYJCMPackage()
@@ -350,5 +348,4 @@ TaiwanYJCMPackage::TaiwanYJCMPackage()
     caoang->addSkill(new Xiaolian);
     related_skills.insertMulti("xiaolian", "#xiaolian-dist");
 }
-
 ADD_PACKAGE(TaiwanYJCM)

@@ -1,10 +1,10 @@
 #ifndef _CLIENT_H
 #define _CLIENT_H
 
-#include "card.h"
-#include "skill.h"
+#include "standard.h"
+//#include "skill.h"
 #include "room-state.h"
-#include "protocol.h"
+//#include "protocol.h"
 
 class Recorder;
 class Replayer;
@@ -44,7 +44,7 @@ public:
         ClientStatusBasicMask = 0x0F
     };
 
-    explicit Client(QObject *parent, const QString &filename = QString());
+    explicit Client(QObject *parent, const QString &filename = "");
     ~Client();
 
     // cheat functions
@@ -58,6 +58,8 @@ public:
 
     // other client requests
     void requestSurrender();
+
+    bool isReplayState() const { return nullptr != replayer; }
 
     void disconnectFromHost();
     void replyToServer(QSanProtocol::CommandType command, const QVariant &arg = QVariant());
@@ -75,7 +77,7 @@ public:
     QList<const ClientPlayer *> getPlayers() const;
     inline int getPlayerCount() const
     {
-        return player_count;
+        return m_players.length();
     }
     void speakToServer(const QString &text);
     ClientPlayer *getPlayer(const QString &name);
@@ -100,12 +102,13 @@ public:
     void startInXs(const QVariant &);
     void arrangeSeats(const QVariant &seats);
     void activate(const QVariant &playerId);
-    void startGame(const QVariant &);
+    void startGame(const QVariant &pile);
     void hpChange(const QVariant &change_str);
     void maxhpChange(const QVariant &change_str);
-    void resetPiles(const QVariant &);
+    void resetPiles(const QVariant &arg);
     void addRound(const QVariant &);
     void setPileNumber(const QVariant &pile_str);
+    void setTimeout(const QVariant &time);
     void synchronizeDiscardPile(const QVariant &discard_pile);
     void gameOver(const QVariant &);
     void loseCards(const QVariant &);
@@ -121,6 +124,7 @@ public:
     void addHistory(const QVariant &history);
     void moveFocus(const QVariant &focus);
     void setEmotion(const QVariant &set_str);
+    void changeTableBg(const QVariant &set_str);
     void skillInvoked(const QVariant &invoke_str);
     void animate(const QVariant &animate_str);
     void cardLimitation(const QVariant &limit);
@@ -133,9 +137,14 @@ public:
     void setAttackRangePair(const QVariant &set_arg);
     void updateStateItem(const QVariant &state_str);
     void setAvailableCards(const QVariant &pile);
+    void setCardMark(const QVariant &pattern_str);
     void setCardFlag(const QVariant &pattern_str);
     void updateCard(const QVariant &arg);
     void updateBossLevel(const QVariant &arg);
+    void setSkillDescriptionSwap(const QVariant &reveal);
+    void updateWeaponRange(const QVariant &arg);
+    void playAudio(const QVariant &history);
+    void addEquipArea(const QVariant &reveal);
 
     void fillAG(const QVariant &cards_str);
     void takeAG(const QVariant &take_str);
@@ -211,6 +220,9 @@ public:
         return available_cards;
     }
 
+    const Player *getCardOwner(int card_id) const;
+    Player::Place getCardPlace(int card_id) const;
+
     // public fields
     bool m_isDiscardActionRefusable;
     bool m_canDiscardEquip;
@@ -221,7 +233,7 @@ public:
     int discard_num;
     int min_num;
     QString skill_name;
-    QList<const Card *> discarded_list;
+    QList<int> discarded_list;
     QStringList players_to_choose;
     int choose_max_num;
     int choose_min_num;
@@ -256,8 +268,7 @@ private:
     bool m_isDisconnected;
     QHash<QSanProtocol::CommandType, Callback> m_interactions;
     QHash<QSanProtocol::CommandType, Callback> m_callbacks;
-    QList<const ClientPlayer *> players;
-    int player_count;
+    QList<const ClientPlayer *> m_players;
     QStringList ban_packages;
     Recorder *recorder;
     Replayer *replayer;
@@ -266,6 +277,9 @@ private:
     QString skill_to_invoke;
     QString skill_to_invoke_data;
     QList<int> available_cards;
+
+    QMap<int, const Player*> owner_map;
+    QMap<int, Player::Place> place_map;
 
     unsigned int _m_lastServerSerial;
 
@@ -289,7 +303,7 @@ private slots:
     void onPlayerChooseRole3v3();
 
 signals:
-    void version_checked(const QString &version_number, const QString &mod_name);
+    void version_checked(const QString &version_number, const QString &mod_name, int card_num);
     void server_connected();
     void error_message(const QString &msg);
     void player_added(ClientPlayer *new_player);
@@ -298,7 +312,7 @@ signals:
     void generals_got(const QStringList &generals);
     void kingdoms_got(const QStringList &kingdoms);
     void suits_got(const QStringList &suits);
-    void options_got(const QString &skillName, const QStringList &options, const QStringList &except_options, const QString &tip);
+    void options_got(const QString &skillName, const QStringList &options, const QString &except_options, const QString &tip);
     void cards_got(const ClientPlayer *player, const QString &flags, const QString &reason, bool handcard_visible,
         Card::HandlingMethod method, QList<int> disabled_ids, bool can_cancel);
     void roles_got(const QString &scheme, const QStringList &roles);
@@ -306,20 +320,22 @@ signals:
     void orders_got(QSanProtocol::Game3v3ChooseOrderCommand reason);
 
     void seats_arranged(const QList<const ClientPlayer *> &seats);
-    void hp_changed(const QString &who, int delta, DamageStruct::Nature nature, bool losthp);
+    void hp_changed(const QString &who, int delta, int nature, int losthj);
     void maxhp_changed(const QString &who, int delta);
     void status_changed(Client::Status oldStatus, Client::Status newStatus);
     void avatars_hiden();
+    void update_areas(const QString &who);
     void pile_reset();
     //void round_add();
     void player_killed(const QString &who);
     void player_revived(const QString &who);
     void card_shown(const QString &player_name, QList<int> card_ids);
     void log_received(const QStringList &log_str);
-    void guanxing(const QList<int> &card_ids, bool single_side);
+    void guanxing(const QList<int> &card_ids, int single_side);
     void gongxin(const QList<int> &card_ids, bool enable_heart, QList<int> enabled_ids);
-    void focus_moved(const QStringList &focus, QSanProtocol::Countdown countdown);
+    void focus_moved(const QStringList &focus, QSanProtocol::Countdown countdown, int command);
     void emotion_set(const QString &target, const QString &emotion);
+    void change_table_bg(const QString &tableBg);
     void skill_invoked(const QString &who, const QString &skill_name);
     void skill_acquired(const ClientPlayer *player, const QString &skill_name);
     void animated(int name, const QStringList &args);
@@ -355,6 +371,7 @@ signals:
 
     void role_state_changed(const QString &state_str);
     void generals_viewed(const QString &reason, const QStringList &names);
+    void card_tip();
 
     void assign_asked();
     void start_in_xs();
@@ -365,4 +382,3 @@ signals:
 extern Client *ClientInstance;
 
 #endif
-

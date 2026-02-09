@@ -1,14 +1,14 @@
 #include "zombie-scenario.h"
 #include "engine.h"
-#include "standard-skillcards.h"
-#include "clientplayer.h"
+//#include "standard-generals.h"
+//#include "clientplayer.h"
 #include "client.h"
-#include "carditem.h"
-#include "general.h"
+//#include "carditem.h"
+//#include "general.h"
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
-#include "util.h"
+//#include "util.h"
 
 class ZombieRule : public ScenarioRule
 {
@@ -16,18 +16,18 @@ public:
     ZombieRule(Scenario *scenario)
         :ScenarioRule(scenario)
     {
-        events << GameReady << BuryVictim << GameOverJudge << TurnStart;
+        events << GameReady << BuryVictim << GameOverJudge << EventPhaseStart;
     }
 
-    void zombify(ServerPlayer *player, ServerPlayer *killer = NULL) const
+    void zombify(ServerPlayer *player, ServerPlayer *killer = nullptr) const
     {
         Room *room = player->getRoom();
 
-        room->changeHero(player, "zombie", false, false, true, false);
+        room->changeHero(player, "zombie", false, false, true);
 
         int maxhp = killer ? (killer->getMaxHp() + 1) / 2 : 5;
         room->setPlayerProperty(player, "maxhp", maxhp);
-        room->setPlayerProperty(player, "hp", player->getMaxHp());
+        room->setPlayerProperty(player, "hp", maxhp);
         room->setPlayerProperty(player, "role", "renegade");
         player->detachSkill("peaching");
 
@@ -36,22 +36,17 @@ public:
         log.from = player;
         room->sendLog(log);
 
-        room->updateStateItem();
-
         player->tag.remove("zombie");
     }
 
     void gameOverJudge(Room *room) const
     {
-        bool hasZombie = false;
         foreach (ServerPlayer *p, room->getAlivePlayers()) {
-            if (p->getGeneral2Name() == "zombie") {
-                hasZombie = true;
-                break;
-            }
+            if (p->getGeneral2Name() == "zombie")
+                return;
         }
-        int round = room->getTag("Round").toInt();
-        if (round > 2 && !hasZombie) room->gameOver("lord+loyalist");
+        int round = room->getTag("TurnLengthCount").toInt();
+        if (round > 2) room->gameOver("lord+loyalist");
     }
 
     bool trigger(TriggerEvent triggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
@@ -64,12 +59,10 @@ public:
             }
             break;
         }
-
         case GameOverJudge:{
             return true;
             break;
         }
-
         case BuryVictim:{
             bool hasHuman = false;
             if (player->isLord()) {
@@ -79,55 +72,38 @@ public:
                         room->setPlayerProperty(p, "role", "lord");
                         room->setPlayerProperty(p, "maxhp", p->getMaxHp() + 1);
 
-                        RecoverStruct recover;
-                        recover.who = p;
-                        recover.recover = 1;
-                        recover.reason = "ZombieRule";
-                        room->recover(p, recover);
+                        room->recover(p, RecoverStruct("ZombieRule",p));
 
-                        p->gainMark("@round", player->getMark("@round") > 1 ? player->getMark("@round") - 1 : 1);
+                        p->gainMark("@round", qMax(1,player->getMark("@round")-1));
                         hasHuman = true;
                         break;
                     }
                 }
-
             } else
                 hasHuman = true;
 
             DeathStruct death = data.value<DeathStruct>();
             DamageStruct *damage = death.damage;
             if (damage && damage->from) {
-                ServerPlayer *killer = damage->from;
-
                 if (player->getGeneral2Name() == "zombie") {
-                    RecoverStruct recover;
-                    recover.who = killer;
-                    recover.recover = killer->getLostHp();
-                    recover.reason = "ZombieRule";
-                    room->recover(killer, recover);
-                    if (player->getRole() == "renegade") killer->drawCards(3);
-
-                } else if (killer->getGeneral2Name() == "zombie") {
-                    zombify(player, killer);
-                    room->setPlayerProperty(player, "role", "renegade");
+                    room->recover(damage->from, RecoverStruct("ZombieRule",damage->from,damage->from->getLostHp()));
+                    if (player->getRole() == "renegade")
+						damage->from->drawCards(3,"ZombieRule");
+                } else if (damage->from->getGeneral2Name() == "zombie") {
+                    room->setPlayerProperty(damage->from, "role", "rebel");
+                    zombify(player, damage->from);
                     room->revivePlayer(player);
-                    room->setPlayerProperty(killer, "role", "rebel");
-
                 }
             }
-
-            if (!hasHuman)room->gameOver("rebel");
-
+            if (!hasHuman) room->gameOver("rebel");
+			
             gameOverJudge(room);
             break;
         }
-
-        case TurnStart:{
-            int round = room->getTag("Round").toInt();
+        case EventPhaseStart:{
+            if(player->getPhase()!=Player::RoundStart) break;
             if (player->isLord()) {
-                room->setTag("Round", ++round);
                 player->gainMark("@round");
-
                 if (player->getMark("@round") > 7) {
                     LogMessage log;
                     log.type = "#survive_victory";
@@ -135,30 +111,27 @@ public:
                     room->sendLog(log);
 
                     room->gameOver("lord+loyalist");
-                } else if (round == 2) {
-                    QList<ServerPlayer *> players = room->getOtherPlayers(room->getLord());
+                } else if (room->getTag("TurnLengthCount").toInt() == 2) {
+                    QList<ServerPlayer *> players = room->getOtherPlayers(player);
                     qShuffle(players);
-                    players.at(0)->tag["zombie"] = true;
-                    players.at(1)->tag["zombie"] = true;
+                    players.first()->tag["zombie"] = true;
+                    players.last()->tag["zombie"] = true;
                 }
-
             } else if (player->tag.contains("zombie")) {
 
-                player->bury();
+                //player->bury();
                 room->killPlayer(player);
                 zombify(player);
                 room->setPlayerProperty(player, "role", "rebel");
                 room->revivePlayer(player);
-                player->drawCards(5);
+                player->drawCards(5,"ZombieRule");
                 room->getThread()->delay();
             }
             gameOverJudge(room);
         }
-
         default:
             break;
         }
-
         return false;
     }
 };
@@ -173,8 +146,7 @@ void ZombieScenario::assign(QStringList &generals, QStringList &roles) const
     Q_UNUSED(generals);
 
     roles << "lord";
-    int i;
-    for (i = 0; i < 7; i++)
+    for (int i = 0; i < 7; i++)
         roles << "loyalist";
 
     qShuffle(roles);
@@ -202,10 +174,9 @@ bool ZombieScenario::generalSelection() const
 
 AI::Relation ZombieScenario::relationTo(const ServerPlayer *a, const ServerPlayer *b) const
 {
-    bool aZombie = true;
-    bool bZombie = true;
-    if (a->isLord() || a->getRoleEnum() == Player::Loyalist)aZombie = false;
-    if (b->isLord() || b->getRoleEnum() == Player::Loyalist)bZombie = false;
+    bool aZombie = true, bZombie = true;
+    if (a->isLord() || a->getRoleEnum() == Player::Loyalist) aZombie = false;
+    if (b->isLord() || b->getRoleEnum() == Player::Loyalist) bZombie = false;
     if (aZombie == bZombie)
         return AI::Friend;
     return AI::Enemy;
@@ -233,17 +204,14 @@ public:
                 break;
             }
         }
-
         int x = human - zombies + 1;
-        if (x < 0)
-            return 0;
-        else
-            return x;
+        if (x < 0) return 0;
+        return x;
     }
 
-    bool trigger(TriggerEvent triggerEvent, Room *, ServerPlayer *zombie, QVariant &) const
+    bool trigger(TriggerEvent, Room *, ServerPlayer *zombie, QVariant &) const
     {
-        if (triggerEvent == EventPhaseStart && zombie->getPhase() == Player::Play) {
+        if (zombie->getPhase() == Player::Play) {
             int x = getNumDiff(zombie);
             if (x > 0) {
                 Room *room = zombie->getRoom();
@@ -253,9 +221,8 @@ public:
                 log.arg = QString::number(x);
                 log.arg2 = objectName();
                 room->sendLog(log);
-                zombie->drawCards(x);
+                zombie->drawCards(x, objectName());
             }
-
         }
         return false;
     }
@@ -276,7 +243,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
 
         const Card *reason = damage.card;
-        if (reason == NULL)
+        if (reason == nullptr)
             return false;
 
         if (reason->isKindOf("Slash")) {
@@ -300,7 +267,6 @@ public:
 PeachingCard::PeachingCard()
     :QingnangCard()
 {
-
 }
 
 bool PeachingCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
@@ -321,17 +287,9 @@ public:
     {
         PeachingCard *qingnang_card = new PeachingCard;
         qingnang_card->addSubcard(originalCard->getId());
-
         return qingnang_card;
     }
 };
-
-GanranEquip::GanranEquip(Card::Suit suit, int number)
-    :IronChain(suit, number)
-{
-
-}
-
 
 class Ganran : public FilterSkill
 {
@@ -342,18 +300,19 @@ public:
 
     bool viewFilter(const Card* to_select) const
     {
-        Room *room = Sanguosha->currentRoom();
-        Player::Place place = room->getCardPlace(to_select->getEffectiveId());
-        return place == Player::PlaceHand && to_select->getTypeId() == Card::TypeEquip;
+        if (to_select->getTypeId() == Card::TypeEquip){
+			return Sanguosha->getCardPlace(to_select->getId()) != Player::PlaceEquip;
+		}
+        return false;
     }
 
-    const Card *viewAs(const Card *originalCard) const
+    const Card *viewAs(const Card *c) const
     {
-        GanranEquip *ironchain = new GanranEquip(originalCard->getSuit(), originalCard->getNumber());
-        ironchain->setSkillName(objectName());
-        WrappedCard *card = Sanguosha->getWrappedCard(originalCard->getEffectiveId());
-        card->takeOver(ironchain);
-        return card;
+        IronChain *ironchain = new IronChain(c->getSuit(), c->getNumber());
+        ironchain->setSkillName(objectName());/*
+        WrappedCard *card = Sanguosha->getWrappedCard(c->getId());
+        card->takeOver(ironchain);*/
+        return ironchain;
     }
 };
 
@@ -373,6 +332,4 @@ ZombieScenario::ZombieScenario()
     zombie->addSkill("wansha");
 
     addMetaObject<PeachingCard>();
-    addMetaObject<GanranEquip>();
 }
-

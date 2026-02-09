@@ -1,21 +1,21 @@
-﻿#include "mainwindowserverlist.h"
+#include "mainwindowserverlist.h"
 #include "ui_mainwindowserverlist.h"
 
 #include "settings.h"
 #include "engine.h"
 #include "dialogslsettings.h"
 #include "defines.h"
-#include "protocol.h"
+//#include "protocol.h"
 #include "connectiondialog.h"
-#include "package.h"
+//#include "package.h"
 
-#include <QByteArrayList>
+//#include <QByteArrayList>
 
 MainWindowServerList::MainWindowServerList(QWidget *parent) :
     QMainWindow(parent),
     ui(new Ui::MainWindowServerList)
 {
-    dialogSLSettings=NULL;
+    dialogSLSettings=nullptr;
     socketCount=0;
     parentDialog=static_cast<ConnectionDialog*>(parent);
 
@@ -106,7 +106,7 @@ void MainWindowServerList::addAddress(int r, QHostAddress &address, quint16 port
     QString s=address.toString()+":"+QString::number(port);
     first=new QTableWidgetItem(s);
     CSLSocketHandle* handle=new CSLSocketHandle(address,port,first,this);
-    first->setData(Qt::UserRole,qVariantFromValue((void*)handle));
+    first->setData(Qt::UserRole,QVariant::fromValue((void*)handle));
     ui->tableWidgetServerList->setItem(r,0,first);
 
     for(int i=1;i<8;i++)
@@ -216,7 +216,7 @@ void CServerList::initVar()
     firstload=true;
     stop=false;
     loading=false;
-    networkReply=NULL;
+    networkReply=nullptr;
     leftServers.clear();
 }
 
@@ -306,7 +306,7 @@ aa:
     }
     loading=false;
     networkReply->deleteLater();
-    networkReply=NULL;
+    networkReply=nullptr;
 }
 
 void CServerList::sendRequest()
@@ -387,7 +387,7 @@ void CServerList::refresh()
         if(networkReply)
         {
             networkReply->deleteLater();
-            networkReply=NULL;
+            networkReply=nullptr;
         }
         initVar();
         msl->clearServers();
@@ -397,7 +397,7 @@ void CServerList::refresh()
 
 CSLSocketHandle::CSLSocketHandle(QHostAddress &address, quint16 port, QTableWidgetItem* item, MainWindowServerList *msl)
 {
-    socket=NULL;
+    socket=nullptr;
     this->hostaddress=address;
     this->port=port;
     this->item=item;
@@ -416,7 +416,7 @@ CSLSocketHandle::~CSLSocketHandle()
         if(ti->text()!="")
         {
 			ti->setText(tr("无法连接"));
-            ti->setTextColor(QColor(255,0,0));
+            ti->setForeground(QColor(255,0,0));
         }
     }
     item->setData(Qt::UserRole,0);
@@ -435,7 +435,7 @@ void CSLSocketHandle::getInfo()
     QTableWidgetItem *ti;
     ti=msl->ui->tableWidgetServerList->item(i,1);
 	ti->setText(tr("连接中"));
-    ti->setTextColor(QColor(0,0,0));
+    ti->setForeground(QColor(0,0,0));
     socket->connectToHost(hostaddress,port);
     timer.start(10000);
 }
@@ -463,15 +463,15 @@ void CSLSocketHandle::handleConnected()
     ti->setText(QString::number(ms)+"ms");
     if(ms<100)
     {
-        ti->setTextColor(QColor(0,255,0));
+        ti->setForeground(QColor(0,255,0));
     }
     else if(ms<1000)
     {
-        ti->setTextColor(QColor(255,255,0));
+        ti->setForeground(QColor(255,255,0));
     }
     else
     {
-        ti->setTextColor(QColor(255,0,0));
+        ti->setForeground(QColor(255,0,0));
     }
     timer.start(10000);
 }
@@ -500,7 +500,7 @@ aa:
     {
         ti=tw->item(i,2);
         ti->setText(packet.getMessageBody().toString());
-        ti->setTextColor(QColor(0,0,0));
+        ti->setForeground(QColor(0,0,0));
         if(socket->canReadLine())
             goto aa;
         else
@@ -525,11 +525,11 @@ aa:
         QString s=QString::fromUtf8(QByteArray::fromBase64(bal[0]));
         ti=tw->item(i,4);
         if(isOfficial) {
-            ti->setTextColor(QColor(255,153,0));
+            ti->setForeground(QColor(255,153,0));
             s.prepend("【官方服务器】 ");
         }
         else
-            ti->setTextColor(QColor(0,0,0));
+            ti->setForeground(QColor(0,0,0));
         ti->setText(s);
         s=Sanguosha->getModeName(QString::fromUtf8(bal[1]));
         ti=tw->item(i,3);
@@ -561,7 +561,7 @@ aa:
         QString spackage;
         QString banp=QString::fromUtf8(bal[4]);
         QStringList ban_packages = banp.split('+');
-        QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
+        static QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
         foreach (const Package *package, packages) {
             if (package->inherits("Scenario"))
                 continue;
@@ -581,7 +581,7 @@ aa:
         ti=tw->item(i,7);
         ti->setText(spackage);
         socket->deleteLater();
-        socket=NULL;
+        socket=nullptr;
     }
     else
     {
@@ -657,7 +657,7 @@ void CSLSocketHandle::infoError()
     QTableWidget* tw=msl->ui->tableWidgetServerList;
     ti=tw->item(i,2);
 	ti->setText(tr("未知版本"));
-    ti->setTextColor(QColor(255,0,0));
+    ti->setForeground(QColor(255,0,0));
     socket->deleteLater();
-    socket=NULL;
+    socket=nullptr;
 }

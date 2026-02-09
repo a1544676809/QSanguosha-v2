@@ -1,9 +1,9 @@
 #ifndef _GUANDU_SCENARIO_H
 #define _GUANDU_SCENARIO_H
 
-#include "scenario.h"
+//#include "scenario.h"
 #include "card.h"
-#include "nostalgia.h"
+#include "standard-generals.h"
 
 class ZhanShuangxiongCard : public SkillCard
 {
@@ -23,7 +23,7 @@ class SmallTuxiCard : public NosTuxiCard
 public:
     Q_INVOKABLE SmallTuxiCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class GuanduScenario : public Scenario

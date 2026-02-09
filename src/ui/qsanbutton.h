@@ -1,5 +1,6 @@
 #ifndef _QSAN_BUTTON_H
 #define _QSAN_BUTTON_H
+#include "clientplayer.h"
 
 //#include "skill.h"
 class Skill;
@@ -45,6 +46,7 @@ public:
     bool insideButton(QPointF pos) const;
     void setEnabled(bool enabled);
     bool isDown();
+    bool isMouseInside() const;
     void redraw();
 public slots:
     void click();
@@ -67,6 +69,11 @@ protected:
     // get rid of it.
     bool _m_mouseEntered;
     QPixmap _m_bgPixmap[S_NUM_BUTTON_STATES];
+private:
+    void _init(const QSize &size);
+    bool _isMouseInside(const QPointF &pos) const {
+        return _m_mask.contains(QPoint(pos.x(), pos.y()));
+    }
 
 signals:
     void clicked();
@@ -107,7 +114,7 @@ public:
         if (!_m_canDisable && !enabled) return;
         QSanButton::setEnabled(enabled);
     }
-    QSanSkillButton(QGraphicsItem *parent = NULL);
+    QSanSkillButton(QGraphicsItem *parent = nullptr);
     inline const ViewAsSkill *getViewAsSkill() const
     {
         return _m_viewAsSkill;
@@ -140,7 +147,7 @@ class QSanInvokeSkillButton : public QSanSkillButton
     Q_OBJECT
 
 public:
-    inline QSanInvokeSkillButton(QGraphicsItem *parent = NULL) : QSanSkillButton(parent)
+    inline QSanInvokeSkillButton(QGraphicsItem *parent = nullptr) : QSanSkillButton(parent)
     {
         _m_enumWidth = S_WIDTH_NARROW;
     }
@@ -182,7 +189,7 @@ public:
     }
     inline void removeSkillButton(QSanInvokeSkillButton *button)
     {
-        if (button == NULL) return;
+        if (button == nullptr) return;
         _m_buttons.removeAll(button);
         disconnect(button);
     }
@@ -192,7 +199,7 @@ public:
     inline QSanSkillButton *removeSkillButtonByName(const QString &skillName)
     {
         QSanInvokeSkillButton *button = getSkillButtonByName(skillName);
-        if (button != NULL) removeSkillButton(button);
+        if (button != nullptr) removeSkillButton(button);
         update();
         return button;
     }

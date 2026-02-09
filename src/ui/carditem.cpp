@@ -1,42 +1,41 @@
 #include "carditem.h"
 #include "engine.h"
-#include "skill.h"
-#include "clientplayer.h"
-#include "settings.h"
+//#include "skill.h"
+//#include "clientplayer.h"
+//#include "settings.h"
 #include "skin-bank.h"
 
 void CardItem::_initialize()
 {
     setFlag(QGraphicsItem::ItemIsMovable);
     m_opacityAtHome = 1.0;
-    m_currentAnimation = NULL;
+    m_currentAnimation = nullptr;
     _m_width = G_COMMON_LAYOUT.m_cardNormalWidth;
     _m_height = G_COMMON_LAYOUT.m_cardNormalHeight;
+    _m_isUnknownGeneral = false;
     _m_showFootnote = true;
     m_isSelected = false;
-    _m_isUnknownGeneral = false;
+    m_isShiny = false;
     auto_back = true;
     frozen = false;
     resetTransform();
     setTransform(QTransform::fromTranslate(-_m_width / 2, -_m_height / 2), true);
+    m_cardId = Card::S_UNKNOWN_CARD_ID;
+	setObjectName("unknown");
 }
 
 CardItem::CardItem(const Card *card)
 {
     _initialize();
-    m_isShiny = (qrand() <= ((RAND_MAX + 1L) / 4096));
+    m_isShiny = qrand() < (RAND_MAX + 1L) / 4096;
     setCard(card);
     setAcceptHoverEvents(true);
 }
 
 CardItem::CardItem(const QString &general_name)
 {
-    m_cardId = Card::S_UNKNOWN_CARD_ID;
     _initialize();
     changeGeneral(general_name);
-    m_isShiny = false;
-    m_currentAnimation = NULL;
-    m_opacityAtHome = 1.0;
 }
 
 QRectF CardItem::boundingRect() const
@@ -46,19 +45,17 @@ QRectF CardItem::boundingRect() const
 
 void CardItem::setCard(const Card *card)
 {
-    if (card != NULL) {
-        m_cardId = card->getId();
-        const Card *engineCard = Sanguosha->getEngineCard(m_cardId);
-        Q_ASSERT(engineCard != NULL);
-        setObjectName(engineCard->objectName());
-        QString description = engineCard->getDescription();
-        if (m_isShiny)
-            description = QString("<font color=#FF0000>%1</font>").arg(description);
-        setToolTip(description);
-    } else {
-        m_cardId = Card::S_UNKNOWN_CARD_ID;
-        setObjectName("unknown");
-    }
+    if (!card) return;
+	m_cardId = card->getId();
+	const Card *c = Sanguosha->getCard(m_cardId);
+	if(c!=nullptr){
+		if(c->isKindOf("Xumou")) return;
+		if(card->objectName().contains("_zhizhe_")) card = c;
+	}
+	setObjectName(card->objectName());
+	QString description = card->getDescription();
+	if (m_isShiny) description = QString("<font color=#FF0000>%1</font>").arg(description);
+	setToolTip(description);
 }
 
 void CardItem::setEnabled(bool enabled)
@@ -69,9 +66,9 @@ void CardItem::setEnabled(bool enabled)
 CardItem::~CardItem()
 {
     m_animationMutex.lock();
-    if (m_currentAnimation != NULL) {
+    if (m_currentAnimation != nullptr) {
         delete m_currentAnimation;
-        m_currentAnimation = NULL;
+        m_currentAnimation = nullptr;
     }
     m_animationMutex.unlock();
 }
@@ -81,11 +78,10 @@ void CardItem::changeGeneral(const QString &general_name)
     setObjectName(general_name);
     const General *general = Sanguosha->getGeneral(general_name);
     if (general) {
-        _m_isUnknownGeneral = false;
         setToolTip(general->getSkillDescription(true));
     } else {
         _m_isUnknownGeneral = true;
-        setToolTip(QString());
+        setToolTip("");
     }
 }
 
@@ -108,14 +104,14 @@ void CardItem::goBack(bool playAnimation, bool doFade)
 {
     if (playAnimation) {
         getGoBackAnimation(doFade);
-        if (m_currentAnimation != NULL)
+        if (m_currentAnimation != nullptr)
             m_currentAnimation->start();
     } else {
         m_animationMutex.lock();
-        if (m_currentAnimation != NULL) {
+        if (m_currentAnimation != nullptr) {
             m_currentAnimation->stop();
             delete m_currentAnimation;
-            m_currentAnimation = NULL;
+            m_currentAnimation = nullptr;
         }
         setPos(homePos());
         m_animationMutex.unlock();
@@ -125,15 +121,15 @@ void CardItem::goBack(bool playAnimation, bool doFade)
 QAbstractAnimation *CardItem::getGoBackAnimation(bool doFade, bool smoothTransition, int duration)
 {
     m_animationMutex.lock();
-    if (m_currentAnimation != NULL) {
+    if (m_currentAnimation != nullptr) {
         m_currentAnimation->stop();
         delete m_currentAnimation;
-        m_currentAnimation = NULL;
     }
     QPropertyAnimation *goback = new QPropertyAnimation(this, "pos");
-    goback->setEndValue(home_pos);
     goback->setEasingCurve(QEasingCurve::OutQuad);
     goback->setDuration(duration);
+    goback->setEndValue(home_pos);
+	m_currentAnimation = goback;
 
     if (doFade) {
         QParallelAnimationGroup *group = new QParallelAnimationGroup;
@@ -151,8 +147,6 @@ QAbstractAnimation *CardItem::getGoBackAnimation(bool doFade, bool smoothTransit
         group->addAnimation(disappear);
 
         m_currentAnimation = group;
-    } else {
-        m_currentAnimation = goback;
     }
     m_animationMutex.unlock();
     connect(m_currentAnimation, SIGNAL(finished()), this, SIGNAL(movement_animation_finished()));
@@ -164,17 +158,17 @@ void CardItem::currentAnimationDestroyed()
 {
     QObject *ca = sender();
     if (m_currentAnimation == ca)
-        m_currentAnimation = NULL;
+        m_currentAnimation = nullptr;
 }
 
-void CardItem::showAvatar(const General *general)
+void CardItem::showAvatar(const QString &general_name)
 {
-    _m_avatarName = general->objectName();
+    _m_avatarName = general_name;
 }
 
 void CardItem::hideAvatar()
 {
-    _m_avatarName = QString();
+    _m_avatarName = "";
 }
 
 void CardItem::setAutoBack(bool auto_back)
@@ -197,17 +191,13 @@ void CardItem::setFrozen(bool is_frozen)
 CardItem *CardItem::FindItem(const QList<CardItem *> &items, int card_id)
 {
     foreach (CardItem *item, items) {
-        if (item->getCard() == NULL) {
-            if (card_id == Card::S_UNKNOWN_CARD_ID)
-                return item;
-            else
-                continue;
-        }
-        if (item->getCard()->getId() == card_id)
-            return item;
+        if (item->getCard()) {
+			if (item->getCard()->getId() == card_id)
+				return item;
+        }else if(card_id == Card::S_UNKNOWN_CARD_ID)
+			return item;
     }
-
-    return NULL;
+    return nullptr;
 }
 
 const int CardItem::_S_CLICK_JITTER_TOLERANCE = 1600;
@@ -266,7 +256,6 @@ void CardItem::hoverLeaveEvent(QGraphicsSceneHoverEvent *)
     emit leave_hover();
 }
 
-
 void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
     painter->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
@@ -278,67 +267,61 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 
     const Card *card = Sanguosha->getEngineCard(m_cardId);
     const Card *card_now = Sanguosha->getCard(m_cardId, false);
-    QString yingbian;
-    if (card)
-        yingbian = card->property("YingBianEffects").toString();
-
-    if (!_m_isUnknownGeneral) {
-        if (card && card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_"))
+	bool zhizhe = card_now && card->objectName().contains("_zhizhe_");
+    if (_m_isUnknownGeneral)
+        painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap(QString("generalCardBack"), QString(), true));
+    else{
+        if (zhizhe)
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(card_now->objectName(), true));
         else
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(objectName(), true));
-    } else
-        painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap("generalCardBack", QString(), true));
-    if (card) {
-        if (card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_")) {
-            painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card_now->getSuit()));
-            painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card_now->getNumber(), card_now->isBlack()));
-        } else {
-            if (!card->objectName().startsWith("_zhizhe_")) {
-                painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
-                painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
-            }
+	}
+    if (card&&!(card_now&&card_now->isKindOf("Xumou"))) {
+		painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
+		painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
+		QStringList footnotes;
+        if (zhizhe) {
+			footnotes << Sanguosha->translate(card_now->getSkillName());
+			QString description = card_now->getDescription();
+			if (m_isShiny) description = QString("<font color=#FF0000>%1</font>").arg(description);
+			setToolTip(description);
+        }
+		QString info = card->property("YingBianEffects").toString();
+		if (!info.isEmpty()) footnotes << Sanguosha->translate(":" + info);
+		foreach (QString tag, card->property("CharTag").toStringList())
+			footnotes << Sanguosha->translate(":" + tag);
+        if (!footnotes.isEmpty()) {
+			setYingbiannote(footnotes.join(","));
+            painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
         }
 
-        if (!yingbian.isEmpty()) {
-            setYingbiannote(Sanguosha->translate(":" + yingbian));
-            painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
-        } else if (card->objectName().startsWith("_zhizhe_") && card_now && !card_now->objectName().startsWith("_zhizhe_")) {
-            setYingbiannote(Sanguosha->translate("zhizhe"));
-            painter->drawImage(G_COMMON_LAYOUT.m_cardYingbianArea, _m_yingbiannoteImage);
-        }
-
-        QRect rect = G_COMMON_LAYOUT.m_cardFootnoteArea;
-
-        if (card_now && !_m_showFootnote) {
-            QStringList tips = card_now->getTips(), footnotes;
-            foreach (const QString &tip, tips)
+        // Deal with stupid QT...
+        if (_m_showFootnote)
+			painter->drawImage(G_COMMON_LAYOUT.m_cardFootnoteArea, _m_footnoteImage);
+		else if(card_now){
+            footnotes.clear();
+            foreach (QString tip, card_now->getTips())
                 footnotes << Sanguosha->translate(tip);
-            if (!card->objectName().startsWith("_zhizhe_")) {
-                if (card->objectName() != card_now->objectName() || card->getSuit() != card_now->getSuit() || card->getNumber() != card_now->getNumber()) {
-                    QString info = Sanguosha->translate(card_now->objectName());
-                    info.append(Sanguosha->translate(card_now->getSuitString()));
-                    info.append(card_now->getNumberString());
-                    footnotes << info;
-                }
+            if (!(zhizhe||card_now->getSkillName().isEmpty())) {
+				info = Sanguosha->translate(card_now->objectName());
+				info.append(Sanguosha->translate(card_now->getSuitString()));
+				info.append(card_now->getNumberString());
+				footnotes << info;
             }
 
             if (!footnotes.isEmpty()) {
                 setFootnote(footnotes.join(","));
                 // Deal with stupid QT...
-                painter->drawImage(rect, _m_footnoteImage);
+                painter->drawImage(G_COMMON_LAYOUT.m_cardFootnoteArea, _m_footnoteImage);
             }
-        }
-
-        // Deal with stupid QT...
-        if (_m_showFootnote) painter->drawImage(rect, _m_footnoteImage);
+		}
     }
 
     if (!_m_avatarName.isEmpty())
         painter->drawPixmap(G_COMMON_LAYOUT.m_cardAvatarArea, G_ROOM_SKIN.getCardAvatarPixmap(_m_avatarName));
 
     if (m_isShiny) {
-        QBrush painter_brush(QColor(255, 215, 0, 64));
+        static QBrush painter_brush(QColor(255, 215, 0, 64));
         painter->setBrush(painter_brush);
         painter->drawRect(G_COMMON_LAYOUT.m_cardMainArea);
     }

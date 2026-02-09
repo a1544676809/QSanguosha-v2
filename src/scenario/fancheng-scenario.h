@@ -2,7 +2,7 @@
 #define _FANCHENG_SCENARIO_H
 
 #include "scenario.h"
-#include "card.h"
+//#include "card.h"
 
 class FanchengScenario : public Scenario
 {
@@ -32,7 +32,7 @@ public:
     Q_INVOKABLE FloodCard();
 
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class TaichenFightCard : public SkillCard

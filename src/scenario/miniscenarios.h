@@ -1,7 +1,7 @@
 #ifndef _MINI_SCENARIOS_H
 #define _MINI_SCENARIOS_H
 
-#include "scenario.h"
+//#include "scenario.h"
 #include "skill.h"
 
 class MiniSceneRule : public ScenarioRule
@@ -60,7 +60,7 @@ class CustomScenario : public MiniScene
 public:
     CustomScenario() : MiniScene("custom_scenario")
     {
-        setupCustom(NULL);
+        setupCustom(nullptr);
     }
 };
 

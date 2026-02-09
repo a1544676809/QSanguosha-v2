@@ -7,7 +7,6 @@
 
 class Player;
 class WrappedCard;
-class Card;
 
 // RoomState is a singleton that stores virtual generals, cards (versus factory loaded
 // generals, cards in the Engine). Each room or roomscene should have one and only one
@@ -38,6 +37,20 @@ public:
     {
         m_currentCardUsePattern = newPattern;
     }
+    inline void setMFlags(const QString &id, const QString &flag)
+    {
+		if(flag.isEmpty()) return;
+		if(flag == ".") m_flags[id].clear();
+        if(flag.startsWith("-")){
+			QString copy = flag.mid(1);
+			m_flags[id].removeAll(copy);
+		}else
+			m_flags[id] << flag;
+    }
+    inline bool hasMFlags(const QString &id, const QString &flag) const
+    {
+        return m_flags[id].contains(flag);
+    }
     inline Player *getCurrentPlayer() const
     {
         return m_currentPlayer;
@@ -57,7 +70,7 @@ public:
     // @param newCard
     //        Card to be updated in the room.
     // @return
-    void resetCard(int cardId);
+    void resetCard(int cardId) const;
     // Reset all cards, generals' states of the room instance
     void reset();
 
@@ -67,7 +80,7 @@ protected:
     Player *m_currentPlayer;
     QString m_currentCardUsePattern;
     CardUseStruct::CardUseReason m_currentCardUseReason;
+    QHash<QString, QStringList> m_flags;
 };
 
 #endif
-

@@ -5,14 +5,20 @@
 #include "clientstruct.h"
 #include "client.h"
 #include "skin-bank.h"
-#include "clientplayer.h"
 
 static CardOverview *Overview;
 
 CardOverview *CardOverview::getInstance(QWidget *main_window)
 {
-    if (Overview == NULL)
+    if (Overview == nullptr)
         Overview = new CardOverview(main_window);
+	else{
+		//Overview->hide();
+#ifdef ANDROID
+		delete Overview;
+        Overview = new CardOverview(main_window);
+#endif // ANDROID
+	}
 
     return Overview;
 }
@@ -20,7 +26,7 @@ CardOverview *CardOverview::getInstance(QWidget *main_window)
 CardOverview::CardOverview(QWidget *parent)
     : QDialog(parent), ui(new Ui::CardOverview)
 {
-    ui->setupUi(this);
+	ui->setupUi(this);
 
     ui->tableWidget->setColumnWidth(0, 80);
     ui->tableWidget->setColumnWidth(1, 60);
@@ -28,10 +34,8 @@ CardOverview::CardOverview(QWidget *parent)
     ui->tableWidget->setColumnWidth(3, 60);
     ui->tableWidget->setColumnWidth(4, 70);
 
-    if (ServerInfo.EnableCheat)
-        connect(ui->getCardButton, SIGNAL(clicked()), this, SLOT(askCard()));
-    else
-        ui->getCardButton->hide();
+    connect(ui->getCardButton, SIGNAL(clicked()), this, SLOT(askCard()));
+	ui->getCardButton->hide();
 
     ui->cardDescriptionBox->setProperty("description", true);
     ui->malePlayButton->hide();
@@ -62,32 +66,39 @@ void CardOverview::loadFromAll()
             ui->femalePlayButton->show();
         }
     }*/
-    int n = Sanguosha->getCardCount();
-    //ui->tableWidget->setRowCount(n);
 
-    QList<int> ava = Sanguosha->getRandomCards(true);
+	if(ServerInfo.DuringGame && ServerInfo.EnableCheat)
+        ui->getCardButton->show();
+	else
+        ui->getCardButton->hide();
+
     QList<const Card *> list;
-    for (int i = 0; i < n; i++) {
-        if (!ava.isEmpty() && !ava.contains(i)) continue;
-        if (Sanguosha->getEngineCard(i)->objectName().startsWith("_zhizhe_")) continue;
-        list << Sanguosha->getEngineCard(i);
+	bool cstring = !ServerInfo.DuringGame&&QFile::exists("lua/ai/cstring");
+    QList<int> ava = Sanguosha->getRandomCards(true);
+    for (int i = 0; i < Sanguosha->getCardCount(); i++) {
+		if (ServerInfo.DuringGame&&!ava.contains(i)) continue;
+		const Card *card = Sanguosha->getEngineCard(i);
+		if (cstring){
+			list << card;
+			continue;
+		}
+		if (card->objectName().contains("_zhizhe_")||card->objectName().startsWith("__")) continue;
+		list << card;
     }
-
     loadFromList(list);
 }
 
 void CardOverview::loadFromList(const QList<const Card *> &list)
 {
     int n = list.length();
-    ui->tableWidget->setRowCount(n);
+	ui->tableWidget->setRowCount(n);
     for (int i = 0; i < n; i++)
         addCard(i, list.at(i));
 
     if (n > 0) {
         ui->tableWidget->setCurrentItem(ui->tableWidget->item(0, 0));
 
-        const Card *card = list.first();
-        if (card->getTypeId() == Card::TypeEquip) {
+        if (list.first()->getTypeId() == Card::TypeEquip) {
             ui->playAudioEffectButton->show();
             ui->malePlayButton->hide();
             ui->femalePlayButton->hide();
@@ -104,31 +115,43 @@ void CardOverview::addCard(int i, const Card *card)
     QString name = Sanguosha->translate(card->objectName());
 
     QString yingbian = card->property("YingBianEffects").toString();
-    if (!yingbian.isEmpty())
-        name.append("(").append(Sanguosha->translate(yingbian)).append(")");
+    if (!yingbian.isEmpty()) name += QString("(%1)").arg(Sanguosha->translate(yingbian));
+	foreach (QString tag, card->property("CharTag").toStringList())
+		name += QString("(%1)").arg(Sanguosha->translate(tag));
 
-    QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
-    QString suit_str = Sanguosha->translate(card->getSuitString());
-    QString point = card->getNumberString();
-    QString type = Sanguosha->translate(card->getType());
-    QString subtype = Sanguosha->translate(card->getSubtype());
-    QString package = Sanguosha->translate(card->getPackage());
+    QTableWidgetItem *item = new QTableWidgetItem(name);
+    item->setData(Qt::UserRole, card->getId());
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 0, item);
 
-    QTableWidgetItem *name_item = new QTableWidgetItem(name);
-    name_item->setData(Qt::UserRole, card->getId());
+	name = card->getSuitString();
+	item = new QTableWidgetItem(QIcon(QString("image/system/cardsuit/%1.png").arg(name)), Sanguosha->translate(name));
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 1, item);
 
-    ui->tableWidget->setItem(i, 0, name_item);
-    ui->tableWidget->setItem(i, 1, new QTableWidgetItem(suit_icon, suit_str));
-    ui->tableWidget->setItem(i, 2, new QTableWidgetItem(point));
-    ui->tableWidget->setItem(i, 3, new QTableWidgetItem(type));
-    ui->tableWidget->setItem(i, 4, new QTableWidgetItem(subtype));
+	item = new QTableWidgetItem(card->getNumberString());
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 2, item);
+    ui->tableWidget->setColumnWidth(2, 40);
 
-    QTableWidgetItem *package_item = new QTableWidgetItem(package);
-    if (Config.value("LuaPackages", QString()).toString().split("+").contains(card->getPackage())) {
-        package_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
-        package_item->setToolTip(tr("This is an Lua extension"));
+	item = new QTableWidgetItem(Sanguosha->translate(card->getType()));
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 3, item);
+
+	item = new QTableWidgetItem(Sanguosha->translate(card->getSubtype()));
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 4, item);
+
+	name = card->getPackage();
+    item = new QTableWidgetItem(Sanguosha->translate(name));
+
+	static QStringList LuaPackages = Config.value("LuaPackages").toString().split("+");
+    if (LuaPackages.contains(name)) {
+        item->setBackground(QColor(0x66, 0xCC, 0xFF));
+        item->setToolTip(tr("This is an Lua extension"));
     }
-    ui->tableWidget->setItem(i, 5, package_item);
+    item->setTextAlignment(Qt::AlignCenter);
+    ui->tableWidget->setItem(i, 5, item);
 }
 
 CardOverview::~CardOverview()
@@ -142,10 +165,7 @@ void CardOverview::on_tableWidget_itemSelectionChanged()
     int card_id = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toInt();
     const Card *card = Sanguosha->getEngineCard(card_id);
 
-    QString name = card->objectName();
-
-    QString pixmap_path = QString("image/big-card/%1.png").arg(name);
-    ui->cardLabel->setPixmap(pixmap_path);
+    ui->cardLabel->setPixmap(QString("image/card/%1.jpg").arg(card->objectName()));
 
     ui->cardDescriptionBox->setText(card->getDescription());
 
@@ -162,17 +182,13 @@ void CardOverview::on_tableWidget_itemSelectionChanged()
 
 void CardOverview::askCard()
 {
-    if (!ServerInfo.EnableCheat)
-        return;
-
-    int row = ui->tableWidget->currentRow();
-    if (row >= 0) {
+	int row = ui->tableWidget->currentRow();
+    if (row >= 0 && ServerInfo.DuringGame && ServerInfo.EnableCheat) {
         int card_id = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toInt();
-        if (!ClientInstance->getAvailableCards().contains(card_id)) {
+        if (ClientInstance->getAvailableCards().contains(card_id))
+			ClientInstance->requestCheatGetOneCard(card_id);
+        else
             QMessageBox::warning(this, tr("Warning"), tr("These packages don't contain this card"));
-            return;
-        }
-        ClientInstance->requestCheatGetOneCard(card_id);
     }
 }
 

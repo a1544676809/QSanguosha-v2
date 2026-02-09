@@ -68,5 +68,39 @@ protected:
     QSanProtocol::ProcessInstanceType m_instanceType;
 };
 
-#endif
+//新增一个计时器，用于游戏计时
+//#include <QLabel>
+//#include <QTime>
+//class QTimer;
+//class QGraphicsProxyWidget;
 
+class TimerLabel : public QLabel
+{
+    Q_OBJECT
+
+public:
+    explicit TimerLabel(QGraphicsScene *const scene, QWidget *const parent = 0);
+    ~TimerLabel();
+
+    void setPos(const QPointF &pos);
+
+    void start();
+    void pause();
+    bool isPaused() const { return m_paused; }
+    void resume();
+    void stop();
+
+private:
+    void showTimeFmtStr();
+    void resetTimeSpan();
+
+    QGraphicsProxyWidget *m_proxyWidget;
+    QTimer *m_timer;
+    QTime m_timeSpan;
+    bool m_paused;
+
+private slots:
+    void recordTiming();
+};
+
+#endif

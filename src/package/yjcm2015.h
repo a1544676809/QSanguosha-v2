@@ -1,8 +1,8 @@
 #ifndef _YJCM2015_H
 #define _YJCM2015_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "wind.h"
 
 class HuaiyiCard : public SkillCard
@@ -21,7 +21,7 @@ class HuaiyiSnatchCard : public SkillCard
 public:
     Q_INVOKABLE HuaiyiSnatchCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class QinwangCard : public SkillCard
@@ -55,7 +55,7 @@ class YanzhuCard : public SkillCard
 public:
     Q_INVOKABLE YanzhuCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class XingxueCard : public SkillCard
@@ -74,7 +74,7 @@ class YjYanyuCard : public SkillCard
 
 public:
     Q_INVOKABLE YjYanyuCard();
-    void onUse(Room *room, const CardUseStruct &card_use) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
 class WurongCard : public SkillCard
@@ -85,7 +85,7 @@ public:
     Q_INVOKABLE WurongCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class HuomoDialog : public GuhuoDialog
@@ -120,7 +120,7 @@ class AnguoCard : public SkillCard
 public:
     Q_INVOKABLE AnguoCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class NewMingjianCard : public SkillCard
@@ -129,7 +129,7 @@ class NewMingjianCard : public SkillCard
 
 public:
     Q_INVOKABLE NewMingjianCard();
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class NewAnguoCard : public SkillCard
@@ -139,7 +139,7 @@ class NewAnguoCard : public SkillCard
 public:
     Q_INVOKABLE NewAnguoCard();
     bool isOK(ServerPlayer *player, const QString &flag) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class YJCM2015Package : public Package
@@ -159,7 +159,7 @@ public:
 
     bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif

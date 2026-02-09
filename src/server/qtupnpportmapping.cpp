@@ -39,7 +39,7 @@ QtUpnpPortMapping::~QtUpnpPortMapping()
 void QtUpnpPortMapping::handleTimeout()
 {
     udpSocket->deleteLater();
-    udpSocket=NULL;
+    udpSocket=nullptr;
     if(pendingRootDevices.isEmpty())
     {
         noNewRoot=true;
@@ -102,18 +102,18 @@ QHostAddress QtUpnpPortMapping::winGetDefaultGateway()
 {
 	QHostAddress defaultAddress("239.255.255.250");
 	PIP_ADAPTER_INFO pAdapterInfo;
-	PIP_ADAPTER_INFO pAdapter = NULL;
+	PIP_ADAPTER_INFO pAdapter = nullptr;
 	DWORD dwRetVal = 0;
 
 	ULONG ulOutBufLen = sizeof(IP_ADAPTER_INFO);
 	pAdapterInfo = (IP_ADAPTER_INFO *)MALLOC(sizeof(IP_ADAPTER_INFO));
-	if (pAdapterInfo == NULL) {
+	if (pAdapterInfo == nullptr) {
 		return defaultAddress;
 	}
 	if (GetAdaptersInfo(pAdapterInfo, &ulOutBufLen) == ERROR_BUFFER_OVERFLOW) {
 		FREE(pAdapterInfo);
 		pAdapterInfo = (IP_ADAPTER_INFO *)MALLOC(ulOutBufLen);
-		if (pAdapterInfo == NULL) {
+		if (pAdapterInfo == nullptr) {
 			return defaultAddress;
 		}
 	}

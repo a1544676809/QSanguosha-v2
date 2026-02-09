@@ -3,7 +3,6 @@
 
 //#include "settings.h"
 
-
 class Button : public QGraphicsObject
 {
     Q_OBJECT

@@ -1,6 +1,28 @@
 -- lines for Nostalgia Package
 
 return {
+	--黄月英
+	["$nosjizhi1"] = "哼。",
+	["$nosjizhi2"] = "哼哼。",
+	["~nos_huangyueying"] = "亮。",
+	--貂蝉
+	["$noslijian1"] = "嗯呵呵~呵呵~",
+	["$noslijian2"] = "夫君，你要替妾身做主啊！",
+	["$biyue1"] = "失礼啦~",
+	["$biyue2"] = "羡慕吧~",
+
+	["$lijian1"] = "这场比赛，将军可要赢哦~",
+	["$lijian2"] = "赢家，才能得到我。",
+	["$biyue3"] = "水映月明，芙蓉照倩影。",
+	["$biyue4"] = "梦蝶幻月，如沫虚妄。",
+
+	["~nos_diaochan"] = "父亲大人，对不起……",
+	["~diaochan"] = "我的任务，终于完成了……",
+
+	--刘备
+
+	["$nosrende1"] = "惟贤惟德，能服于人。",
+	["$nosrende2"] = "以德服人。",
 	-- 旧 曹操
 	["$nosjianxiong1"] = "宁教我负天下人，休教天下人负我！",
 	["$nosjianxiong2"] = "吾好梦中杀人！",
@@ -27,7 +49,7 @@ return {
 	["~nos_zhangliao"] = "真的没想到……",
 
 	-- 旧 许褚
-	["$nosluoyi1"] = "破！",
+	["$nosluoyi1"] = "脱！",
 	["$nosluoyi2"] = "谁来与我大战三百回合？",
 	["~nos_xuchu"] = "冷，好冷啊……",
 
@@ -55,7 +77,7 @@ return {
 
 	-- 旧 马超
 	["$nostieji1"] = "全军突击！",
-	["$nostieji2"] = "（枪声，马叫声）",
+	["$nostieji2"] = "（蹄声、马叫声）",
 	["~nos_machao"] = "（马蹄声……）",
 
 	-- 旧 甘宁
@@ -154,23 +176,33 @@ return {
 	["~nos_xushu"] = "娘，孩儿不孝，向您…请罪……",
 
 	-- 旧 关兴张苞
-	["cv:nos_guanxingzhangbao"] = "喵小林，风叹息",
-	["$nosfuhun1"] = "吾父武名，声震海内！",
-	["$nosfuhun2"] = "父魂佑我！",
+	["cv:nos_guanxingzhangbao"] = "官方",
+	["$nosfuhun1"] = "不血父仇，誓不罢休！",
+	["$nosfuhun2"] = "承父遗志，横扫叛贼！",
 	["$nosfuhun3"] = "父辈功勋，望尘莫及……",
-	["~nos_guanxingzhangbao"] = "东吴未灭，父仇未报，可恨，可恨！",
+	["$wusheng10"] = "蜀汉重任，后继有人！", 
+	["$paoxiao9"] = "哼！", 
+	["~nos_guanxingzhangbao"] = "吾得父亲之遗志，未袭父亲之神勇。",
 
 	-- 旧 韩当
-	["cv:nos_handang"] = "风叹息",
-	["$nosgongqi"] = "弓马齐备，远射近突！",
+	--["cv:nos_handang"] = "风叹息",
+	["cv:nos_handang"] = "官方",
+	--[[["$nosgongqi1"] = "弓马齐备，远射近突！",
+	["$nosgongqi2"] = "弓马齐备，远射近突！",
 	["$nosjiefan1"] = "解烦军至，此危自解！",
 	["$nosjiefan2"] = "吾主莫慌，韩义公在此！",
-	["~nos_handang"] = "我主堪忧，我主堪忧啊……",
+	["~nos_handang"] = "我主堪忧，我主堪忧啊……",]]
+	["$nosgongqi1"] = "鼠辈，哪里走！",
+	["$nosgongqi2"] = "吃我一箭！",
+	["$nosjiefan1"] = "休想乘人之危！",
+	["$nosjiefan2"] = "退后，这里交给我！",
+	["~nos_handang"] = "今后，只能靠你了……",
 
 	-- 旧 马岱
-	["cv:nos_madai"] = "风叹息",
-	["$nosqianxi1"] = "（拔剑声）",
-	["$nosqianxi2"] = "我敢杀你！",
+	--["cv:nos_madai"] = "风叹息",
+	["cv:nos_madai"] = "官方",
+	["$nosqianxi2"] = "斩草除根，除恶务尽！",
+	["$nosqianxi1"] = "伤其十指，不如断其一指！",
 	["$nosqianxi3"] = "竟然有防备？只能力战搏杀之！", -- 判定失败
 
 	-- 旧 王异

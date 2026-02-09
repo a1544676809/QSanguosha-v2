@@ -8,6 +8,7 @@ namespace QSanUiUtils {
     void makeGray(QPixmap &pixmap);
     void shadowCleanUp(void *data);
 
+#ifndef ANDROID
     namespace QSanFreeTypeFont {
         int *loadFont(const QString &fontPath);
         QString resolveFont(const QString &fontName);
@@ -38,7 +39,7 @@ namespace QSanUiUtils {
             QSize &fontSize, int spacing, QRect boundingBox,
             Qt::Alignment align);
     }
+#endif // !ANDROID
 }
 
 #endif
-

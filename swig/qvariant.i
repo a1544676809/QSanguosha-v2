@@ -1,170 +1,185 @@
 class QVariant {
 public:
-    QVariant();
-    QVariant(int);
-    QVariant(const char *);
-    QVariant(bool);
-    int toInt() const;
-    QString toString() const;
-    QStringList toStringList() const;
-    bool toBool() const;
+	QVariant();
+	QVariant(int);
+	QVariant(const char *);
+	QVariant(bool);
+	int toInt() const;
+	QString toString() const;
+	QStringList toStringList() const;
+	bool toBool() const;
 };
 
 %extend QVariant {
-    void setValue(int value) {
-        $self->setValue(QVariant::fromValue(value));
-    }
+	void setValue(int value) {
+		$self->setValue(QVariant::fromValue(value));
+	}
 
-    void setValue(DamageStruct *damage) {
-        $self->setValue(QVariant::fromValue(*damage));
-    }
+	void setValue(const char *value) {
+		$self->setValue(QVariant::fromValue(QString(value)));
+	}
 
-    DamageStruct toDamage() const{
-        return $self->value<DamageStruct>();
-    }
+	void setStringList(const char *value) {
+		$self->setValue(QVariant::fromValue(QString(value).split("|")));
+	}
 
-    void setValue(CardEffectStruct *effect) {
-        $self->setValue(QVariant::fromValue(*effect));
-    }
+	void setValue(DamageStruct *damage) {
+		$self->setValue(QVariant::fromValue(*damage));
+	}
 
-    CardEffectStruct toCardEffect() const{
-        return $self->value<CardEffectStruct>();
-    }
+	DamageStruct toDamage() const{
+		return $self->value<DamageStruct>();
+	}
 
-    void setValue(SlashEffectStruct *effect) {
-        $self->setValue(QVariant::fromValue(*effect));
-    }
+	void setValue(CardEffectStruct *effect) {
+		$self->setValue(QVariant::fromValue(*effect));
+	}
 
-    SlashEffectStruct toSlashEffect() const{
-        return $self->value<SlashEffectStruct>();
-    }
+	CardEffectStruct toCardEffect() const{
+		return $self->value<CardEffectStruct>();
+	}
 
-    void setValue(CardUseStruct *use) {
-        $self->setValue(QVariant::fromValue(*use));
-    }
+	void setValue(SlashEffectStruct *effect) {
+		$self->setValue(QVariant::fromValue(*effect));
+	}
 
-    CardUseStruct toCardUse() const{
-        return $self->value<CardUseStruct>();
-    }
+	SlashEffectStruct toSlashEffect() const{
+		return $self->value<SlashEffectStruct>();
+	}
 
-    void setValue(const Card *card) {
-        $self->setValue(QVariant::fromValue(card));
-    }
+	void setValue(CardUseStruct *use) {
+		$self->setValue(QVariant::fromValue(*use));
+	}
 
-    const Card *toCard() const{
-        return $self->value<const Card *>();
-    }
+	CardUseStruct toCardUse() const{
+		return $self->value<CardUseStruct>();
+	}
 
-    void setValue(ServerPlayer *player) {
-        $self->setValue(QVariant::fromValue(player));
-    }
+	void setValue(const Card *card) {
+		$self->setValue(QVariant::fromValue(card));
+	}
 
-    ServerPlayer *toPlayer() const{
-        return $self->value<ServerPlayer *>();
-    }
+	const Card *toCard() const{
+		return $self->value<const Card *>();
+	}
 
-    void setValue(DyingStruct *dying) {
-        $self->setValue(QVariant::fromValue(*dying));
-    }
+	void setValue(ServerPlayer *player) {
+		$self->setValue(QVariant::fromValue(player));
+	}
 
-    DyingStruct toDying() const{
-        return $self->value<DyingStruct>();
-    }
+	ServerPlayer *toPlayer() const{
+		return $self->value<ServerPlayer *>();
+	}
 
-    void setValue(DeathStruct *death) {
-        $self->setValue(QVariant::fromValue(*death));
-    }
+	void setValue(DyingStruct *dying) {
+		$self->setValue(QVariant::fromValue(*dying));
+	}
 
-    DeathStruct toDeath() const{
-        return $self->value<DeathStruct>();
-    }
+	DyingStruct toDying() const{
+		return $self->value<DyingStruct>();
+	}
 
-    void setValue(RecoverStruct *recover) {
-        $self->setValue(QVariant::fromValue(*recover));
-    }
+	void setValue(DeathStruct *death) {
+		$self->setValue(QVariant::fromValue(*death));
+	}
 
-    RecoverStruct toRecover() const{
-        return $self->value<RecoverStruct>();
-    }
+	DeathStruct toDeath() const{
+		return $self->value<DeathStruct>();
+	}
 
-    void setValue(JudgeStruct *judge) {
-        $self->setValue(QVariant::fromValue(judge));
-    }
+	void setValue(RecoverStruct *recover) {
+		$self->setValue(QVariant::fromValue(*recover));
+	}
 
-    JudgeStruct *toJudge() const{
-        return $self->value<JudgeStruct *>();
-    }
+	RecoverStruct toRecover() const{
+		return $self->value<RecoverStruct>();
+	}
 
-    void setValue(PindianStruct *pindian) {
-        $self->setValue(QVariant::fromValue(pindian));
-    }
+	void setValue(JudgeStruct *judge) {
+		$self->setValue(QVariant::fromValue(judge));
+	}
 
-    PindianStruct *toPindian() const{
-        return $self->value<PindianStruct *>();
-    }
+	JudgeStruct *toJudge() const{
+		return $self->value<JudgeStruct *>();
+	}
 
-    void setValue(PhaseChangeStruct *phase) {
-        $self->setValue(QVariant::fromValue(*phase));
-    }
+	void setValue(PindianStruct *pindian) {
+		$self->setValue(QVariant::fromValue(pindian));
+	}
 
-    PhaseChangeStruct toPhaseChange() const{
-        return $self->value<PhaseChangeStruct>();
-    }
+	PindianStruct *toPindian() const{
+		return $self->value<PindianStruct *>();
+	}
 
-    void setValue(CardsMoveOneTimeStruct *move) {
-        $self->setValue(QVariant::fromValue(*move));
-    }
+	void setValue(PhaseChangeStruct *phase) {
+		$self->setValue(QVariant::fromValue(*phase));
+	}
 
-    CardsMoveOneTimeStruct toMoveOneTime() const{
-        return $self->value<CardsMoveOneTimeStruct>();
-    }
+	PhaseChangeStruct toPhaseChange() const{
+		return $self->value<PhaseChangeStruct>();
+	}
 
-    void setValue(CardResponseStruct *resp) {
-        $self->setValue(QVariant::fromValue(*resp));
-    }
+	void setValue(CardsMoveOneTimeStruct *move) {
+		$self->setValue(QVariant::fromValue(*move));
+	}
 
-    CardResponseStruct toCardResponse() const{
-        return $self->value<CardResponseStruct>();
-    }
+	CardsMoveOneTimeStruct toMoveOneTime() const{
+		return $self->value<CardsMoveOneTimeStruct>();
+	}
 
-    void setValue(QList<int> intlist) {
-        QVariantList varlist;
-        for (int i = 0; i < intlist.length(); i++)
-            varlist.append(QVariant::fromValue(intlist.at(i)));
-        $self->setValue(QVariant::fromValue(varlist));
-    }
+	void setValue(CardResponseStruct *resp) {
+		$self->setValue(QVariant::fromValue(*resp));
+	}
 
-    QList<int> toIntList() const{
-        QList<int> result;
-        if ($self->canConvert<QVariantList>()) {
-            QVariantList res_var = $self->toList();
-            for (int i = 0; i < res_var.length(); i++)
-                result.append(res_var.at(i).toInt());
-        }
-        return result;
-    }
+	CardResponseStruct toCardResponse() const{
+		return $self->value<CardResponseStruct>();
+	}
 
-    void setValue(MarkStruct *mark) {
-        $self->setValue(QVariant::fromValue(*mark));
-    }
+	void setValue(QList<int> intlist) {
+		QVariantList varlist;
+		foreach (int n, intlist)
+			varlist.append(QVariant::fromValue(n));
+		$self->setValue(QVariant::fromValue(varlist));
+	}
 
-    MarkStruct toMark() const{
-        return $self->value<MarkStruct>();
-    }
+	QList<int> toIntList() const{
+		QList<int> result;
+		if ($self->canConvert<QVariantList>()) {
+			foreach (QVariant qv, $self->toList())
+				result.append(qv.toInt());
+		}
+		return result;
+	}
 
-    void setValue(HpLostStruct *lost) {
-        $self->setValue(QVariant::fromValue(*lost));
-    }
+	void setValue(MarkStruct *mark) {
+		$self->setValue(QVariant::fromValue(*mark));
+	}
 
-    HpLostStruct toHpLost() const{
-        return $self->value<HpLostStruct>();
-    }
+	MarkStruct toMark() const{
+		return $self->value<MarkStruct>();
+	}
 
-    void setValue(MaxHpStruct *maxhp) {
-        $self->setValue(QVariant::fromValue(*maxhp));
-    }
+	void setValue(DrawStruct *draw) {
+		$self->setValue(QVariant::fromValue(*draw));
+	}
 
-    MaxHpStruct toMaxHp() const{
-        return $self->value<MaxHpStruct>();
-    }
+	DrawStruct toDraw() const{
+		return $self->value<DrawStruct>();
+	}
+
+	void setValue(HpLostStruct *lost) {
+		$self->setValue(QVariant::fromValue(*lost));
+	}
+
+	HpLostStruct toHpLost() const{
+		return $self->value<HpLostStruct>();
+	}
+
+	void setValue(MaxHpStruct *maxhp) {
+		$self->setValue(QVariant::fromValue(*maxhp));
+	}
+
+	MaxHpStruct toMaxHp() const{
+		return $self->value<MaxHpStruct>();
+	}
 };

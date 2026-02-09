@@ -2,7 +2,7 @@
 #define _TABLE_PILE_H
 
 //#include "qsan-selectable-item.h"
-#include "player.h"
+//#include "player.h"
 //#include "carditem.h"
 //#include "protocol.h"
 #include "generic-cardcontainer-ui.h"

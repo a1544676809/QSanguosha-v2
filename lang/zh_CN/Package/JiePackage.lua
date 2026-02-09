@@ -1,7 +1,7 @@
 -- translation for Jie Package
 
 return {
-	["jie-package"] = "戒包",
+	["jie_package"] = "文德武备·戒",
 	
 	["jin_zhongyan"] = "钟琰",
 	["#jin_zhongyan"] = "聪慧弘雅",
@@ -22,14 +22,24 @@ return {
 	[":jincongjian"] = "当一名其他角色成为非延时类锦囊牌的唯一目标时（【借刀杀人】除外），若其是体力值唯一最多的角色，你可以成为此牌的目标。此牌结算完时，若此牌对你造成过伤害，你摸两张牌。",
 	["jincongjian:jincongjian"] = "你是否发动“从鉴”，成为【%src】的目标？",
 	
-	["jin_jiachong"] = "贾充",--jin 3
+	["jin_jiachong"] = "贾充",
 	["#jin_jiachong"] = "鲁郡公",
 	["illustrator:jin_jiachong"] = "",
 	["jinxiongshu"] = "凶竖",
 	[":jinxiongshu"] = "其他角色的出牌阶段开始时，你可以弃置X张牌并展示其一张手牌（X为本轮你已发动过此技能的次数），你秘密猜测其于此阶段内是否会使用与此牌同名的牌。此阶段结束时，" ..
 						"若你猜对，你对其造成1点伤害；若你猜错，你获得此牌。",
-	["@jinxiongshu-discard"] = "你可以弃置%arg张牌对%src发动“凶竖”",
+	["@jinxiongshu-discard"] = "你可以弃置%arg张牌对 %src 发动“凶竖”",
 	["jinxiongshu_guess:jinxiongshu_guess"] = "请猜测%src是否会使用【%arg】？",
+	["jinxiongshu_num"] = "凶竖",
 	["jinjianhui"] = "奸回",
 	[":jinjianhui"] = "锁定技，当你造成伤害后，若受伤角色为上一次对你造成伤害的角色，你摸一张牌；当你受到伤害后，若伤害来源为上一次对你造成伤害的角色，其弃置一张牌",
+
+	["jin_wangxiang"] = "王祥",
+	["#jin_wangxiang"] = "沂川跃鲤",
+	["illustrator:jin_wangxiang"] = "", 
+	["jinbingxin"] = "冰心",
+	[":jinbingxin"] = "若你的手牌颜色相同，且数量等于你的体力值，你可以摸一张牌并视为使用一张你本回合未以此法使用过的基本牌。",
+	["jinbingxin_slash"] = "冰心",
+	["jinbingxin_saveself"] = "冰心",
+	
 }

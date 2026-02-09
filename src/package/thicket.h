@@ -43,8 +43,28 @@ public:
     Q_INVOKABLE LuanwuCard();
 
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
+class ShenfenCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ShenfenCard();
+
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class WuqianCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE WuqianCard();
+
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif
-

@@ -1,13 +1,13 @@
 #include "ai.h"
-#include "serverplayer.h"
+//#include "serverplayer.h"
 #include "engine.h"
-#include "standard.h"
+//#include "standard.h"
 #include "maneuvering.h"
 #include "lua.hpp"
-#include "scenario.h"
+//#include "scenario.h"
 #include "aux-skills.h"
 #include "settings.h"
-#include "roomthread.h"
+//#include "roomthread.h"
 #include "wrapped-card.h"
 #include "room.h"
 
@@ -39,8 +39,7 @@ AI::Relation AI::GetRelation3v3(const ServerPlayer *a, const ServerPlayer *b)
     QChar c = a->getRole().at(0);
     if (b->getRole().startsWith(c))
         return Friend;
-    else
-        return Enemy;
+    return Enemy;
 }
 
 AI::Relation AI::GetRelationHegemony(const ServerPlayer *a, const ServerPlayer *b)
@@ -96,32 +95,25 @@ AI::Relation AI::GetRelation(const ServerPlayer *a, const ServerPlayer *b)
         map_bad.set("renegade", "rebel", Enemy, true);
     }
 
-    if (a->aliveCount() == 2) {
-        return Enemy;
-    }
+    /*if (a->aliveCount() == 2)
+        return Enemy;*/
 
+    int good = 0;
+
+    foreach (ServerPlayer *p, a->getRoom()->getAlivePlayers()) {
+        switch (p->getRoleEnum()) {
+        case Player::Lord:
+        case Player::Loyalist: good++; break;
+        case Player::Renegade: break;
+        case Player::Rebel: good--; break;
+        }
+    }
     QString roleA = a->getRole();
     QString roleB = b->getRole();
 
-    Room *room = a->getRoom();
-
-    int good = 0, bad = 0;
-    QList<ServerPlayer *> players = room->getAlivePlayers();
-    foreach (ServerPlayer *player, players) {
-        switch (player->getRoleEnum()) {
-        case Player::Lord:
-        case Player::Loyalist: good++; break;
-        case Player::Rebel: bad++; break;
-        case Player::Renegade: good++; break;
-        }
-    }
-
-    if (bad > good)
-        return map_bad.get(roleA, roleB);
-    else if (good > bad)
-        return map_good.get(roleA, roleB);
-    else
-        return map.get(roleA, roleB);
+    if (good>0) return map_good.get(roleA, roleB);
+    else if (good<0) return map_bad.get(roleA, roleB);
+    return map.get(roleA, roleB);
 }
 
 AI::Relation AI::relationTo(const ServerPlayer *other) const
@@ -153,9 +145,8 @@ bool AI::isEnemy(const ServerPlayer *other) const
 
 QList<ServerPlayer *> AI::getEnemies() const
 {
-    QList<ServerPlayer *> players = room->getOtherPlayers(self);
     QList<ServerPlayer *> enemies;
-    foreach(ServerPlayer *p, players)
+    foreach(ServerPlayer *p, room->getOtherPlayers(self))
         if (isEnemy(p)) enemies << p;
 
     return enemies;
@@ -163,9 +154,8 @@ QList<ServerPlayer *> AI::getEnemies() const
 
 QList<ServerPlayer *> AI::getFriends() const
 {
-    QList<ServerPlayer *> players = room->getOtherPlayers(self);
     QList<ServerPlayer *> friends;
-    foreach(ServerPlayer *p, players)
+    foreach(ServerPlayer *p, room->getOtherPlayers(self))
         if (isFriend(p)) friends << p;
 
     return friends;
@@ -185,13 +175,12 @@ TrustAI::TrustAI(ServerPlayer *player)
 
 void TrustAI::activate(CardUseStruct &card_use)
 {
-    QList<const Card *> cards = self->getHandcards();
-    foreach (const Card *card, cards) {
-        if (card->targetFixed()) {
+    foreach (const Card *card, self->getHandcards()) {
+        if (card->targetFixed()&&card->isAvailable(self)) {
             if (useCard(card)) {
                 card_use.card = card;
                 card_use.from = self;
-                return;
+                break;
             }
         }
     }
@@ -201,14 +190,12 @@ bool TrustAI::useCard(const Card *card)
 {
     if (card->isKindOf("EquipCard")) {
         const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
+		if(!self->getEquip(equip->location())) return true;
         switch (equip->location()) {
         case EquipCard::WeaponLocation: {
-            WrappedCard *weapon = self->getWeapon();
-            if (weapon == NULL)
-                return true;
-            const Weapon *new_weapon = qobject_cast<const Weapon *>(equip);
-            const Weapon *ole_weapon = qobject_cast<const Weapon *>(weapon->getRealCard());
-            return new_weapon->getRange() > ole_weapon->getRange();
+			const Weapon *new_weapon = qobject_cast<const Weapon *>(equip);
+            const Weapon *ole_weapon = qobject_cast<const Weapon *>(self->getWeapon());
+            return new_weapon->getRange(self) > ole_weapon->getRange(self);
         }
         case EquipCard::ArmorLocation: return !self->getArmor();
         case EquipCard::OffensiveHorseLocation: return !self->getOffensiveHorse();
@@ -218,7 +205,7 @@ bool TrustAI::useCard(const Card *card)
             return true;
         }
     }
-    return false;
+    return card->isDamageCard()&&getEnemies().length()>=getFriends().length();
 }
 
 Card::Suit TrustAI::askForSuit(const QString &)
@@ -226,13 +213,44 @@ Card::Suit TrustAI::askForSuit(const QString &)
     return Card::AllSuits[qrand() % 4];
 }
 
-QString TrustAI::askForKingdom()
+QString TrustAI::askForKingdom(QStringList kingdoms)
 {
-    QString role;
     ServerPlayer *lord = room->getLord();
-    QStringList kingdoms = Sanguosha->getKingdoms();
-    kingdoms.removeOne("god");
-    if (!lord) return kingdoms.at(qrand() % kingdoms.length());
+    if (lord&&lord!=self){
+		if(isEnemy(lord)){
+			foreach (QString k, kingdoms) {
+				if(k!=lord->getKingdom())
+					return k;
+			}
+		}else{
+			foreach (const Skill *s, lord->getVisibleSkillList()) {
+				if(s->isLordSkill()){
+					foreach (QString k, kingdoms) {
+						if(k==lord->getKingdom())
+							return k;
+					}
+				}
+			}
+		}
+	}
+	qShuffle(kingdoms);
+	foreach (ServerPlayer *p, room->getAlivePlayers()) {
+		foreach (const Skill *s, p->getVisibleSkillList()) {
+			if(s->getDescription(p).contains("势力数")){
+				foreach (QString k, kingdoms) {
+					if(k==p->getKingdom()){
+						if(isEnemy(p))
+							return k;
+					}else{
+						if(isFriend(p))
+							return k;
+					}
+				}
+			}
+		}
+	}
+	return kingdoms.first();/*
+    QString role;
 
     switch (self->getRoleEnum()) {
     case Player::Lord: role = kingdoms.at(qrand() % kingdoms.length()); break;
@@ -259,7 +277,7 @@ QString TrustAI::askForKingdom()
         break;
     }
 
-    return role;
+    return role;*/
 }
 
 bool TrustAI::askForSkillInvoke(const QString &, const QVariant &)
@@ -275,16 +293,13 @@ QString TrustAI::askForChoice(const QString &, const QString &choice, const QVar
 
 QList<int> TrustAI::askForDiscard(const QString &, int, int min_num, bool optional, bool include_equip, const QString &pattern)
 {
-    QList<int> to_discard;
-    if (optional)
-        return to_discard;
-    else
-        return self->forceToDiscard(min_num, include_equip, self->hasFlag("Global_AIDiscardExchanging"), pattern);
+    if (optional) return QList<int>();
+    return self->forceToDiscard(min_num, include_equip, self->hasFlag("Global_AIDiscardExchanging"), pattern);
 }
 
 const Card *TrustAI::askForNullification(const Card *, ServerPlayer *, ServerPlayer *, bool)
 {
-    return NULL;
+    return nullptr;
 }
 
 int TrustAI::askForCardChosen(ServerPlayer *, const QString &, const QString &, Card::HandlingMethod)
@@ -292,17 +307,17 @@ int TrustAI::askForCardChosen(ServerPlayer *, const QString &, const QString &, 
     return -1;
 }
 
-const Card *TrustAI::askForCard(const QString &pattern, const QString &prompt, const QVariant &data)
+const Card *TrustAI::askForCard(const QString &pattern, const QString &prompt, const QVariant &data, const Card::HandlingMethod method)
 {
     Q_UNUSED(prompt);
     Q_UNUSED(data);
 
     response_skill->setPattern(pattern);
-    QList<const Card *> cards = self->getHandcards();
-    foreach(const Card *card, cards)
-        if (response_skill->matchPattern(self, card)) return card;
-
-    return NULL;
+    foreach(const Card *card, self->getCards("he")){
+        if(self->isCardLimited(card, method)) continue;
+		if(response_skill->matchPattern(self, card)) return card;
+	}
+    return nullptr;
 }
 
 QString TrustAI::askForUseCard(const QString &, const QString &, const Card::HandlingMethod)
@@ -315,8 +330,7 @@ int TrustAI::askForAG(const QList<int> &card_ids, bool refusable, const QString 
     if (refusable)
         return -1;
 
-    int r = qrand() % card_ids.length();
-    return card_ids.at(r);
+    return card_ids.at(qrand() % card_ids.length());
 }
 
 const Card *TrustAI::askForCardShow(ServerPlayer *, const QString &)
@@ -332,7 +346,7 @@ static bool CompareByNumber(const Card *c1, const Card *c2)
 const Card *TrustAI::askForPindian(ServerPlayer *requestor, const QString &reason)
 {
     QList<const Card *> cards = self->getHandcards();
-    qSort(cards.begin(), cards.end(), CompareByNumber);
+    std::sort(cards.begin(), cards.end(), CompareByNumber);
 
     // zhiba special case
     if (reason == "zhiba_pindian" && self->hasLordSkill("zhiba"))
@@ -340,24 +354,20 @@ const Card *TrustAI::askForPindian(ServerPlayer *requestor, const QString &reaso
 
     if (requestor != self && isFriend(requestor))
         return cards.first();
-    else
-        return cards.last();
+    return cards.last();
 }
 
 ServerPlayer *TrustAI::askForPlayerChosen(const QList<ServerPlayer *> &targets, const QString &reason)
 {
     Q_UNUSED(reason);
-
-    int r = qrand() % targets.length();
-    return targets.at(r);
+    return targets.at(qrand() % targets.length());
 }
 
 QList<ServerPlayer *> TrustAI::askForPlayersChosen(const QList<ServerPlayer *> &targets, const QString &reason, int min_num, int max_num)
 {
     Q_UNUSED(reason)
     Q_UNUSED(max_num)
-    QList<ServerPlayer *> result;
-    QList<ServerPlayer *> copy = targets;
+    QList<ServerPlayer *> result, copy = targets;
     while (result.length() < min_num) {
         if (copy.isEmpty()) break;
         result << copy.takeAt(qrand() % copy.length());
@@ -368,21 +378,28 @@ QList<ServerPlayer *> TrustAI::askForPlayersChosen(const QList<ServerPlayer *> &
 const Card *TrustAI::askForSinglePeach(ServerPlayer *dying)
 {
     if (isFriend(dying)) {
-        QList<const Card *> cards = self->getHandcards();
-        foreach (const Card *card, cards) {
-            if (card->isKindOf("Peach") && self->getMark("Global_PreventPeach") == 0)
+        foreach (int id, self->getHandPile()) {
+            const Card *card = Sanguosha->getCard(id);
+			if(self->isLocked(card)||self->isProhibited(dying,card)) continue;
+			if (card->isKindOf("Peach") && self->getMark("Global_PreventPeach")<1)
+                return card;
+            if (card->isKindOf("Analeptic") && dying == self)
+                return card;
+        }
+        foreach (const Card *card, self->getHandcards()) {
+            if(self->isLocked(card)||self->isProhibited(dying,card)) continue;
+			if (card->isKindOf("Peach") && self->getMark("Global_PreventPeach")<1)
                 return card;
             if (card->isKindOf("Analeptic") && dying == self)
                 return card;
         }
     }
-
-    return NULL;
+    return nullptr;
 }
 
 ServerPlayer *TrustAI::askForYiji(const QList<int> &, const QString &, int &)
 {
-    return NULL;
+    return nullptr;
 }
 
 void TrustAI::askForGuanxing(const QList<int> &cards, QList<int> &up, QList<int> &bottom, int guanxing_type)
@@ -409,7 +426,7 @@ QString LuaAI::askForUseCard(const QString &pattern, const QString &prompt, cons
     if (callback == 0)
         return TrustAI::askForUseCard(pattern, prompt, method);
 
-    lua_State *L = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
     pushCallback(L, __FUNCTION__);
     lua_pushstring(L, pattern.toLatin1());
@@ -417,21 +434,19 @@ QString LuaAI::askForUseCard(const QString &pattern, const QString &prompt, cons
     lua_pushinteger(L, method);
 
     int error = lua_pcall(L, 4, 1, 0);
-    const char *result = lua_tostring(L, -1);
+    const QString &result = lua_tostring(L, -1);
     lua_pop(L, 1);
 
-    if (error) {
-        const char *error_msg = result;
-        room->output(error_msg);
+    if (error!=0) {
+        room->output(result);
         return ".";
     }
-
     return result;
 }
 
 QList<int> LuaAI::askForDiscard(const QString &reason, int discard_num, int min_num, bool optional, bool include_equip, const QString &pattern)
 {
-    lua_State *L = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
     pushCallback(L, __FUNCTION__);
     lua_pushstring(L, reason.toLatin1());
@@ -441,51 +456,47 @@ QList<int> LuaAI::askForDiscard(const QString &reason, int discard_num, int min_
     lua_pushboolean(L, include_equip);
     lua_pushstring(L, pattern.toLatin1());
 
-    int error = lua_pcall(L, 7, 1, 0);
-    if (error) {
-        reportError(L);
+    if (lua_pcall(L, 7, 1, 0)!=0) {
+		const QString &error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
+		room->output(error_msg);
         return TrustAI::askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
     }
 
     QList<int> result;
     if (getTable(L, result))
         return result;
-    else
-        return TrustAI::askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
+    return TrustAI::askForDiscard(reason, discard_num, min_num, optional, include_equip, pattern);
 }
 
-bool LuaAI::getTable(lua_State *L, QList<int> &table)
+bool LuaAI::getTable(lua_State*L, QList<int> &table)
 {
     if (!lua_istable(L, -1)) {
         lua_pop(L, 1);
         return false;
     }
-
     size_t len = lua_rawlen(L, -1);
-    size_t i;
-    for (i = 0; i < len; i++) {
-        lua_rawgeti(L, -1, i + 1);
+    for (size_t i = 1; i <= len; i++) {
+        lua_rawgeti(L, -1, i);
         table << lua_tointeger(L, -1);
         lua_pop(L, 1);
     }
-
-    lua_pop(L, 1);
-
     return true;
 }
 
 int LuaAI::askForAG(const QList<int> &card_ids, bool refusable, const QString &reason)
 {
-    lua_State *L = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
     pushCallback(L, __FUNCTION__);
     pushQIntList(L, card_ids);
     lua_pushboolean(L, refusable);
     lua_pushstring(L, reason.toLatin1());
 
-    int error = lua_pcall(L, 4, 1, 0);
-    if (error) {
-        reportError(L);
+    if (lua_pcall(L, 4, 1, 0)!=0) {
+		const QString &error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
+		room->output(error_msg);
         return TrustAI::askForAG(card_ids, refusable, reason);
     }
 
@@ -495,7 +506,7 @@ int LuaAI::askForAG(const QList<int> &card_ids, bool refusable, const QString &r
     return card_id;
 }
 
-void LuaAI::pushCallback(lua_State *L, const char *function_name)
+void LuaAI::pushCallback(lua_State*L, const char *function_name)
 {
     Q_ASSERT(callback);
 
@@ -503,7 +514,7 @@ void LuaAI::pushCallback(lua_State *L, const char *function_name)
     lua_pushstring(L, function_name);
 }
 
-void LuaAI::pushQIntList(lua_State *L, const QList<int> &list)
+void LuaAI::pushQIntList(lua_State*L, const QList<int> &list)
 {
     lua_createtable(L, list.length(), 0);
 
@@ -513,28 +524,33 @@ void LuaAI::pushQIntList(lua_State *L, const QList<int> &list)
     }
 }
 
-void LuaAI::reportError(lua_State *L)
-{
-    const char *error_msg = lua_tostring(L, -1);
-    room->output(error_msg);
-    lua_pop(L, 1);
-}
-
 void LuaAI::askForGuanxing(const QList<int> &cards, QList<int> &up, QList<int> &bottom, int guanxing_type)
 {
-    lua_State *L = room->getLuaState();
+    lua_State*L = room->getLuaState();
 
     pushCallback(L, __FUNCTION__);
     pushQIntList(L, cards);
     lua_pushinteger(L, guanxing_type);
 
-    int error = lua_pcall(L, 3, 2, 0);
-    if (error) {
-        reportError(L);
+    if (lua_pcall(L, 3, 2, 0)!=0) {
+		const QString &error_msg = lua_tostring(L, -1);
+		lua_pop(L, 1);
+		room->output(error_msg);
         return TrustAI::askForGuanxing(cards, up, bottom, guanxing_type);
     }
-
-    getTable(L, bottom);
-    getTable(L, up);
+    size_t len = lua_rawlen(L, -1);
+    for (size_t i = 1; i <= len; i++) {
+        lua_rawgeti(L, -1, i);
+        bottom << lua_tointeger(L, -1);
+		lua_pop(L, 1);
+    }
+	len = lua_rawlen(L, -2);
+    for (size_t i = 1; i <= len; i++) {
+        lua_rawgeti(L, -2, i);
+        up << lua_tointeger(L, -1);
+		lua_pop(L, 1);
+    }
+    //getTable(L, bottom);
+    //getTable(L, up);
 }
 

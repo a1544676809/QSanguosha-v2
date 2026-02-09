@@ -1,6 +1,61 @@
 -- lines for JXTP Package
 
 return {
+	--简雍
+	["$tenyearqiaoshui1"] = "慧心妙舌，难题可解。",
+	["$tenyearqiaoshui2"] = "巧言善辩，应对自如。",
+	["$zongshih3"] = "能断大事者，不拘小节。",
+	["$zongshih4"] = "闲暇自得，威仪不肃。",
+	["~tenyear_jianyong"] = "此景竟无言以对。",
+
+	--韩浩史涣
+	["$tenyearshenduan1"] = "行军断策需慎之又慎！",
+	["$tenyearshenduan2"] = "为将者务当慎行谨断！",
+	["$tenyearyonglve1"] = "兵势勇健，战胜攻取，无不如志！",
+	["$tenyearyonglve2"] = "雄才大略，举无遗策，威震四海！",
+	["~tenyear_hanhaoshihuan"] = "末将愧对主公知遇之恩！",
+
+	--潘璋马忠
+	["$tenyearanjian1"] = "暗箭中人，其疮及骨！",
+	["$tenyearanjian2"] = "战阵之间，不厌诈伪！",
+	["$tenyearduodao1"] = "宝刀配英雄，此刀志在必得！",
+	["$tenyearduodao2"] = "你根本不会用刀！",
+	["~tenyear_panzhangmazhong"] = "不知黄雀在其傍！",
+
+	--曹休
+	["$tenyearqingxi1"] = "虎豹骑倾巢而动，安有不胜之理？",
+	["$tenyearqingxi2"] = "任尔等固若金汤，虎豹骑可破之！",
+	["~tenyear_caoxiu"] = "奈何痈发背薨！",
+
+	--孙休
+	["$tenyearyanzhu1"] = "觥筹交错，杀人于无形！",
+	["$tenyearyanzhu2"] = "子烈设宴，意在汝项上人头！",
+	["$tenyearxingxue1"] = "案古置学官，以敦王化，以隆风俗。",
+	["$tenyearxingxue2"] = "志善好学，未来可期！",
+	["~tenyear_sunxiu"] = "盛世未成，实为憾事！",
+
+	--吴懿
+	["$tenyearbenxi1"] = "北伐曹魏，以弱制强！",
+	["$tenyearbenxi2"] = "引军汉中，以御敌袭！",
+	["~tenyear_wuyi"] = "终有疲惫之时！休矣！",
+
+	--孙鲁班
+	["$tenyearzenhui1"] = "萋兮斐兮，谋欲谮人！",
+	["$tenyearzenhui2"] = "稍稍谮毁，万劫不复！",
+	["$tenyearjiaojin1"] = "凭汝之力，何不自鉴？",
+	["$tenyearjiaojin2"] = "万金之躯，岂容狎侮！",
+	["~tenyear_sunluban"] = "谁敢动哀家一根寒毛！",
+
+	--朱然
+	["$tenyeardanshou1"] = "胆识过人而劲勇，则见敌无所畏惧！",
+	["$tenyeardanshou2"] = "胆守有余，可堪大任！",
+	["~tenyear_zhuran"] = "义封一生不负国家！",
+
+	--全琮
+	["$tenyearyaoming1"] = "养威持重，不营小利。",
+	["$tenyearyaoming2"] = "则天而行，作功邀名。",
+	["~tenyear_quancong"] = "邀名射利，内伤骨体，外乏筋肉。",
+
 	--界孙权
 	["$tenyearzhiheng1"] = "制衡互牵，大局可安。",
 	["$tenyearzhiheng2"] = "不急不躁，稳谋应对。",
@@ -86,8 +141,8 @@ return {
 	["$tenyearliyu2"] = "大丈夫相时而动。",
 	
 	--界貂蝉
-	["$tenyearbiyue1"] = "失礼了~",
-	["$tenyearbiyue2"] = "羡慕吧~",
+	["$tenyearbiyue1"] = "水映月明，芙蓉照倩影。",
+	["$tenyearbiyue2"] = "梦蝶幻月，如沫虚妄。",
 	
 	--界华雄
 	["cv:tenyear_huaxiong"] = "官方",
@@ -119,26 +174,28 @@ return {
 	--界小乔
 	["$tenyeartianxiang1"] = "接着哦~",
 	["$tenyeartianxiang2"] = "替我挡着~",
+	["$tenyeartianxiang3"] = "碧玉闺秀，只可远观。",
+	["$tenyeartianxiang4"] = "你岂会懂我的美丽。",
 	
 	--界庞德
 	["cv:tenyear_pangde"] = "官方",
-	["$tenyearjianchu1"] = "我要杀你们个片甲不留！",
-	["$tenyearjianchu2"] = "你，可敢挡我？",
-	["~tenyear_pangde"] = "四面都是水，我命休矣……",
+	["$tenyearjianchu1"] = "你这身躯，怎么能快过我？",
+	["$tenyearjianchu2"] = "这些怎么能挡住我的威力！",
+	["~tenyear_pangde"] = "人亡马倒，命之所归。",
 	
 	--界马谡
-	["$tenyearsanyao1"] = "散谣惑敌，不攻自破",
-	["$tenyearsanyao2"] = "三人成虎事多有",
-	["$tenyearzhiman1"] = "丞相多虑，且看我的",
-	["$tenyearzhiman2"] = "兵法谙熟于心，取胜千里之外",
-	["~tenyear_masu"] = "败军之罪，万死难赎" ,
+	["$tenyearsanyao1"] = "蜚短流长，以基所毁，敌军自溃。",
+	["$tenyearsanyao2"] = "群言谣混，积是成非！",
+	["$tenyearzhiman1"] = "断其粮草，不战而胜！",
+	["$tenyearzhiman2"] = "用兵之道，攻心为上！",
+	["~tenyear_masu"] = "谡虽死无恨于黄壤也。" ,
 	
 	--界于禁
 	["$tenyearzhenjun1"] = "安营驻寨，严守城防！",
 	["$tenyearzhenjun2"] = "诸军严整，敌军自乱！",
 	["~tenyear_yujin"] = "忍辱偷生，无颜以面丞相厚恩……",
 	
-	--界于禁-第二版
+	--界于禁-二版
 	["$secondtenyearzhenjun1"] = "奉令无犯，当敌制决",
 	["$secondtenyearzhenjun2"] = "质忠性一，守执节义，自当无坚不陷",
 	["~second_tenyear_yujin"] = "呃……晚节不保",
@@ -147,28 +204,28 @@ return {
 	["$tenyearjingce1"] = "方策精详，有备无患。",
 	["$tenyearjingce2"] = "精兵据敌，策守如山。",
 	
-	--界郭淮-第二版
+	--界郭淮-二版
 	["$secondtenyearjingce1"] = "精细入微，策敌制胜",
 	["$secondtenyearjingce2"] = "妙策如神，精兵强将，安有不胜之理？",
 	["~second_tenyear_guohuai"] = "岂料姜维空手接箭",
 	
 	--界廖化
 	["cv:tenyear_liaohua"] = "官方",
-	["$tenyeardangxian1"] = "先锋就由老夫来当！",
-	["$tenyeardangxian2"] = "看我先行破敌！",
-	["$tenyearfuli1"] = "今天是个拼命的好日子！哈哈哈。",
-	["$tenyearfuli2"] = "有老夫在，蜀汉就不会倒下。",
-	["~tenyear_liaohua"] = "今后就靠你们啦……",
+	["$tenyeardangxian1"] = "竭诚当先，一举克定！",
+	["$tenyeardangxian2"] = "一马当先，奋勇杀敌！",
+	["$tenyearfuli1"] = "匡扶汉室，死而后已！",
+	["$tenyearfuli2"] = "一息尚存，不忘君恩！",
+	["~tenyear_liaohua"] = "汉室，气数已尽……",
 	
 	--界程普
 	["cv:tenyear_chengpu"] = "官方",
-	["$lihuo3"] = "将士们，引火对敌！",
-	["$lihuo4"] = "和我同归于尽吧！",
+	["$lihuo3"] = "此火只为全歼敌寇，无需妇人之仁。",
+	["$lihuo4"] = "战胜攻取，以火修功。",
 	["$tenyearchunlao1"] = "诶！帐中不可无酒啊。",
 	["$tenyearchunlao2"] = "无碍，且饮一杯。",
 	["~tenyear_chengpu"] = "没……没有酒啦……",
 	
-	--界程普-第二版
+	--界程普-二版
 	["cv:second_tenyear_chengpu"] = "官方",
 	["$secondtenyearlihuo1"] = "叛军者，非烈火灼身难泄吾恨",
 	["$secondtenyearlihuo2"] = "投敌于火，烧炙其身，皮焦肉烂！",
@@ -182,7 +239,7 @@ return {
 	["$tenyearjiangchi2"]= "吾定当身先士卒，震魏武雄风！",--弃牌
 	["~tenyear_caozhang"] = "子桓，你害我！",
 	
-	--界曹彰-第二版
+	--界曹彰-二版
 	["cv:second_tenyear_caozhang"] = "官方",
 	["$secondtenyearjiangchi1"]= "率师而行，所向皆破！",--摸牌
 	["$secondtenyearjiangchi2"]= "数从征伐，志意慷慨，不避险阻！",--弃牌
@@ -192,30 +249,13 @@ return {
 	["$tenyearwurong1"] = "兵不血刃，亦可先声夺人！",
 	["$tenyearwurong2"] = "从，则安之；犯，则诛之！",
 	
-	--界张嶷-第二版
+	--界张嶷-二版
 	["$tenyearwurong3"] = "策略以入算，果烈以立威！",
 	["$tenyearwurong4"] = "诈与和亲，不攻可得！",
 	["$secondtenyearshizhi1"] = "",
 	["$secondtenyearshizhi2"] = "",
 	["~second_tenyear_zhangyi"] = "挥师未捷，杀身以报",
 	
-	--界全琮
-	["$tenyearyaoming1"] = "看我如何以无用之力，换己所需，哈哈哈哈哈哈哈哈哈。",
-    ["$tenyearyaoming2"] = "民不足食，何以养君？",
-	
-	--界朱然
-	["$tenyeardanshou1"] = "到此为止了",
-    ["$tenyeardanshou2"] = "以胆为守，扼敌咽喉",
-	
-	--界孙鲁班
-	["$tenyearzenhui1"] = "你也休想置身事外",
-	["$tenyearzenhui2"] = "你可别不识抬举",
-	["$tenyearjiaojin1"] = "就凭你？还想算计于我",
-	["$tenyearjiaojin2"] = "是谁借给你的胆子",
-	
-	--界吴懿
-	["$tenyearbenxi1"] = "奔战万里，袭关斩将",
-	["$tenyearbenxi2"] = "袭敌千里，溃敌百步",
 	
 	--界徐晃
 	["cv:tenyear_xuhuang"] = "官方",
@@ -229,12 +269,12 @@ return {
 	["cv:tenyear_panfeng"] = "官方",
 	["$tenyearkuangfu1"] = "你可接得住我一斧？",
 	["$tenyearkuangfu2"] = "大斧到处，片甲不留！",
-	["~tenyear_panfeng"] = "",
+	["~tenyear_panfeng"] = "来者，可是魔将？",
 	
 	--界徐盛
 	["$tenyearpojun1"] = "奋身出命，为国建功",
 	["$tenyearpojun2"] = "披甲持戟，先登陷陈",
-	["$tenyear_xusheng"] = "文向已无憾矣",
+	["~tenyear_xusheng"] = "文向已无憾矣!",
 	
 	--界孙皓
 	["$tenyearcanshi1"] = "众人与蝼蚁何异？哼哼哼哼！",
@@ -242,31 +282,6 @@ return {
 	["$tenyearchouhai1"] = "哼！树敌三千，又如何？",
 	["$tenyearchouhai2"] = "不发狂，就灭亡！",
 	
-	--界孙休
-	["$tenyearyanzhu1"] = "不诛此权臣，朕何以治天下？",
-	["$tenyearyanzhu2"] = "大局已定，你还是放弃吧！",
-	["$tenyearxingxue1"] = "汝等，都是国之栋梁！",
-	["$tenyearxingxue2"] = "文修武备，才是兴国之道！",
-	
-	--界曹休
-	["$tenyearqingxi1"] = "策马疾如电，溃敌一瞬间！",
-	["$tenyearqingxi2"] = "虎豹骑岂能徒有虚名！杀！！",
-	
-	--界潘璋＆马忠
-	["$tenyearduodao1"] = "这刀岂是你配用的？",
-	["$tenyearduodao2"] = "夺敌兵刃，如断其臂！",
-	["$tenyearanjian1"] = "击其懈怠，攻其不备！",
-	["$tenyearanjian2"] = "哼，你满身都是破绽！",
-	
-	--界韩浩＆史涣
-	["$tenyearshenduan1"] = "良机虽去，尚可截资断源",
-	["$tenyearshenduan2"] = "行军须慎，谋断当决",
-	["$tenyearyonglve1"] = "不必从言，自有主断",
-	["$tenyearyonglve2"] = "非常之机当行非常之计",
-	
-	--界简雍
-	["$tenyearqiaoshui1"] = "合则两利，斗则两伤。",
-	["$tenyearqiaoshui2"] = "君且安坐，听我一言。",
 	
 	--界诸葛恪
 	["$tenyearaocai1"] = "吾主圣明，泽被臣属！",
@@ -289,7 +304,7 @@ return {
 	["$jinjiu4"] = "饮酒误事，必当严禁",
 	["~tenyear_gaoshun"] = "力尽于布，与之偕死",
 	
-	--界高顺-第二版
+	--界高顺-二版
 	["$secondtenyearxianzhen1"] = "精练整齐，每战必克",
 	["$secondtenyearxianzhen2"] = "陷阵杀敌，好不爽快",
 	["$secondtenyearjinjiu1"] = "好酒之徒，难堪大任，不入我营",
@@ -448,11 +463,54 @@ return {
 	["~tenyear_bulianshi"] = "还请至尊多保重",
 	
 	--界沮授
-	["$tenyearjianying1"] = "",
-	["$tenyearjianying2"] = "",
-	["$tenyearshibei1"] = "",
-	["$tenyearshibei2"] = "",
-	["~tenyear_jushou"] = "",
+	["$tenyearjianying1"] = "步步为营，缓缓而进",
+	["$tenyearjianying2"] = "以强击弱，何必心急？",
+	["$tenyearshibei1"] = "宁向北而死，不面南而生", --失去体力
+	["$tenyearshibei2"] = "主公在北，吾心亦在北", --回血
+	["~tenyear_jushou"] = "身处河南，魂归河北",
+	
+	--界刘谌
+	["$tenyearzhanjue1"] = "千里锦绣江山，岂能拱手相让？",
+	["$tenyearzhanjue2"] = "先帝一生心血，安可坐以待毙？",
+	["$tenyearqinwang1"] = "大江潮来，怎无忠勇之士？",
+	["$tenyearqinwang2"] = "泰山倾崩，可有坚贞之臣？",
+	["~tenyear_liuchen"] = "儿欲死战，父亲何故先降？",
+	
+	--界刘封
+	["$tenyearxiansi1"] = "此皆孟达之过也", --用杀
+	["$tenyearxiansi2"] = "非我不救，实乃孟达谗言", --放逆
+	["~tenyear_liufeng"] = "父亲，儿实无异心",
+	
+	--界朱桓
+	["$tenyearfenli1"] = "兵威已振，怎能踟蹰不前？",
+	["$tenyearfenli2"] = "敌势汹汹，自当奋勇以对",
+	["$tenyearpingkou1"] = "群寇蜂起，以军平之",
+	["$tenyearpingkou2"] = "所到之处，寇患皆平",
+	["~tenyear_zhuhuan"] = "憾老死病榻，恨未马革裹尸",
+	
+	--界李儒
+	["$juece3"] = "乏谋少计，别做无谓挣扎了",
+	["$juece4"] = "缺兵少粮，看你还能如何应对？",
+	["$tenyearfencheng1"] = "堆薪聚垛，以燃焚天之焰",
+	["$tenyearfencheng2"] = "就让这熊熊烈焰，为尔等送葬",
+	["$tenyearmieji1"] = "所谓智斗，便是以兑子入局取势，而后成杀",
+	["$tenyearmieji2"] = "欲成大事，当弃则弃，怎可优柔寡断？",
+	["~tenyear_liru"] = "多行不义，必自毙",
+	
+	--界陈宫
+	["cv:tenyear_chengong"] = "官方",
+	["$tenyearmingce1"] = "阁下若纳此谋，则大业可成也",
+	["$tenyearmingce2"] = "形势如此，将军可按计行事",
+	["$zhichi3"] = "不若先行退避，再做打算",
+	["$zhichi4"] = "敌势汹汹，不宜与其交锋",
+	["~tenyear_chengong"] = "一步迟，步步迟啊",
+	
+	--界荀攸
+	["$qice3"] = "攸已有妙计在胸，此事不足为虑",
+	["$qice4"] = "主公勿虑，攸有奇策，可解此局",
+	["$tenyearzhiyu1"] = "经达权变，大智若愚",
+	["$tenyearzhiyu2"] = "微末伎俩，让阁下见笑了",
+	["~tenyear_xunyou"] = "再不能替主公出谋了",
 	
 	
 }

@@ -5,8 +5,8 @@
 #include "skin-bank.h"
 #include "clientstruct.h"
 #include "client.h"
-#include "clientplayer.h"
-#include "package.h"
+//#include "clientplayer.h"
+//#include "package.h"
 
 static QLayout *HLay(QWidget *left, QWidget *right)
 {
@@ -133,17 +133,14 @@ QWidget *GeneralSearch::createInfoTab()
 
         kingdom_buttons->addButton(checkbox);
 
-        int row = i / 5;
-        int column = i % 5;
-        i++;
+        int row = i/5, column = i%5;
         kingdom_layout->addWidget(checkbox, row, column + 1);
+        i++;
     }
     layout->addWidget(kingdom_box);
 
     package_buttons = new QButtonGroup;
     package_buttons->setExclusive(false);
-
-    QStringList extensions = Sanguosha->getExtensions();
 
     QGroupBox *package_box = new QGroupBox(tr("Packages"));
     package_box->setToolTip(tr("Select packages. Every package meets the condition if none is selected."));
@@ -162,10 +159,9 @@ QWidget *GeneralSearch::createInfoTab()
     QGridLayout *packages_layout = new QGridLayout;
 
     i = 0;
-    foreach (QString extension, extensions) {
+    foreach (QString extension, Sanguosha->getExtensions()) {
         const Package *package = Sanguosha->findChild<const Package *>(extension);
-        if (package == NULL || package->getType() != Package::GeneralPack)
-            continue;
+        if (package->getType() != Package::GeneralPack) continue;
         QCheckBox *checkbox = new QCheckBox;
         checkbox->setObjectName(extension);
         checkbox->setText(Sanguosha->translate(extension));
@@ -173,10 +169,9 @@ QWidget *GeneralSearch::createInfoTab()
 
         package_buttons->addButton(checkbox);
 
-        int row = i / 5;
-        int column = i % 5;
-        i++;
+        int row = i/5,column = i%5;
         packages_layout->addWidget(checkbox, row, column + 1);
+        i++;
     }
     package_layout->addLayout(package_button_layout);
     package_layout->addLayout(packages_layout);
@@ -264,8 +259,15 @@ static GeneralOverview *Overview;
 
 GeneralOverview *GeneralOverview::getInstance(QWidget *main_window)
 {
-    if (Overview == NULL)
+    if (Overview == nullptr)
         Overview = new GeneralOverview(main_window);
+	else{
+		//Overview->hide();
+#ifdef ANDROID
+		delete Overview;
+        Overview = new GeneralOverview(main_window);
+#endif // ANDROID
+	}
 
     return Overview;
 }
@@ -273,7 +275,7 @@ GeneralOverview *GeneralOverview::getInstance(QWidget *main_window)
 GeneralOverview::GeneralOverview(QWidget *parent)
     : QDialog(parent), ui(new Ui::GeneralOverview)
 {
-    ui->setupUi(this);
+	ui->setupUi(this);
     origin_window_title = windowTitle();
 
     button_layout = new QVBoxLayout;
@@ -283,16 +285,15 @@ GeneralOverview::GeneralOverview(QWidget *parent)
     group_box->setLayout(button_layout);
     ui->scrollArea->setWidget(group_box);
     ui->skillTextEdit->setProperty("description", true);
-    if (ServerInfo.DuringGame && ServerInfo.EnableCheat) {
-        ui->changeGeneralButton->show();
-        ui->changeGeneral2Button->show();
-        connect(ui->changeGeneralButton, SIGNAL(clicked()), this, SLOT(askTransfiguration()));
-        connect(ui->changeGeneral2Button, SIGNAL(clicked()), this, SLOT(askTransfiguration()));
-    } else {
-        ui->changeGeneralButton->hide();
-        ui->changeGeneral2Button->hide();
-    }
+	connect(ui->changeGeneralButton, SIGNAL(clicked()), this, SLOT(askTransfiguration()));
+	connect(ui->changeGeneral2Button, SIGNAL(clicked()), this, SLOT(askTransfiguration()));
+	ui->changeGeneralButton->hide();
+	ui->changeGeneral2Button->hide();
     connect(ui->changeHeroSkinButton, SIGNAL(clicked()), this, SLOT(askChangeSkin()));
+	ui->banGeneral->hide();
+	//ui->untieGeneral->hide();
+    connect(ui->banGeneral, SIGNAL(clicked()), this, SLOT(banGeneral()));
+    connect(ui->untieGeneral, SIGNAL(clicked()), this, SLOT(untieGeneral()));
 
     general_search = new GeneralSearch(this);
     connect(ui->searchButton, SIGNAL(clicked()), general_search, SLOT(show()));
@@ -304,8 +305,8 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
 {
     QList<const General *> copy_generals;
     foreach (const General *general, generals) {
-        if (!general->isTotallyHidden())
-            copy_generals.append(general);
+        if (general->isTotallyHidden()) continue;
+		copy_generals.append(general);
     }
     if (init) {
         ui->returnButton->hide();
@@ -316,16 +317,16 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
     ui->tableWidget->clearContents();
     ui->tableWidget->setRowCount(copy_generals.length());
     ui->tableWidget->setIconSize(QSize(20, 20));
-    QIcon lord_icon("image/system/roles/lord.png");
+    static QIcon lord_icon("image/system/roles/lord.png");
+
+	static QStringList LuaPackages = Config.value("LuaPackages").toString().split("+");
 
     for (int i = 0; i < copy_generals.length(); i++) {
         const General *general = copy_generals[i];
-        QString general_name = general->objectName();
         QString name, kingdom, gender, max_hp, package;
 
-        name = Sanguosha->translate(general_name);
-        QStringList kins = general->getKingdoms().split("+");
-        foreach (QString kin, kins)
+        name = Sanguosha->translate(general->objectName());
+        foreach (QString kin, general->getKingdoms().split("+"))
             kingdom.append(Sanguosha->translate(kin)).append("/");
         if (kingdom.endsWith("/"))
             kingdom.chop(1);
@@ -339,75 +340,68 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
             gender = tr("Sexless");
         else
             gender = tr("NoGender");
-        int start_hp = general->getStartHp();
         int maxhp = general->getMaxHp();
-        if (start_hp > maxhp)
-            start_hp = maxhp;
-        if (start_hp != maxhp)
-            max_hp = QString::number(start_hp) + "/" + QString::number(maxhp);
-        else
-            max_hp = QString::number(maxhp);
+        int start_hp = qMin(general->getStartHp(),maxhp);
+        if (start_hp != maxhp) max_hp = QString("%1/%2").arg(start_hp).arg(maxhp);
+        else max_hp = QString::number(maxhp);
         package = Sanguosha->translate(general->getPackage());
 
-        QString nickname = Sanguosha->translate("#" + general_name);
-        if (nickname.startsWith("#") && general_name.contains("_"))
-            nickname = Sanguosha->translate("#" + general_name.split("_").last());
-        QTableWidgetItem *nickname_item;
-        if (!nickname.startsWith("#"))
-            nickname_item = new QTableWidgetItem(nickname);
-        else
-            nickname_item = new QTableWidgetItem(Sanguosha->translate("UnknowNick"));
-        nickname_item->setData(Qt::UserRole, general_name);
-        nickname_item->setTextAlignment(Qt::AlignCenter);
+        QString nickname = Sanguosha->translate("#"+general->objectName());
+        if (nickname.contains("_")) nickname = Sanguosha->translate("#"+nickname.split("_").last());
+        if (nickname.contains("#")) nickname = "";
+        QTableWidgetItem *g_item = new QTableWidgetItem(nickname);
+        g_item->setData(Qt::UserRole, general->objectName());
+        g_item->setTextAlignment(Qt::AlignCenter);
 
-        if (Sanguosha->isGeneralHidden(general_name)) {
-            nickname_item->setBackgroundColor(Qt::gray);
-            nickname_item->setToolTip(tr("This general is hidden"));
+        if (Sanguosha->isGeneralHidden(general->objectName())) {
+            g_item->setBackground(Qt::gray);
+            g_item->setToolTip(tr("This general is hidden"));
         }
+        ui->tableWidget->setItem(i, 0, g_item);
 
-        QTableWidgetItem *name_item = new QTableWidgetItem(name);
-        name_item->setTextAlignment(Qt::AlignCenter);
-        name_item->setData(Qt::UserRole, general_name);
+        g_item = new QTableWidgetItem(name);
+        g_item->setTextAlignment(Qt::AlignCenter);
+        g_item->setData(Qt::UserRole, general->objectName());
         if (general->isLord()) {
-            name_item->setIcon(lord_icon);
-            name_item->setTextAlignment(Qt::AlignCenter);
+            g_item->setIcon(lord_icon);
+            g_item->setTextAlignment(Qt::AlignCenter);
         }
 
-        if (Sanguosha->isGeneralHidden(general_name)) {
-            name_item->setBackgroundColor(Qt::gray);
-            name_item->setToolTip(tr("This general is hidden"));
+        if (Sanguosha->isGeneralHidden(general->objectName())) {
+            g_item->setBackground(Qt::gray);
+            g_item->setToolTip(tr("This general is hidden"));
         }
+        ui->tableWidget->setItem(i, 1, g_item);
 
-        QTableWidgetItem *kingdom_item = new QTableWidgetItem(kingdom);
-        kingdom_item->setTextAlignment(Qt::AlignCenter);
+        g_item = new QTableWidgetItem(kingdom);
+        g_item->setTextAlignment(Qt::AlignCenter);
+        ui->tableWidget->setItem(i, 2, g_item);
 
-        QTableWidgetItem *gender_item = new QTableWidgetItem(gender);
-        gender_item->setTextAlignment(Qt::AlignCenter);
+        g_item = new QTableWidgetItem(gender);
+        g_item->setTextAlignment(Qt::AlignCenter);
+        ui->tableWidget->setItem(i, 3, g_item);
 
-        QTableWidgetItem *max_hp_item = new QTableWidgetItem(max_hp);
-        max_hp_item->setTextAlignment(Qt::AlignCenter);
+        g_item = new QTableWidgetItem(max_hp);
+        g_item->setTextAlignment(Qt::AlignCenter);
+        ui->tableWidget->setItem(i, 4, g_item);
 
-        QTableWidgetItem *package_item = new QTableWidgetItem(package);
-        package_item->setTextAlignment(Qt::AlignCenter);
-        if (Config.value("LuaPackages", QString()).toString().split("+").contains(general->getPackage())) {
-            package_item->setBackgroundColor(QColor(0x66, 0xCC, 0xFF));
-            package_item->setToolTip(tr("This is an Lua extension"));
+        /*name = general->getSubPackage();
+		if(!name.isEmpty()) package.append("["+Sanguosha->translate(name)+"]");*/
+		g_item = new QTableWidgetItem(package);
+        g_item->setTextAlignment(Qt::AlignCenter);
+        if (LuaPackages.contains(general->getPackage())) {
+            g_item->setBackground(QColor(0x66, 0xCC, 0xFF));
+            g_item->setToolTip(tr("This is an Lua extension"));
         }
-
-        ui->tableWidget->setItem(i, 0, nickname_item);
-        ui->tableWidget->setItem(i, 1, name_item);
-        ui->tableWidget->setItem(i, 2, kingdom_item);
-        ui->tableWidget->setItem(i, 3, gender_item);
-        ui->tableWidget->setItem(i, 4, max_hp_item);
-        ui->tableWidget->setItem(i, 5, package_item);
+        ui->tableWidget->setItem(i, 5, g_item);
     }
 
     ui->tableWidget->setColumnWidth(0, 80);
-    ui->tableWidget->setColumnWidth(1, 95);
+    ui->tableWidget->setColumnWidth(1, 88);
     ui->tableWidget->setColumnWidth(2, 40);
-    ui->tableWidget->setColumnWidth(3, 50);
-    ui->tableWidget->setColumnWidth(4, 60);
-    ui->tableWidget->setColumnWidth(5, 85);
+    ui->tableWidget->setColumnWidth(3, 40);
+    ui->tableWidget->setColumnWidth(4, 40);
+    ui->tableWidget->setColumnWidth(5, 111);
 
     ui->tableWidget->setCurrentItem(ui->tableWidget->item(0, 0));
 }
@@ -417,20 +411,21 @@ void GeneralOverview::resetButtons()
     QLayoutItem *child;
     while ((child = button_layout->takeAt(0))) {
         QWidget *widget = child->widget();
-        if (widget)
-            delete widget;
+        if (widget) delete widget;
     }
 }
 
 GeneralOverview::~GeneralOverview()
 {
+    delete button_layout;
+    delete general_search;
     delete ui;
 }
 
 bool GeneralOverview::hasSkin(const QString &general_name)
 {
-    int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
-    if (skin_index == 0) {
+    int skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
+    if (skin_index<1) {
         Config.beginGroup("HeroSkin");
         Config.setValue(general_name, 1);
         Config.endGroup();
@@ -438,132 +433,111 @@ bool GeneralOverview::hasSkin(const QString &general_name)
         Config.beginGroup("HeroSkin");
         Config.remove(general_name);
         Config.endGroup();
-        if (pixmap.width() <= 1 && pixmap.height() <= 1)
-            return false;
+        return pixmap.width()>1 || pixmap.height()>1;
     }
     return true;
 }
 
 QString GeneralOverview::getIllustratorInfo(const QString &general_name)
 {
-    int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
-    QString suffix = (skin_index > 0) ? QString("_%1").arg(skin_index) : QString();
-    QString illustrator_text = Sanguosha->translate(QString("illustrator:%1%2").arg(general_name).arg(suffix));
-    if (!illustrator_text.startsWith("illustrator:"))
-        return illustrator_text;
-    else {
-        illustrator_text = Sanguosha->translate("illustrator:" + general_name);
-        if (!illustrator_text.startsWith("illustrator:"))
-            return illustrator_text;
-        else
-            return Sanguosha->translate("DefaultIllustrator");
-    }
+    int skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
+	if(skin_index > 0){
+		QString suffix = Sanguosha->translate(QString("illustrator:%1_%2").arg(general_name).arg(skin_index));
+		if (!suffix.startsWith("illustrator:")) return suffix;
+	}
+	QString text = Sanguosha->translate("illustrator:" + general_name);
+	if (!text.startsWith("illustrator:")) return text;
+	return Sanguosha->translate("DefaultIllustrator");
 }
 
 void GeneralOverview::addLines(const Skill *skill)
 {
-    QString skill_name = Sanguosha->translate(skill->objectName());
     QStringList sources = skill->getSources();
 
-    bool use_hero_skin = false;
     int skin_index = 0;
+	bool has_files = false;
 
     int row = ui->tableWidget->currentRow();
     QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
-    const General *general = Sanguosha->getGeneral(general_name);
-    if (general) {
-        skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+    if (Sanguosha->getGeneral(general_name)) {
+        skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
         if (skin_index > 0) {
-            QString heroskin = QString("image/heroskin/audio/%1/skill").arg(general_name + "_" + QString::number(skin_index));
+            QString heroskin = QString("image/heroskin/audio/%1_%2/skill").arg(general_name).arg(skin_index);
             if (QFile::exists(heroskin)) {
-                QDir dir(heroskin);
-                QStringList oggs;
+                QStringList oggs, files;
                 oggs << "*.ogg";
-                QStringList files = dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name);
-                QStringList broadcast_files;
-                QString ogg = ".ogg";
-                foreach (QString file, files) {
-                    QString _file = file;
-                    if (_file.endsWith(".ogg"))
-                        _file.chop(ogg.length());
-                    if (Sanguosha->removeNumberInQString(_file) == skill->objectName())
-                        broadcast_files << file;
+                QDir dir(heroskin);
+                foreach (QString file, dir.entryList(oggs, QDir::Files|QDir::Readable, QDir::Name)) {
+					if (file.startsWith(skill->objectName()) && file.endsWith(".ogg"))
+                        files << file;
                 }
-
-                if (!broadcast_files.isEmpty()) {
-                    use_hero_skin = true;
-                    sources.clear();
-                    sources = broadcast_files;
-                }
+                if (files.length()>0){
+					has_files = true;
+                    sources = files;
+				}
             }
         }
     }
+    QString skill_name = Sanguosha->translate(skill->objectName());
 
     if (sources.isEmpty()) {
-        QCommandLinkButton *button = new QCommandLinkButton(skill_name);
-
-        button->setEnabled(false);
-        button_layout->addWidget(button);
+		bool has = false;
+		for (int i = 1; i < 99; i++) {
+			QString skill_line = Sanguosha->translate(QString("$%1%2").arg(skill->objectName()).arg(i));
+			if (skill_line.startsWith("$")) break;
+			QCommandLinkButton *button = new QCommandLinkButton(skill_name+QString(" (%1)").arg(i));
+			button->setEnabled(false);
+			button_layout->addWidget(button);
+			button->setDescription(skill_line);
+			has = true;
+		}
+		if(!has){
+			QCommandLinkButton *button = new QCommandLinkButton(skill_name);
+			button->setEnabled(false);
+			button_layout->addWidget(button);
+			QString skill_line = Sanguosha->translate("$"+skill->objectName());
+			if (!skill_line.startsWith("$")) button->setDescription(skill_line);
+		}
     } else {
-        if (use_hero_skin) {
+        if (has_files) {
             for (int i = 0; i < sources.length(); i++) {
                 QString source = sources[i];
-                QString ogg = ".ogg";
-                source.chop(ogg.length());
-                QString copy_source = source;
+                source.chop(4);
+                QString filename = QString("%1-%2_%3").arg(source).arg(general_name).arg(skin_index);
 
                 QString button_text = skill_name;
-
-                int num = 0;
-                QString _source = Sanguosha->removeNumberInQString(source);
-                copy_source.mid(_source.length());
-                if (!copy_source.isEmpty())
-                    num = copy_source.toInt();
-                if (num > 0)
-                   button_text.append(QString(" (%1)").arg(num));
+                if (sources.length()>1) button_text.append(QString(" (%1)").arg(i+1));
 
                 QCommandLinkButton *button = new QCommandLinkButton(button_text);
-                button->setObjectName(QString("image/heroskin/audio/%1/skill/%2.ogg").arg(general_name + "_" + QString::number(skin_index))
-                                      .arg(source));
+                button->setObjectName(QString("image/heroskin/audio/%1_%2/skill/%3.ogg").arg(general_name).arg(skin_index).arg(source));
                 button_layout->addWidget(button);
 
-                QString filename = source + "-" + general_name + "_" + QString::number(skin_index);
                 QString skill_line = Sanguosha->translate("$" + filename);
-
-                if (skill_line == "$" + filename)
-                    skill_line = tr("Translation missing.");
+                if (skill_line == "$" + filename) skill_line = tr("Translation missing.");
 
                 button->setDescription(skill_line);
-
                 connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
-
                 addCopyAction(button);
             }
         } else {
-            QRegExp rx(".+/(\\w+\\d?).ogg");
+            static QRegExp rx(".+/(\\w+\\d?).ogg");
             for (int i = 0; i < sources.length(); i++) {
-                QString source = sources[i];
-                if (!rx.exactMatch(source))
+                if (!rx.exactMatch(sources[i]))
                     continue;
 
                 QString button_text = skill_name;
-                if (sources.length() != 1)
-                    button_text.append(QString(" (%1)").arg(i + 1));
+                if (sources.length()>1) button_text.append(QString(" (%1)").arg(i + 1));
 
                 QCommandLinkButton *button = new QCommandLinkButton(button_text);
-                button->setObjectName(source);
+                button->setObjectName(sources[i]);
                 button_layout->addWidget(button);
 
                 QString filename = rx.capturedTexts().at(1);
                 QString skill_line = Sanguosha->translate("$" + filename);
-
-                if (skill_line == "$" + filename)
-                    skill_line = tr("Translation missing.");
+                if (skill_line == "$" + filename) skill_line = tr("Translation missing.");
 
                 button->setDescription(skill_line);
-
                 connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
-
                 addCopyAction(button);
             }
         }
@@ -592,134 +566,145 @@ void GeneralOverview::copyLines()
 
 void GeneralOverview::on_tableWidget_itemSelectionChanged()
 {
-    int row = ui->tableWidget->currentRow();
-    QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
-    const General *general = Sanguosha->getGeneral(general_name);
-    ui->generalPhoto->setPixmap(G_ROOM_SKIN.getCardMainPixmap(general->objectName()));
-    ui->changeHeroSkinButton->setVisible(hasSkin(general_name));
+	int row = ui->tableWidget->currentRow();
+	QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
+	ui->generalPhoto->setPixmap(G_ROOM_SKIN.getCardMainPixmap(general_name));
+	ui->changeHeroSkinButton->setVisible(hasSkin(general_name));
+	ui->banGeneral->setVisible(!Config.value("Banlist/Roles").toStringList().contains(general_name));
+	ui->untieGeneral->setVisible(Config.value("Banlist/Roles").toStringList().contains(general_name));
 
-    QList<const Skill *> skills = general->getVisibleSkillList();
+	const General *general = Sanguosha->getGeneral(general_name);
+	QList<const Skill *> skills = general->getVisibleSkillList();
 
-    foreach (const Skill *skill, skills) {
-        QString waked_skill = skill->getWakedSkills();
-        if (waked_skill.isEmpty()) continue;
-        QStringList waked_skills = waked_skill.split(",");
-        foreach (QString sk, waked_skills) {
-            const Skill *ski = Sanguosha->getSkill(sk);
-            if (ski && ski->isVisible() && !skills.contains(ski)) skills << ski;
-        }
-    }
+	foreach (const Skill *skill, skills) {
+		if(skill->getWakedSkills().isEmpty()) continue;
+		foreach (QString skn, skill->getWakedSkills().split(",")) {
+			const Skill *sk = Sanguosha->getSkill(skn);
+			if (sk && sk->isVisible() && !skills.contains(sk)) skills << sk;
+		}
+	}
 
-    foreach (QString skill_name, general->getRelatedSkillNames()) {
-        const Skill *skill = Sanguosha->getSkill(skill_name);
-        if (skill && skill->isVisible() && !skills.contains(skill)) skills << skill;
-    }
+	foreach (QString skn, general->getRelatedSkillNames()) {
+		const Skill *skill = Sanguosha->getSkill(skn);
+		if (skill && skill->isVisible() && !skills.contains(skill)) skills << skill;
+	}
 
+	ui->skillTextEdit->clear();
 
-    ui->skillTextEdit->clear();
+	resetButtons();
 
-    resetButtons();
+	foreach(const Skill *skill, skills)
+		addLines(skill);
 
-    foreach(const Skill *skill, skills)
-        addLines(skill);
+	QString oggtxt = "audio/death/"+general_name+".ogg";
+	QString last_word = Sanguosha->translate("~" + general_name);
+	int skin_index = Config.value("HeroSkin/"+general_name, 0).toInt();
+	if (skin_index > 0) {
+		QString hero_skin = Sanguosha->translate(QString("~%1-%2_%3").arg(general_name).arg(general_name).arg(skin_index));
+		if (!hero_skin.startsWith("~")){
+			oggtxt = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(general_name).arg(skin_index).arg(general_name);
+			last_word = hero_skin;
+		}
+	}
+	if (last_word.startsWith("~") && general_name.contains("_")) {
+		QString new_general_name = general_name.split("_").last();
+		oggtxt = "audio/death/"+new_general_name+".ogg";
+		last_word = Sanguosha->translate("~" + new_general_name);
+		skin_index = Config.value("HeroSkin/"+new_general_name, 0).toInt();
+		if (skin_index > 0) {
+			QString hero_skin = Sanguosha->translate(QString("~%1-%2_%3").arg(new_general_name).arg(new_general_name).arg(skin_index));
+			if (!hero_skin.startsWith("~")){
+				oggtxt = QString("image/heroskin/audio/%1_%2/death/%3.ogg").arg(new_general_name).arg(skin_index).arg(new_general_name);
+				last_word = hero_skin;
+			}
+		}
+	}
 
-    QString last_word = Sanguosha->translate("~" + general_name);
-    QString hero_skin;
-    int skin_index = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
-    if (skin_index > 0) {
-        hero_skin = QString("~%1-%2_%3").arg(general_name).arg(general_name).arg(skin_index);
-        last_word = Sanguosha->translate(hero_skin);
-    }
-    if (last_word.startsWith("~"))
-        last_word = Sanguosha->translate("~" + general_name);
-    if (last_word.startsWith("~") && general_name.contains("_")) {
-        QString new_general_name = general_name.split("_").last();
-        skin_index = Config.value(QString("HeroSkin/%1").arg(new_general_name), 0).toInt();
-        if (skin_index > 0) {
-            hero_skin = QString("~%1-%2_%3").arg(new_general_name).arg(new_general_name).arg(skin_index);
-            last_word = Sanguosha->translate(hero_skin);
-        }
-        if (last_word.startsWith("~"))
-            last_word = Sanguosha->translate("~" + new_general_name);
-    }
+	if(last_word.startsWith("~")) last_word = "";
+	else if(last_word == " ") last_word = tr("Translation missing.");
+	QCommandLinkButton *button = new QCommandLinkButton(tr("Death"), last_word);
+	button_layout->addWidget(button);
 
-    if (!last_word.startsWith("~")) {
-        if (last_word == " ")
-            last_word = tr("Translation missing.");
-        QCommandLinkButton *death_button = new QCommandLinkButton(tr("Death"), last_word);
-        button_layout->addWidget(death_button);
+	button->setObjectName(oggtxt);
+	button->setEnabled(QFile::exists(oggtxt));
+	connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
 
-        connect(death_button, SIGNAL(clicked()), general, SLOT(lastWord()));
+	addCopyAction(button);
+	oggtxt = "audio/win/"+general_name+".ogg";
+	if (QFile::exists(oggtxt)){
+		button = new QCommandLinkButton(tr("Victory"), Sanguosha->translate("$" + general_name));
 
-        addCopyAction(death_button);
-    }
+		button_layout->addWidget(button);
 
-    if (general_name.contains("caocao")) {
-        QCommandLinkButton *win_button = new QCommandLinkButton(tr("Victory"),
-            tr("Six dragons lead my chariot, "
-            "I will ride the wind with the greatest speed."
-            "With all of the feudal lords under my command,"
-            "to rule the world with one name!"));
+		button->setObjectName(oggtxt);
+		connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
+		addCopyAction(button);
+	} else if (general_name.contains("caocao")) {
+		button = new QCommandLinkButton(tr("Victory"),
+			tr("Six dragons lead my chariot, "
+			"I will ride the wind with the greatest speed."
+			"With all of the feudal lords under my command,"
+			"to rule the world with one name!"));
 
-        button_layout->addWidget(win_button);
-        addCopyAction(win_button);
+		button_layout->addWidget(button);
+		addCopyAction(button);
 
-        win_button->setObjectName("audio/system/win-cc.ogg");
-        connect(win_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
-    }
+		button->setObjectName("audio/win/caocao.ogg");
+		connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
+	}
 
-    if (general_name == "shenlvbu1" || general_name == "shenlvbu2" || general_name == "shenlvbu3") {
-        QCommandLinkButton *stage_change_button = new QCommandLinkButton(tr("Stage Change"),
-            tr("Trashes, the real fun is just beginning!"));
+	if (general_name == "shenlvbu1" || general_name == "shenlvbu2" || general_name == "shenlvbu3") {
+		button = new QCommandLinkButton(tr("Stage Change"),tr("Trashes, the real fun is just beginning!"));
 
-        button_layout->addWidget(stage_change_button);
-        addCopyAction(stage_change_button);
+		button_layout->addWidget(button);
+		addCopyAction(button);
 
-        stage_change_button->setObjectName("audio/system/stagechange.ogg");
-        connect(stage_change_button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
-    }
+		button->setObjectName("audio/system/stagechange.ogg");
+		connect(button, SIGNAL(clicked()), this, SLOT(playAudioEffect()));
+	}
 
-    QString designer_text = Sanguosha->translate("designer:" + general->objectName());
-    if (!designer_text.startsWith("designer:"))
-        ui->designerLineEdit->setText(designer_text);
-    else
-        ui->designerLineEdit->setText(tr("Official"));
+	QString designer_text = Sanguosha->translate("designer:" + general_name);
+	if (designer_text.contains("designer:"))
+		ui->designerLineEdit->setText(tr("Official"));
+	else
+		ui->designerLineEdit->setText(designer_text);
 
-    QString cv_text = Sanguosha->translate("cv:" + general->objectName());
-    if (cv_text.startsWith("cv:"))
-        cv_text = Sanguosha->translate("cv:" + general->objectName().split("_").last());
-    if (!cv_text.startsWith("cv:"))
-        ui->cvLineEdit->setText(cv_text);
-    else
-        ui->cvLineEdit->setText(tr("Official"));
+	QString cv_text = Sanguosha->translate("cv:" + general_name);
+	if (cv_text.contains("cv:"))
+		cv_text = Sanguosha->translate("cv:" + general_name.split("_").last());
+	if (cv_text.contains("cv:"))
+		ui->cvLineEdit->setText(tr("Official"));
+	else
+		ui->cvLineEdit->setText(cv_text);
 
-    ui->illustratorLineEdit->setText(getIllustratorInfo(general->objectName()));
+	ui->illustratorLineEdit->setText(getIllustratorInfo(general_name));
 
-    button_layout->addStretch();
-    ui->skillTextEdit->append(general->getSkillDescription(true));
-    ui->changeGeneralButton->setEnabled(Self && Self->getGeneralName() != general->objectName());
-    ui->changeGeneral2Button->setEnabled(Self && Self->getGeneral2Name() != general->objectName());
+	button_layout->addStretch();
+	ui->skillTextEdit->append(general->getSkillDescription(true));
+	if (ServerInfo.DuringGame && ServerInfo.EnableCheat) {
+		ui->changeGeneralButton->show();
+		ui->changeGeneral2Button->show();
+		ui->changeGeneralButton->setEnabled(Self && Self->getGeneralName() != general_name);
+		ui->changeGeneral2Button->setEnabled(Self && Self->getGeneral2Name() != general_name);
+	}else{
+		ui->changeGeneralButton->hide();
+		ui->changeGeneral2Button->hide();
+	}
 }
 
 void GeneralOverview::playAudioEffect()
 {
     QObject *button = sender();
-    if (button) {
-        QString source = button->objectName();
-        if (!source.isEmpty())
-            Sanguosha->playAudioEffect(source, false);
-    }
+    if (button) Sanguosha->playAudioEffect(button->objectName(), false);
 }
 
 void GeneralOverview::askTransfiguration()
 {
-    QPushButton *button = qobject_cast<QPushButton *>(sender());
-    bool isSecondaryHero = (button && button->objectName() == ui->changeGeneral2Button->objectName());
-    if (ServerInfo.EnableCheat && Self) {
-        if (isSecondaryHero)
-            ui->changeGeneral2Button->setEnabled(false);
-        else
-            ui->changeGeneralButton->setEnabled(false);
+    if (ServerInfo.EnableCheat && ServerInfo.DuringGame && Self) {
+		QPushButton *button = qobject_cast<QPushButton *>(sender());
+		bool isSecondaryHero = (button && button->objectName() == ui->changeGeneral2Button->objectName());
+        if (isSecondaryHero) ui->changeGeneral2Button->setEnabled(false);
+        else ui->changeGeneralButton->setEnabled(false);
         int row = ui->tableWidget->currentRow();
         QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
         ClientInstance->requestCheatChangeGeneral(general_name, isSecondaryHero);
@@ -728,9 +713,7 @@ void GeneralOverview::askTransfiguration()
 
 void GeneralOverview::on_tableWidget_itemDoubleClicked(QTableWidgetItem *)
 {
-    if (ServerInfo.EnableCheat && Self) {
-        askTransfiguration();
-    }
+    askTransfiguration();
 }
 
 void GeneralOverview::askChangeSkin()
@@ -738,7 +721,7 @@ void GeneralOverview::askChangeSkin()
     int row = ui->tableWidget->currentRow();
     QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
 
-    int n = Config.value(QString("HeroSkin/%1").arg(general_name), 0).toInt();
+    int n = Config.value("HeroSkin/"+general_name, 0).toInt();
     n++;
     Config.beginGroup("HeroSkin");
     Config.setValue(general_name, n);
@@ -759,14 +742,36 @@ void GeneralOverview::askChangeSkin()
     on_tableWidget_itemSelectionChanged();
 }
 
+void GeneralOverview::banGeneral()
+{
+	ui->banGeneral->hide();
+	ui->untieGeneral->show();
+    int row = ui->tableWidget->currentRow();
+    QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
+	QStringList Roles = Config.value("Banlist/Roles").toStringList();
+	Roles << general_name;
+    Config.setValue("Banlist/Roles", Roles);
+}
+
+void GeneralOverview::untieGeneral()
+{
+	ui->untieGeneral->hide();
+	ui->banGeneral->show();
+    int row = ui->tableWidget->currentRow();
+    QString general_name = ui->tableWidget->item(row, 0)->data(Qt::UserRole).toString();
+	QStringList Roles = Config.value("Banlist/Roles").toStringList();
+	Roles.removeAll(general_name);
+    Config.setValue("Banlist/Roles", Roles);
+}
+
 void GeneralOverview::startSearch(bool include_hidden, const QString &nickname, const QString &name, const QStringList &genders,
     const QStringList &kingdoms, int lower, int upper, const QStringList &packages)
 {
     QList<const General *> generals;
     foreach (const General *general, all_generals) {
-        QString general_name = general->objectName();
-        if (!include_hidden && Sanguosha->isGeneralHidden(general_name))
+        if (!include_hidden && general->isTotallyHidden())
             continue;
+        QString general_name = general->objectName();
         if (!nickname.isEmpty()) {
             QString v_nickname = nickname;
             v_nickname.replace("?", ".");
@@ -809,9 +814,9 @@ void GeneralOverview::startSearch(bool include_hidden, const QString &nickname, 
             continue;
         generals << general;
     }
-    if (generals.isEmpty()) {
+    if (generals.isEmpty())
         QMessageBox::warning(this, tr("Warning"), tr("No generals are found"));
-    } else {
+    else {
         ui->returnButton->show();
         if (windowTitle() == origin_window_title)
             setWindowTitle(windowTitle() + " " + tr("Search..."));
@@ -825,3 +830,4 @@ void GeneralOverview::fillAllGenerals()
     setWindowTitle(origin_window_title);
     fillGenerals(all_generals, false);
 }
+

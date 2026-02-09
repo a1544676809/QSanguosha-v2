@@ -1,17 +1,17 @@
 #include "generalselector.h"
 #include "engine.h"
-#include "serverplayer.h"
-#include "util.h"
+//#include "serverplayer.h"
+//#include "util.h"
 #include "room.h"
 
 static GeneralSelector *Selector;
 
 GeneralSelector *GeneralSelector::getInstance()
 {
-    if (Selector == NULL) {
+    if (Selector == nullptr) {
         Selector = new GeneralSelector;
         //@todo: this setParent is illegitimate in QT and is equivalent to calling
-        // setParent(NULL). So taking it off at the moment until we figure out
+        // setParent(nullptr). So taking it off at the moment until we figure out
         // a way to do it.
         //Selector->setParent(Sanguosha);
     }
@@ -59,7 +59,7 @@ QString GeneralSelector::selectFirst(ServerPlayer *player, const QStringList &ca
     QStringList choice_list;
     while (!_candidates.isEmpty() && choice_list.length() < 6) {
         qreal max = -1;
-        QString choice = QString();
+        QString choice = "";
         foreach (QString candidate, _candidates) {
             qreal value = values.value(candidate, 5.0);
             if (value > max) {
@@ -155,8 +155,8 @@ QStringList GeneralSelector::arrange3v3(ServerPlayer *player)
     qShuffle(arranged);
     arranged = arranged.mid(0, 3);
 
-    qSort(arranged.begin(), arranged.end(), CompareByMaxHp);
-    arranged.swap(0, 1);
+    std::sort(arranged.begin(), arranged.end(), CompareByMaxHp);
+    arranged.swapItemsAt(0, 1);
 
     return arranged;
 }
@@ -177,7 +177,7 @@ int GeneralSelector::get1v1ArrangeValue(const QString &name)
 QStringList GeneralSelector::arrange1v1(ServerPlayer *player)
 {
     QStringList arranged = player->getSelected();
-    qSort(arranged.begin(), arranged.end(), CompareFunction);
+    std::sort(arranged.begin(), arranged.end(), CompareFunction);
 
     QStringList result;
     int i;
@@ -226,9 +226,9 @@ void GeneralSelector::loadFirstGeneralTable(const QString &role)
 
 void GeneralSelector::loadSecondGeneralTable()
 {
-    QRegExp rx("(\\w+)\\s+(\\w+)\\s+(\\d+)");
     QFile file("etc/double-generals.txt");
     if (file.open(QIODevice::ReadOnly)) {
+		static QRegExp rx("(\\w+)\\s+(\\w+)\\s+(\\d+)");
         QTextStream stream(&file);
         while (!stream.atEnd()) {
             QString line = stream.readLine();
@@ -252,7 +252,7 @@ void GeneralSelector::load3v3Table()
 {
     QFile file("etc/3v3-priority.txt");
     if (file.open(QIODevice::ReadOnly)) {
-        QTextStream stream(&file);
+        static QTextStream stream(&file);
         while (!stream.atEnd()) {
             QString name;
             int priority;
@@ -268,9 +268,9 @@ void GeneralSelector::load3v3Table()
 
 void GeneralSelector::load1v1Table()
 {
-    QRegExp rx("(\\w+)\\s+(\\d+)\\s*(\\*)?");
     QFile file("etc/1v1-priority.txt");
     if (file.open(QIODevice::ReadOnly)) {
+		static QRegExp rx("(\\w+)\\s+(\\d+)\\s*(\\*)?");
         QTextStream stream(&file);
         while (!stream.atEnd()) {
             QString line = stream.readLine();

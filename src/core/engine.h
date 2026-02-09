@@ -1,22 +1,15 @@
-﻿#ifndef _ENGINE_H
+#ifndef _ENGINE_H
 #define _ENGINE_H
 
-#include "card.h"
+//#include "card.h"
 #include "skill.h"
-#include "structs.h"
+#include "audio.h"
 #include "util.h"
 
-class AI;
 class Scenario;
-class LuaBasicCard;
-class LuaTrickCard;
-class LuaWeapon;
-class LuaArmor;
-class LuaTreasure;
 class CardPattern;
 class RoomState;
-
-struct lua_State;
+class ExpPattern;
 
 class Engine : public QObject
 {
@@ -26,18 +19,23 @@ public:
 	Engine(bool isManualMode = false);
     ~Engine();
 
-    void addTranslationEntry(const char *key, const char *value);
-    QString translate(const QString &to_translate) const;
+    void addTranslationEntry(const QString &key, const QString &value);
+    QString translate(const QString &to_translate, bool initial = false) const;
     lua_State *getLuaState() const;
+    void addModes(const QString &key, const QString &value, const QString &roles = "");
 
     int getMiniSceneCounts();
 
     void addPackage(Package *package);
     void addBanPackage(const QString &package_name);
     QList<const Package *> getPackages() const;
+    Package *getPackage(const QString &package_name);
+    void setPackage(Package *package);
     QStringList getBanPackages() const;
+    QStringList getZhinangCards() const;
+    void setZhinangCard(const QString &flag);
     Card *cloneCard(const Card *card) const;
-    Card *cloneCard(const QString &name, Card::Suit suit = Card::SuitToBeDecided, int number = -1, const QStringList &flags = QStringList()) const;
+    Card *cloneCard(const QString &name, Card::Suit suit = Card::NoSuit, int number = 0, const QStringList &flags = QStringList()) const;
     SkillCard *cloneSkillCard(const QString &name) const;
     QString getVersionNumber() const;
     QString getVersion() const;
@@ -57,7 +55,8 @@ public:
     QStringList getRoleList(const QString &mode) const;
     int getRoleIndex() const;
 
-    const CardPattern *getPattern(const QString &name) const;
+    const CardPattern *getPattern(const QString &name, bool extra = true) const;
+    bool matchPattern(const QString &pattern, const Player *player, const Card *card) const;
     bool matchExpPattern(const QString &pattern, const Player *player, const Card *card) const;
     Card::HandlingMethod getCardHandlingMethod(const QString &method_name) const;
     QList<const Skill *> getRelatedSkills(const QString &skill_name) const;
@@ -69,14 +68,16 @@ public:
     void addPackage(const QString &name);
 
     const General *getGeneral(const QString &name) const;
-    int getGeneralCount(bool include_banned = false, const QString &kingdom = QString()) const;
+    int getGeneralCount(bool include_banned = false, const QString &kingdom = "") const;
     const Skill *getSkill(const QString &skill_name) const;
     const Skill *getSkill(const EquipCard *card) const;
     QStringList getSkillNames() const;
+    Skill *getRealSkill(const QString &skill_name);
     const TriggerSkill *getTriggerSkill(const QString &skill_name) const;
     const ViewAsSkill *getViewAsSkill(const QString &skill_name) const;
     const ViewAsEquipSkill *getViewAsEquipSkill(const QString &skill_name) const;
     const CardLimitSkill *getCardLimitSkill(const QString &skill_name) const;
+    QList<const ProhibitSkill *> getProhibitSkills() const;
     QList<const DistanceSkill *> getDistanceSkills() const;
     QList<const MaxCardsSkill *> getMaxCardsSkills() const;
     QList<const TargetModSkill *> getTargetModSkills() const;
@@ -85,7 +86,8 @@ public:
     QList<const AttackRangeSkill *> getAttackRangeSkills() const;
     QList<const ViewAsEquipSkill *> getViewAsEquipSkills() const;
     QList<const CardLimitSkill *> getCardLimitSkills() const;
-    void addSkills(const QList<const Skill *> &skills);
+    QList<const ProhibitPindianSkill *> getProhibitPindianSkills() const;
+    void addSkills(QList<const Skill *> all_skills);
 
     int getCardCount() const;
     const Card *getEngineCard(int cardId) const;
@@ -95,27 +97,31 @@ public:
 
     QStringList getLords(bool contain_banned = false) const;
     QStringList getRandomLords() const;
-    QStringList getRandomGenerals(int count, const QSet<QString> &ban_set = QSet<QString>(), const QString &kingdom = QString()) const;
+    QStringList getRandomGenerals(int count, const QSet<QString> &ban_set = QSet<QString>(), const QString &kingdom = "") const;
     QList<int> getRandomCards(bool derivative = false) const;
     QString getRandomGeneralName() const;
-    QStringList getLimitedGeneralNames(const QString &kingdom = QString()) const;
+    QStringList getLimitedGeneralNames(const QString &kingdom = "" , bool available = true) const;
     QStringList getSlashNames() const;
+    QStringList getCardNames(const QString &pattern = ".") const;
     bool hasCard(const QString &name) const;
     inline QList<const General *> getAllGenerals() const
     {
         return findChildren<const General *>();
     }
+    bool sameNameWith(const QString &name1, const QString &name2) const;
 
-    void playSystemAudioEffect(const QString &name, bool superpose = true) const;
-    void playAudioEffect(const QString &filename, bool superpose = true) const;
+    bool playSystemAudioEffect(const QString &name, bool superpose = true) const;
+    bool playAudioEffect(const QString &filename, bool superpose = true) const;
+    void setAudioType(const QString &general_name, const QString &filename, const QString &types);
+    int revisesAudioType(const QString &general_name, const QString &filename, int type) const;
     void playSkillAudioEffect(const QString &skill_name, int index, bool superpose = true) const;
 
     const ProhibitSkill *isProhibited(const Player *from, const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
     const ProhibitPindianSkill *isPindianProhibited(const Player *from, const Player *to) const;
     const CardLimitSkill *isCardLimited(const Player *player, const Card *card, Card::HandlingMethod method, bool isHandcard = false) const;
-    int correctDistance(const Player *from, const Player *to) const;
+    int correctDistance(const Player *from, const Player *to, bool fixed = false) const;
     int correctMaxCards(const Player *target, bool fixed = false) const;
-    int correctCardTarget(const TargetModSkill::ModType type, const Player *from, const Card *card, const Player *to = NULL) const;
+    int correctCardTarget(const TargetModSkill::ModType type, const Player *from, const Card *card, const Player *to = nullptr) const;
     bool correctSkillValidity(const Player *player, const Skill *skill) const;
     int correctAttackRange(const Player *target, bool include_weapon = true, bool fixed = false) const;
 
@@ -125,6 +131,9 @@ public:
     Room *currentRoom();
     RoomState *currentRoomState();
 
+    const Player *getCardOwner(int card_id);
+    Player::Place getCardPlace(int card_id);
+
     QString getCurrentCardUsePattern();
     CardUseStruct::CardUseReason getCurrentCardUseReason();
 
@@ -133,6 +142,11 @@ public:
 
     QString removeNumberInQString(const QString &str) const;
 
+    inline QMultiMap<QString, QString> spConvertPairs() const
+    {
+        return sp_convert_pairs;
+    }
+
 private:
     void _loadMiniScenarios();
     void _loadModScenarios();
@@ -140,53 +154,35 @@ private:
 	void godLottery(QSet<QString> &) const;
 
     QMutex m_mutex;
-    QHash<QString, QString> translations;
-    QHash<QString, const General *> generals;
+    QHash<QString, QString> translations, engine_translations;
+    QHash<QString, const General *> generals, available_generals;
     QHash<QString, const QMetaObject *> metaobjects;
-    QHash<QString, QString> className2objectName;
+    //QHash<QString, QString> className2objectName;
     QHash<QString, const Skill *> skills;
     QHash<QThread *, QObject *> m_rooms;
-    QMap<QString, QString> modes;
+    QMap<QString, QString> modes, mode_roles;
     QMultiMap<QString, QString> related_skills;
     mutable QMap<QString, const CardPattern *> patterns;
-
-    // special skills
-    QList<const ProhibitSkill *> prohibit_skills;
-    QList<const ProhibitPindianSkill *> prohibitpindian_skills;
-    QList<const DistanceSkill *> distance_skills;
-    QList<const MaxCardsSkill *> maxcards_skills;
-    QList<const TargetModSkill *> targetmod_skills;
-    QList<const InvaliditySkill *> invalidity_skills;
-    QList<const TriggerSkill *> global_trigger_skills;
-    QList<const AttackRangeSkill *> attack_range_skills;
-    QList<const ViewAsEquipSkill *> view_as_equip_skills;
-    QList<const CardLimitSkill *> card_limit_skills;
+    mutable QMap<QString, ExpPattern *> exp_patterns;
+    QHash<QString, QList<int> > audio_type;
 
     QList<Card *> cards;
-    QStringList lord_list;
-    QSet<QString> ban_package;
-    QHash<QString, Scenario *> m_scenarios;
-    QHash<QString, Scenario *> m_miniScenes;
+    QStringList ban_package;
+    QHash<QString, Scenario *> m_scenarios, m_miniScenes;
     Scenario *m_customScene;
 
     lua_State *lua;
 
-    QHash<QString, QString> luaBasicCard_className2objectName;
-    QHash<QString, const LuaBasicCard *> luaBasicCards;
-    QHash<QString, QString> luaTrickCard_className2objectName;
-    QHash<QString, const LuaTrickCard *> luaTrickCards;
-    QHash<QString, QString> luaWeapon_className2objectName;
-    QHash<QString, const LuaWeapon*> luaWeapons;
-    QHash<QString, QString> luaArmor_className2objectName;
-    QHash<QString, const LuaArmor *> luaArmors;
-    QHash<QString, QString> luaTreasure_className2objectName;
-    QHash<QString, const LuaTreasure *> luaTreasures;
+    //QHash<QString,const Card *> luaBasicCards, luaTrickCards;
+    //QHash<QString,const Card *> luaWeapons, luaArmors ,luaTreasures;
+    //QHash<QString,const Card *> LuaOffensiveHorses, LuaDefensiveHorses;
+    QHash<QString,const Card *> name2cards;
 
     QMultiMap<QString, QString> sp_convert_pairs;
-    QStringList extra_hidden_generals;
-    QStringList removed_hidden_generals;
-    QStringList extra_default_lords;
-    QStringList removed_default_lords;
+    QStringList extra_hidden_generals, removed_hidden_generals;
+    QStringList extra_default_lords, removed_default_lords;
+    QStringList lord_list, ZhinangCards;
+
 #ifdef LOGNETWORK
 signals:
 	void logNetworkMessage(QString);
@@ -206,4 +202,3 @@ static inline QVariant GetConfigFromLuaState(lua_State *L, const char *key)
 extern Engine *Sanguosha;
 
 #endif
-

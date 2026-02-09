@@ -1,5 +1,5 @@
 #include "cardcontainer.h"
-#include "clientplayer.h"
+//#include "clientplayer.h"
 #include "carditem.h"
 #include "engine.h"
 #include "client.h"
@@ -30,19 +30,21 @@ QRectF CardContainer::boundingRect() const
 
 void CardContainer::fillCards(const QList<int> &card_ids, const QList<int> &disabled_ids)
 {
-    QList<CardItem *> card_items;
     if (card_ids.isEmpty() && items.isEmpty())
         return;
-    else if (card_ids.isEmpty() && !items.isEmpty()) {
-        card_items = items;
-        items.clear();
-    } else if (!items.isEmpty()) {
-        retained_stack.push(retained());
-        items_stack.push(items);
-        foreach(CardItem *item, items)
-            item->hide();
-        items.clear();
-    }
+    QList<CardItem *> card_items;
+	if(!items.isEmpty()){
+		if(card_ids.isEmpty()){
+			card_items = items;
+			items.clear();
+		}else{
+			retained_stack.push(retained());
+			items_stack.push(items);
+			foreach(CardItem *item, items)
+				item->hide();
+			items.clear();
+		}
+	}
 
     close_button->hide();
     if (card_items.isEmpty())
@@ -78,14 +80,13 @@ void CardContainer::fillCards(const QList<int> &card_ids, const QList<int> &disa
                 pos.setX(pos.x() + (i - half) * real_skip);
             }
         }
-        CardItem *item = items[i];
-        item->setPos(pos);
-        item->setHomePos(pos);
-        item->setOpacity(1.0);
-        item->setHomeOpacity(1.0);
-        item->setFlag(QGraphicsItem::ItemIsFocusable);
-        if (disabled_ids.contains(item->getCard()->getEffectiveId())) item->setEnabled(false);
-        item->show();
+        items[i]->setPos(pos);
+        items[i]->setHomePos(pos);
+        items[i]->setOpacity(1.0);
+        items[i]->setHomeOpacity(1.0);
+        items[i]->setFlag(QGraphicsItem::ItemIsFocusable);
+        items[i]->setEnabled(!disabled_ids.contains(items[i]->getId()));
+        items[i]->show();
     }
 }
 
@@ -96,27 +97,25 @@ bool CardContainer::_addCardItems(QList<CardItem *> &, const CardsMoveStruct &)
 
 bool CardContainer::retained()
 {
-    return close_button != NULL && close_button->isVisible();
+    return close_button != nullptr && close_button->isVisible();
 }
 
 void CardContainer::clear()
 {
     foreach (CardItem *item, items) {
         item->hide();
-        item = NULL;
         delete item;
     }
-
     items.clear();
-    if (!items_stack.isEmpty()) {
+    if (items_stack.isEmpty()) {
+        close_button->hide();
+        hide();
+    } else {
         items = items_stack.pop();
         bool retained = retained_stack.pop();
         fillCards();
         if (retained && close_button)
             close_button->show();
-    } else {
-        close_button->hide();
-        hide();
     }
 }
 
@@ -128,16 +127,16 @@ void CardContainer::freezeCards(bool is_frozen)
 
 QList<CardItem *> CardContainer::removeCardItems(const QList<int> &card_ids, Player::Place)
 {
-    QList<CardItem *> result;
+    QList<CardItem *> result;/*
     foreach (int card_id, card_ids) {
-        CardItem *to_take = NULL;
+        CardItem *to_take = nullptr;
         foreach (CardItem *item, items) {
-            if (item->getCard()->getId() == card_id) {
+            if (item->getId() == card_id) {
                 to_take = item;
                 break;
             }
         }
-        if (to_take == NULL) continue;
+        if (to_take == nullptr) continue;
 
         to_take->setEnabled(false);
 
@@ -146,11 +145,22 @@ QList<CardItem *> CardContainer::removeCardItems(const QList<int> &card_ids, Pla
         copy->setEnabled(false);
         result.append(copy);
 
-        if (m_currentPlayer) {
-            //to_take->showAvatar(m_currentPlayer->getGeneral());
-            to_take->setFootnote(ClientInstance->getPlayerName(m_currentPlayer->objectName()));
-
-        }
+        if (m_currentPlayer)
+            to_take->setFootnote(m_currentPlayer->getLogName());
+            //to_take->showAvatar(m_currentPlayer->getGeneralName());
+    }*/
+	foreach (CardItem *item, items) {
+        if (card_ids.contains(item->getId())){
+			item->setEnabled(false);
+			CardItem *copy = new CardItem(item->getCard());
+			copy->setPos(mapToScene(item->pos()));
+			copy->setEnabled(false);
+			result.append(copy);
+			if (m_currentPlayer){
+				item->showAvatar(m_currentPlayer->getGeneralName());
+				item->setFootnote(m_currentPlayer->getLogName());
+			}
+		}
     }
     return result;
 }
@@ -159,7 +169,7 @@ int CardContainer::getFirstEnabled() const
 {
     foreach (CardItem *card, items) {
         if (card->isEnabled())
-            return card->getCard()->getId();
+            return card->getId();
     }
     return -1;
 }
@@ -177,8 +187,7 @@ void CardContainer::startGongxin(const QList<int> &enabled_ids)
 {
     if (enabled_ids.isEmpty()) return;
     foreach (CardItem *item, items) {
-        const Card *card = item->getCard();
-        if (card && enabled_ids.contains(card->getEffectiveId()))
+        if (enabled_ids.contains(item->getId()))
             connect(item, SIGNAL(double_clicked()), this, SLOT(gongxinItem()));
         else
             item->setEnabled(false);
@@ -195,7 +204,7 @@ void CardContainer::grabItem()
     CardItem *card_item = qobject_cast<CardItem *>(sender());
     if (card_item && !collidesWithItem(card_item)) {
         card_item->disconnect(this);
-        emit item_chosen(card_item->getCard()->getId());
+        emit item_chosen(card_item->getId());
     }
 }
 
@@ -204,7 +213,7 @@ void CardContainer::chooseItem()
     CardItem *card_item = qobject_cast<CardItem *>(sender());
     if (card_item) {
         card_item->disconnect(this);
-        emit item_chosen(card_item->getCard()->getId());
+        emit item_chosen(card_item->getId());
     }
 }
 
@@ -212,7 +221,7 @@ void CardContainer::gongxinItem()
 {
     CardItem *card_item = qobject_cast<CardItem *>(sender());
     if (card_item) {
-        emit item_gongxined(card_item->getCard()->getId());
+        emit item_gongxined(card_item->getId());
         clear();
     }
 }
@@ -237,64 +246,85 @@ void CloseButton::mouseReleaseEvent(QGraphicsSceneMouseEvent *)
 void CardContainer::view(const ClientPlayer *player)
 {
     QList<int> card_ids;
-    QList<const Card *> cards = player->getHandcards();
-    foreach(const Card *card, cards)
+    foreach(const Card *card, player->getKnownCards())
         card_ids << card->getEffectiveId();
 
     fillCards(card_ids);
 }
 
-GuanxingBox::GuanxingBox()
-    : QSanSelectableItem("image/system/guanxing-box.png", true)
+GuanxingBox::GuanxingBox(const QString &box)
+    : QSanSelectableItem(box, true)
 {
     setFlag(ItemIsFocusable);
     setFlag(ItemIsMovable);
 }
 
-void GuanxingBox::doGuanxing(const QList<int> &card_ids, bool up_only)
+void GuanxingBox::doGuanxing(const QList<int> &card_ids, int type)
 {
     if (card_ids.isEmpty()) {
         clear();
         return;
     }
-
-    this->up_only = up_only;
+    this->type = type;
     up_items.clear();
+    down_items.clear();
 
     foreach (int card_id, card_ids) {
-        CardItem *card_item = new CardItem(Sanguosha->getCard(card_id));
+        const Card*c = Sanguosha->getCard(card_id);
+		CardItem *card_item = new CardItem(c);
         card_item->setAutoBack(false);
         card_item->setFlag(QGraphicsItem::ItemIsFocusable);
+		QStringList footnotes;
+		foreach (const QString &tip, c->getTips()){
+			footnotes << Sanguosha->translate(tip);
+			if(Sanguosha->getGeneral(tip))
+				card_item->showAvatar(tip);
+		}
+		card_item->setFootnote(footnotes.join(","));
+
         connect(card_item, SIGNAL(released()), this, SLOT(adjust()));
 
-        up_items << card_item;
+        if(type!=-1) up_items << card_item;
+		else down_items << card_item;
         card_item->setParentItem(this);
     }
 
     show();
 
-    QPointF source(start_x, start_y1);
-    for (int i = 0; i < up_items.length(); i++) {
-        CardItem *card_item = up_items.at(i);
-        QPointF pos(start_x + i * skip, start_y1);
-        card_item->setPos(source);
-        card_item->setHomePos(pos);
-        card_item->goBack(true);
-    }
+    if(type==-1){
+		QPointF source(start_x, start_y2);
+		for (int i = 0; i < down_items.length(); i++) {
+			CardItem *card_item = down_items.at(i);
+			QPointF pos(start_x + i * skip, start_y2);
+			card_item->setPos(source);
+			card_item->setHomePos(pos);
+			card_item->goBack(true);
+		}
+	}else{
+		QPointF source(start_x, start_y1);
+		for (int i = 0; i < up_items.length(); i++) {
+			CardItem *card_item = up_items.at(i);
+			QPointF pos(start_x + i * skip, start_y1);
+			card_item->setPos(source);
+			card_item->setHomePos(pos);
+			card_item->goBack(true);
+		}
+	}
 }
 
 void GuanxingBox::adjust()
 {
     CardItem *item = qobject_cast<CardItem *>(sender());
-    if (item == NULL) return;
+    if (item == nullptr) return;
 
     up_items.removeOne(item);
     down_items.removeOne(item);
 
-    QList<CardItem *> *items = (up_only || item->y() <= middle_y) ? &up_items : &down_items;
-    int c = (item->x() + item->boundingRect().width() / 2 - start_x) / G_COMMON_LAYOUT.m_cardNormalWidth;
-    c = qBound(0, c, items->length());
-    items->insert(c, item);
+    QList<CardItem *> *items = (item->y()<=middle_y)?&up_items:&down_items;
+	if(type==-1) items = &down_items;
+	else if(type==1) items = &up_items;
+    int n = (item->x() + item->boundingRect().width() / 2 - start_x) / G_COMMON_LAYOUT.m_cardNormalWidth;
+    items->insert(qBound(0, n, items->length()), item);
 
     for (int i = 0; i < up_items.length(); i++) {
         QPointF pos(start_x + i * skip, start_y1);
@@ -326,12 +356,69 @@ void GuanxingBox::reply()
 {
     QList<int> up_cards, down_cards;
     foreach(CardItem *card_item, up_items)
-        up_cards << card_item->getCard()->getId();
+        up_cards << card_item->getId();
 
     foreach(CardItem *card_item, down_items)
-        down_cards << card_item->getCard()->getId();
+        down_cards << card_item->getId();
 
     ClientInstance->onPlayerReplyGuanxing(up_cards, down_cards);
     clear();
+}
+
+GuanxingXBox::GuanxingXBox()
+    : GuanxingBox()
+{
+}
+
+void GuanxingXBox::addBox3(GuanxingBox* box)
+{
+    guanxing_box3 = box;
+}
+
+void GuanxingXBox::addBox7(GuanxingBox* box)
+{
+    guanxing_box7 = box;
+}
+
+void GuanxingXBox::addBox9(GuanxingBox* box)
+{
+    guanxing_box9 = box;
+}
+
+void GuanxingXBox::doGuanxing(const QList<int> &card_ids, int type)
+{
+	n = card_ids.length();
+	if(n<=3){
+		guanxing_box3->doGuanxing(card_ids,type);
+	}else if(n<=5)
+		GuanxingBox::doGuanxing(card_ids,type);
+	else if(n<=7){
+		guanxing_box7->doGuanxing(card_ids,type);
+	}else
+		guanxing_box9->doGuanxing(card_ids,type);
+}
+
+void GuanxingXBox::clear()
+{
+	if(n<=3)
+		guanxing_box3->clear();
+	else if(n<=5)
+		GuanxingBox::clear();
+	else if(n<=7)
+		guanxing_box7->clear();
+	else
+		guanxing_box9->clear();
+}
+
+void GuanxingXBox::reply()
+{
+	if(n<=3)
+		guanxing_box3->reply();
+	else if(n<=5)
+		GuanxingBox::reply();
+	else if(n<=7)
+		guanxing_box7->reply();
+	else
+		guanxing_box9->reply();
 }
 

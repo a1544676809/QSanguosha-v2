@@ -1,9 +1,9 @@
 #include "joy.h"
 #include "engine.h"
-#include "standard-skillcards.h"
-#include "nostalgia.h"
+//#include "standard-generals.h"
+#include "standard-generals.h"
 #include "clientplayer.h"
-#include "util.h"
+//#include "util.h"
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
@@ -18,99 +18,106 @@ Shit::Shit(Suit suit, int number)
     single_target = true;
 }
 
-QString Shit::getSubtype() const{
+QString Shit::getSubtype() const
+{
     return "disgusting_card";
 }
 
-bool Shit::HasShit(const Card *card) {
-    if (card->isVirtualCard()) {
-        QList<int> card_ids = card->getSubcards();
-        foreach(int card_id, card_ids) {
-            const Card *c = Sanguosha->getCard(card_id);
-            if(c->objectName() == "shit")
-                return true;
-        }
-        return false;
-    }
-    return card->objectName() == "shit";
+void Shit::onUse(Room *room, CardUseStruct &use) const
+{
+    if (use.to.isEmpty()) use.to << use.from;
+    BasicCard::onUse(room, use);
+}
+
+bool Shit::isAvailable(const Player *player) const
+{
+    return player->hasFlag("CurrentPlayer")&&!player->isProhibited(player,this)&&BasicCard::isAvailable(player);
+}
+
+void Shit::onEffect(CardEffectStruct &effect) const
+{
+    Room *room = effect.to->getRoom();
+	LogMessage log;
+	log.from = effect.to;
+	log.type = "#ShitDamage";
+	log.card_str = toString();
+	switch (getSuit()) {
+	case Card::Spade:
+		room->sendLog(log);
+		room->damage(DamageStruct(this, effect.to, effect.to, 1, DamageStruct::Thunder));
+		break;
+	case Card::Club:
+		room->sendLog(log);
+		room->damage(DamageStruct(this, effect.to, effect.to));
+		break;
+	case Card::Heart:
+		log.type = "#ShitLostHp";
+		room->sendLog(log);
+		room->loseHp(HpLostStruct(effect.to, 1, "shit", effect.to));
+		break;
+	case Card::Diamond:
+		room->sendLog(log);
+		room->damage(DamageStruct(this, effect.to, effect.to, 1, DamageStruct::Fire));
+		break;
+	default:
+		break;
+	}
 }
 
 class ShitEffect : public TriggerSkill
 {
 public:
-    ShitEffect() : TriggerSkill("shit_effect") {
+    ShitEffect() : TriggerSkill("shit_effect")
+	{
         events << CardsMoveOneTime;
         frequency = Compulsory;
         global = true;
     }
 
-    bool trigger(TriggerEvent , Room *room, ServerPlayer *player, QVariant &data) const {
-
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+	{
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (!move.from)
-            return false;
-        if (move.from->objectName() != player->objectName())
-            return false;
-        if (move.to_place == Player::PlaceTable || move.to_place == Player::DiscardPile) {
-
-            QList<Card *> shits;
-            for (int index = 0; index < move.card_ids.length(); index++) {
-                Card *shit = Sanguosha->getCard(move.card_ids.at(index));
-                if (shit->isKindOf("Shit")) {
-                    if (move.from_places.at(index) == Player::PlaceHand)
-                        shits.append(shit);
-                }
-            }
-            if (shits.isEmpty())
-                return false;
-
-            foreach(Card *shit, shits) {
-                LogMessage log;
-                log.card_str = shit->toString();
-                log.from = player;
-
-                switch (shit->getSuit()) {
-
-                case Card::Spade:
-                    log.type = "$ShitLostHp";
-                    room->sendLog(log);
-                    room->loseHp(player);
-                    room->loseHp(HpLostStruct(player, 1, "shit", player));
-                    break;
-
-                case Card::Heart:
-                    log.type = "$ShitDamage";
-                    room->sendLog(log);
-                    room->damage(DamageStruct(shit, player, player, 1, DamageStruct::Fire));
-                    break;
-
-                case Card::Club:
-                    log.type = "$ShitDamage";
-                    room->sendLog(log);
-                    room->damage(DamageStruct(shit, player, player, 1, DamageStruct::Thunder));
-                    break;
-
-                case Card::Diamond:
-                    log.type = "$ShitDamage";
-                    room->sendLog(log);
-                    room->damage(DamageStruct(shit, player, player));
-                    break;
-
-                default:
-                    break;
-                }
-
-                if (player->isDead())
-                    break;
+        if(move.from==player&&move.from_places.contains(Player::PlaceHand)
+			&&(move.to_place==Player::PlaceTable||move.to_place==Player::DiscardPile)) {
+            for (int i = 0; i < move.card_ids.length(); i++) {
+                if(move.from_places.at(i)!=Player::PlaceHand) continue;
+				const Card*shit = Sanguosha->getCard(move.card_ids.at(i));
+                if (shit->isKindOf("Shit")&&player->isAlive()){
+					room->useCard(CardUseStruct(shit,player));/*
+					LogMessage log;
+					log.from = player;
+					log.type = "#ShitDamage";
+					log.card_str = shit->toString();
+					switch (shit->getSuit()) {
+					case Card::Spade:
+						log.type = "#ShitLostHp";
+						room->sendLog(log);
+						room->loseHp(HpLostStruct(player, 1, "shit", player));
+						break;
+					case Card::Heart:
+						room->sendLog(log);
+						room->damage(DamageStruct(shit, player, player, 1, DamageStruct::Fire));
+						break;
+					case Card::Club:
+						room->sendLog(log);
+						room->damage(DamageStruct(shit, player, player, 1, DamageStruct::Thunder));
+						break;
+					case Card::Diamond:
+						room->sendLog(log);
+						room->damage(DamageStruct(shit, player, player));
+						break;
+					default:
+						break;
+					}*/
+				}
             }
         }
         return false;
     }
 
-    bool triggerable(Player *target) const {
-        if (target)
-            return target->getPhase() != Player::NotActive;
-        return false;
+    bool triggerable(Player *target) const
+	{
+        return target&&target->hasFlag("CurrentPlayer");
     }
 
     int getPriority(TriggerEvent) const
@@ -133,43 +140,32 @@ Deluge::Deluge(Card::Suit suit, int number)
 
 void Deluge::takeEffect(ServerPlayer *target) const
 {
-    QList<const Card *> cards = target->getCards("he");
+	QList<const Card *> cards = target->getCards("he");
 
-    Room *room = target->getRoom();
-    int n = qMin(cards.length(), target->aliveCount());
-    if (n == 0)
-        return;
+	int n = qMin(cards.length(), target->aliveCount());
+	if (n < 1) return;
 
-    qShuffle(cards);
-    cards = cards.mid(0, n);
+	qShuffle(cards);
+	QList<int> card_ids;
+	Room *room = target->getRoom();
+	foreach (const Card *card, cards.mid(0, n))
+		card_ids << card->getId();
+	room->moveCardsAtomic(CardsMoveStruct(card_ids,nullptr,Player::PlaceTable,CardMoveReason()),true);
 
-    QList<int> card_ids;
-    foreach (const Card *card, cards) {
-        card_ids << card->getEffectiveId();
-        room->throwCard(card, NULL);
-    }
-
-    room->fillAG(card_ids);
-
-    QList<ServerPlayer *> players = room->getAllPlayers();
-    players.removeAll(target);
-    players << target;
-    players = players.mid(0, n);
-    foreach (ServerPlayer *player, players) {
-        if (player->isAlive()) {
-            int card_id = room->askForAG(player, card_ids, false, "deluge");
-            card_ids.removeOne(card_id);
-
-            room->takeAG(player, card_id, false);
-            
-            room->moveCardTo(Sanguosha->getCard(card_id), player, Player::PlaceHand, true);
-        }
-    }
-
-    foreach(int card_id, card_ids)
-        room->takeAG(NULL, card_id, false);
-
-    room->clearAG();
+	QList<ServerPlayer *> players = room->getOtherPlayers(target);
+	players << target;
+	room->fillAG(card_ids);
+	foreach (ServerPlayer *p, players) {
+		if (p->isAlive()) {
+			room->getThread()->delay();
+			int id = room->askForAG(p, card_ids, false, "deluge");
+			room->takeAG(p, id);
+			card_ids.removeOne(id);
+			if(card_ids.isEmpty()) break;
+		}
+	}
+	room->clearAG();
+	room->throwCard(card_ids,"deluge",nullptr);
 }
 
 // -----------  Typhoon -----------------
@@ -187,14 +183,10 @@ Typhoon::Typhoon(Card::Suit suit, int number)
 void Typhoon::takeEffect(ServerPlayer *target) const
 {
     Room *room = target->getRoom();
-    QList<ServerPlayer *> players = room->getAllPlayers();
-    foreach (ServerPlayer *player, players) {
-        if (target->distanceTo(player) == 1) {
-            int discard_num = qMin(6, player->getHandcardNum());
-            if (discard_num != 0) {
-                room->askForDiscard(player, objectName(), discard_num, discard_num);
-            }
-
+    foreach (ServerPlayer *p, room->getAllPlayers()) {
+        if (target->distanceTo(p) == 1) {
+            int n = qMin(6, p->getHandcardNum());
+            if (n > 0) room->askForDiscard(p, objectName(), n, n);
             room->getThread()->delay();
         }
     }
@@ -215,14 +207,9 @@ Earthquake::Earthquake(Card::Suit suit, int number)
 void Earthquake::takeEffect(ServerPlayer *target) const
 {
     Room *room = target->getRoom();
-    QList<ServerPlayer *> players = room->getAllPlayers();
-    foreach (ServerPlayer *player, players) {
-        bool plus1Horse = (player->getOffensiveHorse() != NULL);
-        int distance = 2 - target->distanceTo(player, plus1Horse ? -1 : 0); // ignore plus 1 horse
-        if (distance <= 1) {
-            if (!player->getEquips().isEmpty())
-                player->throwAllEquips();
-
+    foreach (ServerPlayer *p, room->getAllPlayers()) {
+        if (2 - target->distanceTo(p, p->getOffensiveHorse() ? -1 : 0) <= 1) {// ignore plus 1 horse
+            p->throwAllEquips(objectName());
             room->getThread()->delay();
         }
     }
@@ -252,13 +239,9 @@ void Volcano::takeEffect(ServerPlayer *target) const
     damage.nature = DamageStruct::Fire;
     room->damage(damage);
 
-    QList<ServerPlayer *> players = room->getAllPlayers();
-    players.removeAll(target);
-
-    foreach (ServerPlayer *player, players) {
-        bool plus1Horse = (player->getOffensiveHorse() != NULL);
-        int distance = target->distanceTo(player, plus1Horse ? -1 : 0); // ignore plus 1 horse
-        if (distance == 1) {
+    foreach (ServerPlayer *player, room->getOtherPlayers(target)) {
+        bool plus1Horse = (player->getOffensiveHorse() != nullptr);
+        if (target->distanceTo(player, plus1Horse ? -1 : 0) == 1) {// ignore plus 1 horse
             DamageStruct damage;
             damage.card = this;
             damage.damage = 1;
@@ -283,26 +266,24 @@ MudSlide::MudSlide(Card::Suit suit, int number)
 
 void MudSlide::takeEffect(ServerPlayer *target) const
 {
-    Room *room = target->getRoom();
-    QList<ServerPlayer *> players = room->getAllPlayers();
     int to_destroy = 4;
-    foreach (ServerPlayer *player, players) {
+    Room *room = target->getRoom();
+    foreach (ServerPlayer *player, room->getAllPlayers()) {
         QList<const Card *> equips = player->getEquips();
+		room->getThread()->delay();
         if (equips.isEmpty()) {
             DamageStruct damage;
             damage.card = this;
             damage.to = player;
             room->damage(damage);
         } else {
-            int n = qMin(equips.length(), to_destroy);
-            for (int i = 0; i < n; i++) {
-                CardMoveReason reason(CardMoveReason::S_REASON_DISCARD, QString(), QString(), "mudslide");
-                room->throwCard(equips.at(i), reason, player);
+			foreach (const Card *e, equips) {
+                CardMoveReason reason(CardMoveReason::S_REASON_DISCARD, player->objectName(), "mudslide", "");
+                room->throwCard(e, reason, player);
+				to_destroy--;
+				if (to_destroy<=0) return;
+				room->getThread()->delay();
             }
-
-            to_destroy -= n;
-            if (to_destroy == 0)
-                break;
         }
     }
 }
@@ -316,29 +297,25 @@ public:
         global = true;
     }
 
-    bool triggerable(const ServerPlayer *target) const
-    {
-        return target != NULL;
-    }
-
     bool trigger(TriggerEvent, Room* room, ServerPlayer *player, QVariant &data) const
     {
-        CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->isKindOf("Peach")) {
-            QList<ServerPlayer *> players = room->getOtherPlayers(player);
-
-            foreach (ServerPlayer *p, players) {
-                if (p->getOffensiveHorse() != NULL && p->getOffensiveHorse()->isKindOf("Monkey") && p->getMark("Equips_Nullified_to_Yourself") == 0 &&
-                    p->askForSkillInvoke("grab_peach", data)) {
-                    room->throwCard(p->getOffensiveHorse(), p);
-                    p->obtainCard(use.card);
-
-                    use.to.clear();
-                    data = QVariant::fromValue(use);
-                }
-            }
+		CardUseStruct use = data.value<CardUseStruct>();
+		if (use.card->isKindOf("Peach")) {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->getOffensiveHorse() && p->getOffensiveHorse()->isKindOf("Monkey")
+					&& p->getMark("Equips_Nullified") < 1 && p->askForSkillInvoke("grab_peach", data)) {
+					use.to.clear();
+					data = QVariant::fromValue(use);
+					room->throwCard(p->getOffensiveHorse(), "grab_peach", p);
+					p->obtainCard(use.card);
+				}
+			}
+		}
+        if (player->getPhase()==Player::Play&&use.card->getTypeId()>0) {
+            player->addMark("yongjue-PlayClear");
+            if (use.card->isKindOf("Slash")&&player->getMark("yongjue-PlayClear")==1)
+                room->setCardFlag(use.card,"yongjueBf"+player->objectName());
         }
-
         return false;
     }
 };
@@ -348,7 +325,6 @@ Monkey::Monkey(Card::Suit suit, int number)
 {
     setObjectName("monkey");
 }
-
 
 class GaleShellSkill : public ArmorSkill
 {
@@ -400,7 +376,6 @@ class FiveLinesVS : public ViewAsSkill
 public:
     FiveLinesVS() : ViewAsSkill("five_lines")
     {
-        //response_or_use = true;
     }
 
     bool isResponseOrUse() const
@@ -410,124 +385,66 @@ public:
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const
     {
-        const Card *armor = Self->getArmor();
-        if (armor != NULL) {
-            if (to_select->getId() == armor->getId())
-                return false;
-        }
-
+        if (to_select->isEquipped()&&to_select->objectName()==objectName())
+			return false;
         int hp = Self->getHp();
-        if (hp <= 0)
-            hp = 1;
-        else if (hp > 5)
-            hp = 5;
-
-        switch (hp) {
-        case 1: {
+		if(hp<=1){
             const ViewAsSkill *rende = Sanguosha->getViewAsSkill("nosrende");
-            return rende != NULL && rende->viewFilter(selected, to_select);
-            break;
-        }
-        case 2:
-            return false; // Trigger Skill
-            break;
-        case 3: {
+            return rende && rende->viewFilter(selected, to_select);
+		}else if(hp==2){ // Trigger Skill
+		}else if(hp==3){
             const ViewAsSkill *jieyin = Sanguosha->getViewAsSkill("jieyin");
-            return jieyin != NULL && jieyin->viewFilter(selected, to_select);
-            break;
-        }
-        case 4:
+            return jieyin && jieyin->viewFilter(selected, to_select);
+		}else if(hp==4){
             return selected.isEmpty() && to_select->getSuit() == Card::Diamond;
-            break;
-        case 5:
-            return false;
-            break;
-        }
-
+		}
         return false;
     }
 
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         int hp = Self->getHp();
-        if (hp <= 0)
-            hp = 1;
-        else if (hp > 5)
-            hp = 5;
-
-        switch (hp) {
-        case 1:
+        if (hp <= 1){
             if (cards.length() > 0) {
                 NosRendeCard *rd = new NosRendeCard;
                 rd->addSubcards(cards);
                 return rd;
             }
-            return NULL;
-            break;
-        case 2:
-            return NULL; // Trigger Skill
-            break;
-        case 3:
+		}else if(hp==2){
+		}else if(hp==3){
             if (cards.length() == 2) {
                 JieyinCard *jy = new JieyinCard;
                 jy->addSubcards(cards);
                 return jy;
             }
-            return NULL;
-            break;
-        case 4:
+		}else if(hp==4){
             if (cards.length() == 1) {
                 Indulgence *indulgence = new Indulgence(cards.first()->getSuit(), cards.first()->getNumber());
-                indulgence->addSubcard(cards.first());
                 indulgence->setSkillName("nosguose");
+                indulgence->addSubcards(cards);
                 return indulgence;
             }
-            return NULL;
-            break;
-        case 5:
-            if (cards.isEmpty()) {
-                NosKurouCard *kr = new NosKurouCard;
-                return kr;
-            }
-            return NULL;
-            break;
-        }
-
-        return NULL;
+		}else
+			return new NosKurouCard;
+        return nullptr;
     }
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        int hp = Self->getHp();
-        if (hp <= 0)
-            hp = 1;
-        else if (hp > 5)
-            hp = 5;
-
-        switch (hp) {
-        case 1: {
+        int hp = player->getHp();
+        if (hp <= 1){
             const ViewAsSkill *rende = Sanguosha->getViewAsSkill("nosrende");
-            return rende != NULL && rende->isEnabledAtPlay(player);
-            break;
-        }
-        case 2:
-            return false; // Trigger Skill
-            break;
-        case 3: {
+            return rende && rende->isEnabledAtPlay(player);
+		}else if(hp==2){
+		}else if(hp==3){
             const ViewAsSkill *jieyin = Sanguosha->getViewAsSkill("jieyin");
-            return jieyin != NULL && jieyin->isEnabledAtPlay(player);
-            break;
-        }
-        case 4:
+            return jieyin && jieyin->isEnabledAtPlay(player);
+		}else if(hp==4){
             return true;
-            break;
-        case 5: {
+		}else{
             const ViewAsSkill *kurou = Sanguosha->getViewAsSkill("noskurou");
-            return kurou != NULL && kurou->isEnabledAtPlay(player);
-            break;
-        }
-        }
-
+            return kurou && kurou->isEnabledAtPlay(player);
+		}
         return false;
     }
 };
@@ -548,10 +465,8 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        CardUseStruct use = data.value<CardUseStruct>();
         const TriggerSkill *jz = Sanguosha->getTriggerSkill("jizhi");
-        if (use.card != NULL && use.card->isKindOf("TrickCard") && jz != NULL)
-            return jz->trigger(triggerEvent, room, player, data);
+        if (jz) return jz->trigger(triggerEvent, room, player, data);
 
         return false;
     }
@@ -565,13 +480,8 @@ FiveLines::FiveLines(Card::Suit suit, int number)
 
 void FiveLines::onInstall(ServerPlayer *player) const
 {
-    QList<const TriggerSkill *> skills;
-    skills << Sanguosha->getTriggerSkill("nosrende");
-
-    foreach (const TriggerSkill *s, skills) {
-        if (s != NULL)
-            player->getRoom()->getThread()->addTriggerSkill(s);
-    }
+    const TriggerSkill *rd = Sanguosha->getTriggerSkill("nosrende");
+    if (rd) player->getRoom()->getThread()->addTriggerSkill(rd);
 
     Armor::onInstall(player);
 }
@@ -638,11 +548,11 @@ public:
             room->setTag("YxSwordData", _data);
             ServerPlayer *target = room->askForPlayerChosen(player, players, objectName(), "@yxsword-select", true, true);
             room->removeTag("YxSwordData");
-            if (target != NULL) {
+            if (target != nullptr) {
                 damage.from = target;
                 data = QVariant::fromValue(damage);
                 room->moveCardTo(player->getWeapon(), player, target, Player::PlaceHand,
-                    CardMoveReason(CardMoveReason::S_REASON_TRANSFER, player->objectName(), objectName(), QString()));
+                    CardMoveReason(CardMoveReason::S_REASON_TRANSFER, player->objectName(), objectName(), ""));
             }
         }
         return damage.to->isDead();

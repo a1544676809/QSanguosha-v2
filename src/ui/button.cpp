@@ -1,5 +1,5 @@
 #include "button.h"
-#include "audio.h"
+//#include "audio.h"
 #include "engine.h"
 #include "settings.h"
 
@@ -46,7 +46,7 @@ void Button::init()
 
     title_item->setGraphicsEffect(de);
 
-    QImage bgimg("image/system/button/button.png");
+    static QImage bgimg("image/system/button/button.png");
 
     qreal pad = 10;
 
@@ -73,7 +73,6 @@ void Button::init()
                 y = pad + (y - pad) * yc;
             else if (y >= (th - pad))
                 y = h - (th - y);
-
 
             QRgb rgb = bgimg.pixel(x, y);
             outimg.setPixel(i, j, rgb);

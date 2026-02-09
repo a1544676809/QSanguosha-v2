@@ -4,19 +4,19 @@
 #include "settings.h"
 #include "banpair.h"
 #include "server.h"
-#include "audio.h"
-#include "serverplayer.h"
+//#include "serverplayer.h"
 #include "engine.h"
 
-#if defined(WIN32) && defined(VS2010)
+#ifdef ANDROID
+#include "android_assets.h"
+#endif
+
+#if defined(WIN32) && defined(VS2013)
 #include "breakpad/client/windows/handler/exception_handler.h"
 
 using namespace google_breakpad;
 
-static bool callback(const wchar_t *dump_path, const wchar_t *id,
-    void *, EXCEPTION_POINTERS *,
-    MDRawAssertionInfo *,
-    bool succeeded) {
+static bool callback(const wchar_t *dump_path, const wchar_t *id, void *, EXCEPTION_POINTERS *, MDRawAssertionInfo *, bool succeeded){
     if (succeeded)
         qWarning("Dump file created in %s, dump guid is %ws\n", dump_path, id);
     else
@@ -25,21 +25,22 @@ static bool callback(const wchar_t *dump_path, const wchar_t *id,
 }
 
 int main(int argc, char *argv[]) {
-    ExceptionHandler eh(L"./dmp", NULL, callback, NULL,
-        ExceptionHandler::HANDLER_ALL);
+    ExceptionHandler eh(L"./dmp", nullptr, callback, nullptr, ExceptionHandler::HANDLER_ALL);
 #else
 int main(int argc, char *argv[])
 {
 #endif
-    if (argc > 1 && strcmp(argv[1], "-server") == 0) {
+#ifdef ANDROID
+	AndroidAssets::copyAssetsToWritableLocation();
+#endif
+    if (argc > 1 && strcmp(argv[1], "-server") == 0)
         new QCoreApplication(argc, argv);
-    } else if (argc > 1 && strcmp(argv[1], "-manual") == 0) {
+    else if (argc > 1 && strcmp(argv[1], "-manual") == 0) {
         new QCoreApplication(argc, argv);
         Sanguosha = new Engine(true);
         return 0;
-    } else {
+    } else
         new QApplication(argc, argv);
-    }
 
     QCoreApplication::addLibraryPath(QCoreApplication::applicationDirPath() + "/plugins");
 
@@ -50,12 +51,11 @@ int main(int argc, char *argv[])
 #endif
 
 #ifdef Q_OS_LINUX
-    QDir dir(QString("lua"));
-    if (dir.exists() && (dir.exists(QString("config.lua")))) {
+    QDir dir("lua");
+    if (dir.exists() && (dir.exists("config.lua"))) {
         // things look good and use current dir
-    } else {
+    } else
         QDir::setCurrent(qApp->applicationFilePath().replace("games", "share"));
-    }
 #endif
 
     // initialize random seed for later use
@@ -93,14 +93,18 @@ int main(int argc, char *argv[])
         qApp->setStyleSheet(stream.readAll());
     }
 
-#ifdef AUDIO_SUPPORT
-    Audio::init();
-#endif
-
     MainWindow *main_window = new MainWindow;
-
     Sanguosha->setParent(main_window);
     main_window->show();
+
+#ifdef AUDIO_SUPPORT
+    Audio::init();
+	Config.FrontBGMVolume = Config.value("FrontBGMVolume", 1.0f).toFloat();
+	if (Config.FrontBGMVolume>0&&QFile::exists("audio/system/BGM/front-bgm.ogg")){
+		Audio::playBGM("audio/system/BGM/front-bgm.ogg");
+		Audio::setBGMVolume(Config.FrontBGMVolume);
+	}
+#endif
 
     foreach (QString arg, qApp->arguments()) {
         if (arg.startsWith("-connect:")) {
@@ -115,4 +119,3 @@ int main(int argc, char *argv[])
 
     return qApp->exec();
 }
-

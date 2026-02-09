@@ -1,7 +1,7 @@
 #include "distanceviewdialog.h"
 
-#include "client.h"
-#include "clientplayer.h"
+//#include "client.h"
+//#include "clientplayer.h"
 #include "engine.h"
 #include "roomscene.h"
 
@@ -25,22 +25,16 @@ public:
         min = new QLineEdit;
         in_attack = new QLineEdit;
 
-        QList<const DistanceSkill *> skills = Sanguosha->getDistanceSkills();
-        foreach (const DistanceSkill *skill, skills) {
-            bool show_skill = false;
+        foreach (const DistanceSkill *skill, Sanguosha->getDistanceSkills()) {
             foreach (const ClientPlayer *p, ClientInstance->getPlayers()) {
-                if (p->hasSkill(skill, true)) {
-                    show_skill = true;
+                if (p->hasSkill(skill->objectName(), true)) {
+					QLineEdit *distance_edit = new QLineEdit;
+					distance_edit->setObjectName(skill->objectName());
+					distance_edit->setReadOnly(true);
+					distance_edits << distance_edit;
                     break;
                 }
             }
-            if (!show_skill) continue;
-
-            QLineEdit *distance_edit = new QLineEdit;
-            distance_edit->setObjectName(skill->objectName());
-            distance_edit->setReadOnly(true);
-
-            distance_edits << distance_edit;
         }
 
         final = new QLineEdit;
@@ -86,11 +80,9 @@ DistanceViewDialog::DistanceViewDialog(QWidget *parent)
     foreach(QLineEdit *edit, ui->distance_edits) {
         QString skill_name = edit->objectName();
 
-        const Skill *skill = Sanguosha->getSkill(edit->objectName());
-        if (Sanguosha->translate(skill->objectName()).startsWith("#")) {
-            const Skill *main_skill = Sanguosha->getMainSkill(skill->objectName());
-            if (main_skill)
-                skill_name = main_skill->objectName();
+        if (Sanguosha->translate(skill_name).startsWith("#")) {
+            const Skill *main_skill = Sanguosha->getMainSkill(skill_name);
+            if (main_skill) skill_name = main_skill->objectName();
         }
         box_layout->addRow(Sanguosha->translate(skill_name), edit);
     }
@@ -151,7 +143,7 @@ void DistanceViewDialog::showDistance()
         else if (correct < 0)
             edit->setText(QString::number(correct));
         else
-            edit->setText(QString());
+            edit->setText("");
     }
 
     ui->in_attack->setText(from->inMyAttackRange(to) ? tr("Yes") : tr("No"));

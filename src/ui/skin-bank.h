@@ -3,7 +3,7 @@
 
 #define QSAN_UI_LIBRARY_AVAILABLE
 
-#include "card.h"
+//#include "card.h"
 #include "qsanbutton.h"
 #include "util.h"
 
@@ -65,7 +65,7 @@ public:
     static const char *S_SKIN_KEY_DEFAULT_SECOND;
     bool load(const QString &layoutConfigFileName, const QString &imageConfigFileName,
         const QString &audioConfigFileName, const QString &animationConfigFileName);
-    QPixmap getPixmap(const QString &key, const QString &arg = QString(), bool cache = false) const;
+    QPixmap getPixmap(const QString &key, const QString &arg = "", bool cache = false) const;
     QPixmap getPixmapFileName(const QString &key) const;
     QPixmap getPixmapFromFileName(const QString &fileName, bool cache = false) const;
     QStringList getAudioFileNames(const QString &key) const;
@@ -78,15 +78,32 @@ protected:
     virtual bool _loadImageConfig(const QVariant &config);
     virtual bool _loadAnimationConfig(const QVariant &config) = 0;
     QString _readConfig(const QVariant &dictionary, const QString &key,
-        const QString &defaultValue = QString()) const;
+        const QString &defaultValue = "") const;
     QString _readImageConfig(const QString &key, QRect &clipRegion, bool &clipping,
         QSize &newScale, bool &scaled,
-        const QString &defaultValue = QString()) const;
+        const QString &defaultValue = "") const;
 
     JsonObject _m_imageConfig;
     JsonObject _m_audioConfig;
     JsonObject _m_animationConfig;
 };
+
+/*#include <QGraphicsProxyWidget>
+class GraphicsWidgetHoverItem : public QGraphicsProxyWidget
+{
+    Q_OBJECT
+
+public:
+    explicit GraphicsWidgetHoverItem(QGraphicsItem *parent = 0);
+
+protected:
+    virtual void hoverEnterEvent(QGraphicsSceneHoverEvent *);
+    virtual void hoverLeaveEvent(QGraphicsSceneHoverEvent *);
+
+signals:
+    void hover_enter();
+    void hover_leave();
+};*/
 
 class QSanRoomSkin : public IQSanComponentSkin
 {
@@ -135,6 +152,9 @@ public:
 
         AnchoredRect m_markTextArea;
         QPoint m_roleComboBoxPos;
+
+        QPoint m_changePrimaryHeroSkinBtnPos;
+        QPoint m_changeSecondaryHeroSkinBtnPos;
 
         // photo area
         QRect m_avatarArea;

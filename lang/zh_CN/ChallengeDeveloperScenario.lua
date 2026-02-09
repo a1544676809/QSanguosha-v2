@@ -138,7 +138,7 @@ return {
 	["dev_nvshen"] = "女神",
 	[":dev_nvshen"] = "当你受到1点伤害后，你可以将一名体力值大于1的角色的1点体力转化为1点护甲；你造成的伤害无视护甲。",
 	["@dev_nvshen-invoke"] = "你可以将一名体力值大于1的角色的1点体力转化为1点护甲",
-	["#DevNvshenIgnore"] = "%from 的“%arg”被触发，无视了 %to 的 %arg2 点护甲",
+	["#DevNvshenIgnore"] = "%from 的“%arg”触发，无视了 %to 的 %arg2 点护甲",
 	
 	["dev_fsu"] = "Fsu0413",
 	["&dev_fsu"] = "Fs",
@@ -146,7 +146,7 @@ return {
 	["dev_gepi"] = "嗝屁",
 	[":dev_gepi"] = "其他角色的准备阶段开始时，你可以令其弃置你的一张牌，若如此做，你令其一个技能（主公技、觉醒技除外）于此回合内无效。"..
 				"若以此法无效的技能的描述中不含有“出牌阶段”或不能无效技能，其摸三张牌。",
-				
+	
 	["dev_hmqgg"] = "hmqgg",  --技能来源于萌战MOD
 	["&dev_hmqgg"] = "老A",
 	["designer:dev_hmqgg"] = "hmqgg",
@@ -191,7 +191,7 @@ return {
 	[":dev_qiliao"] = "结束阶段开始时，若弃牌堆里有点数为X的整数倍的牌（X为你的体力值且至少为1），你可以令一名其他角色摸一张牌，然后你可以令其回复1点体力，若如此做，你下一次的回复效果无效。",
 	["@dev_qiliao-invoke"] = "你可以发动“弃疗”",
 	["dev_qiliao:recover"] = "你是否令 %src 回复1点体力？",
-	["#DevQiliaoEffect"] = "%from 的“%arg”效果被触发，%arg2 点回复效果无效",
+	["#DevQiliaoEffect"] = "%from 的“%arg”触发，%arg2 点回复效果无效",
 	
 	["dev_tan"] = "任意角的正切",  --技能来源于脑洞包
 	["&dev_tan"] = "任意正切",
@@ -206,7 +206,7 @@ return {
 	["dev_geili"] = "给力",
 	[":dev_geili"] = "当你回复体力后，你获得一枚“制图”标记。一名角色的回合开始时，你可以弃置一枚“制图”标记，令其本回合的回复效果改为造成等量伤害。",
 	["dev_geili_zhitu"] = "制图",
-	["#DevGeiliEffect"] = "%from 的“%arg”效果被触发，回复效果改为造成伤害",
+	["#DevGeiliEffect"] = "%from 的“%arg”触发，回复效果改为造成伤害",
 	
 	["dev_jiaqi"] = "陈家祺大同中心",
 	["&dev_jiaqi"] = "家祺",
@@ -214,8 +214,8 @@ return {
 	["dev_jiangyou"] = "酱油",
 	[":dev_jiangyou"] = "锁定技，游戏开始时，你休眠。所有角色累计使用X张锦囊牌后，若你：处于休眠状态，将你唤醒（X为5）；不处于休眠状态，你休眠（X为10）。" ..
 						"当一名开发组角色死亡时，若存活角色数为2，将你唤醒且你失去此技能。",
-	["#DevJiangyouEnterXiumian"] = "%from 的“%arg”被触发，进入休眠",
-	["#DevJiangyouExitXiumian"] = "%from 的“%arg”被触发，脱离休眠被唤醒",
+	["#DevJiangyouEnterXiumian"] = "%from 的“%arg”触发，进入休眠",
+	["#DevJiangyouExitXiumian"] = "%from 的“%arg”触发，脱离休眠被唤醒",
 	["dev_jiangyou_enter_xiumian"] = "进入休眠",
 	["dev_jiangyou_exit_xiumian"] = "脱离休眠",
 	["dev_heti"] = "合体",
@@ -241,4 +241,20 @@ return {
 	["dev_jiaohua"] = "饺猾",
 	[":dev_jiaohua"] = "当你成为【杀】的目标后，你可以将一张与装备区内的牌花色相同的手牌当【杀】使用，若如此做，移除此【杀】的所有目标。",
 	["@dev_jiaohua"] = "你可以将一张与装备区内的牌花色相同的手牌当【杀】使用",
+
+	["dev_ysister"] = "你妹大神",  --技能来源于开发组包
+	["&dev_ysister"] = "你妹",
+	["#dev_ysister"] = "神渣渣",
+	["dev_douzha"] = "渣渣",
+	[":dev_douzha"] = "锁定技，每当一名其他角色武将牌翻面时，你摸一张牌并将武将牌翻面。",
+	["dev_koujiao"] = "抠脚",
+	[":dev_koujiao"] = "其他角色回合开始时，可以令你摸一张牌。",
+
+	["dev_luaxs"] = "lua学生",  --技能来源于lua学生的群友包
+	["designer:dev_luaxs"] = "lua学生",
+	["dev_tumou"] = "图谋",
+	[":dev_tumou"] = "若你本回合未造成过伤害，你可以将一张基本牌当做你本回合未使用过的非延时锦囊牌使用。",
+	["dev_jiying"] = "机应",
+	[":dev_jiying"] = "当你使用/打出牌响应其他角色的牌或其他角色使用/打出牌响应你的牌时，你可以摸一张牌。",
+
 }

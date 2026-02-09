@@ -1,15 +1,15 @@
 #include "record-analysis.h"
-#include "recorder.h"
+//#include "recorder.h"
 #include "settings.h"
 #include "engine.h"
-#include "package.h"
-#include "util.h"
+//#include "package.h"
+//#include "util.h"
 #include "client.h"
 
 #include "json.h"
 
 using namespace QSanProtocol;
-RecAnalysis::RecAnalysis(QString dir) : m_recordPlayers(0), m_currentPlayer(NULL)
+RecAnalysis::RecAnalysis(QString dir) : m_recordPlayers(0), m_currentPlayer(nullptr)
 {
     initialize(dir);
 }
@@ -50,7 +50,7 @@ void RecAnalysis::initialize(QString dir)
             const QVariant &body = packet.getMessageBody();
             if (JsonUtils::isString(body)) {
                 QString l = body.toString();
-                QRegExp rx("(.*):(@?\\w+):(\\d+):(\\d+):([+\\w-]*):([RCFSTBHAMN123a-r]*)(\\s+)?");
+                static QRegExp rx("(.*):(@?\\w+):(\\d+):(\\d+):([+\\w-]*):([RCFSTBHAMN123a-r]*)(\\s+)?");
                 if (!rx.exactMatch(l))
                     continue;
 
@@ -60,7 +60,7 @@ void RecAnalysis::initialize(QString dir)
                 QStringList ban_packages = texts.at(5).split("+");
                 foreach (const Package *package, Sanguosha->getPackages()) {
                     if (!ban_packages.contains(package->objectName())
-                        && Sanguosha->getScenario(package->objectName()) == NULL)
+                        && Sanguosha->getScenario(package->objectName()) == nullptr)
                         m_recordPackages << Sanguosha->translate(package->objectName());
                 }
 
@@ -119,7 +119,7 @@ void RecAnalysis::initialize(QString dir)
                 }
             } else {
                 PlayerRecordStruct *record = getPlayer(who);
-                if (record == NULL)
+                if (record == nullptr)
                     continue;
 
                 if (self_info.at(1) == "general") {
@@ -136,7 +136,7 @@ void RecAnalysis::initialize(QString dir)
 
         if (packet.getCommandType() == S_COMMAND_SET_MARK) {
             JsonArray args = packet.getMessageBody().value<JsonArray>();
-            if (args.size() != 3)
+            if (args.size() < 3)
                 continue;
 
             QString who = args.at(0).toString();
@@ -169,16 +169,12 @@ void RecAnalysis::initialize(QString dir)
 
         if (packet.getCommandType() == S_COMMAND_CHANGE_HP) {
             JsonArray change = packet.getMessageBody().value<JsonArray>();
-            if (change.size() != 3 || !JsonUtils::isString(change[0])
+            if (change.size() < 3 || !JsonUtils::isString(change[0])
                 || !JsonUtils::isNumber(change[1]) || !JsonUtils::isNumber(change[2]))
                 continue;
 
             QString name = change[0].toString();
             int hp_change = change[1].toInt();
-
-            /*int nature_index = change[2].toInt();
-            DamageStruct::Nature nature = DamageStruct::Normal;
-            if (nature_index > 0) nature = (DamageStruct::Nature)nature_index;*/
 
             if (hp_change > 0)
                 getPlayer(name)->m_recover += hp_change;
@@ -188,7 +184,7 @@ void RecAnalysis::initialize(QString dir)
 
         if (packet.getCommandType() == S_COMMAND_LOG_SKILL) {
             QStringList log;
-            if (!JsonUtils::tryParse(packet.getMessageBody(), log) || log.size() != 9)
+            if (!JsonUtils::tryParse(packet.getMessageBody(), log) || log.size() < 9)
                 continue;
 
             const QString &type = log.at(0);
@@ -253,7 +249,7 @@ PlayerRecordStruct *RecAnalysis::getPlayerRecord(const Player *player) const
     if (m_recordMap.keys().contains(player->objectName()))
         return m_recordMap[player->objectName()];
     else
-        return NULL;
+        return nullptr;
 }
 
 QMap<QString, PlayerRecordStruct *> RecAnalysis::getRecordMap() const
@@ -304,10 +300,8 @@ PlayerRecordStruct *RecAnalysis::getPlayer(QString object_name, const QString &a
                 break;
             }
         }
-
         if (!inQueue) m_recordMap[object_name] = new PlayerRecordStruct;
     }
-
     return m_recordMap[object_name];
 }
 
@@ -403,23 +397,23 @@ void RecAnalysis::setDesignation()
         if (s->m_turnCount == 0) rec_data++;
         rec_data *= 2;
     }
-    addDesignation(tr("Soy"), NoOption, rec_data / 2, true, QString(), false, true);
+    addDesignation(tr("Soy"), NoOption, rec_data / 2, true, "", false, true);
 
     rec_data = 0;
     foreach (PlayerRecordStruct *s, m_recordMap.values()) {
         if (s->m_turnCount == 1 && m_currentPlayer == s) rec_data++;
         rec_data *= 2;
     }
-    addDesignation(tr("Rapid Victory"), NoOption, rec_data / 2, true, QString(), true, false, true);
+    addDesignation(tr("Rapid Victory"), NoOption, rec_data / 2, true, "", true, false, true);
 
     addDesignation(tr("Burning Soul"), MostDamage | MostDamaged);
-    addDesignation(tr("Regretful Lose"), MostDamage | ZeroKill, M_ALL_PLAYER, true, QString(), false, false, false, true);
+    addDesignation(tr("Regretful Lose"), MostDamage | ZeroKill, M_ALL_PLAYER, true, "", false, false, false, true);
     addDesignation(tr("Fall Short"), NoOption, findPlayerOfKills(m_recordPlayers - 2), m_recordWinners.contains("lord"),
         "renegade", false, false, false, true);
     addDesignation(tr("Wicked Kill"), LeastDamage | MostKill);
     addDesignation(tr("Peaceful Watcher"), ZeroDamage | LeastDamaged, findPlayerOfRecover(1));
     addDesignation(tr("MVP"), MostKill | MostDamage | MostRecover, findPlayerOfDamage(10) & findPlayerOfRecover(10),
-        true, QString(), true, false, true);
+        true, "", true, false, true);
     addDesignation(tr("Useless alive"), ZeroDamage | ZeroDamaged | ZeroRecover | ZeroKill);
     addDesignation(tr("Awe Prestige"), MostKill | MostDamage, findPlayerOfKills(3), true, "lord", true);
 
@@ -430,7 +424,7 @@ void RecAnalysis::setDesignation()
     addDesignation(tr("Fierce Lord"), MostKill, findPlayerOfKills(2), true, "lord", true);
     addDesignation(tr("Blood Judgement"), MostKill, findPlayerOfKills((int)(m_recordPlayers / 2.0 + 0.5)));
     addDesignation(tr("Rampage"), MostKill, findPlayerOfKills(m_recordPlayers - 1));
-    addDesignation(tr("Unrealized Aspiration"), MostKill | MostDamage, M_ALL_PLAYER, true, QString(), false, false, false, true);
+    addDesignation(tr("Unrealized Aspiration"), MostKill | MostDamage, M_ALL_PLAYER, true, "", false, false, false, true);
 
     bool only = true;
     int count_kill = 0, count_dead = 0;
@@ -459,8 +453,8 @@ void RecAnalysis::setDesignation()
 
     addDesignation(tr("Fodder"), MostDamaged | ZeroDamage, M_ALL_PLAYER, true, "~lord", false, true);
     addDesignation(tr("Fire Target"), MostDamaged, findPlayerOfDamaged(15));
-    addDesignation(tr("Master Tank"), MostDamaged, findPlayerOfDamaged(10), true, QString(), true, false, true);
-    addDesignation(tr("War Spirit"), MostDamaged, findPlayerOfDamaged(10), true, QString(), true, false, false, true);
+    addDesignation(tr("Master Tank"), MostDamaged, findPlayerOfDamaged(10), true, "", true, false, true);
+    addDesignation(tr("War Spirit"), MostDamaged, findPlayerOfDamaged(10), true, "", true, false, false, true);
 
     int loyal_num = 0, rebel_num = 0;
     foreach (PlayerRecordStruct *s, m_recordMap.values()) {

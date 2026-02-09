@@ -1,8 +1,8 @@
 #ifndef _WIND_H
 #define _WIND_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "skill.h"
 
 class HuangtianCard : public SkillCard
@@ -12,7 +12,7 @@ class HuangtianCard : public SkillCard
 public:
     Q_INVOKABLE HuangtianCard();
 
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
 };
 
@@ -34,7 +34,7 @@ class TianxiangCard : public SkillCard
 public:
     Q_INVOKABLE TianxiangCard();
 
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class GuhuoCard : public SkillCard
@@ -67,10 +67,9 @@ public slots:
 
 protected:
     explicit GuhuoDialog(const QString &object, bool left = true, bool right = true,
-        bool play_only = true, bool slash_combined = false, bool delayed_tricks = false, bool update = false);
-    virtual bool MarkJudge(const QString &button_name) const;
+        bool play_only = true, bool slash_combined = false, bool delayed_tricks = false);
     virtual bool isButtonEnabled(const QString &button_name) const;
-    QAbstractButton *createButton(const Card *card);
+    QAbstractButton *createButton(Card *card);
 
     QHash<QString, const Card *> map;
 
@@ -79,11 +78,9 @@ private:
     QGroupBox *createRight();
     QButtonGroup *group;
 
-    QString object_name;
-    bool play_only; // whether the dialog will pop only during the Play phase
+	bool play_only; // whether the dialog will pop only during the Play phase
     bool slash_combined; // create one 'Slash' button instead of 'Slash', 'Fire Slash', 'Thunder Slash'
     bool delayed_tricks; // whether buttons of Delayed Tricks will be created
-    bool update;  // whether the dialog needs to update everytime
 
 signals:
     void onButtonClick();
@@ -99,6 +96,33 @@ protected:
     virtual int getJushouDrawNum(ServerPlayer *caoren) const;
 };
 
+class NosGuhuoCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosGuhuoCard();
+    bool nosguhuo(ServerPlayer *yuji) const;
+
+    bool targetFixed() const;
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+
+    const Card *validate(CardUseStruct &card_use) const;
+    const Card *validateInResponse(ServerPlayer *user) const;
+};
+
+class GongxinCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE GongxinCard();
+
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
+};
+
 class WindPackage : public Package
 {
     Q_OBJECT
@@ -106,6 +130,4 @@ class WindPackage : public Package
 public:
     WindPackage();
 };
-
 #endif
-

@@ -1,4 +1,4 @@
-﻿#ifndef DEFINES_H
+#ifndef DEFINES_H
 #define DEFINES_H
 
 #define SERVERLIST_URL_DEFAULTGET "http://fairsgs-fairsgs.stor.sinaapp.com/"
@@ -7,4 +7,3 @@
 #define SERVERLIST_OFFICIALSERVER "115.159.24.202"
 
 #endif // DEFINES_H
-

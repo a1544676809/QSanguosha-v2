@@ -1,12 +1,10 @@
 #ifndef _SKILL_H
 #define _SKILL_H
 
-class Player;
-class Card;
 class QDialog;
-class Room;
 
 #include "structs.h"
+#include "scenario.h"
 
 class Skill : public QObject
 {
@@ -22,7 +20,7 @@ public:
         Limited,
         Wake,
         //Change,
-        NotCompulsory,
+        NotCompulsory
     };
 
     explicit Skill(const QString &name, Frequency frequent = NotFrequent);
@@ -33,7 +31,7 @@ public:
     bool isHideSkill() const;
     bool isShiMingSkill() const;
     virtual bool shouldBeVisible(const Player *Self) const; // usually for attached skill
-    QString getDescription() const;
+    QString getDescription(const Player *target = nullptr) const;
     QString getNotice(int index) const;
     bool isVisible() const;
 
@@ -42,7 +40,7 @@ public:
 
     void initMediaSource();
     void playAudioEffect(int index = -1, bool superpose = true) const;
-    virtual Frequency getFrequency(const Player *target = NULL) const;
+    virtual Frequency getFrequency(const Player *target = nullptr) const;
     QString getLimitMark() const;
     QString getWakedSkills() const;
     QStringList getSources() const;
@@ -139,12 +137,15 @@ public:
     const ViewAsSkill *getViewAsSkill() const;
     QList<TriggerEvent> getTriggerEvents() const;
 
-    virtual int getPriority(TriggerEvent triggerEvent) const;
-    virtual bool triggerable(const ServerPlayer *target, Room *room) const;
+    virtual int getPriority(TriggerEvent event) const;
+    virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant data) const;
+    virtual bool triggerable(const ServerPlayer *target, Room *room, TriggerEvent event) const;
     virtual bool triggerable(const ServerPlayer *target) const;
-    virtual bool canWake(TriggerEvent triggerEvent, ServerPlayer *player, QVariant &data, Room *room) const;
-    virtual bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const = 0;
-    virtual bool hasEvent(TriggerEvent triggerEvent) const;
+    virtual bool canWake(TriggerEvent event, ServerPlayer *player,QVariant data, Room *room) const;
+    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data, ServerPlayer *owner) const;
+    virtual bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const = 0;
+    virtual bool hasEvent(TriggerEvent event) const;
+    virtual bool hasCan(ServerPlayer *target, ServerPlayer *owner) const;
 
     inline double getDynamicPriority() const
     {
@@ -168,8 +169,6 @@ protected:
 private:
     mutable double dynamic_priority;
 };
-
-class Scenario;
 
 class ScenarioRule : public TriggerSkill
 {
@@ -211,6 +210,7 @@ class DrawCardsSkill : public TriggerSkill
 public:
     DrawCardsSkill(const QString &name, bool is_initial = false);
 
+    virtual bool triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant data) const;
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
     virtual int getDrawNum(ServerPlayer *player, int n) const = 0;
 
@@ -285,7 +285,8 @@ class DistanceSkill : public Skill
 public:
     DistanceSkill(const QString &name);
 
-    virtual int getCorrect(const Player *from, const Player *to) const = 0;
+    virtual int getCorrect(const Player *from, const Player *to) const;
+    virtual int getFixed(const Player *from, const Player *to) const;
 };
 
 class MaxCardsSkill : public Skill
@@ -355,6 +356,7 @@ public:
 
     virtual int getExtra(const Player *target, bool include_weapon) const;
     virtual int getFixed(const Player *target, bool include_weapon) const;
+    //virtual bool inRange(const Player *from, const Player *to) const;
 };
 
 class ViewAsEquipSkill : public Skill
@@ -376,22 +378,8 @@ public:
 
     virtual QString limitList(const Player *target) const;
     virtual QString limitPattern(const Player *target) const;
-};
-
-// a nasty way for 'fake moves', usually used in the process of multi-card chosen
-class FakeMoveSkill : public TriggerSkill
-{
-    Q_OBJECT
-
-public:
-    FakeMoveSkill(const QString &skillname);
-
-    int getPriority(TriggerEvent triggerEvent) const;
-    bool triggerable(const ServerPlayer *target) const;
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
-
-private:
-    QString name;
+    virtual QString limitList(const Player *target, const Card *card) const;
+    virtual QString limitPattern(const Player *target, const Card *card) const;
 };
 
 class DetachEffectSkill : public TriggerSkill
@@ -399,7 +387,7 @@ class DetachEffectSkill : public TriggerSkill
     Q_OBJECT
 
 public:
-    DetachEffectSkill(const QString &skillname, const QString &pilename = QString());
+    DetachEffectSkill(const QString &skillname, const QString &pilename = "");
 
     bool triggerable(const ServerPlayer *target) const;
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
@@ -454,4 +442,3 @@ private:
 };
 
 #endif
-

@@ -1,38 +1,27 @@
 #include "skill.h"
 #include "settings.h"
 #include "engine.h"
-#include "player.h"
+//#include "player.h"
 #include "room.h"
-#include "client.h"
-#include "standard.h"
-#include "scenario.h"
+//#include "client.h"
+//#include "standard.h"
+//#include "scenario.h"
 #include "clientplayer.h"
 #include "clientstruct.h"
-#include "util.h"
+//#include "util.h"
 #include "exppattern.h"
 
 Skill::Skill(const QString &name, Frequency frequency)
-    : frequency(frequency), limit_mark(QString()), lord_skill(false), attached_lord_skill(false), change_skill(false), limited_skill(false),
-      hide_skill(false), shiming_skill(false), waked_skills(QString())
+    : frequency(frequency), attached_lord_skill(name.endsWith("&")), change_skill(false),
+	hide_skill(false), shiming_skill(false), lord_skill(name.endsWith("$"))
 {
-    static QChar lord_symbol('$');
-    static QChar attached_lord_symbol('&');
-
-    if (frequency == Limited)
-        limited_skill = true;
-    if (name.endsWith(lord_symbol)) {
-        QString copy = name;
-        copy.remove(lord_symbol);
-        setObjectName(copy);
-        lord_skill = true;
-    } else if (name.endsWith(attached_lord_symbol)) {
-        QString copy = name;
-        copy.remove(attached_lord_symbol);
-        setObjectName(copy);
-        attached_lord_skill = true;
-    } else {
-        setObjectName(name);
-    }
+    limited_skill = frequency == Limited;
+    QString copy = name;
+    if (lord_skill||attached_lord_skill)
+        copy.chop(1);
+    setObjectName(copy);
+	if(!name.startsWith("#"))
+		initMediaSource();
 }
 
 bool Skill::isLordSkill() const
@@ -67,139 +56,153 @@ bool Skill::isShiMingSkill() const
 
 bool Skill::shouldBeVisible(const Player *Self) const
 {
-    return Self != NULL;
+    return Self != nullptr;
 }
 
-QString Skill::getDescription() const
+QString Skill::getDescription(const Player *target) const
 {
-    bool normal_game = ServerInfo.DuringGame && isNormalGameMode(ServerInfo.GameMode);
-    QString name = QString("%1%2").arg(objectName()).arg(normal_game ? "_p" : "");
-    QString des_src = Sanguosha->translate(":" + name);
-    if (normal_game && des_src.startsWith(":"))
-        des_src = Sanguosha->translate(":" + objectName());
-    if (des_src.startsWith(":"))
-        return QString();
-    if (des_src.startsWith("[NoAutoRep]"))
-        return des_src.mid(11);
+	QString des_src;
+	if(ServerInfo.DuringGame && isNormalGameMode(ServerInfo.GameMode))
+		des_src = Sanguosha->translate(":"+objectName()+"_p");
+	if (des_src.isEmpty() || des_src.startsWith(":"))
+		des_src = Sanguosha->translate(":"+objectName());
 
-    if (Self) {
-        QString name = objectName();
+	if (target){
+		QString data = target->property(("changeTranslation"+objectName()).toStdString().c_str()).toString();
+		if(data.length()==1) des_src = Sanguosha->translate(":"+objectName()+data);
+		else if(data.length()>1) des_src = QByteArray::fromBase64(data.toLatin1());
+		QHash<QString, QString> swap = target->getSkillDescriptionSwap(objectName());
+		foreach (QString key, swap.keys())
+			des_src.replace(key, swap[key]);
+	}
+	/*else
+		des_src = Sanguosha->translate(":" + objectName(), true);
+	
+	if (Self) {
+		name = objectName();
 
-        QString arg = "SkillDescriptionRecord_" + name, choice_record1 = "SkillDescriptionChoiceRecord1_" + name,
-                choice_record2 = "SkillDescriptionChoiceRecord2_" + name;
+		QString arg = "SkillDescriptionRecord_" + name, choice_record1 = "SkillDescriptionChoiceRecord1_" + name,
+				choice_record2 = "SkillDescriptionChoiceRecord2_" + name;
 
-        QString record = Self->property(arg.toStdString().c_str()).toString();
-        QString choice1 = Self->property(choice_record1.toStdString().c_str()).toString();
-        QString choice2 = Self->property(choice_record2.toStdString().c_str()).toString();
+		QString record = Self->property(arg.toStdString().c_str()).toString();
+		if (!record.isEmpty()) {
+			QStringList records = record.split("+");
+			QString _record;
+			int length = records.length();
+			for (int i = 0; i < length; i++) {
+				_record.append(Sanguosha->translate(records.at(i)));
+				if (i == length - 1) break;
+				_record.append(",");
+			}
+			if (!_record.isEmpty())
+				des_src.replace("%arg11", _record);
+		}
+		
+		QString choice1 = Self->property(choice_record1.toStdString().c_str()).toString();
+		if (!choice1.isEmpty()) {
+			QStringList choices1 = choice1.split("+");
+			QString _record;
+			int length = choices1.length();
+			for (int i = 0; i < length; i++) {
+				_record.append(Sanguosha->translate(name + "_" + choices1.at(i)));
+				if (i == length - 1) break;
+				_record.append(";");
+			}
+			if (!_record.isEmpty())
+				des_src.replace("%arg21", _record);
+		}
+		
+		QString choice2 = Self->property(choice_record2.toStdString().c_str()).toString();
+		if (!choice2.isEmpty()) {
+			QStringList choices2 = choice1.split("+");
+			QString _record;
+			int length = choices2.length();
+			for (int i = 0; i < length; i++) {
+				_record.append(Sanguosha->translate(name + "_" + choices2.at(i)));
+				if (i == length - 1) break;
+				_record.append(";");
+			}
+			if (!_record.isEmpty())
+				des_src.replace("%arg22", _record);
+		}
 
-        if (!record.isEmpty()) {
-            QStringList records = record.split("+");
-            QString _record;
-            int length = records.length();
-            for (int i = 0; i < length; i++) {
-                _record.append(Sanguosha->translate(records.at(i)));
-                if (i == length - 1) break;
-                _record.append(",");
-            }
-            if (!_record.isEmpty())
-                des_src.replace("%arg11", _record);
-        }
-        if (!choice1.isEmpty()) {
-            QStringList choices1 = choice1.split("+");
-            QString _record;
-            int length = choices1.length();
-            for (int i = 0; i < length; i++) {
-                _record.append(Sanguosha->translate(name + "_" + choices1.at(i)));
-                if (i == length - 1) break;
-                _record.append(";");
-            }
-            if (!_record.isEmpty())
-                des_src.replace("%arg21", _record);
-        }
-        if (!choice2.isEmpty()) {
-            QStringList choices2 = choice1.split("+");
-            QString _record;
-            int length = choices2.length();
-            for (int i = 0; i < length; i++) {
-                _record.append(Sanguosha->translate(name + "_" + choices2.at(i)));
-                if (i == length - 1) break;
-                _record.append(";");
-            }
-            if (!_record.isEmpty())
-                des_src.replace("%arg22", _record);
-        }
+		int mark1 = Self->getMark("SkillDescriptionArg1_" + name), mark2 = Self->getMark("SkillDescriptionArg2_" + name),
+			mark3 = Self->getMark("SkillDescriptionArg3_" + name), mark4 = Self->getMark("SkillDescriptionArg4_" + name),
+			mark5 = Self->getMark("SkillDescriptionArg5_" + name), mark6 = Self->getMark("SkillDescriptionArg6_" + name);
+		des_src.replace("%arg1", QString::number(mark1));
+		des_src.replace("%arg2", QString::number(mark2));
+		des_src.replace("%arg3", QString::number(mark3));
+		des_src.replace("%arg4", QString::number(mark4));
+		des_src.replace("%arg5", QString::number(mark5));
+		des_src.replace("%arg6", QString::number(mark6));
 
-        int mark1 = Self->getMark("SkillDescriptionArg1_" + name), mark2 = Self->getMark("SkillDescriptionArg2_" + name),
-            mark3 = Self->getMark("SkillDescriptionArg3_" + name), mark4 = Self->getMark("SkillDescriptionArg4_" + name),
-            mark5 = Self->getMark("SkillDescriptionArg5_" + name), mark6 = Self->getMark("SkillDescriptionArg6_" + name);
-        des_src.replace("%arg1", QString::number(mark1));
-        des_src.replace("%arg2", QString::number(mark2));
-        des_src.replace("%arg3", QString::number(mark3));
-        des_src.replace("%arg4", QString::number(mark4));
-        des_src.replace("%arg5", QString::number(mark5));
-        des_src.replace("%arg6", QString::number(mark6));
+		QString suit1 = "SkillDescriptionSuit1_" + name, suit2 = "SkillDescriptionSuit2_" + name,
+				suit3 = "SkillDescriptionSuit3_" + name, suit4 = "SkillDescriptionSuit4_" + name;
 
+		QString s1 = Self->property(suit1.toStdString().c_str()).toString();
+		QString s2 = Self->property(suit2.toStdString().c_str()).toString();
+		QString s3 = Self->property(suit3.toStdString().c_str()).toString();
+		QString s4 = Self->property(suit4.toStdString().c_str()).toString();
 
-        QString suit1 = "SkillDescriptionSuit1_" + name, suit2 = "SkillDescriptionSuit2_" + name,
-                suit3 = "SkillDescriptionSuit3_" + name, suit4 = "SkillDescriptionSuit4_" + name;
+		if (!s1.isEmpty())
+			des_src.replace("%suit1", Sanguosha->translate(s1 + "_char"));
+		if (!s2.isEmpty())
+			des_src.replace("%suit2", Sanguosha->translate(s2 + "_char"));
+		if (!s3.isEmpty())
+			des_src.replace("%suit3", Sanguosha->translate(s3 + "_char"));
+		if (!s4.isEmpty())
+			des_src.replace("%suit4", Sanguosha->translate(s4 + "_char"));
+	}*/
 
-        QString s1 = Self->property(suit1.toStdString().c_str()).toString();
-        QString s2 = Self->property(suit2.toStdString().c_str()).toString();
-        QString s3 = Self->property(suit3.toStdString().c_str()).toString();
-        QString s4 = Self->property(suit4.toStdString().c_str()).toString();
+	if (des_src.startsWith(":")) return "<font color=\"#bab8ba\">描述缺失~</font>";
+	else if (des_src.startsWith("[NoAutoRep]")) return des_src.mid(11);
 
-        if (!s1.isEmpty())
-            des_src.replace("%suit1", Sanguosha->translate(s1 + "_char"));
-        if (!s2.isEmpty())
-            des_src.replace("%suit2", Sanguosha->translate(s2 + "_char"));
-        if (!s3.isEmpty())
-            des_src.replace("%suit3", Sanguosha->translate(s3 + "_char"));
-        if (!s4.isEmpty())
-            des_src.replace("%suit4", Sanguosha->translate(s4 + "_char"));
-    }
-
-    if (isLimitedSkill() && getLimitMark() != QString()) {
-        QString limitmark = "<img src=\"image/mark/" + getLimitMark() + ".png\">";
-        if (!des_src.startsWith(limitmark))
-            des_src = limitmark + des_src;
-    }
-
-    if (Config.value("AutoSkillTypeColorReplacement", true).toBool()) {
-        QMap<QString, QColor> skilltype_color_map = Sanguosha->getSkillTypeColorMap();
-        foreach (QString skill_type, skilltype_color_map.keys()) {
-            QString type_name = Sanguosha->translate(skill_type);
-            QString color_name = skilltype_color_map[skill_type].name();
-            des_src.replace(type_name, QString("<font color=%1><b>%2</b></font>").arg(color_name).arg(type_name));
-        }
-    }
-    if (Config.value("AutoSuitReplacement", true).toBool()) {
-        for (int i = 0; i <= 3; i++) {
-            Card::Suit suit = (Card::Suit)i;
-            QString suit_name = Sanguosha->translate(Card::Suit2String(suit));
-            QString suit_char = Sanguosha->translate(Card::Suit2String(suit) + "_char");
-            QString colored_suit_char;
-            if (i < 2)
-                colored_suit_char = suit_char;
-            else
-                colored_suit_char = QString("<font color=#FF0000>%1</font>").arg(suit_char);
-            des_src.replace(suit_char, colored_suit_char);
-            des_src.replace(suit_name, colored_suit_char);
-        }
-    }
-    return des_src;
+	QString mark = getLimitMark();
+	if (mark!="")
+		des_src.prepend("<img src=\"image/mark/"+mark+".png\">");
+	if (Config.value("AutoSkillTypeColorReplacement").toBool()) {
+		QMap<QString, QColor> colorMap = Sanguosha->getSkillTypeColorMap();
+		foreach (QString skill_type, colorMap.keys()) {
+			mark = Sanguosha->translate(skill_type);
+			if(des_src.contains(mark))
+				des_src.replace(mark, QString("<font color=%1><b>%2</b></font>").arg(colorMap[skill_type].name()).arg(mark));
+		}
+		static QStringList skillNames;
+		if(skillNames.isEmpty()){
+			foreach (QString sn, Sanguosha->getSkillNames()) {
+				mark = Sanguosha->translate(sn);
+				if(mark!=sn) skillNames << mark;
+			}
+		}
+		foreach (QString snt, skillNames) {
+			if(des_src.contains(snt))
+				des_src.replace(QString("“%1”").arg(snt), QString("“<b>%1</b>”").arg(snt));
+		}
+	}
+	if (Config.value("AutoSuitReplacement").toBool()) {
+		for (int i = 0; i < 4; i++) {
+			QString suit = Card::Suit2String((Card::Suit)i);
+			mark = Sanguosha->translate(suit + "_char");
+			QString red_char = mark;
+			if (i > 1){
+				red_char = QString("<font color=red>%1</font>").arg(mark);
+				des_src.replace(mark, red_char);
+			}
+			des_src.replace(Sanguosha->translate(suit), red_char);
+		}
+	}
+	return des_src;
 }
 
 QString Skill::getNotice(int index) const
 {
-    if (index == -1)
-        return Sanguosha->translate("~" + objectName());
-
+    if (index == -1) return Sanguosha->translate("~"+objectName());
     return Sanguosha->translate(QString("~%1%2").arg(objectName()).arg(index));
 }
 
 bool Skill::isVisible() const
 {
-    return !objectName().startsWith("#") && !inherits("SPConvertSkill");
+    return !(objectName().startsWith("#")||inherits("SPConvertSkill"));
 }
 
 int Skill::getEffectIndex(const ServerPlayer *, const Card *) const
@@ -212,39 +215,44 @@ void Skill::initMediaSource()
     sources.clear();
 
     for (int i = 1;; i++) {
-        QString effect_file = QString("audio/skill/%1%2.ogg").arg(objectName()).arg(QString::number(i));
-        if (QFile::exists(effect_file))
-            sources << effect_file;
-        else
-            break;
+        QString effect_file = QString("audio/skill/%1%2.ogg").arg(objectName()).arg(i);
+        if (QFile::exists(effect_file)) sources << effect_file;
+        else break;
     }
 
     if (sources.isEmpty()) {
         QString effect_file = QString("audio/skill/%1.ogg").arg(objectName());
-        if (QFile::exists(effect_file))
-            sources << effect_file;
+        if (QFile::exists(effect_file)) sources << effect_file;/*
+		else if(objectName().contains("_")){
+			QString Name2 = objectName().split("_").last();
+			for (int i = 1;; i++) {
+				QString effect_file = QString("audio/skill/%1%2.ogg").arg(Name2).arg(i);
+				if (QFile::exists(effect_file)) sources << effect_file;
+				else break;
+			}
+		}*/
     }
 }
 
 void Skill::playAudioEffect(int index, bool superpose) const
 {
-    if (!sources.isEmpty()) {
+    if (sources.length()>0) {
         if (index == -1)
             index = qrand() % sources.length();
         else
             index--;
 
         // check length
-        QString filename;
-        if (index >= 0 && index < sources.length())
-            filename = sources.at(index);
-        else if (index >= sources.length()) {
-            while (index >= sources.length())
-                index -= sources.length();
-            filename = sources.at(index);
-        } else
-            filename = sources.first();
-
+        QString filename = sources.first();
+		if(index >= 0){
+			if(index < sources.length())
+				filename = sources.at(index);
+			else{
+				while (index >= sources.length())
+					index -= sources.length();
+				filename = sources.at(index);
+			}
+		}
         Sanguosha->playAudioEffect(filename, superpose);
     }
 }
@@ -271,30 +279,31 @@ QStringList Skill::getSources() const
 
 QDialog *Skill::getDialog() const
 {
-    return NULL;
+    return nullptr;
 }
 
 ViewAsSkill::ViewAsSkill(const QString &name)
-    : Skill(name), response_pattern(QString()), response_or_use(false), expand_pile(QString())
+    : Skill(name), response_or_use(false)
 {
 }
 
 bool ViewAsSkill::isAvailable(const Player *invoker,
-    CardUseStruct::CardUseReason reason,
-    const QString &pattern) const
+    CardUseStruct::CardUseReason reason, const QString &pattern) const
 {
-    if (!invoker->hasSkill(this) && !invoker->hasLordSkill(this)
-            && invoker->getMark("ViewAsSkill_" + objectName() + "Effect") == 0   // For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
-            && !invoker->hasFlag("RoomScene_" + objectName() + "TempUse")) // for RoomScene Temp Use
-        return false;
-    switch (reason) {
-    case CardUseStruct::CARD_USE_REASON_PLAY: return isEnabledAtPlay(invoker);
-    case CardUseStruct::CARD_USE_REASON_RESPONSE:
-    case CardUseStruct::CARD_USE_REASON_RESPONSE_USE: return isEnabledAtResponse(invoker, pattern) ||
-                invoker->property("PingjianNowUseSkill").toStringList().contains(pattern);
-    default:
-        return false;
-    }
+    if(invoker->getMark("ViewAsSkill_"+objectName()+"Effect")>0
+	// For skills like Shuangxiong(ViewAsSkill effect remains even if the player has lost the skill)
+	||invoker->hasSkill(objectName())){//||invoker->hasLordSkill(objectName())
+		switch (reason) {
+		case CardUseStruct::CARD_USE_REASON_PLAY: return isEnabledAtPlay(invoker);
+		case CardUseStruct::CARD_USE_REASON_RESPONSE:
+		case CardUseStruct::CARD_USE_REASON_RESPONSE_USE:
+			return isEnabledAtResponse(invoker, pattern);
+				//|| invoker->property("PingjianNowUseSkill").toStringList().contains(pattern);
+		default:
+			break;
+		}
+	}
+	return false;
 }
 
 bool ViewAsSkill::isEnabledAtPlay(const Player *) const
@@ -304,30 +313,24 @@ bool ViewAsSkill::isEnabledAtPlay(const Player *) const
 
 bool ViewAsSkill::isEnabledAtResponse(const Player *, const QString &pattern) const
 {
-    if (!response_pattern.isEmpty())
-        return pattern == response_pattern;
-    return false;
+    if(response_pattern.isEmpty()) return false;
+	return response_pattern.contains(pattern);//pattern == response_pattern;
 }
 
 bool ViewAsSkill::isEnabledAtNullification(const ServerPlayer *) const
 {
-    return false; // return response_pattern.contains("nullification");
+    return false;//return response_pattern.contains("nullification");
 }
 
 const ViewAsSkill *ViewAsSkill::parseViewAsSkill(const Skill *skill)
 {
-    if (skill == NULL) return NULL;
-    if (skill->inherits("ViewAsSkill")) {
-        const ViewAsSkill *view_as_skill = qobject_cast<const ViewAsSkill *>(skill);
-        return view_as_skill;
-    }
-    if (skill->inherits("TriggerSkill")) {
-        const TriggerSkill *trigger_skill = qobject_cast<const TriggerSkill *>(skill);
-        Q_ASSERT(trigger_skill != NULL);
-        const ViewAsSkill *view_as_skill = trigger_skill->getViewAsSkill();
-        if (view_as_skill != NULL) return view_as_skill;
-    }
-    return NULL;
+    if (skill){
+		if (skill->inherits("ViewAsSkill"))
+			return qobject_cast<const ViewAsSkill *>(skill);
+		if (skill->inherits("TriggerSkill"))
+			return qobject_cast<const TriggerSkill *>(skill)->getViewAsSkill();
+	}
+    return nullptr;
 }
 
 ZeroCardViewAsSkill::ZeroCardViewAsSkill(const QString &name)
@@ -339,8 +342,7 @@ const Card *ZeroCardViewAsSkill::viewAs(const QList<const Card *> &cards) const
 {
     if (cards.isEmpty())
         return viewAs();
-    else
-        return NULL;
+    return nullptr;
 }
 
 bool ZeroCardViewAsSkill::viewFilter(const QList<const Card *> &, const Card *) const
@@ -349,53 +351,50 @@ bool ZeroCardViewAsSkill::viewFilter(const QList<const Card *> &, const Card *) 
 }
 
 OneCardViewAsSkill::OneCardViewAsSkill(const QString &name)
-    : ViewAsSkill(name), filter_pattern(QString())
+    : ViewAsSkill(name)
 {
 }
 
 bool OneCardViewAsSkill::viewFilter(const QList<const Card *> &selected, const Card *to_select) const
 {
-    return selected.isEmpty() && !to_select->hasFlag("using") && viewFilter(to_select);
+    return selected.isEmpty() && viewFilter(to_select);
 }
 
 bool OneCardViewAsSkill::viewFilter(const Card *to_select) const
 {
-    if (!inherits("FilterSkill") && !filter_pattern.isEmpty()) {
-        QString pat = filter_pattern;
-        if (pat.endsWith("!")) {
-            if (Self->isJilei(to_select)) return false;
-            pat.chop(1);
-        } else if (response_or_use && pat.contains("hand")) {
-            QStringList handlist;
-            handlist.append("hand");
-            foreach (const QString &pile, Self->getPileNames()) {
-                if (pile.startsWith("&") || pile == "wooden_ox")
-                    handlist.append(pile);
-            }
-            pat.replace("hand", handlist.join(","));
-        }
-        ExpPattern pattern(pat);
-        return pattern.match(Self, to_select);
-    }
-    return false;
+    if(filter_pattern.isEmpty()||to_select->hasFlag("using")) return false;
+	QString pat = filter_pattern;
+	if (pat.endsWith("!")) {
+		if (Self->isJilei(to_select)) return false;
+		pat.chop(1);
+	} else if (isResponseOrUse() && pat.contains("hand")) {
+		QStringList handlist;
+		handlist.append("hand");
+		foreach (const QString &pile, Self->getPileNames()) {
+			if (pile.startsWith("&") || pile == "wooden_ox")
+				handlist.append(pile);
+		}
+		pat.replace("hand", handlist.join(","));
+	}
+	return Sanguosha->matchExpPattern(pat,Self,to_select);
 }
 
 const Card *OneCardViewAsSkill::viewAs(const QList<const Card *> &cards) const
 {
-    if (cards.length() != 1)
-        return NULL;
-    else
-        return viewAs(cards.first());
+	if (cards.length()>0)
+		return viewAs(cards.first());
+	return nullptr;
 }
 
 FilterSkill::FilterSkill(const QString &name)
     : OneCardViewAsSkill(name)
 {
     frequency = Compulsory;
+	response_pattern = "..";
 }
 
 TriggerSkill::TriggerSkill(const QString &name)
-    : Skill(name), view_as_skill(NULL), global(false), dynamic_priority(0.0)
+    : Skill(name), view_as_skill(nullptr), global(false), dynamic_priority(0.0)
 {
 }
 
@@ -415,25 +414,39 @@ int TriggerSkill::getPriority(TriggerEvent) const
     return 2;
 }
 
-bool TriggerSkill::triggerable(const ServerPlayer *target, Room *) const
+bool TriggerSkill::hasCan(ServerPlayer *target, ServerPlayer *owner) const
+{
+    return target&&target->isAlive()&&owner->isAlive()&&owner->hasSkill(objectName());
+}
+
+bool TriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant) const
+{
+    return target==owner&&triggerable(target,room,event);
+}
+
+bool TriggerSkill::triggerable(const ServerPlayer *target, Room *, TriggerEvent) const
 {
     return triggerable(target);
 }
 
-bool TriggerSkill::canWake(TriggerEvent, ServerPlayer *player, QVariant &, Room *) const
-{
-    return getFrequency(player) != Skill::Wake || player->getMark(objectName()) == 0;
-}
-
 bool TriggerSkill::triggerable(const ServerPlayer *target) const
 {
-    return target != NULL && (global || (target->isAlive() && (target->hasSkill(this) ||
-                                            target->property("pingjian_triggerskill").toString() == objectName())));
+    return target && (global || (target->isAlive() && target->hasSkill(objectName())));
+}
+
+bool TriggerSkill::canWake(TriggerEvent, ServerPlayer *player, QVariant, Room *) const
+{
+    return player->getMark(objectName())<1;//||getFrequency(player) != Skill::Wake;
+}
+
+bool TriggerSkill::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data, ServerPlayer *) const
+{
+    return trigger(triggerEvent,room,player,data);
 }
 
 bool TriggerSkill::hasEvent(TriggerEvent triggerEvent) const
 {
-    if (!triggerEvent) return false;
+    //if (!triggerEvent) return false;
     return events.contains(triggerEvent);
 }
 
@@ -463,7 +476,6 @@ bool MasochismSkill::trigger(TriggerEvent, Room *, ServerPlayer *player, QVarian
 {
     DamageStruct damage = data.value<DamageStruct>();
     onDamaged(player, damage);
-
     return false;
 }
 
@@ -481,16 +493,28 @@ bool PhaseChangeSkill::trigger(TriggerEvent, Room *room, ServerPlayer *player, Q
 DrawCardsSkill::DrawCardsSkill(const QString &name, bool is_initial)
     : TriggerSkill(name), is_initial(is_initial)
 {
-    if (is_initial)
-        events << DrawInitialCards;
-    else
-        events << DrawNCards;
+    events << DrawNCards;
+}
+
+bool DrawCardsSkill::triggerable(ServerPlayer *target, Room *, TriggerEvent, ServerPlayer *owner, QVariant data) const
+{
+    DrawStruct draw = data.value<DrawStruct>();
+	if(is_initial){
+		if(draw.reason!="InitialHandCards") return false;
+	}else
+		if(draw.reason!="draw_phase") return false;
+    return target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
 }
 
 bool DrawCardsSkill::trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
 {
-    int n = data.toInt();
-    data = getDrawNum(player, n);
+    DrawStruct draw = data.value<DrawStruct>();
+	if(is_initial){
+		if(draw.reason!="InitialHandCards") return false;
+	}else
+		if(draw.reason!="draw_phase") return false;
+    draw.num = getDrawNum(player, draw.num);
+	data = QVariant::fromValue(draw);
     return false;
 }
 
@@ -506,7 +530,7 @@ bool GameStartSkill::trigger(TriggerEvent, Room *, ServerPlayer *player, QVarian
     return false;
 }
 
-RetrialSkill::RetrialSkill(const QString &name, bool exchange /* = false */)
+RetrialSkill::RetrialSkill(const QString &name, bool exchange)
     : TriggerSkill(name)
 {
     events << AskForRetrial;
@@ -517,11 +541,8 @@ bool RetrialSkill::trigger(TriggerEvent, Room *room, ServerPlayer *player, QVari
 {
     JudgeStruct *judge = data.value<JudgeStruct *>();
     const Card *retrial_card = onRetrial(player, judge);
-    if (retrial_card == NULL)
-        return false;
-
-    room->retrial(retrial_card, player, judge, objectName(), exchange);
-
+    if (retrial_card)
+		room->retrial(retrial_card, player, judge, objectName(), exchange);
     return false;
 }
 
@@ -533,43 +554,39 @@ SPConvertSkill::SPConvertSkill(const QString &from, const QString &to)
 
 bool SPConvertSkill::triggerable(const ServerPlayer *target) const
 {
-    if (target == NULL) return false;
-    if (!Config.value("EnableSPConvert", true).toBool()) return false;
+    if (target == nullptr) return false;
     if (Config.EnableHegemony) return false;
+    if (!Config.value("EnableSPConvert", true).toBool()) return false;
     if (!isNormalGameMode(Config.GameMode)) return false;
-    bool available = false;
     foreach (QString to_gen, to_list) {
-        const General *gen = Sanguosha->getGeneral(to_gen);
-        if (gen && !Config.value("Banlist/Roles", "").toStringList().contains(to_gen)
-            && !Sanguosha->getBanPackages().contains(gen->getPackage())) {
-            available = true;
-            break;
+        if(Config.value("Banlist/Roles").toStringList().contains(to_gen)) continue;
+		const General *gen = Sanguosha->getGeneral(to_gen);
+        if (gen && !Sanguosha->getBanPackages().contains(gen->getPackage())) {
+            return GameStartSkill::triggerable(target)
+			&& (target->getGeneralName() == from || target->getGeneral2Name() == from);
         }
     }
-    return GameStartSkill::triggerable(target)
-        && (target->getGeneralName() == from || target->getGeneral2Name() == from) && available;
+    return false;
 }
 
 void SPConvertSkill::onGameStart(ServerPlayer *player) const
 {
-    Room *room = player->getRoom();
     QStringList choicelist;
     foreach (QString to_gen, to_list) {
+        if(Config.value("Banlist/Roles").toStringList().contains(to_gen)) continue;
         const General *gen = Sanguosha->getGeneral(to_gen);
-        if (gen && !Config.value("Banlist/Roles", "").toStringList().contains(to_gen)
-            && !Sanguosha->getBanPackages().contains(gen->getPackage()))
+        if (gen && !Sanguosha->getBanPackages().contains(gen->getPackage()))
             choicelist << to_gen;
     }
     QString data = choicelist.join("\\,\\");
     if (choicelist.length() >= 2)
         data.replace("\\,\\" + choicelist.last(), "\\or\\" + choicelist.last());
-    if (player->askForSkillInvoke(this, data)) {
+    if (player->askForSkillInvoke(this, data, false)) {
+		Room *room = player->getRoom();
         QString to_cv;
-        AI *ai = player->getAI();
-        if (ai)
-            to_cv = room->askForChoice(player, objectName(), choicelist.join("+"));
-        else
-            to_cv = choicelist.length() == 1 ? choicelist.first() : room->askForGeneral(player, choicelist.join("+"));
+        if (player->getAI()) to_cv = room->askForChoice(player, objectName(), choicelist.join("+"));
+        else to_cv = room->askForGeneral(player, choicelist);
+
         bool isSecondaryHero = (player->getGeneralName() != from && player->getGeneral2Name() == from);
 
         room->changeHero(player, to_cv, true, false, isSecondaryHero);
@@ -594,6 +611,16 @@ ProhibitPindianSkill::ProhibitPindianSkill(const QString &name)
 DistanceSkill::DistanceSkill(const QString &name)
     : Skill(name, Skill::Compulsory)
 {
+}
+
+int DistanceSkill::getCorrect(const Player *, const Player *) const
+{
+    return 0;
+}
+
+int DistanceSkill::getFixed(const Player *, const Player *) const
+{
+    return 0;
 }
 
 MaxCardsSkill::MaxCardsSkill(const QString &name)
@@ -649,15 +676,13 @@ InvaliditySkill::InvaliditySkill(const QString &name)
 
 int SlashNoDistanceLimitSkill::getDistanceLimit(const Player *from, const Card *card, const Player *) const
 {
-    if (from->hasSkill(name) && card->getSkillName() == name)
-        return 1000;
-    else
-        return 0;
+    if (card->getSkillName() == name && from->hasSkill(name))
+        return 999;
+    return 0;
 }
 
 AttackRangeSkill::AttackRangeSkill(const QString &name) : Skill(name, Skill::Compulsory)
 {
-
 }
 
 int AttackRangeSkill::getExtra(const Player *, bool) const
@@ -672,53 +697,35 @@ int AttackRangeSkill::getFixed(const Player *, bool) const
 
 ViewAsEquipSkill::ViewAsEquipSkill(const QString &name) : Skill(name, Skill::Compulsory)
 {
-
 }
 
 QString ViewAsEquipSkill::viewAsEquip(const Player *) const
 {
-    return QString();
+    return "";
 }
 
 CardLimitSkill::CardLimitSkill(const QString &name) : Skill(name, Skill::Compulsory)
 {
-
 }
 
 QString CardLimitSkill::limitList(const Player *) const
 {
-    return QString();
+    return "";
 }
 
 QString CardLimitSkill::limitPattern(const Player *) const
 {
-    return QString();
+    return "";
 }
 
-FakeMoveSkill::FakeMoveSkill(const QString &name)
-    : TriggerSkill(QString("#%1-fake-move").arg(name)), name(name)
+QString CardLimitSkill::limitList(const Player *player, const Card *) const
 {
-    events << BeforeCardsMove << CardsMoveOneTime;
+    return limitList(player);
 }
 
-int FakeMoveSkill::getPriority(TriggerEvent) const
+QString CardLimitSkill::limitPattern(const Player *player, const Card *) const
 {
-    return 10;
-}
-
-bool FakeMoveSkill::triggerable(const ServerPlayer *target) const
-{
-    return target != NULL;
-}
-
-bool FakeMoveSkill::trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &) const
-{
-    QString flag = QString("%1_InTempMoving").arg(name);
-
-    foreach(ServerPlayer *p, room->getAllPlayers())
-        if (p->hasFlag(flag)) return true;
-
-    return false;
+    return limitPattern(player);
 }
 
 DetachEffectSkill::DetachEffectSkill(const QString &skillname, const QString &pilename)
@@ -729,16 +736,16 @@ DetachEffectSkill::DetachEffectSkill(const QString &skillname, const QString &pi
 
 bool DetachEffectSkill::triggerable(const ServerPlayer *target) const
 {
-    return target != NULL;
+    return target != nullptr;
 }
 
 bool DetachEffectSkill::trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 {
     if (data.toString() == name) {
-        if (!pile_name.isEmpty())
-            player->clearOnePrivatePile(pile_name);
-        else
+        if (pile_name.isEmpty())
             onSkillDetached(room, player);
+        else
+            player->clearOnePrivatePile(pile_name);
     }
     return false;
 }
@@ -750,42 +757,37 @@ void DetachEffectSkill::onSkillDetached(Room *, ServerPlayer *) const
 WeaponSkill::WeaponSkill(const QString &name)
     : TriggerSkill(name)
 {
-    global = true;
+	attached_lord_skill = true;
+    //global = true;
 }
 
 bool WeaponSkill::triggerable(const ServerPlayer *target) const
 {
-    if (target == NULL) return false;
-    if (target->getMark("Equips_Nullified_to_Yourself") > 0) return false;
-    return target->hasWeapon(objectName());
+    return target && target->hasWeapon(objectName());
 }
 
 ArmorSkill::ArmorSkill(const QString &name)
     : TriggerSkill(name)
 {
-    global = true;
+	attached_lord_skill = true;
+    //global = true;
 }
 
 bool ArmorSkill::triggerable(const ServerPlayer *target) const
 {
-    /*if (target == NULL || target->getArmor() == NULL)
-        return false;
-    return target->hasArmorEffect(objectName());*/
-    return target != NULL && target->hasArmorEffect(objectName());
+    return target && target->hasArmorEffect(objectName());
 }
 
 TreasureSkill::TreasureSkill(const QString &name)
     : TriggerSkill(name)
 {
-    global = true;
+	attached_lord_skill = true;
+    //global = true;
 }
 
 bool TreasureSkill::triggerable(const ServerPlayer *target) const
 {
-    /*if (target == NULL || target->getTreasure() == NULL)
-        return false;
-    return target->hasTreasure(objectName());*/
-    return target != NULL && target->hasTreasure(objectName());
+    return target && target->hasTreasure(objectName());
 }
 
 MarkAssignSkill::MarkAssignSkill(const QString &mark, int n)

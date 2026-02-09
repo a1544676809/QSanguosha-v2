@@ -61,7 +61,7 @@ void BubbleChatBox::setText(const QString &text)
 
     QFontMetrics fontMetrics(chatLabel->font());
     int imageCount = text.count("</img>");
-    int width = qAbs(fontMetrics.width(plainText)) + imageCount * ChatFaceWidth;
+    int width = qAbs(fontMetrics.horizontalAdvance(plainText)) + imageCount * ChatFaceWidth;
     int lineCount = 1;
     if (width > PixelsPerLine) {
         lineCount = width / PixelsPerLine;
@@ -85,7 +85,7 @@ void BubbleChatBox::setText(const QString &text)
 
     QRectF oldRect = rect;
 
-    int height = fontMetrics.lineSpacing() + fontMetrics.xHeight();
+    int height=fontMetrics.lineSpacing() + fontMetrics.xHeight();
     rect.setSize(QSize(boxWidth + BoxRightFrameWidth, height * lineCount + BoxFrameHeight));
 
     chatLabel->setPos(QPointF(BoxLeftFrameWidth, rect.center().y() - (height * lineCount)
@@ -165,3 +165,4 @@ void BubbleChatBox::BubbleChatLabel::setWrapMode(QTextOption::WrapMode wrap)
     option.setWrapMode(wrap);
     doc->setDefaultTextOption(option);
 }
+

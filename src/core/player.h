@@ -7,11 +7,8 @@
 
 class EquipCard;
 class Weapon;
-class Armor;
 class Horse;
 class DelayedTrick;
-class DistanceSkill;
-class TriggerSkill;
 class WrappedCard;
 
 class Player : public QObject
@@ -37,11 +34,12 @@ class Player : public QObject
     Q_PROPERTY(bool owner READ isOwner WRITE setOwner)
     Q_PROPERTY(bool role_shown READ hasShownRole WRITE setShownRole)
     Q_PROPERTY(General::Gender gender READ getGender WRITE setGender)
-    Q_PROPERTY(bool hasweaponarea READ hasWeaponArea WRITE setWeaponArea)
-    Q_PROPERTY(bool hasarmorarea READ hasArmorArea WRITE setArmorArea)
-    Q_PROPERTY(bool hasdefensivehorsearea READ hasDefensiveHorseArea WRITE setDefensiveHorseArea)
-    Q_PROPERTY(bool hasoffensivehorsearea READ hasOffensiveHorseArea WRITE setOffensiveHorseArea)
-    Q_PROPERTY(bool hastreasurearea READ hasTreasureArea WRITE setTreasureArea)
+    //Q_PROPERTY(QList<int> equip_area READ getEquipAreas WRITE setEquipAreas)
+    Q_PROPERTY(bool weapon_area READ hasWeaponArea WRITE setWeaponArea)
+    Q_PROPERTY(bool armor_area READ hasArmorArea WRITE setArmorArea)
+    Q_PROPERTY(bool defensive_horse_area READ hasDefensiveHorseArea WRITE setDefensiveHorseArea)
+    Q_PROPERTY(bool offensive_horse_area READ hasOffensiveHorseArea WRITE setOffensiveHorseArea)
+    Q_PROPERTY(bool treasure_area READ hasTreasureArea WRITE setTreasureArea)
     Q_PROPERTY(bool hasjudgearea READ hasJudgeArea WRITE setJudgeArea)
 
     Q_ENUMS(Phase)
@@ -151,7 +149,6 @@ public:
     void detachAllSkills();
     virtual void addSkill(const QString &skill_name);
     virtual void loseSkill(const QString &skill_name);
-    virtual void loseAttachLordSkill(const QString &skill_name);
     bool hasSkill(const QString &skill_name, bool include_lose = false) const;
     bool hasSkill(const Skill *skill, bool include_lose = false) const;
     bool hasSkills(const QString &skill_name, bool include_lose = false) const;
@@ -161,8 +158,8 @@ public:
     bool hasLordSkill(const Skill *skill, bool include_lose = false) const;
     virtual QString getGameMode() const = 0;
 
-    void setEquip(WrappedCard *equip);
-    void removeEquip(WrappedCard *equip);
+    void setEquip(const Card *equip);
+    void removeEquip(const Card *equip);
     bool hasEquip(const Card *card) const;
     bool hasEquip() const;
 
@@ -172,23 +169,29 @@ public:
     void removeDelayedTrick(const Card *trick);
     bool containsTrick(const QString &trick_name) const;
 
-    virtual int getHandcardNum() const = 0;
-    virtual void removeCard(const Card *card, Place place) = 0;
-    virtual void addCard(const Card *card, Place place) = 0;
-    virtual QList<const Card *> getHandcards() const = 0;
+    virtual int getHandcardNum() const;
+    virtual void removeCard(int id, Place place);
+    virtual void addCard(int id, Place place);
+    virtual QList<const Card *> getHandcards() const;
+    QList<int> handCards() const;
+    int getRandomHandCardId() const;
+    const Card *getRandomHandCard() const;
+    void drawCard(const Card *card);
 
-    WrappedCard *getWeapon() const;
-    WrappedCard *getArmor() const;
-    WrappedCard *getDefensiveHorse() const;
-    WrappedCard *getOffensiveHorse() const;
-    WrappedCard *getTreasure() const;
-    QList<const Card *> getEquips() const;
+    const EquipCard *getWeapon() const;
+    const EquipCard *getArmor() const;
+    const EquipCard *getDefensiveHorse() const;
+    const EquipCard *getOffensiveHorse() const;
+    const EquipCard *getTreasure() const;
+    QList<const Card *> getEquips(int index = -1) const;
     QList<int> getEquipsId() const;
     const EquipCard *getEquip(int index) const;
 
     bool viewAsEquip(const QString &equip_name) const;
     bool hasWeapon(const QString &weapon_name, bool need_area = true) const;
     bool hasArmorEffect(const QString &armor_name, bool need_area = true) const;
+    bool hasDefensiveHorse(const QString &horse_name, bool need_area = true) const;
+    bool hasOffensiveHorse(const QString &horse_name, bool need_area = true) const;
     bool hasTreasure(const QString &treasure_name, bool need_area = true) const;
 
     bool isKongcheng() const;
@@ -197,6 +200,8 @@ public:
 
     bool canDiscard(const Player *to, const QString &flags) const;
     bool canDiscard(const Player *to, int card_id) const;
+    bool canDiscard(const QString &flags, const Player *to = nullptr) const;
+    bool canDiscard(int card_id, const Player *to = nullptr) const;
 
     void addMark(const QString &mark, int add_num = 1);
     void removeMark(const QString &mark, int remove_num = 1);
@@ -220,7 +225,7 @@ public:
     virtual QList<int> getHandPile() const;
 
     void addHistory(const QString &name, int times = 1);
-    void clearHistory(const QString &name = QString());
+    void clearHistory(const QString &name = "");
     bool hasUsed(const QString &card_class, bool actual = false) const;
     int usedTimes(const QString &card_class, bool actual = false) const;
     int getSlashCount() const;
@@ -236,12 +241,14 @@ public:
 
     virtual bool isProhibited(const Player *to, const Card *card, const QList<const Player *> &others = QList<const Player *>()) const;
     virtual bool isPindianProhibited(const Player *to) const;
-    bool canSlashWithoutCrossbow(const Card *slash = NULL) const;
-    virtual bool isLastHandCard(const Card *card, bool contain = false) const = 0;
+    bool canSlashWithoutCrossbow(const Card *slash = nullptr) const;
+    virtual bool isLastHandCard(const Card *card, bool contain = false) const;
 
     bool hasEquipArea(int i) const;
     bool hasEquipArea() const;
     void setEquipArea(int i, bool flag);
+    int getEquipArea(int i = -1);
+    void addEquipArea(int i);
     bool hasWeaponArea() const;
     bool hasArmorArea() const;
     bool hasDefensiveHorseArea() const;
@@ -254,11 +261,10 @@ public:
     void setTreasureArea(bool flag);
     bool hasJudgeArea() const;
     void setJudgeArea(bool flag);
-    bool canPindian(const Player *target, bool except_self = true) const;
-    bool canPindian(bool except_self = true) const;
+    bool canPindian(const Player *target = nullptr, bool except_self = true) const;
+    //bool canPindian(bool except_self = true) const;
     bool canBePindianed(bool except_self = true) const;
     bool isYourFriend(const Player *fri) const;
-    bool isWeidi() const;
     int getChangeSkillState(const QString &skill_name) const;
     bool hasCard(const Card *card) const;
     bool hasCard(int id) const;
@@ -266,24 +272,37 @@ public:
     QList<int> getdiscardPile() const;
     QString getDeathReason() const;
     bool isJieGeneral() const;
-    bool isJieGeneral(const QString &name, const QString &except_name = QString()) const;
+    bool isJieGeneral(const QString &name, const QString &except_name = "") const;
     bool hasHideSkill(int general = 1) const;
     bool inYinniState() const;
     bool canSeeHandcard(const Player *player) const;
+    void addEquipsNullified(const QString &pattern, bool single_turn = true);
+    void removeEquipsNullified(const QString &pattern, bool single_turn = true);
+    bool isEquipsNullified(const Card *card) const;
+    bool hasTurn() const;
 
     inline bool isJilei(const Card *card, bool isHandcard = false) const
     {
         return isCardLimited(card, Card::MethodDiscard, isHandcard);
-    }
+    }/*
     inline bool isLocked(const Card *card, bool isHandcard = false) const
     {
-        return isCardLimited(card, Card::MethodUse, isHandcard);
+		return isCardLimited(card, Card::MethodUse, isHandcard);
+    }*/
+    bool isLocked(const Card *card, bool isHandcard = false) const;
+
+    bool isWeidi() const
+    {
+		return role!="lord"&&hasSkill("weidi");
     }
 
     void setCardLimitation(const QString &limit_list, const QString &pattern, bool single_turn = false);
     void removeCardLimitation(const QString &limit_list, const QString &pattern);
     void clearCardLimitation(bool single_turn = false);
     bool isCardLimited(const Card *card, Card::HandlingMethod method, bool isHandcard = false) const;
+    QString getLogName() const;
+    void sortHandCards(const QString &hands);
+    void sortHandCards(QList<int>hands);
 
     // just for convenience
     void addQinggangTag(const Card *card);
@@ -291,8 +310,10 @@ public:
 
     void copyFrom(Player *p);
 
-    QList<const Player *> getSiblings() const;
-    QList<const Player *> getAliveSiblings() const;
+    QList<const Player *> getSiblings(bool include_self = false) const;
+    QList<const Player *> getAliveSiblings(bool include_self = false) const;
+    void setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value);
+    QHash<QString, QString> getSkillDescriptionSwap(const QString &skill_name) const;
 
     QVariantMap tag;
 
@@ -301,11 +322,10 @@ public:
 protected:
     QMap<QString, int> marks;
     QMap<QString, QList<int> > piles;
-    QMap<QString, QStringList> pile_open;
-    QStringList acquired_skills;
-    QStringList skills;
+    QStringList skills, acquired_skills;
     QHash<QString, int> history;
     QSet<QString> flags;
+    QMap<QString, QHash<QString, QString> > description_s2k2v;
 
 private:
     QString screen_name;
@@ -313,25 +333,26 @@ private:
     const General *general, *general2;
     General::Gender m_gender;
     int hp, max_hp;
-    QString kingdom;
-    QString role;
-    QString state;
+    QString kingdom, role, state;
     int seat, player_seat;
     bool alive;
 
     Phase phase;
-    WrappedCard *weapon, *armor, *defensive_horse, *offensive_horse, *treasure;
+    QList<int> equip_area;
+    QList<const EquipCard *> equips;
+    //WrappedCard *weapon, *armor, *defensive_horse, *offensive_horse, *treasure;
     bool face_up;
     bool chained;
-    bool hasweaponarea;
-    bool hasarmorarea;
-    bool hasdefensivehorsearea;
-    bool hasoffensivehorsearea;
-    bool hastreasurearea;
+    bool weapon_area;
+    bool armor_area;
+    bool defensive_horse_area;
+    bool offensive_horse_area;
+    bool treasure_area;
     bool hasjudgearea;
     bool role_shown;
+    QMap<QString, QStringList> pile_open;
+    QList<const Card *> handcards, judging_area;
 
-    QList<int> judging_area;
     QMultiHash<const Player *, int> fixed_distance;
     QList<const Player *> attack_range_pair;
 
@@ -349,4 +370,3 @@ signals:
 };
 
 #endif
-

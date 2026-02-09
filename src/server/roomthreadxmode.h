@@ -10,7 +10,7 @@ class RoomThreadXMode : public QThread
 
 public:
     explicit RoomThreadXMode(Room *room);
-    void arrange(ServerPlayer *player, const QStringList &arranged);
+    void arrange(ServerPlayer *player, QStringList arranged);
     void assignRoles(const QString &scheme);
 
 protected:
@@ -22,7 +22,7 @@ private:
     QStringList general_names;
     QString result;
 
-    void startArrange(QList<ServerPlayer *> &players, QList<QStringList> &to_arrange);
+    void startArrange(QList<ServerPlayer *> players, QList<QStringList> to_arrange);
     void assignRoles(const QStringList &roles, const QString &scheme);
 };
 

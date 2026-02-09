@@ -1,45 +1,15 @@
 #include "happy2v2.h"
-#include "settings.h"
-#include "skill.h"
-#include "standard.h"
-#include "client.h"
-#include "clientplayer.h"
+//#include "settings.h"
+//#include "skill.h"
+//#include "standard.h"
+//#include "client.h"
+//#include "clientplayer.h"
 #include "engine.h"
 #include "maneuvering.h"
-#include "util.h"
+//#include "util.h"
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
-
-class HappyRule : public TriggerSkill
-{
-public:
-    HappyRule() : TriggerSkill("happy_rule")
-    {
-        events << DrawNCards << DrawInitialCards;
-        frequency = Compulsory;
-        global = true;
-    }
-
-    int getPriority(TriggerEvent) const
-    {
-        return 10;
-    }
-
-    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (room->getMode() != "04_2v2") return false;
-        if (event == DrawNCards) {
-            if (player->getMark("Global_TurnCount2") != 1) return false;
-            if (player != room->getPlayers().first()) return false;
-            data = data.toInt() - 1;
-        } else if (event == DrawInitialCards) {
-            if (player != room->getPlayers().last()) return false;
-            data = data.toInt() + 1;
-        }
-        return false;
-    }
-};
 
 KuijiCard::KuijiCard()
 {
@@ -49,15 +19,15 @@ KuijiCard::KuijiCard()
     handling_method = Card::MethodNone;
 }
 
-void KuijiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void KuijiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     LogMessage log;
     log.type = "#InvokeSkill";
     log.from = card_use.from;
     log.arg = "kuiji";
     room->sendLog(log);
-    room->notifySkillInvoked(card_use.from, "kuiji");
     room->broadcastSkillInvoke("kuiji");
+    room->notifySkillInvoked(card_use.from, "kuiji");
 
     int id = subcards.first();
     const Card *card = Sanguosha->getCard(id);
@@ -75,7 +45,7 @@ void KuijiCard::onUse(Room *room, const CardUseStruct &card_use) const
     log.arg = card->objectName();
     room->sendLog(log);
 
-    CardMoveReason reason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), card_use.from->objectName(), "kuiji", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_PUT, card_use.from->objectName(), card_use.from->objectName(), "kuiji", "");
     room->moveCardTo(card, card_use.from, card_use.from, Player::PlaceDelayedTrick, reason, true);
 
     if (card_use.from->isDead()) return;
@@ -328,10 +298,7 @@ Happy2v2Package::Happy2v2Package()
     General *wulan = new General(this, "wulan", "shu", 4);
     wulan->addSkill(new HappyCuorui);
 
-
     addMetaObject<KuijiCard>();
-
-    skills << new HappyRule;
 }
 
 ADD_PACKAGE(Happy2v2)

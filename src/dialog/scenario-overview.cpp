@@ -1,6 +1,6 @@
 #include "scenario-overview.h"
 #include "engine.h"
-#include "scenario.h"
+//#include "scenario.h"
 
 ScenarioOverview::ScenarioOverview(QWidget *parent)
     : QDialog(parent)
@@ -23,10 +23,9 @@ ScenarioOverview::ScenarioOverview(QWidget *parent)
     setLayout(layout);
 
     QStringList names = Sanguosha->getModScenarioNames();
-    names << "BossMode" << "Hulaopass" << "Basara" << "Hegemony" << "MiniScene";
+    names << "BossMode" << "Hulaopass" << "Basara" << "Hegemony" << "MiniScene" << "05_ol" << "06_ol";
     foreach (QString name, names) {
-        QString text = Sanguosha->translate(name);
-        QListWidgetItem *item = new QListWidgetItem(text, list);
+        QListWidgetItem *item = new QListWidgetItem(Sanguosha->translate(name), list);
         item->setData(Qt::UserRole, name);
     }
 

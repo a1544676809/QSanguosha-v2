@@ -70,9 +70,7 @@ class NosYijiViewAsSkill : public ViewAsSkill
 
 public:
     explicit NosYijiViewAsSkill();
-    void setCards(const QString &card_str);
-    void setMaxNum(int max_num);
-    void setPlayerNames(const QStringList &names);
+    void setPlayerNames(const QStringList &names, int max_num, const QString &card_str);
 
     bool viewFilter(const QList<const Card *> &selected, const Card *to_select) const;
     const Card *viewAs(const QList<const Card *> &cards) const;
@@ -100,4 +98,3 @@ private:
 };
 
 #endif
-

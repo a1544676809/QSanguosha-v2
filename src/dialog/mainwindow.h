@@ -1,4 +1,4 @@
-﻿#ifndef _MAIN_WINDOW_H
+#ifndef _MAIN_WINDOW_H
 #define _MAIN_WINDOW_H
 
 #include "src/pch.h"
@@ -12,9 +12,6 @@ class QGraphicsScene;
 class QSystemTrayIcon;
 class Server;
 class QTextEdit;
-class QToolButton;
-class QGroupBox;
-class RoomItem;
 class ConnectionDialog;
 class ConfigDialog;
 
@@ -63,7 +60,6 @@ private:
 
     void restoreFromConfig();
 
-
 public slots:
     void startConnection();
 
@@ -90,7 +86,7 @@ private slots:
     void on_actionExit_triggered();
     void on_actionCard_editor_triggered();
 
-    void checkVersion(const QString &server_version, const QString &server_mod);
+    void checkVersion(const QString &server_version, const QString &server_mod, int card_num);
     void networkError(const QString &error_msg);
     void enterRoom();
     void gotoScene(QGraphicsScene *scene);
@@ -100,9 +96,7 @@ private slots:
     void changeBackground();
     void on_actionView_ban_list_triggered();
 
-    //
     void on_actionManage_Ban_IP_triggered();
 };
 
 #endif
-

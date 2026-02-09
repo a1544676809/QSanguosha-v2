@@ -1,8 +1,8 @@
 #include "fancheng-scenario.h"
-#include "scenario.h"
-#include "skill.h"
+//#include "scenario.h"
+//#include "skill.h"
 #include "clientplayer.h"
-#include "client.h"
+//#include "client.h"
 #include "engine.h"
 #include "standard.h"
 #include "room.h"
@@ -22,7 +22,7 @@ public:
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.to->isLord()) {
             int x = damage.damage;
-            room->recover(damage.to, RecoverStruct(damage.from, NULL, x * 2, "guagu"));
+            room->recover(damage.to, RecoverStruct(damage.from, nullptr, x * 2, "guagu"));
             player->drawCards(x, objectName());
         }
 
@@ -64,7 +64,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != 2)
-            return NULL;
+            return nullptr;
 
         DujiangCard *card = new DujiangCard;
         card->addSubcards(cards);
@@ -117,7 +117,7 @@ void FloodCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
     }
 }
 
-void FloodCard::onEffect(const CardEffectStruct &effect) const
+void FloodCard::onEffect(CardEffectStruct &effect) const
 {
     effect.to->throwAllEquips();
 
@@ -147,7 +147,7 @@ public:
     const Card *viewAs(const QList<const Card *> &cards) const
     {
         if (cards.length() != 3)
-            return NULL;
+            return nullptr;
 
         FloodCard *card = new FloodCard;
         card->addSubcards(cards);
@@ -257,7 +257,7 @@ bool ZhiyuanCard::targetFilter(const QList<const Player *> &targets, const Playe
 
 void ZhiyuanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), targets.first()->objectName(), "zhiyuan", QString());
+    CardMoveReason reason(CardMoveReason::S_REASON_GIVE, source->objectName(), targets.first()->objectName(), "zhiyuan", "");
     room->obtainCard(targets.first(), this, reason, false);
     room->removePlayerMark(source, "zhiyuan");
 }
@@ -342,7 +342,7 @@ public:
             DeathStruct death = data.value<DeathStruct>();
             if (player->getGeneralName() == "sp_pangde"
                 && death.damage && death.damage->from && death.damage->from->isLord()) {
-                death.damage = NULL;
+                death.damage = nullptr;
                 data = QVariant::fromValue(death);
             }
             break;
@@ -366,8 +366,7 @@ public:
     {
         if (target->getMark("CaorenMaxCards") > 0)
             return -1;
-        else
-            return 0;
+        return 0;
     }
 };
 

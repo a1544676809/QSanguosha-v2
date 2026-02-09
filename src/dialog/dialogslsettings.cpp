@@ -1,4 +1,4 @@
-﻿#include "dialogslsettings.h"
+#include "dialogslsettings.h"
 #include "ui_dialogslsettings.h"
 #include "defines.h"
 #include "settings.h"
@@ -58,3 +58,4 @@ void DialogSLSettings::on_pushButtonDefualt_clicked()
     ui->checkBoxAutoGetInfo->setChecked(true);
     ui->checkBoxShort->setChecked(true);
 }
+

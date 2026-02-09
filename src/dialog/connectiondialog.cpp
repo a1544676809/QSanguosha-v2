@@ -20,9 +20,11 @@ void ConnectionDialog::showAvatarList()
 {
     if (ui->avatarList->isVisible()) return;
     ui->avatarList->clear();
-    QList<const General *> generals = Sanguosha->findChildren<const General *>();
-    foreach (const General *general, generals) {
-        QIcon icon(G_ROOM_SKIN.getGeneralPixmap(general->objectName(), QSanRoomSkin::S_GENERAL_ICON_SIZE_LARGE));
+    static QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
+    foreach (const General *general, all_generals) {
+        QPixmap pixmap = G_ROOM_SKIN.getGeneralPixmap(general->objectName(), QSanRoomSkin::S_GENERAL_ICON_SIZE_LARGE);
+		if(pixmap.width()<2 || pixmap.height()<2) continue;
+		QIcon icon(pixmap);
         QString text = Sanguosha->translate(general->objectName());
         QListWidgetItem *item = new QListWidgetItem(icon, text, ui->avatarList);
         item->setData(Qt::UserRole, general->objectName());
@@ -34,7 +36,7 @@ ConnectionDialog::ConnectionDialog(QWidget *parent)
     : QDialog(parent), ui(new Ui::ConnectionDialog)
 {
     ui->setupUi(this);
-    mwServerList=NULL;
+    mwServerList=nullptr;
 
     ui->nameLineEdit->setText(Config.UserName);
     ui->nameLineEdit->setMaxLength(64);
@@ -132,9 +134,8 @@ void ConnectionDialog::setAddress(const QString &address)
 
 void ConnectionDialog::on_pushButtonFindServer_clicked()
 {
-    if(!mwServerList)
-    {
-        mwServerList=new MainWindowServerList(this);
+    if(!mwServerList){
+        mwServerList = new MainWindowServerList(this);
     }
     mwServerList->initWindow();
 }
@@ -158,7 +159,7 @@ UdpDetectorDialog::UdpDetectorDialog(QDialog *parent)
 
     setLayout(layout);
 
-    detector = NULL;
+    detector = nullptr;
     connect(detect_button, SIGNAL(clicked()), this, SLOT(startDetection()));
     connect(list, SIGNAL(itemDoubleClicked(QListWidgetItem *)), this, SLOT(chooseAddress(QListWidgetItem *)));
 
@@ -182,7 +183,7 @@ void UdpDetectorDialog::stopDetection()
     detect_button->setEnabled(true);
     detector->stop();
     delete detector;
-    detector = NULL;
+    detector = nullptr;
 }
 
 void UdpDetectorDialog::addServerAddress(const QString &server_name, const QString &address)
@@ -201,3 +202,4 @@ void UdpDetectorDialog::chooseAddress(QListWidgetItem *item)
     QString address = item->data(Qt::UserRole).toString();
     emit address_chosen(address);
 }
+

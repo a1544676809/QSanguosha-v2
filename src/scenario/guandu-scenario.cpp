@@ -1,9 +1,9 @@
-#include "scenario.h"
-#include "skill.h"
+//#include "scenario.h"
+//#include "skill.h"
 #include "maneuvering.h"
 #include "guandu-scenario.h"
-#include "clientplayer.h"
-#include "client.h"
+//#include "clientplayer.h"
+//#include "client.h"
 #include "engine.h"
 #include "wrapped-card.h"
 #include "room.h"
@@ -82,7 +82,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -120,7 +120,7 @@ bool SmallTuxiCard::targetFilter(const QList<const Player *> &targets, const Pla
     return !to_select->isKongcheng();
 }
 
-void SmallTuxiCard::onEffect(const CardEffectStruct &effect) const
+void SmallTuxiCard::onEffect(CardEffectStruct &effect) const
 {
     effect.from->getRoom()->broadcastSkillInvoke("tuxi");
     NosTuxiCard::onEffect(effect);
@@ -159,7 +159,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->getGeneralName() == "zhangliao"
+        return target != nullptr && target->getGeneralName() == "zhangliao"
             && !target->getRoom()->getTag("BurnWuchao").toBool();
     }
 
@@ -219,18 +219,18 @@ public:
         }
         case DrawNCards: {
             if (player->getPhase() == Player::Draw) {
-                bool burned = room->getTag("BurnWuchao").toBool();
-                if (!burned) {
-                    QString name = player->getGeneralName();
+                DrawStruct draw = data.value<DrawStruct>();
+				if (draw.reason=="draw_phase"&&!room->getTag("BurnWuchao").toBool()) {
+                    draw.num--;
+					QString name = player->getGeneralName();
                     if (name == "caocao" || name == "nos_guojia" || name == "guanyu")
-                        data = data.toInt() - 1;
+                        data = QVariant::fromValue(draw);
                 }
             }
             break;
         }
         case Damaged: {
-            bool burned = room->getTag("BurnWuchao").toBool();
-            if (burned) return false;
+            if (room->getTag("BurnWuchao").toBool()) return false;
 
             DamageStruct damage = data.value<DamageStruct>();
             if (player->getGeneralName() == "yuanshao" && damage.nature == DamageStruct::Fire
@@ -242,7 +242,7 @@ public:
 
                 foreach (QString name, tos) {
                     ServerPlayer *to = room->findPlayer(name);
-                    if (to == NULL || to->containsTrick("supply_shortage"))
+                    if (to == nullptr || to->containsTrick("supply_shortage"))
                         continue;
 
                     int card_id = room->getCardFromPile("@duanliang");
@@ -263,7 +263,6 @@ public:
                     card->takeOver(shortage);
                     room->broadcastUpdateCard(room->getPlayers(), card->getId(), card);
                     room->moveCardTo(card, to, Player::PlaceDelayedTrick, true);
-                    shortage->deleteLater();
                 }
             }
             break;

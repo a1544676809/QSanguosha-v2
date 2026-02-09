@@ -1,12 +1,12 @@
 #include "hegemony.h"
-#include "skill.h"
-#include "client.h"
+//#include "skill.h"
+//#include "client.h"
 #include "engine.h"
-#include "general.h"
+//#include "general.h"
 #include "room.h"
-#include "standard-skillcards.h"
-#include "json.h"
-#include "util.h"
+//#include "standard-generals.h"
+//#include "json.h"
+//#include "util.h"
 #include "standard.h"
 #include "roomthread.h"
 
@@ -20,7 +20,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
@@ -116,7 +116,7 @@ bool DuoshiCard::targetsFeasible(const QList<const Player *> &, const Player *) 
     return true;
 }
 
-void DuoshiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void DuoshiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
     if (!use.to.contains(use.from))
@@ -125,7 +125,7 @@ void DuoshiCard::onUse(Room *room, const CardUseStruct &card_use) const
     SkillCard::onUse(room, use);
 }
 
-void DuoshiCard::onEffect(const CardEffectStruct &effect) const
+void DuoshiCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     effect.to->drawCards(2, "duoshi");
@@ -162,7 +162,7 @@ bool FenxunCard::targetFilter(const QList<const Player *> &targets, const Player
     return targets.isEmpty() && to_select != Self;
 }
 
-void FenxunCard::onEffect(const CardEffectStruct &effect) const
+void FenxunCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     effect.from->tag["FenxunTarget"] = QVariant::fromValue(effect.to);
@@ -202,7 +202,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->tag["FenxunTarget"].value<ServerPlayer *>() != NULL;
+        return target != nullptr && target->tag["FenxunTarget"].value<ServerPlayer *>() != nullptr;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *dingfeng, QVariant &data) const
@@ -238,22 +238,20 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         DamageStruct damage = data.value<DamageStruct>();
-        if (damage.from) {
-            if (damage.from->getEquips().length() <= qMin(2, player->getEquips().length())) {
-                room->notifySkillInvoked(player, objectName());
-                room->broadcastSkillInvoke(objectName());
+        if (damage.from&&damage.from->getEquips().length() <= qMin(2, player->getEquips().length())) {
+			room->broadcastSkillInvoke(objectName());
 
-                LogMessage log;
-                log.type = "#Mingshi";
-                log.from = player;
-                log.arg = QString::number(damage.damage);
-                log.arg2 = QString::number(--damage.damage);
-                room->sendLog(log);
+			LogMessage log;
+			log.type = "#Mingshi";
+			log.from = player;
+			log.arg = QString::number(damage.damage);
+			log.arg2 = QString::number(--damage.damage);
+			room->sendLog(log);
+			room->notifySkillInvoked(player, objectName());
+			data = QVariant::fromValue(damage);
 
-                if (damage.damage < 1)
-                    return true;
-                data = QVariant::fromValue(damage);
-            }
+			if (damage.damage < 1)
+				return true;
         }
         return false;
     }
@@ -264,42 +262,30 @@ class Lirang : public TriggerSkill
 public:
     Lirang() : TriggerSkill("lirang")
     {
-        events << BeforeCardsMove;
+        events << CardsMoveOneTime;
+    }
+    int getPriority(TriggerEvent) const
+    {
+        return 3;
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *kongrong, QVariant &data) const
     {
         CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-        if (move.from != kongrong)
-            return false;
-        if (move.to_place == Player::DiscardPile
+        if (move.to_place == Player::DiscardPile && move.from == kongrong
             && ((move.reason.m_reason & CardMoveReason::S_MASK_BASIC_REASON) == CardMoveReason::S_REASON_DISCARD)) {
 
             int i = 0;
             QList<int> lirang_card;
             foreach (int card_id, move.card_ids) {
-                if (room->getCardOwner(card_id) == move.from
+                if (!room->getCardOwner(card_id)
                     && (move.from_places[i] == Player::PlaceHand || move.from_places[i] == Player::PlaceEquip)) {
                     lirang_card << card_id;
                 }
                 i++;
             }
-            if (lirang_card.isEmpty())
-                return false;
-
-            QList<int> original_lirang = lirang_card;
-            while (room->askForYiji(kongrong, lirang_card, objectName(), false, true, true, -1,
-                QList<ServerPlayer *>(), move.reason, "@lirang-distribute", true)) {
-                if (kongrong->isDead()) break;
-            }
-
-            QList<int> ids;
-            foreach (int card_id, original_lirang) {
-                if (!lirang_card.contains(card_id))
-                    ids << card_id;
-            }
-            move.removeCardIds(ids);
-            data = QVariant::fromValue(move);
+            if (lirang_card.length()>0&&kongrong->askForSkillInvoke(objectName()+"$-1",data))
+				kongrong->assignmentCards(lirang_card,"lirang|@lirang-distribute",room->getOtherPlayers(kongrong),-1,1);
         }
         return false;
     }
@@ -345,42 +331,40 @@ public:
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        ServerPlayer *target = NULL;
+        ServerPlayer *target = nullptr;
         if (triggerEvent == Dying) {
             DyingStruct dying = data.value<DyingStruct>();
             if (dying.damage && dying.damage->from)
                 target = dying.damage->from;
             if (dying.who != player && target
-                && room->askForSkillInvoke(target, objectName(), QString("draw:%1").arg(player->objectName()))) {
+                && target->askForSkillInvoke(this,QString("draw:%1").arg(player->objectName()),target==player)) {
                 room->broadcastSkillInvoke(objectName(), 1);
                 if (target != player) {
-                    room->notifySkillInvoked(player, objectName());
                     LogMessage log;
                     log.type = "#InvokeOthersSkill";
                     log.from = target;
                     log.to << player;
                     log.arg = objectName();
                     room->sendLog(log);
+                    room->notifySkillInvoked(player, objectName());
                 }
-
                 player->drawCards(1, objectName());
             }
         } else if (triggerEvent == Death) {
             DeathStruct death = data.value<DeathStruct>();
             if (death.damage && death.damage->from)
                 target = death.damage->from;
-            if (target && room->askForSkillInvoke(target, objectName(), QString("losehp:%1").arg(player->objectName()))) {
+            if (target && target->askForSkillInvoke(this, QString("losehp:%1").arg(player->objectName()),target==player)) {
                 room->broadcastSkillInvoke(objectName(), 2);
                 if (target != player) {
-                    room->notifySkillInvoked(player, objectName());
                     LogMessage log;
                     log.type = "#InvokeOthersSkill";
                     log.from = target;
                     log.to << player;
                     log.arg = objectName();
                     room->sendLog(log);
+                    room->notifySkillInvoked(player, objectName());
                 }
-
                 room->loseHp(HpLostStruct(player, 1, "suishi", player));
             }
         }
@@ -397,14 +381,14 @@ bool ShuangrenCard::targetFilter(const QList<const Player *> &targets, const Pla
     return targets.isEmpty() && Self->canPindian(to_select);
 }
 
-void ShuangrenCard::onEffect(const CardEffectStruct &effect) const
+void ShuangrenCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    bool success = effect.from->pindian(effect.to, "shuangren", NULL);
+    bool success = effect.from->pindian(effect.to, "shuangren", nullptr);
     if (success) {
         QList<ServerPlayer *> targets;
         foreach (ServerPlayer *target, room->getAlivePlayers()) {
-            if (effect.from->canSlash(target, NULL, false))
+            if (effect.from->canSlash(target, nullptr, false))
                 targets << target;
         }
         if (targets.isEmpty())
@@ -414,6 +398,7 @@ void ShuangrenCard::onEffect(const CardEffectStruct &effect) const
 
         Slash *slash = new Slash(Card::NoSuit, 0);
         slash->setSkillName("_shuangren");
+		slash->deleteLater();
         room->useCard(CardUseStruct(slash, effect.from, target));
     } else {
         room->broadcastSkillInvoke("shuangren", 3);
@@ -488,7 +473,7 @@ bool XiongyiCard::targetsFeasible(const QList<const Player *> &, const Player *)
     return true;
 }
 
-void XiongyiCard::onUse(Room *room, const CardUseStruct &card_use) const
+void XiongyiCard::onUse(Room *room, CardUseStruct &card_use) const
 {
     CardUseStruct use = card_use;
     if (!use.to.contains(use.from))
@@ -496,7 +481,7 @@ void XiongyiCard::onUse(Room *room, const CardUseStruct &card_use) const
     room->removePlayerMark(use.from, "@arise");
     room->broadcastSkillInvoke("xiongyi");
     //room->doLightbox("$XiongyiAnimate", 4500);
-    room->doSuperLightbox("mateng", "xiongyi");
+    room->doSuperLightbox(use.from, "xiongyi");
     SkillCard::onUse(room, use);
 }
 
@@ -545,7 +530,7 @@ public:
             QStringList equiplist;
             for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
                 if (!target->getEquip(i)) continue;
-                if (panfeng->canDiscard(target, target->getEquip(i)->getEffectiveId()) || panfeng->getEquip(i) == NULL)
+                if (panfeng->canDiscard(target, target->getEquip(i)->getEffectiveId()) || panfeng->getEquip(i) == nullptr)
                     equiplist << QString::number(i);
             }
             if (equiplist.isEmpty() || !panfeng->askForSkillInvoke(this, data))
@@ -557,7 +542,7 @@ public:
             QStringList choicelist;
             if (panfeng->canDiscard(target, card_id))
                 choicelist << "throw";
-            if (equip_index > -1 && panfeng->getEquip(equip_index) == NULL)
+            if (equip_index > -1 && panfeng->getEquip(equip_index) == nullptr)
                 choicelist << "move";
 
             QString choice = room->askForChoice(panfeng, "kuangfu", choicelist.join("+"));
@@ -588,7 +573,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     int getPriority(TriggerEvent) const
@@ -603,14 +588,14 @@ public:
                 || (player->getPhase() != Player::RoundStart && player->getPhase() != Player::NotActive)) return false;
         } else if (triggerEvent == Death) {
             DeathStruct death = data.value<DeathStruct>();
-            if (death.who != player || !player->hasSkill(this)) return false;
+            if (death.who != player || !player->hasSkill(objectName())) return false;
         } else if (triggerEvent == EventLoseSkill) {
             if (data.toString() != objectName() || player->getPhase() == Player::NotActive) return false;
         } else if (triggerEvent == EventAcquireSkill) {
-            if (data.toString() != objectName() || !player->hasSkill(this) || player->getPhase() == Player::NotActive)
+            if (data.toString() != objectName() || !player->hasSkill(objectName()) || player->getPhase() == Player::NotActive)
                 return false;
         } else if (triggerEvent == MaxHpChanged || triggerEvent == HpChanged) {
-            if (!room->getCurrent() || !room->getCurrent()->hasSkill(this)) return false;
+            if (!room->getCurrent() || !room->getCurrent()->hasSkill(objectName())) return false;
         }
 
         foreach(ServerPlayer *p, room->getAllPlayers())
@@ -631,19 +616,13 @@ public:
     {
     }
 
-    bool isSkillValid(const Player *player, const Skill *skill) const
+    bool isSkillValid(const Player *player, const Skill *) const
     {
-        if (player->getPhase() == Player::NotActive) {
-            const Player *current = NULL;
+        if (player->getHp() >= (player->getMaxHp() + 1) / 2) {
             foreach (const Player *p, player->getAliveSiblings()) {
-                if (p->getPhase() != Player::NotActive) {
-                    current = p;
-                    break;
-                }
+                if (p->hasFlag("CurrentPlayer")&&p->hasSkill("huoshui"))
+                    return false;
             }
-            if (current && current->hasSkill("huoshui")
-                && player->getHp() >= (player->getMaxHp() + 1) / 2 && !skill->isAttachedLordSkill())
-                return false;
         }
         return true;
     }
@@ -654,9 +633,8 @@ QingchengCard::QingchengCard()
     handling_method = Card::MethodDiscard;
 }
 
-void QingchengCard::onUse(Room *room, const CardUseStruct &use) const
+void QingchengCard::onUse(Room *room, CardUseStruct &card_use) const
 {
-    CardUseStruct card_use = use;
     ServerPlayer *player = card_use.from, *to = card_use.to.first();
 
     LogMessage log;
@@ -704,8 +682,8 @@ void QingchengCard::onUse(Room *room, const CardUseStruct &use) const
     thread->trigger(PreCardUsed, room, player, data);
     card_use = data.value<CardUseStruct>();
 
-    CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), QString(), card_use.card->getSkillName(), QString());
-    room->moveCardTo(this, player, NULL, Player::DiscardPile, reason, true);
+    CardMoveReason reason(CardMoveReason::S_REASON_THROW, player->objectName(), "", card_use.card->getSkillName(), "");
+    room->moveCardTo(this, player, nullptr, Player::DiscardPile, reason, true);
 
     thread->trigger(CardUsed, room, card_use.from, data);
     card_use = data.value<CardUseStruct>();
@@ -750,7 +728,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL;
+        return target != nullptr;
     }
 
     int getPriority(TriggerEvent) const
@@ -794,17 +772,17 @@ public:
 
     bool isSkillValid(const Player *player, const Skill *skill) const
     {
-        return player->getMark("Qingcheng" + skill->objectName()) == 0;
+        return player->getMark("Qingcheng" + skill->objectName())<1;
     }
 };
 
 HegemonyPackage::HegemonyPackage()
     : Package("hegemony")
 {
-    General *yuejin = new General(this, "yuejin", "wei", 4, true, true); // WEI 016
+    General *yuejin = new General(this, "yuejin", "wei", 4, true); // WEI 016
     yuejin->addSkill(new Xiaoguo);
 
-    General *ganfuren = new General(this, "ganfuren", "shu", 3, false, true); // SHU 016
+    General *ganfuren = new General(this, "ganfuren", "shu", 3, false); // SHU 016
     ganfuren->addSkill(new Shushen);
     ganfuren->addSkill(new Shenzhi);
 
@@ -812,7 +790,7 @@ HegemonyPackage::HegemonyPackage()
     heg_luxun->addSkill("nosqianxun");
     heg_luxun->addSkill(new Duoshi);
 
-    General *dingfeng = new General(this, "dingfeng", "wu", 4, true, true); // WU 016
+    General *dingfeng = new General(this, "dingfeng", "wu", 4, true); // WU 016
     dingfeng->addSkill(new Skill("duanbing", Skill::NotCompulsory));
     dingfeng->addSkill(new Fenxun);
 
@@ -833,7 +811,7 @@ HegemonyPackage::HegemonyPackage()
     tianfeng->addSkill(new Sijian);
     tianfeng->addSkill(new Suishi);
 
-    General *panfeng = new General(this, "panfeng", "qun", 4, true, true); // QUN 017
+    General *panfeng = new General(this, "panfeng", "qun", 4, true); // QUN 017
     panfeng->addSkill(new Kuangfu);
 
     General *zoushi = new General(this, "zoushi", "qun", 3, false); // QUN 018
@@ -844,35 +822,35 @@ HegemonyPackage::HegemonyPackage()
     related_skills.insertMulti("huoshui", "#huoshui-inv");
     related_skills.insertMulti("qingcheng", "#qingcheng-inv");
 
-    General *heg_caopi = new General(this, "heg_caopi$", "wei", 3, true, true); // WEI 014 G
+    General *heg_caopi = new General(this, "heg_caopi$", "wei", 3, true); // WEI 014 G
     heg_caopi->addSkill("fangzhu");
     heg_caopi->addSkill("xingshang");
     heg_caopi->addSkill("songwei");
 
-    General *heg_zhenji = new General(this, "heg_zhenji", "wei", 3, false, true); // WEI 007 G
+    General *heg_zhenji = new General(this, "heg_zhenji", "wei", 3, false); // WEI 007 G
     heg_zhenji->addSkill("qingguo");
     heg_zhenji->addSkill("luoshen");
 
-    General *heg_zhugeliang = new General(this, "heg_zhugeliang", "shu", 3, true, true); // SHU 004 G
+    General *heg_zhugeliang = new General(this, "heg_zhugeliang", "shu", 3, true); // SHU 004 G
     heg_zhugeliang->addSkill("guanxing");
     heg_zhugeliang->addSkill("kongcheng");
 
-    General *heg_huangyueying = new General(this, "heg_huangyueying", "shu", 3, false, true); // SHU 007 G
+    General *heg_huangyueying = new General(this, "heg_huangyueying", "shu", 3, false); // SHU 007 G
     heg_huangyueying->addSkill("nosjizhi");
     heg_huangyueying->addSkill("nosqicai");
 
-    General *heg_zhouyu = new General(this, "heg_zhouyu", "wu", 3, true, true); // WU 005 G
+    General *heg_zhouyu = new General(this, "heg_zhouyu", "wu", 3, true); // WU 005 G
     heg_zhouyu->addSkill("nosyingzi");
     heg_zhouyu->addSkill("nosfanjian");
 
-    General *heg_xiaoqiao = new General(this, "heg_xiaoqiao", "wu", 3, false, true); // WU 011 G
+    General *heg_xiaoqiao = new General(this, "heg_xiaoqiao", "wu", 3, false); // WU 011 G
     heg_xiaoqiao->addSkill("tianxiang");
     heg_xiaoqiao->addSkill("hongyan");
 
-    General *heg_lvbu = new General(this, "heg_lvbu", "qun", 4, true, true); // QUN 002 G
+    General *heg_lvbu = new General(this, "heg_lvbu", "qun", 4, true); // QUN 002 G
     heg_lvbu->addSkill("wushuang");
 
-    General *heg_diaochan = new General(this, "heg_diaochan", "qun", 3, false, true); // QUN 003 G
+    General *heg_diaochan = new General(this, "heg_diaochan", "qun", 3, false); // QUN 003 G
     heg_diaochan->addSkill("lijian");
     heg_diaochan->addSkill("biyue");
 
@@ -882,6 +860,4 @@ HegemonyPackage::HegemonyPackage()
     addMetaObject<XiongyiCard>();
     addMetaObject<QingchengCard>();
 }
-
 ADD_PACKAGE(Hegemony)
-

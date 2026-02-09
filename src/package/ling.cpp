@@ -1,8 +1,8 @@
 #include "ling.h"
-#include "general.h"
-#include "skill.h"
-#include "standard.h"
-#include "client.h"
+//#include "general.h"
+//#include "skill.h"
+//#include "standard.h"
+//#include "client.h"
 #include "engine.h"
 #include "wind.h"
 #include "room.h"
@@ -49,7 +49,7 @@ public:
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != NULL && target->hasFlag("neoluoyi") && target->isAlive();
+        return target != nullptr && target->hasFlag("neoluoyi") && target->isAlive();
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *xuchu, QVariant &data) const
@@ -80,7 +80,7 @@ NeoFanjianCard::NeoFanjianCard()
     handling_method = Card::MethodNone;
 }
 
-void NeoFanjianCard::onEffect(const CardEffectStruct &effect) const
+void NeoFanjianCard::onEffect(CardEffectStruct &effect) const
 {
     ServerPlayer *zhouyu = effect.from;
     ServerPlayer *target = effect.to;
@@ -191,10 +191,10 @@ public:
 
     int getCorrect(const Player *from, const Player *) const
     {
-        if (from->hasSkill(this))
-            return -from->getLostHp();
-        else
-            return 0;
+        int n = from->getLostHp();
+		if (n>0&&from->hasSkill(objectName()))
+            return -n;
+        return 0;
     }
 };
 

@@ -1,8 +1,8 @@
 #include "aux-skills.h"
 #include "clientplayer.h"
-#include "nostalgia.h"
+//#include "standard-generals.h"
 #include "engine.h"
-#include "util.h"
+//#include "util.h"
 
 DiscardSkill::DiscardSkill()
     : ViewAsSkill("discard"), card(new DummyCard),
@@ -41,10 +41,10 @@ bool DiscardSkill::viewFilter(const QList<const Card *> &selected, const Card *c
     if (selected.length() >= num)
         return false;
 
-    if (!Sanguosha->matchExpPattern(pattern, Self, card))
+    if (!include_equip && card->isEquipped())
         return false;
 
-    if (!include_equip && card->isEquipped())
+    if (!Sanguosha->matchExpPattern(pattern, Self, card))
         return false;
 
     if (is_discard && Self->isCardLimited(card, Card::MethodDiscard))
@@ -59,8 +59,8 @@ const Card *DiscardSkill::viewAs(const QList<const Card *> &cards) const
         card->clearSubcards();
         card->addSubcards(cards);
         return card;
-    } else
-        return NULL;
+    }
+	return nullptr;
 }
 
 // -------------------------------------------
@@ -83,7 +83,7 @@ void ResponseSkill::setRequest(const Card::HandlingMethod request)
 
 bool ResponseSkill::matchPattern(const Player *player, const Card *card) const
 {
-    if (request != Card::MethodNone && player->isCardLimited(card, request))
+    if (player->isCardLimited(card, request))
         return false;
 
     return pattern && pattern->match(player, card);
@@ -114,7 +114,7 @@ bool ShowOrPindianSkill::matchPattern(const Player *player, const Card *card) co
 
 // -------------------------------------------
 
-class NosYijiCard : public NosRendeCard
+class NosYijiCard : public DummyCard
 {
 public:
     NosYijiCard()
@@ -124,7 +124,7 @@ public:
 
     void setPlayerNames(const QStringList &names)
     {
-        set = names.toSet();
+        set = names;
     }
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *) const
@@ -133,7 +133,7 @@ public:
     }
 
 private:
-    QSet<QString> set;
+    QStringList set;
 };
 
 NosYijiViewAsSkill::NosYijiViewAsSkill()
@@ -143,20 +143,11 @@ NosYijiViewAsSkill::NosYijiViewAsSkill()
     card->setParent(this);
 }
 
-void NosYijiViewAsSkill::setCards(const QString &card_str)
-{
-    QStringList cards = card_str.split("+");
-    ids = StringList2IntList(cards);
-}
-
-void NosYijiViewAsSkill::setMaxNum(int max_num)
-{
-    this->max_num = max_num;
-}
-
-void NosYijiViewAsSkill::setPlayerNames(const QStringList &names)
+void NosYijiViewAsSkill::setPlayerNames(const QStringList &names, int max_num, const QString &card_str)
 {
     card->setPlayerNames(names);
+    this->max_num = max_num;
+    ids = ListS2I(card_str.split("+"));
 }
 
 bool NosYijiViewAsSkill::viewFilter(const QList<const Card *> &selected, const Card *card) const
@@ -166,8 +157,8 @@ bool NosYijiViewAsSkill::viewFilter(const QList<const Card *> &selected, const C
 
 const Card *NosYijiViewAsSkill::viewAs(const QList<const Card *> &cards) const
 {
-    if (cards.isEmpty() || cards.length() > max_num)
-        return NULL;
+    if (cards.isEmpty())
+        return nullptr;
 
     card->clearSubcards();
     card->addSubcards(cards);
@@ -186,7 +177,7 @@ public:
 
     void setPlayerNames(const QStringList &names, int max, int min)
     {
-        set = names.toSet();
+        set = names;
         this->max = max;
         this->min = min;
     }
@@ -198,11 +189,11 @@ public:
 
     bool targetsFeasible(const QList<const Player *> &targets, const Player *) const
     {
-        return (min >= 0 && targets.length() >= min && !targets.isEmpty()) || (min < 0 && targets.length() == max && !targets.isEmpty());
+		return !targets.isEmpty()&&((min<0&&targets.length()==max)||(min>=0&&targets.length()>=min));
     }
 
 private:
-    QSet<QString> set;
+    QStringList set;
     int max;
     int min;
 };

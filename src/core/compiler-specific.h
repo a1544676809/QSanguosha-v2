@@ -11,7 +11,6 @@
 #   define WARN(exp) (FILE_LINE_LINK "WARNING: " exp)
 #else//__GNUC__ - may need other defines for different compilers
 #   define WARN(exp) ("WARNING: " exp)
-#endif
 
 #endif
-
+#endif

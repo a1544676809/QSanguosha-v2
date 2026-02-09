@@ -2,8 +2,6 @@
 #define _SERVER_H
 
 class Room;
-class QGroupBox;
-class QLabel;
 class QRadioButton;
 class ServerSocket;
 class ClientSocket;
@@ -68,7 +66,6 @@ public:
     ServerDialog(QWidget *parent);
     int config();
 
-
 private:
     QWidget *createBasicTab();
     QWidget *createPackageTab();
@@ -112,8 +109,10 @@ private:
     QLabel *scheme0_subtraction_label;
     QSpinBox *scheme0_subtraction_spinbox;
     QCheckBox *prevent_awaken_below3_checkbox;
+    QComboBox *prevent_ComboBox;
     QComboBox *scenario_ComboBox;
     QComboBox *mini_scene_ComboBox;
+    //QComboBox *jiange_ComboBox;
     QPushButton *mini_scene_button;
     QPushButton *boss_mode_button;
     QLineEdit *address_edit;
@@ -123,6 +122,7 @@ private:
     QCheckBox *minimize_dialog_checkbox;
     QCheckBox *ai_enable_checkbox;
     QCheckBox *ai_chat_checkbox;
+    QCheckBox *ai_humanized_checkbox;
     QSpinBox *ai_delay_spinbox;
     QCheckBox *ai_delay_altered_checkbox;
     QSpinBox *ai_delay_ad_spinbox;
@@ -138,6 +138,7 @@ private:
     QCheckBox *kof_card_extension_checkbox;
     QComboBox *role_choose_xmode_ComboBox;
     QCheckBox *disable_lua_checkbox;
+    QCheckBox *add_god_general;
     QCheckBox *checkBoxUpnp;
     QCheckBox *checkBoxAddToListServer;
     QPushButton *select_all_generals_button;
@@ -196,6 +197,7 @@ private:
     QCheckBox *diff_incMaxHp_checkBox;
     QCheckBox *diff_decMaxHp_checkBox;
 
+    QCheckBox *yanluo_checkBox;
     QCheckBox *experience_checkBox;
     QCheckBox *optional_boss_checkBox;
     QCheckBox *endless_checkBox;
@@ -204,7 +206,6 @@ private:
     QSpinBox *turn_limit_spinBox;
 };
 
-class Scenario;
 class ServerPlayer;
 
 class Server : public QObject
@@ -257,4 +258,3 @@ signals:
 };
 
 #endif
-

@@ -3,7 +3,7 @@
 
 #include "package.h"
 #include "card.h"
-#include "skill.h"
+//#include "skill.h"
 
 class YJCM2022Package : public Package
 {
@@ -20,7 +20,17 @@ class BiejunCard : public SkillCard
 public:
     Q_INVOKABLE BiejunCard();
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
+};
+
+class ShujianCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ShujianCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 #endif

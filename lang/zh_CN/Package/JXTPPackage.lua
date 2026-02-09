@@ -29,11 +29,11 @@ return {
 	["tenyear_guanyu"] = "界关羽",
 	["illustrator:tenyear_guanyu"] = "俊西JUNC",
 	["tenyearwusheng"] = "武圣",
-	[":tenyearwusheng"] = "你可以将一张红色牌当【杀】使用或打出；你使用的方块【杀】不受攻击范围限制。",
+	[":tenyearwusheng"] = "你可以将一张红色牌当【杀】使用或打出；你使用的方块【杀】无距离限制。",
 	["tenyearyijue"] = "义绝",
 	[":tenyearyijue"] = "出牌阶段限一次，你可以弃置一张牌并令一名其他角色展示一张手牌。若此牌为黑色，其本回合非锁定技失效且不能使用或打出手牌，你对其使用的红桃【杀】伤害+1；"..
 					"若此牌为红色，则你获得之，然后你可令该角色回复1点体力。",
-	["#TenyearyijueBuff"] = "%from 的“<font color=\"yellow\"><b>义绝</b></font>”被触发，对 %to 的伤害从 %arg 点增加至 %arg2 点",
+	["#TenyearyijueBuff"] = "%from 的“<font color=\"yellow\"><b>义绝</b></font>”触发，对 %to 的伤害从 %arg 点增加至 %arg2 点",
 	["tenyearyijue:recover"] = "你是否令 %src 回复1点体力？",
 	
 	["tenyear_zhangfei"] = "界张飞",
@@ -46,7 +46,7 @@ return {
 	["tenyear_zhugeliang"] = "界诸葛亮",
 	["illustrator:tenyear_zhugeliang"] = "黑桃J＆Thinking",
 	["tenyearguanxing"] = "观星",
-	[":tenyearguanxing"] = "准备阶段开始时，你可以观看牌堆顶的五张牌（存活人数小于四时改为三张），然后以任意顺序放回牌堆顶或牌堆底。若你将这些牌均放至牌堆底，本回合结束阶段开始时，你"..
+	[":tenyearguanxing"] = "准备阶段，你可以观看牌堆顶的五张牌（存活人数小于四时改为三张），然后以任意顺序放回牌堆顶或牌堆底。若你将这些牌均放至牌堆底，本回合结束阶段，你"..
 							"可以再进行一次“观星”。",
 	
 	["tenyear_zhaoyun"] = "界赵云",
@@ -87,7 +87,7 @@ return {
 	["tenyear_zhenji"] = "界甄姬",
 	["illustrator:tenyear_zhenji"] = "Town",
 	["tenyearluoshen"] = "洛神",
-	[":tenyearluoshen"] = "准备阶段开始时，你可以进行判定，当黑色判定牌生效后，你获得之。若结果为黑色，你可以重复此流程。以此法获得的牌本回合不计入手牌上限。",
+	[":tenyearluoshen"] = "准备阶段，你可以进行判定，当黑色判定牌生效后，你获得之。若结果为黑色，你可以重复此流程。以此法获得的牌本回合不计入手牌上限。",
 	
 	["tenyear_zhangliao"] = "界张辽",
 	["illustrator:tenyear_zhangliao"] = "张帅",
@@ -108,7 +108,7 @@ return {
 	["tenyear_diaochan"] = "界貂蝉",
 	["illustrator:tenyear_diaochan"] = "木美人",
 	["tenyearbiyue"] = "闭月",
-	[":tenyearbiyue"] = "结束阶段开始时，你可以摸一张牌。若你没有手牌，改为摸两张牌。",
+	[":tenyearbiyue"] = "结束阶段，你可以摸一张牌。若你没有手牌，改为摸两张牌。",
 	
 	["tenyear_huaxiong"] = "界华雄",
 	["illustrator:tenyear_huaxiong"] = "秋呆呆",
@@ -142,7 +142,7 @@ return {
 	["tenyear_caoren"] = "界曹仁",
 	["illustrator:tenyear_caoren"] = "Ccat",
 	["tenyearjushou"] = "据守",
-	[":tenyearjushou"] = "结束阶段开始时，你可以将武将牌翻面，若如此做，你摸四张牌，然后选择一项：1.弃置一张不为装备牌的牌；2.使用手牌中的一张装备牌。",
+	[":tenyearjushou"] = "结束阶段，你可以将武将牌翻面，若如此做，你摸四张牌，然后选择一项：1.弃置一张不为装备牌的牌；2.使用手牌中的一张装备牌。",
 	["@tenyearjushou"] = "请弃置一张非装备牌或使用一张装备牌",
 	["#TenyearjushouShow"] = "%from 没有可以弃置的非装备牌和可以使用的装备牌",
 	["tenyearjiewei"] = "解围",
@@ -173,27 +173,29 @@ return {
 	["tenyear_yujin"] = "界于禁",
 	["illustrator:tenyear_yujin"] = "biou09",
 	["tenyearzhenjun"] = "镇军",
-	[":tenyearzhenjun"] = "准备阶段开始时，你可以弃置一名角色X张牌（X为其手牌数减体力值且至少为1），然后选择一项：1.你弃置等于其中非装备牌数量的牌；2.该角色摸等于其中非装备牌"..
+	[":tenyearzhenjun"] = "准备阶段，你可以弃置一名角色X张牌（X为其手牌数减体力值且至少为1），然后选择一项：1.你弃置等于其中非装备牌数量的牌；2.该角色摸等于其中非装备牌"..
 						"数量的牌。",
 	["@tenyearzhenjun-invoke"] = "你可以发动“镇军”",
 	["tenyearzhenjun-discard"] = "请弃置 %src 张牌，否则其摸牌",
 	
-	["second_tenyear_yujin"] = "界于禁-第二版",
+	["second_tenyear_yujin"] = "界于禁[二版]",
+	["&second_tenyear_yujin"] = "界于禁",
 	["illustrator:second_tenyear_yujin"] = "biou09",
 	["secondtenyearzhenjun"] = "镇军",
-	[":secondtenyearzhenjun"] = "准备阶段和结束阶段开始时，你可以弃置一名角色X张牌（X为其手牌数减体力值且至少为1），若其中没有装备牌，你选择一项：1.你弃置一张牌；2.该角色摸等量的牌。",
+	[":secondtenyearzhenjun"] = "准备阶段和结束阶段，你可以弃置一名角色X张牌（X为其手牌数减体力值且至少为1），若其中没有装备牌，你选择一项：1.你弃置一张牌；2.该角色摸等量的牌。",
 	["@secondtenyearzhenjun-invoke"] = "你可以发动“镇军”",
 	["@secondtenyearzhenjun-discard"] = "请弃置一张牌，否则 %src 摸%arg张牌",
 	
 	["tenyear_guohuai"] = "界郭淮",
 	["illustrator:tenyear_guohuai"] = "心中一凛",
 	["tenyearjingce"] = "精策",
-	[":tenyearjingce"] = "结束阶段开始时，若你于此回合内使用过的牌数量大于等于你的体力值，你可以摸两张牌。",
+	[":tenyearjingce"] = "结束阶段，若你于此回合内使用过的牌数量大于等于你的体力值，你可以摸两张牌。",
 	
-	["second_tenyear_guohuai"] = "界郭淮-第二版",
+	["second_tenyear_guohuai"] = "界郭淮[二版]",
+	["&second_tenyear_guohuai"] = "界郭淮",
 	["illustrator:second_tenyear_guohuai"] = "心中一凛",
 	["secondtenyearjingce"] = "精策",
-	[":secondtenyearjingce"] = "结束阶段开始时，若你于此回合内使用过的牌数大于等于你的体力值，你可以执行一个额外的摸牌或出牌阶段。若这些牌的花色数大于等于你的体力值，改为依次执行两项。",
+	[":secondtenyearjingce"] = "结束阶段，若你于此回合内使用过的牌数大于等于你的体力值，你可以执行一个额外的摸牌或出牌阶段。若这些牌的花色数大于等于你的体力值，改为依次执行两项。",
 	["secondtenyearjingce:draw"] = "执行一个额外的摸牌阶段",
 	["secondtenyearjingce:play"] = "执行一个额外的出牌阶段",
 	
@@ -202,27 +204,27 @@ return {
 	["tenyeardangxian"] = "当先",
 	[":tenyeardangxian"] = "锁定技，回合开始时，你执行一个额外的出牌阶段，此阶段开始时你失去1点体力并从弃牌堆获得一张【杀】。",
 	[":tenyeardangxian2"] = "锁定技，回合开始时，你执行一个额外的出牌阶段。此阶段开始时，你可以失去1点体力并从弃牌堆获得一张【杀】。",
-	["#TenyeardangxianPlayPhase"] = "%from 的“%arg”被触发，将进行一个额外的出牌阶段",
+	["#TenyeardangxianPlayPhase"] = "%from 的“%arg”触发，将进行一个额外的出牌阶段",
 	["tenyearfuli"] = "伏枥",
 	[":tenyearfuli"] = "限定技，当你处于濒死状态时，你可以将体力回复至X点且手牌摸至X张（X为全场势力数），然后“当先”中失去体力的效果改为可选。若X大于等于3，你将武将牌翻面。",
 	
 	["tenyear_chengpu"] = "界程普",
 	["illustrator:tenyear_chengpu"] = "zoo",
 	["tenyearchunlao"] = "醇醪",
-	[":tenyearchunlao"] = "结束阶段开始时，若你没有“醇”，你可以将任意张【杀】置于武将牌上，称为“醇”；当一名角色处于濒死状态时，你可以移去一张“醇”，视为该角色使用一张【酒】。"..
-	"若移去的“醇”为火【杀】，你回复1点体力；若移去的“醇”为雷【杀】，你摸两张牌。",
+	[":tenyearchunlao"] = "结束阶段，若你没有“醇”，你可以将任意张【杀】置于武将牌上，称为“醇”；当一名角色处于濒死状态时，你可以移去一张“醇”，视为该角色使用一张【酒】。"..
+	"若移去的“醇”为【火杀】，你回复1点体力；若移去的“醇”为【雷杀】，你摸两张牌。",
 	["@tenyearchunlao"] = "你可以将任意张【杀】置于武将牌上，称为“醇”",
 	["~tenyearchunlao"] = "选择若干张【杀】→点“确定”",
 	
-	["second_tenyear_chengpu"] = "界程普-第二版",
+	["second_tenyear_chengpu"] = "界程普[二版]",
 	["&second_tenyear_chengpu"] = "界程普",
 	["illustrator:second_tenyear_chengpu"] = "zoo",
 	["secondtenyearlihuo"] = "疠火",
-	[":secondtenyearlihuo"] = "你可以将一张普通【杀】当火【杀】使用。你以此法使用【杀】结算后，若此【杀】造成了伤害，你失去1点体力。你使用火【杀】可以额外选择一名目标。若你每回合使用的第一张牌是【杀】，此【杀】结算完后，你可将其置于你的武将牌上，称为“醇”。",
+	[":secondtenyearlihuo"] = "你可以将一张普通【杀】当【火杀】使用。你以此法使用【杀】结算后，若此【杀】造成了伤害，你失去1点体力。你使用【火杀】可以额外选择一名目标。若你每回合使用的第一张牌是【杀】，此【杀】结算完后，你可将其置于你的武将牌上，称为“醇”。",
 	["secondtenyearlihuo:put"] = "你是否将此【杀】置于武将牌上？",
 	["secondtenyearchunlao"] = "醇醪",
 	[":secondtenyearchunlao"] = "出牌阶段结束时，若你没有“醇”，你可以将任意张【杀】置于武将牌上，称为“醇”；当一名角色处于濒死状态时，你可以移去一张“醇”，视为该角色使用一张【酒】。"..
-	"若移去的“醇”为火【杀】，你回复1点体力；若移去的“醇”为雷【杀】，你摸两张牌。",
+	"若移去的“醇”为【火杀】，你回复1点体力；若移去的“醇”为雷【杀】，你摸两张牌。",
 	["@secondtenyearchunlao"] = "你可以将任意张【杀】置于武将牌上，称为“醇”",
 	["~secondtenyearchunlao"] = "选择若干张【杀】→点“确定”",
 	
@@ -233,7 +235,7 @@ return {
 	["@tenyearjiangchi"] = "你可以发动“将驰”：点“确定”摸一张牌；或者弃置一张牌；或者点“取消”",
 	["~tenyearjiangchi"] = "点“确定”摸牌；或弃置一张牌；或点“取消”",
 	
-	["second_tenyear_caozhang"] = "界曹彰-第二版",
+	["second_tenyear_caozhang"] = "界曹彰[二版]",
 	["&second_tenyear_caozhang"] = "界曹彰",
 	["illustrator:second_tenyear_caozhang"] = "凝聚永恒",
 	["secondtenyearjiangchi"] = "将驰",
@@ -249,7 +251,7 @@ return {
 						"你获得其一张牌。",
 	["@tenyearwurong-show"] = "请展示一张手牌",
 	
-	["second_tenyear_zhangyi"] = "界张嶷-第二版",
+	["second_tenyear_zhangyi"] = "界张嶷[二版]",
 	["&second_tenyear_zhangyi"] = "界张嶷",
 	["illustrator:second_tenyear_zhangyi"] = "兴游",
 	["secondtenyearshizhi"] = "矢志",
@@ -334,10 +336,10 @@ return {
 	[":tenyearyanzhu2"] = "出牌阶段限一次，你可以令一名其他角色下一次受到的伤害+1直到其下个回合开始。",
 	["@tenyearyanzhu-discard"] = "请弃置一张牌且下一次受到的伤害+1，否则 %src 获得你装备区里所有牌",
 	["@tenyearyanzhu-discard2"] = "请弃置一张牌，且下一次受到的伤害+1",
-	["#TenyearyanzhuDamage"] = "%from 的“%arg”效果被触发，伤害增加 %arg2 点",
+	["#TenyearyanzhuDamage"] = "%from 的“%arg”效果触发，伤害增加 %arg2 点",
 	["tenyearxingxue"] = "兴学",
-	[":tenyearxingxue"] = "结束阶段开始时，你可以令至多X名角色（X为你的体力值）依次摸一张牌，然后其中手牌数大于体力值的角色依次将一张牌置于牌堆顶。",
-	[":tenyearxingxue2"] = "结束阶段开始时，你可以令至多X名角色（X为你的体力上限）依次摸一张牌，然后其中手牌数大于体力值的角色依次将一张牌置于牌堆顶。",
+	[":tenyearxingxue"] = "结束阶段，你可以令至多X名角色（X为你的体力值）依次摸一张牌，然后其中手牌数大于体力值的角色依次将一张牌置于牌堆顶。",
+	[":tenyearxingxue2"] = "结束阶段，你可以令至多X名角色（X为你的体力上限）依次摸一张牌，然后其中手牌数大于体力值的角色依次将一张牌置于牌堆顶。",
 	["@tenyearxingxue"] = "你可以选择至多 %src 名角色，发动“兴学”",
 	["~tenyearxingxue"] = "选择若干名目标角色→点“确定”",
 	["@tenyearxingxue-put"] = "请将一张牌置于牌堆顶",
@@ -384,9 +386,9 @@ return {
 	["tenyear_zhugeke"] = "界诸葛恪",
 	["illustrator:tenyear_zhugeke"] = "LiuHeng",
 	["tenyearaocai"] = "傲才",
-	[":tenyearaocai"] = "你的回合外，每当你需要使用或打出一张基本牌时，你可以观看牌堆顶的两张牌（若你没有手牌，改为四张），然后使用或打出其中一张该类别的基本牌。",
+	[":tenyearaocai"] = "当你需要在回合外使用或打出一张基本牌时，你可以观看牌堆顶的两张牌（若你没有手牌，改为四张），然后使用或打出其中一张该类别的基本牌。",
 	["tenyearduwu"] = "黩武",
-	[":tenyearduwu"] = "出牌阶段，你可以弃置任意数量的牌并选择攻击范围内的一名体力值等于该数量的角色：若如此做，你对该角色造成1点伤害。若此伤害令该角色进入濒死状态，濒死结算后若其存活，你失去1点体力，且本回合“黩武”无效。",
+	[":tenyearduwu"] = "出牌阶段，你可以弃置任意数量的牌并对攻击范围内一名体力值等于该数量的角色造成1点伤害，若此伤害令其进入了濒死状态且其濒死结算后存活，你失去1点体力且本回合“黩武”失效。",
 
 	["tenyear_yangxiu"] = "界杨修",
 	["illustrator:tenyear_yangxiu"] = "张可",
@@ -401,7 +403,7 @@ return {
 	[":tenyearxianzhen"] = "出牌阶段限一次，你可以与一名角色拼点：若你赢，本回合你无视该角色的防具、对其使用牌没有距离和次数限制，且你使用非延时类锦囊牌（【借刀杀人】除外）或【杀】仅指定单一目标后，可额外指定该角色为目标；若你没赢，本回合你不能使用【杀】且你的【杀】不计入手牌上限。",
 	["@tenyearxianzhen-target"] = "你可以为 【%src】 选择额外目标",
 	
-	["second_tenyear_gaoshun"] = "界高顺-第二版",
+	["second_tenyear_gaoshun"] = "界高顺[二版]",
 	["&second_tenyear_gaoshun"] = "界高顺" ,
 	["illustrator:second_tenyear_gaoshun"] = "兴游",
 	["secondtenyearxianzhen"] = "陷阵",
@@ -414,23 +416,23 @@ return {
 	["#tenyear_shixie"] = "雄长百越" ,
 	["illustrator:tenyear_shixie"] = "铭zmy",
 	["tenyearbiluan"] = "避乱",
-	[":tenyearbiluan"] = "结束阶段开始时，若有角色与你的距离为1，你可以弃置一张牌，令其他角色与你的距离+X（X为存活角色数且最多为4）。",
+	[":tenyearbiluan"] = "结束阶段，若有角色与你的距离为1，你可以弃置一张牌，令其他角色与你的距离+X（X为存活角色数且最多为4）。",
 	["@tenyearbiluan-discard"] = "你可以弃置一张牌发动“避乱”",
 	["tenyearlixia"] = "礼下" ,
-	[":tenyearlixia"] = "锁定技，其他角色的结束阶段开始时，若你不在其攻击范围内，你选择一项：1.摸一张牌；2.令其摸两张牌。选择完成后，其他角色计算与你的距离-1。" ,
+	[":tenyearlixia"] = "锁定技，其他角色的结束阶段，若你不在其攻击范围内，你选择一项：1.摸一张牌；2.令其摸两张牌。选择完成后，其他角色计算与你的距离-1。" ,
 	["tenyearlixia:self"] = "摸一张牌",
 	["tenyearlixia:other"] = "令其摸两张牌",
 	
 	["tenyear_liubiao"] = "界刘表",
 	["illustrator:tenyear_liubiao"] = "聚一",
 	["tenyearzishou"] = "自守",
-	[":tenyearzishou"] = "摸牌阶段，你可以多摸X张牌（X为现存势力数），然后本回合你对其他角色造成伤害时，防止此伤害。结束阶段开始时，若你本回合没有使用牌指定其他角色为目标，你可以弃置任意张花色不同的手牌，然后摸等量的牌。",
+	[":tenyearzishou"] = "摸牌阶段，你可以多摸X张牌（X为现存势力数），然后本回合你对其他角色造成伤害时，防止此伤害。结束阶段，若你本回合没有使用牌指定其他角色为目标，你可以弃置任意张花色不同的手牌，然后摸等量的牌。",
 	["tenyearzishou:tenyearzishou"] = "你是否发动“自守”多摸%src张牌？",
 	["@tenyearzishou"] = "你可以弃置任意张花色不同的手牌，然后摸等量的牌",
 	["~tenyearzishou"] = "选择若干张手牌→点“确定”",
 	["tenyearzongshi"] = "宗室",
 	[":tenyearzongshi"] = "锁定技，你的手牌上限+X（X为现存势力数）。你的回合外，若你的手牌数大于等于手牌上限，延时类锦囊牌或无颜色的牌对你无效。",
-	["#TenyearzongshiAvoid"] = "%from 的“%arg”被触发，%card 对其无效",
+	["#TenyearzongshiAvoid"] = "%from 的“%arg”触发，%card 对其无效",
 
 	["tenyear_lingtong"] = "界凌统",
 	["illustrator:tenyear_lingtong"] = "聚一",
@@ -465,7 +467,7 @@ return {
 	["tenyear_caozhen"] = "界曹真",
 	["illustrator:tenyear_caozhen"] = "凝聚永恒",
 	["tenyearsidi"] = "司敌",
-	[":tenyearsidi"] = "结束阶段开始时，你可以将一张非基本牌置于武将牌上，称为“司敌”。其他角色的出牌阶段开始时，你可以移去一张“司敌”牌，然后该角色于此阶段内不能使用或打出与此“司敌”牌颜色相同的牌。此阶段结束时，若其没有使用【杀】，视为对其使用一张【杀】；若其没有使用锦囊牌，你摸两张牌。",
+	[":tenyearsidi"] = "结束阶段，你可以将一张非基本牌置于武将牌上，称为“司敌”。其他角色的出牌阶段开始时，你可以移去一张“司敌”牌，然后该角色于此阶段内不能使用或打出与此“司敌”牌颜色相同的牌。此阶段结束时，若其没有使用【杀】，视为对其使用一张【杀】；若其没有使用锦囊牌，你摸两张牌。",
 	["@tenyearsidi-put"] = "你可以将一张非基本牌置于武将牌上，称为“司敌”",
 	["@tenyearsidi"] = "你可以移去一张“司敌”牌，令 %src 不能使用或打出相同颜色的牌",
 	
@@ -513,7 +515,7 @@ return {
 	["tenyearlongyin"] = "龙吟",
 	[":tenyearlongyin"] = "当一名角色于其出牌阶段内使用【杀】时，你可以弃置一张牌，令此【杀】不计入出牌阶段的使用次数，然后若此【杀】为红色，你摸一张牌。若你弃置的牌与【杀】点数相同，“竭忠”视为未发动过。",
 	["@tenyearlongyin"] = "你可以弃置一张牌令 %src 使用的【杀】不计次",
-	["#TenyearLongyinReset"] = "%from 的“%arg”被触发，“%arg2”视为未发动",
+	["#TenyearLongyinReset"] = "%from 的“%arg”触发，“%arg2”视为未发动",
 	
 	["tenyear_caifuren"] = "界蔡夫人",
 	["illustrator:tenyear_caifuren"] = "合子映画",
@@ -529,7 +531,7 @@ return {
 	["tenyearshenxing"] = "慎行",
 	[":tenyearshenxing"] = "出牌阶段，你可以弃置X张牌，然后摸一张牌（X为你本阶段已发动此技能的次数且最多为2）。",
 	["tenyearbingyi"] = "秉壹",
-	[":tenyearbingyi"] = "结束阶段开始时，你可以展示所有手牌，若颜色均相同，你令至多X名角色各摸一张牌（X为你的手牌数）；若点数均相同，你摸一张牌。",
+	[":tenyearbingyi"] = "结束阶段，你可以展示所有手牌，若颜色均相同，你令至多X名角色各摸一张牌（X为你的手牌数）；若点数均相同，你摸一张牌。",
 	["@tenyearbingyi"] = "你可以展示所有手牌发动“秉壹”",
 	["~tenyearbingyi"] = "若手牌均为同一颜色，选择至多X名角色→点击“确定”；否则直接点击“确定”",
 	
@@ -544,12 +546,12 @@ return {
 	["@tenyearzongxuan"] = "请将至少一张牌置于牌堆顶",
 	["#tenyearzongxuan"] = "纵玄",
 	["tenyearzhiyan"] = "直言",
-	[":tenyearzhiyan"] = "结束阶段开始时，你可以令一名角色摸一张牌并展示之，若此牌为：基本牌，你摸一张牌；装备牌，其使用之并回复1点体力。",
+	[":tenyearzhiyan"] = "结束阶段，你可以令一名角色摸一张牌并展示之，若此牌为：基本牌，你摸一张牌；装备牌，其使用之并回复1点体力。",
 	
 	["tenyear_xiahoushi"] = "界夏侯氏",
 	["illustrator:tenyear_xiahoushi"] = "匠人绘",
 	["tenyearqiaoshi"] = "樵拾",
-	[":tenyearqiaoshi"] = "其他角色的结束阶段开始时，若其手牌数与你相同，你可以与其各摸一张牌，若这两张牌花色相同，你可以重复此流程。",
+	[":tenyearqiaoshi"] = "其他角色的结束阶段，若其手牌数与你相同，你可以与其各摸一张牌，若这两张牌花色相同，你可以重复此流程。",
 	["tenyearyjyanyu"] = "燕语",
 	[":tenyearyjyanyu"] = "出牌阶段，你可以重铸【杀】。出牌阶段结束时，你可令一名男性角色摸X牌（X为你此阶段以此法重铸【杀】的数量且至多为3）。",
 	["@tenyearyjyanyu-give"] = "你可以令一名男性角色摸%src张牌。",
@@ -557,7 +559,7 @@ return {
 	["tenyear_madai"] = "界马岱",
 	["illustrator:tenyear_madai"] = "君桓文化",
 	["tenyearqianxi"] = "潜袭",
-	[":tenyearqianxi"] = "准备阶段开始时，你可以摸一张牌并弃置一张牌，然后令一名你与其距离为1的角色于此回合内：不能使用或打出与你弃置的牌颜色相同的手牌；与你弃置的牌颜色相同的防具无效；回复体力后，你摸两张牌。",
+	[":tenyearqianxi"] = "准备阶段，你可以摸一张牌并弃置一张牌，然后令一名你与其距离为1的角色于此回合内：不能使用或打出与你弃置的牌颜色相同的手牌；与你弃置的牌颜色相同的防具无效；回复体力后，你摸两张牌。",
 
 	["tenyear_guohuanghou"] = "界郭皇后",
 	["illustrator:tenyear_guohuanghou"] = "匠人绘",
@@ -583,7 +585,7 @@ return {
 	["tenyear_xushu"] = "界徐庶",
 	["illustrator:tenyear_xushu"] = "君桓文化",
 	["tenyearzhuhai"] = "诛害",
-	[":tenyearzhuhai"] = "其他角色的结束阶段开始时，若该角色本回合造成过伤害，你可以将一张手牌当无距离限制的【杀】或【过河拆桥】对其使用。",
+	[":tenyearzhuhai"] = "其他角色的结束阶段，若该角色本回合造成过伤害，你可以将一张手牌当无距离限制的【杀】或【过河拆桥】对其使用。",
 	["tenyearzhuhai:slash"] = "将此牌当【杀】对%src使用",
 	["tenyearzhuhai:dismantlement"] = "将此牌当【过河拆桥】对%src使用",
 	["@tenyearzhuhai"] = "你可以将一张手牌当【杀】或【过河拆桥】对 %src 使用",
@@ -603,10 +605,107 @@ return {
 	["@tenyearzhuiyi-invoke"] = "你可以令一名其他角色摸%src张牌并回复1点体力",
 	
 	["tenyear_jushou"] = "界沮授",
+	["#tenyear_jushou"] = "监军谋国",
 	["illustrator:tenyear_jushou"] = "",
 	["tenyearjianying"] = "渐营",
 	[":tenyearjianying"] = "当你使用牌时，若此牌与你使用的上一张牌点数或花色相同，你可以摸一张牌。",
 	["tenyearshibei"] = "矢北",
 	[":tenyearshibei"] = "锁定技，你每回合第一次受到伤害后，回复1点体力。你每回合第二次受到伤害后，失去1点体力。",
+	
+	["tenyear_liuchen"] = "界刘谌",
+	["illustrator:tenyear_liuchen"] = "青雨",
+	["tenyearzhanjue"] = "战绝",
+	[":tenyearzhanjue"] = "出牌阶段，你可以将所有手牌当【决斗】使用，然后你和受伤角色各摸一张牌。若你于此阶段内因此摸过三张或更多的牌，本回合“战绝”失效。",
+	["tenyearqinwang"] = "勤王",
+	[":tenyearqinwang"] = "主公技，出牌阶段限一次，你可令所有其他蜀势角色依次选择是否交给你一张【杀】，然后你可令选择是的角色摸一张牌。以此法获得的【杀】本回合不计算在“战绝”转化的牌中。",
+	["@tenyearqinwang-give"] = "你可以交给 %src 一张【杀】",
+	["tenyearqinwang:tenyearqinwang"] = "你是否令交给你【杀】的角色摸一张牌？",
+	
+	["tenyear_liufeng"] = "界刘封",
+	["illustrator:tenyear_liufeng"] = "JUJU",
+	["tenyearxiansi"] = "陷嗣",
+	[":tenyearxiansi"] = "准备阶段，你可以将至多两名角色的各一张牌置于武将牌上，称为“逆”；其他角色可以将两张“逆”置入弃牌堆，视为对你使用【杀】。若“逆”数大于你的体力值，你可以将一张“逆”置入弃牌堆，视为使用一张【杀】。",
+	["@tenyearxiansi-invoke"] = "你可以将至多两名角色的各一张牌置于武将牌上，称为“逆”",
+	["tenyearxiansi_slash"] = "陷嗣(杀)",
+	
+	["tenyear_zhuhuan"] = "界朱桓",
+	["illustrator:tenyear_zhuhuan"] = "荧光笔工作室",
+	["tenyearfenli"] = "奋励",
+	[":tenyearfenli"] = "若你的手牌数全场最多，你可以跳过判定和摸牌阶段；若你的体力值全场最多，你可以跳过出牌阶段；若你的装备区里有牌且数量全场最多，你可以跳过弃牌阶段。",
+	["tenyearfenli:judge"] = "你是否发动“奋励”跳过判定和摸牌阶段？",
+	["tenyearfenli:play"] = "你是否发动“奋励”跳过出牌阶段？",
+	["tenyearfenli:discard"] = "你是否发动“奋励”跳过弃牌阶段？",
+	["tenyearpingkou"] = "平寇",
+	[":tenyearpingkou"] = "回合结束时，你可以对至多X名其他角色各造成1点伤害（X为你本回合跳过的阶段数）。若X大于你选择的角色数，你选择其中一名装备区里有牌的角色，其随机弃置装备区里的一张牌。",
+	["@tenyearpingkou-invoke"] = "你可以对至多 %src 名其他角色各造成1点伤害",
+	["@tenyearpingkou-player"] = "请选择其中一名装备区里有牌的角色，其随机弃置装备区里的一张牌",
+	
+	["tenyear_liru"] = "界李儒",
+	["illustrator:tenyear_liru"] = "胖虎饭票",
+	["tenyearfencheng"] = "焚城",
+	[":tenyearfencheng"] = "限定技，出牌阶段，你可以选择一名其他角色，从该角色起，所有其他角色依次选择一项：1.弃置任意张牌（须比上一名弃置的牌多）；2.受到你造成的2点火焰伤害。",
+	["tenyearmieji"] = "灭计",
+	[":tenyearmieji"] = "出牌阶段限一次，你可以将一张武器牌或黑色锦囊牌置于牌堆顶，然后令一名有手牌的其他角色弃置一张锦囊牌或两张非锦囊牌。",
+	["@tenyearmieji-target"] = "请令一名有手牌的其他角色弃置一张锦囊牌或两张非锦囊牌",
+	
+	["tenyear_chengong"] = "界陈宫",
+	["illustrator:tenyear_chengong"] = "青岛君桓",
+	["tenyearmingce"] = "明策",
+	[":tenyearmingce"] = "出牌阶段限一次，你可以将一张装备牌或【杀】交给一名其他角色，然后其选择一项：1.视为对你选择的另一名角色使用一张【杀】，若此杀造成伤害，执行选项2；2.你与其各摸一张牌。",
+	["tenyearmingce:use"] = "视为对攻击范围内的一名角色使用一张【杀】",
+	["tenyearmingce:draw"] = "摸一张牌",
+	
+	["tenyear_xunyou"] = "界荀攸",
+	["illustrator:tenyear_xunyou"] = "",
+	[":qice1"] = "<font color=\"green\"><b>出牌阶段限%arg1次，</b></font>你可以将所有手牌（至少一张）当任意一张非延时类锦囊牌使用。",
+	["tenyearzhiyu"] = "智愚",
+	[":tenyearzhiyu"] = "当你受到伤害后，你可以摸一张牌，然后展示所有手牌且伤害来源弃置一张手牌。若颜色均相同，你获得弃牌堆内弃置的牌且下回合“奇策”发动次数+1。",
+	["tenyearzhiyu_buff"] = "智愚",
+	[":&tenyearzhiyu_buff"] = "“奇策”发动次数+%src",
+	["#TenyearZhiyuQice"] = "%from 本回合可以额外发动 %arg 次 “%arg2",
+	
+	["tenyear_chenqun"] = "界陈群",--未完成
+	["illustrator:tenyear_chenqun"] = "",
+	["tenyearpindi"] = "品第",
+	[":tenyearpindi"] = "<font color=\"green\"><b>出牌阶段每名角色限一次，</b></font>你可以弃置一张牌并选择一名角色（同一回合内不能弃置相同类型的牌），" ..
+						"然后令其执行一项：摸X张牌；弃置X张牌（X为本回合此技能发动次数）。若其已受伤，你横置或重置武将牌。",
+	--faen
+	
+	["tenyear_caozhi"] = "界曹植",--未完成
+	["illustrator:tenyear_caozhi"] = "",
+	--luoying
+	["tenyearjiushi"] = "酒诗",
+	[":tenyearjiushi"] = "当你需要使用【酒】时，若你的武将牌正面朝上，你可以将武将牌翻面，视为使用一张【酒】；若你因受到伤害而扣减体力前你的武将牌背面朝上，当此伤害结算完后，你可以将你背面朝上的武将牌翻面。你使用【酒】后，你使用【杀】的次数+1直到你的回合结束。",
+	
+	["tenyear_guanxingzhangbao"] = "界关兴＆张苞",--未完成
+	["&tenyear_guanxingzhangbao"] = "界关兴张苞",
+	["illustrator:tenyear_guanxingzhangbao"] = "",
+	--fuhun
+	["tenyeartongxin"] = "同心",
+	[":tenyeartongxin"] = "锁定技，你的攻击范围+2。",
+	
+	["tenyear_zhuzhi"] = "界朱治",--未完成
+	["illustrator:tenyear_zhuzhi"] = "",
+	--安国：出牌阶段限一次，你可以选择一名其他角色，若其手牌数为全场最少，其摸一张牌；体力值为全场最低，回复1点体力；装备区内牌数为全场最少，随机使用一张装备牌。然后若该角色有未执行的分支且你满足条件，你执行之。若你与其执行了全部分支，你可以重铸任意张牌。
+	
+	--[[OL神张角  神	3
+	【异兆】：锁定技，当你使用或打出牌时，你获得等同于此牌点数的“黄”标记，若“黄”的十位数变化，你获得牌堆中一张与变化后十位数点数相同的牌。
+【肆军】：准备阶段，若“黄”标记数大于牌堆牌数，你可以弃置所有“黄”并获得牌堆中若干张点数和为36的牌。
+【天劫】：牌堆洗过牌的回合结束时，你可以对至多三名其他角色各造成X点雷电伤害（X为其手牌中【闪】的数量且至少为1）。
+	
+	神张角[十周年] 神	3	末世的起首
+		【异兆】锁定技，你使用或打出一张牌后，获得等于此牌点数的“黄”标记。每次“黄”的十位数因此变化时，你获得牌堆中一张与变化后十位数点数相同的牌。
+【三首】当你受到伤害时，你可以亮出牌堆顶三张牌，若其中有本回合没使用过的牌的类型，防止此伤害。
+【肆军】准备阶段，若“黄”标记数大于牌堆的牌数，你可以弃置所有“黄”标记并洗牌，然后随机获得点数之和为36的牌。
+【天劫】每个回合结束时，若本回合牌堆洗过牌，你可以选择至多三名其他角色，对这些角色分别造成X点雷电伤害（X为其手牌中【闪】的数量且至少为1）。
+	]]
+	
+	--OL李典【忘隙】当你造成或受到其他角色的1点伤害后，你可以摸两张牌并交给其一张牌。
+	
+	--OL滕芳兰修改   ol门阀士族  江山如故
+	
+	--[[ol周妃 wu 3
+	良姻 当每回合首次有牌移出/移入游戏后，你可以与一名其他角色各摸/弃置一张牌，然后你可以令其中一名手牌数为X的角色回复1点体力（X为「箜声」牌数）。
+	箜声 准备阶段，你可以将任意张牌置于你的武将牌上。结束阶段，你获得「箜声」牌中的非装备牌，然后令一名角色使用剩余「箜声」牌并失去1点体力。]]
 }
 

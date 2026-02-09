@@ -4,6 +4,7 @@ public:
     QList();
     ~QList();
     int length() const;
+    void clear();
     void append(const T &elem);
     void prepend(const T &elem);
     bool isEmpty() const;

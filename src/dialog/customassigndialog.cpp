@@ -4,8 +4,8 @@
 #include "settings.h"
 #include "engine.h"
 
-static QLayout *HLay(QWidget *left, QWidget *right, QWidget *mid = NULL,
-    QWidget *rear = NULL, bool is_vertically = false)
+static QLayout *HLay(QWidget *left, QWidget *right, QWidget *mid = nullptr,
+    QWidget *rear = nullptr, bool is_vertically = false)
 {
     QBoxLayout *layout;
     if (is_vertically) layout = new QVBoxLayout;
@@ -20,7 +20,7 @@ static QLayout *HLay(QWidget *left, QWidget *right, QWidget *mid = NULL,
     return layout;
 }
 
-CustomAssignDialog *CustomInstance = NULL;
+CustomAssignDialog *CustomInstance = nullptr;
 
 CustomAssignDialog::CustomAssignDialog(QWidget *parent)
     : QDialog(parent),
@@ -82,12 +82,11 @@ CustomAssignDialog::CustomAssignDialog(QWidget *parent)
 
     marks_ComboBox = new QComboBox;
     marks_ComboBox->addItem(tr("None"));
-    QString path = "image/mark";
-    QDir *dir = new QDir(path);
+    static QDir dir("image/mark");
     QStringList filter;
     filter << "*.png";
-    dir->setNameFilters(filter);
-    QList<QFileInfo> file_info(dir->entryInfoList(filter));
+    dir.setNameFilters(filter);
+    QList<QFileInfo> file_info(dir.entryInfoList(filter));
     foreach (QFileInfo file, file_info) {
         QString mark_name = file.fileName().split(".").first();
         QString mark_translate = Sanguosha->translate(mark_name);
@@ -615,7 +614,7 @@ void CustomAssignDialog::updatePlayerInfo(QString name)
     foreach (int equip_id, player_equips[name]) {
         const Card *card = Sanguosha->getEngineCard(equip_id);
         QString card_name = Sanguosha->translate(card->objectName());
-        QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
+        QIcon suit_icon = QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString()));
         QString point = card->getNumberString();
 
         QString card_info = point + "  " + card_name + "\t\t" + Sanguosha->translate(card->getSubtype());
@@ -627,7 +626,7 @@ void CustomAssignDialog::updatePlayerInfo(QString name)
     foreach (int hand_id, player_handcards[name]) {
         const Card *card = Sanguosha->getEngineCard(hand_id);
         QString card_name = Sanguosha->translate(card->objectName());
-        QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
+        QIcon suit_icon = QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString()));
         QString point = card->getNumberString();
 
         QString card_info = point + "  " + card_name + "\t\t" + Sanguosha->translate(card->getSubtype());
@@ -639,7 +638,7 @@ void CustomAssignDialog::updatePlayerInfo(QString name)
     foreach (int judge_id, player_judges[name]) {
         const Card *card = Sanguosha->getEngineCard(judge_id);
         QString card_name = Sanguosha->translate(card->objectName());
-        QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
+        QIcon suit_icon = QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString()));
         QString point = card->getNumberString();
 
         QString card_info = point + "  " + card_name + "\t\t" + Sanguosha->translate(card->getSubtype());
@@ -688,7 +687,7 @@ void CustomAssignDialog::updatePileInfo(int row)
     foreach (int card_id, set_pile) {
         const Card *card = Sanguosha->getEngineCard(card_id);
         QString card_name = Sanguosha->translate(card->objectName());
-        QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
+        QIcon suit_icon = QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString()));
         QString point = card->getNumberString();
 
         QString card_info = point + "  " + card_name + "\t\t" + Sanguosha->translate(card->getSubtype());
@@ -869,10 +868,13 @@ void CustomAssignDialog::removePileCard()
     }
 }
 
+static GeneralAssignDialog *dialog = nullptr;
+
 void CustomAssignDialog::doGeneralAssign()
 {
     choose_general2 = false;
-    GeneralAssignDialog *dialog = new GeneralAssignDialog(this);
+	if(dialog==nullptr)
+		dialog = new GeneralAssignDialog(this);
 
     connect(dialog, SIGNAL(accepted()), this, SLOT(accept()));
     connect(dialog, SIGNAL(general_chosen(QString)), this, SLOT(getChosenGeneral(QString)));
@@ -882,7 +884,8 @@ void CustomAssignDialog::doGeneralAssign()
 void CustomAssignDialog::doGeneralAssign2()
 {
     choose_general2 = true;
-    GeneralAssignDialog *dialog = new GeneralAssignDialog(this, true);
+	if(dialog==nullptr)
+		dialog = new GeneralAssignDialog(this);
 
     connect(dialog, SIGNAL(accepted()), this, SLOT(accept()));
     connect(dialog, SIGNAL(general_chosen(QString)), this, SLOT(getChosenGeneral(QString)));
@@ -919,7 +922,7 @@ void CustomAssignDialog::accept()
     if (save("etc/customScenes/custom_scenario.txt")) {
         const Scenario *scene = Sanguosha->getScenario("custom_scenario");
         MiniSceneRule *rule = qobject_cast<MiniSceneRule *>(scene->getRule());
-        Q_ASSERT(rule != NULL);
+        Q_ASSERT(rule != nullptr);
         rule->loadSetting("etc/customScenes/custom_scenario.txt");
         emit scenario_changed();
         QDialog::accept();
@@ -942,8 +945,7 @@ void CustomAssignDialog::clearGeneral2()
 void CustomAssignDialog::getChosenGeneral(QString name)
 {
     if (choose_general2) {
-        const General *general2 = Sanguosha->getGeneral(name);
-        QPixmap pixmap = G_ROOM_SKIN.getGeneralPixmap(general2->objectName(), QSanRoomSkin::S_GENERAL_ICON_SIZE_TINY);
+        QPixmap pixmap = G_ROOM_SKIN.getGeneralPixmap(name, QSanRoomSkin::S_GENERAL_ICON_SIZE_TINY);
         pixmap = pixmap.scaled(G_COMMON_LAYOUT.m_tinyAvatarSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         general_label2->setPixmap(pixmap);
         if (list->currentItem())
@@ -1025,7 +1027,7 @@ void CustomAssignDialog::exchangeListItem()
         int id1 = pile_list->item(first_index)->data(Qt::UserRole).toInt();
         int id2 = pile_list->item(second_index)->data(Qt::UserRole).toInt();
 
-        set_pile.swap(set_pile.indexOf(id1), set_pile.indexOf(id2));
+        set_pile.swapItemsAt(set_pile.indexOf(id1), set_pile.indexOf(id2));
         updatePileInfo();
         pile_list->setCurrentRow(second_index);
     }
@@ -1033,7 +1035,7 @@ void CustomAssignDialog::exchangeListItem()
 
 void CustomAssignDialog::on_list_itemSelectionChanged(QListWidgetItem *current)
 {
-    if (list->count() == 0 || current == NULL) return;
+    if (list->count() == 0 || current == nullptr) return;
 
     QString player_name = current->data(Qt::UserRole).toString();
     if (!general_mapping.value(player_name, "").isEmpty()) {
@@ -1244,59 +1246,59 @@ void CustomAssignDialog::load()
             player.insert(keys.at(0), keys.at(1));
         }
 
-        if (player["role"] != QString()) role_mapping[name] = player["role"];
+        if (player["role"] != "") role_mapping[name] = player["role"];
 
         if (player["general"] == "select")
             free_choose_general[name] = true;
-        else if (player["general"] != QString())
+        else if (player["general"] != "")
             general_mapping[name] = player["general"];
 
         if (player["general2"] == "select")
             free_choose_general2[name] = true;
-        else if (player["general2"] != QString())
+        else if (player["general2"] != "")
             general2_mapping[name] = player["general2"];
 
-        if (player["maxhp"] != QString()) {
+        if (player["maxhp"] != "") {
             player_maxhp[name] = player["maxhp"].toInt();
             if (player_hp[name] > player_maxhp[name])
                 player_hp[name] = player_maxhp[name];
         }
-        if (player["hp"] != QString())
+        if (player["hp"] != "")
             player_hp[name] = player["hp"].toInt();
-        if (player["draw"] != QString())
+        if (player["draw"] != "")
             player_start_draw[name] = player["draw"].toInt();
         else
             player_start_draw[name] = 4;
 
-        if (player["starter"] != QString()) starter = name;
-        if (player["chained"] != QString()) player_chained[name] = true;
-        if (player["turned"] != QString()) player_turned[name] = true;
-        if (player["nationality"] != QString()) {
+        if (player["starter"] != "") starter = name;
+        if (player["chained"] != "") player_chained[name] = true;
+        if (player["turned"] != "") player_turned[name] = true;
+        if (player["nationality"] != "") {
             assign_nationality[name] = player["nationality"];
             set_nationality[name] = true;
         } else {
             set_nationality[name] = false;
         }
-        if (player["acquireSkills"] != QString()) {
+        if (player["acquireSkills"] != "") {
             QStringList skills;
             foreach(QString skill_name, player["acquireSkills"].split(","))
                 skills << skill_name;
 
             player_exskills[name].append(skills);
         }
-        if (player["endedByPile"] != QString()) {
+        if (player["endedByPile"] != "") {
             ended_by_pile_box->setCurrentIndex(role_index.value(player["endedByPile"], 0));
             is_ended_by_pile = true;
         }
-        if (player["singleTurn"] != QString()) {
+        if (player["singleTurn"] != "") {
             single_turn_box->setCurrentIndex(role_index.value(player["singleTurn"], 0));
             is_single_turn = true;
         }
-        if (player["beforeNext"] != QString()) {
+        if (player["beforeNext"] != "") {
             before_next_box->setCurrentIndex(role_index.value(player["beforeNext"], 0));
             is_before_next = true;
         }
-        if (player["marks"] != QString()) {
+        if (player["marks"] != "") {
             foreach (QString mark, player["marks"].split(",")) {
                 QString mark_name = mark.split("*").at(0);
                 int mark_number = mark.split("*").at(1).toInt();
@@ -1304,7 +1306,7 @@ void CustomAssignDialog::load()
             }
         }
 
-        if (player["hand"] != QString()) {
+        if (player["hand"] != "") {
             foreach (QString id, player["hand"].split(",")) {
                 bool ok;
                 int num = id.toInt(&ok);
@@ -1320,7 +1322,7 @@ void CustomAssignDialog::load()
             }
         }
 
-        if (player["equip"] != QString()) {
+        if (player["equip"] != "") {
             foreach (QString id, player["equip"].split(",")) {
                 bool ok;
                 int num = id.toInt(&ok);
@@ -1336,7 +1338,7 @@ void CustomAssignDialog::load()
             }
         }
 
-        if (player["judge"] != QString()) {
+        if (player["judge"] != "") {
             foreach (QString id, player["judge"].split(",")) {
                 bool ok;
                 int num = id.toInt(&ok);
@@ -1377,7 +1379,7 @@ void CustomAssignDialog::load()
 bool CustomAssignDialog::save(QString path)
 {
     if (starter.isEmpty()) {
-        QMessageBox::warning(NULL, tr("Warning"), tr("There is not a starter"));
+        QMessageBox::warning(nullptr, tr("Warning"), tr("There is not a starter"));
         return false;
     }
 
@@ -1557,7 +1559,8 @@ bool CustomAssignDialog::save(QString path)
 
 //---------------------------------------
 
-GeneralAssignDialog::GeneralAssignDialog(QWidget *parent, bool can_ban) : QDialog(parent)
+GeneralAssignDialog::GeneralAssignDialog(QWidget *parent, bool can_ban)
+ : QDialog(parent)
 {
     setWindowTitle(tr("Mini choose generals"));
 
@@ -1566,33 +1569,28 @@ GeneralAssignDialog::GeneralAssignDialog(QWidget *parent, bool can_ban) : QDialo
     group = new QButtonGroup(this);
     group->setExclusive(true);
 
-    QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
     QMap<QString, QList<const General *> > map;
+    static QList<const General *> all_generals = Sanguosha->findChildren<const General *>();
     foreach(const General *general, all_generals) {
-        QStringList kins = general->getKingdoms().split("+");
-        foreach (QString kingd, kins)
+        foreach (QString kingd, general->getKingdoms().split("+"))
             map[kingd] << general;
     }
 
-    QStringList kingdoms = Sanguosha->getKingdoms();
+    foreach (QString kingdom, Sanguosha->getKingdoms()) {
+		if(map[kingdom].isEmpty()) continue;
 
-    foreach (QString kingdom, kingdoms) {
-        QList<const General *> generals = map[kingdom];
+		QWidget *tab = createTab(map[kingdom]);
 
-        if (!generals.isEmpty()) {
-            QWidget *tab = createTab(generals);
+		QScrollArea *scrollArea = new QScrollArea(this);
+		scrollArea->setBackgroundRole(QPalette::Light);
+		scrollArea->setFrameShape(QFrame::NoFrame);
+		scrollArea->setWidget(tab);
+		scrollArea->setMinimumSize(1500, 564);
+		scrollArea->setWidgetResizable(true);
+		scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);//隐藏水平滚动条
 
-            QScrollArea *scrollArea = new QScrollArea(this);
-            scrollArea->setBackgroundRole(QPalette::Light);
-            scrollArea->setFrameShape(QFrame::NoFrame);
-            scrollArea->setWidget(tab);
-            scrollArea->setMinimumSize(1500, 564);
-            scrollArea->setWidgetResizable(true);
-            scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);//隐藏水平滚动条
-
-            tab_widget->addTab(scrollArea, QIcon(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom)),
-                               Sanguosha->translate(kingdom));
-        }
+		tab_widget->addTab(scrollArea, QIcon(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom)),
+						Sanguosha->translate(kingdom));
     }
 
     QPushButton *ok_button = new QPushButton(tr("OK"));
@@ -1628,26 +1626,18 @@ QWidget *GeneralAssignDialog::createTab(const QList<const General *> &generals)
 
     QGridLayout *layout = new QGridLayout;
     layout->setOriginCorner(Qt::TopLeftCorner);
-    QIcon lord_icon("image/system/roles/lord.png");
+    static QIcon lord_icon("image/system/roles/lord.png");
 
     const int columns = 5;
 
     for (int i = 0; i < generals.length(); i++) {
-        const General *general = generals.at(i);
-        QString general_name = general->objectName();
-        if (general->isTotallyHidden())
+        if (generals[i]->isTotallyHidden())
             continue;
 
-        QString text = QString("%1[%2]")
-            .arg(Sanguosha->translate(general_name))
-            .arg(Sanguosha->translate(general->getPackage()));
-
-        QAbstractButton *button;
-        button = new QRadioButton(text);
-        button->setObjectName(general_name);
-        button->setToolTip(general->getSkillDescription(true));
-        if (general->isLord())
-            button->setIcon(lord_icon);
+        QAbstractButton *button = new QRadioButton(QString("%1[%2]").arg(generals[i]->getBriefName()).arg(Sanguosha->translate(generals[i]->getPackage())));
+        button->setToolTip(generals[i]->getSkillDescription(true));
+        if (generals[i]->isLord()) button->setIcon(lord_icon);
+        button->setObjectName(generals[i]->objectName());
 
         group->addButton(button);
 
@@ -1707,7 +1697,7 @@ CardAssignDialog::CardAssignDialog(QWidget *parent, QString card_type, QString c
 void CardAssignDialog::addCard(const Card *card)
 {
     QString name = Sanguosha->translate(card->objectName());
-    QIcon suit_icon = QIcon(QString("image/system/suit/%1.png").arg(card->getSuitString()));
+    QIcon suit_icon = QIcon(QString("image/system/cardsuit/%1.png").arg(card->getSuitString()));
     QString point = card->getNumberString();
 
     QString card_info = point + "  " + name + "\t\t" + Sanguosha->translate(card->getSubtype());
@@ -1780,9 +1770,7 @@ SkillAssignDialog::SkillAssignDialog(QDialog *parent, QString player_name, QStri
     skill_list = new QListWidget;
 
     input_skill = new QLineEdit;
-#if QT_VERSION >= 0x040700
     input_skill->setPlaceholderText(tr("Input the Skill Name"));
-#endif
     input_skill->setToolTip(tr("Internal skill name is a phonetic form, "
         "the rest of the special circumstances, "
         "please see the translation of documents in the lang directory."));
@@ -1837,7 +1825,7 @@ void SkillAssignDialog::changeSkillInfo()
 
 void SkillAssignDialog::selectSkill()
 {
-    GeneralAssignDialog *dialog = new GeneralAssignDialog(this);
+    static GeneralAssignDialog *dialog = new GeneralAssignDialog(this);
 
     connect(dialog, SIGNAL(general_chosen(QString)), this, SLOT(getSkillFromGeneral(QString)));
     dialog->exec();
@@ -1881,7 +1869,7 @@ void SkillAssignDialog::addSkill()
         name = input_skill->text();
 
         const Skill *skill = Sanguosha->getSkill(name);
-        if (skill == NULL) {
+        if (skill == nullptr) {
             QMessageBox::warning(this, tr("Warning"), tr("There is no skill that internal name is %1").arg(name));
             return;
         }
@@ -1903,7 +1891,7 @@ void SkillAssignDialog::updateSkillList()
     skill_info->clear();
 
     foreach (QString skill_name, update_skills) {
-        if (Sanguosha->getSkill(skill_name) != NULL) {
+        if (Sanguosha->getSkill(skill_name) != nullptr) {
             QListWidgetItem *item = new QListWidgetItem(Sanguosha->translate(skill_name));
             item->setData(Qt::UserRole, skill_name);
             skill_list->addItem(item);

@@ -22,7 +22,7 @@ public:
     Q_INVOKABLE CunsiCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class DuanxieCard : public SkillCard
@@ -33,7 +33,7 @@ public:
     Q_INVOKABLE DuanxieCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class HMomentumPackage : public Package

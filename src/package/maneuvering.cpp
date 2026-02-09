@@ -1,7 +1,7 @@
 #include "maneuvering.h"
-#include "client.h"
+//#include "client.h"
 #include "engine.h"
-#include "general.h"
+//#include "general.h"
 #include "room.h"
 #include "wrapped-card.h"
 #include "roomthread.h"
@@ -17,10 +17,8 @@ NatureSlash::NatureSlash(Suit suit, int number, DamageStruct::Nature nature)
 bool NatureSlash::match(const QString &pattern) const
 {
     QStringList patterns = pattern.split("+");
-    if (patterns.contains("slash"))
-        return true;
-    else
-        return Slash::match(pattern);
+    if (patterns.contains("slash")) return true;
+    return Slash::match(pattern);
 }
 
 ThunderSlash::ThunderSlash(Suit suit, int number)
@@ -55,14 +53,13 @@ QString Analeptic::getSubtype() const
 
 bool Analeptic::IsAvailable(const Player *player, const Card *analeptic)
 {
-    Analeptic *newanaleptic = new Analeptic(Card::NoSuit, 0);
-    newanaleptic->deleteLater();
-#define THIS_ANALEPTIC (analeptic == NULL ? newanaleptic : analeptic)
-    if (player->isCardLimited(THIS_ANALEPTIC, Card::MethodUse) || player->isProhibited(player, THIS_ANALEPTIC))
-        return false;
-
-    return player->usedTimes("Analeptic") <= Sanguosha->correctCardTarget(TargetModSkill::Residue, player, THIS_ANALEPTIC, player);
-#undef THIS_ANALEPTIC
+	if (!analeptic){
+		Card *ac = new Analeptic(Card::NoSuit, 0);
+		ac->deleteLater();
+		analeptic = ac;
+	}
+    return player->usedTimes("Analeptic")<=Sanguosha->correctCardTarget(TargetModSkill::Residue,player,analeptic,player)
+		&&!player->isCardLimited(analeptic,Card::MethodUse)&&!player->isProhibited(player,analeptic);
 }
 
 bool Analeptic::isAvailable(const Player *player) const
@@ -70,27 +67,27 @@ bool Analeptic::isAvailable(const Player *player) const
     return IsAvailable(player, this) && BasicCard::isAvailable(player);
 }
 
-void Analeptic::onUse(Room *room, const CardUseStruct &card_use) const
+bool Analeptic::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    CardUseStruct use = card_use;
-    if (use.to.isEmpty())
-        use.to << use.from;
+    return targets.isEmpty() && !Self->isProhibited(to_select, this, targets);
+}
+
+void Analeptic::onUse(Room *room, CardUseStruct &use) const
+{
+    if (use.to.isEmpty()) use.to << use.from;
+	foreach (ServerPlayer *p, use.to) {
+		if(p->hasFlag("Global_Dying") && Sanguosha->currentRoomState()->getCurrentCardUseReason() != CardUseStruct::CARD_USE_REASON_PLAY)
+			setFlags("AnalepticRecover");
+		break;
+	}
     BasicCard::onUse(room, use);
 }
 
-void Analeptic::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
-{
-    if (targets.isEmpty())
-        return; //targets << source;
-    BasicCard::use(room, source, targets);
-}
-
-void Analeptic::onEffect(const CardEffectStruct &effect) const
+void Analeptic::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
-    room->setEmotion(effect.to, "analeptic");
 
-    if (effect.to->hasFlag("Global_Dying") && Sanguosha->currentRoomState()->getCurrentCardUseReason() != CardUseStruct::CARD_USE_REASON_PLAY)
+    if (hasFlag("AnalepticRecover"))
         room->recover(effect.to, RecoverStruct(effect.from, this));
     else
         room->addPlayerMark(effect.to, "drank");
@@ -107,13 +104,13 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return Slash::IsAvailable(player) && player->getMark("Equips_Nullified_to_Yourself") == 0;
+        return Slash::IsAvailable(player);
     }
 
-    bool isEnabledAtResponse(const Player *player, const QString &pattern) const
+    bool isEnabledAtResponse(const Player *, const QString &pattern) const
     {
         return Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_RESPONSE_USE
-            && (pattern.contains("slash") || pattern.contains("Slash")) && player->getMark("Equips_Nullified_to_Yourself") == 0;
+            && (pattern.contains("slash") || pattern.contains("Slash"));
     }
 
     const Card *viewAs(const Card *originalCard) const
@@ -134,34 +131,36 @@ public:
         view_as_skill = new FanVSSkill;
     }
 
-    bool trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
         CardUseStruct use = data.value<CardUseStruct>();
-        if (use.card->objectName() != "slash") return false;
-        bool has_changed = false;
         QString skill_name = use.card->getSkillName();
-        if (!skill_name.isEmpty()) {
+		if (skill_name=="fan"){
+			room->setEmotion(player, "weapon/fan");
+			return false;
+		} else if (use.card->objectName() != "slash")
+			return false;/*
+        if (!skill_name.isEmpty()) {//防止二次转化
             const Skill *skill = Sanguosha->getSkill(skill_name);
-            if (skill && !skill->inherits("FilterSkill") && !skill->objectName().contains("guhuo"))
-                has_changed = true;
-        }
-        if (!has_changed || (use.card->isVirtualCard() && use.card->subcardsLength() == 0)) {
-            FireSlash *fire_slash = new FireSlash(use.card->getSuit(), use.card->getNumber());
-            if (!use.card->isVirtualCard() || use.card->subcardsLength() > 0)
-                fire_slash->addSubcard(use.card);
-            fire_slash->setSkillName("fan");
-            bool can_use = true;
-            foreach (ServerPlayer *p, use.to) {
-                if (!player->canSlash(p, fire_slash, false)) {
-                    can_use = false;
-                    break;
-                }
-            }
-            if (can_use && player->askForSkillInvoke(this, data)) {
-                use.card = fire_slash;
-                data = QVariant::fromValue(use);
-            }
-        }
+            if(skill && !skill->inherits("FilterSkill") && !skill->objectName().contains("guhuo"))
+				return false;
+        }*/
+		FireSlash *fire_slash = new FireSlash(use.card->getSuit(), use.card->getNumber());
+		if (use.card->isVirtualCard()) fire_slash->addSubcards(use.card->getSubcards());
+		else fire_slash->addSubcard(use.card);
+		fire_slash->setSkillName("fan");
+		fire_slash->deleteLater();
+		foreach (ServerPlayer *p, use.to) {
+			if (!player->canSlash(p, fire_slash, false))
+				return false;
+		}
+		if (player->askForSkillInvoke(this, data ,false)) {
+			room->setEmotion(player, "weapon/fan");
+			//room->notifySkillInvoked(player, "fan");
+			//use.card = fire_slash;
+			use.changeCard(fire_slash);
+			data = QVariant::fromValue(use);
+		}
         return false;
     }
 };
@@ -184,7 +183,6 @@ public:
     {
         DamageStruct damage = data.value<DamageStruct>();
         if (damage.card && damage.card->isKindOf("Slash")
-            && damage.to->getMark("Equips_of_Others_Nullified_to_You") == 0
             && damage.to->isKongcheng() && damage.by_user && !damage.chain && !damage.transfer) {
             room->setEmotion(player, "weapon/guding_blade");
 
@@ -199,7 +197,6 @@ public:
 
             data = QVariant::fromValue(damage);
         }
-
         return false;
     }
 };
@@ -215,29 +212,16 @@ class VineSkill : public ArmorSkill
 public:
     VineSkill() : ArmorSkill("vine")
     {
-        events << DamageInflicted << SlashEffected << CardEffected;
+        events << DamageInflicted << CardEffected;
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        if (triggerEvent == SlashEffected) {
-            SlashEffectStruct effect = data.value<SlashEffectStruct>();
-            if (effect.nature == DamageStruct::Normal) {
-                room->setEmotion(player, "armor/vine");
-                LogMessage log;
-                log.from = player;
-                log.type = "#ArmorNullify";
-                log.arg = objectName();
-                log.arg2 = effect.slash->objectName();
-                room->sendLog(log);
-                room->notifySkillInvoked(player, objectName());
-
-                effect.to->setFlags("Global_NonSkillNullify");
-                return true;
-            }
-        } else if (triggerEvent == CardEffected) {
+        if (triggerEvent == CardEffected) {
             CardEffectStruct effect = data.value<CardEffectStruct>();
-            if (effect.card->isKindOf("SavageAssault") || effect.card->isKindOf("ArcheryAttack") || effect.card->isKindOf("Chuqibuyi")) {
+            if ((effect.card->isKindOf("Slash") && effect.card->objectName() == "slash")
+				|| effect.card->isKindOf("SavageAssault") || effect.card->isKindOf("ArcheryAttack")
+				|| effect.card->isKindOf("Chuqibuyi")) {
                 room->setEmotion(player, "armor/vine");
                 LogMessage log;
                 log.from = player;
@@ -265,7 +249,6 @@ public:
                 data = QVariant::fromValue(damage);
             }
         }
-
         return false;
     }
 };
@@ -281,17 +264,12 @@ class SilverLionSkill : public ArmorSkill
 public:
     SilverLionSkill() : ArmorSkill("silver_lion")
     {
-        events << DamageInflicted << CardsMoveOneTime;
+        events << DamageInflicted;
     }
 
-    bool triggerable(const ServerPlayer *target) const
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        return target != NULL && target->isAlive();
-    }
-
-    bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (triggerEvent == DamageInflicted && ArmorSkill::triggerable(player)) {
+        if (player->isAlive()) {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.damage > 1) {
                 room->setEmotion(player, "armor/silver_lion");
@@ -306,23 +284,6 @@ public:
                 damage.damage = 1;
                 data = QVariant::fromValue(damage);
             }
-        } else if (player->hasFlag("SilverLionRecover")) {
-            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from != player || !move.from_places.contains(Player::PlaceEquip))
-                return false;
-            for (int i = 0; i < move.card_ids.size(); i++) {
-                if (move.from_places[i] != Player::PlaceEquip) continue;
-                const Card *card = Sanguosha->getEngineCard(move.card_ids[i]);
-                if (card->objectName() == objectName() || room->ZhizheCardViewAsEquip(card) == objectName()) {
-                    player->setFlags("-SilverLionRecover");
-                    if (player->isWounded()) {
-                        room->setEmotion(player, "armor/silver_lion");
-                        room->notifySkillInvoked(player, objectName());
-                    }
-                    room->recover(player, RecoverStruct(NULL, card));
-                    return false;
-                }
-            }
         }
         return false;
     }
@@ -336,8 +297,13 @@ SilverLion::SilverLion(Suit suit, int number)
 
 void SilverLion::onUninstall(ServerPlayer *player) const
 {
-    if (player->isAlive() && player->hasArmorEffect(objectName(), false))
-        player->setFlags("SilverLionRecover");
+    EquipCard::onUninstall(player);
+	if (player->isAlive()&&player->hasArmorEffect(objectName(),false)&&player->isWounded()){
+		Room *room = player->getRoom();
+		room->setEmotion(player, "armor/silver_lion");
+		room->notifySkillInvoked(player, objectName());
+		room->recover(player, RecoverStruct(nullptr, this));
+	}
 }
 
 FireAttack::FireAttack(Card::Suit suit, int number)
@@ -347,13 +313,25 @@ FireAttack::FireAttack(Card::Suit suit, int number)
     damage_card = true;
 }
 
-bool FireAttack::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+bool FireAttack::isAvailable(const Player *player) const
 {
-    int total_num = 1 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    return targets.length() < total_num && !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true));
+    QList<const Player *> targets = player->getAliveSiblings();
+	targets << player;
+	foreach (const Player *p, targets) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return SingleTargetTrick::isAvailable(player);
+	}
+	return false;
 }
 
-void FireAttack::onEffect(const CardEffectStruct &effect) const
+bool FireAttack::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    return !to_select->isKongcheng() && (to_select != Self || !Self->isLastHandCard(this, true))
+	&& targets.length() <= Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this)
+	&& !Self->isProhibited(to_select, this, targets);
+}
+
+void FireAttack::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
     if (effect.to->isKongcheng())
@@ -364,20 +342,14 @@ void FireAttack::onEffect(const CardEffectStruct &effect) const
 
     QString suit_str = card->getSuitString();
     QString suit_str_png = suit_str;
-    if (card->hasSuit())
-        suit_str_png = "<img src='image/system/cardsuit/" + suit_str + ".png' height = 17/>";
-    QString pattern = QString(".%1").arg(suit_str.at(0).toUpper());
+    if (card->hasSuit()) suit_str_png = "<img src='image/system/cardsuit/" + suit_str + ".png' height=17/>";
     QString prompt = QString("@fire-attack:%1::%2").arg(effect.to->objectName()).arg(suit_str_png);
     if (effect.from->isAlive()) {
-        const Card *card_to_throw = room->askForCard(effect.from, pattern, prompt);
-        if (card_to_throw)
+        if (room->askForCard(effect.from, QString(".%1").arg(suit_str.at(0).toUpper()), prompt, QVariant::fromValue(effect)))
             room->damage(DamageStruct(this, effect.from, effect.to, 1, DamageStruct::Fire));
         else
             effect.from->setFlags("FireAttackFailed_" + effect.to->objectName()); // For AI
     }
-
-    if (card->isVirtualCard())
-        delete card;
 }
 
 IronChain::IronChain(Card::Suit suit, int number)
@@ -392,67 +364,57 @@ QString IronChain::getSubtype() const
     return "damage_spread";
 }
 
-bool IronChain::targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const
+bool IronChain::isAvailable(const Player *player) const
 {
-    int total_num = 2 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    return targets.length() < total_num && !Self->isCardLimited(this, Card::MethodUse);
+	foreach (const Player *p, player->getAliveSiblings(true)) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return TrickCard::isAvailable(player);
+	}
+	return !player->isCardLimited(this, Card::MethodRecast);
+}
+
+bool IronChain::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+    if(Self->isCardLimited(this, Card::MethodUse) || Self->isProhibited(to_select, this, targets)) return false;
+	return targets.length() < 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
 }
 
 bool IronChain::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    bool rec = (Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) && can_recast &&
-            getSkillName() != "sangu"; //暂时先这样解决吧
-    QList<int> sub;
-    if (isVirtualCard())
-        sub = subcards;
-    else
-        sub << getEffectiveId();
-    foreach (int id, sub) {
-        if (Self->getHandPile().contains(id)) {
+    bool rec = (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY)
+			&& can_recast && getSkillName() != "sangu"; //暂时先这样解决吧
+    foreach (int id, Self->getHandPile()) {
+        if (subcards.contains(id)) {
             rec = false;
             break;
         }
     }
-
-    if (rec && Self->isCardLimited(this, Card::MethodUse))
-        return targets.length() == 0;
-    int total_num = 2 + Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
-    if (!rec)
-        return targets.length() > 0 && targets.length() <= total_num;
-    else
-        return targets.length() <= total_num;
+	return rec||targets.length()>0;/*
+    if (rec){
+		if(Self->isCardLimited(this, Card::MethodUse)) return targets.isEmpty();
+		return targets.length() <= 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+	}
+	return targets.length() > 0 && targets.length() <= 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);*/
 }
 
-void IronChain::onUse(Room *room, const CardUseStruct &card_use) const
+void IronChain::onUse(Room *room, CardUseStruct &card_use) const
 {
     if (card_use.to.isEmpty()) {
-        CardMoveReason reason(CardMoveReason::S_REASON_RECAST, card_use.from->objectName());
-        reason.m_skillName = this->getSkillName();
-        QList<int> ids;
-        if (isVirtualCard())
-            ids = subcards;
-        else
-            ids << getId();
-        QList<CardsMoveStruct> moves;
-        foreach (int id, ids) {
-            CardsMoveStruct move(id, NULL, Player::DiscardPile, reason);
-            moves << move;
-        }
-        room->moveCardsAtomic(moves, true);
         card_use.from->broadcastSkillInvoke("@recast");
 
         LogMessage log;
         log.type = "#UseCard_Recast";
         log.from = card_use.from;
-        log.card_str = card_use.card->toString();
+        log.card_str = toString();
         room->sendLog(log);
 
+        room->moveCardTo(this, nullptr, Player::DiscardPile, CardMoveReason(CardMoveReason::S_REASON_RECAST, card_use.from->objectName(),getSkillName(),""), true);
         card_use.from->drawCards(1, "recast");
     } else
         TrickCard::onUse(room, card_use);
 }
 
-void IronChain::onEffect(const CardEffectStruct &effect) const
+void IronChain::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.to->getRoom();
     room->setPlayerChained(effect.to);
@@ -468,20 +430,28 @@ SupplyShortage::SupplyShortage(Card::Suit suit, int number)
     judge.reason = objectName();
 }
 
+bool SupplyShortage::isAvailable(const Player *player) const
+{
+	foreach (const Player *p, player->getAliveSiblings()) {
+		if(targetFilter(QList<const Player *>(), p, player))
+			return DelayedTrick::isAvailable(player);
+	}
+	return false;
+}
+
 bool SupplyShortage::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
-    if (!targets.isEmpty() || to_select->containsTrick(objectName()) || to_select == Self || !to_select->hasJudgeArea())
+    if (!targets.isEmpty() || to_select == Self || !to_select->hasJudgeArea() || to_select->containsTrick(objectName()))
         return false;
 
-    int distance_limit = 1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select);
     int rangefix = 0;
     if (Self->getOffensiveHorse() && subcards.contains(Self->getOffensiveHorse()->getId()))
         rangefix += 1;
 
-    if (Self->distanceTo(to_select, rangefix) > distance_limit)
+    if (Self->distanceTo(to_select, rangefix) > 1 + Sanguosha->correctCardTarget(TargetModSkill::DistanceLimit, Self, this, to_select))
         return false;
 
-    return true;
+    return !Self->isProhibited(to_select, this, targets);
 }
 
 void SupplyShortage::takeEffect(ServerPlayer *target) const
@@ -493,7 +463,6 @@ ManeuveringPackage::ManeuveringPackage()
     : Package("maneuvering", Package::CardPack)
 {
     QList<Card *> cards;
-
     // spade
     cards << new GudingBlade(Card::Spade, 1)
         << new Vine(Card::Spade, 2)
@@ -522,7 +491,6 @@ ManeuveringPackage::ManeuveringPackage()
         << new IronChain(Card::Club, 11)
         << new IronChain(Card::Club, 12)
         << new IronChain(Card::Club, 13);
-
     // heart
     cards << new Nullification(Card::Heart, 1)
         << new FireAttack(Card::Heart, 2)
@@ -537,7 +505,6 @@ ManeuveringPackage::ManeuveringPackage()
         << new Jink(Card::Heart, 11)
         << new Jink(Card::Heart, 12)
         << new Nullification(Card::Heart, 13);
-
     // diamond
     cards << new Fan(Card::Diamond, 1)
         << new Peach(Card::Diamond, 2)
@@ -551,12 +518,9 @@ ManeuveringPackage::ManeuveringPackage()
         << new Jink(Card::Diamond, 10)
         << new Jink(Card::Diamond, 11)
         << new FireAttack(Card::Diamond, 12);
-
     DefensiveHorse *hualiu = new DefensiveHorse(Card::Diamond, 13);
     hualiu->setObjectName("hualiu");
-
     cards << hualiu;
-
     foreach(Card *card, cards)
         card->setParent(this);
 
@@ -565,4 +529,3 @@ ManeuveringPackage::ManeuveringPackage()
 }
 
 ADD_PACKAGE(Maneuvering)
-

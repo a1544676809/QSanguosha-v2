@@ -80,10 +80,11 @@ private slots:
     void copyLines();
     void askTransfiguration();
     void askChangeSkin();
+    void banGeneral();
+    void untieGeneral();
     void fillAllGenerals();
     void on_tableWidget_itemSelectionChanged();
     void on_tableWidget_itemDoubleClicked(QTableWidgetItem *item);
 };
 
 #endif
-

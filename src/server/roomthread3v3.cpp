@@ -1,12 +1,12 @@
 #include "roomthread3v3.h"
 #include "room.h"
 #include "engine.h"
-#include "ai.h"
-#include "lua.hpp"
+//#include "ai.h"
+//#include "lua.hpp"
 #include "settings.h"
 #include "generalselector.h"
-#include "json.h"
-#include "util.h"
+//#include "json.h"
+//#include "util.h"
 #include "roomthread.h"
 
 using namespace QSanProtocol;
@@ -123,7 +123,7 @@ void RoomThread3v3::askForTakeGeneral(ServerPlayer *player)
     if (general_names.length() == 1 || player->getState() != "online")
         name = GeneralSelector::getInstance()->select3v3(player, general_names);
 
-    if (name.isNull()) {
+    if (name.isEmpty()) {
         bool success = room->doRequest(player, S_COMMAND_ASK_GENERAL, QVariant(), true);
         QVariant clientReply = player->getClientReply();
         if (success && JsonUtils::isString(clientReply)) {
@@ -156,25 +156,23 @@ void RoomThread3v3::takeGeneral(ServerPlayer *player, const QString &name)
     room->doBroadcastNotify(S_COMMAND_TAKE_GENERAL, JsonUtils::toJsonArray(QStringList() << group << name << rule));
 }
 
-void RoomThread3v3::startArrange(QList<ServerPlayer *> &players)
+void RoomThread3v3::startArrange(QList<ServerPlayer *> players)
 {
     room->tryPause();
-    QList<ServerPlayer *> online = players;
     foreach (ServerPlayer *player, players) {
-        if (!player->isOnline()) {
+        if (player->isOnline())
+			player->m_commandArgs = QVariant();
+		else{
             GeneralSelector *selector = GeneralSelector::getInstance();
             arrange(player, selector->arrange3v3(player));
-            online.removeOne(player);
+            players.removeOne(player);
         }
     }
-    if (online.isEmpty()) return;
+    if (players.isEmpty()) return;
 
-    foreach(ServerPlayer *player, online)
-        player->m_commandArgs = QVariant();
+    room->doBroadcastRequest(players, S_COMMAND_ARRANGE_GENERAL);
 
-    room->doBroadcastRequest(online, S_COMMAND_ARRANGE_GENERAL);
-
-    foreach (ServerPlayer *player, online) {
+    foreach (ServerPlayer *player, players) {
         JsonArray clientReply = player->getClientReply().value<JsonArray>();
         if (player->m_isClientResponseReady && clientReply.size() == 3) {
             QStringList arranged;
@@ -215,7 +213,7 @@ void RoomThread3v3::assignRoles(const QStringList &roles, const QString &scheme)
     roleChoices.removeDuplicates();
     QList<ServerPlayer *> new_players, abstained;
     for (int i = 0; i < 6; i++)
-        new_players << NULL;
+        new_players << nullptr;
 
     foreach (ServerPlayer *player, room->m_players) {
         if (player->isOnline()) {
@@ -227,7 +225,7 @@ void RoomThread3v3::assignRoles(const QStringList &roles, const QString &scheme)
                     roleChoices.removeOne(role);
 
                 for (int i = 0; i < 6; i++) {
-                    if (roles.at(i) == role && new_players.at(i) == NULL) {
+                    if (roles.at(i) == role && new_players.at(i) == nullptr) {
                         new_players[i] = player;
                         break;
                     }
@@ -244,7 +242,7 @@ void RoomThread3v3::assignRoles(const QStringList &roles, const QString &scheme)
         qShuffle(abstained);
 
         for (int i = 0; i < 6; i++) {
-            if (new_players.at(i) == NULL) {
+            if (new_players.at(i) == nullptr) {
                 new_players[i] = abstained.takeFirst();
                 new_players.at(i)->setRole(roles.at(i));
             }
@@ -290,9 +288,9 @@ void RoomThread3v3::assignRoles(const QString &scheme)
             map["leader2"] = "lord";
             map["guard2"] = "loyalist";
 
-            room->m_players.swap(0, 3);
-            room->m_players.swap(1, 4);
-            room->m_players.swap(2, 5);
+            room->m_players.swapItemsAt(0, 3);
+            room->m_players.swapItemsAt(1, 4);
+            room->m_players.swapItemsAt(2, 5);
         }
 
         foreach(ServerPlayer *player, room->m_players)

@@ -1,8 +1,8 @@
 #ifndef _YJCM2012_H
 #define _YJCM2012_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+//#include "card.h"
 #include "wind.h"
 
 class YJCM2012Package : public Package
@@ -45,7 +45,7 @@ public:
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class AnxuCard : public SkillCard
@@ -77,6 +77,27 @@ class ChunlaoWineCard : public SkillCard
 public:
     Q_INVOKABLE ChunlaoWineCard();
 
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class NosJiefanCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE NosJiefanCard();
+
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class OlAnxuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE OlAnxuCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 

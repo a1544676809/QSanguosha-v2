@@ -1,5 +1,5 @@
 #include "rolecombobox.h"
-#include "photo.h"
+//#include "photo.h"
 #include "engine.h"
 #include "clientstruct.h"
 
@@ -85,7 +85,7 @@ void RoleComboBox::expand()
 
 void RoleComboBox::toggle()
 {
-    Q_ASSERT(!_m_fixedRole.isNull());
+    Q_ASSERT(!_m_fixedRole.isEmpty());
     if (!isEnabled()) return;
     QString displayed = m_currentRole->getRole();
     if (displayed == "unknown")
@@ -96,7 +96,7 @@ void RoleComboBox::toggle()
 
 void RoleComboBox::fix(const QString &role)
 {
-    if (_m_fixedRole.isNull()) {
+    if (_m_fixedRole.isEmpty()) {
         disconnect(m_currentRole, SIGNAL(clicked()), this, SLOT(expand()));
         connect(m_currentRole, SIGNAL(clicked()), this, SLOT(toggle()));
     }

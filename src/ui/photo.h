@@ -2,7 +2,7 @@
 #define _PHOTO_H
 
 //#include "qsan-selectable-item.h"
-#include "player.h"
+//#include "player.h"
 //#include "carditem.h"
 //#include "protocol.h"
 
@@ -24,7 +24,7 @@ public:
     ~Photo();
     const ClientPlayer *getPlayer() const;
     void speak(const QString &content);
-    virtual void repaintAll();
+    virtual void repaintAll(bool all = false);
     QList<CardItem *> removeCardItems(const QList<int> &card_id, Player::Place place);
 
     void setEmotion(const QString &emotion, bool permanent = false);

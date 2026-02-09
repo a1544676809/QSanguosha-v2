@@ -1,4 +1,4 @@
-﻿#ifndef MAINWINDOWSERVERLIST_H
+#ifndef MAINWINDOWSERVERLIST_H
 #define MAINWINDOWSERVERLIST_H
 
 #include "src/pch.h"

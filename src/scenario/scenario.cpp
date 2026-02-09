@@ -1,10 +1,10 @@
 #include "scenario.h"
 #include "engine.h"
-#include "util.h"
-#include "serverplayer.h"
+//#include "util.h"
+//#include "serverplayer.h"
 
 Scenario::Scenario(const QString &name)
-    : Package(name, Package::SpecialPack), rule(NULL)
+    : Package(name, Package::SpecialPack), rule(nullptr), expose(true)
 {
 }
 
@@ -20,7 +20,7 @@ ScenarioRule *Scenario::getRule() const
 
 bool Scenario::exposeRoles() const
 {
-    return true;
+    return expose;
 }
 
 QString Scenario::getRoles() const
@@ -39,16 +39,11 @@ void Scenario::assign(QStringList &generals, QStringList &roles) const
 {
     generals << lord << loyalists << rebels << renegades;
     qShuffle(generals);
-
     foreach (QString general, generals) {
-        if (general == lord)
-            roles << "lord";
-        else if (loyalists.contains(general))
-            roles << "loyalist";
-        else if (rebels.contains(general))
-            roles << "rebel";
-        else
-            roles << "renegade";
+        if (general == lord) roles << "lord";
+        else if (loyalists.contains(general)) roles << "loyalist";
+        else if (rebels.contains(general)) roles << "rebel";
+        else roles << "renegade";
     }
 }
 
@@ -57,8 +52,30 @@ bool Scenario::generalSelection() const
     return false;
 }
 
+void Scenario::onTagSet(Room *, const QString &) const
+{
+}
+
 AI::Relation Scenario::relationTo(const ServerPlayer *a, const ServerPlayer *b) const
 {
     return AI::GetRelation(a, b);
 }
 
+LuaScenario::LuaScenario(const QString &name)
+    : Scenario(name)
+{
+}
+
+void LuaScenario::assign(QStringList &generals, QStringList &roles) const
+{
+    generals << lord << loyalists << rebels << renegades;
+    qShuffle(generals);
+	if (lord!="")
+		roles << "lord";
+    for (int i = 0; i < loyalists.length(); i++)
+		roles << "loyalist";
+    for (int i = 0; i < rebels.length(); i++)
+		roles << "rebel";
+    for (int i = 0; i < renegades.length(); i++)
+		roles << "renegade";
+}

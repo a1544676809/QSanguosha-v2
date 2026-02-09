@@ -1,9 +1,8 @@
 #ifndef _MOUNTAIN_H
 #define _MOUNTAIN_H
 
-#include "package.h"
-#include "card.h"
 #include "generaloverview.h"
+#include "skill.h"
 
 class QiaobianCard : public SkillCard
 {
@@ -15,7 +14,7 @@ public:
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class TiaoxinCard : public SkillCard
@@ -26,7 +25,7 @@ public:
     Q_INVOKABLE TiaoxinCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class ZhijianCard : public SkillCard
@@ -37,7 +36,7 @@ public:
     Q_INVOKABLE ZhijianCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class GuzhengCard : public SkillCard
@@ -58,7 +57,7 @@ public:
     Q_INVOKABLE ZhibaCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+    void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
 class FangquanCard : public SkillCard
@@ -69,7 +68,7 @@ public:
     Q_INVOKABLE FangquanCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class HuashenDialog : public GeneralOverview
@@ -91,5 +90,29 @@ public:
     MountainPackage();
 };
 
-#endif
+class JilveCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE JilveCard();
+
+    void onUse(Room *room, CardUseStruct &card_use) const;
+};
+
+class Longhun : public ViewAsSkill
+{
+public:
+    Longhun();
+    bool isEnabledAtResponse(const Player *player, const QString &pattern) const;
+    bool isEnabledAtPlay(const Player *player) const;
+    bool viewFilter(const QList<const Card *> &selected, const Card *card) const;
+    const Card *viewAs(const QList<const Card *> &cards) const;
+    int getEffectIndex(const ServerPlayer *player, const Card *card) const;
+    bool isEnabledAtNullification(const ServerPlayer *player) const;
+
+protected:
+    virtual int getEffHp(const Player *zhaoyun) const;
+};
+
+#endif

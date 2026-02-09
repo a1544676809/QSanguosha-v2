@@ -11,21 +11,40 @@ RoomState::~RoomState()
 
 Card *RoomState::getCard(int cardId) const
 {
-    if (!m_cards.contains(cardId))
-        return NULL;
-    return m_cards[cardId];
+	/*if (m_cards.contains(cardId)){
+		const Player*owner = Sanguosha->getCardOwner(cardId);
+		if(owner&&Sanguosha->getCardPlace(cardId)!=Player::PlaceSpecial){
+			const Card*card = nullptr;
+			foreach (const Skill *skill, owner->getSkillList(true, false)) {
+				if (skill->inherits("FilterSkill")){
+					const FilterSkill *fs = qobject_cast<const FilterSkill *>(skill);
+					if (fs->viewFilter(m_cards[cardId])&&owner->hasSkill(skill->objectName())){
+						if(card) delete card;
+						card = fs->viewAs(m_cards[cardId]);
+					}
+				}
+			}
+			if(card){
+				if(card->getSkillName(false)!=m_cards[cardId]->getSkillName(false))
+					m_cards[cardId]->takeOver((Card*)card);
+			}else if(m_cards[cardId]->isModified())
+				resetCard(cardId);
+		}
+	}*/
+    return m_cards.value(cardId,nullptr);
 }
 
-void RoomState::resetCard(int cardId)
+void RoomState::resetCard(int cardId) const
 {
     Card *newCard = Card::Clone(Sanguosha->getEngineCard(cardId));
-    if (newCard == NULL) return;
-    newCard->setFlags(m_cards[cardId]->getFlags());
-    newCard->tag = m_cards[cardId]->tag;
-    m_cards[cardId]->copyEverythingFrom(newCard);
-    newCard->clearFlags();
-    newCard->tag.clear();
-    m_cards[cardId]->setModified(false);
+    if (newCard){/*
+		newCard->tag = m_cards[cardId]->tag;
+		newCard->setFlags(m_cards[cardId]->getFlags());*/
+		m_cards[cardId]->copyEverythingFrom(newCard);
+		m_cards[cardId]->setModified(false);/*
+		newCard->clearFlags();
+		newCard->tag.clear();*/
+	}
 }
 
 // Reset all cards, generals' states of the room instance
@@ -34,13 +53,7 @@ void RoomState::reset()
     foreach(WrappedCard *card, m_cards.values())
         delete card;
     m_cards.clear();
-
-    int n = Sanguosha->getCardCount();
-    for (int i = 0; i < n; i++) {
-        const Card *card = Sanguosha->getEngineCard(i);
-        //Card *clonedCard = Card::Clone(card);
-        //m_cards[i] = new WrappedCard(Card::Clone(clonedCard));
-        m_cards[i] = new WrappedCard(Card::Clone(card));
-    }
+    for (int i = 0; i < Sanguosha->getCardCount(); i++)
+        m_cards[i] = new WrappedCard(Card::Clone(Sanguosha->getEngineCard(i)));
 }
 

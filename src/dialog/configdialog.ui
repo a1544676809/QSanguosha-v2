@@ -9,8 +9,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>494</width>
-    <height>534</height>
+    <width>490</width>
+    <height>550</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -18,6 +18,18 @@
     <horstretch>0</horstretch>
     <verstretch>0</verstretch>
    </sizepolicy>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>400</width>
+    <height>500</height>
+   </size>
+  </property>
+  <property name="baseSize">
+   <size>
+    <width>500</width>
+    <height>550</height>
+   </size>
   </property>
   <property name="windowTitle">
    <string>Config dialog</string>
@@ -28,8 +40,14 @@
      <x>10</x>
      <y>20</y>
      <width>471</width>
-     <height>461</height>
+     <height>491</height>
     </rect>
+   </property>
+   <property name="minimumSize">
+    <size>
+     <width>0</width>
+     <height>480</height>
+    </size>
    </property>
    <property name="currentIndex">
     <number>0</number>
@@ -44,7 +62,7 @@
        <x>10</x>
        <y>140</y>
        <width>441</width>
-       <height>191</height>
+       <height>221</height>
       </rect>
      </property>
      <property name="title">
@@ -137,16 +155,6 @@
          </property>
         </widget>
        </item>
-       <item>
-        <widget class="QCheckBox" name="enableBgMusicCheckBox">
-         <property name="text">
-          <string>Enable background music</string>
-         </property>
-         <property name="checked">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
       </layout>
      </widget>
      <widget class="QWidget" name="layoutWidget3">
@@ -206,6 +214,41 @@
        </item>
        <item>
         <widget class="QSlider" name="effectVolumeSlider">
+         <property name="maximum">
+          <number>100</number>
+         </property>
+         <property name="value">
+          <number>100</number>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="layoutWidget3_3">
+      <property name="geometry">
+       <rect>
+        <x>10</x>
+        <y>190</y>
+        <width>411</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <layout class="QHBoxLayout" name="horizontalLayout_8">
+       <item>
+        <widget class="QLabel" name="effectVolumeLabel_2">
+         <property name="text">
+          <string>Front  Volume</string>
+         </property>
+         <property name="buddy">
+          <cstring>bgmVolumeSlider</cstring>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QSlider" name="frontVolumeSlider">
          <property name="maximum">
           <number>100</number>
          </property>
@@ -301,7 +344,7 @@
        <rect>
         <x>140</x>
         <y>100</y>
-        <width>95</width>
+        <width>121</width>
         <height>16</height>
        </rect>
       </property>
@@ -314,7 +357,7 @@
        <rect>
         <x>270</x>
         <y>100</y>
-        <width>111</width>
+        <width>151</width>
         <height>16</height>
        </rect>
       </property>
@@ -327,7 +370,7 @@
        <rect>
         <x>10</x>
         <y>100</y>
-        <width>111</width>
+        <width>121</width>
         <height>16</height>
        </rect>
       </property>
@@ -340,10 +383,16 @@
      <property name="geometry">
       <rect>
        <x>10</x>
-       <y>340</y>
+       <y>370</y>
        <width>441</width>
        <height>91</height>
       </rect>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>50</width>
+       <height>30</height>
+      </size>
      </property>
      <property name="title">
       <string>Font setup</string>
@@ -460,8 +509,8 @@
     <widget class="QWidget" name="horizontalLayoutWidget">
      <property name="geometry">
       <rect>
-       <x>11</x>
-       <y>145</y>
+       <x>10</x>
+       <y>170</y>
        <width>441</width>
        <height>22</height>
       </rect>
@@ -491,8 +540,8 @@
       <rect>
        <x>11</x>
        <y>11</y>
-       <width>307</width>
-       <height>128</height>
+       <width>441</width>
+       <height>150</height>
       </rect>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -565,15 +614,22 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QCheckBox" name="backgroundCardDescription">
+        <property name="text">
+         <string>The card description shows the English name</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
     <widget class="QGroupBox" name="groupBoxRecorder">
      <property name="geometry">
       <rect>
        <x>10</x>
-       <y>170</y>
-       <width>441</width>
-       <height>48</height>
+       <y>200</y>
+       <width>440</width>
+       <height>60</height>
       </rect>
      </property>
      <property name="title">
@@ -597,6 +653,16 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QCheckBox" name="checkBoxRecorderEventSave">
+        <property name="toolTip">
+         <string>用于记录闪退的录像，会在相同文件夹下生成debug.txt；因为是即时记录，会占用部分性能，可能导致游戏卡顿或缓慢。</string>
+        </property>
+        <property name="text">
+         <string>即时保存</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
     <zorder>layoutWidget</zorder>
@@ -608,7 +674,7 @@
    <property name="geometry">
     <rect>
      <x>140</x>
-     <y>490</y>
+     <y>510</y>
      <width>341</width>
      <height>32</height>
     </rect>

@@ -1,12 +1,12 @@
 #include "roleassigndialog.h"
 
-#include "general.h"
-#include "player.h"
-#include "client.h"
+//#include "general.h"
+//#include "player.h"
+//#include "client.h"
 #include "engine.h"
 #include "roomscene.h"
 #include "settings.h"
-#include "clientplayer.h"
+//#include "clientplayer.h"
 #include "clientstruct.h"
 
 using namespace QSanProtocol;
@@ -20,12 +20,10 @@ RoleAssignDialog::RoleAssignDialog(QWidget *parent)
     list->setFlow(QListView::TopToBottom);
     list->setMovement(QListView::Static);
 
-    QStringList role_list = Sanguosha->getRoleList(ServerInfo.GameMode);
+    QStringList role_list = Sanguosha->getRoleList(Config.GameMode);
 
     if (Config.FreeAssignSelf) {
-        QString text = QString("%1[%2]")
-            .arg(Self->screenName())
-            .arg(Sanguosha->translate("lord"));
+        QString text = QString("%1[%2]").arg(Self->screenName()).arg(Sanguosha->translate(role_list.first()));
 
         QListWidgetItem *item = new QListWidgetItem(text, list);
         item->setData(Qt::UserRole, Self->objectName());
@@ -34,26 +32,29 @@ RoleAssignDialog::RoleAssignDialog(QWidget *parent)
     } else {
         QList<const ClientPlayer *> players = ClientInstance->getPlayers();
         for (int i = 0; i < players.length(); i++) {
-            QString role = role_list.at(i);
-            const ClientPlayer *player = players.at(i);
-            QString text = QString("%1[%2]")
-                .arg(player->screenName())
-                .arg(Sanguosha->translate(role));
+            QString text = QString("%1[%2]").arg(players[i]->screenName()).arg(Sanguosha->translate(role_list[i]));
 
             QListWidgetItem *item = new QListWidgetItem(text, list);
-            item->setData(Qt::UserRole, player->objectName());
+            item->setData(Qt::UserRole, players[i]->objectName());
 
-            role_mapping.insert(player->objectName(), role);
+            role_mapping.insert(players[i]->objectName(), role_list[i]);
         }
     }
 
     QVBoxLayout *vlayout = new QVBoxLayout;
 
-    role_ComboBox = new QComboBox;
-    role_ComboBox->addItem(tr("Lord"), "lord");
-    role_ComboBox->addItem(tr("Loyalist"), "loyalist");
-    role_ComboBox->addItem(tr("Renegade"), "renegade");
-    role_ComboBox->addItem(tr("Rebel"), "rebel");
+    role_ComboBox = new QComboBox;/*
+	QString roles = Sanguosha->getRoles(Config.GameMode);
+	if (roles.contains("Z"))
+		role_ComboBox->addItem(tr("Lord"), "lord");
+	if (roles.contains("C"))
+		role_ComboBox->addItem(tr("Loyalist"), "loyalist");
+	if (roles.contains("N"))
+		role_ComboBox->addItem(tr("Renegade"), "renegade");
+	if (roles.contains("F"))
+		role_ComboBox->addItem(tr("Rebel"), "rebel");*/
+	foreach (QString r, role_list)
+		role_ComboBox->addItem(Sanguosha->translate(r), r);
 
     QPushButton *moveUpButton = new QPushButton(tr("Move up"));
     QPushButton *moveDownButton = new QPushButton(tr("Move down"));
@@ -90,16 +91,13 @@ RoleAssignDialog::RoleAssignDialog(QWidget *parent)
 
 void RoleAssignDialog::accept()
 {
-    QStringList role_list = Sanguosha->getRoleList(ServerInfo.GameMode);
-    QStringList real_list;
+    QStringList real_list,role_list = Sanguosha->getRoleList(Config.GameMode);
 
-    QList<QString> names;
-    QList<QString> roles;
+    QList<QString> roles,names;
     if (Config.FreeAssignSelf) {
         QString name = list->item(0)->data(Qt::UserRole).toString();
-        QString role = role_mapping.value(name);
         names.push_back(name);
-        roles.push_back(role);
+        roles.push_back(role_mapping.value(name));
         ClientInstance->onPlayerAssignRole(names, roles);
         QDialog::accept();
         return;
@@ -107,16 +105,15 @@ void RoleAssignDialog::accept()
 
     for (int i = 0; i < list->count(); i++) {
         QString name = list->item(i)->data(Qt::UserRole).toString();
-        QString role = role_mapping.value(name);
 
-        if (i == 0 && role != "lord") {
+        /*if (i == 0 && role_mapping.value(name) != "lord") {
             QMessageBox::warning(this, tr("Warning"), tr("The first assigned role must be lord!"));
             return;
-        }
+        }*/
 
-        real_list << role;
+        real_list << role_mapping.value(name);
         names.push_back(name);
-        roles.push_back(role);
+        roles.push_back(role_mapping.value(name));
     }
 
     role_list.sort();

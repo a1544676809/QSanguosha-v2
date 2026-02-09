@@ -1,6 +1,6 @@
 #include "util.h"
 #include "lua.hpp"
-
+#include "card.h"
 
 extern "C" {
     int luaopen_sgs(lua_State *);
@@ -63,63 +63,77 @@ lua_State *CreateLuaState()
     lua_State *L = luaL_newstate();
     luaL_openlibs(L);
     luaopen_sgs(L);
-
     return L;
 }
 
 bool DoLuaScript(lua_State *L, const char *script)
 {
-    int error = luaL_dofile(L, script);
-    if (error) {
+    if (luaL_dofile(L, script)!=0) {
         QString error_msg = lua_tostring(L, -1);
-        QMessageBox::critical(NULL, QObject::tr("Lua script error"), error_msg);
+		lua_pop(L, 1);
+        QMessageBox::critical(nullptr, QObject::tr("Lua script error"), error_msg);
         return false;
     }
     return true;
 }
 
-QStringList IntList2StringList(const QList<int> &intlist)
+QStringList ListI2S(const QList<int> &intlist)
 {
     QStringList stringlist;
-    for (int i = 0; i < intlist.size(); i++)
-        stringlist.append(QString::number(intlist.at(i)));
+	foreach (int n, intlist)
+        stringlist << QString::number(n);
     return stringlist;
 }
 
-QList<int> StringList2IntList(const QStringList &stringlist)
+QList<int> ListS2I(const QStringList &stringlist)
 {
+	bool ok;
     QList<int> intlist;
-    for (int i = 0; i < stringlist.size(); i++) {
-        QString n = stringlist.at(i);
-        bool ok;
-        intlist.append(n.toInt(&ok));
-        if (!ok) return QList<int>();
+	foreach (QString st, stringlist) {
+		int n = st.toInt(&ok);
+        if (ok) intlist << n;
     }
     return intlist;
 }
 
-QVariantList IntList2VariantList(const QList<int> &intlist)
+QVariantList ListI2V(const QList<int> &intlist)
 {
     QVariantList variantlist;
-    for (int i = 0; i < intlist.size(); i++)
-        variantlist.append(QVariant(intlist.at(i)));
+	foreach (int n, intlist)
+        variantlist << QVariant(n);
     return variantlist;
 }
 
-QList<int> VariantList2IntList(const QVariantList &variantlist)
+QList<int> ListV2I(const QVariantList &variantlist)
 {
+	bool ok;
     QList<int> intlist;
-    for (int i = 0; i < variantlist.size(); i++) {
-        QVariant n = variantlist.at(i);
-        bool ok;
-        intlist.append(n.toInt(&ok));
-        if (!ok) return QList<int>();
+	foreach (QVariant v, variantlist) {
+		int n = v.toInt(&ok);
+		if(ok) intlist << n;
     }
     return intlist;
 }
 
 bool isNormalGameMode(const QString &mode)
 {
-    QRegExp moderx("(0[2-9]|10)p[dz]*");
+    static QRegExp moderx("(0[2-9]|10)p[dz]*");
     return moderx.exactMatch(mode);
 }
+
+DummyCard* dummyCard(const QList<int> &ids)
+{
+    DummyCard*dc = new DummyCard(ids);
+	dc->deleteLater();
+    return dc;
+}
+
+DummyCard* dummyCard(const QList<const Card*> &cards)
+{
+    DummyCard*dc = new DummyCard;
+	dc->addSubcards(cards);
+	dc->deleteLater();
+    return dc;
+}
+
+

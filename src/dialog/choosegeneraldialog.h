@@ -28,7 +28,7 @@ class ChooseGeneralDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit ChooseGeneralDialog(const QStringList &general_names, QWidget *parent, bool view_only = false, const QString &title = QString());
+    explicit ChooseGeneralDialog(const QStringList &general_names, QWidget *parent, bool view_only = false, const QString &title = "");
 
 public slots:
     void done(int);
@@ -57,6 +57,9 @@ public:
 
     explicit FreeChooseDialog(const QString &name, QWidget *parent, ButtonGroupType type = Exclusive);
 
+protected slots:
+    virtual void onAvatarHoverEnter();
+
 private:
     QButtonGroup *group;
     ButtonGroupType type;
@@ -71,5 +74,20 @@ signals:
     void pair_chosen(const QString &first, const QString &second);
 };
 
-#endif
+class TextButtonItem : public QRadioButton
+{
+    Q_OBJECT
 
+public:
+    explicit TextButtonItem(QString parent);
+
+protected:
+    virtual void hoverEnterEvent(QGraphicsSceneHoverEvent *);
+    virtual void hoverLeaveEvent(QGraphicsSceneHoverEvent *);
+
+signals:
+    void hover_enter();
+    void hover_leave();
+};
+
+#endif

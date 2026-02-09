@@ -63,13 +63,14 @@ public:
     void selectOnlyCard(bool need_only = false);
     void useSelected();
     const Card *getSelected() const;
-    void unselectAll(const CardItem *except = NULL);
+    void unselectAll(const CardItem *except = nullptr);
     void hideAvatar();
 
     void disableAllCards();
     void enableCards();
     void enableAllCards();
 
+    void sortHandCards(QList<int>hands);
     void adjustCards(bool playAnimation = true);
 
     virtual QGraphicsItem *getMouseClickReceiver();
@@ -119,7 +120,7 @@ public:
     int width();
     int height();
 
-    virtual void repaintAll();
+    virtual void repaintAll(bool all = false);
     int middleFrameAndRightFrameHeightDiff() const {
         return m_middleFrameAndRightFrameHeightDiff;
     }
@@ -148,10 +149,12 @@ public slots:
     void reverseSelection();
     void cancelNullification();
     void setShefuState();
+    void setRenPileState();
     void skillButtonActivated();
     void skillButtonDeactivated();
     void selectAll();
     void controlNullificationButton(bool show);
+    void cardTip();
 
 protected:
     void _createExtraButtons();
@@ -160,7 +163,6 @@ protected:
     virtual QList<CardItem *> removeHandCards(const QList<int> &cardIds);
 
     // initialization of _m_layout is compulsory for children classes.
-
 
     inline virtual QGraphicsItem *_getEquipParent()
     {
@@ -210,7 +212,7 @@ protected:
     bool _addCardItems(QList<CardItem *> &card_items, const CardsMoveStruct &moveInfo);
     virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget);
     virtual void mouseReleaseEvent(QGraphicsSceneMouseEvent *mouseEvent);
-    void _addHandCard(CardItem *card_item, bool prepend = false, const QString &footnote = QString());
+    void _addHandCard(CardItem *card_item, bool prepend = false, const QString &footnote = "");
     void _adjustCards();
     void _adjustCards(const QList<CardItem *> &list, int y);
 
@@ -223,6 +225,7 @@ protected:
     QSanButton *m_btnSortHandcard;
     QSanButton *m_btnNoNullification;
     QSanButton *m_btnShefu;
+    QSanButton *m_btnRenPile;
     QGraphicsPixmapItem *_m_leftFrame, *_m_middleFrame, *_m_rightFrame;
     // we can not draw bg directly _m_rightFrame because then it will always be
     // under avatar (since it's avatar's parent).
@@ -270,10 +273,13 @@ protected:
 
     QMenu *_m_sort_menu;
     QMenu *_m_shefu_menu;
+    QMenu *_m_renpile_menu;
 
     int m_middleFrameAndRightFrameHeightDiff;
 protected slots:
     virtual void _onEquipSelectChanged();
+
+    virtual void doAvatarHoverLeave() { _m_screenNameItem->hide(); }
 
 private slots:
     void onCardItemClicked();
@@ -290,4 +296,3 @@ signals:
 };
 
 #endif
-

@@ -1,6 +1,6 @@
 #include "qsanbutton.h"
-#include "clientplayer.h"
-#include "skin-bank.h"
+//#include "clientplayer.h"
+//#include "skin-bank.h"
 #include "engine.h"
 #include "roomscene.h"
 
@@ -35,6 +35,24 @@ void QSanButton::click()
 {
     if (isEnabled())
         _onMouseClick(true);
+}
+
+bool QSanButton::isMouseInside() const
+{
+    QGraphicsScene *scenePtr = scene();
+    if (nullptr == scenePtr) {
+        return false;
+    }
+
+    QPoint cursorPos = QCursor::pos();
+    foreach (QGraphicsView *view, scenePtr->views()) {
+        QPointF pos = mapFromScene(view->mapToScene(view->mapFromGlobal(cursorPos)));
+        if (_isMouseInside(pos)) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 QRectF QSanButton::boundingRect() const
@@ -174,7 +192,7 @@ bool QSanButton::isDown()
 void QSanButton::redraw()
 {
     for (int i = 0; i < (int)S_NUM_BUTTON_STATES; ++i)
-        _m_bgPixmap[i] = G_ROOM_SKIN.getButtonPixmap(_m_groupName, _m_buttonName, (const ButtonState &)i);
+        _m_bgPixmap[i] = G_ROOM_SKIN.getButtonPixmap(_m_groupName, _m_buttonName, (QSanButton::ButtonState)i);
 
     setSize(_m_bgPixmap[0].size());
 }
@@ -187,10 +205,10 @@ QSanSkillButton::QSanSkillButton(QGraphicsItem *parent)
     _m_emitDeactivateSignal = false;
     _m_canEnable = true;
     _m_canDisable = true;
-    _m_skill = NULL;
-    _m_viewAsSkill = NULL;
+    _m_skill = nullptr;
+    _m_viewAsSkill = nullptr;
     connect(this, SIGNAL(clicked()), this, SLOT(onMouseClick()));
-    _m_skill = NULL;
+    _m_skill = nullptr;
 }
 
 void QSanSkillButton::_setSkillType(SkillType type)
@@ -200,7 +218,7 @@ void QSanSkillButton::_setSkillType(SkillType type)
 
 void QSanSkillButton::onMouseClick()
 {
-    if (_m_skill == NULL) return;
+    if (_m_skill == nullptr) return;
     if ((_m_style == S_STYLE_TOGGLE && isDown() && _m_emitActivateSignal) || _m_style == S_STYLE_PUSH) {
         emit skill_activated();
         emit skill_activated(_m_skill);
@@ -212,19 +230,18 @@ void QSanSkillButton::onMouseClick()
 
 void QSanSkillButton::setSkill(const Skill *skill)
 {
-    Q_ASSERT(skill != NULL);
+	Q_ASSERT(skill != nullptr);
+    if(!skill) return;
     _m_skill = skill;
     // This is a nasty trick because the server side decides to choose a nasty design
     // such that sometimes the actual viewas skill is nested inside a trigger skill.
     // Since the trigger skill is not relevant, we flatten it before we create the button.
-    _m_viewAsSkill = ViewAsSkill::parseViewAsSkill(_m_skill);
-    if (skill == NULL) skill = _m_skill;
-    Q_ASSERT(skill != NULL);
+    _m_viewAsSkill = ViewAsSkill::parseViewAsSkill(skill);
 
     Skill::Frequency freq = skill->getFrequency(Self);
     if (freq == Skill::Frequent
-        || (freq == Skill::NotFrequent && skill->inherits("TriggerSkill") && !skill->inherits("WeaponSkill")
-        && !skill->inherits("ArmorSkill") && _m_viewAsSkill == NULL)) {
+	|| (freq == Skill::NotFrequent && skill->inherits("TriggerSkill")
+		&& _m_viewAsSkill == nullptr && !Self->hasEquipSkill(skill->objectName()))) {
         setStyle(QSanButton::S_STYLE_TOGGLE);
         setState(freq == Skill::Frequent ? QSanButton::S_STATE_DOWN : QSanButton::S_STATE_UP);
         if (skill->isChangeSkill()) {
@@ -235,10 +252,10 @@ void QSanSkillButton::setSkill(const Skill *skill)
         } else {
             _setSkillType(QSanInvokeSkillButton::S_SKILL_FREQUENT);
         }
-        _m_emitActivateSignal = false;
         _m_emitDeactivateSignal = false;
-        _m_canEnable = true;
+        _m_emitActivateSignal = false;
         _m_canDisable = false;
+        _m_canEnable = true;
     } else if (freq == Skill::Limited || freq == Skill::NotFrequent) {
         if (skill->isChangeSkill()) {
             //setState(QSanButton::S_STATE_HOVER);
@@ -256,8 +273,8 @@ void QSanSkillButton::setSkill(const Skill *skill)
         setStyle(QSanButton::S_STYLE_TOGGLE);
         _m_emitDeactivateSignal = true;
         _m_emitActivateSignal = true;
-        _m_canEnable = true;
         _m_canDisable = true;
+        _m_canEnable = true;
     } else if (freq == Skill::Wake) {
         if (skill->isChangeSkill()) {
             //setState(QSanButton::S_STATE_HOVER);
@@ -267,18 +284,18 @@ void QSanSkillButton::setSkill(const Skill *skill)
             _setSkillType(QSanInvokeSkillButton::S_SKILL_AWAKEN);
         }
         setStyle(QSanButton::S_STYLE_PUSH);
-        _m_emitActivateSignal = false;
         _m_emitDeactivateSignal = false;
+        _m_emitActivateSignal = false;
         _m_canEnable = true;
         _m_canDisable = true;
     /*} else if (freq == Skill::Change) {
          setStyle(QSanButton::S_STYLE_TOGGLE);
          setState(QSanButton::S_STATE_HOVER);
          _setSkillType(QSanInvokeSkillButton::S_SKILL_CHANGE);
-         _m_emitActivateSignal = true;
          _m_emitDeactivateSignal = true;
-         _m_canEnable = true;
-         _m_canDisable = true;*/
+         _m_emitActivateSignal = true;
+         _m_canDisable = true;
+         _m_canEnable = true;*/
     } else if (freq == Skill::Compulsory || freq == Skill::NotCompulsory) { // we have to set it in such way for WeiDi
         if (skill->isChangeSkill()) {
             //setState(QSanButton::S_STATE_HOVER);
@@ -291,12 +308,14 @@ void QSanSkillButton::setSkill(const Skill *skill)
             _setSkillType(QSanInvokeSkillButton::S_SKILL_COMPULSORY);
         }
         setStyle(QSanButton::S_STYLE_PUSH);
-        _m_emitActivateSignal = false;
         _m_emitDeactivateSignal = false;
-        _m_canEnable = true;
+        _m_emitActivateSignal = false;
         _m_canDisable = true;
-    } else Q_ASSERT(false);
-    setToolTip(skill->getDescription());
+        _m_canEnable = true;
+    } else
+		Q_ASSERT(false);
+
+    setToolTip(skill->getDescription(Self));
 
     Q_ASSERT((int)_m_skillType <= 6 && _m_state <= 3);
     _repaint();
@@ -378,11 +397,10 @@ void QSanInvokeSkillButton::paint(QPainter *painter, const QStyleOptionGraphicsI
 
 QSanSkillButton *QSanInvokeSkillDock::addSkillButtonByName(const QString &skillName)
 {
-    Q_ASSERT(getSkillButtonByName(skillName) == NULL);
+    //Q_ASSERT(getSkillButtonByName(skillName) == nullptr);
     QSanInvokeSkillButton *button = new QSanInvokeSkillButton(this);
-
-    const Skill *skill = Sanguosha->getSkill(skillName);
-    button->setSkill(skill);
+    button->setObjectName(skillName);
+    button->setSkill(Sanguosha->getSkill(skillName));
     connect(button, SIGNAL(skill_activated(const Skill *)), this, SIGNAL(skill_activated(const Skill *)));
     connect(button, SIGNAL(skill_deactivated(const Skill *)), this, SIGNAL(skill_deactivated(const Skill *)));
     _m_buttons.append(button);
@@ -410,11 +428,11 @@ void QSanInvokeSkillDock::update()
     if (!_m_buttons.isEmpty()) {
         QList<QSanInvokeSkillButton *> regular_buttons, lordskill_buttons/*, all_buttons*/;
         foreach (QSanInvokeSkillButton *btn, _m_buttons) {
-            if (!btn->getSkill()->shouldBeVisible(Self)) {
+            if (btn->getSkill()->shouldBeVisible(Self)) {
+                btn->setVisible(true);
+            } else {
                 btn->setVisible(false);
                 continue;
-            } else {
-                btn->setVisible(true);
             }
             if (btn->getSkill()->isAttachedLordSkill())
                 lordskill_buttons << btn;
@@ -433,50 +451,47 @@ void QSanInvokeSkillDock::update()
         for (int i = 0; i < rows; i++) {
             btnNum[i] = qMin(2, remainingBtns);
             remainingBtns -= 2;
-        }
-        //        if (lordskillNum > 3) {
-        //            int half = lordskillNum / 2;
-        //            btnNum[rows] = half;
-        //            btnNum[rows + 1] = lordskillNum - half;
-        //        } else if (lordskillNum > 0) {
-        //            btnNum[rows] = lordskillNum;
-        //        }
+        }/*
+		if (lordskillNum > 3) {
+			int half = lordskillNum / 2;
+			btnNum[rows] = half;
+			btnNum[rows + 1] = lordskillNum - half;
+		} else if (lordskillNum > 0) {
+			btnNum[rows] = lordskillNum;
+		}*/
         if (lordskillNum > 0) {
             for (int k = 0; k < lordskillNum; k++) {
                 btnNum[rows + k] = 2;
             }
-        }
-
-        // If the buttons in rows are 3, 1, then balance them to 2, 2
-        /*if (rows >= 2) {
+        }/*
+        if (rows >= 2) {// If the buttons in rows are 3, 1, then balance them to 2, 2
             if (btnNum[rows - 1] == 1 && btnNum[rows - 2] == 3) {
-            btnNum[rows - 1] = 2;
-            btnNum[rows - 2] = 2;
+				btnNum[rows - 1] = 2;
+				btnNum[rows - 2] = 2;
             }
-            } else if (rows == 1 && btnNum[0] == 3 && lordskillNum == 0) {
+		} else if (rows == 1 && btnNum[0] == 3 && lordskillNum == 0) {
             btnNum[0] = 2;
             btnNum[1] = 1;
             rows = 2;
-            }*/
+		}*/
 
-        int m = 0;
-        //        int x_ls = 0;
-        //        if (lordskillNum > 0) x_ls++;
-        //        if (lordskillNum > 3) x_ls++;
-        //        for (int i = 0; i < rows + x_ls; i++) {
-        //            int rowTop = (RoomSceneInstance->m_skillButtonSank) ? (-rowH - 2 * (rows + x_ls - i - 1)) :
-        //                ((-rows - x_ls + i) * rowH);
-        //            int btnWidth = _m_width / btnNum[i];
-        //            for (int j = 0; j < btnNum[i]; j++) {
-        //                QSanInvokeSkillButton *button = all_buttons[m++];
-        //                button->setButtonWidth((QSanInvokeSkillButton::SkillButtonWidth)(btnNum[i] - 1));
-        //                button->setPos(btnWidth * j, rowTop);
-        //            }
-        //        }
+        int m = 0;/*
+		int x_ls = 0;
+		if (lordskillNum > 0) x_ls++;
+		if (lordskillNum > 3) x_ls++;
+		for (int i = 0; i < rows + x_ls; i++) {
+			int rowTop = (RoomSceneInstance->m_skillButtonSank) ? (-rowH - 2 * (rows + x_ls - i - 1)) :
+				((-rows - x_ls + i) * rowH);
+			int btnWidth = _m_width / btnNum[i];
+			for (int j = 0; j < btnNum[i]; j++) {
+				QSanInvokeSkillButton *button = all_buttons[m++];
+				button->setButtonWidth((QSanInvokeSkillButton::SkillButtonWidth)(btnNum[i] - 1));
+				button->setPos(btnWidth * j, rowTop);
+			}
+		}*/
         for (int i = 0; i < rows; i++) {
-            int rowTop = (RoomSceneInstance->m_skillButtonSank) ? (-rowH - 2 * (rows - i - 1)) :
-                ((-rows + i) * rowH);
             int btnWidth = _m_width / btnNum[i];
+            int rowTop = (RoomSceneInstance->m_skillButtonSank) ? (-rowH - 2 * (rows - i - 1)) : ((-rows + i) * rowH);
             for (int j = 0; j < btnNum[i]; j++) {
                 QSanInvokeSkillButton *button = regular_buttons[m++];
                 button->setButtonWidth((QSanInvokeSkillButton::SkillButtonWidth)(btnNum[i] - 1));
@@ -484,9 +499,9 @@ void QSanInvokeSkillDock::update()
             }
         }
         int m1 = 0;
+        int btnWidth1 = _m_width / 2;
         int rowTop1 = G_DASHBOARD_LAYOUT.m_confirmButtonArea.top() - 2.6*G_DASHBOARD_LAYOUT.m_confirmButtonArea.height();
         int rowLeft1 = G_DASHBOARD_LAYOUT.m_confirmButtonArea.left() - 2.4*G_DASHBOARD_LAYOUT.m_confirmButtonArea.width();
-        int btnWidth1 = _m_width / 2;
         for (int i = 0; i < lordskillNum; i++) {
             QSanInvokeSkillButton *button = lordskill_buttons[m1++];
             button->setButtonWidth((QSanInvokeSkillButton::SkillButtonWidth)(1));
@@ -500,9 +515,9 @@ void QSanInvokeSkillDock::update()
 QSanInvokeSkillButton *QSanInvokeSkillDock::getSkillButtonByName(const QString &skillName) const
 {
     foreach (QSanInvokeSkillButton *button, _m_buttons) {
-        if (button->getSkill()->objectName() == skillName)
+        if (button->objectName() == skillName)
             return button;
     }
-    return NULL;
+    return nullptr;
 }
 

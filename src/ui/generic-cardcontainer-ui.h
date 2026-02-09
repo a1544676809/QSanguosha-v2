@@ -2,14 +2,22 @@
 #define _GENERAL_CARD_CONTAINER_UI_H
 
 //#include "carditem.h"
-#include "player.h"
+//#include "player.h"
 //#include "qsan-selectable-item.h"
-//#include "skin-bank.h"
 //#include "timed-progressbar.h"
 #include "skin-bank.h"
-#include "util.h"
+//#include "util.h"
 #include "protocol.h"
 //#include "rolecombobox.h"
+
+//#include <QGraphicsScene>
+//#include <QGraphicsItem>
+//#include <QMutex>
+
+//#include <qparallelanimationgroup.h>
+//#include <qgraphicseffect.h>
+//#include <qvariant.h>
+//#include <qlabel.h>
 
 class CardItem;
 struct CardsMoveStruct;
@@ -45,7 +53,6 @@ protected slots:
     virtual void onAnimationFinished();
 
 private slots:
-    void _doUpdate();
     void _destroyCard();
 
 private:
@@ -54,6 +61,10 @@ private:
 signals:
     void animation_finished();
 };
+
+class GraphicsPixmapHoverItem;
+class GraphicsWidgetHoverItem;
+class HeroSkinContainer;
 
 class PlayerCardContainer : public GenericCardContainer
 {
@@ -89,7 +100,7 @@ public:
     // very costly. Avoid calling this except for changing skins or only once during
     // the initialization. If you just want to update the information displayed, call
     // refresh instead.
-    virtual void repaintAll();
+    void repaintAll(bool all = false);
     virtual void killPlayer();
     virtual void revivePlayer();
     virtual QGraphicsItem *getMouseClickReceiver() = 0;
@@ -99,9 +110,13 @@ public:
 
     inline void hookMouseEvents();
 
-    QPixmap paintByMask(QPixmap& source);
+    QPixmap paintByMask(QPixmap source);
 
     bool canBeSelected();
+    GraphicsPixmapHoverItem *getAvartarItem() const { return _m_avatarIcon; }
+    GraphicsPixmapHoverItem *getSmallAvartarItem() const { return _m_smallAvatarIcon; }
+    QPixmap _getAvatarIcon(const QString &heroName);
+    QPixmap getSmallAvatarIcon(const QString &generalName);
 
 public slots:
     virtual void updateAvatar();
@@ -112,7 +127,7 @@ public slots:
     void updateDrankState();
     virtual void updateDuanchang();
     void updatePile(const QString &pile_name);
-    void updateMark(const QString &mark_name, bool get);
+    void updateMark(const QString &mark_name, int mark_num);
     void updateRole(const QString &role);
     void updateMarks();
     void updateVotes(bool need_select = true, bool display_1 = false);
@@ -120,6 +135,8 @@ public slots:
     void showDistance();
     void updateScreenName(const QString &screenName);
     virtual void refresh(bool killed = false);
+    void _updateEquips();
+    virtual void updateDelayedTricks();
 
 protected:
     // overrider parent functions
@@ -144,7 +161,6 @@ protected:
     void _createRoleComboBox();
     void _updateProgressBar(); // a dirty function used by the class itself only.
     void _updateDeathIcon();
-    void _updateEquips();
     void _paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect, const QString &key);
     void _paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect, const QString &key, QGraphicsItem *parent);
     void _paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect, const QPixmap &pixmap);
@@ -152,7 +168,7 @@ protected:
     void _clearPixmap(QGraphicsPixmapItem *item);
     QPixmap _getPixmap(const QString &key, bool cache = false);
     QPixmap _getPixmap(const QString &key, const QString &arg, bool cache = false);
-    QPixmap _getEquipPixmap(const EquipCard *equip);
+    QPixmap _getEquipPixmap(const Card *equip, const QString &arg = "");
     virtual void _adjustComponentZValues(bool killed = false);
     void _updateFloatingArea();
     // We use QList of cards instead of a single card as parameter here, just in case
@@ -161,7 +177,6 @@ protected:
     virtual QList<CardItem *> removeEquips(const QList<int> &cardIds);
     virtual void addDelayedTricks(QList<CardItem *> &judges);
     virtual QList<CardItem *> removeDelayedTricks(const QList<int> &cardIds);
-    virtual void updateDelayedTricks();
 
     // This is a dirty but easy design, we require children class to call create controls after
     // everything specific to the children has been setup (such as the frames that we attach
@@ -169,8 +184,6 @@ protected:
     void _createControls();
     void _layBetween(QGraphicsItem *middle, QGraphicsItem *item1, QGraphicsItem *item2);
     void _layUnder(QGraphicsItem *item);
-
-    QPixmap _getAvatarIcon(QString generalName);
 
     // layout
     const QSanRoomSkin::PlayerCardContainerLayout *_m_layout;
@@ -180,8 +193,8 @@ protected:
     // painting large shadowtext every frame is very costly, so we use a
     // graphicsitem to cache the result
     QGraphicsPixmapItem *_m_avatarNameItem, *_m_smallAvatarNameItem;
-    QGraphicsPixmapItem *_m_avatarIcon, *_m_smallAvatarIcon, *_m_circleItem;
-    QGraphicsPixmapItem *_m_screenNameItem;
+    GraphicsPixmapHoverItem *_m_avatarIcon, *_m_smallAvatarIcon;
+    QGraphicsPixmapItem *_m_screenNameItem, *_m_circleItem;
     QGraphicsPixmapItem *_m_chainIcon, *_m_faceTurnedIcon;
     QGraphicsPixmapItem *_m_handCardBg, *_m_handCardNumText;
     QGraphicsPixmapItem *_m_kingdomColorMaskIcon;
@@ -237,15 +250,29 @@ protected:
     QGraphicsItem *_m_huashenItem;
     QString _m_huashenGeneralName;
     QString _m_huashenSkillName;
+    QSanButton *m_changePrimaryHeroSKinBtn;
+    QSanButton *m_changeSecondaryHeroSkinBtn;
+    HeroSkinContainer *m_primaryHeroSkinContainer;
+    HeroSkinContainer *m_secondaryHeroSkinContainer;
 
 protected slots:
     virtual void _onEquipSelectChanged();
+
+    void showHeroSkinList();
+    void heroSkinBtnMouseOutsideClicked();
+    virtual void onAvatarHoverEnter();
+    virtual void onAvatarHoverLeave();
+    virtual void doAvatarHoverLeave() {}
 
 private:
     bool _startLaying();
     void clearVotes();
     int _lastZ;
     bool _allZAdjusted;
+
+    void showHeroSkinListHelper(const General *general,
+        GraphicsPixmapHoverItem *avatarIcon,
+        HeroSkinContainer *&heroSkinContainer);
 
 signals:
     void selected_changed();
@@ -255,4 +282,3 @@ signals:
 };
 
 #endif
-

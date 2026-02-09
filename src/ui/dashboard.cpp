@@ -1,12 +1,12 @@
 #include "dashboard.h"
 #include "engine.h"
-#include "settings.h"
-#include "client.h"
+//#include "settings.h"
+//#include "client.h"
 #include "standard.h"
-#include "playercarddialog.h"
+//#include "playercarddialog.h"
 #include "roomscene.h"
-#include "wind.h"
-#include "clientplayer.h"
+//#include "wind.h"
+//#include "clientplayer.h"
 #include "pixmapanimation.h"
 #include "timed-progressbar.h"
 #include "rolecombobox.h"
@@ -18,19 +18,19 @@
 using namespace QSanProtocol;
 
 Dashboard::Dashboard(QGraphicsPixmapItem *widget)
-    : button_widget(widget), selected(NULL), view_as_skill(NULL), filter(NULL)
+    : button_widget(widget), selected(nullptr), view_as_skill(nullptr), filter(nullptr)
 {
     Q_ASSERT(button_widget);
     _dlayout = &G_DASHBOARD_LAYOUT;
     _m_layout = _dlayout;
     m_player = Self;
-    _m_leftFrame = _m_rightFrame = _m_middleFrame = NULL;
-    //_m_rightFrameBg = NULL;
+    _m_leftFrame = _m_rightFrame = _m_middleFrame = nullptr;
+    //_m_rightFrameBg = nullptr;
     animations = new EffectAnimation();
-    pending_card = NULL;
+    pending_card = nullptr;
     _m_pile_expanded = QMap<QString, QList<int> >();
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        _m_equipSkillBtns[i] = NULL;
+        _m_equipSkillBtns[i] = nullptr;
         _m_isEquipsAnimOn[i] = false;
     }
     // At this stage, we cannot decide the dashboard size yet, the whole
@@ -40,7 +40,6 @@ Dashboard::Dashboard(QGraphicsPixmapItem *widget)
     // Note that 20 is just a random plug-in so that we can proceed with
     // control creation, the actual width is updated when setWidth() is
     // called by its graphics parent.
-    //
     _m_width = G_DASHBOARD_LAYOUT.m_leftWidth + G_DASHBOARD_LAYOUT.m_rightWidth + 20;
 
     _createLeft();
@@ -65,6 +64,7 @@ void Dashboard::hideControlButtons()
     m_btnReverseSelection->hide();
     m_btnSortHandcard->hide();
     m_btnShefu->hide();
+    m_btnRenPile->hide();
 }
 
 void Dashboard::showControlButtons()
@@ -82,14 +82,14 @@ void Dashboard::showProgressBar(QSanProtocol::Countdown countdown)
 
 QGraphicsItem *Dashboard::getMouseClickReceiver()
 {
-    return _m_avatarIcon;
+    return _m_rightFrame;
 }
 
 void Dashboard::_createLeft()
 {
     _paintLeftFrame();
 
-    _m_leftFrame->setZValue(-1000); // nobody should be under me.
+    _m_leftFrame->setZValue(-1); // nobody should be under me.
     _createEquipBorderAnimations();
 }
 
@@ -104,7 +104,7 @@ void Dashboard::_createMiddle()
     _m_middleFrame = new QGraphicsPixmapItem(_m_groupMain);
     _m_middleFrame->setTransformationMode(Qt::SmoothTransformation);
 
-    _m_middleFrame->setZValue(-1000); // nobody should be under me.
+    _m_middleFrame->setZValue(-1); // nobody should be under me.
     button_widget->setParentItem(_m_middleFrame);
 
     trusting_item = new QGraphicsPathItem(this);
@@ -113,11 +113,11 @@ void Dashboard::_createMiddle()
     QBrush trusting_brush(G_DASHBOARD_LAYOUT.m_trustEffectColor);
     trusting_item->setBrush(trusting_brush);
     trusting_item->setOpacity(0.36);
-    trusting_item->setZValue(1002.0);
+    trusting_item->setZValue(19);
 
     trusting_text->setFont(Config.BigFont);
     trusting_text->setBrush(Qt::white);
-    trusting_text->setZValue(1002.1);
+    trusting_text->setZValue(20);
 
     trusting_item->hide();
     trusting_text->hide();
@@ -141,11 +141,10 @@ int Dashboard::width()
     return this->_m_width;
 }
 
-void Dashboard::repaintAll()
+void Dashboard::repaintAll(bool all)
 {
-    button_widget->setPixmap(G_ROOM_SKIN.getPixmap
-                             (QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
-                             .scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
+    button_widget->setPixmap(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
+							.scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
     RoomSceneInstance->redrawDashboardButtons();
 
     _paintLeftFrame();
@@ -154,7 +153,16 @@ void Dashboard::repaintAll()
 
     updateScreenName(m_player->screenName());
 
-    PlayerCardContainer::repaintAll();
+    PlayerCardContainer::repaintAll(all);
+	if(all){
+		QList<CardItem *> card_items = _createCards(m_player->handCards());
+		for (int i = 0; i < m_handCards.length(); i++)
+			delete m_handCards[i];
+		m_handCards.clear();
+		addHandCards(card_items);
+		adjustCards(true);
+		_updateFrames();
+	}
 }
 
 void Dashboard::_createRight()
@@ -162,7 +170,7 @@ void Dashboard::_createRight()
     _m_rightFrame = new QGraphicsPixmapItem(_m_groupMain);
     _m_rightFrame->setTransformationMode(Qt::SmoothTransformation);
 
-    _m_rightFrame->setZValue(-1000); // nobody should be under me.
+    _m_rightFrame->setZValue(-1); // nobody should be under me.
     _m_skillDock = new QSanInvokeSkillDock(_m_rightFrame);
 }
 
@@ -198,8 +206,7 @@ void Dashboard::_updateFrames()
     if (_m_kingdomColorMaskIcon) {
         kingdomColorMaskRect = _m_kingdomColorMaskIcon->boundingRect();
         kingdomColorMaskRect = _m_kingdomColorMaskIcon->mapRectToItem(this, kingdomColorMaskRect);
-    }
-    else {
+    } else {
         kingdomColorMaskRect = _m_rightFrame->mapRectToItem(this, _dlayout->m_kingdomMaskArea);
     }
     kingdomColorMaskRect.adjust(0, -1, 0, -2);
@@ -248,11 +255,9 @@ void Dashboard::_paintRightFrame()
         _m_skillDock->setPos(G_DASHBOARD_LAYOUT.m_skillDockLeftMargin,
                              rightFrameHeight - G_DASHBOARD_LAYOUT.m_skillDockBottomMargin);
         _m_skillDock->setWidth(rightFrameWidth - G_DASHBOARD_LAYOUT.m_skillDockRightMargin);
-    }
-    else {
+    } else {
         QRect avatar = G_DASHBOARD_LAYOUT.m_avatarArea;
-        _m_skillDock->setPos(avatar.left(), avatar.bottom() +
-                             G_DASHBOARD_LAYOUT.m_skillButtonsSize[0].height());
+        _m_skillDock->setPos(avatar.left(), avatar.bottom() + G_DASHBOARD_LAYOUT.m_skillButtonsSize[0].height());
         _m_skillDock->setWidth(avatar.width());
     }
 }
@@ -267,20 +272,19 @@ void Dashboard::killPlayer()
 {
     trusting_item->hide();
     trusting_text->hide();
-    _m_roleComboBox->fix(m_player->getRole());
-    _m_roleComboBox->setEnabled(false);
+	_m_roleComboBox->fix(m_player->getRole());
+	_m_roleComboBox->setEnabled(m_player->property("RestPlayer").toBool());
     _updateDeathIcon();
     _m_saveMeIcon->hide();
     if (_m_votesItem) _m_votesItem->hide();
     if (_m_distanceItem) _m_distanceItem->hide();
-
     QGraphicsColorizeEffect *effect = new QGraphicsColorizeEffect();
     effect->setColor(_m_layout->m_deathEffectColor);
     effect->setStrength(1.0);
-    this->setGraphicsEffect(effect);
+    setGraphicsEffect(effect);
     refresh(true);
-    _m_deathIcon->show();
-    if (ServerInfo.GameMode == "04_1v3" && !Self->isLord()) {
+	_m_deathIcon->show();
+    if (ServerInfo.GameMode == "04_1v3" && !m_player->isLord()) {
         _m_votesGot = 6;
         updateVotes(false);
     }
@@ -289,7 +293,8 @@ void Dashboard::killPlayer()
 void Dashboard::revivePlayer()
 {
     _m_votesGot = 0;
-    this->setGraphicsEffect(NULL);
+    setGraphicsEffect(nullptr);
+	_m_roleComboBox->setEnabled(true);
     Q_ASSERT(_m_deathIcon);
     _m_deathIcon->hide();
     refresh();
@@ -297,10 +302,9 @@ void Dashboard::revivePlayer()
 
 bool Dashboard::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStruct &moveInfo)
 {
-    Player::Place place = moveInfo.to_place;
-    if (place == Player::PlaceSpecial) {
+    if (moveInfo.to_place == Player::PlaceSpecial) {
         foreach(CardItem *card, card_items)
-            card->setHomeOpacity(0.0);
+            card->setHomeOpacity(0);
         QPointF center = mapFromItem(_getAvatarParent(), _dlayout->m_avatarArea.center());
         QRectF rect = QRectF(0, 0, _dlayout->m_disperseWidth, 0);
         rect.moveCenter(center);
@@ -308,11 +312,11 @@ bool Dashboard::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
         return true;
     }
 
-    if (place == Player::PlaceEquip)
+    if (moveInfo.to_place == Player::PlaceEquip)
         addEquips(card_items);
-    else if (place == Player::PlaceDelayedTrick)
+    else if (moveInfo.to_place == Player::PlaceDelayedTrick)
         addDelayedTricks(card_items);
-    else if (place == Player::PlaceHand)
+    else if (moveInfo.to_place == Player::PlaceHand)
         addHandCards(card_items);
 
     adjustCards(true);
@@ -328,28 +332,21 @@ void Dashboard::addHandCards(QList<CardItem *> &card_items)
 
 void Dashboard::_addHandCard(CardItem *card_item, bool prepend, const QString &footnote)
 {
-    if (ClientInstance->getStatus() == Client::Playing)
-        card_item->setEnabled(card_item->getCard()->isAvailable(Self));
-    else
-        card_item->setEnabled(false);
+	//card_item->setEnabled(ClientInstance->getStatus()==Client::Playing&&card_item->getCard()->isAvailable(m_player));
+	card_item->setEnabled(false);
 
     card_item->setHomeOpacity(1.0);
     card_item->setRotation(0.0);
     card_item->setFlag(ItemIsFocusable);
-    if (Config.EnableSuperDrag)
+    //if (Config.EnableSuperDrag)
         card_item->setFlag(ItemIsMovable);
-    card_item->setZValue(0.1);
 
-    QString _footnote = footnote;
-
-    if (!_footnote.isEmpty()) {
-        card_item->setFootnote(_footnote);
+    if (!footnote.isEmpty()) {
+        card_item->setFootnote(footnote);
         card_item->showFootnote();
     }
-    if (prepend)
-        m_handCards.prepend(card_item);
-    else
-        m_handCards.append(card_item);
+    if (prepend) m_handCards.prepend(card_item);
+    else m_handCards.append(card_item);
 
     connect(card_item, SIGNAL(clicked()), this, SLOT(onCardItemClicked()));
     connect(card_item, SIGNAL(double_clicked()), this, SLOT(onCardItemDoubleClicked()));
@@ -366,7 +363,8 @@ void Dashboard::selectCard(const QString &pattern, bool forward, bool multiple)
     // find all cards that match the card type
     QList<CardItem *> matches;
     foreach (CardItem *card_item, m_handCards) {
-        if (card_item->isEnabled() && (pattern == "." || card_item->getCard()->match(pattern)))
+        //if (card_item->isEnabled() && (pattern == "." || card_item->getCard()->match(pattern)))
+        if (card_item->isEnabled() && (pattern == "." || card_item->getCard()->getClassName().startsWith(pattern)))
             matches << card_item;
     }
 
@@ -404,39 +402,36 @@ void Dashboard::selectOnlyCard(bool need_only)
     if (selected && selected->isSelected())
         selected->clickItem();
 
-    int count = 0;
-
     QList<CardItem *> items;
     foreach (CardItem *card_item, m_handCards) {
         if (card_item->isEnabled()) {
             items << card_item;
-            count++;
-            if (need_only && count > 1) {
-                unselectAll();
-                return;
+            if (need_only&&items.length()>0) {
+				unselectAll();
+				return;
             }
         }
     }
+	if(items.length()>0){
+		selected = items.first();
+		selected->clickItem();
+		adjustCards();
+		return;
+	}
 
     QList<int> equip_pos;
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (_m_equipCards[i] && _m_equipCards[i]->isMarkable()) {
             equip_pos << i;
-            count++;
-            if (need_only && count > 1) return;
+            if (need_only && equip_pos.length()>1)
+				return;
         }
     }
-    if (count == 0) return;
-    if (!items.isEmpty()) {
-        CardItem *item = items.first();
-        item->clickItem();
-        selected = item;
-        adjustCards();
-    } else if (!equip_pos.isEmpty()) {
-        int pos = equip_pos.first();
-        _m_equipCards[pos]->mark(!_m_equipCards[pos]->isMarked());
-        update();
-    }
+	if(equip_pos.length()>0){
+		int pos = equip_pos.first();
+		_m_equipCards[pos]->mark(!_m_equipCards[pos]->isMarked());
+		update();
+	}
 }
 
 const Card *Dashboard::getSelected() const
@@ -445,19 +440,16 @@ const Card *Dashboard::getSelected() const
         return pending_card;
     else if (selected)
         return selected->getCard();
-    else
-        return NULL;
+    return nullptr;
 }
 
 void Dashboard::selectCard(CardItem *item, bool isSelected)
 {
-    bool oldState = item->isSelected();
-    if (oldState == isSelected) return;
+    if (item->isSelected() == isSelected) return;
     m_mutex.lock();
 
     item->setSelected(isSelected);
-    QPointF oldPos = item->homePos();
-    QPointF newPos = oldPos;
+    QPointF newPos = item->homePos();
     newPos.setY(newPos.y() + (isSelected ? 1 : -1) * S_PENDING_OFFSET_Y);
     item->setHomePos(newPos);
     selected = item;
@@ -467,7 +459,7 @@ void Dashboard::selectCard(CardItem *item, bool isSelected)
 
 void Dashboard::unselectAll(const CardItem *except)
 {
-    selected = NULL;
+    selected = nullptr;
 
     foreach (CardItem *card_item, m_handCards) {
         if (card_item != except)
@@ -494,7 +486,7 @@ void Dashboard::setWidth(int width)
 {
     prepareGeometryChange();
     adjustCards(true);
-    this->_m_width = width;
+    _m_width = width;
     _updateFrames();
     _updateDeathIcon();
 }
@@ -503,34 +495,33 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
 {
     // if it's a equip skill, add it to equip bar
     _mutexEquipAnim.lock();
-
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (!_m_equipCards[i]) continue;
-        const EquipCard *equip = qobject_cast<const EquipCard *>(_m_equipCards[i]->getCard()->getRealCard());
-        Q_ASSERT(equip);
+        //if (!_m_equipCards[i]) continue;
+        //const EquipCard *equip = qobject_cast<const EquipCard *>(_m_equipCards[i]->getCard()->getRealCard());
+        //Q_ASSERT(equip);
         // @todo: we must fix this in the server side - add a skill to the card itself instead
         // of getting it from the engine.
-        const Skill *skill = Sanguosha->getSkill(equip);
-        if (skill == NULL) continue;
-        if (skill->objectName() == skillName) {
+        //const Skill *skill = Sanguosha->getSkill(equip);
+        //if (skill && skill->objectName() == skillName) {
+        if (_m_equipCards[i] && _m_equipCards[i]->objectName() == skillName) {
             // If there is already a button there, then we haven't removed the last skill before attaching
             // a new one. The server must have sent the requests out of order. So crash.
-            Q_ASSERT(_m_equipSkillBtns[i] == NULL);
+            Q_ASSERT(_m_equipSkillBtns[i] == nullptr);
             _m_equipSkillBtns[i] = new QSanInvokeSkillButton(this);
-            _m_equipSkillBtns[i]->setSkill(skill);
+            _m_equipSkillBtns[i]->setSkill(Sanguosha->getSkill(skillName));
             _m_equipSkillBtns[i]->setVisible(false);
+            _m_equipSkillBtns[i]->setObjectName(skillName);
             connect(_m_equipSkillBtns[i], SIGNAL(clicked()), this, SLOT(_onEquipSelectChanged()));
             connect(_m_equipSkillBtns[i], SIGNAL(enable_changed()), this, SLOT(_onEquipSelectChanged()));
-            QSanSkillButton *btn = _m_equipSkillBtns[i];
             _mutexEquipAnim.unlock();
-            return btn;
+            return _m_equipSkillBtns[i];
         }
     }
-    _mutexEquipAnim.unlock();
+    _mutexEquipAnim.unlock();/*
 #ifndef QT_NO_DEBUG
     const Skill *skill = Sanguosha->getSkill(skillName);
     Q_ASSERT(skill && !skill->inherits("WeaponSkill") && !skill->inherits("ArmorSkill") && !skill->inherits("TreasureSkill"));
-#endif
+#endif*/
     if (skillName == "shefu")
         m_btnShefu->show();
     return _m_skillDock->addSkillButtonByName(skillName);
@@ -538,37 +529,29 @@ QSanSkillButton *Dashboard::addSkillButton(const QString &skillName)
 
 QSanSkillButton *Dashboard::removeSkillButton(const QString &skillName)
 {
-    QSanSkillButton *btn = NULL;
     _mutexEquipAnim.lock();
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (!_m_equipSkillBtns[i]) continue;
-        const Skill *skill = _m_equipSkillBtns[i]->getSkill();
-        Q_ASSERT(skill != NULL);
-        if (skill->objectName() == skillName) {
-            btn = _m_equipSkillBtns[i];
-            _m_equipSkillBtns[i] = NULL;
-            continue;
+        if (_m_equipSkillBtns[i]&&_m_equipSkillBtns[i]->objectName()==skillName) {
+            QSanSkillButton *btn = _m_equipSkillBtns[i];
+            _m_equipSkillBtns[i] = nullptr;
+			_mutexEquipAnim.unlock();
+            return btn;
         }
     }
     _mutexEquipAnim.unlock();
-    if (btn == NULL) {
-        if (skillName == "shefu")
-            m_btnShefu->hide();
-        btn = _m_skillDock->removeSkillButtonByName(skillName);
-    }
-    return btn;
+	if (skillName == "shefu")
+		m_btnShefu->hide();
+	return _m_skillDock->removeSkillButtonByName(skillName);
 }
 
 void Dashboard::highlightEquip(QString skillName, bool highlight)
 {
-    int i = 0;
-    for (i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (!_m_equipCards[i]) continue;
-        if (_m_equipCards[i]->getCard()->objectName() == skillName)
-            break;
+    for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
+        if (_m_equipCards[i]&&_m_equipCards[i]->objectName()==skillName){
+            _setEquipBorderAnimation(i, highlight);
+			break;
+		}
     }
-    if (i != 5)
-        _setEquipBorderAnimation(i, highlight);
 }
 
 void Dashboard::_createExtraButtons()
@@ -578,8 +561,9 @@ void Dashboard::_createExtraButtons()
     m_btnNoNullification = new QSanButton("handcard", "nullification", this);
     m_btnNoNullification->setStyle(QSanButton::S_STYLE_TOGGLE);
     m_btnShefu = new QSanButton("handcard", "shefu", this);
+    m_btnRenPile = new QSanButton("handcard", "ren_pile", this);
     // @todo: auto hide.
-    qreal pos = G_DASHBOARD_LAYOUT.m_leftWidth, height = -m_btnReverseSelection->boundingRect().height();
+    qreal pos = G_DASHBOARD_LAYOUT.m_leftWidth, height=-m_btnReverseSelection->boundingRect().height();
     m_btnReverseSelection->setPos(pos, height);
     pos += m_btnReverseSelection->boundingRect().right();
     m_btnSortHandcard->setPos(pos, height);
@@ -587,13 +571,17 @@ void Dashboard::_createExtraButtons()
     m_btnNoNullification->setPos(pos, height);
     pos += m_btnNoNullification->boundingRect().right();
     m_btnShefu->setPos(pos, height);
+    pos += m_btnShefu->boundingRect().right();
+    m_btnRenPile->setPos(pos, height);
 
     m_btnNoNullification->hide();
     m_btnShefu->hide();
+    m_btnRenPile->hide();
     connect(m_btnReverseSelection, SIGNAL(clicked()), this, SLOT(reverseSelection()));
     connect(m_btnSortHandcard, SIGNAL(clicked()), this, SLOT(sortCards()));
     connect(m_btnNoNullification, SIGNAL(clicked()), this, SLOT(cancelNullification()));
     connect(m_btnShefu, SIGNAL(clicked()), this, SLOT(setShefuState()));
+    connect(m_btnRenPile, SIGNAL(clicked()), this, SLOT(setRenPileState()));
 }
 
 void Dashboard::skillButtonActivated()
@@ -602,14 +590,14 @@ void Dashboard::skillButtonActivated()
     foreach (QSanSkillButton *btn, _m_skillDock->getAllSkillButtons()) {
         if (button == btn) continue;
 
-        if (btn->getViewAsSkill() != NULL && btn->isDown())
+        if (btn->getViewAsSkill() && btn->isDown())
             btn->setState(QSanButton::S_STATE_UP);
     }
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (button == _m_equipSkillBtns[i]) continue;
 
-        if (_m_equipSkillBtns[i] != NULL)
+        if (_m_equipSkillBtns[i])
             _m_equipSkillBtns[i]->setEnabled(false);
     }
 }
@@ -617,12 +605,12 @@ void Dashboard::skillButtonActivated()
 void Dashboard::skillButtonDeactivated()
 {
     foreach (QSanSkillButton *btn, _m_skillDock->getAllSkillButtons()) {
-        if (btn->getViewAsSkill() != NULL && btn->isDown())
+        if (btn->getViewAsSkill() && btn->isDown())
             btn->setState(QSanButton::S_STATE_UP);
     }
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (_m_equipSkillBtns[i] != NULL) {
+        if (_m_equipSkillBtns[i]) {
             _m_equipSkillBtns[i]->setEnabled(true);
             if (_m_equipSkillBtns[i]->isDown())
                 _m_equipSkillBtns[i]->click();
@@ -632,7 +620,7 @@ void Dashboard::skillButtonDeactivated()
 
 void Dashboard::selectAll()
 {
-    foreach (const QString &pile, Self->getPileNames()) {
+    foreach (const QString &pile, m_player->getPileNames()) {
         if (pile == "wooden_ox" || pile.startsWith("&"))
             retractPileCards(pile);
     }
@@ -647,6 +635,14 @@ void Dashboard::selectAll()
     adjustCards(true);
 }
 
+void Dashboard::cardTip()
+{
+	//qShuffle(m_handCards);
+	foreach(CardItem *h, m_handCards)
+		h->hideFootnote();
+	adjustCards(true);
+}
+
 void Dashboard::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
     painter->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
@@ -656,8 +652,8 @@ void Dashboard::mouseReleaseEvent(QGraphicsSceneMouseEvent *mouseEvent)
 {
     PlayerCardContainer::mouseReleaseEvent(mouseEvent);
 
-    CardItem *to_select = NULL;
     int i;
+	CardItem *to_select = nullptr;
     for (i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
         if (_m_equipRegions[i]->isUnderMouse()) {
             to_select = _m_equipCards[i];
@@ -665,13 +661,13 @@ void Dashboard::mouseReleaseEvent(QGraphicsSceneMouseEvent *mouseEvent)
         }
     }
     if (!to_select) return;
-    if (_m_equipSkillBtns[i] != NULL && _m_equipSkillBtns[i]->isEnabled())
+    if (_m_equipSkillBtns[i] != nullptr && _m_equipSkillBtns[i]->isEnabled())
         _m_equipSkillBtns[i]->click();
     else if (to_select->isMarkable()) {
         // According to the game rule, you cannot select a weapon as a card when
         // you are invoking the skill of that equip. So something must be wrong.
         // Crash.
-        Q_ASSERT(_m_equipSkillBtns[i] == NULL || !_m_equipSkillBtns[i]->isDown());
+        Q_ASSERT(_m_equipSkillBtns[i] == nullptr || !_m_equipSkillBtns[i]->isDown());
         to_select->mark(!to_select->isMarked());
         update();
     }
@@ -689,7 +685,7 @@ void Dashboard::_onEquipSelectChanged()
         }
     } else {
         CardItem *equip = qobject_cast<CardItem *>(sender());
-        // Do not remove this assertion. If equip is NULL here, some other
+        // Do not remove this assertion. If equip is nullptr here, some other
         // sources that could select equip has not been considered and must
         // be implemented.
         Q_ASSERT(equip);
@@ -710,7 +706,7 @@ void Dashboard::_createEquipBorderAnimations()
         _m_equipBorders[i]->setPath("image/system/emotion/equipborder/");
         if (!_m_equipBorders[i]->valid()) {
             delete _m_equipBorders[i];
-            _m_equipBorders[i] = NULL;
+            _m_equipBorders[i] = nullptr;
             continue;
         }
         _m_equipBorders[i]->setPos(_dlayout->m_equipBorderPos + _dlayout->m_equipSelectedOffset + _dlayout->m_equipAreas[i].topLeft());
@@ -726,11 +722,8 @@ void Dashboard::_setEquipBorderAnimation(int index, bool turnOn)
         return;
     }
 
-    QPoint newPos;
-    if (turnOn)
-        newPos = _dlayout->m_equipSelectedOffset + _dlayout->m_equipAreas[index].topLeft();
-    else
-        newPos = _dlayout->m_equipAreas[index].topLeft();
+    QPoint newPos = _dlayout->m_equipAreas[index].topLeft();
+    if (turnOn) newPos = _dlayout->m_equipSelectedOffset + newPos;
 
     _m_equipAnim[index]->stop();
     _m_equipAnim[index]->clear();
@@ -759,6 +752,20 @@ void Dashboard::_setEquipBorderAnimation(int index, bool turnOn)
     _mutexEquipAnim.unlock();
 }
 
+void Dashboard::sortHandCards(QList<int>hands)
+{
+	QList<CardItem *>m_hands;
+	foreach(int id, hands){
+		foreach(CardItem *h, m_handCards){
+			if(h->getId()==id)
+				m_hands << h;
+		}
+	}
+    if(m_hands.length()!=m_handCards.length()) return;
+	m_handCards = m_hands;
+	_adjustCards();
+}
+
 void Dashboard::adjustCards(bool playAnimation)
 {
     _adjustCards();
@@ -768,41 +775,39 @@ void Dashboard::adjustCards(bool playAnimation)
 
 void Dashboard::_adjustCards()
 {
-    int maxCards = Config.MaxCards;
-
     int n = m_handCards.length();
-    if (n == 0) return;
-
+    if (n<1) return;
+    int maxCards = Config.MaxCards;
     if (maxCards >= n)
         maxCards = n;
     else if (maxCards <= (n - 1) / 2 + 1)
         maxCards = (n - 1) / 2 + 1;
     QList<CardItem *> row;
-    QSanRoomSkin::DashboardLayout *layout = (QSanRoomSkin::DashboardLayout *)_m_layout;
-    int leftWidth = layout->m_leftWidth;
     int cardHeight = G_COMMON_LAYOUT.m_cardNormalHeight;
-    int middleWidth = _m_width - layout->m_leftWidth - layout->m_rightWidth - this->getButtonWidgetWidth();
-    QRect rowRect = QRect(leftWidth, layout->m_normalHeight - cardHeight - 3, middleWidth, cardHeight);
+    QSanRoomSkin::DashboardLayout *layout = (QSanRoomSkin::DashboardLayout *)_m_layout;
+    int middleWidth = _m_width - layout->m_leftWidth - layout->m_rightWidth - getButtonWidgetWidth();
+    QRect rowRect = QRect(layout->m_leftWidth, layout->m_normalHeight - cardHeight - 3, middleWidth, cardHeight);
     for (int i = 0; i < maxCards; i++)
         row.push_back(m_handCards[i]);
 
     _m_highestZ = n;
     _disperseCards(row, rowRect, Qt::AlignLeft, true, true);
 
-    row.clear();
-    rowRect.translate(0, 1.5 * S_PENDING_OFFSET_Y);
-    for (int i = maxCards; i < n; i++)
-        row.push_back(m_handCards[i]);
+    if(maxCards<n){
+		row.clear();
+		rowRect.translate(0, 1.5 * S_PENDING_OFFSET_Y);
+		for (int i = maxCards; i < n; i++)
+			row.push_back(m_handCards[i]);
 
-    _m_highestZ = 0;
-    _disperseCards(row, rowRect, Qt::AlignLeft, true, true);
+		_m_highestZ = 0;
+		_disperseCards(row, rowRect, Qt::AlignLeft, true, true);
+	}
 
     for (int i = 0; i < n; i++) {
-        CardItem *card = m_handCards[i];
-        if (card->isSelected()) {
-            QPointF newPos = card->homePos();
+        if (m_handCards[i]->isSelected()) {
+            QPointF newPos = m_handCards[i]->homePos();
             newPos.setY(newPos.y() + S_PENDING_OFFSET_Y);
-            card->setHomePos(newPos);
+            m_handCards[i]->setHomePos(newPos);
         }
     }
 }
@@ -815,12 +820,9 @@ int Dashboard::getMiddleWidth()
 QList<CardItem *> Dashboard::cloneCardItems(QList<int> card_ids)
 {
     QList<CardItem *> result;
-    CardItem *card_item = NULL;
-    CardItem *new_card = NULL;
-
     foreach (int card_id, card_ids) {
-        card_item = CardItem::FindItem(m_handCards, card_id);
-        new_card = _createCard(card_id);
+        CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
+        CardItem *new_card = _createCard(card_id);
         Q_ASSERT(card_item);
         if (card_item) {
             new_card->setPos(card_item->pos());
@@ -834,10 +836,9 @@ QList<CardItem *> Dashboard::cloneCardItems(QList<int> card_ids)
 QList<CardItem *> Dashboard::removeHandCards(const QList<int> &card_ids)
 {
     QList<CardItem *> result;
-    CardItem *card_item = NULL;
     foreach (int card_id, card_ids) {
-        card_item = CardItem::FindItem(m_handCards, card_id);
-        if (card_item == selected) selected = NULL;
+        CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
+        if (card_item == selected) selected = nullptr;
         Q_ASSERT(card_item);
         if (card_item) {
             animations->effectOut(card_item);
@@ -852,7 +853,6 @@ QList<CardItem *> Dashboard::removeHandCards(const QList<int> &card_ids)
 
 QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player::Place place)
 {
-    CardItem *card_item = NULL;
     QList<CardItem *> result;
     bool pileNeedAdjust = false;
     if (place == Player::PlaceHand)
@@ -863,26 +863,20 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
         result = removeDelayedTricks(card_ids);
     else if (place == Player::PlaceSpecial) {
         foreach (int card_id, card_ids) {
-            card_item = _createCard(card_id);
-            card_item->setOpacity(0.0);
-            result.push_back(card_item);
-
-            foreach (const QList<int> &expanded, _m_pile_expanded) {
+            result.push_back(_createCard(card_id));
+			
+            foreach (QList<int> expanded, _m_pile_expanded) {
                 if (expanded.contains(card_id)) {
                     QString key = _m_pile_expanded.key(expanded);
-                    if (key.isEmpty())
-                        continue;
-
                     _m_pile_expanded[key].removeOne(card_id);
-
-                    CardItem *card_item = CardItem::FindItem(m_handCards, card_id);
-                    if (card_item == selected) selected = NULL;
+					
+                    CardItem * card_item = CardItem::FindItem(m_handCards, card_id);
+                    if (card_item == selected) selected = nullptr;
                     Q_ASSERT(card_item);
                     if (card_item) {
                         m_handCards.removeOne(card_item);
                         card_item->disconnect(this);
-                        delete card_item;
-                        card_item = NULL;
+                        card_item->deleteLater();
                     }
                     pileNeedAdjust = true;
                 }
@@ -890,8 +884,8 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
         }
     } else
         Q_ASSERT(false);
-
-    Q_ASSERT(result.size() == card_ids.size());
+	
+    //Q_ASSERT(result.size() == card_ids.size());
     if (place == Player::PlaceHand)
         adjustCards();
     else if (result.size() > 1 || place == Player::PlaceSpecial) {
@@ -907,8 +901,8 @@ QList<CardItem *> Dashboard::removeCardItems(const QList<int> &card_ids, Player:
             Q_ASSERT(false);
         rect.moveCenter(center.toPoint());
         _disperseCards(result, rect, Qt::AlignCenter, false, false);
-
-        if (place == Player::PlaceSpecial && pileNeedAdjust)
+		
+        if (pileNeedAdjust)
             adjustCards();
     }
     update();
@@ -938,7 +932,7 @@ static bool CompareByType(const CardItem *a, const CardItem *b)
 
 void Dashboard::sortCards()
 {
-    if (m_handCards.length() == 0) return;
+    if (m_handCards.isEmpty()||(m_player&&m_player->property("NotSortHands").toBool())) return;
 
     QMenu *menu = _m_sort_menu;
     menu->clear();
@@ -969,9 +963,9 @@ void Dashboard::beginSorting()
         type = (SortType)(action->data().toInt());
 
     switch (type) {
-    case ByType: qSort(m_handCards.begin(), m_handCards.end(), CompareByType); break;
-    case BySuit: qSort(m_handCards.begin(), m_handCards.end(), CompareBySuit); break;
-    case ByNumber: qSort(m_handCards.begin(), m_handCards.end(), CompareByNumber); break;
+    case ByType: std::sort(m_handCards.begin(), m_handCards.end(), CompareByType); break;
+    case BySuit: std::sort(m_handCards.begin(), m_handCards.end(), CompareBySuit); break;
+    case ByNumber: std::sort(m_handCards.begin(), m_handCards.end(), CompareByNumber); break;
     default: Q_ASSERT(false);
     }
 
@@ -1017,9 +1011,9 @@ void Dashboard::setShefuState()
     menu->clear();
     menu->setTitle(tr("Shefu"));
 
-    foreach (QString mark_name, Self->getMarkNames()) {
+    foreach (QString mark_name, m_player->getMarkNames()) {
         if (mark_name.startsWith("Shefu_")) {
-            int id = Self->getMark(mark_name) - 1;
+            int id = m_player->getMark(mark_name) - 1;
             if (id == -1) continue;
             const Card *c = Sanguosha->getCard(id);
             QString card_name = mark_name.mid(6);
@@ -1060,6 +1054,12 @@ void Dashboard::changeShefuState()
     RoomSceneInstance->m_ShefuAskState = (RoomScene::ShefuAskState)(action->data().toInt());
 }
 
+void Dashboard::setRenPileState()
+{
+    QPointF posf = QCursor::pos();
+    _m_renpile_menu->popup(QPoint(posf.x(), posf.y()));
+}
+
 void Dashboard::disableAllCards()
 {
     m_mutexEnableCards.lock();
@@ -1071,12 +1071,25 @@ void Dashboard::disableAllCards()
 void Dashboard::enableCards()
 {
     m_mutexEnableCards.lock();
-    foreach (const QString &pile, Self->getPileNames()) {
+    foreach (const QString &pile, m_player->getPileNames()) {
         if (pile == "wooden_ox" || pile.startsWith("&"))
             expandPileCards(pile);
     }
     foreach(CardItem *card_item, m_handCards)
-        card_item->setEnabled(card_item->getCard()->isAvailable(Self));
+        card_item->setEnabled(card_item->getCard()->isAvailable(m_player));/*
+    for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
+        if (_m_equipCards[i]&&_m_equipSkillBtns[i]) {
+            const ViewAsSkill*vs = Sanguosha->getViewAsSkill(_m_equipCards[i]->objectName());
+			_m_equipCards[i]->setMarkable(vs&&vs->isEnabledAtPlay(m_player));
+            _m_equipCards[i]->setEnabled(_m_equipCards[i]->isMarkable());
+			_m_equipSkillBtns[i]->setEnabled(_m_equipCards[i]->isMarkable());
+
+			if(_m_equipCards[i]->isMarkable())
+                _m_equipRegions[i]->setOpacity(1.0);
+			else
+                _m_equipRegions[i]->setOpacity(0.7);
+        }
+    }*/
     m_mutexEnableCards.unlock();
 }
 
@@ -1098,31 +1111,25 @@ void Dashboard::startPending(const ViewAsSkill *skill)
     bool expand = (skill && skill->isResponseOrUse());
     if (!expand && skill && skill->inherits("ResponseSkill")) {
         const ResponseSkill *resp_skill = qobject_cast<const ResponseSkill *>(skill);
-        if (resp_skill && (resp_skill->getRequest() == Card::MethodResponse || resp_skill->getRequest() == Card::MethodUse))
-            expand = true;
+        expand = resp_skill->getRequest() == Card::MethodResponse || resp_skill->getRequest() == Card::MethodUse;
     }
 
     retractAllSkillPileCards();
-    if (expand) {
-        foreach (const QString &pile, Self->getPileNames()) {
-            if (pile == "wooden_ox" || pile.startsWith("&"))
-                expandPileCards(pile);
-        }
-    } else {
-        foreach (const QString &pile, Self->getPileNames()) {
-            if (pile == "wooden_ox" || pile.startsWith("&"))
-                retractPileCards(pile);
-        }
-    }
+	foreach (const QString &pile, m_player->getPileNames()) {
+		if (pile == "wooden_ox" || pile.startsWith("&")){
+			if(expand) expandPileCards(pile);
+			else retractPileCards(pile);
+		}
+	}
 
     if (skill && !skill->getExpandPile().isEmpty()) {
         foreach(const QString &pile_name, skill->getExpandPile().split(",")) {
-            if ((pile_name == "wooden_ox" || pile_name.startsWith("&")) && skill->isResponseOrUse()) continue;
+            if (expand&&(pile_name == "wooden_ox" || pile_name.startsWith("&"))) continue;
             expandPileCards(pile_name);
         }
     }
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        if (_m_equipCards[i] != NULL)
+        if (_m_equipCards[i] != nullptr)
             connect(_m_equipCards[i], SIGNAL(mark_changed()), this, SLOT(onMarkChanged()));
     }
 
@@ -1143,13 +1150,13 @@ void Dashboard::stopPending()
                 retractPileCards(pile_name);
         }
     }
-    view_as_skill = NULL;
-    pending_card = NULL;
-    foreach (const QString &pile, Self->getPileNames()) {
+    view_as_skill = nullptr;
+    pending_card = nullptr;
+    foreach (const QString &pile, m_player->getPileNames()) {
         if (pile == "wooden_ox" || pile.startsWith("&"))
             retractPileCards(pile);
     }
-    emit card_selected(NULL);
+    emit card_selected(nullptr);
 
     foreach (CardItem *item, m_handCards) {
         item->setEnabled(false);
@@ -1157,13 +1164,12 @@ void Dashboard::stopPending()
     }
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        CardItem *equip = _m_equipCards[i];
-        if (equip != NULL) {
-            equip->mark(false);
-            equip->setMarkable(false);
+        if (_m_equipCards[i]) {
+            _m_equipCards[i]->mark(false);
+            _m_equipCards[i]->setMarkable(false);
             _m_equipRegions[i]->setOpacity(1.0);
-            equip->setEnabled(false);
-            disconnect(equip, SIGNAL(mark_changed()));
+            _m_equipCards[i]->setEnabled(false);
+            disconnect(_m_equipCards[i], SIGNAL(mark_changed()));
         }
     }
     pendings.clear();
@@ -1182,33 +1188,27 @@ void Dashboard::expandPileCards(const QString &pile_name)
         new_name = new_name.mid(1);
 
         QString equip = new_name.split("/").first();
-        new_name = new_name.split("/").last();
 
-        foreach (const Card *card, Self->getEquips()) {
-            if (card->isKindOf(equip.toStdString().c_str()))
-                pile << card->getEffectiveId();
-        }
-        foreach(const Player *p, Self->getAliveSiblings()) {
+        foreach(const Player *p, m_player->getAliveSiblings()) {
             foreach (const Card *card, p->getEquips()) {
                 if (card->isKindOf(equip.toStdString().c_str()))
-                    pile << card->getEffectiveId();
+                    pile << card->getId();
             }
         }
+        new_name = new_name.split("/").last();
     } else if (new_name.startsWith("%")) {
         new_name = new_name.mid(1);
-        foreach(const Player *p, Self->getAliveSiblings())
+        foreach(const Player *p, m_player->getAliveSiblings())
             pile += p->getPile(new_name);
-    } else {
-        pile = Self->getPile(new_name);
-    }
+    } else
+        pile = m_player->getPile(new_name);
     if (pile.isEmpty()) return;
     QList<CardItem *> card_items = _createCards(pile);
     foreach (CardItem *card_item, card_items) {
         card_item->setPos(mapFromScene(card_item->scenePos()));
         card_item->setParentItem(this);
-    }
-    foreach(CardItem *card_item, card_items)
         _addHandCard(card_item, true, Sanguosha->translate(new_name));
+    }
     adjustCards();
     _playMoveCardsAnimation(card_items, false);
     update();
@@ -1217,23 +1217,17 @@ void Dashboard::expandPileCards(const QString &pile_name)
 
 void Dashboard::retractPileCards(const QString &pile_name)
 {
-    if (!_m_pile_expanded.contains(pile_name)) return;
-    QString new_name = pile_name;
-    QList<int> pile = _m_pile_expanded.value(new_name);
-    _m_pile_expanded.remove(pile_name);
-    if (pile.isEmpty()) return;
-    CardItem *card_item = NULL;
-    foreach (int card_id, pile) {
-        card_item = CardItem::FindItem(m_handCards, card_id);
-        if (card_item == selected) selected = NULL;
+    foreach (int id, _m_pile_expanded.value(pile_name)) {
+        CardItem *card_item = CardItem::FindItem(m_handCards, id);
+        if (card_item == selected) selected = nullptr;
         Q_ASSERT(card_item);
         if (card_item) {
             m_handCards.removeOne(card_item);
             card_item->disconnect(this);
             delete card_item;
-            card_item = NULL;
         }
     }
+    _m_pile_expanded.remove(pile_name);
     adjustCards();
     update();
 }
@@ -1241,7 +1235,7 @@ void Dashboard::retractPileCards(const QString &pile_name)
 void Dashboard::retractAllSkillPileCards()
 {
     foreach (const QString &pileName, _m_pile_expanded.keys()) {
-        if (pileName == "wooden_ox" || pileName.startsWith("&"))
+        //if (pileName == "wooden_ox" || pileName.startsWith("&"))
             retractPileCards(pileName);
     }
 }
@@ -1266,7 +1260,7 @@ void Dashboard::onCardItemClicked()
     } else {
         if (card_item->isSelected()) {
             unselectAll();
-            emit card_selected(NULL);
+            emit card_selected(nullptr);
         } else {
             unselectAll();
             selectCard(card_item, true);
@@ -1280,49 +1274,46 @@ void Dashboard::onCardItemClicked()
 void Dashboard::updatePending()
 {
     if (!view_as_skill) return;
-    QList<const Card *> cards;
+    QList<const Card *> cards, pended;
     foreach(CardItem *item, pendings)
         cards.append(item->getCard());
 
-    QList<const Card *> pended;
     if (!view_as_skill->inherits("OneCardViewAsSkill"))
         pended = cards;
     foreach (CardItem *item, m_handCards) {
         if (!item->isSelected() || pendings.isEmpty())
-            item->setEnabled(view_as_skill->viewFilter(pended, item->getCard()));
+            item->setEnabled(view_as_skill->viewFilter(pended,item->getCard()));
         if (!item->isEnabled())
             animations->effectOut(item);
     }
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        CardItem *equip = _m_equipCards[i];
-        if (equip && !equip->isMarked())
-            equip->setMarkable(view_as_skill->viewFilter(pended, equip->getCard()));
-        if (equip) {
-            if (!equip->isMarkable() && (!_m_equipSkillBtns[i] || !_m_equipSkillBtns[i]->isEnabled()))
-                _m_equipRegions[i]->setOpacity(0.7);
-            else
+        if (_m_equipCards[i]) {
+            if(!_m_equipCards[i]->isMarked())
+				_m_equipCards[i]->setMarkable(view_as_skill->viewFilter(pended,_m_equipCards[i]->getCard()));
+
+			if(_m_equipCards[i]->isMarkable()||(_m_equipSkillBtns[i]&&_m_equipSkillBtns[i]->isEnabled()))
                 _m_equipRegions[i]->setOpacity(1.0);
+			else
+                _m_equipRegions[i]->setOpacity(0.7);
         }
     }
 
     const Card *new_pending_card = view_as_skill->viewAs(cards);
     if (pending_card != new_pending_card) {
-        if (pending_card && !pending_card->parent() && pending_card->isVirtualCard()) {
-            delete pending_card;
-            pending_card = NULL;
-        }
-        if (view_as_skill->objectName().contains("guhuo")
-            && Sanguosha->currentRoomState()->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
+        if (pending_card && !pending_card->parent() && pending_card->isVirtualCard())
+            delete pending_card;/*
+        if (view_as_skill->objectName().contains("guhuo")&&new_pending_card
+            && Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY) {
             foreach (CardItem *item, m_handCards) {
-                item->hideFootnote();
-                if (new_pending_card && item->getCard() == cards.first()) {
+                if (item->getCard() == cards.first()) {
+					item->hideFootnote();
                     const SkillCard *guhuo = qobject_cast<const SkillCard *>(new_pending_card);
                     item->setFootnote(Sanguosha->translate(guhuo->getUserString()));
                     item->showFootnote();
                 }
             }
-        }
+        }*/
         pending_card = new_pending_card;
         emit card_selected(pending_card);
     }
@@ -1330,7 +1321,7 @@ void Dashboard::updatePending()
 
 void Dashboard::clearPendings()
 {
-    selected = NULL;
+    selected = nullptr;
     foreach(CardItem *item, m_handCards)
         selectCard(item, false);
     pendings.clear();
@@ -1401,3 +1392,4 @@ const Card *Dashboard::pendingCard() const
 {
     return pending_card;
 }
+

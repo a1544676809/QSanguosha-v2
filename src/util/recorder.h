@@ -8,7 +8,7 @@ class Recorder : public QObject
     Q_OBJECT
 
 public:
-    explicit Recorder(QObject *parent = NULL);
+    explicit Recorder(QObject *parent = nullptr);
 
     static QImage TXT2PNG(QByteArray data);
     static QByteArray PNG2TXT(const QString filename);
@@ -21,7 +21,7 @@ public slots:
     void record(const char *line);
 
 private:
-    QTime watch;
+    QElapsedTimer watch;
     QByteArray data;
 };
 
@@ -69,4 +69,3 @@ signals:
 };
 
 #endif
-

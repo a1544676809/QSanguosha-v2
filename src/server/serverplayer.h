@@ -1,7 +1,6 @@
 #ifndef _SERVER_PLAYER_H
 #define _SERVER_PLAYER_H
 
-class Room;
 class AI;
 class Recorder;
 
@@ -28,38 +27,40 @@ public:
     void invoke(const QSanProtocol::AbstractPacket *packet);
     QString reportHeader() const;
     void unicast(const QString &message);
-    void drawCard(const Card *card);
+    //void drawCard(const Card *card);
     Room *getRoom() const;
+    void setOnsoleOwner(ServerPlayer *owner);
+    ServerPlayer *getOnsoleOwner() const;
     void broadcastSkillInvoke(const Card *card) const;
     void broadcastSkillInvoke(const QString &card_name) const;
     void peiyin(const Skill *skill, int type = -1);
     void peiyin(const QString &skillName, int type = -1);
-    int getRandomHandCardId() const;
-    const Card *getRandomHandCard() const;
-    void obtainCard(const Card *card, bool unhide = true);
-    void throwAllEquips();
-    void throwAllHandCards();
-    void throwAllHandCardsAndEquips();
-    void throwAllCards();
+    //int getRandomHandCardId() const;
+    //const Card *getRandomHandCard() const;
+    void obtainCard(const Card *card, bool visible = true);
+    void throwAllEquips(const QString &reason = "");
+    void throwAllHandCards(const QString &reason = "");
+    void throwAllHandCardsAndEquips(const QString &reason = "");
+    void throwAllCards(const QString &reason = "");
     void bury();
     void throwAllMarks(bool visible_only = true);
-    void clearOnePrivatePile(QString pile_name);
+    void clearOnePrivatePile(const QString &pile_name);
     void clearPrivatePiles();
-    void drawCards(int n, const QString &reason = QString(), bool isTop = true, bool visible = false);
-    QList<int> drawCardsList(int n, const QString &reason = QString(), bool isTop = true, bool visible = false);
+    void drawCards(int n, const QString &reason = "", bool isTop = true, bool visible = false);
+    QList<int> drawCardsList(int n, const QString &reason = "", bool isTop = true, bool visible = false);
     bool askForSkillInvoke(const QString &skill_name, const QVariant &data = QVariant(), bool notify = true);
     bool askForSkillInvoke(const Skill *skill, const QVariant &data = QVariant(), bool notify = true);
     bool askForSkillInvoke(const QString &skill_name, ServerPlayer *player, bool notify = true);
     bool askForSkillInvoke(const Skill *skill, ServerPlayer *player, bool notify = true);
     QList<int> forceToDiscard(int discard_num, bool include_equip, bool is_discard = true, const QString &pattern = ".");
-    QList<int> handCards() const;
-    virtual QList<const Card *> getHandcards() const;
+    //virtual QList<const Card *> getHandcards() const;
     QList<const Card *> getCards(const QString &flags) const;
     DummyCard *wholeHandCards() const;
     bool hasNullification() const;
-    bool pindian(ServerPlayer *target, const QString &reason, const Card *card1 = NULL);
-    int pindianInt(ServerPlayer *target, const QString &reason, const Card *card1 = NULL);
-    PindianStruct *PinDian(ServerPlayer *target, const QString &reason, const Card *card1 = NULL);
+    bool pindian(ServerPlayer *target, const QString &reason, const Card *card1 = nullptr);
+    int pindianInt(ServerPlayer *target, const QString &reason, const Card *card1 = nullptr);
+    PindianStruct *PinDian(ServerPlayer *target, const QString &reason, const Card *card1 = nullptr);
+    //PindianStruct *PinDians(QList<ServerPlayer *>targets, const QString &reason, const Card *card1 = nullptr);
     void turnOver();
     void play(QList<Player::Phase> set_phases = QList<Player::Phase>());
     bool changePhase(Player::Phase from, Player::Phase to);
@@ -67,13 +68,13 @@ public:
     QList<Player::Phase> &getPhases();
     void skip(Player::Phase phase, bool isCost = false);
     void insertPhase(Player::Phase phase);
-    bool isSkipped(Player::Phase phase);
+    bool isSkipped(Player::Phase phase) const;
 
     void gainMark(const QString &mark, int n = 1);
     void loseMark(const QString &mark, int n = 1);
     void loseAllMarks(const QString &mark_name);
 
-    void gainHujia(int n = 1, int max_num = 0);
+    void gainHujia(int n = 1, int max_num = 5);
     void loseHujia(int n = 1);
     void loseAllHujias();
 
@@ -92,10 +93,10 @@ public:
     }
 
     virtual int aliveCount() const;
-    virtual int getHandcardNum() const;
-    virtual void removeCard(const Card *card, Place place);
-    virtual void addCard(const Card *card, Place place);
-    virtual bool isLastHandCard(const Card *card, bool contain = false) const;
+    //virtual int getHandcardNum() const;
+    virtual void removeCard(int id, Place place);
+    virtual void addCard(int id, Place place);
+    //virtual bool isLastHandCard(const Card *card, bool contain = false) const;
 
     void addVictim(ServerPlayer *victim);
     QList<ServerPlayer *> getVictims() const;
@@ -126,11 +127,15 @@ public:
     void addToPile(const QString &pile_name, int card_id, bool open = true, QList<ServerPlayer *> open_players = QList<ServerPlayer *>());
     void addToPile(const QString &pile_name, QList<int> card_ids, bool open = true, QList<ServerPlayer *> open_players = QList<ServerPlayer *>());
     void addToPile(const QString &pile_name, QList<int> card_ids, bool open, QList<ServerPlayer *> open_players, CardMoveReason reason);
+    void addToRenPile(const Card *card, const QString &skill_name = "");
+    void addToRenPile(int card_id, const QString &skill_name = "");
+    void addToRenPile(QList<int> card_ids, const QString &skill_name = "");
     void exchangeFreelyFromPrivatePile(const QString &skill_name, const QString &pile_name, int upperlimit = 1000, bool include_equip = false);
-    void gainAnExtraTurn();
+    void gainAnExtraTurn(QList<Player::Phase> phases = QList<Player::Phase>());
     void throwEquipArea(int i);
     void throwEquipArea(QList<int> list);
     void throwEquipArea();
+    void addEquipArea(int i);
     void obtainEquipArea(QList<int> list);
     void obtainEquipArea(int i);
     void obtainEquipArea();
@@ -139,7 +144,7 @@ public:
     ServerPlayer *getSaver() const;
     bool isLowestHpPlayer(bool only = false);
     void ViewAsEquip(const QString &equip_name, bool can_duplication = false);
-    void removeViewAsEquip(const QString &equip_name, bool remove_all_duplication = true);
+    void removeViewAsEquip(const QString &equip_name, bool all_duplication = true);
     bool canUse(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>(), bool player_must_be_target = false);
     bool canUse(const Card *card, ServerPlayer *player, bool player_must_be_target = false);
     void endPlayPhase(bool sendLog = true);
@@ -204,6 +209,10 @@ public:
     {
         _m_clientResponse = val;
     }
+    inline void addProperty(const char *property_name)
+    {
+        propertys.insert(property_name);
+    }
     unsigned int m_expectedReplySerial; // Suggest the acceptable serial number of an expected response.
     bool m_isClientResponseReady; //Suggest whether a valid player's reponse has been received.
     bool m_isWaitingReply; // Suggest if the server player is waiting for client's response.
@@ -213,6 +222,17 @@ public:
 
     // static function
     static bool CompareByActionOrder(ServerPlayer *a, ServerPlayer *b);
+    const Card *askForUseCard(const QString &pattern, const QString &prompt, ServerPlayer *who = nullptr, const Card *whocard = nullptr, QString flag = "");
+    const Card *askForUseCard(const QString &pattern, const QString &prompt, bool addHistory, ServerPlayer *who = nullptr, const Card *whocard = nullptr, QString flag = "");
+	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = nullptr, const Card *m_toCard = nullptr);
+	const Card *askForResponseCard(const QString &pattern, const QString &prompt, const QVariant &data, ServerPlayer *who = nullptr, bool isProvision = false, const Card *m_toCard = nullptr);
+    QList<ServerPlayer *> assignmentCards(QList<int> &cards, const QString &prompt = "", QList<ServerPlayer *> players = QList<ServerPlayer *>(), int max_num = -1, int min_num = 0, bool visible = false);
+    void skillInvoked(const QString &skill_name, int type = -1, ServerPlayer *owner = nullptr);
+    void skillInvoked(const Skill *skill, int type = -1, ServerPlayer *owner = nullptr);
+    QList<ServerPlayer *> getRandomTargets(const Card *card, QList<ServerPlayer *> players = QList<ServerPlayer *>());
+    void setSkillDescriptionSwap(const QString &skill_name, const QString &key, const QString &value);
+    void setAvatarIcon(const QString &avatar_name, bool small = false);
+    bool damageRevises(QVariant &data, int n);
 
 protected:
     //Synchronization helpers
@@ -221,8 +241,9 @@ protected:
 
 private:
     ClientSocket *socket;
-    QList<const Card *> handcards;
+    //QList<const Card *> handcards;
     Room *room;
+	ServerPlayer *onsole_owner;
     AI *ai;
     AI *trust_ai;
     QList<ServerPlayer *> victims;
@@ -235,6 +256,7 @@ private:
     QDateTime test_time;
     QString m_clientResponseString;
     QVariant _m_clientResponse;
+    QSet<const char *> propertys;
 
 private slots:
     void getMessage(const char *message);

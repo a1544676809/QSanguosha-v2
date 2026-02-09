@@ -43,12 +43,9 @@ void BanPair::loadBanPairs()
     BanPairSet.clear();
 
     // special cases
-    QStringList banlist = Config.value("Banlist/Pairs", "").toStringList();
-
-    foreach (QString line, banlist) {
+    foreach (QString line, Config.value("Banlist/Pairs").toStringList()) {
+        if (line.isEmpty()) continue;
         QStringList names = line.split("+");
-        if (names.isEmpty())
-            continue;
 
         QString first = names.at(0).trimmed();
         if (names.length() == 2) {
@@ -59,9 +56,8 @@ void BanPair::loadBanPairs()
                 BanPair pair(first, second);
                 BanPairSet.insert(pair);
             }
-        } else if (names.length() == 1) {
+        } else if (names.length() == 1)
             AllBanSet.insert(first);
-        }
     }
 }
 

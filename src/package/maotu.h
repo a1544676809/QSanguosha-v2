@@ -1,7 +1,7 @@
 #ifndef MAOTU_H
 #define MAOTU_H
 
-#include "package.h"
+//#include "package.h"
 #include "standard.h"
 
 class MaotuPackage : public Package
@@ -30,7 +30,7 @@ class MTWeiqieCard : public SkillCard
 public:
     Q_INVOKABLE MTWeiqieCard();
 
-    void onUse(Room *, const CardUseStruct &) const;
+    void onUse(Room *, CardUseStruct &) const;
 };
 
 class MTZhilieCard : public SkillCard
@@ -41,7 +41,7 @@ public:
     Q_INVOKABLE MTZhilieCard();
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onEffect(const CardEffectStruct &effect) const;
+    void onEffect(CardEffectStruct &effect) const;
 };
 
 class MTRenyiCard : public SkillCard

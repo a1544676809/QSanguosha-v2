@@ -1,8 +1,6 @@
 #ifndef _AUDIO_H
 #define _AUDIO_H
 
-#ifdef AUDIO_SUPPORT
-
 class Audio
 {
 public:
@@ -20,6 +18,3 @@ public:
 };
 
 #endif
-
-#endif
-
