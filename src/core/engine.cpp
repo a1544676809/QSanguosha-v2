@@ -1560,11 +1560,13 @@ bool Engine::playSystemAudioEffect(const QString &name, bool superpose) const
 
 bool Engine::playAudioEffect(const QString &filename, bool superpose) const
 {
-    if(filename.isEmpty()||!Config.EnableEffects||!QFile::exists(filename)) return false;
+    if(Config.EnableEffects&&QFile::exists(filename)){
 #ifdef AUDIO_SUPPORT
-	Audio::play(filename, superpose);
+		Audio::play(filename, superpose);
 #endif
-	return true;
+		return true;
+	}
+	return false;
 }
 
 void Engine::setAudioType(const QString &general_name, const QString &filename, const QString &types)

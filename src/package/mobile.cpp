@@ -20896,11 +20896,9 @@ public:
 						foreach (ServerPlayer *p, room->getAlivePlayers()) {
 							if(m.endsWith(p->objectName())){
 								QStringList ms = m.split("+");
-								int n = ms[1].toInt();
-								if(n<=player->getHandcardNum())
-									player->drawCards(2,objectName());
-								if(n>=player->getHandcardNum())
-									room->addMaxCards(player,1,false);
+								int n = ms[1].toInt(),x = player->getHandcardNum();
+								if(n<=x) player->drawCards(2,objectName());
+								if(n>=x) room->addMaxCards(player,1,false);
 								break;
 							}
 						}

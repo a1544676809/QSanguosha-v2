@@ -295,7 +295,7 @@ void Player::removeAttackRangePair(const Player *player)
 
 int Player::distanceTo(const Player *other, int distance_fix) const
 {
-	if (!other || this == other)
+	if (this == other)
 		return 0;
 	if(other->seat<0)
 		return 999;
@@ -966,7 +966,7 @@ bool Player::isAllNude() const
 
 bool Player::canDiscard(const Player *to, const QString &flags) const
 {
-    if (!to || isDead() || to->isDead()) return false;
+    if (!alive || to->isDead()) return false;
     if (flags.contains("h")){
 		foreach(const Card *h, to->getHandcards())
 			if (canDiscard(to,h->getId())) return true;
@@ -1069,7 +1069,7 @@ QStringList Player::getMarkNames() const
 bool Player::canSlash(const Player *other, const Card *slash, bool distance_limit,
     int rangefix, const QList<const Player *> &others) const
 {
-	if (!other || !other->isAlive())
+	if (!other->isAlive())
 		return false;
 	if (!slash){
 		Slash *newslash = new Slash(Card::NoSuit, 0);
@@ -1232,7 +1232,7 @@ QList<const Skill *> Player::getSkillList(bool include_equip, bool visible_only)
     foreach(QString skill_name, skills + acquired_skills){
         if(!include_equip&&hasEquipSkill(skill_name)) continue;
 		const Skill *skill = Sanguosha->getSkill(skill_name);
-		if(skill==nullptr||(visible_only&&!skill->isVisible())) continue;
+		if(!skill||(visible_only&&!skill->isVisible())) continue;
         skillList << skill;
     }
     return skillList;

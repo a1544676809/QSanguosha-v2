@@ -606,7 +606,7 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
 			last_word = hero_skin;
 		}
 	}
-	if (last_word.startsWith("~") && general_name.contains("_")) {
+	if (last_word.contains(general_name) && general_name.contains("_")) {
 		QString new_general_name = general_name.split("_").last();
 		oggtxt = "audio/death/"+new_general_name+".ogg";
 		last_word = Sanguosha->translate("~" + new_general_name);
@@ -664,7 +664,7 @@ void GeneralOverview::on_tableWidget_itemSelectionChanged()
 	}
 
 	QString designer_text = Sanguosha->translate("designer:" + general_name);
-	if (designer_text.contains("designer:"))
+	if (designer_text.contains(general_name))
 		ui->designerLineEdit->setText(tr("Official"));
 	else
 		ui->designerLineEdit->setText(designer_text);

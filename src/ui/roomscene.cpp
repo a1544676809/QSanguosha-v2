@@ -2459,8 +2459,8 @@ void RoomScene::useSelectedCard()
 	case Client::Exchanging: {
 		const Card*card = dashboard->pendingCard();
 		if(card){
-			dashboard->stopPending();
 			prompt_box->disappear();
+			dashboard->stopPending();
 			ClientInstance->onPlayerDiscardCards(card);
 		}
 		break;
@@ -2494,9 +2494,9 @@ void RoomScene::useSelectedCard()
 	case Client::AskForYiji: {
 		const Card*card = dashboard->pendingCard();
 		if(card){
-			dashboard->stopPending();
 			prompt_box->disappear();
 			ClientInstance->onPlayerReplyYiji(card,selected_targets.first());
+			dashboard->stopPending();
 		}
 		break;
 	}
@@ -2979,7 +2979,7 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 		discard_button->setEnabled(false);
 
 		QStringList yiji_info = Sanguosha->currentRoomState()->getCurrentCardUsePattern().split("=");
-		yiji_skill->setPlayerNames(yiji_info.last().split("+"),yiji_info.first().toInt(),yiji_info.at(1));
+		yiji_skill->setPlayerNames(yiji_info.first().split("+"),yiji_info.at(1).toInt(),yiji_info.last());
 		dashboard->startPending(yiji_skill);
 
 		showPromptBox();
@@ -3041,6 +3041,13 @@ void RoomScene::onSkillActivated()
 		//ok_button->setEnabled(false);
 		cancel_button->setEnabled(true);
 
+		QString prompt = skill->objectName()+"-click";
+		if(Sanguosha->translate(prompt)!=prompt){
+			prompt_box->disappear();
+			prompt_box_widget->setHtml(Sanguosha->translate(prompt));
+			showPromptBox();
+		}
+
 		const Card*card = dashboard->pendingCard();
 		if(card&&card->targetFixed()&&card->isAvailable(Self)){
 			if(!skill->inherits("ZeroCardViewAsSkill")){
@@ -3052,7 +3059,7 @@ void RoomScene::onSkillActivated()
 					if(skill->viewFilter(QList<const Card*>(),c))
 						return;
 				}
-				foreach (const QString&name,dashboard->getPileExpanded()){
+				foreach (QString name,dashboard->getPileExpanded()){
 					foreach(int id,Self->getPile(name)){
 						if(skill->viewFilter(QList<const Card*>(),Sanguosha->getCard(id)))
 							return;

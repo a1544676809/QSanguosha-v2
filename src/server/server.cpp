@@ -175,7 +175,7 @@ QWidget *ServerDialog::createPackageTab()
 			QString cardNames;
 			foreach (const General *general, package->findChildren<const General *>()) {
 				if (general->isTotallyHidden()) continue;
-				QString trn = Sanguosha->translate(general->objectName());
+				QString trn = general->getBriefName();
 				if (cardNames.contains(trn)) continue;
 				if (cardNames.isEmpty()) cardNames.append("<b>武将</b>：");
 				else cardNames.append("，");

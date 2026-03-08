@@ -681,7 +681,8 @@ int SlashNoDistanceLimitSkill::getDistanceLimit(const Player *from, const Card *
     return 0;
 }
 
-AttackRangeSkill::AttackRangeSkill(const QString &name) : Skill(name, Skill::Compulsory)
+AttackRangeSkill::AttackRangeSkill(const QString &name)
+	: Skill(name, Skill::Compulsory)
 {
 }
 
@@ -695,7 +696,8 @@ int AttackRangeSkill::getFixed(const Player *, bool) const
     return -1;
 }
 
-ViewAsEquipSkill::ViewAsEquipSkill(const QString &name) : Skill(name, Skill::Compulsory)
+ViewAsEquipSkill::ViewAsEquipSkill(const QString &name)
+	: Skill(name, Skill::Compulsory)
 {
 }
 
@@ -704,7 +706,8 @@ QString ViewAsEquipSkill::viewAsEquip(const Player *) const
     return "";
 }
 
-CardLimitSkill::CardLimitSkill(const QString &name) : Skill(name, Skill::Compulsory)
+CardLimitSkill::CardLimitSkill(const QString &name)
+	: Skill(name, Skill::Compulsory)
 {
 }
 

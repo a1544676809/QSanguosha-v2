@@ -991,14 +991,14 @@ public:
 
 	bool onPhaseChange(ServerPlayer*player,Room*room)const
 	{
-		if(player->getPhase()!= Player::Start)return false;
+		if(player->getPhase()!= Player::Start) return false;
 
 		QList<const Card*> slashs;
 		foreach(const Card*c,player->getHandcards()){
 			if(c->isKindOf("Slash"))
 				slashs << c;
 		}
-		if(slashs.isEmpty())return false;
+		if(slashs.isEmpty()) return false;
 
 		QList<ServerPlayer*> targets;
 		foreach(ServerPlayer*p,room->getOtherPlayers(player)){
@@ -1007,24 +1007,25 @@ public:
 		}
 
 		ServerPlayer* target = room->askForPlayerChosen(player,targets,objectName(),"@" + mouni + "-invoke",true,true);
-		if(!target)return false;
+		if(!target) return false;
 		room->broadcastSkillInvoke(objectName());
 
 		try {
 			int use_time = 0;
 			while(!slashs.isEmpty()&&player->isAlive()){
-				if(target->hasFlag(mouni + "_dying"))break;
+				if(target->hasFlag(mouni + "_dying")) break;
 				foreach(const Card*c,slashs){
-					if(!c->isKindOf("Slash")|| !player->canSlash(target,c,false))continue;
-					room->setPlayerMark(player,mouni + "-Clear",1);
-					room->setCardFlag(c,mouni + "_used_slash");
-					room->useCard(CardUseStruct(c,player,target));
-					use_time++;
-					break;
+					if(c->isKindOf("Slash")&&player->canSlash(target,c,false)){
+						room->setPlayerMark(player,"mouni-Clear",1);
+						room->setCardFlag(c,mouni + "_used_slash");
+						room->useCard(CardUseStruct(c,player,target));
+						use_time++;
+						break;
+					}
 				}
 				slashs.clear();
 				foreach(const Card*c,player->getHandcards()){
-					if(c->isKindOf("Slash")&& player->canSlash(target,c,false))
+					if(c->isKindOf("Slash"))
 						slashs << c;
 				}
 				room->getThread()->delay();
@@ -1033,13 +1034,10 @@ public:
 
 			int damage = room->getTag(mouni + "_damage_slashs").toInt();
 			room->removeTag(mouni + "_damage_slashs");
-			if(player->isAlive()){
-				if(damage < use_time){
-					if(!player->isSkipped(Player::Play))
-						player->skip(Player::Play);
-					if(mouni=="secondmouni"&& !player->isSkipped(Player::Discard))
-						player->skip(Player::Discard);
-				}
+			if(player->isAlive()&&damage<use_time){
+				player->skip(Player::Play);
+				if(mouni=="secondmouni")
+					player->skip(Player::Discard);
 			}
 		}
 		catch(TriggerEvent triggerEvent){
@@ -1061,7 +1059,7 @@ class MouniDying : public TriggerSkill
 public:
 	MouniDying(const QString&mouni): TriggerSkill("#" + mouni + "-dying"),mouni(mouni)
 	{
-		events << EnterDying << DamageDone;
+		events << EnterDying << CardFinished;
 	}
 
 	int getPriority(TriggerEvent)const
@@ -1078,17 +1076,17 @@ public:
 	{
 		if(event==EnterDying){
 			foreach(ServerPlayer*p,room->getAlivePlayers()){
-				if(p->getMark(mouni + "-Clear")<= 0)continue;
+				if(p->getMark("mouni-Clear")<= 0)continue;
 				player->setFlags(mouni + "_dying");
 				break;
 			}
 		} else {
-			DamageStruct d = data.value<DamageStruct>();
-			if(!d.card || !d.card->hasFlag(mouni + "_used_slash"))return false;
-			room->setCardFlag(d.card,"-" + mouni + "_used_slash");
-			int damage = room->getTag(mouni + "_damage_slashs").toInt();
-			damage++;
-			room->setTag(mouni + "_damage_slashs",damage);
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->hasFlag(mouni + "_used_slash")&&use.card->hasFlag("DamageDone")){
+				int damage = room->getTag(mouni + "_damage_slashs").toInt();
+				damage++;
+				room->setTag(mouni + "_damage_slashs",damage);
+			}
 		}
 		return false;
 	}
@@ -8637,23 +8635,24 @@ public:
 				int num = player->getMark("secondmobilexinzifu-PlayClear");
 				if(num != suits.length())return false;
 				QString prompt = QString("tongli:%1::%2").arg(use.card->objectName()).arg(num);
-				if(!player->askForSkillInvoke(objectName()+"$-1",prompt))return false;
-				LogMessage log;
-				log.type = "#TongliTimes";
-				log.card_str = use.card->toString();
-				log.arg = QString::number(num);
-				log.to = use.to;
-				room->sendLog(log);
-				if(use.card->isKindOf("EquipCard")|| use.card->isKindOf("DelayedTrick"))return false;
-				player->setMark("tongliUse",num);
-				player->tag["tongliUse"] = data;
+				if(player->askForSkillInvoke(objectName()+"$-1",prompt)){
+					LogMessage log;
+					log.type = "#TongliTimes";
+					log.card_str = use.card->toString();
+					log.arg = QString::number(num);
+					log.to = use.to;
+					room->sendLog(log);
+					if(use.card->isKindOf("EquipCard")|| use.card->isKindOf("DelayedTrick"))return false;
+					player->setMark("tongliUse",num);
+					player->tag["tongliUse"] = data;
+				}
 			}
 		}else{
 			int num = player->getMark("tongliUse");
 			CardUseStruct use = data.value<CardUseStruct>();
 			CardUseStruct use2 = player->tag["tongliUse"].value<CardUseStruct>();
 			if(num>0&&use.card==use2.card){
-				use2.m_addHistory = false;
+				player->tag.remove("tongliUse");
 				for(int i = 0; i < num; i++){
 					foreach(ServerPlayer*p,use2.to){
 						if(p->isDead())return false;
@@ -8680,8 +8679,7 @@ public:
 		if(player->getMark("shezang_used_lun")> 0)return false;
 		DyingStruct dying = data.value<DyingStruct>();
 		if(dying.who==player || player->hasFlag("CurrentPlayer")){
-			if(!player->askForSkillInvoke(this))return false;
-			player->peiyin(this);
+			if(!player->askForSkillInvoke(objectName()+"$-1"))return false;
 			room->addPlayerMark(player,"shezang_used_lun");
 
 			QList<int> heart,diamond,club,spade,other,ids,draw = room->getDrawPile();
@@ -8719,10 +8717,8 @@ public:
 				int id = other.at(qrand()% other.length());
 				ids << id;
 			}
-			if(ids.isEmpty())return false;
 
-			DummyCard get(ids);
-			room->obtainCard(player,&get);
+			room->obtainCard(player,dummyCard(ids));
 		}
 		return false;
 	}
@@ -27092,7 +27088,11 @@ public:
 	{
 		response_pattern = "@@yuanrong!";
 		expand_pile = "#yuanrong";
-		filter_pattern = ".|.|.|#yuanrong";
+	}
+
+	bool viewFilter(const Card*to_select)const
+	{
+		return Self->getPileName(to_select->getId())==expand_pile;
 	}
 
 	const Card*viewAs(const Card*originalCard)const
@@ -27129,7 +27129,7 @@ public:
 				QList<int>ids,ids2 = room->getAvailableCardList(player,"trick",objectName());
 				foreach(int id,room->getDiscardPile()){
 					if(player->getMark(QString::number(id)+"yuanrongId-Clear")>0){
-						if(Sanguosha->getCard(id)->isBlack())ids << id;
+						if(Sanguosha->getEngineCard(id)->isBlack())ids << id;
 					}
 				}
 				if(ids.length()>0&&ids2.length()>0&&player->askForSkillInvoke(this,data,false)){
@@ -27137,7 +27137,7 @@ public:
 					int id2 = room->askForAG(player,ids2,ids2.length()<2,objectName(),"yuanrong1");
 					if(id2<0)id2 = ids2.last();
 					room->clearAG(player);
-					const Card*c = Sanguosha->getCard(id2);
+					const Card*c = Sanguosha->getEngineCard(id2);
 					room->notifyMoveToPile(player,ids,"yuanrong");
 					room->setPlayerProperty(player,"yuanrongCN",c->objectName());
 					room->askForUseCard(player,"@@yuanrong!","yuanrong0:"+c->objectName());
@@ -27145,7 +27145,7 @@ public:
 					ids.clear();
 					foreach(int did,room->getDiscardPile()){
 						if(player->getMark(QString::number(did)+"yuanrongId-Clear")>0){
-							if(Sanguosha->getCard(did)->isRed())ids << did;
+							if(Sanguosha->getEngineCard(did)->isRed())ids << did;
 						}
 					}
 					ids2 = room->getAvailableCardList(player,"basic",objectName());
@@ -27154,10 +27154,10 @@ public:
 					id2 = room->askForAG(player,ids2,ids2.length()<2,objectName(),"yuanrong1");
 					if(id2<0)id2 = ids2.last();
 					room->clearAG(player);
-					c = Sanguosha->getCard(id2);
+					c = Sanguosha->getEngineCard(id2);
 					room->notifyMoveToPile(player,ids,"yuanrong");
 					room->setPlayerProperty(player,"yuanrongCN",c->objectName());
-					room->askForUseCard(player,"@@yuanrong!","yuanrong2:"+c->objectName());
+					room->askForUseCard(player,"@@yuanrong!","yuanrong0:"+c->objectName());
 				}
 			}
 		}

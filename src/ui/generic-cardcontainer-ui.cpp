@@ -520,7 +520,7 @@ void PlayerCardContainer::_updateEquips()
 				_m_equipRegions[i]->setOpacity(0);
 			//_m_equipRegions[i]->setEnabled(true);
 			//_m_equipLabel[i]->setEnabled(true);
-		}else{
+		}else if(_m_equipCards[i]==nullptr){
 			_m_equipLabel[i]->setPixmap(_getEquipPixmap(nullptr,QString("equip%1lose").arg(i)));
 			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
 			_m_equipRegions[i]->setToolTip("");
@@ -750,15 +750,10 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &a
 		// equip suit
 		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(equip->getSuit()));
 		// equip point
-		if (realCard->isRed()) {
-			_m_layout->m_equipPointFontRed.paintText(&painter,
-				pointArea, Qt::AlignLeft | Qt::AlignCenter,
-				equip->getNumberString());
-		} else {
-			_m_layout->m_equipPointFontBlack.paintText(&painter,
-				pointArea, Qt::AlignLeft | Qt::AlignCenter,
-				equip->getNumberString());
-		}
+		if (realCard->isRed())
+			_m_layout->m_equipPointFontRed.paintText(&painter, pointArea, Qt::AlignLeft | Qt::AlignCenter, equip->getNumberString());
+		else
+			_m_layout->m_equipPointFontBlack.paintText(&painter, pointArea, Qt::AlignLeft | Qt::AlignCenter, equip->getNumberString());
 	}else if(!arg.isEmpty()){
 		// icon / background
 		QRect imageArea = _m_layout->m_equipImageArea;
@@ -773,8 +768,7 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &a
 		// equip suit
 		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(Card::NoSuit));
 		// equip point
-		_m_layout->m_equipPointFontBlack.paintText(&painter,
-			pointArea, Qt::AlignLeft | Qt::AlignVCenter, "");
+		_m_layout->m_equipPointFontBlack.paintText(&painter, pointArea, Qt::AlignLeft | Qt::AlignVCenter, "");
 	}
     return equipIcon;
 }
@@ -798,11 +792,17 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         //Q_ASSERT(_m_equipCards[index] == nullptr);
         int index = qobject_cast<const EquipCard *>(card->getRealCard())->location();
         connect(equip, SIGNAL(mark_changed()), this, SLOT(_onEquipSelectChanged()));
+		if(_m_equipCards[index]){
+			for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
+				if(m_player->hasEquipArea(i)) continue;
+				index = i;
+				break;
+			}
+		}
         equip->setHomePos(_m_layout->m_equipAreas[index].center());
         equip->setHomeOpacity(0.0);
         _m_equipCards[index] = equip;
-        QString description = card->getDescription();
-        _m_equipRegions[index]->setToolTip(description);
+        //_m_equipRegions[index]->setToolTip(card->getDescription());
 		
         QPixmap pixmap = _getEquipPixmap(card);
         _m_equipLabel[index]->setPixmap(pixmap);

@@ -138,12 +138,16 @@ QList<const Skill *> General::getSkillList() const
     QList<const Skill *> skills;
     foreach (QString skill_name, skillname_list) {
         if (skill_name == "mashu" && ServerInfo.DuringGame && ServerInfo.GameMode == "02_1v1"
-			&& ServerInfo.GameRuleMode != "Classical") skill_name = "xiaoxi";
+		&& ServerInfo.GameRuleMode != "Classical") skill_name = "xiaoxi";
         const Skill *skill = Sanguosha->getSkill(skill_name);
-		if(skill&&!skills.contains(skill)){
+		if(skill){
 			skills << skill;
-			if(skill->isVisible())
-				skills << Sanguosha->getRelatedSkills(skill_name);
+			if(skill->isVisible()){
+				foreach (const Skill *skill, Sanguosha->getRelatedSkills(skill_name)) {
+					if(skills.contains(skill)) continue;
+					skills << skill;
+				}
+			}
 		}
     }
     return skills;

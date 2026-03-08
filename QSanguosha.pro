@@ -5,10 +5,10 @@
 TARGET = QSanguosha
 
 # Qt 5.14 compatible modules
-QT += widgets quickwidgets #multimedia multimediawidgets sql network core gui qml quick
+QT += widgets quickwidgets multimedia multimediawidgets sql network core gui qml quick
 
 # Add required Qt 5.14 modules (保留用于技能特效)
-#QT += qmlmodels
+QT += qmlmodels
 
 # Android-specific modules
 android {
@@ -419,8 +419,7 @@ ios{
 	DEFINES += IOS
 	CONFIG(iphonesimulator){
 		LIBS += -L"$$_PRO_FILE_PWD_/lib/ios/simulator/lib"
-	}
-	else {
+	} else {
 		LIBS += -L"$$_PRO_FILE_PWD_/lib/ios/device/lib"
 	}
 }
@@ -436,7 +435,7 @@ linux{
 		ANDROID_TARGET_SDK_VERSION = 28
 		ANDROID_MIN_SDK_VERSION = 21
 
-		CONFIG -= audio  # Disable FMOD audio for now
+		#CONFIG -= audio  # Disable FMOD audio for now
         # 根据架构添加FMOD库
         contains(ANDROID_TARGET_ARCH, arm64-v8a) {
             LIBS += -L"$$_PRO_FILE_PWD_/lib/android/arm64-v8a"
@@ -489,14 +488,12 @@ linux{
 		ANDROID_PACKAGE_NAME = "org.qsanguosha.game"
 		ANDROID_VERSION_NAME = "2.0.0"
 		ANDROID_VERSION_CODE = 1
-	}
-	else {
+	} else {
 		DEFINES += LINUX
 		!contains(QMAKE_HOST.arch, x86_64) {
 			LIBS += -L"$$_PRO_FILE_PWD_/lib/linux/x86"
 			QMAKE_LFLAGS += -Wl,--rpath=lib/linux/x86
-		}
-		else {
+		} else {
 			LIBS += -L"$$_PRO_FILE_PWD_/lib/linux/x64"
 			QMAKE_LFLAGS += -Wl,--rpath=lib/linux/x64
 		}
@@ -507,17 +504,13 @@ CONFIG(audio){
     DEFINES += AUDIO_SUPPORT
     INCLUDEPATH += include/fmod
 
-    # Platform-specific audio libraries
-    win32|linux:!android {
-        CONFIG(debug, debug|release): LIBS += -lfmodexL
-        else:LIBS += -lfmodex
-    }
-
-    # 添加Android平台的FMOD支持
-    android {
+    android {# 添加Android平台的FMOD支持
         CONFIG(debug, debug|release): LIBS += -lfmodL
         else: LIBS += -lfmod
-    }
+    } else {
+        CONFIG(debug, debug|release): LIBS += -lfmodexL
+        else:LIBS += -lfmodex
+	}
 
     SOURCES += src/core/audio.cpp
 }
