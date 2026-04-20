@@ -1814,9 +1814,9 @@ public:
 				}
 				if (slash.isEmpty()) return false;
 
-				room->notifyMoveToPile(p, slash, objectName(), Player::PlaceTable, true);
+				room->notifyMoveToPile(p, slash, objectName(), true);
 				const Card *c = room->askForUseCard(p, "@@secondolhanzhan", "@secondolhanzhan");
-				room->notifyMoveToPile(p, slash, objectName(), Player::PlaceTable, false);
+				room->notifyMoveToPile(p, slash, objectName(), false);
 				if (!c) continue;
 				LogMessage log;
 				log.type = "#InvokeSkill";
@@ -5179,7 +5179,7 @@ public:
 			if (ids.isEmpty())
 				return false;
 
-			room->notifyMoveToPile(player, ids, objectName(), Player::DiscardPile, true);
+			room->notifyMoveToPile(player, ids, objectName(), true);
 			room->askForUseCard(player, "@@olzongxuan", "olzongxuan0");
 		}
 		return false;

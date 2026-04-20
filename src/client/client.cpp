@@ -14,7 +14,7 @@ using namespace std;
 using namespace QSanProtocol;
 
 Client*ClientInstance = nullptr;
-static bool recorder_eventsave = false;
+bool recorder_eventsave = false;
 
 Client::Client(QObject*parent, const QString &filename)
 	: QObject(parent), m_isDiscardActionRefusable(true), m_bossLevel(0),

@@ -5193,7 +5193,7 @@ void RoomScene::doPindianAnimation()
 	}
 }
 
-static void AddRoleIcon(QMap<QChar,QPixmap>&map,char c,const QString&role)
+void AddRoleIcon(QMap<QChar,QPixmap>&map,char c,const QString&role)
 {
 	QPixmap pixmap(QString("image/system/roles/small-%1.png").arg(role));
 

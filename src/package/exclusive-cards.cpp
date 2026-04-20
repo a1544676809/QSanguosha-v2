@@ -1299,7 +1299,67 @@ int Youbi::getRange(const Player*player) const
     return range;
 }
 
+class OLPinlicheSkill : public WeaponSkill
+{
+public:
+    OLPinlicheSkill() : WeaponSkill("_ol_piliche")
+    {
+        events << Damage;
+    }
 
+    bool trigger(TriggerEvent, Room*room, ServerPlayer*player, QVariant &data) const
+    {
+        DamageStruct damage = data.value<DamageStruct>();
+        if (damage.to!=player&&player->canDiscard(damage.to,"hej")&&player->askForSkillInvoke(this,damage.to)){
+			int id = room->askForCardChosen(player,damage.to,"hej",objectName(),false,Card::MethodDiscard);
+			if(id>-1) room->throwCard(id,objectName(),damage.to,player);
+		}
+        return false;
+    }
+};
+
+OLPinliche::OLPinliche(Suit suit, int number)
+    : Weapon(suit, number, 3)
+{
+    setObjectName("_ol_piliche");
+}
+
+class IfFeileijiaSkill : public TreasureSkill
+{
+public:
+    IfFeileijiaSkill() : TreasureSkill("_iffeileijia")
+    {
+        events << CardsMoveOneTime;
+        frequency = Compulsory;
+    }
+
+    bool trigger(TriggerEvent, Room*room, ServerPlayer*player, QVariant &data) const
+    {
+		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
+		if(move.from==player&&move.from_places.contains(Player::PlaceHand)&&!player->hasFlag("CurrentPlayer")){
+			foreach(const Skill*s, player->getVisibleSkillList()){
+				if(s->isLordSkill()){
+					ServerPlayer*tp = room->askForPlayerChosen(player,room->getAlivePlayers(),objectName(),"_iffeileijia0",false,true);
+					if(tp){
+						Card*dc = Sanguosha->cloneCard("lightning");
+						dc->setSkillName(objectName());
+						CardEffectStruct effect = CardEffectStruct(nullptr,dc,tp);
+						dc->onEffect(effect);
+						dc->deleteLater();
+					}
+					break;
+				}
+			}
+		}
+        return false;
+    }
+};
+
+IfFeileijia::IfFeileijia(Suit suit, int number)
+    : Treasure(suit, number)
+{
+    setObjectName("_iffeileijia");
+}
 
 
 
@@ -1391,7 +1451,9 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
         << new Sanlve(Card::Spade, 5)
         << new Zhaogujing(Card::Diamond, 4)
         << new DagongcheJinji(Card::NoSuit, 0)
-        << new DagongcheShouyu(Card::NoSuit, 0);
+        << new DagongcheShouyu(Card::NoSuit, 0)
+        << new OLPinliche(Card::Diamond, 9)
+        << new IfFeileijia(Card::Spade, 9);
 
     cards << new Meirenji(Card::NoSuit, 0) << new Xiaolicangdao(Card::NoSuit, 0);
 
@@ -1420,7 +1482,8 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
            << new SichengliangyuSkill << new TiejixuanyuSkill << new FeilunzhanyuSkill << new QiongshuSkill
            << new XishuSkill << new JinshuSkill << new TenyearPilicheSkill << new BintieshuangjiSkill
 		   << new SanlveMax << new SanlveAttack << new ZhaogujingSkill << new DagongcheJinjiSkill
-		   << new DagongcheShouyuSkill << new ZhuobangSkill << new YoubiSkill;
+		   << new DagongcheShouyuSkill << new ZhuobangSkill << new YoubiSkill << new OLPinlicheSkill
+		   << new IfFeileijiaSkill;
 
     skills << new ExclusiveEquipSkill;
 

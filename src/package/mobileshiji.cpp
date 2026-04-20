@@ -4169,18 +4169,18 @@ void MobileYanYajunCard::onEffect(CardEffectStruct &effect) const
             pindian_ids << pindian->to_card->getEffectiveId();
         if (pindian_ids.isEmpty()) return;
 
-        room->notifyMoveToPile(from, pindian_ids, "mobileyanyajun", Player::DiscardPile, true);
+        room->notifyMoveToPile(from, pindian_ids, "mobileyanyajun", true);
 
         try {
             room->askForUseCard(from, "@@mobileyanyajun2", "@mobileyanyajun2", 2, Card::MethodNone);
         }
         catch (TriggerEvent triggerEvent) {
             if (triggerEvent == TurnBroken || triggerEvent == StageChange)
-                room->notifyMoveToPile(from, pindian_ids, "mobileyanyajun", Player::DiscardPile, false);
+                room->notifyMoveToPile(from, pindian_ids, "mobileyanyajun", false);
             throw triggerEvent;
         }
 
-        room->notifyMoveToPile(from, pindian_ids, "mobileyanyajun", Player::DiscardPile, false);
+        room->notifyMoveToPile(from, pindian_ids, "mobileyanyajun", false);
 
     } else
         room->addMaxCards(from, -1);
@@ -4697,49 +4697,49 @@ public:
     }
 };
 
-ShenpeiCard::ShenpeiCard()
+YanShenpeiCard::YanShenpeiCard()
 {
 }
 
-bool ShenpeiCard::targetFilter(const QList<const Player*> &targets, const Player*, const Player*) const
+bool YanShenpeiCard::targetFilter(const QList<const Player*> &targets, const Player*, const Player*) const
 {
     return targets.isEmpty();
 }
 
-void ShenpeiCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &targets) const
+void YanShenpeiCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &targets) const
 {
-    room->removePlayerMark(source, "@shenpei");
-    room->doSuperLightbox(source, "shenpei");
-	int n = source->getMark("shenpeiDying");
+    room->removePlayerMark(source, "@yanshenpei");
+    room->doSuperLightbox(source, "yanshenpei");
+	int n = source->getMark("yanshenpeiDying");
 	if(n<1) return;
-	room->recover(source,RecoverStruct("shenpei",source,n));
-	room->damage(DamageStruct("shenpei",source,targets.last(),n,DamageStruct::Fire));
+	room->recover(source,RecoverStruct("yanshenpei",source,n));
+	room->damage(DamageStruct("yanshenpei",source,targets.last(),n,DamageStruct::Fire));
 	room->acquireSkill(source,"huitian");
 }
 
-class Shenpeivs : public ZeroCardViewAsSkill
+class YanShenpeivs : public ZeroCardViewAsSkill
 {
 public:
-    Shenpeivs() : ZeroCardViewAsSkill("shenpei")
+    YanShenpeivs() : ZeroCardViewAsSkill("yanshenpei")
     {
-		response_pattern = "@@shenpei";
+		response_pattern = "@@yanshenpei";
     }
 
     const Card*viewAs() const
     {
-        return new ShenpeiCard;
+        return new YanShenpeiCard;
     }
 };
 
-class Shenpei : public TriggerSkill
+class YanShenpei : public TriggerSkill
 {
 public:
-    Shenpei() : TriggerSkill("shenpei")
+    YanShenpei() : TriggerSkill("yanshenpei")
     {
         events << Dying;
-        view_as_skill = new Shenpeivs;
+        view_as_skill = new YanShenpeivs;
 		frequency = Limited;
-        limit_mark = "@shenpei";
+        limit_mark = "@yanshenpei";
 		waked_skills = "huitian";
 	}
 
@@ -4752,9 +4752,9 @@ public:
     {
         DyingStruct dying = data.value<DyingStruct>();
 		if(dying.who==player){
-			player->addMark("shenpeiDying");
-			if(player->getMark("@shenpei")>0)
-				room->askForUseCard(player,"@@shenpei","shenpei0");
+			player->addMark("yanshenpeiDying");
+			if(player->getMark("@yanshenpei")>0&&player->hasSkill(objectName()))
+				room->askForUseCard(player,"@@yanshenpei","yanshenpei0:"+QString::number(player->getMark("yanshenpeiDying")));
 		}
         return false;
     }
@@ -4787,6 +4787,7 @@ public:
 				foreach(ServerPlayer*p, room->getAllPlayers()){
 					if(player->getHp()>p->getHp()&&p->hasSkill(objectName())&&p->askForSkillInvoke(objectName()+"$-1")){
 						room->setPlayerMark(p,"&huitian+#num",1);
+						p->drawCards(1,objectName());
 						p->addMark("huitianUse");
 					}
 				}
@@ -4798,17 +4799,17 @@ public:
     }
 };
 
-XingzhenCard::XingzhenCard()
+XinghunCard::XinghunCard()
 {
 	target_fixed = true;
 }
 
-void XingzhenCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) const
+void XinghunCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) const
 {
     QList<int>ids = room->getNCards(source->getMaxHp());
-	room->notifyMoveToPile(source,ids,"xingzhen");
-	const Card*sc = room->askForUseCard(source,"@@xingzhen","xingzhen0",-1,Card::MethodNone);
-	room->notifyMoveToPile(source,ids,"xingzhen",Player::PlaceUnknown,false);
+	room->notifyMoveToPile(source,ids,"xinghun");
+	const Card*sc = room->askForUseCard(source,"@@xinghun","xinghun0",-1,Card::MethodNone);
+	room->notifyMoveToPile(source,ids,"xinghun",false);
 	room->returnToTopDrawPile(ids);
 	if(sc){
         QList<CardsMoveStruct> moves;
@@ -4816,27 +4817,27 @@ void XingzhenCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) c
 			if(ids.contains(id)){
 				ids.removeOne(id);
 				moves << CardsMoveStruct(id, source, Player::PlaceHand,
-				CardMoveReason(CardMoveReason::S_REASON_OVERRIDE, source->objectName(), "xingzhen", ""));
+				CardMoveReason(CardMoveReason::S_REASON_OVERRIDE, source->objectName(), "xinghun", ""));
 			}else{
 				ids.append(id);
 				moves << CardsMoveStruct(id, nullptr, Player::DrawPile,
-				CardMoveReason(CardMoveReason::S_REASON_OVERRIDE, source->objectName(), "xingzhen", ""));
+				CardMoveReason(CardMoveReason::S_REASON_OVERRIDE, source->objectName(), "xinghun", ""));
 			}
 		}
 		room->moveCardsAtomic(moves,false);
 		if(source->isDead()) return;
 	}
 	room->askForGuanxing(source,ids,Room::GuanxingUpOnly);
-	ServerPlayer*tp = room->askForPlayerChosen(source,room->getOtherPlayers(source),"xingzhen","xingzhen1");
+	ServerPlayer*tp = room->askForPlayerChosen(source,room->getOtherPlayers(source),"xinghun","xinghun1");
 	if(tp){
 		ids.clear();
 		for (int i = 0; i < qMin(source->getMaxHp(),source->getHandcardNum()); i++) {
-			int id = room->askForCardChosen(tp,source,"h","xingzhen",false,Card::MethodNone,ids,true);
+			int id = room->askForCardChosen(tp,source,"h","xinghun",false,Card::MethodNone,ids,true);
 			if(id<0) break;
 			ids << id;
 		}
 		room->showCard(source,ids);
-		ids << room->showDrawPile(tp,source->getMaxHp()-ids.length(),"xingzhen",false);
+		ids << room->showDrawPile(tp,source->getMaxHp()-ids.length(),"xinghun",false);
 		foreach(int id, ids){
 			sc = Sanguosha->getCard(id);
 			if(sc->isKindOf("Slash")&&source->isAlive()&&source->canSlash(tp,sc,false)){
@@ -4846,12 +4847,12 @@ void XingzhenCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) c
 	}
 }
 
-class Xingzhen : public ViewAsSkill
+class Xinghun : public ViewAsSkill
 {
 public:
-	Xingzhen() : ViewAsSkill("xingzhen")
+	Xinghun() : ViewAsSkill("xinghun")
 	{
-		expand_pile = "#xingzhen";
+		expand_pile = "#xinghun";
 	}
 
     bool viewFilter(const QList<const Card*> &, const Card*to_select) const
@@ -4862,7 +4863,7 @@ public:
     const Card*viewAs(const QList<const Card*> &cards) const
 	{
 		QString pattern = Sanguosha->getCurrentCardUsePattern();
-        if(pattern=="@@xingzhen"){
+        if(pattern=="@@xinghun"){
 			int n = 0;
 			foreach(const Card*c, cards){
 				if(Self->getPileName(c->getId())==expand_pile)
@@ -4871,19 +4872,19 @@ public:
 					n++;
 			}
 			if(n!=0||cards.isEmpty()) return nullptr;
-			SkillCard*sc = new XingzhenCard;
+			SkillCard*sc = new XinghunCard;
 			sc->setUserString(pattern);
 			sc->addSubcards(cards);
 			return sc;
 		}
-		SkillCard*sc = new XingzhenCard;
+		SkillCard*sc = new XinghunCard;
 		sc->setUserString(pattern);
 		return sc;
 	}
 
     bool isEnabledAtResponse(const Player*player, const QString &pattern) const
     {
-        if(pattern=="@@xingzhen!") return true;
+        if(pattern=="@@xinghun!") return true;
 		if (pattern.startsWith(".") || pattern.startsWith("@")) return false;
         foreach(QString cn, pattern.split("+")){
 			Card*dc = Sanguosha->cloneCard(cn);
@@ -4899,7 +4900,7 @@ public:
 
 	bool isEnabledAtPlay(const Player*player) const
 	{
-		return player->usedTimes("XingzhenCard")<1;
+		return player->usedTimes("XinghunCard")<1;
 	}
 };
 
@@ -4927,12 +4928,12 @@ MobileYanPackage::MobileYanPackage()
     mobileyan_jiangqin->addSkill(new MobileYanJianyi);
     mobileyan_jiangqin->addSkill(new MobileYanShangyi);
 
-    General*yan_shenjiangwei = new General(this, "yan_shenjiangwei", "god", 4,true,false,false,1);
+    General*yan_shenjiangwei = new General(this, "yan_shenjiangwei", "god", 4);
+    yan_shenjiangwei->addSkill(new Xinghun);
     yan_shenjiangwei->addSkill(new Tiantao);
-    yan_shenjiangwei->addSkill(new Xingzhen);
-    yan_shenjiangwei->addSkill(new Shenpei);
-    addMetaObject<ShenpeiCard>();
-    addMetaObject<XingzhenCard>();
+    yan_shenjiangwei->addSkill(new YanShenpei);
+    addMetaObject<YanShenpeiCard>();
+    addMetaObject<XinghunCard>();
 	skills << new Huitian;
 
 

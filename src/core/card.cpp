@@ -362,19 +362,19 @@ bool Card::isGift() const
 
 void Card::setGift(bool flag)
 {
-	if (this->is_gift != flag)
-		this->is_gift = flag;
+	this->is_gift = flag;
 }
 
-bool Card::isDamageCard() const
+bool Card::isDamageCard(bool excludeDT) const
 {
+	if(excludeDT&&isKindOf("DelayedTrick"))
+		return false;
 	return getRealCard()->damage_card;
 }
 
 void Card::setDamageCard(bool flag)
 {
-	if (this->damage_card != flag)
-		this->damage_card = flag;
+	this->damage_card = flag;
 }
 
 bool Card::isSingleTargetCard() const
@@ -386,8 +386,7 @@ bool Card::isSingleTargetCard() const
 
 void Card::setSingleTargetCard(bool flag)
 {
-	if (this->single_target != flag)
-		this->single_target = flag;
+	this->single_target = flag;
 }
 
 bool Card::isZhinangCard() const
@@ -761,8 +760,7 @@ bool Card::isMute() const
 
 void Card::setMute(bool flag)
 {
-	if (mute != flag)
-		this->mute = flag;
+	this->mute = flag;
 }
 
 bool Card::willThrow() const

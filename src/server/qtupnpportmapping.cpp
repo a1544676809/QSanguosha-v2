@@ -319,6 +319,7 @@ void QtUpnpPortMappingSocket::handleRead()
             return;
         }
         state=2;
+        /* fall through */
     case 2:
     case 3:
         ba.resize(1024);

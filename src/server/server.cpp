@@ -17,7 +17,7 @@
 
 using namespace QSanProtocol;
 
-static QLayout *HLay(QWidget *left, QWidget *right)
+QLayout *HLay(QWidget *left, QWidget *right)
 {
 	QHBoxLayout *layout = new QHBoxLayout;
 	layout->addWidget(left);

@@ -94,9 +94,9 @@ void JinXiongzhiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *
 				room->useCard(CardUseStruct(card, source), true);
 			} else {
 				room->setPlayerMark(source, "jinxiongzhi_id-PlayClear", list.first());
-				room->notifyMoveToPile(source, list, "jinxiongzhi", Player::DrawPile, true);
+				room->notifyMoveToPile(source, list, "jinxiongzhi", true);
 				const Card *use_card = room->askForUseCard(source, "@@jinxiongzhi!", "@jinxiongzhi:" + card->objectName());
-				room->notifyMoveToPile(source, list, "jinxiongzhi", Player::DrawPile, false);
+				room->notifyMoveToPile(source, list, "jinxiongzhi", false);
 				if (!use_card) {
 					foreach (ServerPlayer *p, room->getAlivePlayers()) {
 						if (source->canUse(card, p)){
@@ -1228,9 +1228,9 @@ public:
 			if (dis.isEmpty()) return false;
 			QList<int> discard = ListV2I(dis);
 			player->tag["jinyishi_from"] = QVariant::fromValue((ServerPlayer *)move.from);
-			room->notifyMoveToPile(player, discard, objectName(), Player::DiscardPile, true);
+			room->notifyMoveToPile(player, discard, objectName(), true);
 			const Card *card = room->askForUseCard(player, "@@jinyishi", "@jinyishi:" + move.from->objectName(), -1, Card::MethodNone);
-			room->notifyMoveToPile(player, discard, objectName(), Player::DiscardPile, false);
+			room->notifyMoveToPile(player, discard, objectName(), false);
 			player->tag.remove("jinyishi_from");
 			if (!card) return false;
 

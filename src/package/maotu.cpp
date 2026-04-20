@@ -705,9 +705,9 @@ public:
 
         Room *room = player->getRoom();
         QList<int> cards = room->showDrawPile(player, 4, objectName());
-        room->notifyMoveToPile(player, cards, objectName(), Player::PlaceTable, true);
+        room->notifyMoveToPile(player, cards, objectName(), true);
         const Card *c = room->askForUseCard(player, "@@mtweiqie", "@mtweiqie", -1, Card::MethodNone);
-        room->notifyMoveToPile(player, cards, objectName(), Player::PlaceTable, false);
+        room->notifyMoveToPile(player, cards, objectName(), false);
 
         if (c->subcardsLength() > 0) {
             QList<int> subcards = c->getSubcards();

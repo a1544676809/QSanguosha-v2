@@ -53,8 +53,8 @@ QString DamageStruct::getReason() const
 	return reason;
 }
 
-CardEffectStruct::CardEffectStruct()
-	: card(nullptr), offset_card(nullptr), offset_num(1), from(nullptr), to(nullptr), multiple(false),
+CardEffectStruct::CardEffectStruct(ServerPlayer*from,const Card*card, ServerPlayer*to, bool multiple)
+	: card(card), offset_card(nullptr), offset_num(1), from(from), to(to), multiple(multiple),
 	nullified(false), no_respond(false), no_offset(false), extra_effect(0)
 {
 }
@@ -640,7 +640,7 @@ const QList<EventTriplet>*RoomThread::getEventStack() const
 	return &event_stack;
 }
 
-static bool CompareByPriority(TriggerSkill*a, TriggerSkill*b)
+bool CompareByPriority(TriggerSkill*a, TriggerSkill*b)
 {
 	if (a->getDynamicPriority()!=b->getDynamicPriority()) return a->getDynamicPriority()>b->getDynamicPriority();
 	return b->inherits("WeaponSkill")||b->inherits("ArmorSkill")||b->inherits("TreasureSkill")||b->inherits("GameRule");

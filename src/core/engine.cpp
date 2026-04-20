@@ -83,12 +83,12 @@ struct ManualSkill
     QList<const General*> relatedGenerals;
 };
 
-static bool nameLessThan(const ManualSkill*skill1, const ManualSkill*skill2)
+bool nameLessThan(const ManualSkill*skill1, const ManualSkill*skill2)
 {
     return skill1->baseName < skill2->baseName;
 }
 
-static bool translatedNameLessThan(const ManualSkill*skill1, const ManualSkill*skill2)
+bool translatedNameLessThan(const ManualSkill*skill1, const ManualSkill*skill2)
 {
     return skill1->translatedBytes < skill2->translatedBytes;
 }
@@ -1063,7 +1063,7 @@ SkillCard*Engine::cloneSkillCard(const QString &name) const
 #ifndef USE_BUILDBOT
 QString Engine::getVersionNumber() const
 {
-    return "20251231";
+    return "20260420";
 }
 #endif
 
@@ -1448,7 +1448,6 @@ QStringList Engine::getCardNames(const QString &pattern) const
 
 bool Engine::hasCard(const QString &name) const
 {
-    if (name.isEmpty()) return false;
     foreach (int id, getRandomCards()) {
         if (getEngineCard(id)->objectName() == name)
             return true;

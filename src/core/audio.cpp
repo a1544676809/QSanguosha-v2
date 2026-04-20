@@ -99,7 +99,7 @@ void Audio::stop()
     FMOD_System_Update(System);
 }
 
-static QString bgmPlaying;
+QString bgmPlaying;
 
 void Audio::playBGM(const QString &filename)
 {

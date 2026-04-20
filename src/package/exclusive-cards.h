@@ -253,7 +253,20 @@ public:
     int getRange(const Player *player = nullptr) const;
 };
 
+class OLPinliche : public Weapon
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE OLPinliche(Card::Suit suit, int number);
+};
+
+class IfFeileijia : public Treasure
+{
+    Q_OBJECT
+public:
+    Q_INVOKABLE IfFeileijia(Card::Suit suit, int number);
+};
 
 
 

@@ -174,7 +174,8 @@ SOURCES += \
 	src/server/qtupnpportmapping.cpp \
 	src/package/olwenwu.cpp \
 	src/package/yinhu.cpp \
-	src/package/maotu.cpp
+	src/package/maotu.cpp \
+	src/package/dream.cpp
 
 # Android-specific sources
 android {
@@ -322,7 +323,8 @@ HEADERS += \
 	src/package/mobilemougong.h \
 	src/package/olwenwu.h \
 	src/package/yinhu.h \
-	src/package/maotu.h
+	src/package/maotu.h \
+	src/package/dream.h
 
 # Android-specific headers
 android {

@@ -155,7 +155,7 @@ class Gongqiao : public TriggerSkill
 public:
 	Gongqiao() : TriggerSkill("gongqiao")
 	{
-		events << PreHpRecover << ConfirmDamage << CardFinished << CardsMoveOneTime;
+		events << PreHpRecover << ConfirmDamage << CardFinished << CardsMoveOneTime << PreCardUsed;
 		view_as_skill = new GongqiaoVs;
 	}
 	bool triggerable(const ServerPlayer *target) const
@@ -168,8 +168,7 @@ public:
 			RecoverStruct recover = data.value<RecoverStruct>();
 			if(recover.card&&recover.card->isKindOf("BasicCard")&&player->hasSkill(objectName())){
 				foreach (int id, player->getEquipsId()){
-					const Card*c = Sanguosha->getEngineCard(id);
-					if(c->isKindOf("BasicCard")){
+					if(Sanguosha->getEngineCard(id)->isKindOf("BasicCard")){
 						room->sendCompulsoryTriggerLog(player,objectName());
 						recover.recover++;
 						data.setValue(recover);
@@ -194,26 +193,28 @@ public:
 			DamageStruct damage = data.value<DamageStruct>();
 			if(damage.card&&damage.card->isKindOf("BasicCard")&&player->hasSkill(objectName())){
 				foreach (int id, player->getEquipsId()){
-					const Card*c = Sanguosha->getEngineCard(id);
-					if(c->isKindOf("BasicCard")){
+					if(Sanguosha->getEngineCard(id)->isKindOf("BasicCard")){
 						room->sendCompulsoryTriggerLog(player,objectName());
 						player->damageRevises(data,1);
 						break;
 					}
 				}
 			}
-		}else if(event==CardFinished){
+		}else if(event==PreCardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0){
 				player->addMark(use.card->getType()+"gongqiaoUse-Clear");
-				if(player->getMark(use.card->getType()+"gongqiaoUse-Clear")==1&&player->hasSkill(objectName())){
-					foreach (int id, player->getEquipsId()){
-						const Card*c = Sanguosha->getEngineCard(id);
-						if(c->isKindOf("TrickCard")){
-							room->sendCompulsoryTriggerLog(player,objectName());
-							player->drawCards(1,objectName());
-							break;
-						}
+				if(player->getMark(use.card->getType()+"gongqiaoUse-Clear")==1)
+					room->setCardFlag(use.card,"gongqiaoUse");
+			}
+		}else if(event==CardFinished){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->hasFlag("gongqiaoUse")&&player->hasSkill(objectName())){
+				foreach (int id, player->getEquipsId()){
+					if(Sanguosha->getEngineCard(id)->isKindOf("TrickCard")){
+						room->sendCompulsoryTriggerLog(player,objectName());
+						player->drawCards(1,objectName());
+						break;
 					}
 				}
 			}
@@ -352,7 +353,7 @@ void ThQimeiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 			while(source->isAlive()&&ids.length()>0){
 				room->notifyMoveToPile(source,ids,"thqimei");
 				tc = room->askForUseCard(source,"@@thqimei","thqimei1");
-				room->notifyMoveToPile(source,ids,"thqimei",Player::PlaceHand,false);
+				room->notifyMoveToPile(source,ids,"thqimei",false);
 				if(tc) ids.removeOne(tc->getEffectiveId());
 				else break;
 			}

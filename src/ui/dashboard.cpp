@@ -915,17 +915,17 @@ void Dashboard::updateAvatar()
     _m_skillDock->update();
 }
 
-static bool CompareByNumber(const CardItem *a, const CardItem *b)
+bool CompareByNumber(const CardItem *a, const CardItem *b)
 {
     return Card::CompareByNumber(a->getCard(), b->getCard());
 }
 
-static bool CompareBySuit(const CardItem *a, const CardItem *b)
+bool CompareBySuit(const CardItem *a, const CardItem *b)
 {
     return Card::CompareBySuit(a->getCard(), b->getCard());
 }
 
-static bool CompareByType(const CardItem *a, const CardItem *b)
+bool CompareByType(const CardItem *a, const CardItem *b)
 {
     return Card::CompareByType(a->getCard(), b->getCard());
 }

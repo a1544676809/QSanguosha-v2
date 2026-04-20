@@ -468,7 +468,7 @@ public:
     QList<ServerPlayer*> getCardTargets(ServerPlayer*from, const Card*card, QList<ServerPlayer*> except_players = QList<ServerPlayer*>());
     bool canMoveField(const QString&flags = "ej", QList<ServerPlayer*> froms = QList<ServerPlayer*>(),
                       QList<ServerPlayer*> tos = QList<ServerPlayer*>());
-    bool moveField(ServerPlayer*player, const QString&reason, bool optional = false, const QString&flags = "ej",
+    int moveField(ServerPlayer*player, const QString&reason, bool optional = false, const QString&flags = "ej",
                    QList<ServerPlayer*> froms = QList<ServerPlayer*>(), QList<ServerPlayer*> tos = QList<ServerPlayer*>());
     void changeTranslation(ServerPlayer*player, const QString&skill_name, const QString&new_translation, int num = 0);
     void changeTranslation(ServerPlayer*player, const QString&skill_name, int num = 1);
@@ -484,7 +484,8 @@ public:
     void breakCard(QList<int> ids, ServerPlayer*player = nullptr);
     void breakCard(int id, ServerPlayer*player = nullptr);
     void breakCard(const Card*card, ServerPlayer*player = nullptr);
-    void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const QString&reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool visible = true);
+    void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const QString&reason, bool in = true, bool visible = true);
+    void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const QString&reason, Player::Place place, bool in = true, bool visible = true);
     QString ZhizheCardViewAsEquip(const Card*card);
     void notifyWeaponRange(const QString&weapon_name, int range = 1);
 

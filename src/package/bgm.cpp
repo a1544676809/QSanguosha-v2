@@ -853,37 +853,48 @@ class Mouduan : public TriggerSkill
 public:
     Mouduan() : TriggerSkill("mouduan")
     {
-        events << EventPhaseStart << CardsMoveOneTime;
+        events << EventPhaseStart << CardsMoveOneTime << GameStart;
     }
 
     bool triggerable(const ServerPlayer *target) const
     {
-        return target != nullptr;
+        return target&&target->isAlive();
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        ServerPlayer *lvmeng = room->findPlayerBySkillName(objectName());
-
         if (triggerEvent == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            if (move.from == player && player->isAlive() && player->hasSkill(objectName(), true)
-                && player->getMark("@wu") > 0 && player->getHandcardNum() <= 2) {
-                room->broadcastSkillInvoke(objectName());
-                room->sendCompulsoryTriggerLog(player, objectName());
+            if (move.from == player && player->getHandcardNum() <= 2
+                && player->getMark("@wu") > 0 && player->hasSkill(objectName(), true)) {
+                room->sendCompulsoryTriggerLog(player, this);
 
                 player->loseMark("@wu");
                 player->gainMark("@wen");
                 room->handleAcquireDetachSkills(player, "-jiang|-qianxun|yingzi|keji", true);
             }
-        } else if (player->getPhase() == Player::RoundStart && lvmeng && lvmeng->getMark("@wen") > 0
-            && lvmeng->canDiscard(lvmeng, "he") && room->askForCard(lvmeng, "..", "@mouduan", QVariant(), objectName())) {
-            if (lvmeng->getHandcardNum() > 2) {
-                room->broadcastSkillInvoke(objectName());
-                lvmeng->loseMark("@wen");
-                lvmeng->gainMark("@wu");
-                room->handleAcquireDetachSkills(lvmeng, "-yingzi|-keji|jiang|qianxun", true);
-            }
+        } else if (triggerEvent == GameStart){
+			if(player->hasSkill(objectName())){
+				room->sendCompulsoryTriggerLog(player, this);
+				player->gainMark("@wu");
+				room->handleAcquireDetachSkills(player, "jiang|qianxun");
+			}
+        } else if (player->getPhase() == Player::RoundStart) {
+            foreach (ServerPlayer *p, room->getAllPlayers()) {
+				if(p->getMark("@wen")>0&&p->canDiscard(p, "he")&&p->hasSkill(objectName())){
+					if(room->askForCard(p, "..", "@mouduan", data, objectName()+"$-1")){
+						if(p->getMark("@wen")>0){
+							p->loseMark("@wen");
+							p->gainMark("@wu");
+							room->handleAcquireDetachSkills(p, "-yingzi|-keji|jiang|qianxun", true);
+						}else{
+							p->loseMark("@wu");
+							p->gainMark("@wen");
+							room->handleAcquireDetachSkills(p, "-jiang|-qianxun|yingzi|keji", true);
+						}
+					}
+				}
+			}
         }
         return false;
     }
@@ -921,11 +932,16 @@ public:
 			room->sendCompulsoryTriggerLog(player, this);
             player->gainMark("@wu");
             room->handleAcquireDetachSkills(player, "jiang|qianxun");
-        } else if (room->askForCard(owner, "..", "@mouduan", data, objectName())) {
-			room->broadcastSkillInvoke(objectName());
-			owner->loseAllMarks("@wen");
-			owner->gainMark("@wu");
-			room->handleAcquireDetachSkills(owner, "-yingzi|-keji|jiang|qianxun", true);
+        } else if (room->askForCard(owner, "..", "@mouduan", data, objectName()+"$-1")) {
+			if(owner->getMark("@wen")>0){
+				owner->loseAllMarks("@wen");
+				owner->gainMark("@wu");
+				room->handleAcquireDetachSkills(owner, "-yingzi|-keji|jiang|qianxun", true);
+			}else{
+				owner->loseAllMarks("@wu");
+				owner->gainMark("@wen");
+				room->handleAcquireDetachSkills(owner, "-jiang|-qianxun|yingzi|keji", true);
+			}
         }
         return false;
     }
@@ -1721,7 +1737,7 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         if (triggerEvent == Damaged && TriggerSkill::triggerable(player)) {
-            if (player->getMark("@fenyong") == 0 && room->askForSkillInvoke(player, objectName()+"%1")) {
+            if (player->getMark("@fenyong") == 0 && room->askForSkillInvoke(player, objectName()+"$-1")) {
                 room->addPlayerMark(player, "@fenyong");
             }
         } else if (triggerEvent == DamageInflicted && TriggerSkill::triggerable(player)) {
@@ -1735,17 +1751,15 @@ public:
                 return true;
             }
         } else if (triggerEvent == EventPhaseStart && player->getPhase() == Player::Finish) {
-            const TriggerSkill *xuehen_trigger = nullptr;
-            const Skill *xuehen = Sanguosha->getSkill("xuehen");
-            if (xuehen) xuehen_trigger = qobject_cast<const TriggerSkill *>(xuehen);
-            if (!xuehen_trigger) return false;
+            const TriggerSkill *xuehen = qobject_cast<const TriggerSkill *>(Sanguosha->getSkill("xuehen"));
+            if (!xuehen) return false;
 
             QVariant data = QVariant::fromValue(player);
             foreach (ServerPlayer *xiahou, room->getAllPlayers()) {
                 if (TriggerSkill::triggerable(xiahou) && xiahou->getMark("@fenyong") > 0) {
                     room->setPlayerMark(xiahou, "@fenyong", 0);
                     if (xiahou->hasSkill("xuehen"))
-                        xuehen_trigger->trigger(NonTrigger, room, xiahou, data);
+                        xuehen->trigger(NonTrigger, room, xiahou, data);
                 }
             }
         }
@@ -1773,7 +1787,7 @@ public:
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &,ServerPlayer*) const
     {
         if (triggerEvent == Damaged) {
-            if (room->askForSkillInvoke(player, objectName()+"%1"))
+            if (room->askForSkillInvoke(player, objectName()+"$-1"))
                 room->addPlayerMark(player, "@fenyong");
         }
         return false;

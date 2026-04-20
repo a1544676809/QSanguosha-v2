@@ -1279,11 +1279,11 @@ void CsKuijiCard::onEffect(CardEffectStruct &effect) const
 		log.to << effect.to;
 		log.card_str = ListI2S(hand).join("+");
 		room->sendLog(log, effect.from);
-		room->notifyMoveToPile(effect.from, hand, "cskuiji", Player::PlaceHand, true);
+		room->notifyMoveToPile(effect.from, hand, "cskuiji", true);
 	}
 	const Card *c = room->askForUseCard(effect.from, "@@cskuiji", "cskuiji0:" + effect.to->objectName());
 	if (!hand.isEmpty())
-		room->notifyMoveToPile(effect.from, hand, "cskuiji", Player::PlaceHand, false);
+		room->notifyMoveToPile(effect.from, hand, "cskuiji", false);
 	if (!c) return;
 	QList<int> from_ids, to_ids;
 	foreach (int id, c->getSubcards()) {
@@ -3593,7 +3593,7 @@ public:
 					if(player->askForSkillInvoke(objectName()+"$-1",data)){
 						int id = room->askForAG(player,ids,false,objectName());
 						room->obtainCard(player,id);
-						if(player->handCards().contains(id)){
+						if(player->handCards().contains(id)&&Sanguosha->getCard(id)->isAvailable(player)){
 							room->setPlayerFlag(player,"mobileanxianBf"+QString::number(id));
 							room->askForUseCard(player,QString("%1!").arg(id),"mobileanxian0",-1,Card::MethodUse,false);
 							room->setPlayerFlag(player,"-mobileanxianBf"+QString::number(id));
@@ -3731,10 +3731,11 @@ public:
 						}
 						if(dc->subcardsLength()>0){
 							if(player->askForSkillInvoke("shuxing0","0:"+p->objectName(),false)){
+								room->loseHp(player,1,true,p,objectName());
+							}else{
 								room->giveCard(player,p,dc,objectName(),true);
 								player->addMark("shuxingBf"+p->objectName());
-							}else
-								room->loseHp(player,1,true,p,objectName());
+							}
 						}
 						if(player->isDead()) break;
 					}
@@ -3756,15 +3757,6 @@ public:
 mobilePackage::mobilePackage()
 	: Package("mobile")
 {
-	General *mobile_zhouyu = new General(this, "mobile_zhouyu", "wu", 3);
-	mobile_zhouyu->addSkill(new Shouyue);
-	mobile_zhouyu->addSkill(new Dieyin);
-	addMetaObject<DieyinCard>();
-
-	General *mobile_caoxing = new General(this, "mobile_caoxing", "qun", 4);
-	mobile_caoxing->addSkill(new Jinchu);
-	mobile_caoxing->addSkill(new MobileAnxian);
-	addMetaObject<JinchuCard>();
 
 
 
@@ -3905,10 +3897,19 @@ mobilePackage::mobilePackage()
 	mobile_liuhui->addSkill(new ChongchaLimit);
 	addMetaObject<ChongchaCard>();
 
-	General *luyu = new General(this, "luyu", "wei", 3);
-	luyu->addSkill(new Dingfa);
-	luyu->addSkill(new Shuxing);
+	General *mobile_luyu = new General(this, "mobile_luyu", "wei", 3);
+	mobile_luyu->addSkill(new Dingfa);
+	mobile_luyu->addSkill(new Shuxing);
 
+	General *mobile_zhouyu = new General(this, "mobile_zhouyu", "wu", 3);
+	mobile_zhouyu->addSkill(new Shouyue);
+	mobile_zhouyu->addSkill(new Dieyin);
+	addMetaObject<DieyinCard>();
+
+	General *mobile_caoxing = new General(this, "mobile_caoxing", "qun", 4);
+	mobile_caoxing->addSkill(new Jinchu);
+	mobile_caoxing->addSkill(new MobileAnxian);
+	addMetaObject<JinchuCard>();
 
 
 
@@ -17687,7 +17688,7 @@ class Chizhang : public TriggerSkill
 public:
 	Chizhang() : TriggerSkill("chizhang")
 	{
-		events << TargetSpecified << PostCardEffected;
+		events << TargetSpecified << CardOffset << CardAsked << CardOnEffect;
 	}
 	bool triggerable(const ServerPlayer *target) const
 	{
@@ -17697,23 +17698,31 @@ public:
 	{
 		if(event==TargetSpecified){
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->isDamageCard()>0&&use.m_isHandcard&&player->canDiscard("h")){
-				Card*dc = room->askForDiscard(player,objectName(),99,1,true,false,"",".","chizhang$-1");
+			if(use.card->isDamageCard()&&use.m_isHandcard&&player->canDiscard("h")&&player->hasSkill(objectName())){
+				player->tag["chizhangData"] = data;
+				Card*dc = room->askForDiscard(player,objectName(),99,1,true,false,"chizhang0",".","chizhang$-1");
 				if(dc){
 					QStringList colors;
 					foreach (int id, dc->getSubcards())
-						colors << Sanguosha->getCard(id)->getColorString();
-					foreach (ServerPlayer *p, use.to){
+						colors << Sanguosha->getEngineCard(id)->getColorString();
+					foreach (ServerPlayer *p, room->getOtherPlayers(player)){
 						p->tag["chizhangColors"+use.card->toString()] = colors.join(",");
-						room->setPlayerCardLimitation(p,"use,response",colors.join(","),false);
 					}
 				}
 			}
+		}else if(event==CardAsked){
+			QStringList ask = data.toStringList();
+			if(player->tag.contains("chizhangColors"+ask.last())) {
+				player->setFlags("chizhangColors"+ask.last());
+				room->setPlayerCardLimitation(player,"use,response",player->tag["chizhangColors"+ask.last()].toString(),false);
+			}
 		}else{
 			CardEffectStruct effect = data.value<CardEffectStruct>();
-			if(player->tag.contains("chizhangColors"+effect.card->toString())) {
-				room->removePlayerCardLimitation(player,"use,response",player->tag["chizhangColors"+effect.card->toString()].toString());
-				player->tag.remove("chizhangColors"+effect.card->toString());
+			foreach (ServerPlayer *p, room->getAlivePlayers()){
+				if(p->hasFlag("chizhangColors"+effect.card->toString())) {
+					p->setFlags("-chizhangColors"+effect.card->toString());
+					room->removePlayerCardLimitation(player,"use,response",player->tag["chizhangColors"+effect.card->toString()].toString());
+				}
 			}
 		}
 		return false;

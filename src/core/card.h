@@ -153,7 +153,7 @@ public:
     virtual QString getSubtype() const = 0;
     virtual CardType getTypeId() const = 0;
     virtual bool isNDTrick() const;
-    virtual bool isDamageCard() const;
+    virtual bool isDamageCard(bool excludeDT = true) const;
     virtual void setDamageCard(bool flag);
     virtual bool isSingleTargetCard() const;
     virtual void setSingleTargetCard(bool flag);

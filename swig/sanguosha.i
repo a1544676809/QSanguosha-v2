@@ -607,7 +607,7 @@ struct HpLostStruct {
 };
 
 struct CardEffectStruct {
-	CardEffectStruct();
+	CardEffectStruct(ServerPlayer*from = nullptr,const Card*card = nullptr, ServerPlayer*to = nullptr, bool multiple = false);
 
 	const Card*card;
 	
@@ -1026,7 +1026,7 @@ public:
 	QString getDescription() const;
 	bool isGift() const;
 	void setGift(bool flag);
-	bool isDamageCard() const;
+	bool isDamageCard(bool excludeDT = true) const;
 	void setDamageCard(bool flag);
 	bool isSingleTargetCard() const;
 	void setSingleTargetCard(bool flag);
@@ -1659,7 +1659,7 @@ public:
 	QList<ServerPlayer*> getCardTargets(ServerPlayer*from, const Card*card, QList<ServerPlayer*> except_players = QList<ServerPlayer*>());
 	bool canMoveField(const char*flags = "ej", QList<ServerPlayer*> froms = QList<ServerPlayer*>(),
 						QList<ServerPlayer*> tos = QList<ServerPlayer*>());
-	bool moveField(ServerPlayer*player, const char*reason, bool optional = false, const char*flags = "ej", QList<ServerPlayer*> froms = QList<ServerPlayer*>(),
+	int moveField(ServerPlayer*player, const char*reason, bool optional = false, const char*flags = "ej", QList<ServerPlayer*> froms = QList<ServerPlayer*>(),
 					QList<ServerPlayer*> tos = QList<ServerPlayer*>());
 	void changeTranslation(ServerPlayer*player, const char*skill_name, const char*new_translation, int num = 0);
 	void changeTranslation(ServerPlayer*player, const char*skill_name, int num = 1);
@@ -1675,6 +1675,7 @@ public:
 	void breakCard(QList<int> ids, ServerPlayer*player = nullptr);
 	void breakCard(int id, ServerPlayer*player = nullptr);
 	void breakCard(const Card*card, ServerPlayer*player = nullptr);
+    void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const QString&reason, bool in = true, bool visible = true);
 	void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const char*reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool visible = true);
 	QString ZhizheCardViewAsEquip(const Card*card);
 	void notifyWeaponRange(const char*weapon_name, int range = 1);

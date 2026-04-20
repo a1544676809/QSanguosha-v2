@@ -139,17 +139,22 @@ public:
 	
 				DamageStruct damage = data.value<DamageStruct>();
 				LogMessage log;
-				log.type = damage.from ? "#BiejunPrevent1" : "#BiejunPrevent2";
+				log.type = "#BiejunPrevent2";
 				log.from = player;
-				log.to << damage.from;
+				if(damage.from){
+					log.to << damage.from;
+					log.type = "#BiejunPrevent1";
+				}
 				log.arg = QString::number(damage.damage);
 				room->sendLog(log);
 				return true;
 			}
 		}else if (triggerEvent == EventAcquireSkill)
-			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->getPhase()==Player::Play&&!p->hasSkill("biejun-give",true)&&player->hasSkill(objectName(),true)){
-					room->attachSkillToPlayer(p, "biejun-give");
+			if(player->hasSkill(objectName(),true)){
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if (p->getPhase()==Player::Play&&!p->hasSkill("biejun-give",true)){
+						room->attachSkillToPlayer(p, "biejun-give");
+				}
 			}
 		}else if(player->getPhase()==Player::Play){
 			if (triggerEvent == EventPhaseStart) {

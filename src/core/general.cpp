@@ -196,8 +196,8 @@ QString General::getPackage() const
     return ""; // avoid null pointer exception;
 }
 
-static QHash<QString, QString> skill_strs;
-static QHash<QString, QString> general_strs;
+QHash<QString, QString> skill_strs;
+QHash<QString, QString> general_strs;
 
 QString General::getSkillDescription(bool include_name) const
 {

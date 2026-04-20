@@ -2356,7 +2356,7 @@ public:
             if (zongxuan_card.isEmpty())
                 return false;
 
-            room->notifyMoveToPile(player, zongxuan_card, objectName(), Player::DiscardPile, true);
+            room->notifyMoveToPile(player, zongxuan_card, objectName(), true);
 
             try {
                 const Card *c = room->askForUseCard(player, "@@mobilezongxuan", "@mobilezongxuan");
@@ -2372,7 +2372,7 @@ public:
                     log.card_str = ListI2S(subcards).join("+");
                     room->sendLog(log);
 
-                    room->notifyMoveToPile(player, subcards, objectName(), Player::DiscardPile, false);
+                    room->notifyMoveToPile(player, subcards, objectName(), false);
 
                     CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "mobilezongxuan", "");
                     room->moveCardTo(c, nullptr, Player::DrawPile, reason, true, true);
@@ -2381,12 +2381,12 @@ public:
             catch (TriggerEvent triggerEvent) {
                 if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
                     if (!zongxuan_card.isEmpty())
-                        room->notifyMoveToPile(player, zongxuan_card, objectName(), Player::DiscardPile, false);
+                        room->notifyMoveToPile(player, zongxuan_card, objectName(), false);
                 }
                 throw triggerEvent;
             }
             if (!zongxuan_card.isEmpty())
-                room->notifyMoveToPile(player, zongxuan_card, objectName(), Player::DiscardPile, false);
+                room->notifyMoveToPile(player, zongxuan_card, objectName(), false);
         }
         return false;
     }
@@ -2739,14 +2739,14 @@ public:
     int getResidueNum(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark("mobilexianzhen_from-PlayClear") > 0 && to && to->getMark("mobilexianzhen_to-PlayClear") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark("mobilexianzhen_from-PlayClear") > 0 && to && to->getMark("mobilexianzhen_to-PlayClear") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -2780,15 +2780,6 @@ public:
     {
     }
 
-    bool gaoshun(const Player *target) const
-    {
-        foreach (const Player *p, target->getAliveSiblings()) {
-            if (p->hasFlag("CurrentPlayer") && p->hasSkill("mobilejinjiu"))
-                return true;
-        }
-        return false;
-    }
-
     QString limitList(const Player *) const
     {
         return "use";
@@ -2796,8 +2787,10 @@ public:
 
     QString limitPattern(const Player *target) const
     {
-        if (gaoshun(target))
-            return "Analeptic";
+        foreach (const Player *p, target->getAliveSiblings()) {
+            if (p->hasFlag("CurrentPlayer") && p->hasSkill("mobilejinjiu"))
+                return "Analeptic";
+        }
         return "";
     }
 };
@@ -3086,7 +3079,7 @@ public:
             log.from = p;
             log.card_str = ListI2S(draw).join("+");
             room->sendLog(log, p);
-            room->notifyMoveToPile(p, draw, "mobilezongshih_draw", Player::DrawPile, true);
+            room->notifyMoveToPile(p, draw, "mobilezongshih_draw", true);
 
             QList<int> pdlist;
             if (pindian->from_number > pindian->to_number && room->getCardPlace(pindian->to_card->getEffectiveId()) == Player::PlaceTable)
@@ -3100,12 +3093,12 @@ public:
                     pdlist << pindian->to_card->getEffectiveId();
             }
             if (!pdlist.isEmpty())
-                room->notifyMoveToPile(p, pdlist, "mobilezongshih_pindian", Player::PlaceTable, true);
+                room->notifyMoveToPile(p, pdlist, "mobilezongshih_pindian", true);
 
             const Card *c = room->askForUseCard(p, "@@mobilezongshih", "@mobilezongshih", -1, Card::MethodNone);
             room->notifyMoveToPile(p, draw, "mobilezongshih_draw", Player::DrawPile, false);
             if (!pdlist.isEmpty())
-                room->notifyMoveToPile(p, pdlist, "mobilezongshih_pindian", Player::PlaceTable, false);
+                room->notifyMoveToPile(p, pdlist, "mobilezongshih_pindian", false);
             room->returnToTopDrawPile(draw);
             if (!c) continue;
             room->obtainCard(p, c, false);

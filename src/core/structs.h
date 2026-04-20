@@ -49,7 +49,7 @@ struct HpLostStruct {
 };
 
 struct CardEffectStruct {
-    CardEffectStruct();
+    CardEffectStruct(ServerPlayer*from = nullptr,const Card*card = nullptr, ServerPlayer*to = nullptr, bool multiple = false);
 
     const Card*card;
 	

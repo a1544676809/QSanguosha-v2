@@ -381,20 +381,15 @@ bool IronChain::targetFilter(const QList<const Player *> &targets, const Player 
 
 bool IronChain::targetsFeasible(const QList<const Player *> &targets, const Player *Self) const
 {
-    bool rec = (Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY)
-			&& can_recast && getSkillName() != "sangu"; //暂时先这样解决吧
-    foreach (int id, Self->getHandPile()) {
-        if (subcards.contains(id)) {
-            rec = false;
-            break;
-        }
-    }
-	return rec||targets.length()>0;/*
-    if (rec){
-		if(Self->isCardLimited(this, Card::MethodUse)) return targets.isEmpty();
-		return targets.length() <= 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);
+    if(targets.isEmpty()){
+		foreach (int id, Self->getHandPile()) {
+			if (subcards.contains(id))
+				return false;
+		}
+		return can_recast && getSkillName() != "sangu"//暂时先这样解决吧
+		&& Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY;
 	}
-	return targets.length() > 0 && targets.length() <= 2+Sanguosha->correctCardTarget(TargetModSkill::ExtraTarget, Self, this);*/
+	return true;
 }
 
 void IronChain::onUse(Room *room, CardUseStruct &card_use) const
