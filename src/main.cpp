@@ -52,7 +52,7 @@ int main(int argc, char *argv[])
 
 #ifdef Q_OS_LINUX
     QDir dir("lua");
-    if (dir.exists() && (dir.exists("config.lua"))) {
+    if (dir.exists() && dir.exists("config.lua")) {
         // things look good and use current dir
     } else
         QDir::setCurrent(qApp->applicationFilePath().replace("games", "share"));
@@ -69,6 +69,10 @@ int main(int argc, char *argv[])
     qApp->installTranslator(&translator);
 
     Sanguosha = new Engine;
+
+	qApp->setApplicationVersion(Sanguosha->getVersionNumber()); // 设置当前版本号
+	qApp->setApplicationName("QSanguosha");
+
     Config.init();
     qApp->setFont(Config.AppFont);
     BanPair::loadBanPairs();

@@ -27,28 +27,24 @@ void MobileMouZhihengCard::onUse(Room *room, CardUseStruct &card_use) const
 		room->broadcastSkillInvoke("mobilemouzhiheng");
 
 	bool allhand = !card_use.from->isKongcheng();
-	if (allhand) {
-		foreach(int id, card_use.from->handCards()) {
-			if (!subcards.contains(id)) {
-				allhand = false;
-				break;
-			}
+	foreach(int id, card_use.from->handCards()) {
+		if (!subcards.contains(id)) {
+			allhand = false;
+			break;
 		}
 	}
 	if (allhand)
-		room->setCardFlag(this, "mobilemouzhiheng_all_handcard_" + card_use.from->objectName());
+		room->setCardFlag(this, "mobilemouzhiheng_all_handcard");
 	SkillCard::onUse(room, card_use);
 }
 
 void MobileMouZhihengCard::use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
 	int x = subcardsLength();
-	bool all = hasFlag("mobilemouzhiheng_all_handcard_" + source->objectName());
-	if (all)
-		x = x + source->getMark("&mobilemouye") + 1;
+	bool all = hasFlag("mobilemouzhiheng_all_handcard");
+	if (all) x += source->getMark("&mobilemouye") + 1;
 	source->drawCards(x, "mobilemouzhiheng");
-	if (all)
-		source->loseMark("&mobilemouye");
+	if (all) source->loseMark("&mobilemouye");
 }
 
 class MobileMouZhiheng : public ViewAsSkill
@@ -160,7 +156,6 @@ public:
 				if (player->getMark("&mobilemouye") > 0)
 					sendLog(player, false);
 			}
-
 		}
 		if (player->getMark("&mobilemoutongyebubian-Self" + QString::number(phase) + "Clear") > 0) {
 			if (record_equip == equip) {
@@ -170,7 +165,6 @@ public:
 				if (player->getMark("&mobilemouye") > 0)
 					sendLog(player, false);
 			}
-
 		}
 		return false;
 	}
@@ -2529,9 +2523,9 @@ public:
 	{
 		if(from->getPhase() == Player::Play){
 			if(from->getMark("mobilemouyangwei-PlayClear")>0)
-				return 1000;
+				return 999;
 			if(from->getMark(to->objectName()+"mobilemouxianzhenTo-PlayClear")>0)
-				return 1000;
+				return 999;
 		}
 		return 0;
 	}

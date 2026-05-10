@@ -479,14 +479,14 @@ public:
 	int getResidueNum(const Player *from, const Card *, const Player *) const
 	{
 		if (from->hasSkill(objectName()))
-			return 1000;
+			return 999;
 		return 0;
 	}
 
 	int getDistanceLimit(const Player *from, const Card *, const Player *) const
 	{
 		if (from->getMark("tenyearpaoxiao-PlayClear") > 0 && from->hasSkill(objectName()))
-			return 1000;
+			return 999;
 		return 0;
 	}
 };
@@ -2368,7 +2368,7 @@ public:
 	int getDistanceLimit(const Player *from, const Card *, const Player *) const
 	{
 		if (from->getMark("secondtenyearjiangchi_slash-PlayClear") > 0)
-			return 1000;
+			return 999;
 		return 0;
 	}
 };
@@ -3798,14 +3798,14 @@ public:
 	int getResidueNum(const Player *from, const Card *, const Player *to) const
 	{
 		if (from->getMark(xianzhen + "_from-Clear") > 0 && to && to->getMark(xianzhen + "_to-Clear") > 0)
-			return 1000;
+			return 999;
 		return 0;
 	}
 
 	int getDistanceLimit(const Player *from, const Card *, const Player *to) const
 	{
 		if (from->getMark(xianzhen + "_from-Clear") > 0 && to && to->getMark(xianzhen + "_to-Clear") > 0)
-			return 1000;
+			return 999;
 		return 0;
 	}
 private:
@@ -4806,7 +4806,7 @@ public:
 	int getResidueNum(const Player *from, const Card *card, const Player *) const
 	{
 		if (from->getMark("tenyeargongqi_slash_" + card->getSuitString() + "-Clear") > 0)
-			return 1000;
+			return 999;
 		return 0;
 	}
 };

@@ -433,7 +433,7 @@ public:
 	void addToRenPile(int card_id, const char*skill_name = "");
 	void addToRenPile(QList<int> card_ids, const char*skill_name = "");
 	void exchangeFreelyFromPrivatePile(const char*skill_name, const char*pile_name, int upperlimit = 1000, bool include_equip = false);
-	void gainAnExtraTurn(QList<Player::Phase> phases = QList<Player::Phase>());
+    void gainAnExtraTurn(QList<Player::Phase> phases = QList<Player::Phase>(), bool add_turn = true);
 
 	void throwEquipArea(int i);
 	void throwEquipArea(QList<int> list);
@@ -1097,7 +1097,7 @@ public:
 	static bool CompareByNumber(const Card*a, const Card*b);
 	static bool CompareBySuit(const Card*a, const Card*b);
 	static bool CompareByType(const Card*a, const Card*b);
-	static const Card*Parse(const char*str);
+	static Card*Parse(const char*str);
 	static Card*Clone(const Card*card);
 	static QString Suit2String(Suit suit);
 };
@@ -1517,7 +1517,7 @@ public:
 
 	void changePlayerGeneral(ServerPlayer*player, const char*new_general);
 	void changePlayerGeneral2(ServerPlayer*player, const char*new_general);
-	void filterCards(ServerPlayer*player, QList<const Card*> cards, bool refilter);
+	void filterCards(ServerPlayer*player, QList<const Card*> cards, bool refilter, const char*skill_name = "");
 	//const Card*filterCard(ServerPlayer*owner, const Card*card, Player::Place place, bool refilter);
 
 	void acquireSkill(ServerPlayer*player, const Skill*skill, bool open = true, bool getmark = true, bool event_and_log = true);
@@ -1531,6 +1531,7 @@ public:
 	ServerPlayer*findPlayerBySkillName(const char*skill_name, bool include_lose = false) const;
 	ServerPlayer*findPlayerByObjectName(const char*objectName, bool include_dead = false) const;
 	QList<ServerPlayer*> findPlayersBySkillName(const char*skill_name) const;
+    void installEquip(ServerPlayer*player, int eid);
 	void installEquip(ServerPlayer*player, const char*equip_name);
 	void resetAI(ServerPlayer*player);
 	void changeHero(ServerPlayer*player, const char*new_general, bool full_state, bool invokeStart = true, bool isSecondaryHero = false, bool sendLog = true, int start_hp = 0);
@@ -1675,8 +1676,8 @@ public:
 	void breakCard(QList<int> ids, ServerPlayer*player = nullptr);
 	void breakCard(int id, ServerPlayer*player = nullptr);
 	void breakCard(const Card*card, ServerPlayer*player = nullptr);
-    void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const QString&reason, bool in = true, bool visible = true);
-	void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const char*reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool visible = true);
+    void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const char*reason, bool in = true, bool visible = true);
+	void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const char*reason, Player::Place place, bool in = true, bool visible = true);
 	QString ZhizheCardViewAsEquip(const Card*card);
 	void notifyWeaponRange(const char*weapon_name, int range = 1);
 

@@ -25,7 +25,7 @@ void MagatamasBoxItem::setOrientation(Qt::Orientation orientation)
 void MagatamasBoxItem::_updateLayout()
 {
     int xStep = 0, yStep = m_iconSize.height();
-    if (this->m_orientation == Qt::Horizontal) {
+    if (m_orientation == Qt::Horizontal) {
         xStep = m_iconSize.width();
         yStep = 0;
     }
@@ -37,7 +37,7 @@ void MagatamasBoxItem::_updateLayout()
 
     for (int i = 1; i < 6; i++) {
         QSize bgSize;
-        if (this->m_orientation == Qt::Horizontal) {
+        if (m_orientation == Qt::Horizontal) {
             bgSize.setWidth((xStep + 1) * i);
             bgSize.setHeight(m_iconSize.height());
         } else {
@@ -125,7 +125,7 @@ void MagatamasBoxItem::_doHpChangeAnimation(int newHp)
     int width = m_imageArea.width();
     int height = m_imageArea.height();
     int xStep = 0, yStep = height;
-    if (this->m_orientation == Qt::Horizontal) {
+    if (m_orientation == Qt::Horizontal) {
         xStep = width;
         yStep = 0;
     }
@@ -146,6 +146,7 @@ void MagatamasBoxItem::_doHpChangeAnimation(int newHp)
 
         QParallelAnimationGroup *group = new QParallelAnimationGroup;
         group->addAnimation(fade);
+
         fade = new QPropertyAnimation(aniMaga, "scale");
         fade->setEndValue(5);
         fade->setDuration(500);
@@ -164,14 +165,14 @@ void MagatamasBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
     if (m_hp == m_maxHp) imageIndex = 5;
 
     int xStep = 0, yStep = m_iconSize.height();
-    if (this->m_orientation == Qt::Horizontal) {
+    if (m_orientation == Qt::Horizontal) {
         xStep = m_iconSize.width();
         yStep = 0;
     }
 
     if (m_showBackground) {
         QPoint bgImagePos = m_imageArea.topLeft();
-        if (this->m_orientation == Qt::Vertical) {
+        if (m_orientation == Qt::Vertical) {
             painter->save();
             painter->translate(m_iconSize.width(), 0);
             painter->rotate(90);
@@ -179,7 +180,7 @@ void MagatamasBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
         }
         //painter->drawPixmap(0, 0, _bgImages[qMin(m_maxHp, 5)]);
         painter->drawPixmap(bgImagePos,_bgImages[qMin(m_maxHp, 5)]);
-        if (this->m_orientation == Qt::Vertical)
+        if (m_orientation == Qt::Vertical)
             painter->restore();
     }
 
@@ -199,7 +200,7 @@ void MagatamasBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
         painter->drawPixmap(m_imageArea, _icons[imageIndex]);
         QRect rect(xStep-2, yStep, m_imageArea.width()+2, m_imageArea.height());
         rect.translate(m_imageArea.topLeft());
-        if (this->m_orientation == Qt::Horizontal)
+        if (m_orientation == Qt::Horizontal)
             rect.translate(xStep * 0.5, yStep * 0.5);
         G_COMMON_LAYOUT.m_hpFont[imageIndex].paintText(painter, rect, Qt::AlignCenter, QString::number(m_hp));
         rect.translate(xStep, yStep);

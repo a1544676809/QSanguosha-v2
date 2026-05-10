@@ -1569,6 +1569,7 @@ public:
 				existed << p->getGeneralName();
 				existed << p->getGeneral2Name();
 			}
+			existed.remove("");
 			QStringList gs = Sanguosha->getRandomGenerals(3,existed);
 			QString gn = room->askForGeneral(player,gs);
 			gs.clear();

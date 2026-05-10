@@ -129,6 +129,8 @@ Client::Client(QObject*parent, const QString &filename)
 	m_respondingUseFixedTarget = nullptr;
 
 	recorder_eventsave = Config.value("recorder/eventsave").toBool();
+	QString path = QDir::currentPath()+"/record";
+	if(!QDir(path).exists()) QDir().mkpath(path);
 
 	Self = new ClientPlayer(this);
 	Self->setScreenName(Config.UserName);
@@ -234,11 +236,8 @@ void Client::replyToServer(CommandType command, const QVariant &arg)
 
 void Client::handleGameEvent(const QVariant &arg)
 {
-	if(recorder_eventsave){
-		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists()) QDir().mkpath(path);
-		save(path+"/debug.txt");
-	}
+	if(recorder_eventsave)
+		save(QDir::currentPath()+"/record/debug.txt");
 	emit event_received(arg);
 }
 
@@ -436,11 +435,8 @@ void Client::getCards(const QVariant &arg)
 		}
 	}
 	updatePileNum();
-	if(recorder_eventsave){
-		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists()) QDir().mkpath(path);
-		save(path+"/debug.txt");
-	}
+	if(recorder_eventsave)
+		save(QDir::currentPath()+"/record/debug.txt");
 	emit move_cards_got(args[0].toInt(), moves);
 }
 
@@ -715,11 +711,8 @@ void Client::setStatus(Status status)
 		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
 	else
 		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_UNKNOWN);
-	if(recorder_eventsave){
-		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists()) QDir().mkpath(path);
-		save(path+"/debug.txt");
-	}
+	if(recorder_eventsave)
+		save(QDir::currentPath()+"/record/debug.txt");
 	emit status_changed(old_status, status);
 }
 
@@ -1218,7 +1211,7 @@ void Client::setCardFlag(const QVariant &pattern_str)
 		QString flag = pattern[1].toString();
 		card->setFlags(flag);
 		if(flag.contains("-cardTip:")){
-			emit card_tip();
+			emit card_tip(id);
 		}else if(flag.endsWith("visible")){
 			if(flag.startsWith("-")){
 				QList<const Card*> cards;
@@ -1862,11 +1855,8 @@ void Client::onPlayerReplyGuanxing(const QList<int> &up_cards, const QList<int> 
 void Client::log(const QVariant &log_str)
 {
 	QStringList log;
-	if(recorder_eventsave){
-		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists()) QDir().mkpath(path);
-		save(path+"/debug.txt");
-	}
+	if(recorder_eventsave)
+		save(QDir::currentPath()+"/record/debug.txt");
 	if (JsonUtils::tryParse(log_str,log)&&log.size()>8) {
 		if (log.first().contains("#BasaraReveal"))
 			Sanguosha->playSystemAudioEffect("choose-item");

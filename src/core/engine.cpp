@@ -215,7 +215,7 @@ Engine::Engine(bool isManualMode)
 	foreach (Skill*skill, findChildren<Skill*>()) {
 		if(skill->isVisible()) skill->initMediaSource();
 	}
-#endif // ANDROID
+#endif
 
     if (isManualMode) {
         ManualSkillList allSkills;
@@ -224,7 +224,7 @@ Engine::Engine(bool isManualMode)
 
             foreach (const QString &skillName, general->getRelatedSkillNames()) {
                 const Skill*skill = getSkill(skillName);
-                if (skill != nullptr && skill->isVisible())
+                if (skill && skill->isVisible())
                     allSkills.insert(skill, general);
             }
         }
@@ -245,7 +245,7 @@ Engine::Engine(bool isManualMode)
             i = j;
         }
 
-        static QDir dir("manual");
+        QDir dir("manual");
         if (!dir.exists())
             QDir::current().mkdir("manual");
 
@@ -1455,17 +1455,21 @@ bool Engine::hasCard(const QString &name) const
     return false;
 }
 
+QHash<QString, QStringList> NameWiths;
+
 bool Engine::sameNameWith(const QString &name1, const QString &name2) const
 {
-    if(name1.contains(name2)||name2.contains(name1))
-		return true;
-    if(name1.contains("_")&&name2.contains(name1.split("_").last()))
-		return true;
-    if(name2.contains("_")&&name1.contains(name2.split("_").last()))
-		return true;
-	return false;
-	//return name1.contains(name2)||name2.contains(name1)
-	//||name1.contains(name2.split("_").last())||name2.contains(name1.split("_").last());
+    if(NameWiths[name1].isEmpty()){
+		QString gn = name1;
+		if(gn.contains("_")) gn = name1.split("_").last();
+		foreach (QString gn2, generals.keys()) {
+			QString _gn2 = gn2;
+			if(gn2.contains("_")) _gn2 = gn2.split("_").last();
+			if(gn.endsWith(_gn2)||_gn2.endsWith(gn))
+				NameWiths[name1] << gn2;
+		}
+	}
+	return NameWiths[name1].contains(name2);
 }
 
 QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, const QString &kingdom) const
@@ -1528,6 +1532,10 @@ QList<int> Engine::getRandomCards(bool derivative) const
 			if(Config.GameMode == "02_1v1")
                 list << card->getId();
 		}else{
+			if(pn == "HulaoPass"&&Config.GameMode == "04_1v3"){
+                list << card->getId();
+				continue;
+			}
 			if(ServerInfo.BanPackages.contains(pn)) continue;
 			if(Config.GameMode == "06_3v3"){
 				if(!Config.value("3v3/UsingExtension").toBool() && !pn.startsWith("standard_")) continue;

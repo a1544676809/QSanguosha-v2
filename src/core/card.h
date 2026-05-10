@@ -206,7 +206,7 @@ public:
     static QString Suit2String(Suit suit);
     static const int S_UNKNOWN_CARD_ID;
 
-    static const Card *Parse(const QString &str);
+    static Card *Parse(const QString &str);
     virtual QString toString(bool hidden = false) const;
 
     mutable QVariantMap tag;

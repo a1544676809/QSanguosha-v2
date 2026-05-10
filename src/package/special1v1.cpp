@@ -56,17 +56,14 @@ void XiechanCard::use(Room *room, ServerPlayer *xuchu, QList<ServerPlayer *> &ta
     //room->doLightbox("$XiechanAnimate");
     room->doSuperLightbox(xuchu, "xiechan");
 
-    bool success = xuchu->pindian(targets.first(), "xiechan", nullptr);
-    Duel *duel = new Duel(Card::NoSuit, 0);
-    duel->setSkillName("_xiechan");
-    ServerPlayer *from = nullptr, *to = nullptr;
-    if (success) {
+    ServerPlayer *from = targets.first(), *to = xuchu;
+    if (xuchu->pindian(targets.first(), "xiechan", nullptr)) {
         from = xuchu;
         to = targets.first();
-    } else {
-        from = targets.first();
-        to = xuchu;
     }
+    Duel *duel = new Duel(Card::NoSuit, 0);
+    duel->setSkillName("_xiechan");
+	duel->deleteLater();
     if (!from->isLocked(duel) && !from->isProhibited(to, duel))
         room->useCard(CardUseStruct(duel, from, to));
 }
@@ -178,15 +175,13 @@ public:
             return false;
         Drowning *drowning = new Drowning(Card::NoSuit, 0);
         drowning->setSkillName("_huwei");
-        if (!drowning->isAvailable(player) || player->isProhibited(opponent, drowning)) {
-            delete drowning;
+		drowning->deleteLater();
+        if (!drowning->isAvailable(player) || player->isProhibited(opponent, drowning))
             return false;
-        }
         if (room->askForSkillInvoke(player, objectName())){
             player->peiyin(this);
 			room->useCard(CardUseStruct(drowning, player, opponent));
-		}else
-            delete drowning;
+		}
         return false;
     }
 };
@@ -378,51 +373,34 @@ class Manyi : public TriggerSkill
 public:
     Manyi() : TriggerSkill("manyi")
     {
-        events << Debut;
+        events << Debut << CardEffected;
     }
 
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+    bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
     {
-        ServerPlayer *opponent = player->getNext();
-        if (!opponent->isAlive())
-            return false;
-        SavageAssault *savage_assault = new SavageAssault(Card::NoSuit, 0);
-        savage_assault->setSkillName("_manyi");
-        if (!savage_assault->isAvailable(player)) {
-            delete savage_assault;
-            return false;
-        }
-        if (room->askForSkillInvoke(player, objectName()))
-            room->useCard(CardUseStruct(savage_assault, player, QList<ServerPlayer *>()));
+        if(event==CardEffected){
+			CardEffectStruct effect = data.value<CardEffectStruct>();
+			if (effect.card->isKindOf("SavageAssault")) {
+				room->broadcastSkillInvoke(player->isFemale() ? "juxiang" : "huoshou");
+	
+				LogMessage log;
+				log.type = "#SkillNullify";
+				log.from = player;
+				log.arg = objectName();
+				log.arg2 = "savage_assault";
+				room->sendLog(log);
+	
+				return true;
+			}
+		}else{
+			if (!player->getNext()->isAlive()) return false;
+			SavageAssault *savage_assault = new SavageAssault(Card::NoSuit, 0);
+			savage_assault->setSkillName("_manyi");
+			savage_assault->deleteLater();
+			if (savage_assault->isAvailable(player)&&room->askForSkillInvoke(player, objectName()))
+				room->useCard(CardUseStruct(savage_assault, player, QList<ServerPlayer *>()));
+		}
         return false;
-    }
-};
-
-class ManyiAvoid : public TriggerSkill
-{
-public:
-    ManyiAvoid() : TriggerSkill("#manyi-avoid")
-    {
-        events << CardEffected;
-    }
-
-    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
-    {
-        if (!player->hasSkill("manyi")) return false;
-        CardEffectStruct effect = data.value<CardEffectStruct>();
-        if (effect.card->isKindOf("SavageAssault")) {
-            room->broadcastSkillInvoke(player->isFemale() ? "juxiang" : "huoshou");
-
-            LogMessage log;
-            log.type = "#SkillNullify";
-            log.from = player;
-            log.arg = "manyi";
-            log.arg2 = "savage_assault";
-            room->sendLog(log);
-
-            return true;
-        } else
-            return false;
     }
 };
 
@@ -1113,9 +1091,7 @@ Special1v1Package::Special1v1Package()
 
     General *kof_menghuo = new General(this, "kof_menghuo", "shu");
     kof_menghuo->addSkill(new Manyi);
-    kof_menghuo->addSkill(new ManyiAvoid);
     kof_menghuo->addSkill("zaiqi");
-    related_skills.insertMulti("manyi", "#manyi-avoid");
 
     General *kof_zhurong = new General(this, "kof_zhurong", "shu", 4, false);
     kof_zhurong->addSkill("manyi");

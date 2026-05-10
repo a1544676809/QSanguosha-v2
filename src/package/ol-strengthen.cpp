@@ -5875,7 +5875,98 @@ public:
 	}
 };
 
+class OLJieZhenjun : public TriggerSkill
+{
+public:
+	OLJieZhenjun() : TriggerSkill("oljiezhenjun")
+	{
+		events << EventPhaseStart;
+	}
+	bool triggerable(const ServerPlayer *target) const
+	{
+		return target&&target->isAlive();
+	}
 
+    bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+	{
+		if (player->getPhase()==Player::Start) {
+			if (player->hasSkill(objectName())) {
+				QList<ServerPlayer *>tps;
+				foreach (ServerPlayer *p, room->getAlivePlayers()) {
+					if(player->canDiscard(p,"he")) tps << p;
+				}
+				ServerPlayer*tp = room->askForPlayerChosen(player,tps,objectName()+"$-1","oljiezhenjun0",true,true);
+				if(tp){
+					QList<int>ids;
+					int x = qMax(1,tp->getHandcardNum()-tp->getHp());
+					for (int i = 0; i < x; i++) {
+						int id = room->askForCardChosen(player,tp,"he",objectName(),true,Card::MethodDiscard,ids);
+						if(id>-1) ids << id;
+						else break;
+					}
+					room->throwCard(ids,objectName(),tp,player);
+					x = 0;
+					foreach (int id, ids) {
+						if(Sanguosha->getEngineCard(id)->getTypeId()!=3)
+							x++;
+					}
+					if(x>0){
+						if(player->canDiscard("he")&&room->askForChoice(player,objectName(),QString("1=%1+2=%1"),QVariant::fromValue(tp)).contains("1=")){
+							room->askForDiscard(player,objectName(),x,x,false,true);
+						}else
+							room->addPlayerMark(tp,"&oljiezhenjun-Clear",x);
+					}
+				}
+			}
+		}else if(player->getPhase()==Player::Finish){
+			foreach (ServerPlayer *p, room->getAllPlayers()) {
+				int n = p->getMark("&oljiezhenjun-Clear");
+				if(n>0) p->drawCards(n,objectName());
+			}
+		}
+		return false;
+	}
+};
+
+class OLJieYizhong : public TriggerSkill
+{
+public:
+	OLJieYizhong() : TriggerSkill("oljieyizhong")
+	{
+		events << TargetSpecified;
+		frequency = Compulsory;
+	}
+	bool triggerable(const ServerPlayer *target) const
+	{
+		return target&&target->isAlive();
+	}
+
+	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+	{
+		if(triggerEvent == TargetSpecified){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->isKindOf("Slash")&&use.card->isBlack()){
+				if(player->hasSkill(objectName())){
+					foreach (ServerPlayer *p, use.to) {
+						if(p->getHandcardNum()<=player->getHandcardNum()){
+							room->sendCompulsoryTriggerLog(player,this);
+							use.no_respond_list << "_ALL_TARGETS";
+							break;
+						}
+					}
+				}
+				foreach (ServerPlayer *p, use.to) {
+					if(p->getHp()<=player->getHp()&&p->hasSkill(objectName())){
+						room->sendCompulsoryTriggerLog(p,this);
+						use.nullified_list << "_ALL_TARGETS";
+					}
+				}
+				data.setValue(use);
+			}
+		}
+		return false;
+	}
+};
 
 
 
@@ -6173,6 +6264,21 @@ OLStYJ2011Package::OLStYJ2011Package()
 	oljie_wuguotai->addSkill(new OLGanlu);
 	oljie_wuguotai->addSkill(new OLBuyi);
 	addMetaObject<OLGanluCard>();
+
+	General *oljie_yujin = new General(this, "oljie_yujin", "wei", 4);
+	oljie_yujin->addSkill(new OLJieZhenjun);
+	oljie_yujin->addSkill(new OLJieYizhong);
+
+
+
+
+
+
+
+
+
+
+
 
 }
 ADD_PACKAGE(OLStYJ2011)

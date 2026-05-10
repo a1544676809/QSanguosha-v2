@@ -625,14 +625,14 @@ public:
     int getResidueNum(const Player *from, const Card *card, const Player *to) const
     {
         if (card->isKindOf("Slash")&&to&&from->getMark(to->objectName()+"xianzhen-Clear") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (to&&from->getMark(to->objectName()+"xianzhen-Clear")>0)
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -1258,20 +1258,15 @@ OLSanyaoCard::OLSanyaoCard()
 bool OLSanyaoCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
 {
     if (!targets.isEmpty()) return false;
-    QList<const Player *> players = Self->getAliveSiblings();
-    players << Self;
-    QString choice = Self->tag["olsanyao"].toString();
-    int max = -1000;
-    if (choice == "hp") {
-        foreach (const Player *p, players) {
-            if (max < p->getHp())
-                max = p->getHp();
+    int max = 0;
+    if (user_string == "hp") {
+        foreach (const Player *p, Self->getAliveSiblings(true)) {
+            if (max < p->getHp()) max = p->getHp();
         }
         return to_select->getHp() == max;
-    } else if (choice == "hand") {
-        foreach (const Player *p, players) {
-            if (max < p->getHandcardNum())
-                max = p->getHandcardNum();
+    } else if (user_string == "hand") {
+        foreach (const Player *p, Self->getAliveSiblings(true)) {
+            if (max < p->getHandcardNum()) max = p->getHandcardNum();
         }
         return to_select->getHandcardNum() == max;
     }
@@ -1281,10 +1276,7 @@ bool OLSanyaoCard::targetFilter(const QList<const Player *> &targets, const Play
 void OLSanyaoCard::onEffect(CardEffectStruct &effect) const
 {
     Room *room = effect.from->getRoom();
-    if (user_string == "hp")
-        room->addPlayerMark(effect.from, "olsanyao_hp-PlayClear");
-    else if (user_string == "hand")
-        room->addPlayerMark(effect.from, "olsanyao_hand-PlayClear");
+    room->addPlayerMark(effect.from, "olsanyao_tiansuan_remove_"+user_string+"-PlayClear");
     room->damage(DamageStruct("olsanyao", effect.from, effect.to));
 }
 
@@ -1303,16 +1295,15 @@ public:
 
     bool isEnabledAtPlay(const Player *player) const
     {
-        return player->canDiscard(player, "he") &&
-                (player->getMark("olsanyao_hp-PlayClear") <= 0 || player->getMark("olsanyao_hand-PlayClear") <= 0);
+        return player->canDiscard(player, "he")
+		&& (player->getMark("olsanyao_tiansuan_remove_hp-PlayClear") <= 0 || player->getMark("olsanyao_tiansuan_remove_hand-PlayClear") <= 0);
     }
 
     const Card *viewAs(const Card *originalcard) const
     {
-        QString choice = Self->tag["olsanyao"].toString();
         OLSanyaoCard *first = new OLSanyaoCard;
         first->addSubcard(originalcard);
-        first->setUserString(choice);
+        first->setUserString(Self->tag["olsanyao"].toString());
         return first;
     }
 };

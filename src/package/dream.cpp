@@ -129,15 +129,17 @@ public:
 			return 999;
 		int n = 0;
 		if(card->isKindOf("Slash")){
-            if(from->getMark(to->objectName()+"ifmishouBfto-SelfClear")>0)
+            if(to&&from->getMark(to->objectName()+"ifmishouBfto-SelfClear")>0)
 				return 999;
 			n += from->getMark("ifxiechangUp");
 		}
 		return n;
 	}
 
-	int getDistanceLimit(const Player*,const Card*,const Player*) const
+	int getDistanceLimit(const Player*,const Card*card,const Player*) const
 	{
+		if(card->getSkillName()=="ifshenfeng")
+			return 999;
 		return 0;
 	}
 
@@ -171,7 +173,7 @@ void IfDianbianCard::use(Room*room,ServerPlayer*source,QList<ServerPlayer*>&) co
 class IfDianbianvs : public ZeroCardViewAsSkill
 {
 public:
-	IfDianbianvs(): ZeroCardViewAsSkill("zouyi")
+	IfDianbianvs(): ZeroCardViewAsSkill("ifdianbian")
 	{
 	}
 	const Card*viewAs() const
@@ -217,7 +219,7 @@ public:
 			}
 		}else if(event==Death){
 			DeathStruct death = data.value<DeathStruct>();
-            if(death.hplost->to)
+            if(death.hplost&&death.hplost->to)
 				room->setPlayerMark(player,"ifdianbianCan",1);
 			else
 				room->setPlayerMark(player,"ifdianbianCan",0);
@@ -426,7 +428,8 @@ public:
 				judge.reason = objectName();
 				judge.who = use.from;
 				judge.pattern = ".|.|0~8";
-				judge.negative = false;
+				judge.good = false;
+				judge.negative = true;
 				room->judge(judge);
 				if(judge.isBad()){
 					use.nullified_list << "_ALL_TARGETS";
@@ -467,7 +470,7 @@ public:
 		}else
 			pattern = Self->property("ifyinglveCn").toString();
 		Card*sc = Sanguosha->cloneCard(pattern);
-		sc->setSkillName(objectName());
+		sc->setSkillName("_"+objectName());
 		sc->addSubcard(originalCard);
 		return sc;
 	}
@@ -517,8 +520,7 @@ public:
 					player->drawCards(1,objectName());
 					if(tp->isAlive()&&tp->getHandcardNum()>0){
 						QString cn = "fire_slash";
-						if(use.card->objectName()==cn)
-							cn = "fire_attack";
+						if(use.card->objectName()==cn) cn = "fire_attack";
 						room->setPlayerProperty(tp,"ifyinglveCn",cn);
 						room->askForUseCard(tp,"@@ifyinglve","ifyinglve2:"+cn);
 					}
@@ -540,10 +542,6 @@ public:
 	{
 		return target&&target->isAlive();
 	}
-	QDialog*getDialog() const
-	{
-		return JuguanDialog::getInstance(objectName(),"fire_slash,fire_attack");
-	}
 
 	bool trigger(TriggerEvent event,Room*room,ServerPlayer*player,QVariant&data) const
 	{
@@ -552,7 +550,9 @@ public:
 			if(use.card->isDamageCard()&&use.to.length()==1){
 				foreach(ServerPlayer*p,room->getAllPlayers()){
                     if(p->hasFlag("CurrentPlayer")&&p->hasSkill(objectName())&&p->canDiscard("he")){
+						p->tag["ifbiheData"] = data;
 						Card*dc = room->askForDiscard(p,objectName(),2,2,true,true,"ifbihe0:"+use.card->objectName(),".",objectName());
+						if(dc==nullptr) continue;
 						if(dc->isBlack())
 							use.no_respond_list << "_ALL_TARGETS";
 						else if(dc->isRed()){
@@ -987,13 +987,14 @@ public:
 				}
 				if(player->isAlive()){
                     QList<int>ids = room->showDrawPile(player,player->aliveCount(),objectName());
-					room->getThread()->delay();
 					int n = 0;
 					foreach(int id,ids){
 						Card*c = Sanguosha->getCard(id);
 						if(c->isRed()) n++;
 						else if(c->isBlack()) n--;
 					}
+					room->getThread()->delay();
+					room->throwCard(ids,objectName(),nullptr);
 					if(n>0){
 						ServerPlayer*tp = room->askForPlayerChosen(player,tps,"ifmingduan1","ifmingduan1");
 						if(tp){
@@ -1052,14 +1053,14 @@ const Card*IfSixiangCard::validateInResponse(ServerPlayer*player) const
 		foreach(QString cn,user_string.split("+")){
 			if(c->sameNameWith(cn)) can = true;
 		}
-		if(player->isLocked(c))
-			can = false;
+		if(player->isLocked(c)) can = false;
 		if(can&&player->getMark(c->getType()+"ifsixiangBan-Clear")<1)
 			ids << id;
 		else
 			ids2 << id;
 		if(ids.length()+ids2.length()>2) break;
 	}
+	room->setPlayerFlag(player,"ifsixiangFailed");
 	room->fillAG(ids+ids2,player,ids2);
 	int id = room->askForAG(player,ids,true,"ifsixiang");
 	room->clearAG(player);
@@ -1094,31 +1095,7 @@ const Card*IfSixiangCard::validate(CardUseStruct&use) const
 		}
 		return nullptr;
 	}
-	foreach(int id,room->getDrawPile()){
-		Card*c = Sanguosha->getCard(id);
-		bool can = false;
-		foreach(QString cn,user_string.split("+")){
-			if(c->sameNameWith(cn)) can = true;
-		}
-		foreach(ServerPlayer*p,use.to){
-			if(use.from->canUse(c,p)) continue;
-			can = false;
-		}
-		if(can&&use.from->getMark(c->getType()+"ifsixiangBan-Clear")<1)
-			ids << id;
-		else
-			ids2 << id;
-		if(ids.length()+ids2.length()>2) break;
-	}
-	room->fillAG(ids+ids2,use.from,ids2);
-	int id = room->askForAG(use.from,ids,true,"ifsixiang");
-	room->clearAG(use.from);
-	if(id>=0){
-		Card*c = Sanguosha->getCard(id);
-		room->addPlayerMark(use.from,c->getType()+"ifsixiangBan-Clear");
-		return c;
-	}
-	return nullptr;
+	return validateInResponse(use.from);
 }
 
 class IfSixiangvs : public ZeroCardViewAsSkill
@@ -1147,7 +1124,7 @@ public:
 			has = p->isDead();
 			if(has) break;
 		}
-		if(!has) return false;
+		if(!has||player->hasFlag("ifsixiangFailed")) return false;
 		foreach(QString cn,pattern.split("+")){
 			Card*dc = Sanguosha->cloneCard(cn);
 			if(dc){
@@ -1224,20 +1201,7 @@ const Card*IfJizhiCard::validateInResponse(ServerPlayer*player) const
 
 const Card*IfJizhiCard::validate(CardUseStruct&use) const
 {
-	QList<ServerPlayer*>tps;
-	Room*room = use.from->getRoom();
-	foreach(ServerPlayer*p,room->getOtherPlayers(use.from)){
-		if(p->hasLordSkill("ifjizhi")&&p->getMark("ifjizhiBan-Clear")<1)
-			tps << p;
-	}
-	ServerPlayer*tp = room->askForPlayerChosen(use.from,tps,"ifjizhi","ifjizhi0");
-	if(tp){
-        room->addPlayerMark(tp,"ifjizhiBan-Clear");
-		use.from->skillInvoked("ifjizhi",-1,tp);
-		tp->drawCards(1,"ifjizhi");
-		return room->askForCard(tp,"slash","ifjizhi1:"+use.from->objectName(),QVariant::fromValue(use.from),Card::MethodResponse,use.from);
-	}
-	return nullptr;
+	return validateInResponse(use.from);
 }
 
 class IfJizhivs : public ZeroCardViewAsSkill
@@ -1319,7 +1283,7 @@ public:
 		if(event==DamageDone){
 			DamageStruct damage = data.value<DamageStruct>();
             if(damage.card&&damage.card->getSkillNames().contains(objectName()))
-				player->tag["ifhantianDone"] = 1;
+				player->tag["ifhantianDone"] = true;
 		}else if(event==EventPhaseChanging){
 			if(data.value<PhaseChangeStruct>().to==Player::NotActive){
 				foreach(ServerPlayer*p,room->getAlivePlayers()){
@@ -1339,9 +1303,9 @@ public:
 				tp = use.from;
 			}else
 				if(tp==player) return false;
-			if(player->askForSkillInvoke(objectName(),data)){
+			if(player->hasSkill(objectName())&&player->askForSkillInvoke(objectName(),data)){
 				player->addMark("ifhantianUse-Clear");
-				player->tag["ifhantianDone"] = 0;
+				player->tag["ifhantianDone"] = false;
 				CardEffectStruct effect;
 				Card*dc = Sanguosha->cloneCard("lightning");
 				dc->setSkillName(objectName());
@@ -1349,7 +1313,7 @@ public:
 				effect.card = dc;
 				effect.to = player;
 				dc->onEffect(effect);
-				if(player->tag["ifhantianDone"].toInt()>0||player->isDead()||tp->isDead()) return false;
+				if(player->tag["ifhantianDone"].toBool()||player->isDead()||tp->isDead()) return false;
 				for(int i = 0; i < 2; i++){
 					QList<ServerPlayer*>tps;
 					if(player->canDiscard("he")) tps << player;
@@ -1590,7 +1554,7 @@ public:
 			if(use.card->getTypeId()>0&&player->hasTurn()){
 				if(use.card->isKindOf("Slash")&&use.to.length()==1
 				&&use.to.last()!=player &&player->hasSkill(objectName())
-				&&player->getMark("ifjianxiaoTo"+use.to.last()->objectName())>0
+				&&player->getMark(use.to.last()->objectName()+"ifjianxiaoTo-Clear")>0
 				&&player->askForSkillInvoke(objectName(),data)){
 					room->setCardFlag(use.card,"ifjianxiaoBf");
 				}
@@ -1599,7 +1563,7 @@ public:
 						player->setMark(m,0);
 				}
 				foreach(ServerPlayer*p,use.to){
-					player->addMark("ifjianxiaoTo"+p->objectName());
+					player->addMark(p->objectName()+"ifjianxiaoTo-Clear");
 				}
 			}
 		}else{
@@ -1678,6 +1642,7 @@ public:
 				player->addMark(cn+"ifbashiUse-Clear");
 				if(player->getMark(cn+"ifbashiUse-Clear")==1&&player->hasSkill(objectName())){
 					room->sendCompulsoryTriggerLog(player,this);
+					use.m_addHistory = false;
 					use.to.clear();
 					foreach(ServerPlayer*p,room->getOtherPlayers(player)){
 						if(player->isProhibited(p,use.card)) continue;
@@ -1685,22 +1650,24 @@ public:
 						use.to << p;
 					}
 					QStringList suits;
+					suits << "spade" << "club" << "diamond" << "heart" << "no_suit";
 					foreach(ServerPlayer*p,use.to){
 						if(p->isDead()) continue;
 						QStringList choices;
 						choices << "1";
 						foreach(const Card*h,p->getHandcards()){
-							if(suits.contains("^"+h->getSuitString())||player->isJilei(h)) continue;
-							choices << "2";
-							break;
+							if(suits.contains(h->getSuitString())&&p->canDiscard(h->getId())){
+								choices << "2";
+								break;
+							}
 						}
-						if(p->getCardCount()>0) choices << "3="+player->objectName();
+						if(p->getCardCount()>1&&player->isAlive()) choices << "3="+player->objectName();
 						cn = room->askForChoice(p,objectName(),choices.join("+"),data);
 						if(cn=="1"){
 							use.no_respond_list << p->objectName();
 						}else if(cn=="2"){
-							Card*dc = room->askForDiscard(p,objectName(),1,1,false,false,"",".|"+suits.join("+"));
-							if(dc) suits.append("^"+dc->getSuitString());
+							Card*dc = room->askForDiscard(p,objectName(),1,1,false,false,"",".|"+suits.join(","));
+							if(dc) suits.removeOne(dc->getSuitString());
 						}else{
 							Card*dc = dummyCard();
 							for(int i = 0; i < 2; i++){
@@ -1711,7 +1678,6 @@ public:
 							player->obtainCard(dc,false);
 							player->drawCards(1,objectName());
 						}
-						if(player->isDead()) break;
 					}
 					data.setValue(use);
 				}
@@ -1905,7 +1871,7 @@ public:
 			if(use.card->isBlack()&&use.card->getTypeId()>0&&player->hasSkill(objectName())){
 				foreach(ServerPlayer*p,use.to){
 					if(p!=player&&player->isAlive()&&p->isAlive()
-					&&player->getMark(p->objectName()+"iftianweiBan_lun")<1){
+					&&player->getMark(p->objectName()+"iftianweiBan_lun")<2){
 						int n = 0;
 						QStringList choices;
 						foreach(const Skill*s,p->getVisibleSkillList()){
@@ -1934,8 +1900,8 @@ public:
 			}
 		}else if(event==Damage){
 			DamageStruct damage = data.value<DamageStruct>();
-			if(damage.reason==objectName()&&damage.damage>1)
-				player->addMark(damage.to->objectName()+"iftianweiBan_lun");
+			if(damage.reason==objectName())
+				player->addMark(damage.to->objectName()+"iftianweiBan_lun",damage.damage);
 		}else{
 			foreach(QString m,player->getMarkNames()){
 				if(m.contains("iftianweiBanSkill_")){
@@ -1976,7 +1942,7 @@ class IfXiongzheng : public TriggerSkill
 public:
 	IfXiongzheng(): TriggerSkill("ifxiongzheng")
 	{
-		events << RoundStart << CardFinished << Damaged << PreCardUsed;
+		events << RoundStart << CardFinished << Damaged;
 		view_as_skill = new IfXiongzhengvs;
 	}
 	bool triggerable(const ServerPlayer*target) const
@@ -1996,15 +1962,10 @@ public:
 						}else{
 							room->setPlayerProperty(p,"ifxiongzhengSlash",player->objectName());
 							room->askForUseCard(p,"@@ifxiongzheng","ifxiongzheng1:"+player->objectName());
-							room->setPlayerProperty(p,"ifxiongzhengSlash","");
 						}
 					}
 				}
 			}
-		}else if(event==PreCardUsed){
-			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->getSkillNames().contains(objectName()))
-				room->setPlayerProperty(player,"ifxiongzhengSlash","");
 		}else if(player->hasSkill(objectName())){
 			QList<ServerPlayer*>tps;
 			foreach(ServerPlayer*p,room->getOtherPlayers(player)){
@@ -2154,12 +2115,16 @@ public:
 				Card*c = Sanguosha->getCard(id);
 				QList<ServerPlayer*>tps;
 				foreach(ServerPlayer*q,room->getOtherPlayers(player)){
-					if(q->isChained()!=player->isChained()||p->isProhibited(q,c)) continue;
-					if(c->isKindOf("EquipCard")){
-						if(q->getEquip(((const EquipCard*)c->getRealCard())->location())) continue;
+					if(q->isChained()!=player->isChained()) continue;
+					if(room->getCardPlace(id)!=Player::PlaceHand){
+						if(p->isProhibited(q,c)) continue;
+						if(c->isKindOf("EquipCard")){
+							if(q->getEquip(((const EquipCard*)c->getRealCard())->location())) continue;
+						}
 					}
 					tps << q;
 				}
+				p->setMark("ifpiniId",id);
 				ServerPlayer*tp = room->askForPlayerChosen(p,tps,objectName(),"ifpini0");
 				if(tp){
 					room->doAnimate(1,p->objectName(),tp->objectName());
@@ -2237,7 +2202,7 @@ public:
 			}
 		}else{
 			CardUseStruct use = data.value<CardUseStruct>();
-			if(use.card->hasFlag("ifmoranBf")){
+			if(use.card->hasFlag("ifmoranBf")&&use.card->hasFlag("DamageDone")){
 				foreach(ServerPlayer*p,room->getAllPlayers()){
 					if(use.card->hasFlag("ifmoranBfFrom"+p->objectName()))
 						p->drawCards(2,objectName());

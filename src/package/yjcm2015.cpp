@@ -1812,9 +1812,7 @@ public:
 
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
-        if (from->getMark("&newmingjian") > 0)
-            return from->getMark("&newmingjian");
-        return 0;
+        return from->getMark("&newmingjian");
     }
 };
 

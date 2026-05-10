@@ -104,7 +104,7 @@ void CardContainer::clear()
 {
     foreach (CardItem *item, items) {
         item->hide();
-        delete item;
+		delete item;
     }
     items.clear();
     if (items_stack.isEmpty()) {

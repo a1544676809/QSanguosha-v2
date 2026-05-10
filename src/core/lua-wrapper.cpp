@@ -132,10 +132,9 @@ LuaSkillCard::LuaSkillCard(const QString &name, const QString &skillName)
 	if(name.isEmpty()) return;
 	setObjectName(name);
 	LuaSkillCards.insert(name, this);
+	m_skillName = skillName;
 	if (skillName.isEmpty())
 		m_skillName = name.toLower().remove("card");
-	else
-		m_skillName = skillName;
 }
 
 LuaSkillCard *LuaSkillCard::clone() const

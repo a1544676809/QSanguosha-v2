@@ -3983,7 +3983,7 @@ public:
     int getResidueNum(const Player *, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "mobilejianying" || card->hasFlag("mobilejianying"))
-            return 1000;
+            return 999;
         return 0;
     }
 };

@@ -496,14 +496,14 @@ DrawCardsSkill::DrawCardsSkill(const QString &name, bool is_initial)
     events << DrawNCards;
 }
 
-bool DrawCardsSkill::triggerable(ServerPlayer *target, Room *, TriggerEvent, ServerPlayer *owner, QVariant data) const
+bool DrawCardsSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant data) const
 {
     DrawStruct draw = data.value<DrawStruct>();
 	if(is_initial){
 		if(draw.reason!="InitialHandCards") return false;
 	}else
 		if(draw.reason!="draw_phase") return false;
-    return target==owner&&owner->isAlive()&&owner->hasSkill(objectName());
+    return TriggerSkill::triggerable(target,room,event,owner,data);
 }
 
 bool DrawCardsSkill::trigger(TriggerEvent, Room *, ServerPlayer *player, QVariant &data) const

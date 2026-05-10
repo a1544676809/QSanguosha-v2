@@ -280,7 +280,7 @@ public:
     void preparePlayers();
     void changePlayerGeneral(ServerPlayer*player, const QString&new_general);
     void changePlayerGeneral2(ServerPlayer*player, const QString&new_general);
-    void filterCards(ServerPlayer*player, QList<const Card*> cards, bool refilter);
+    void filterCards(ServerPlayer*player, QList<const Card*> cards, bool refilter, const QString&skill_name = "");
 
     void acquireSkill(ServerPlayer*player, const Skill*skill, bool open = true, bool getmark = true, bool event_and_log = true);
     void acquireSkill(ServerPlayer*player, const QString&skill_name, bool open = true, bool getmark = true, bool event_and_log = true);
@@ -299,6 +299,7 @@ public:
     QList<ServerPlayer*> findPlayersBySkillName(const QString&skill_name) const;
     ServerPlayer*findPlayerBySkillName(const QString&skill_name, bool include_lose = false) const;
     ServerPlayer*findPlayerByObjectName(const QString&objectName, bool include_dead = false) const;
+    void installEquip(ServerPlayer*player, int eid);
     void installEquip(ServerPlayer*player, const QString&equip_name);
     void resetAI(ServerPlayer*player);
     void changeHero(ServerPlayer*player, const QString&new_general, bool full_state, bool invoke_start = true,
@@ -680,7 +681,7 @@ private:
 
     static QString generatePlayerName();
     void prepareForStart();
-    void assignGeneralsForPlayers(const QList<ServerPlayer*>&to_assign);
+    void assignGeneralsForPlayers(QList<ServerPlayer*>&to_assign);
     void assignGeneralsForPlayersOfJianGeDefenseMode(const QList<ServerPlayer*>&to_assign);
     void chooseGenerals(QList<ServerPlayer*> players = QList<ServerPlayer*>());
     void chooseGeneralsOfJianGeDefenseMode();

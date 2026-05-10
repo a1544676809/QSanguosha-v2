@@ -49,6 +49,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	: main_window(main_window),m_tableBgPixmap(1,1),m_tableBgPixmapOrig(1,1),game_started(false)
 {
 	setParent(main_window);
+	setItemIndexMethod(QGraphicsScene::NoIndex);
 
 	m_choiceDialog = nullptr;
 	RoomSceneInstance = this;
@@ -165,7 +166,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	connect(ClientInstance,SIGNAL(move_cards_got(int,QList<CardsMoveStruct>)),this,SLOT(getCards(int,QList<CardsMoveStruct>)));
 
 	connect(ClientInstance,SIGNAL(nullification_asked(bool)),dashboard,SLOT(controlNullificationButton(bool)));
-	connect(ClientInstance,SIGNAL(card_tip()),dashboard,SLOT(cardTip()));
+	connect(ClientInstance,SIGNAL(card_tip(int)),dashboard,SLOT(cardTip(int)));
 
 	connect(ClientInstance,SIGNAL(assign_asked()),this,SLOT(startAssign()));
 	connect(ClientInstance,SIGNAL(start_in_xs()),this,SLOT(startInXs()));
@@ -255,8 +256,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	chat_box->setReadOnly(true);
 	chat_box->setStyleSheet(QString("QTextEdit { color: %1;}").arg(Config.TextEditColor.name()));
 	connect(ClientInstance,SIGNAL(line_spoken(QString)),chat_box,SLOT(append(QString)));
-	connect(ClientInstance,SIGNAL(player_speak(const QString&,const QString&)),
-		this,SLOT(showBubbleChatBox(const QString&,const QString&)));
+	connect(ClientInstance,SIGNAL(player_speak(const QString&,const QString&)),this,SLOT(showBubbleChatBox(const QString&,const QString&)));
 
 	QScrollBar*bar = chat_box->verticalScrollBar();
 	QFile file("qss/scroll.qss");
@@ -1612,7 +1612,7 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent*event)
 	QTransform transform;
 	QGraphicsScene::contextMenuEvent(event);
 	QGraphicsItem*item = itemAt(event->scenePos(),transform);
-	if(!item||item->zValue() < 0){
+	if(item==nullptr||item->zValue()<0){
 		miscellaneous_menu->clear();
 		miscellaneous_menu->setTitle(tr("Miscellaneous"));
 
@@ -2189,6 +2189,7 @@ void RoomScene::getCards(int moveId,QList<CardsMoveStruct> card_moves)
 			}else{
 				cards.removeOne(card);
 				card->setVisible(false);
+				removeItem(card);
 				card->deleteLater();
 			}
 		}
@@ -2349,7 +2350,7 @@ void RoomScene::keepGetCardLog(const CardsMoveStruct&move)
 		if(move.to_place==Player::PlaceDelayedTrick){
 			QString type = "$LightningMove";// both src and dest are player
 			if(move.from_place!=Player::PlaceDelayedTrick&&move.reason.m_reason!=CardMoveReason::S_REASON_TRANSFER)
-				type = "$PasteCard";
+				type = "#PasteCard";
 			if(move.card_ids.contains(Card::S_UNKNOWN_CARD_ID)) type = "#LightningMove";
 			log_box->appendLog(type,move.from_player_name,QStringList()<<move.to_player_name,ListI2S(move.card_ids).join("+"),QString::number(move.card_ids.length()));
 		}else if(move.to_place==Player::DrawPile){
@@ -4692,8 +4693,8 @@ void RoomScene::doHuashen(const QString&,const QStringList&args)
 	foreach (QString arg,args.last().split(":")){
 		CardItem*item = new CardItem(arg);
 		item->setPos(m_tableCenterPos);
-		addItem(item);
 		generals.append(item);
+		addItem(item);
 	}
 	CardsMoveStruct move;
 	move.to = ClientInstance->getPlayer(args.first());
@@ -4942,6 +4943,7 @@ void RoomScene::takeGeneral(const QString&who,const QString&name,const QString&r
 		&&general_items.isEmpty()){
 		if(selector_box){
 			selector_box->hide();
+			removeItem(selector_box);
 			delete selector_box;
 			selector_box = nullptr;
 		}
@@ -5136,8 +5138,11 @@ void RoomScene::finishArrange()
 	foreach(CardItem*item,arrange_items)
 		names << item->objectName();
 
-	if(selector_box)
+	if(selector_box){
+		removeItem(selector_box);
 		selector_box->deleteLater();
+		selector_box = nullptr;
+	}
 
 	arrange_rects.clear();
 
@@ -5206,8 +5211,11 @@ void AddRoleIcon(QMap<QChar,QPixmap>&map,char c,const QString&role)
 
 void RoomScene::updateRoles(const QString&roles)
 {
-	foreach(QGraphicsItem*item,role_items)
+	foreach(QGraphicsItem*item,role_items){
 		removeItem(item);
+		delete item;
+		item = nullptr;
+	}
 
 	role_items.clear();
 	if(ServerInfo.EnableHegemony) return;
@@ -5398,10 +5406,7 @@ void RoomScene::recorderAutoSave()
 			return;
 	}
 
-	QString path = QDir::currentPath()+"/record";
-	if(!QDir(path).exists())
-		QDir().mkpath(path);
-	QString filename = path+"/"+QDateTime::currentDateTime().toString("yyyy年MM月dd日HH时mm分ss秒")+".txt";
+	QString filename = QDir::currentPath()+"/record/"+QDateTime::currentDateTime().toString("yyyy年MM月dd日HH时mm分ss秒")+".txt";
 	ClientInstance->save(filename);
 }
 

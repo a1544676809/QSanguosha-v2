@@ -52,9 +52,8 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
             lord_name = general_name;
             if (Sanguosha->getGeneral(lord_name)->hasHideSkill())
                 lord_name = "yinni_hide";
-            continue;
-        }
-        generals << Sanguosha->getGeneral(general_name);
+        }else
+			generals << Sanguosha->getGeneral(general_name);
     }
 
     QSize icon_size;
@@ -188,8 +187,7 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
         last_layout->addWidget(progress_bar);
     }
 
-    bool free_choose = ServerInfo.FreeChoose
-        || ServerInfo.GameMode.startsWith("_mini_") || ServerInfo.GameMode == "custom_scenario";
+    bool free_choose = ServerInfo.FreeChoose || ServerInfo.GameMode.startsWith("_mini_") || ServerInfo.GameMode == "custom_scenario";
 
     if (!view_only && free_choose) {
         name_edit = new QLineEdit;

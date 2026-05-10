@@ -23,7 +23,7 @@ void RoomThread1v1::run()
 	QString rule = Config.value("1v1/Rule", "2013").toString();
 	int total_num = rule != "Classical" ? 12 : 10;
 
-	if (Config.value("1v1/UsingExtension", false).toBool()) {
+	if (Config.value("1v1/UsingExtension").toBool()) {
 		QStringList banset = Config.value("Banlist/1v1").toStringList();
 		general_names = Sanguosha->getRandomGenerals(total_num, QSet<QString>(banset.begin(), banset.end()));
 	} else {
@@ -73,11 +73,11 @@ void RoomThread1v1::run()
 			<< "x3" << "x4" << "x5"));
 	}
 
-	int index = qrand() % 2;
-	ServerPlayer *first = room->getPlayers().at(index), *next = room->getPlayers().at(1 - index);
-	QString order = room->askForOrder(first, "warm");
-	if (order == "cool")
+	ServerPlayer *first = room->getPlayers().first(), *next = room->getPlayers().last();
+	if (room->askForOrder(first, "warm") == "cool"){
 		qSwap(first, next);
+		room->swapSeat(first, next);
+	}
 	first->setRole("lord");
 	next->setRole("renegade");
 

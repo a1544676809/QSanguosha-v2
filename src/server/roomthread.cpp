@@ -463,7 +463,7 @@ void RoomThread::actionHulaoPass(ServerPlayer*shenlvbu, QList<ServerPlayer*> lea
 				room->setCurrent(next);
 			}
 		} else {
-			Q_ASSERT(stage == 2);
+			//Q_ASSERT(stage == 2);
 			forever{
 				ServerPlayer*current = room->getCurrent();
 				trigger(TurnStart, room, current);

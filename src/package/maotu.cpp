@@ -276,7 +276,7 @@ public:
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark("mtnianchou_from-Clear") > 0 && to && to->getMark("mtnianchou_to-Clear") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -3217,7 +3217,7 @@ public:
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
         if (from->getPhase() == Player::Play && from->hasSkill("mtjiukuang"))
-            return 10000;
+            return 999;
         return 0;
     }
 };
@@ -4070,12 +4070,11 @@ public:
                 room->addPlayerMark(p, "mtjijing-Clear");
                 room->addPlayerMark(p, "mtjijing_lun");
 
-                QString mtjijing = p->tag["mtjijing_list"].toString();
-                if (!mtjijing.isEmpty()) {
-                    QList<int> ids = ListS2I(mtjijing.split("+"));
+                QVariantList mtjijinglist = p->tag["mtjijing_list"].toList();
+                if (!mtjijinglist.isEmpty()) {
                     foreach (int id, p->handCards()) {
-                        if (!ids.contains(id)) continue;
-                        room->setCardTip(id, "mtjijing");
+                        if (mtjijinglist.contains(id))
+							room->setCardTip(id, "mtjijing");
                     }
                 }
 
@@ -4088,13 +4087,13 @@ public:
 
             QList<ServerPlayer *> targets;
             if (from->isAlive() && from->getMark("mtjijing-Clear") > 0) {
-                QString mtjijing = from->tag["mtjijing_list"].toString();
-                if (mtjijing.split("+").contains(QString::number(c->getEffectiveId())))
+                QVariantList mtjijinglist = from->tag["mtjijing_list"].toList();
+                if (mtjijinglist.contains(c->getEffectiveId()))
                     targets << from;
             }
             if (to->isAlive() && to->getMark("mtjijing-Clear") > 0) {
-                QString mtjijing = to->tag["mtjijing_list"].toString();
-                if (mtjijing.split("+").contains(QString::number(cc->getEffectiveId())))
+                QVariantList mtjijinglist = to->tag["mtjijing_list"].toList();
+                if (mtjijinglist.contains(cc->getEffectiveId()))
                     targets << to;
             }
             if (targets.isEmpty()) return false;
@@ -4127,7 +4126,7 @@ public:
         if (triggerEvent == EventPhaseChanging) {
             PhaseChangeStruct change = data.value<PhaseChangeStruct>();
             if (change.to != Player::NotActive) return false;
-            foreach (ServerPlayer *p, room->getAllPlayers(true)) {
+            foreach (ServerPlayer *p, room->getPlayers()) {
                 p->tag.remove("mtjijing_list");
                 foreach (int id, p->handCards() + p->getEquipsId())
                     room->setCardTip(id, "-mtjijing");
@@ -4135,30 +4134,24 @@ public:
         } else if(triggerEvent == CardsMoveOneTime) {
             if (!room->hasCurrent(true)) return false;
 
-            QStringList mtjijinglist;
-            QString mtjijing = player->tag["mtjijing_list"].toString();
-            if (!mtjijing.isEmpty())
-                mtjijinglist = mtjijing.split("+");
-
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             if (!room->getTag("FirstRound").toBool() && move.to == player && move.to_place == Player::PlaceHand) {
+				QVariantList mtjijinglist = player->tag["mtjijing_list"].toList();
                 foreach (int id, move.card_ids) {
                     if (player->hasSkill("mtjijing", true) && player->getMark("mtjijing-Clear") > 0)
                         room->setCardTip(id, "mtjijing");
-                    QString str = QString::number(id);
-                    if (mtjijinglist.contains(str)) continue;
-                    mtjijinglist << str;
+                    if (mtjijinglist.contains(id)) continue;
+                    mtjijinglist << id;
                 }
-                player->tag["mtjijing_list"] = mtjijinglist.join("+");
+                player->tag["mtjijing_list"] = mtjijinglist;
             }
         } else if (triggerEvent == EventAcquireSkill) {
             if (data.toString() != "mtjijing" || !player->hasSkill("mtjijing", true) || player->getMark("mtjijing-Clear") <= 0) return false;
-            QString mtjijing = player->tag["mtjijing_list"].toString();
-            if (mtjijing.isEmpty()) return false;
-            QList<int> ids = ListS2I(mtjijing.split("+"));
+            QVariantList mtjijinglist = player->tag["mtjijing_list"].toList();
+            if (mtjijinglist.isEmpty()) return false;
             foreach (int id, player->handCards()) {
-                if (!ids.contains(id)) continue;
-                room->setCardTip(id, "mtjijing");
+                if (mtjijinglist.contains(id))
+					room->setCardTip(id, "mtjijing");
             }
         }
         return false;
@@ -4472,7 +4465,7 @@ public:
     {
         if (event == EventPhaseStart) {
             if (player->getRole() != "lord" || player->getPhase() != Player::NotActive) return false;
-            if (room->getTag("Global_ExtraTurn" + player->objectName()).toBool()) return false;
+            if (player->tag["Global_ExtraTurn"].toBool()) return false;
 
             int mark = player->getMark("MTZhengwangDamage-Keep");
             room->setPlayerMark(player, "MTZhengwangDamage-Keep", 0);
@@ -4516,7 +4509,7 @@ public:
         ServerPlayer *from = d.from;
         if (!from) return false;
         if (from->getRole() != "lord" || from->getPhase() == Player::NotActive) return false;
-        if (room->getTag("Global_ExtraTurn" + from->objectName()).toBool()) return false;
+        if (from->tag["Global_ExtraTurn"].toBool()) return false;
         room->addPlayerMark(from, "MTZhengwangDamage-Keep", d.damage);
         return false;
     }

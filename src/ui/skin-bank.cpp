@@ -247,7 +247,8 @@ QString QSanRoomSkin::getButtonPixmapPath(const QString &groupName,
 	QSanButton::ButtonState state) const
 {
 	QString qkey = QString(QSanRoomSkin::S_SKIN_KEY_BUTTON).arg(groupName);
-	const char *key = qkey.toLatin1().constData();
+	QByteArray ba = qkey.toLatin1(); // 强制让这个字节数组“活”到函数结束
+	const char *key = ba.constData();
 	if (!isImageKeyDefined(key)) return "";
 	QString path = _m_imageConfig[key].toString();
 	QString stateKey;

@@ -12,21 +12,18 @@ BanPair::BanPair()
 BanPair::BanPair(const QString &first, const QString &second)
     : QPair<QString, QString>(first, second)
 {
-    if (first > second) {
+    if (first > second)
         qSwap(this->first, this->second);
-    }
 }
 
 Q_DECLARE_METATYPE(BanPair)
 
-bool BanPair::isBanned(const QString &general)
-{
-    return AllBanSet.contains(general);
-}
-
 bool BanPair::isBanned(const QString &first, const QString &second)
 {
-    if (SecondBanSet.contains(second))
+    if(second.isEmpty())
+		return AllBanSet.contains(first);
+
+	if (SecondBanSet.contains(second))
         return true;
 
     if (AllBanSet.contains(first) || AllBanSet.contains(second))
@@ -53,10 +50,10 @@ void BanPair::loadBanPairs()
             if (first.isEmpty())
                 SecondBanSet.insert(second);
             else {
-                BanPair pair(first, second);
+				BanPair pair(first, second);
                 BanPairSet.insert(pair);
             }
-        } else if (names.length() == 1)
+        } else
             AllBanSet.insert(first);
     }
 }

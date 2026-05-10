@@ -37,6 +37,7 @@ CardItem *GenericCardContainer::_createCard(int card_id)
 void GenericCardContainer::_destroyCard()
 {
     CardItem *card = (CardItem *)sender();
+	RoomSceneInstance->removeItem(card);
     card->setVisible(false);
     card->deleteLater();
 }
@@ -90,7 +91,7 @@ void GenericCardContainer::_playMoveCardsAnimation(QList<CardItem *> &cards, boo
         animation->addAnimation(card_item->getGoBackAnimation(true));
     }
 
-    connect(animation, SIGNAL(finished()), this, SLOT(update()));
+    //connect(animation, SIGNAL(finished()), this, SLOT(update()));
     connect(animation, SIGNAL(finished()), this, SLOT(onAnimationFinished()));
     animation->start();
 }
@@ -313,7 +314,7 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
         if (_m_privatePiles.contains(pile_name)) {
 			_m_privatePiles[pile_name]->widget()->deleteLater();
 			_m_privatePiles[pile_name]->setWidget(nullptr);
-            delete _m_privatePiles[pile_name];
+			delete _m_privatePiles[pile_name];
             _m_privatePiles.remove(pile_name);
         }
     } else {
@@ -335,7 +336,6 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
             _m_privatePiles[pile_name]->setObjectName(pile_name);
             _m_privatePiles[pile_name]->setWidget(button);
         }
-
         button->setText(QString("%1(%2)").arg(Sanguosha->translate(pile_name)).arg(pile.length()));
 
         //Sort the cards in pile by number can let players know what is in this pile more clear.
@@ -1210,12 +1210,12 @@ void PlayerCardContainer::_createControls()
     m_changePrimaryHeroSKinBtn = new QSanButton("player_container", "change-heroskin", _getAvatarParent());
     m_changePrimaryHeroSKinBtn->hide();
     connect(m_changePrimaryHeroSKinBtn, SIGNAL(clicked()), this, SLOT(showHeroSkinList()));
-    connect(m_changePrimaryHeroSKinBtn, SIGNAL(clicked_mouse_outside()), this, SLOT(heroSkinBtnMouseOutsideClicked()));
+    connect(m_changePrimaryHeroSKinBtn, SIGNAL(clicked()), this, SLOT(heroSkinBtnMouseOutsideClicked()));
 
     m_changeSecondaryHeroSkinBtn = new QSanButton("player_container", "change-heroskin", _getAvatarParent());
     m_changeSecondaryHeroSkinBtn->hide();
     connect(m_changeSecondaryHeroSkinBtn, SIGNAL(clicked()), this, SLOT(showHeroSkinList()));
-    connect(m_changeSecondaryHeroSkinBtn, SIGNAL(clicked_mouse_outside()), this, SLOT(heroSkinBtnMouseOutsideClicked()));
+    connect(m_changeSecondaryHeroSkinBtn, SIGNAL(clicked()), this, SLOT(heroSkinBtnMouseOutsideClicked()));
 
     _createRoleComboBox();
     repaintAll();

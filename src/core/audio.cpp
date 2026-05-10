@@ -103,7 +103,7 @@ QString bgmPlaying;
 
 void Audio::playBGM(const QString &filename)
 {
-    if (bgmPlaying == filename) return;
+    if (bgmPlaying == filename || System == nullptr) return;
     if (FMOD_System_CreateStream(System, filename.toLocal8Bit(), FMOD_LOOP_NORMAL, nullptr, &BGM) == FMOD_OK) {
 		bgmPlaying = filename;
         FMOD_Sound_SetLoopCount(BGM, -1);
@@ -126,6 +126,7 @@ void Audio::stopBGM()
 
 QString Audio::getVersion()
 {
+    if (System == nullptr) return "";
     unsigned int version = 0;
     FMOD_System_GetVersion(System, &version);// convert it to QString
     return QString("%1.%2.%3").arg((version & 0xFFFF0000) >> 16, 0, 16)

@@ -487,7 +487,7 @@ bool Card::isVirtualCard(bool include_filter) const
 	return m_id < 0 || (include_filter && Sanguosha->getWrappedCard(m_id)->isModified());
 }
 
-const Card*Card::Parse(const QString &str)
+Card*Card::Parse(const QString &str)
 {
 	static QMap<QString, Card::Suit> suit_map;
 	if (suit_map.isEmpty()) {
@@ -501,7 +501,7 @@ const Card*Card::Parse(const QString &str)
 		//suit_map.insert("to_be_decided", SuitToBeDecided);
 	}
 	QString copy = str;
-	if (str.contains("->")) copy = copy.split("->").first();
+	if (str.contains("->")) copy = str.split("->").first();
 	if (str.startsWith("@")) {// skill card
 		static QRegExp pattern("@(\\w+)=([^:]+)(:.+)?");
 		static QRegExp ex_pattern("@(\\w*)\\[(\\w+):(.+)\\]=([^:]+)(:.+)?");
@@ -521,7 +521,7 @@ const Card*Card::Parse(const QString &str)
 			user_string = texts.at(5);
 		}
 		SkillCard*card = Sanguosha->cloneSkillCard(card_name);
-		if (card){
+		if (card) {
 			// skill name
 			// @todo: This is extremely dirty and would cause endless troubles.
 			if (card->getSkillName().isEmpty()) card->setSkillName(card_name.remove("Card").toLower());
@@ -546,9 +546,9 @@ const Card*Card::Parse(const QString &str)
 		dummy->deleteLater();
 		return dummy;
 	} else if (str.startsWith("#")) {
-		LuaSkillCard*new_card = LuaSkillCard::Parse(copy);
-		new_card->deleteLater();
-		return new_card;
+		LuaSkillCard*card = LuaSkillCard::Parse(copy);
+		card->deleteLater();
+		return card;
 	} else if (str.contains("=")) {
 		static QRegExp pattern("(\\w+):(\\w*)\\[(\\w+):(.+)\\]=(.+)");
 		if (pattern.exactMatch(copy)){
@@ -572,7 +572,7 @@ const Card*Card::Parse(const QString &str)
 				return card;
 			}
 		}
-	} else if(copy != "."){
+	} else {
 		bool ok = false;
 		int card_id = copy.toInt(&ok);
 		if (ok) return Sanguosha->getCard(card_id);//->getRealCard();

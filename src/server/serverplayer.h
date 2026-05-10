@@ -131,7 +131,7 @@ public:
     void addToRenPile(int card_id, const QString &skill_name = "");
     void addToRenPile(QList<int> card_ids, const QString &skill_name = "");
     void exchangeFreelyFromPrivatePile(const QString &skill_name, const QString &pile_name, int upperlimit = 1000, bool include_equip = false);
-    void gainAnExtraTurn(QList<Player::Phase> phases = QList<Player::Phase>());
+    void gainAnExtraTurn(QList<Player::Phase> phases = QList<Player::Phase>(), bool add_turn = true);
     void throwEquipArea(int i);
     void throwEquipArea(QList<int> list);
     void throwEquipArea();

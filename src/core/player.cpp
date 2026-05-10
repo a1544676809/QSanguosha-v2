@@ -1629,10 +1629,7 @@ bool Player::isYourFriend(const Player *fri) const
 
 int Player::getChangeSkillState(const QString &skill_name) const
 {
-    QString str = "ChangeSkill_" + skill_name + "_State";
-    int n = property(str.toStdString().c_str()).toInt();
-    if (n <= 0) n = 1;
-    return n;
+    return qMax(1,property(("ChangeSkill_"+skill_name+"_State").toStdString().c_str()).toInt());
 }
 
 bool Player::hasCard(const Card *card) const

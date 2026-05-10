@@ -342,16 +342,17 @@ QString ServerPlayer::findReasonable(const QStringList &generals, bool no_unreas
 	foreach (QString name, generals) {
 		if (Config.Enable2ndGeneral) {
 			if (getGeneral()) {
-				if (!BanPair::isBanned(getGeneralName()) && BanPair::isBanned(getGeneralName(), name)) continue;
+				if (BanPair::isBanned(getGeneralName(), name)) continue;
 				if (Config.EnableHegemony && getGeneral()->getKingdom() != Sanguosha->getGeneral(name)->getKingdom())
 					continue;
-			} else if(BanPair::isBanned(name)) continue;
+			}
+			if(BanPair::isBanned(name)) continue;
 		}
 		if (ban_list.contains(name)) continue;
 		return name;
 	}
 
-	if (no_unreasonable)
+	if (no_unreasonable||generals.isEmpty())
 		return "";
 
 	return generals.first();
@@ -1368,8 +1369,51 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
 	delete dummy;
 }
 
-void ServerPlayer::gainAnExtraTurn(QList<Phase> phases)
+void ServerPlayer::gainAnExtraTurn(QList<Phase> phases, bool add_turn)
 {
+	if(add_turn){
+		QStringList Qphases,p_phases = tag["ExtraTurnPhases"].toStringList();
+		if(phases.isEmpty()) phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
+		foreach (Phase p, phases)
+			Qphases << QString::number(p);
+		p_phases << Qphases.join("+");
+		tag["ExtraTurnPhases"] = p_phases;
+		QStringList aps = room->getTag("ExtraTurnPlayers").toStringList();
+		aps << objectName();
+		room->setTag("ExtraTurnPlayers",aps);
+	}else{
+		QStringList aps = room->getTag("ExtraTurnPlayers").toStringList();
+		if(aps.isEmpty()) return;
+		ServerPlayer *current = room->getCurrent();
+		try {
+			while(aps.length()>0){
+				ServerPlayer*p = room->findChild<ServerPlayer*>(aps.takeFirst());
+				room->setTag("ExtraTurnPlayers",aps);
+				if(p->isAlive()){
+					QVariantList Qphases;
+					QStringList p_phases = p->tag["ExtraTurnPhases"].toStringList();
+					foreach (QString p, p_phases.takeFirst().split("+"))
+						Qphases << p.toInt();
+					p->tag["ExtraTurnPhases"] = p_phases;
+					p->tag["extraTurnPhases"] = Qphases;
+					p->tag["Global_ExtraTurn"] = true;
+					room->setCurrent(p);
+					room->getThread()->trigger(TurnStart, room, p);
+					p->tag["Global_ExtraTurn"] = false;
+				}else
+					p->tag.remove("ExtraTurnPhases");
+				aps = room->getTag("ExtraTurnPlayers").toStringList();
+			}
+			room->setCurrent(current);
+		}
+		catch (TriggerEvent triggerEvent) {
+			if (triggerEvent == TurnBroken) {
+				gainAnExtraTurn(phases,false);
+				room->setCurrent(current);
+			}
+			throw triggerEvent;
+		}
+	}/*
 	ServerPlayer *current = room->getCurrent();
 	try {
 		room->setCurrent(this);
@@ -1378,9 +1422,9 @@ void ServerPlayer::gainAnExtraTurn(QList<Phase> phases)
 		foreach (Phase p, phases)
 			Qphases << (int)p;
 		tag["extraTurnPhases"] = Qphases;
-		room->setTag("Global_ExtraTurn" + objectName(), true);
+		tag["Global_ExtraTurn"] = true;
 		room->getThread()->trigger(TurnStart, room, this);
-		room->removeTag("Global_ExtraTurn" + objectName());
+		tag["Global_ExtraTurn"] = false;
 		room->setCurrent(current);
 	}catch (TriggerEvent triggerEvent) {
 		if (triggerEvent == TurnBroken) {
@@ -1394,7 +1438,7 @@ void ServerPlayer::gainAnExtraTurn(QList<Phase> phases)
 			room->setCurrent(current);
 		}
 		throw triggerEvent;
-	}
+	}*/
 }
 
 void ServerPlayer::copyFrom(ServerPlayer *sp)
