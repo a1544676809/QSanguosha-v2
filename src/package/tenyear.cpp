@@ -4,7 +4,7 @@
 //#include "standard.h"
 #include "yjcm2013.h"
 #include "clientplayer.h"
-//#include "clientstruct.h"
+//#include "serverinfostruct.h"
 #include "engine.h"
 #include "maneuvering.h"
 #include "wrapped-card.h"

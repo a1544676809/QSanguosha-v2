@@ -6,7 +6,7 @@
 //#include "protocol.h"
 #include "skin-bank.h"
 //#include "clientplayer.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "timed-progressbar.h"
 
 using namespace QSanProtocol;

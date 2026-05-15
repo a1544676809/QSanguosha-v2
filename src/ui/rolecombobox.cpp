@@ -2,7 +2,7 @@
 #include "fpscounter.h"
 //#include "photo.h"
 #include "engine.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 
 #include <QPainter>
 #include <QFontMetricsF>

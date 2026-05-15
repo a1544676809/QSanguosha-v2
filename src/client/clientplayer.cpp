@@ -1,7 +1,7 @@
 #include "clientplayer.h"
 #include "client.h"
 #include "engine.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 
 ClientPlayer*Self = nullptr;
 

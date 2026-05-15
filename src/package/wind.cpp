@@ -7,7 +7,7 @@
 //#include "ai.h"
 //#include "general.h"
 #include "clientplayer.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"

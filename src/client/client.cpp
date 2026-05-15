@@ -1,12 +1,11 @@
 #include "client.h"
 #include "settings.h"
 #include "engine.h"
-#include "choosegeneraldialog.h"
 #include "nativesocket.h"
 #include "recorder.h"
 #include "json.h"
 #include "clientplayer.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 //#include "util.h"
 #include "wrapped-card.h"
 
@@ -2083,16 +2082,13 @@ void Client::revealGeneral(const QVariant &reveal)
 
 void Client::onPlayerChooseOrder()
 {
-	OptionButton*button = qobject_cast<OptionButton*>(sender());
-	QString order = "cool";
-	if (button) {
-		order = button->objectName();
-	} else {
-		if (qrand() % 2 == 0)
-			order = "warm";
-	}
-	int req = (int)S_CAMP_COOL;
-	if (order == "warm") req = (int)S_CAMP_WARM;
+	// sender() 是 roomscene 的选序按钮(objectName "warm"/"cool")或被取消的
+	// 对话框(objectName 为空)。非按钮来源时随机选边,等价于原先对 OptionButton
+	// 的 qobject_cast 判空——如此 client 层无需引入 choosegeneraldialog.h。
+	QString order = sender() ? sender()->objectName() : QString();
+	if (order != "warm" && order != "cool")
+		order = (qrand() % 2 == 0) ? "warm" : "cool";
+	int req = (order == "warm") ? (int)S_CAMP_WARM : (int)S_CAMP_COOL;
 	replyToServer(S_COMMAND_CHOOSE_ORDER, req);
 	setStatus(NotActive);
 }

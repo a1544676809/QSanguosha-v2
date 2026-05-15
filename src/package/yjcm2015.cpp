@@ -7,7 +7,7 @@
 //#include "standard.h"
 #include "engine.h"
 #include "clientplayer.h"
-//#include "clientstruct.h"
+//#include "serverinfostruct.h"
 #include "settings.h"
 #include "wrapped-card.h"
 #include "roomthread.h"

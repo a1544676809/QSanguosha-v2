@@ -19,7 +19,7 @@
 //#include "mountain.h"
 //#include "ai.h"
 #include "exppattern.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 
 class OLHujia : public Hujia
 {

@@ -4,7 +4,7 @@
 #include "ui-utils.h"
 #include "engine.h"
 //#include "settings.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "settings.h"
 //#include "general.h"
 #include <QGuiApplication>

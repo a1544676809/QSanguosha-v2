@@ -3,7 +3,7 @@
 //#include "skill.h"
 //#include "package.h"
 //#include "client.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "settings.h"
 
 General::General(Package *package, const QString &name, const QString &kingdom,

@@ -2,7 +2,7 @@
 #define _CLIENT_PLAYER_H
 
 #include "player.h"
-//#include "clientstruct.h"
+//#include "serverinfostruct.h"
 #include "json.h"
 
 class Client;

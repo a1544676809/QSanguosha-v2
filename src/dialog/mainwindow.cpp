@@ -17,7 +17,7 @@
 #include "engine.h"
 #include "connectiondialog.h"
 #include "configdialog.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "settings.h"
 #include "button.h"
 #include "crashhandler.h"

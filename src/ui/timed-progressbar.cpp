@@ -1,5 +1,5 @@
 #include "timed-progressbar.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "skin-bank.h"
 
 void TimedProgressBar::show()

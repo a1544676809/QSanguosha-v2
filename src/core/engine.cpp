@@ -9,7 +9,7 @@
 //#include "protocol.h"
 #include "lua-wrapper.h"
 //#include "room-state.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "exppattern.h"
 #include "wrapped-card.h"
 #include "room.h"

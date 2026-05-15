@@ -6,7 +6,7 @@ ENGINE_SOURCES = \
 	src/client/aux-skills.cpp \
 	src/client/client.cpp \
 	src/client/clientplayer.cpp \
-	src/client/clientstruct.cpp \
+	src/client/serverinfostruct.cpp \
 	src/core/banpair.cpp \
 	src/core/card.cpp \
 	src/core/engine.cpp \
@@ -107,7 +107,7 @@ ENGINE_HEADERS = \
 	src/client/aux-skills.h \
 	src/client/client.h \
 	src/client/clientplayer.h \
-	src/client/clientstruct.h \
+	src/client/serverinfostruct.h \
 	src/core/audio.h \
 	src/core/banpair.h \
 	src/core/card.h \

@@ -2,7 +2,6 @@
 #include "engine.h"
 //#include "standard-generals.h"
 //#include "clientplayer.h"
-#include "client.h"
 //#include "carditem.h"
 //#include "general.h"
 #include "wrapped-card.h"

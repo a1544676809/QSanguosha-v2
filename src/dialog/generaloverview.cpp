@@ -3,7 +3,7 @@
 #include "engine.h"
 #include "settings.h"
 #include "skin-bank.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "client.h"
 //#include "clientplayer.h"
 //#include "package.h"

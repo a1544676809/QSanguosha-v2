@@ -11,7 +11,7 @@
 #include "room.h"
 #include "roomthread.h"
 //#include "json.h"
-//#include "clientstruct.h"
+//#include "serverinfostruct.h"
 #include "wind.h"
 
 YHShecuoCard::YHShecuoCard()

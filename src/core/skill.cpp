@@ -7,7 +7,7 @@
 //#include "standard.h"
 //#include "scenario.h"
 #include "clientplayer.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 //#include "util.h"
 #include "exppattern.h"
 

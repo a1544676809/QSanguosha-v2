@@ -18,7 +18,7 @@
 //#include "util.h"
 #include "wrapped-card.h"
 #include "roomthread.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "serverlog.h"
 
 #ifdef QSAN_UI_LIBRARY_AVAILABLE

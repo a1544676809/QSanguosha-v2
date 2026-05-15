@@ -11,7 +11,7 @@
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 
 TunanCard::TunanCard()
 {

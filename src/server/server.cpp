@@ -11,7 +11,7 @@
 #include "skin-bank.h"
 //#include "json.h"
 #include "gamerule.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "serverlog.h"
 #include "qtupnpportmapping.h"
 #include "defines.h"

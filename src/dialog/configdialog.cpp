@@ -4,7 +4,7 @@
 #include "roomscene.h"
 #include "mainwindow.h"
 #include "engine.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 
 ConfigDialog::ConfigDialog(QWidget *parent)
     : QDialog(parent), ui(new Ui::ConfigDialog)
