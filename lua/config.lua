@@ -95,6 +95,7 @@ config = {
 		"MobileStLei",
 		"OLStYC2017",
 		"MobileStYC2017",
+		"TenyearStFire",
 		"MobileStStandard",
 		"MobileStWind",
 		"MobileStThicket",
