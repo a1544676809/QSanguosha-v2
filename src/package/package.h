@@ -114,4 +114,27 @@ public:
 
 #define ADD_PACKAGE(name) static PackageAdder name##PackageAdder(#name, new name##Package);
 
+// 选包页用的「版本线分区」。枚举顺序即分区显示顺序,
+// 后续「新旧武将去重」功能也以此顺序作版本线优先级。
+enum class PackageGroup
+{
+    Offline,      // 线下版
+    OL,           // OL(网络版)
+    Tenyear,      // 十周年
+    Mobile,       // 手杀(移动版)
+    Taiwan,       // TW版
+    Hegemony,     // 国战
+    SpecialPlay,  // 特殊玩法
+    SpOther,      // SP·其他
+    CommonCard,   // 通用卡牌
+    Ungrouped     // 其他·未分类(分类表里没有的包落这里)
+};
+
+// 传入包的 objectName(即 package->objectName()),返回它所属分区。
+// 表里没有的包返回 PackageGroup::Ungrouped。
+PackageGroup packageGroupOf(const QString &packageObjectName);
+
+// 返回分区的中文显示名。
+QString packageGroupName(PackageGroup group);
+
 #endif
