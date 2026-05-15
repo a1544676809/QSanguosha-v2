@@ -93,6 +93,8 @@ config = {
 		"OLStYin",
 		"OLStLei",
 		"MobileStLei",
+		"OLStYC2017",
+		"MobileStYC2017",
 		"MobileStStandard",
 		"MobileStWind",
 		"MobileStThicket",
