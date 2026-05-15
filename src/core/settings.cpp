@@ -63,7 +63,7 @@ void Settings::init()
     reinitializeConfigFile();
 #endif
     lua_State *lua = Sanguosha->getLuaState();
-    if (!qApp->arguments().contains("-server")) {
+    if (!qApp->arguments().contains("-server") && !qApp->arguments().contains("-selftest")) {
         QString font_path = value("DefaultFontPath", "font/simli.ttf").toString();
         int font_id = QFontDatabase::addApplicationFont(font_path);
         if (font_id != -1) {
@@ -72,7 +72,7 @@ void Settings::init()
             SmallFont.setFamily(font_family);
             TinyFont.setFamily(font_family);
         } else
-            QMessageBox::warning(nullptr, tr("Warning"), tr("Font file %1 could not be loaded!").arg(font_path));
+            qWarning("%s", qPrintable(tr("Font file %1 could not be loaded!").arg(font_path)));
 
 		BigFont.setPixelSize(GetConfigFromLuaState(lua, "big_font").toInt());
         SmallFont.setPixelSize(GetConfigFromLuaState(lua, "small_font").toInt());
@@ -80,12 +80,12 @@ void Settings::init()
 
         SmallFont.setWeight(QFont::Bold);
 
-        AppFont = value("AppFont", QApplication::font("QMainWindow")).value<QFont>();
+        AppFont = value("AppFont", QGuiApplication::font()).value<QFont>();
         // 应用全局默认字体用微软雅黑:摸牌堆信息、计时器、玩家标记、对话框、菜单栏等
         // 凡是没单独指定字体的控件/图元都统一成微软雅黑。显式指定字体的(武将名隶书、
         // 提示框楷体、日志框 UIFont 等)不受影响。
         AppFont.setFamily("Microsoft YaHei");
-        UIFont = value("UIFont", QApplication::font("QTextEdit")).value<QFont>();
+        UIFont = value("UIFont", QGuiApplication::font()).value<QFont>();
         // UI 正文(右侧日志框、气泡聊天等 QTextEdit 类控件)统一用微软雅黑,
         // 与皮肤 JSON 里的 UI 正文字体一致;字号在配置值基础上调小 2pt。
         UIFont.setFamily("Microsoft YaHei");

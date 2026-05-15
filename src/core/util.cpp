@@ -71,7 +71,7 @@ bool DoLuaScript(lua_State *L, const char *script)
     if (luaL_dofile(L, script)!=0) {
         QString error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
-        QMessageBox::critical(nullptr, QObject::tr("Lua script error"), error_msg);
+        qCritical("%s", qPrintable(error_msg));
         return false;
     }
     return true;

@@ -41,7 +41,7 @@ Room::Room(QObject*parent, const QString&mode)
 	initCallbacks();
 
 	if (_m_Id<1&&!DoLuaScript(m_lua, "lua/ai/smart-ai.lua")){
-		QMessageBox::warning(nullptr, "", "LuaAI加载失败，程序将无法进行AI操作");
+		qWarning("%s", "LuaAI加载失败，程序将无法进行AI操作");
 		m_lua = nullptr;
 	}
 
@@ -2041,6 +2041,8 @@ bool Room::isFinished() const
 
 bool Room::canPause(ServerPlayer*player) const
 {
+	if (!player)
+		return false;
 	if (player->isOwner()&&isFull()){
 		foreach(ServerPlayer*p, m_alivePlayers){
 			if (p!=player&&p->getState()!="robot")

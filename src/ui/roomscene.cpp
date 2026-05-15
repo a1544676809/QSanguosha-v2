@@ -137,6 +137,8 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	connect(Self,SIGNAL(pile_changed(QString)),dashboard,SLOT(updatePile(QString)));
 
+	connect(Self,SIGNAL(phase_changed()),this,SLOT(onSelfPhaseAlert()));
+
 	// add role ComboBox
 	connect(Self,SIGNAL(role_changed(QString)),dashboard,SLOT(updateRole(QString)));
 
@@ -5236,6 +5238,12 @@ void RoomScene::revealGeneral(bool self,const QString&general)
 		self_box->revealGeneral(general);
 	else
 		enemy_box->revealGeneral(general);
+}
+
+void RoomScene::onSelfPhaseAlert()
+{
+	if (Self->getPhase() == Player::Play)
+		QApplication::alert(QApplication::focusWidget());
 }
 
 void RoomScene::trust()

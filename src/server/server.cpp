@@ -37,7 +37,7 @@ ServerDialog::ServerDialog(QWidget *parent)
 
 #ifdef ANDROID
     // Android: Adjust dialog size based on device type
-    QScreen *screen = QApplication::primaryScreen();
+    QScreen *screen = QGuiApplication::primaryScreen();
     if (screen) {
         QRect screenGeometry = screen->availableGeometry();
 

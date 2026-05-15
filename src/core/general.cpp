@@ -129,7 +129,7 @@ void General::addSkill(Skill *skill)
 		if(skill->getWakedSkills().isEmpty()) return;
 		related_skills << skill->getWakedSkills().split(",");
     }else
-        QMessageBox::warning(nullptr, "", tr("Invalid skill added to general %1").arg(objectName()));
+        qWarning("%s", qPrintable(tr("Invalid skill added to general %1").arg(objectName())));
 }
 
 void General::addSkill(const QString &skill_name)
