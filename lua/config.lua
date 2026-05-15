@@ -91,6 +91,8 @@ config = {
 		"OLStYJ2015",
 		"NewYJCM2015",
 		"OLStYin",
+		"OLStLei",
+		"MobileStLei",
 		"MobileStStandard",
 		"MobileStWind",
 		"MobileStThicket",
