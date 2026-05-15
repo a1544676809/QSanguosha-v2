@@ -2,6 +2,7 @@
 #include "startscene.h"
 #include "roomscene.h"
 #include "server.h"
+#include "serverdialogs.h"
 //#include "client.h"
 #include "generaloverview.h"
 #include "cardoverview.h"

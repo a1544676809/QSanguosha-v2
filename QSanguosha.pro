@@ -58,6 +58,7 @@ SOURCES += \
 	src/dialog/playercarddialog.cpp \
 	src/dialog/roleassigndialog.cpp \
 	src/dialog/scenario-overview.cpp \
+	src/dialog/serverdialogs.cpp \
 	src/dialog/banipdialog.cpp \
 	src/dialog/mainwindowserverlist.cpp \
 	src/dialog/dialogslsettings.cpp \
@@ -111,6 +112,7 @@ HEADERS += \
 	src/dialog/playercarddialog.h \
 	src/dialog/roleassigndialog.h \
 	src/dialog/scenario-overview.h \
+	src/dialog/serverdialogs.h \
 	src/dialog/banipdialog.h \
 	src/dialog/mainwindowserverlist.h \
 	src/dialog/dialogslsettings.h \
