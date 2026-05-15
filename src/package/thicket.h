@@ -75,4 +75,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
+void RegisterNewShencaocao(Package *pkg);
+
 #endif

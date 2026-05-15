@@ -97,6 +97,7 @@ config = {
 		"MobileStYC2017",
 		"TenyearStFire",
 		"TenyearStThicket",
+		"NewShen",
 		"MobileStStandard",
 		"MobileStWind",
 		"MobileStThicket",

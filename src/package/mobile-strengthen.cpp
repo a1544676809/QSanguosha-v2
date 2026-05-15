@@ -13,6 +13,7 @@
 #include "yjcm.h"
 #include "yjcm2013.h"
 #include "yjcm2014.h"
+#include "mountain.h"
 //#include "json.h"
 
 class MobileLiyong : public TriggerSkill
@@ -4867,6 +4868,7 @@ MobileStMountainPackage::MobileStMountainPackage()
     mobile_caiwenji->addSkill(new MobileBeige);
     mobile_caiwenji->addSkill("duanchang");
 
+    MigrateToMobileStMountain(this);
 }
 ADD_PACKAGE(MobileStMountain)
 

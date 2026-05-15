@@ -1336,10 +1336,6 @@ ThicketPackage::ThicketPackage()
     shencaocao->addSkill(new Guixin);
     shencaocao->addSkill(new Feiying);
 
-    General *new_shencaocao = new General(this, "new_shencaocao", "god", 3);
-    new_shencaocao->addSkill(new NewGuixin);
-    new_shencaocao->addSkill("feiying");
-
     General *shenlvbu = new General(this, "shenlvbu", "god", 5); // LE 006
     shenlvbu->addSkill(new Kuangbao);
     shenlvbu->addSkill(new MarkAssignSkill("&wrath", 2));
@@ -1366,3 +1362,10 @@ TenyearStThicketPackage::TenyearStThicketPackage()
     related_skills.insertMulti("tenyearduanliang", "#tenyearduanliang-target");
 }
 ADD_PACKAGE(TenyearStThicket)
+
+void RegisterNewShencaocao(Package *pkg)
+{
+    General *new_shencaocao = new General(pkg, "new_shencaocao", "god", 3);
+    new_shencaocao->addSkill(new NewGuixin);
+    new_shencaocao->addSkill("feiying");
+}
