@@ -1218,7 +1218,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
     case FinishRetrial: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
         LogMessage log;
-        log.type = "#JudgeResult";
+        log.type = "$JudgeResult";
         log.from = player;
         log.card_str = QString::number(judge->card->getEffectiveId());
         room->sendLog(log);
