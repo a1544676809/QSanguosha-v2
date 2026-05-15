@@ -11,25 +11,8 @@
 #include "android_assets.h"
 #endif
 
-#if defined(WIN32) && defined(VS2013)
-#include "breakpad/client/windows/handler/exception_handler.h"
-
-using namespace google_breakpad;
-
-bool callback(const wchar_t *dump_path, const wchar_t *id, void *, EXCEPTION_POINTERS *, MDRawAssertionInfo *, bool succeeded){
-    if (succeeded)
-        qWarning("Dump file created in %s, dump guid is %ws\n", dump_path, id);
-    else
-        qWarning("Dump failed\n");
-    return succeeded;
-}
-
-int main(int argc, char *argv[]) {
-    ExceptionHandler eh(L"./dmp", nullptr, callback, nullptr, ExceptionHandler::HANDLER_ALL);
-#else
 int main(int argc, char *argv[])
 {
-#endif
 #ifdef ANDROID
 	AndroidAssets::copyAssetsToWritableLocation();
 #endif
