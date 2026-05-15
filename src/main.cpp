@@ -70,6 +70,9 @@ int main(int argc, char *argv[])
 	qApp->setApplicationVersion(Sanguosha->getVersionNumber()); // 设置当前版本号
 	qApp->setApplicationName("QSanguosha");
 
+    // Engine 已就绪,把真实版本号补登记给 crash handler(install() 时拿不到)
+    CrashHandler::setVersion(Sanguosha->getVersionNumber().toUtf8().constData());
+
     Config.init();
     qApp->setFont(Config.AppFont);
     BanPair::loadBanPairs();
