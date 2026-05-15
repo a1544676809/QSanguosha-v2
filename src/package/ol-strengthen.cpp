@@ -12,6 +12,7 @@
 #include "roomthread.h"
 //#include "json.h"
 #include "wind.h"
+#include "yjcm.h"
 //#include "mountain.h"
 //#include "ai.h"
 #include "exppattern.h"
@@ -6280,6 +6281,7 @@ OLStYJ2011Package::OLStYJ2011Package()
 
 
 
+	MigrateToOLStYJ2011(this);
 }
 ADD_PACKAGE(OLStYJ2011)
 

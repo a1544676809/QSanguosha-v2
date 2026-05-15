@@ -10,6 +10,7 @@
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
+#include "yjcm.h"
 #include "yjcm2013.h"
 #include "yjcm2014.h"
 //#include "json.h"
@@ -4902,6 +4903,7 @@ MobileStYJ2011Package::MobileStYJ2011Package()
     related_skills.insertMulti("mobilejinjiu", "#mobilejinjiu-limit");
     related_skills.insertMulti("mobilejinjiu", "#mobilejinjiu");
 
+    MigrateToMobileStYJ2011(this);
 }
 ADD_PACKAGE(MobileStYJ2011)
 
