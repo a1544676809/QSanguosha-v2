@@ -150,6 +150,22 @@ public:
     YJCM2015Package();
 };
 
+class OLStYJ2015Package : public Package
+{
+    Q_OBJECT
+
+public:
+    OLStYJ2015Package();
+};
+
+class NewYJCM2015Package : public Package
+{
+    Q_OBJECT
+
+public:
+    NewYJCM2015Package();
+};
+
 class OLzhaofuCard : public SkillCard
 {
     Q_OBJECT
