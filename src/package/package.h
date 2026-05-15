@@ -114,8 +114,9 @@ public:
 
 #define ADD_PACKAGE(name) static PackageAdder name##PackageAdder(#name, new name##Package);
 
-// 选包页用的「版本线分区」。枚举顺序即分区显示顺序,
-// 后续「新旧武将去重」功能也以此顺序作版本线优先级。
+// 选包页用的「版本线分区」。分区在选包页的显示顺序由
+// server.cpp 的 groupOrder 决定;此枚举仅作分区标识,
+// 其顺序可供后续「新旧武将去重」功能作版本线优先级参考。
 enum class PackageGroup
 {
     Offline,      // 线下版

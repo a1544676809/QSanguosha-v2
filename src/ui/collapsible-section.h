@@ -25,9 +25,13 @@ public:
 private slots:
     void onToggled(bool expanded);
     void selectAll();
+    void deselectAll();
     void reverseSelect();
+    // 刷新标题栏上的「已选/总数」计数。
+    void updateCount();
 
 private:
+    QString m_title;
     QToolButton *m_header;
     QWidget *m_content;
     QGridLayout *m_grid;
