@@ -105,6 +105,7 @@ SOURCES += \
 	src/ui/chatwidget.cpp \
 	src/ui/clientlogbox.cpp \
 	src/ui/dashboard.cpp \
+	src/ui/collapsible-section.cpp \
 	src/ui/indicatoritem.cpp \
 	src/ui/magatamas-item.cpp \
 	src/ui/photo.cpp \
@@ -248,6 +249,7 @@ HEADERS += \
 	src/ui/chatwidget.h \
 	src/ui/clientlogbox.h \
 	src/ui/dashboard.h \
+	src/ui/collapsible-section.h \
 	src/ui/indicatoritem.h \
 	src/ui/magatamas-item.h \
 	src/ui/photo.h \
