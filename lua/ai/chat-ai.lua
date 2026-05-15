@@ -1,7 +1,7 @@
 sgs.ai_chat = {}
 
 function AIChat(p)
-	return global_delay>0 and sgs.ai_humanized--sgs.AIChat
+	return sgs.GetCurrentAIDelay()>0 and sgs.ai_humanized--sgs.AIChat
 	and (p==nil or p:getState()=="robot")
 end
 
@@ -580,8 +580,9 @@ function SmartAI:speak(cardtype,isFemale)
 			return true
 		elseif type(ac)=="table" then
 			if isFemale then ac = sgs.ai_chat[cardtype.."_female"] or ac end
-			if self.player:getPhase()<=sgs.Player_Play then self.room:getThread():delay(math.random(global_delay*0.5,global_delay*1.5))
-			elseif self.player:hasFlag("Global_Dying") then self.room:getThread():delay(math.random(global_delay,global_delay*2)) end
+			local d = sgs.GetCurrentAIDelay()
+			if self.player:getPhase()<=sgs.Player_Play then self.room:getThread():delay(math.random(d*0.5,d*1.5))
+			elseif self.player:hasFlag("Global_Dying") then self.room:getThread():delay(math.random(d,d*2)) end
 			self.player:speak(ac[math.random(1,#ac)])
 			return true
 		end

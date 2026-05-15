@@ -704,7 +704,8 @@ sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 	then return "." end
 	function getJink()
 		if sgs.AIHumanized then
-			self.room:getThread():delay(math.random(global_delay*0.3,global_delay*1.3))
+			local d = sgs.GetCurrentAIDelay()
+			self.room:getThread():delay(math.random(d*0.3,d*1.3))
 		end
 		local js = self:getCard("Jink",true)
 		if j>#js then return "." end
@@ -715,7 +716,8 @@ sgs.ai_skill_cardask["slash-jink"] = function(self,data,pattern,target)
 		if sgs.AIHumanized and math.random()<0.5 and #self.friends_noself>0
 		and self:getCardsNum("Peach,Analeptic")<1 and self.player:getHp()<=math.abs(n) then
 			self:speak("noJink")
-			self.room:getThread():delay(math.random(global_delay*0.5,global_delay*1.5))
+			local d = sgs.GetCurrentAIDelay()
+			self.room:getThread():delay(math.random(d*0.5,d*1.5))
 		end
 		return "."
 	end

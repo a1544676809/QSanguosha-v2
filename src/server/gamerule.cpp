@@ -1229,7 +1229,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
             room->sendJudgeResult(judge);
             bool fastJudge = Config.AlterAIDelayAD && Config.AIDelay == Config.AIDelayAD;
             room->getThread()->delay(fastJudge ? Config.AIDelay : Config.S_JUDGE_LONG_DELAY);
-		}
+        }
 		judge->card = Sanguosha->cloneCard(judge->card);
 		data.setValue(judge);//克隆判定牌以达到保留判定牌信息
         break;
