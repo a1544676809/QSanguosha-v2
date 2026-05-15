@@ -6,6 +6,7 @@
 #include "server.h"
 //#include "serverplayer.h"
 #include "engine.h"
+#include "crashhandler.h"
 
 #ifdef ANDROID
 #include "android_assets.h"
@@ -16,6 +17,15 @@ int main(int argc, char *argv[])
 #ifdef ANDROID
 	AndroidAssets::copyAssetsToWritableLocation();
 #endif
+    CrashHandler::install();
+
+    // 隐藏入口:-crashtest <type> 触发一次崩溃用于验证 crash handler
+    if (argc > 2 && strcmp(argv[1], "-crashtest") == 0) {
+        new QCoreApplication(argc, argv); // selfTest 可能用到 CWD
+        CrashHandler::selfTest(argv[2]);
+        return 0; // 正常情况下不会执行到这里
+    }
+
     // 4K/高分辨率屏幕适配
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QGuiApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
