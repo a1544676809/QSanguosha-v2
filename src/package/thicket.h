@@ -12,6 +12,14 @@ public:
     ThicketPackage();
 };
 
+class TenyearStThicketPackage : public Package
+{
+    Q_OBJECT
+
+public:
+    TenyearStThicketPackage();
+};
+
 class HaoshiCard : public SkillCard
 {
     Q_OBJECT
