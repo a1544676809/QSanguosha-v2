@@ -2239,9 +2239,6 @@ WindPackage::WindPackage()
     xiahouyuan->addSkill(new SlashNoDistanceLimitSkill("shensu"));
     related_skills.insertMulti("shensu", "#shensu-slash-ndl");
 
-    General *noscaoren = new General(this, "nos_caoren", "wei");
-    noscaoren->addSkill(new NosJushou);
-
     General *caoren = new General(this, "caoren", "wei"); // WEI 011
     caoren->addSkill(new Jushou);
     caoren->addSkill(new Jiewei);
@@ -2260,38 +2257,16 @@ WindPackage::WindPackage()
     xiaoqiao->addSkill(new Hongyan);
     related_skills.insertMulti("tianxiang", "#tianxiang");
 
-    General *nos_zhoutai = new General(this, "nos_zhoutai", "wu");
-    nos_zhoutai->addSkill(new NosBuqu);
-    nos_zhoutai->addSkill(new NosBuquRemove);
-    nos_zhoutai->addSkill(new NosBuquClear);
-    related_skills.insertMulti("nosbuqu", "#nosbuqu-remove");
-    related_skills.insertMulti("nosbuqu", "#nosbuqu-clear");
-
     General *zhoutai = new General(this, "zhoutai", "wu"); // WU 013
     zhoutai->addSkill(new Buqu);
     zhoutai->addSkill(new BuquMaxCards);
     zhoutai->addSkill(new Fenji);
     related_skills.insertMulti("buqu", "#buqu");
 
-    General *nos_zhangjiao = new General(this, "nos_zhangjiao$", "qun", 3);
-    nos_zhangjiao->addSkill(new NosLeiji);
-    nos_zhangjiao->addSkill("guidao");
-    nos_zhangjiao->addSkill("huangtian");
-
     General *zhangjiao = new General(this, "zhangjiao$", "qun", 3); // QUN 010
     zhangjiao->addSkill(new Leiji);
     zhangjiao->addSkill(new Guidao);
     zhangjiao->addSkill(new Huangtian);
-
-    General *tenyear_zhangjiao = new General(this, "tenyear_zhangjiao$", "qun", 3);
-    tenyear_zhangjiao->addSkill(new TenyearLeiji);
-    tenyear_zhangjiao->addSkill("guidao");
-    tenyear_zhangjiao->addSkill("huangtian");
-
-    General *nos_yuji = new General(this, "nos_yuji", "qun", 3);
-    nos_yuji->addSkill(new NosGuhuo);
-
-    addMetaObject<NosGuhuoCard>();
 
     General *yuji = new General(this, "yuji", "qun", 3); // QUN 011
     yuji->addSkill(new Guhuo);
@@ -2302,14 +2277,6 @@ WindPackage::WindPackage()
     shenguanyu->addSkill(new WushenTargetMod);
     shenguanyu->addSkill(new Wuhun);
     related_skills.insertMulti("wushen", "#wushen-target");
-
-    General *ol_shenguanyu = new General(this, "ol_shenguanyu", "god", 5);
-    ol_shenguanyu->addSkill(new OLWushen);
-    ol_shenguanyu->addSkill(new OLWushenTargetMod);
-    ol_shenguanyu->addSkill(new OLWushenSlash);
-    ol_shenguanyu->addSkill("wuhun");
-    related_skills.insertMulti("olwushen", "#olwushen-target");
-    related_skills.insertMulti("olwushen", "#olwushen-slash");
 
     General *shenlvmeng = new General(this, "shenlvmeng", "god", 3); // LE 002
     shenlvmeng->addSkill(new Shelie);
@@ -2326,3 +2293,47 @@ WindPackage::WindPackage()
     related_skills.insertMulti("chanyuan", "#chanyuan-inv");
 }
 ADD_PACKAGE(Wind)
+
+NostalgiaWindPackage::NostalgiaWindPackage()
+    : Package("nostal_wind")
+{
+    General *noscaoren = new General(this, "nos_caoren", "wei");
+    noscaoren->addSkill(new NosJushou);
+
+    General *nos_zhoutai = new General(this, "nos_zhoutai", "wu");
+    nos_zhoutai->addSkill(new NosBuqu);
+    nos_zhoutai->addSkill(new NosBuquRemove);
+    nos_zhoutai->addSkill(new NosBuquClear);
+    related_skills.insertMulti("nosbuqu", "#nosbuqu-remove");
+    related_skills.insertMulti("nosbuqu", "#nosbuqu-clear");
+
+    General *nos_zhangjiao = new General(this, "nos_zhangjiao$", "qun", 3);
+    nos_zhangjiao->addSkill(new NosLeiji);
+    nos_zhangjiao->addSkill("guidao");
+    nos_zhangjiao->addSkill("huangtian");
+
+    General *nos_yuji = new General(this, "nos_yuji", "qun", 3);
+    nos_yuji->addSkill(new NosGuhuo);
+
+    addMetaObject<NosGuhuoCard>();
+}
+ADD_PACKAGE(NostalgiaWind)
+
+void MigrateToOLStWind(Package *pkg)
+{
+    General *ol_shenguanyu = new General(pkg, "ol_shenguanyu", "god", 5);
+    ol_shenguanyu->addSkill(new OLWushen);
+    ol_shenguanyu->addSkill(new OLWushenTargetMod);
+    ol_shenguanyu->addSkill(new OLWushenSlash);
+    ol_shenguanyu->addSkill("wuhun");
+    pkg->insertRelatedSkills("olwushen", "#olwushen-target");
+    pkg->insertRelatedSkills("olwushen", "#olwushen-slash");
+}
+
+void MigrateToTenyearStWind(Package *pkg)
+{
+    General *tenyear_zhangjiao = new General(pkg, "tenyear_zhangjiao$", "qun", 3);
+    tenyear_zhangjiao->addSkill(new TenyearLeiji);
+    tenyear_zhangjiao->addSkill("guidao");
+    tenyear_zhangjiao->addSkill("huangtian");
+}

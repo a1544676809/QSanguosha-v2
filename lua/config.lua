@@ -82,6 +82,7 @@ config = {
 		"YJCM2022",
 		"YJCM2023",
 		"Strengthen",
+		"NostalgiaWind",
 		"MobileStStandard",
 		"MobileStWind",
 		"MobileStThicket",

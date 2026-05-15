@@ -6078,7 +6078,7 @@ OLStWindPackage::OLStWindPackage()
 	General *ol_yuji = new General(this, "ol_yuji", "qun", 3);
 	ol_yuji->addSkill(new OLGuhuo);
 
-
+	MigrateToOLStWind(this);
 }
 ADD_PACKAGE(OLStWind)
 
