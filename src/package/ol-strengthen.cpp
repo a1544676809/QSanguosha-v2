@@ -15,6 +15,7 @@
 #include "yjcm.h"
 #include "yjcm2012.h"
 #include "yjcm2013.h"
+#include "yjcm2014.h"
 //#include "mountain.h"
 //#include "ai.h"
 #include "exppattern.h"
@@ -6358,11 +6359,7 @@ OLStYJ2014Package::OLStYJ2014Package()
 	oljie_sunluban->addSkill(new OLZenhui);
 	oljie_sunluban->addSkill(new OLJiaojin);
 
-
-
-
-
-
+	MigrateToOLStYJ2014(this);
 }
 ADD_PACKAGE(OLStYJ2014)
 

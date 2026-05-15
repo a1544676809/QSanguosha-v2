@@ -87,6 +87,7 @@ config = {
 		"NostalgiaYJCM2012",
 		"NewYJCM2012",
 		"NostalgiaYJCM2013",
+		"NewYJCM2014",
 		"MobileStStandard",
 		"MobileStWind",
 		"MobileStThicket",
