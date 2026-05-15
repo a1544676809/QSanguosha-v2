@@ -13,6 +13,7 @@
 //#include "json.h"
 #include "wind.h"
 #include "yjcm.h"
+#include "yjcm2012.h"
 //#include "mountain.h"
 //#include "ai.h"
 #include "exppattern.h"
@@ -6312,6 +6313,7 @@ OLStYJ2012Package::OLStYJ2012Package()
 	oljie_madai->addSkill(new OLJieQianxi);
 	oljie_madai->addSkill(new OLJieQianxiLimit);
 
+	MigrateToOLStYJ2012(this);
 }
 ADD_PACKAGE(OLStYJ2012)
 

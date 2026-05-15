@@ -84,6 +84,8 @@ config = {
 		"Strengthen",
 		"NostalgiaWind",
 		"NostalgiaYJCM",
+		"NostalgiaYJCM2012",
+		"NewYJCM2012",
 		"MobileStStandard",
 		"MobileStWind",
 		"MobileStThicket",
