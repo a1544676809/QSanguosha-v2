@@ -20,6 +20,9 @@
 #include "clientstruct.h"
 #include "settings.h"
 #include "button.h"
+#include "crashhandler.h"
+
+#include <QScreen>
 
 class FitView : public QGraphicsView
 {
@@ -130,6 +133,28 @@ void MainWindow::closeEvent(QCloseEvent *)
 	Config.setValue("WindowSize", size());
 	Config.setValue("WindowPosition", pos());
 	Config.setValue("WindowState", (int)windowState());
+}
+
+// 把当前窗口几何与所在屏幕登记给 crash handler,崩溃摘要里用得到。
+static void reportWindowState(QWidget *w)
+{
+	QRect g = w->geometry();
+	QScreen *scr = QGuiApplication::screenAt(g.center());
+	QString name = scr ? scr->name() : QString();
+	CrashHandler::setWindowState(g.x(), g.y(), g.width(), g.height(),
+		(const wchar_t *)name.utf16());
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+	QMainWindow::resizeEvent(event);
+	reportWindowState(this);
+}
+
+void MainWindow::moveEvent(QMoveEvent *event)
+{
+	QMainWindow::moveEvent(event);
+	reportWindowState(this);
 }
 
 MainWindow::~MainWindow()
@@ -343,6 +368,7 @@ void MainWindow::enterRoom()
 
 void MainWindow::gotoStartScene()
 {
+	CrashHandler::setGamePhase(CrashHandler::PhaseLobby);
 	ServerInfo.DuringGame = false;
 	delete systray;
 	systray = nullptr;
