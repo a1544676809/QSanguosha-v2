@@ -549,18 +549,6 @@ public:
 #include "lua-wrapper.h"
 #include "clientplayer.h"
 
-static QList<lua_State*>lua_list;
-static lua_State*luaState()
-{
-	if(lua_list.isEmpty()){
-		for (int i = 0; i < 99; i++)
-			lua_list << lua_newthread(Sanguosha->getLuaState());
-	}
-	lua_State*L = lua_list.takeFirst();
-	lua_list << L;
-	return L;
-}
-
 bool LuaTriggerSkill::triggerable(ServerPlayer *target, Room *room, TriggerEvent event, ServerPlayer *owner, QVariant data) const
 {
 	if (can_trigger == 0)
