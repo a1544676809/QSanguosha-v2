@@ -213,6 +213,9 @@ ENGINE_PRI_DIR = $$PWD
 for(f, ENGINE_SOURCES): SOURCES += $$ENGINE_PRI_DIR/$$f
 for(h, ENGINE_HEADERS): HEADERS += $$ENGINE_PRI_DIR/$$h
 
+# 仓库根本身也加入 INCLUDEPATH —— 部分头(如 card.h)用 `#include "src/pch.h"`
+# 这种以 src/ 为前缀的路径。
+INCLUDEPATH += $$ENGINE_PRI_DIR
 INCLUDEPATH += $$ENGINE_PRI_DIR/include
 INCLUDEPATH += $$ENGINE_PRI_DIR/src/client
 INCLUDEPATH += $$ENGINE_PRI_DIR/src/core
