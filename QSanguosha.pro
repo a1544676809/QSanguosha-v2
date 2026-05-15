@@ -43,6 +43,7 @@ include(engine.pri)
 
 SOURCES += \
 	src/main.cpp \
+	src/selftest.cpp \
 	src/dialog/cardeditor.cpp \
 	src/dialog/cardoverview.cpp \
 	src/dialog/choosegeneraldialog.cpp \
@@ -94,6 +95,7 @@ android {# Android-specific sources
 }
 
 HEADERS += \
+	src/selftest.h \
 	src/dialog/cardeditor.h \
 	src/dialog/cardoverview.h \
 	src/dialog/choosegeneraldialog.h \

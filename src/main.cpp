@@ -8,6 +8,7 @@
 #include "engine.h"
 #include "crashhandler.h"
 #include "serverlog.h"
+#include "selftest.h"
 
 #ifdef ANDROID
 #include "android_assets.h"
@@ -37,6 +38,13 @@ int main(int argc, char *argv[])
         new QCoreApplication(argc, argv);
         Sanguosha = new Engine(true);
         return 0;
+    } else if (argc > 1 && strcmp(argv[1], "-selftest") == 0) {
+        new QCoreApplication(argc, argv);
+        Sanguosha = new Engine;
+        Config.init();
+        int games = (argc > 2) ? QString(argv[2]).toInt() : 20;
+        if (games < 1) games = 20;
+        return runSelfTest(games);
     } else
         new QApplication(argc, argv);
 
