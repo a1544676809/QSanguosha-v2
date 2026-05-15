@@ -14,6 +14,7 @@
 #include "wind.h"
 #include "yjcm.h"
 #include "yjcm2012.h"
+#include "yjcm2013.h"
 //#include "mountain.h"
 //#include "ai.h"
 #include "exppattern.h"
@@ -6342,7 +6343,7 @@ OLStYJ2013Package::OLStYJ2013Package()
 	oljie_liru->addSkill("tenyearfencheng");
 	addMetaObject<OLMiejiCard>();
 
-
+	MigrateToOLStYJ2013(this);
 }
 ADD_PACKAGE(OLStYJ2013)
 
