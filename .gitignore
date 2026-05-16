@@ -73,6 +73,10 @@ build_mingw*/
 tools/
 trainer/debug/
 trainer/release/
+trainer/build/
+tests/debug/
+tests/release/
+tests/build/
 aqtinstall.log
 hb_dump.txt
 build-config.ini
