@@ -62,6 +62,7 @@ SOURCES += \
 	src/dialog/banipdialog.cpp \
 	src/dialog/mainwindowserverlist.cpp \
 	src/dialog/dialogslsettings.cpp \
+	src/dialog/skill/skilldialogregistry.cpp \
 	src/ui/button.cpp \
 	src/ui/cardcontainer.cpp \
 	src/ui/carditem.cpp \
@@ -116,6 +117,7 @@ HEADERS += \
 	src/dialog/banipdialog.h \
 	src/dialog/mainwindowserverlist.h \
 	src/dialog/dialogslsettings.h \
+	src/dialog/skill/skilldialogregistry.h \
 	src/ui/button.h \
 	src/ui/cardcontainer.h \
 	src/ui/carditem.h \
@@ -166,6 +168,7 @@ CONFIG(buildbot) {
 }
 
 INCLUDEPATH += src/dialog
+INCLUDEPATH += src/dialog/skill
 INCLUDEPATH += src/ui
 
 win32{

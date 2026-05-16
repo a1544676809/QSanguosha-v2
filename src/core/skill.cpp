@@ -282,6 +282,17 @@ QDialog *Skill::getDialog() const
     return nullptr;
 }
 
+const SkillDialogInfo &Skill::dialogInfo() const
+{
+    return m_dialogInfo;
+}
+
+void Skill::setDialogInfo(const QString &type, const QString &param)
+{
+    m_dialogInfo.type = type;
+    m_dialogInfo.param = param;
+}
+
 ViewAsSkill::ViewAsSkill(const QString &name)
     : Skill(name)
 {
