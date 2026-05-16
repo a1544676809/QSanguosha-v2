@@ -388,7 +388,7 @@
        </rect>
       </property>
       <property name="text">
-       <string>界面缩放 (重启生效)</string>
+       <string>界面缩放</string>
       </property>
      </widget>
      <widget class="QComboBox" name="uiScaleComboBox">

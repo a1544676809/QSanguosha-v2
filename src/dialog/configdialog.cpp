@@ -33,7 +33,7 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->noEquipAnimCheckBox->setChecked(Config.value("NoEquipAnim").toBool());
 
     // 整体界面缩放:1x = 不做高分屏放大(等同适配前的原始大小),2x = 放大
-    // 铺满窗口(当前默认),中间三档按放大倍率线性插值。改动需重启生效。
+    // 铺满窗口(当前默认),中间三档按放大倍率线性插值。改动即时生效。
     ui->uiScaleComboBox->addItem(QStringLiteral("1x"));
     ui->uiScaleComboBox->addItem(QStringLiteral("1.25x"));
     ui->uiScaleComboBox->addItem(QStringLiteral("1.5x"));
@@ -200,8 +200,11 @@ void ConfigDialog::saveConfig()
 
     if (RoomSceneInstance){
 		MainWindow *mw = static_cast<MainWindow*>(Sanguosha->parent());
-		if (qobject_cast<RoomScene*>(mw->getScene()) == RoomSceneInstance)
+		if (qobject_cast<RoomScene*>(mw->getScene()) == RoomSceneInstance){
 			RoomSceneInstance->updateVolumeConfig();
+			// 「界面缩放」等影响场景布局的改动即时重排,无需重启。
+			mw->refitScene();
+		}
 	}
 }
 

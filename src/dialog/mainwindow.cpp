@@ -222,6 +222,13 @@ void MainWindow::gotoScene(QGraphicsScene *scene)
 	changeBackground();
 }
 
+void MainWindow::refitScene()
+{
+	if (!view) return;
+	QResizeEvent e(view->size(), view->size());
+	view->resizeEvent(&e);
+}
+
 void MainWindow::on_actionExit_triggered()
 {
 	QMessageBox::StandardButton result;

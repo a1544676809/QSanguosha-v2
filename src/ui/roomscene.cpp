@@ -346,6 +346,8 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	addItem(prompt_box);
 
+	m_infoColScale = 1.0;
+
 	m_tableBg = new QGraphicsPixmapItem;
 	m_tableBg->setZValue(-1);
 	// QGraphicsPixmapItem 默认用 FastTransformation,场景被 fitInView 放大时
@@ -927,6 +929,7 @@ void RoomScene::adjustItems()
 	//    也不挤压布局。
 	// 缩放统一作用于宽高,场景与窗口宽高比一致,故 fitInView 时不产生黑边。
 	// 未填 maximumSceneSize 的皮肤(紧凑皮肤等)maxSize 无效,只保留下限。
+	double sceneScale = 1.0; // 最终场景缩放比,1/它即 fitInView 的放大倍率
 	{
 		double w = displayRegion.width(),h = displayRegion.height();
 		double sMin = qMax(minSize.width()/w,minSize.height()/h);
@@ -944,6 +947,7 @@ void RoomScene::adjustItems()
 			double mag = 1.0+(uiScale-1.0)*(magFull-1.0);
 			scale = 1.0/mag;
 		}
+		sceneScale = scale;
 		if(scale!=1.0||displayRegion.left()!=0||displayRegion.top()!=0){
 			displayRegion.setLeft(0);displayRegion.setTop(0);
 			displayRegion.setRight(scale*w);
@@ -968,18 +972,34 @@ void RoomScene::adjustItems()
 	_m_infoPlane.moveRight(displayRegion.right());
 	_m_infoPlane.setTop(displayRegion.top()+_m_roomLayout->m_roleBoxHeight);
 	_m_infoPlane.setBottom(displayRegion.bottom()-dashboard->getAvatarAreaSceneBoundingRect().height()-_m_roomLayout->m_chatTextBoxHeight);
-	m_rolesBoxBackground = m_rolesBoxBackground.scaled(_m_infoPlane.width(),_m_roomLayout->m_roleBoxHeight);
+	// 右侧信息栏(身份框/日志/聊天)缩放封顶:整体界面放大较多时,这一栏
+	// 只放大到 1.5 倍——再大反而难看。colK<1 时,各元素位图/部件按 1/colK
+	// 放大尺寸后再 setScale(colK) 缩回,占位不变,而内容放大倍率被压到 1.5x。
+	const double colMag = 1.0/sceneScale;
+	const double colK = colMag>1.5 ? 1.5/colMag : 1.0;
+	m_infoColScale = colK; // 供 setChatBoxVisible 等处复用同一封顶系数
+
+	static const QPixmap rolesBoxOrig("image/system/state.png");
+	m_rolesBoxBackground = rolesBoxOrig.scaled(_m_infoPlane.width()/colK,_m_roomLayout->m_roleBoxHeight/colK);
 	m_rolesBox->setPixmap(m_rolesBoxBackground);
+	m_rolesBox->setScale(colK);
 	m_rolesBox->setPos(_m_infoPlane.left(),displayRegion.top());
 
+	const qreal chatWidgetW = chat_widget->boundingRect().width();
+	const qreal chatWidgetH = chat_widget->boundingRect().height();
+
+	log_box_widget->setScale(colK);
 	log_box_widget->setPos(_m_infoPlane.topLeft());
-	log_box->resize(_m_infoPlane.width(),_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage);
+	log_box->resize(_m_infoPlane.width()/colK,_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage/colK);
+	chat_box_widget->setScale(colK);
 	chat_box_widget->setPos(_m_infoPlane.left(),_m_infoPlane.bottom()-_m_infoPlane.height()*_m_roomLayout->m_chatBoxHeightPercentage);
-	chat_box->resize(_m_infoPlane.width(),_m_infoPlane.bottom()-chat_box_widget->y());
+	chat_box->resize(_m_infoPlane.width()/colK,(_m_infoPlane.bottom()-chat_box_widget->y())/colK);
+	chat_edit_widget->setScale(colK);
 	chat_edit_widget->setPos(_m_infoPlane.left(),_m_infoPlane.bottom());
-	chat_edit->resize(_m_infoPlane.width()-chat_widget->boundingRect().width(),_m_roomLayout->m_chatTextBoxHeight);
-	chat_widget->setPos(_m_infoPlane.right()-chat_widget->boundingRect().width(),
-		chat_edit_widget->y()+(_m_roomLayout->m_chatTextBoxHeight-chat_widget->boundingRect().height())/2);
+	chat_edit->resize((_m_infoPlane.width()-chatWidgetW*colK)/colK,_m_roomLayout->m_chatTextBoxHeight/colK);
+	chat_widget->setScale(colK);
+	chat_widget->setPos(_m_infoPlane.right()-chatWidgetW*colK,
+		chat_edit_widget->y()+(_m_roomLayout->m_chatTextBoxHeight-chatWidgetH*colK)/2);
 
 	padding += _m_roomLayout->m_photoRoomPadding;
 	if(self_box)
@@ -5393,20 +5413,23 @@ QRect RoomScene::getBubbleChatBoxShowArea(const QString&who) const
 
 void RoomScene::setChatBoxVisible(bool show)
 {
+	// log_box 挂在 setScale(m_infoColScale) 的 proxy 下,resize 尺寸需同步
+	// 除以该系数,实际占位才不变(见 adjustItems 右侧信息栏封顶)。
+	const double k = m_infoColScale;
 	if(show){
 		chat_box_widget->show();
 		chat_edit->show();
 		chat_widget->show();
-		log_box->resize(_m_infoPlane.width(),
-			_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage);
+		log_box->resize(_m_infoPlane.width()/k,
+			_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage/k);
 	} else {
 		chat_box_widget->hide();
 		chat_edit->hide();
 		chat_widget->hide();
-		log_box->resize(_m_infoPlane.width(),
-			_m_infoPlane.height()*(_m_roomLayout->m_logBoxHeightPercentage
+		log_box->resize(_m_infoPlane.width()/k,
+			(_m_infoPlane.height()*(_m_roomLayout->m_logBoxHeightPercentage
 			+ _m_roomLayout->m_chatBoxHeightPercentage)
-			+ _m_roomLayout->m_chatTextBoxHeight);
+			+ _m_roomLayout->m_chatTextBoxHeight)/k);
 	}
 }
 

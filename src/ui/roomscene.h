@@ -425,6 +425,7 @@ private:
     int _m_currentStage;
 
     QRectF _m_infoPlane;
+    double m_infoColScale; // 右侧信息栏的封顶缩放系数(见 adjustItems)
 
     bool _m_bgEnabled;
     QString _m_bgMusicPath;
