@@ -326,11 +326,15 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	prompt_box_widget = new QGraphicsTextItem(prompt_box);
 	prompt_box_widget->setParent(prompt_box);
-	prompt_box_widget->setPos(15,30);
+	prompt_box_widget->setPos(10,30);
 	prompt_box_widget->setDefaultTextColor(Qt::yellow);
 
 	QTextDocument*prompt_doc = ClientInstance->getPromptDoc();
 	prompt_doc->setTextWidth(500);//(prompt_box->boundingRect().width());
+	// 提示文字在提示框内居中对齐
+	QTextOption prompt_opt = prompt_doc->defaultTextOption();
+	prompt_opt.setAlignment(Qt::AlignHCenter);
+	prompt_doc->setDefaultTextOption(prompt_opt);
 	prompt_box_widget->setDocument(prompt_doc);
 
 	QFont qf = Config.SmallFont;

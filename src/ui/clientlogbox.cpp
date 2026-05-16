@@ -10,6 +10,14 @@ ClientLogBox::ClientLogBox(QWidget *parent)
 {
     setReadOnly(true);
 
+    // 右侧日志信息密集,内容字号比通用 UI 字体再小一档,显示更紧凑。
+    QFont f = font();
+    if (f.pointSizeF() > 0)
+        f.setPointSizeF(f.pointSizeF() - 2);
+    else if (f.pixelSize() > 0)
+        f.setPixelSize(qMax(1, f.pixelSize() - 2));
+    setFont(f);
+
     QScrollBar *bar = verticalScrollBar();
     QFile file("qss/scroll.qss");
     if (file.open(QIODevice::ReadOnly)) {
@@ -162,7 +170,7 @@ void ClientLogBox::appendLog(const QStringList &log_str)
 
 QString ClientLogBox::append(const QString &text)
 {
-    QString to_append = QString("<p style=\"margin:3px 2px; line-height:120%;\">%1</p>").arg(text);
+    QString to_append = QString("<p style=\"margin:1px 2px; line-height:100%;\">%1</p>").arg(text);
     QTextEdit::append(to_append);
     return to_append;
 }
