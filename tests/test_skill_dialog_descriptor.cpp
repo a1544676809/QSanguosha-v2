@@ -12,6 +12,8 @@ class TestSkillDialogDescriptor : public QObject
 
 private slots:
     void engineConstructs();
+    void dialogDescriptorTypes_data();
+    void dialogDescriptorTypes();
 };
 
 // 引擎能构造、武将加载非空。冒烟测试,顺带护住 engine.pri 文件清单。
@@ -19,6 +21,43 @@ void TestSkillDialogDescriptor::engineConstructs()
 {
     QVERIFY(Sanguosha != nullptr);
     QVERIFY(Sanguosha->getGeneralCount() > 0);
+}
+
+// 对照表:每个对话框 type 取一个代表 C++ 技能。
+// type 与 skill 名多数相同,juguan/tiansuan 两行故意 type != skill 名 ——
+// 正好证明描述符不是简单回显技能名。
+// 表来源:src/dialog/skill/skilldialogregistry.cpp 的 type 分支
+//        + 各 package 里的 setDialogInfo(...) 调用点。
+void TestSkillDialogDescriptor::dialogDescriptorTypes_data()
+{
+    QTest::addColumn<QString>("skillName");
+    QTest::addColumn<QString>("expectedType");
+
+    QTest::newRow("guhuo")          << "guhuo"          << "guhuo";
+    QTest::newRow("juguan")         << "ifyinglve"      << "juguan";
+    QTest::newRow("tiansuan")       << "olsanyao"       << "tiansuan";
+    QTest::newRow("youlong")        << "youlong"        << "youlong";
+    QTest::newRow("shefu")          << "shefu"          << "shefu";
+    QTest::newRow("caozhao")        << "caozhao"        << "caozhao";
+    QTest::newRow("taoluan")        << "taoluan"        << "taoluan";
+    QTest::newRow("mobilejianying") << "mobilejianying" << "mobilejianying";
+    QTest::newRow("huomo")          << "huomo"          << "huomo";
+    QTest::newRow("weidi")          << "weidi"          << "weidi";
+    QTest::newRow("pingjian")       << "pingjian"       << "pingjian";
+    QTest::newRow("huashen")        << "huashen"        << "huashen";
+}
+
+// 逐技能断言 dialogInfo().type 等于预期。
+// 这是 -dialogcheck 抓不到的回归:type 被改成另一个合法 type,dialogFor 照样
+// 返回非空,只有这里的精确比对能发现。
+void TestSkillDialogDescriptor::dialogDescriptorTypes()
+{
+    QFETCH(QString, skillName);
+    QFETCH(QString, expectedType);
+
+    const Skill *skill = Sanguosha->getSkill(skillName);
+    QVERIFY2(skill != nullptr, qPrintable("技能未找到: " + skillName));
+    QCOMPARE(skill->dialogInfo().type, expectedType);
 }
 
 // 定义于 tst_general_version.cpp —— 武将版本线去重的纯逻辑测试。
