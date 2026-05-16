@@ -108,5 +108,11 @@ void TestGeneralVersion::dedup_emptyList()
     QVERIFY(dedupByVersion(QStringList(), sameBaseName).isEmpty());
 }
 
-QTEST_MAIN(TestGeneralVersion)
+// 由 test_skill_dialog_descriptor.cpp 的统一 main 调用 —— 全部测试共用一个 exe。
+int runGeneralVersionTests(int argc, char *argv[])
+{
+    TestGeneralVersion tc;
+    return QTest::qExec(&tc, argc, argv);
+}
+
 #include "tst_general_version.moc"
