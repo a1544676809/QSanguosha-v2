@@ -375,19 +375,23 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	updateRoles(roles);
 
 	control_panel = addRect(0,0,500,150,Qt::NoPen);
+	// 开局房间里的「添加电脑/开始游戏/返回主菜单」三个按钮挂在 control_panel
+	// 下。让它忽略视图变换:按钮及其间距始终保持固定的屏幕尺寸,不随窗口大小
+	// 缩放——大屏不会撑大、小屏也不会缩得更小。
+	control_panel->setFlag(QGraphicsItem::ItemIgnoresTransformations);
 	//control_panel->hide();
 
 	add_robot = nullptr;
 	start_game = nullptr;
 	return_to_main_menu = nullptr;
 	if(ServerInfo.EnableAI){
-		add_robot = new Button(tr("Add robots"));
+		add_robot = new Button(tr("Add robots"), 0.8);
 		add_robot->setParentItem(control_panel);
 		add_robot->setTransform(QTransform::fromTranslate(-add_robot->boundingRect().width()/2,-add_robot->boundingRect().height()/2),true);
 		add_robot->setPos(0,-add_robot->boundingRect().height()-10);
 		add_robot->hide();
 
-		start_game = new Button(tr("Start new game"));
+		start_game = new Button(tr("Start new game"), 0.8);
 		start_game->setParentItem(control_panel);
 		start_game->setToolTip(tr("Fill robots and start a new game"));
 		start_game->setTransform(QTransform::fromTranslate(-start_game->boundingRect().width()/2,-start_game->boundingRect().height()/2),true);
@@ -399,7 +403,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 		connect(Self,SIGNAL(owner_changed(bool)),this,SLOT(showOwnerButtons(bool)));
 	}
 
-	return_to_main_menu = new Button(tr("Return to main menu"));
+	return_to_main_menu = new Button(tr("Return to main menu"), 0.8);
 	return_to_main_menu->setParentItem(control_panel);
 	return_to_main_menu->setTransform(QTransform::fromTranslate(-return_to_main_menu->boundingRect().width()/2,-return_to_main_menu->boundingRect().height()/2),true);
 	return_to_main_menu->setPos(0,return_to_main_menu->boundingRect().height()+10);
@@ -868,6 +872,15 @@ void RoomScene::_getSceneSizes(QSize&minSize,QSize&maxSize)
 	}
 }
 
+// 把背景图等比缩放到目标尺寸后居中裁剪:铺满目标区域且不拉伸变形,
+// 较长的一边多出的部分平均裁掉两端。
+static QPixmap scaledCroppedBg(const QPixmap &src, int w, int h)
+{
+	if (src.isNull() || w <= 0 || h <= 0) return src;
+	QPixmap s = src.scaled(w, h, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+	return s.copy((s.width() - w) / 2, (s.height() - h) / 2, w, h);
+}
+
 void RoomScene::adjustItems()
 {
 	QRectF displayRegion = sceneRect();
@@ -978,7 +991,7 @@ void RoomScene::adjustItems()
 	// 截断误差、以及平滑缩放/抗锯齿在位图边缘产生的半透明羽化,都会落在这
 	// 圈外扩量内被视图裁掉,游戏画面四周不再露出一道没铺满的细边。
 	const int bgOver = 4;
-	m_tableBgPixmap = m_tableBgPixmapOrig.scaled(m_tablew+bgOver*2,m_tableh+bgOver*2,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+	m_tableBgPixmap = scaledCroppedBg(m_tableBgPixmapOrig,m_tablew+bgOver*2,m_tableh+bgOver*2);
 
 	m_tableBg->setPos(-bgOver,-bgOver);
 	m_tableBg->setPixmap(m_tableBgPixmap);
@@ -4389,7 +4402,7 @@ void RoomScene::onGameStart()
 			} else {
 				m_tableBgPixmapOrig = pixmap;
 				const int bgOver = 4; // 见 adjustItems:桌面背景外扩,避免画面四周露出细边
-				m_tableBgPixmap = pixmap.scaled(m_tablew+bgOver*2,m_tableh+_m_roomLayout->m_photoDashboardPadding+bgOver*2,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+				m_tableBgPixmap = scaledCroppedBg(pixmap,m_tablew+bgOver*2,m_tableh+_m_roomLayout->m_photoDashboardPadding+bgOver*2);
 				m_tableBg->setPos(-bgOver,-bgOver);
 				m_tableBg->setPixmap(m_tableBgPixmap);
 			}
@@ -4481,7 +4494,7 @@ void RoomScene::changeTableBg(const QString&tableBg)
 	} else {
 		m_tableBgPixmapOrig = pixmap;
 		const int bgOver = 4; // 见 adjustItems:桌面背景外扩,避免画面四周露出细边
-		m_tableBgPixmap = pixmap.scaled(m_tablew+bgOver*2,m_tableh+_m_roomLayout->m_photoDashboardPadding+bgOver*2,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+		m_tableBgPixmap = scaledCroppedBg(pixmap,m_tablew+bgOver*2,m_tableh+_m_roomLayout->m_photoDashboardPadding+bgOver*2);
 		m_tableBg->setPos(-bgOver,-bgOver);
 		m_tableBg->setPixmap(m_tableBgPixmap);
 	}

@@ -576,11 +576,17 @@ void MainWindow::on_actionAbout_triggered()
 void MainWindow::setBackgroundBrush(bool centerAsOrigin)
 {
 	if (scene) {
+		QPixmap pixmap(Config.BackgroundImage);
+		if (pixmap.isNull()) return;
+		// 背景图等比缩放铺满窗口(不再按窗口宽高比独立拉伸而变形):取
+		// 宽高两个方向所需缩放比的较大者,多出的部分居中,被窗口裁掉。
+		qreal pw = pixmap.width(), ph = pixmap.height();
+		qreal s = qMax((qreal)width()/pw, (qreal)height()/ph);
 		QTransform transform;
 		if (centerAsOrigin)
 			transform.translate(-(qreal)width()/2, -(qreal)height()/2);
-		QPixmap pixmap(Config.BackgroundImage);
-		transform.scale((qreal)width()/qreal(pixmap.width()), (qreal)height()/qreal(pixmap.height()));
+		transform.translate(((qreal)width()-pw*s)/2, ((qreal)height()-ph*s)/2);
+		transform.scale(s, s);
 		QBrush brush(pixmap);
 		brush.setTransform(transform);
 		scene->setBackgroundBrush(brush);
