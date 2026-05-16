@@ -277,11 +277,6 @@ QStringList Skill::getSources() const
     return sources;
 }
 
-QDialog *Skill::getDialog() const
-{
-    return nullptr;
-}
-
 const SkillDialogInfo &Skill::dialogInfo() const
 {
     return m_dialogInfo;

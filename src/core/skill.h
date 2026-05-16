@@ -1,8 +1,6 @@
 #ifndef _SKILL_H
 #define _SKILL_H
 
-class QDialog;
-
 #include "structs.h"
 #include "scenario.h"
 
@@ -44,7 +42,6 @@ public:
     bool isVisible() const;
 
     virtual int getEffectIndex(const ServerPlayer *player, const Card *card) const;
-    virtual QDialog *getDialog() const;
     const SkillDialogInfo &dialogInfo() const;
 
     void initMediaSource();
