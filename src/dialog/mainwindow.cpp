@@ -32,7 +32,10 @@ public:
 	FitView(QGraphicsScene *scene) : QGraphicsView(scene)
 	{
 		setSceneRect(Config.Rect);
-		setRenderHints(QPainter::TextAntialiasing | QPainter::Antialiasing);
+		// SmoothPixmapTransform 不可少:本视图会用 fitInView 等比缩放整个场景
+		// (高分屏适配),少了它位图按最近邻采样放大,会糊成马赛克方块。
+		setRenderHints(QPainter::TextAntialiasing | QPainter::Antialiasing
+			| QPainter::SmoothPixmapTransform);
 	}
 
 	// FPS 计数 hook:主视图每次重绘调一次 tick;开关关闭时仍 tick 但

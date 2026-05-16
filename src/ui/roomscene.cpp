@@ -344,6 +344,9 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	m_tableBg = new QGraphicsPixmapItem;
 	m_tableBg->setZValue(-1);
+	// QGraphicsPixmapItem 默认用 FastTransformation,场景被 fitInView 放大时
+	// 桌面背景会按最近邻采样糊成马赛克 —— 显式要求平滑缩放。
+	m_tableBg->setTransformationMode(Qt::SmoothTransformation);
 
 	addItem(m_tableBg);
 
@@ -356,6 +359,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	m_rolesBoxBackground.load("image/system/state.png");
 	m_rolesBox = new QGraphicsPixmapItem;
+	m_rolesBox->setTransformationMode(Qt::SmoothTransformation);
 	addItem(m_rolesBox);
 	QString roles = Sanguosha->getRoles(ServerInfo.GameMode);
 	m_pileCardNumInfoTextBox = addText("");
@@ -747,6 +751,7 @@ QGraphicsPixmapItem*RoomScene::createDashboardButtons()
 {
 	QGraphicsPixmapItem*widget = new QGraphicsPixmapItem(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
 		.scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
+	widget->setTransformationMode(Qt::SmoothTransformation);
 
 	ok_button = new QSanButton("platter","confirm",widget);
 	ok_button->setRect(G_DASHBOARD_LAYOUT.m_confirmButtonArea);
