@@ -7,8 +7,27 @@
 #include "clientstruct.h"
 #include "settings.h"
 //#include "general.h"
+#include <QGuiApplication>
+#include <QScreen>
 
 using namespace JsonUtils;
+
+int getUITextSupersample()
+{
+	static int factor = -1;
+	if (factor < 0) {
+		int configured = Config.value("UITextSupersample", 0).toInt();
+		if (configured > 0) {
+			factor = qBound(1, configured, 3);
+		} else {
+			int screenWidth = 1920;
+			if (QGuiApplication::primaryScreen() != nullptr)
+				screenWidth = QGuiApplication::primaryScreen()->geometry().width();
+			factor = qBound(1, (int)qRound(screenWidth / 1280.0), 3);
+		}
+	}
+	return factor;
+}
 
 const char *IQSanComponentSkin::S_SKIN_KEY_DEFAULT = "default";
 const char *IQSanComponentSkin::S_SKIN_KEY_DEFAULT_SECOND = "default2";

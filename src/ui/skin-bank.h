@@ -424,5 +424,10 @@ protected:
 #define G_PHOTO_LAYOUT (G_ROOM_SKIN.getPhotoLayout())
 #define G_COMMON_LAYOUT (G_ROOM_SKIN.getCommonLayout())
 
+// UI 文字超采样系数:文字渲染进 S 倍分辨率的高清缓冲,高分屏整体放大后仍清晰。
+// 启动时按主屏宽度算一次(可由 config.ini 的 UITextSupersample 覆盖),取值 [1,3]。
+// 详见 docs/specs/2026-05-16-highdpi-text-supersampling-design.md
+int getUITextSupersample();
+
 #endif
 
