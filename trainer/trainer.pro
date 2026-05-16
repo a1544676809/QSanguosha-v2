@@ -37,6 +37,11 @@ win32-g++{
 	}
 	# crash handler:引擎层 recorder.cpp 引用其符号,必须编入。
 	# 与 QSanguosha.pro 一致:Debug 走空实现,Release 才启用真实逻辑。
+	# crashhandler.cpp 编译期需要 build id(git short hash);
+	# 与 QSanguosha.pro 的 QSG_BUILD_ID 注入保持一致,否则 trainer 编不过。
+	QSG_BUILDID = $$system(git rev-parse --short HEAD)
+	isEmpty(QSG_BUILDID): QSG_BUILDID = unknown
+	DEFINES += QSG_BUILD_ID=\\\"$$QSG_BUILDID\\\"
 	SOURCES += $$PWD/../src/util/crashhandler.cpp
 	HEADERS += $$PWD/../src/util/crashhandler.h
 	CONFIG(release, debug|release) {
