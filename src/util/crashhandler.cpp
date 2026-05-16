@@ -1,0 +1,498 @@
+#include "crashhandler.h"
+
+#if defined(QSG_CRASH_HANDLER) && defined(Q_OS_WIN)
+
+#include <windows.h>
+#include <dbghelp.h>
+#include <psapi.h>
+#include <csignal>
+#include <cstdlib>
+#include <cstdarg>
+#include <exception>
+#include <new>
+
+#ifndef RRF_RT_REG_SZ
+#define RRF_RT_REG_SZ 0x00000002
+#endif
+
+namespace {
+
+// 防重入:崩溃处理过程中若再次崩溃,直接放弃,不递归。
+volatile LONG g_handling = 0;
+
+// 启动时填充,崩溃时直接写出。8KB 足够。
+char g_envInfo[8192] = {0};
+
+// 主线程 ID 与启动时刻 —— 崩溃时用来判断崩在哪个线程、进程已运行多久。
+DWORD g_mainThreadId = 0;
+ULONGLONG g_startTick = 0;
+
+// GetTickCount64 在部分 SDK 头里要 _WIN32_WINNT>=0x0600 才声明,运行时取地址绕开。
+ULONGLONG tickCount64()
+{
+    typedef ULONGLONG (WINAPI *Fn)(void);
+    static Fn fn = (Fn)GetProcAddress(GetModuleHandleW(L"kernel32.dll"),
+                                      "GetTickCount64");
+    return fn ? fn() : GetTickCount();
+}
+
+// 当前对局录像文件绝对路径;由 setLiveRecordPath 维护,空串表示不在对局中。
+wchar_t g_liveRecord[MAX_PATH] = {0};
+
+// 游戏版本号;由 setVersion 维护。install() 时 Engine 未就绪,故先给占位值,
+// 万一在 Engine 构造完成前就崩溃,文件名/摘要里的版本段不至于为空。
+char g_version[64] = "unknown";
+
+// 崩溃那一刻的主窗口状态与游戏阶段;由 setWindowState / setGamePhase 维护。
+// UI 线程写、崩溃线程读,无锁:这是尽力而为的诊断信息,撕裂读取至多得到
+// 一行乱码,不影响 minidump。
+char g_windowState[256] = {0};
+int  g_gamePhase = 0; // 见 CrashHandler::GamePhase
+
+void appendEnv(const char *fmt, ...)
+{
+    size_t used = lstrlenA(g_envInfo);
+    if (used >= sizeof(g_envInfo) - 1) return;
+    va_list args;
+    va_start(args, fmt);
+    wvsprintfA(g_envInfo + used, fmt, args); // wvsprintfA 不支持 %f,够用
+    va_end(args);
+}
+
+// RegGetValueW 的函数指针类型(运行时从 advapi32 取地址,免显式链接)。
+typedef LONG (WINAPI *RegGetValueWFn)(HKEY, LPCWSTR, LPCWSTR, DWORD,
+                                      LPDWORD, PVOID, LPDWORD);
+
+// 读 HKLM 下一个字符串型注册表值,转 UTF-8 写入 out;失败则 out 不变。
+void readRegStr(RegGetValueWFn fn, const wchar_t *subkey,
+                const wchar_t *value, char *out, int outBytes)
+{
+    if (!fn) return;
+    wchar_t wbuf[512];
+    DWORD cb = sizeof(wbuf);
+    if (fn(HKEY_LOCAL_MACHINE, subkey, value, RRF_RT_REG_SZ,
+           nullptr, wbuf, &cb) == ERROR_SUCCESS)
+        WideCharToMultiByte(CP_UTF8, 0, wbuf, -1, out, outBytes,
+                            nullptr, nullptr);
+}
+
+// EnumDisplayMonitors 回调:逐个打印显示器分辨率、位置、设备名。
+// 设备名(\\.\DISPLAYn)与 setWindowState 登记的屏幕名同源,可对上"游戏在哪块屏"。
+BOOL CALLBACK monitorEnumProc(HMONITOR hMon, HDC, LPRECT, LPARAM lp)
+{
+    int *idx = (int *)lp;
+    MONITORINFOEXW mi;
+    ZeroMemory(&mi, sizeof(mi));
+    mi.cbSize = sizeof(mi);
+    if (GetMonitorInfoW(hMon, (LPMONITORINFO)&mi)) {
+        char name8[64] = {0};
+        WideCharToMultiByte(CP_UTF8, 0, mi.szDevice, -1, name8, sizeof(name8),
+                            nullptr, nullptr);
+        appendEnv("显示器 %d: %d x %d @ (%d,%d) %s%s\r\n",
+                  ++(*idx),
+                  (int)(mi.rcMonitor.right - mi.rcMonitor.left),
+                  (int)(mi.rcMonitor.bottom - mi.rcMonitor.top),
+                  (int)mi.rcMonitor.left, (int)mi.rcMonitor.top, name8,
+                  (mi.dwFlags & MONITORINFOF_PRIMARY) ? " [主]" : "");
+    }
+    return TRUE;
+}
+
+void collectEnvInfo()
+{
+    appendEnv("==== 环境信息 ====\r\n");
+    appendEnv("Build ID: %s\r\n", QSG_BUILD_ID);
+
+    // OS 版本:RtlGetVersion 不会像 GetVersionEx 那样在 Win8.1+ 撒谎
+    typedef LONG (WINAPI *RtlGetVersionPtr)(PRTL_OSVERSIONINFOW);
+    RTL_OSVERSIONINFOW osv = { sizeof(osv) };
+    HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+    if (ntdll) {
+        RtlGetVersionPtr fn = (RtlGetVersionPtr)GetProcAddress(ntdll, "RtlGetVersion");
+        if (fn && fn(&osv) == 0)
+            appendEnv("Windows: %d.%d build %d\r\n",
+                      (int)osv.dwMajorVersion, (int)osv.dwMinorVersion,
+                      (int)osv.dwBuildNumber);
+    }
+
+    appendEnv("进程: %d 位\r\n", (int)(sizeof(void *) * 8));
+
+    SYSTEM_INFO si;
+    GetNativeSystemInfo(&si);
+    const char *arch;
+    switch (si.wProcessorArchitecture) {
+    case PROCESSOR_ARCHITECTURE_AMD64: arch = "x64";  break;
+    case PROCESSOR_ARCHITECTURE_INTEL: arch = "x86";  break;
+    default:                           arch = "其它"; break;
+    }
+    appendEnv("CPU 架构: %s,逻辑核心: %d\r\n",
+              arch, (int)si.dwNumberOfProcessors);
+
+    MEMORYSTATUSEX mem = { sizeof(mem) };
+    if (GlobalMemoryStatusEx(&mem))
+        appendEnv("物理内存: %d MB(可用 %d MB)\r\n",
+                  (int)(mem.ullTotalPhys / (1024 * 1024)),
+                  (int)(mem.ullAvailPhys / (1024 * 1024)));
+
+    int monIdx = 0;
+    EnumDisplayMonitors(nullptr, nullptr, monitorEnumProc, (LPARAM)&monIdx);
+    HDC hdc = GetDC(nullptr);
+    if (hdc) {
+        appendEnv("屏幕 DPI: %d\r\n", GetDeviceCaps(hdc, LOGPIXELSX));
+        ReleaseDC(nullptr, hdc);
+    }
+
+    wchar_t locale[64] = {0};
+    if (GetUserDefaultLocaleName(locale, 64)) {
+        char loc8[128] = {0};
+        WideCharToMultiByte(CP_UTF8, 0, locale, -1, loc8, sizeof(loc8), nullptr, nullptr);
+        appendEnv("系统区域: %s\r\n", loc8);
+    }
+
+    // ---- 硬件型号(CPU/显卡/主板)与硬盘容量 ----
+    // Reg* / EnumDisplayDevices 运行时取地址,避免显式链接 advapi32/user32。
+    HMODULE advapi = LoadLibraryW(L"advapi32.dll");
+    RegGetValueWFn regGet = advapi
+        ? (RegGetValueWFn)GetProcAddress(advapi, "RegGetValueW") : nullptr;
+    if (regGet) {
+        char cpu[256] = {0};
+        readRegStr(regGet, L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
+                   L"ProcessorNameString", cpu, sizeof(cpu));
+        if (cpu[0]) appendEnv("CPU: %s\r\n", cpu);
+
+        char mbVendor[128] = {0}, mbProduct[128] = {0};
+        readRegStr(regGet, L"HARDWARE\\DESCRIPTION\\System\\BIOS",
+                   L"BaseBoardManufacturer", mbVendor, sizeof(mbVendor));
+        readRegStr(regGet, L"HARDWARE\\DESCRIPTION\\System\\BIOS",
+                   L"BaseBoardProduct", mbProduct, sizeof(mbProduct));
+        if (mbVendor[0] || mbProduct[0])
+            appendEnv("主板: %s %s\r\n", mbVendor, mbProduct);
+    }
+
+    HMODULE user32 = LoadLibraryW(L"user32.dll");
+    typedef BOOL (WINAPI *EnumDisplayDevicesWFn)(LPCWSTR, DWORD,
+                                                 PDISPLAY_DEVICEW, DWORD);
+    EnumDisplayDevicesWFn enumDD = user32
+        ? (EnumDisplayDevicesWFn)GetProcAddress(user32, "EnumDisplayDevicesW")
+        : nullptr;
+    if (enumDD) {
+        DISPLAY_DEVICEW dd;
+        char lastGpu[256] = {0};
+        for (DWORD i = 0; ; ++i) {
+            ZeroMemory(&dd, sizeof(dd));
+            dd.cb = sizeof(dd);
+            if (!enumDD(nullptr, i, &dd, 0)) break;
+            if (!(dd.StateFlags & DISPLAY_DEVICE_ACTIVE)) continue; // 跳过未启用/镜像驱动
+            char gpu[256] = {0};
+            WideCharToMultiByte(CP_UTF8, 0, dd.DeviceString, -1,
+                                gpu, sizeof(gpu), nullptr, nullptr);
+            // 同一显卡接多块显示器会重复枚举,去掉相邻重复
+            if (gpu[0] && lstrcmpA(gpu, lastGpu) != 0) {
+                appendEnv("显卡: %s\r\n", gpu);
+                lstrcpynA(lastGpu, gpu, sizeof(lastGpu));
+            }
+        }
+    }
+
+    // 硬盘容量:游戏所在盘(传 nullptr 即当前工作目录所在卷)
+    ULARGE_INTEGER diskAvail, diskTotal, diskTotalFree;
+    if (GetDiskFreeSpaceExW(nullptr, &diskAvail, &diskTotal, &diskTotalFree))
+        appendEnv("硬盘(游戏所在盘): 总 %d GB / 可用 %d GB\r\n",
+                  (int)(diskTotal.QuadPart / (1024ULL * 1024 * 1024)),
+                  (int)(diskTotalFree.QuadPart / (1024ULL * 1024 * 1024)));
+
+    // 程序路径、工作目录、命令行
+    wchar_t pathw[MAX_PATH] = {0};
+    char path8[MAX_PATH * 3] = {0};
+    if (GetModuleFileNameW(nullptr, pathw, MAX_PATH)) {
+        WideCharToMultiByte(CP_UTF8, 0, pathw, -1, path8, sizeof(path8),
+                            nullptr, nullptr);
+        appendEnv("程序路径: %s\r\n", path8);
+    }
+    if (GetCurrentDirectoryW(MAX_PATH, pathw)) {
+        WideCharToMultiByte(CP_UTF8, 0, pathw, -1, path8, sizeof(path8),
+                            nullptr, nullptr);
+        appendEnv("工作目录: %s\r\n", path8);
+    }
+    char cmd8[1024] = {0};
+    if (WideCharToMultiByte(CP_UTF8, 0, GetCommandLineW(), -1,
+                            cmd8, sizeof(cmd8), nullptr, nullptr))
+        appendEnv("命令行: %s\r\n", cmd8);
+}
+
+// 把崩溃文件名前缀(不含扩展名)写入 out(宽字符)。
+// 例:dmp\crash-20260515-203045-20260420-a1b2c3d
+void buildPrefix(wchar_t *out, size_t cch)
+{
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    wsprintfW(out, L"dmp\\crash-%04d%02d%02d-%02d%02d%02d-%S-%S",
+              st.wYear, st.wMonth, st.wDay,
+              st.wHour, st.wMinute, st.wSecond,
+              g_version,         // 游戏版本号,由 setVersion 在 Engine 构造后登记
+              QSG_BUILD_ID);
+    (void)cch;
+}
+
+// 写 minidump 到 <prefix>.dmp。pointers 为 nullptr 时用当前上下文合成。
+bool writeMiniDump(const wchar_t *prefix, EXCEPTION_POINTERS *pointers)
+{
+    wchar_t path[MAX_PATH];
+    wsprintfW(path, L"%s.dmp", prefix);
+
+    HANDLE hFile = CreateFileW(path, GENERIC_WRITE, 0, nullptr,
+                               CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (hFile == INVALID_HANDLE_VALUE)
+        return false;
+
+    // abort/terminate 等路径没有 EXCEPTION_POINTERS,合成一份。
+    EXCEPTION_RECORD record;
+    CONTEXT context;
+    EXCEPTION_POINTERS synthesized;
+    if (!pointers) {
+        ZeroMemory(&record, sizeof(record));
+        ZeroMemory(&context, sizeof(context));
+        RtlCaptureContext(&context);
+        record.ExceptionCode = 0xE0000001; // 自定义"非 SEH 崩溃"码
+        synthesized.ExceptionRecord = &record;
+        synthesized.ContextRecord = &context;
+        pointers = &synthesized;
+    }
+
+    MINIDUMP_EXCEPTION_INFORMATION mei;
+    mei.ThreadId = GetCurrentThreadId();
+    mei.ExceptionPointers = pointers;
+    mei.ClientPointers = FALSE;
+
+    BOOL ok = MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(),
+                                hFile, MiniDumpNormal, &mei, nullptr, nullptr);
+    CloseHandle(hFile);
+    return ok != FALSE;
+}
+
+// 写崩溃摘要 txt 到 <prefix>.txt。
+void writeSummary(const wchar_t *prefix, const char *reason,
+                  EXCEPTION_POINTERS *pointers)
+{
+    wchar_t path[MAX_PATH];
+    wsprintfW(path, L"%s.txt", prefix);
+    HANDLE h = CreateFileW(path, GENERIC_WRITE, 0, nullptr,
+                           CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE)
+        return;
+
+    char buf[2048];
+    DWORD written = 0;
+
+    DWORD tid = GetCurrentThreadId();
+    const char *threadKind = (tid == g_mainThreadId) ? "主线程" : "后台线程";
+    unsigned upSec = (unsigned)((tickCount64() - g_startTick) / 1000);
+    wsprintfA(buf, "==== 崩溃摘要 ====\r\n崩溃类型: %s\r\n游戏版本: %s\r\n"
+                   "崩溃线程: %u(%s)\r\n进程已运行: %u 秒\r\n",
+              reason, g_version, (unsigned)tid, threadKind, upSec);
+    WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
+
+    // 崩溃时进程内存占用(K32GetProcessMemoryInfo 运行时取地址,免链接 psapi)
+    typedef BOOL (WINAPI *GetProcMemFn)(HANDLE, PROCESS_MEMORY_COUNTERS *, DWORD);
+    GetProcMemFn memFn = (GetProcMemFn)GetProcAddress(
+        GetModuleHandleW(L"kernel32.dll"), "K32GetProcessMemoryInfo");
+    if (memFn) {
+        PROCESS_MEMORY_COUNTERS_EX pmc;
+        ZeroMemory(&pmc, sizeof(pmc));
+        pmc.cb = sizeof(pmc);
+        if (memFn(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS *)&pmc,
+                  sizeof(pmc))) {
+            wsprintfA(buf, "进程内存: 工作集 %d MB / 私有 %d MB\r\n",
+                      (int)(pmc.WorkingSetSize / (1024 * 1024)),
+                      (int)(pmc.PrivateUsage / (1024 * 1024)));
+            WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
+        }
+    }
+
+    // 游戏阶段与窗口状态(崩溃那一刻,由 UI 线程登记)
+    const char *phaseStr;
+    switch (g_gamePhase) {
+    case 1:  phaseStr = "对局中(玩家存活)";              break;
+    case 2:  phaseStr = "对局中(玩家已阵亡,AI 接管快进)"; break;
+    case 3:  phaseStr = "录像回放";                        break;
+    default: phaseStr = "大厅 / 未开局";                   break;
+    }
+    wsprintfA(buf, "游戏阶段: %s\r\n", phaseStr);
+    WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
+    if (g_windowState[0]) {
+        wsprintfA(buf, "游戏窗口: %s\r\n", g_windowState);
+        WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
+    }
+
+    if (pointers && pointers->ExceptionRecord) {
+        void *addr = pointers->ExceptionRecord->ExceptionAddress;
+        wsprintfA(buf, "异常码: 0x%08X\r\n崩溃地址: 0x%p\r\n",
+                  (unsigned)pointers->ExceptionRecord->ExceptionCode, addr);
+        WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
+
+        // 解析崩溃地址所属模块、相对偏移、符号化用的虚拟地址
+        HMODULE mod = nullptr;
+        if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                               GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               (LPCWSTR)addr, &mod) && mod) {
+            wchar_t modPath[MAX_PATH] = {0};
+            GetModuleFileNameW(mod, modPath, MAX_PATH);
+            const wchar_t *modName = wcsrchr(modPath, L'\\');
+            modName = modName ? modName + 1 : modPath;
+            uintptr_t offset = (uintptr_t)addr - (uintptr_t)mod;
+
+            // addr2line 要的是"PE 首选基址 + RVA"的虚拟地址 —— 不是运行时
+            // 地址(模块可能被 ASLR 重定位过),也不是裸 RVA。首选基址从
+            // 内存里模块的 PE 头读取。
+            IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)mod;
+            IMAGE_NT_HEADERS *nt =
+                (IMAGE_NT_HEADERS *)((BYTE *)mod + dos->e_lfanew);
+            ULONGLONG va = nt->OptionalHeader.ImageBase + offset;
+
+            wsprintfA(buf, "崩溃模块: %S\r\n模块内偏移: 0x%IX\r\n"
+                           "符号化地址: 0x%I64X\r\n"
+                           "(符号化: addr2line -e <模块>.debug -f -C -i 0x%I64X)\r\n",
+                      modName, offset, va, va);
+            WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
+        }
+    } else {
+        const char *na = "异常码: (无,abort/terminate 类崩溃)\r\n";
+        WriteFile(h, na, lstrlenA(na), &written, nullptr);
+    }
+
+    WriteFile(h, "\r\n", 2, &written, nullptr);
+    WriteFile(h, g_envInfo, lstrlenA(g_envInfo), &written, nullptr);
+    CloseHandle(h);
+}
+
+// 启动 crashreporter.exe,传 dump/txt/录像路径与 buildid。
+void launchReporter(const wchar_t *prefix)
+{
+    wchar_t dmp[MAX_PATH], txt[MAX_PATH];
+    wsprintfW(dmp, L"%s.dmp", prefix);
+    wsprintfW(txt, L"%s.txt", prefix);
+
+    // 命令行:crashreporter.exe "<dmp>" "<txt>" "<record>" "<buildid>"
+    wchar_t cmd[2048];
+    wsprintfW(cmd,
+        L"crashreporter.exe \"%s\" \"%s\" \"%s\" \"%S\"",
+        dmp, txt, g_liveRecord, QSG_BUILD_ID);
+
+    STARTUPINFOW si;
+    PROCESS_INFORMATION pi;
+    ZeroMemory(&si, sizeof(si));
+    si.cb = sizeof(si);
+    ZeroMemory(&pi, sizeof(pi));
+
+    if (CreateProcessW(nullptr, cmd, nullptr, nullptr, FALSE,
+                       0, nullptr, nullptr, &si, &pi)) {
+        CloseHandle(pi.hProcess);
+        CloseHandle(pi.hThread);
+    }
+}
+
+// 所有捕获路径最终汇入这里。pointers 可能为 nullptr(abort/terminate 等路径)。
+void handleCrash(const char *reason, EXCEPTION_POINTERS *pointers)
+{
+    if (InterlockedExchange(&g_handling, 1) != 0)
+        return;
+
+    CreateDirectoryW(L"dmp", nullptr);
+
+    wchar_t prefix[MAX_PATH];
+    buildPrefix(prefix, MAX_PATH);
+
+    writeMiniDump(prefix, pointers);
+    writeSummary(prefix, reason, pointers);
+    launchReporter(prefix);
+}
+
+LONG WINAPI sehFilter(EXCEPTION_POINTERS *pointers)
+{
+    handleCrash("SEH", pointers);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
+void terminateHandler()
+{
+    handleCrash("terminate", nullptr);
+    _exit(3);
+}
+
+void sigabrtHandler(int)
+{
+    handleCrash("SIGABRT", nullptr);
+    _exit(3);
+}
+
+} // namespace
+
+namespace CrashHandler {
+
+void install()
+{
+    g_mainThreadId = GetCurrentThreadId();
+    g_startTick = tickCount64();
+    SetUnhandledExceptionFilter(sehFilter);
+    std::set_terminate(terminateHandler);
+    signal(SIGABRT, sigabrtHandler);
+    // 不调用 _set_abort_behavior:MinGW 的 msvcrt 导入库无此符号;
+    // 且 sigabrtHandler 会 _exit,系统 abort 对话框本就来不及弹出。
+    collectEnvInfo();
+}
+
+void setVersion(const char *version)
+{
+    if (version && version[0])
+        lstrcpynA(g_version, version, sizeof(g_version));
+}
+
+void setLiveRecordPath(const wchar_t *path)
+{
+    if (path && path[0])
+        lstrcpynW(g_liveRecord, path, MAX_PATH);
+    else
+        g_liveRecord[0] = 0;
+}
+
+void setGamePhase(GamePhase phase)
+{
+    g_gamePhase = (int)phase;
+}
+
+void setWindowState(int x, int y, int w, int h, const wchar_t *screenName)
+{
+    char name8[64] = {0};
+    if (screenName && screenName[0])
+        WideCharToMultiByte(CP_UTF8, 0, screenName, -1, name8, sizeof(name8),
+                            nullptr, nullptr);
+    wsprintfA(g_windowState, "%d x %d @ (%d,%d)%s%s",
+              w, h, x, y, name8[0] ? "  屏幕: " : "", name8);
+}
+
+void selfTest(const char *type)
+{
+    if (lstrcmpA(type, "av") == 0) {
+        volatile int *p = nullptr;
+        *p = 1;
+    } else if (lstrcmpA(type, "abort") == 0) {
+        abort();
+    } else if (lstrcmpA(type, "throw") == 0) {
+        throw std::runtime_error("crashtest: uncaught exception");
+    }
+}
+
+} // namespace CrashHandler
+
+#else  // 非 Windows 或未启用 crash handler:空实现
+
+namespace CrashHandler {
+void install() {}
+void setVersion(const char *) {}
+void setLiveRecordPath(const wchar_t *) {}
+void setGamePhase(GamePhase) {}
+void setWindowState(int, int, int, int, const wchar_t *) {}
+void selfTest(const char *) {}
+}
+
+#endif

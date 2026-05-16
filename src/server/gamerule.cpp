@@ -63,7 +63,9 @@ void GameRule::onPhaseProceed(ServerPlayer *player,Room *room) const
             CardMoveReason reason(CardMoveReason::S_MASK_BASIC_REASON,player->objectName(),trick->getSkillName(),"delayed_effect");
 			reason.m_extraData = QVariant::fromValue(trick);
             room->moveCardTo(trick,nullptr,Player::PlaceTable,reason,true);
-            room->getThread()->delay(Config.S_JUDGE_LONG_DELAY);
+            // 阵亡后(AIDelay 已切到 AIDelayAD)判定走快节奏,否则保持固定动画时长
+            bool fastJudge = Config.AlterAIDelayAD && Config.AIDelay == Config.AIDelayAD;
+            room->getThread()->delay(fastJudge ? Config.AIDelay : Config.S_JUDGE_LONG_DELAY);
             if(room->cardEffect(trick,nullptr,player)) continue;
 			trick->onNullified(player);
         }
@@ -1225,8 +1227,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
         room->getThread()->delay(delay);
         if(judge->play_animation) {
             room->sendJudgeResult(judge);
-            room->getThread()->delay(Config.S_JUDGE_LONG_DELAY);
-        }
+            bool fastJudge = Config.AlterAIDelayAD && Config.AIDelay == Config.AIDelayAD;
+            room->getThread()->delay(fastJudge ? Config.AIDelay : Config.S_JUDGE_LONG_DELAY);
+		}
 		judge->card = Sanguosha->cloneCard(judge->card);
 		data.setValue(judge);//克隆判定牌以达到保留判定牌信息
         break;

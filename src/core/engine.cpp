@@ -1475,7 +1475,8 @@ bool Engine::sameNameWith(const QString &name1, const QString &name2) const
 QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, const QString &kingdom) const
 {
     QStringList general_list, all_generals = getLimitedGeneralNames(kingdom);
-    Q_ASSERT(all_generals.count() > count);
+    if (all_generals.length() < count)
+        qWarning("getRandomGenerals: requested %d but only %d available (kingdom='%s'), clamping", count, all_generals.length(), qPrintable(kingdom));
 
     godLottery(all_generals);
     qShuffle(all_generals);

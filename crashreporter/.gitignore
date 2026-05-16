@@ -1,0 +1,10 @@
+# crashreporter 构建产物(qmake 生成,不入库)
+bin/
+release/
+debug/
+Makefile
+Makefile.Debug
+Makefile.Release
+object_script.*
+.qmake.stash
+*.o

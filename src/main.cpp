@@ -33,6 +33,10 @@ int main(int argc, char *argv[])
 #ifdef ANDROID
 	AndroidAssets::copyAssetsToWritableLocation();
 #endif
+    // 4K/高分辨率屏幕适配
+    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    QGuiApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+
     if (argc > 1 && strcmp(argv[1], "-server") == 0)
         new QCoreApplication(argc, argv);
     else if (argc > 1 && strcmp(argv[1], "-manual") == 0) {

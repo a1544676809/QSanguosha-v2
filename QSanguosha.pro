@@ -25,8 +25,8 @@ CONFIG -= flat
 # debug 版本默认不再附带控制台窗口:引擎初始化会刷大量警告,同步写控制台会拖慢游戏。
 # 需要看 qDebug/qWarning 输出时,用 build-and-deploy.ps1 -Gdb 在调试器里跑,或取消下面这行注释。
 # CONFIG(debug, debug|release): win32:CONFIG += console #添加控制台
-# Platform-specific libraries
 
+# Platform-specific libraries
 win32 {
 	LIBS += -lwinhttp
 }
@@ -379,28 +379,34 @@ win32-msvc*{
 		!winrt:INCLUDEPATH += include/vld
 	} else {
 		QMAKE_LFLAGS_RELEASE = $$QMAKE_LFLAGS_RELEASE_WITH_DEBUGINFO
-		DEFINES += USE_BREAKPAD
-
-		SOURCES += src/breakpad/client/windows/crash_generation/client_info.cc \
-			src/breakpad/client/windows/crash_generation/crash_generation_client.cc \
-			src/breakpad/client/windows/crash_generation/crash_generation_server.cc \
-			src/breakpad/client/windows/crash_generation/minidump_generator.cc \
-			src/breakpad/client/windows/handler/exception_handler.cc \
-			src/breakpad/common/windows/guid_string.cc
-
-		HEADERS += src/breakpad/client/windows/crash_generation/client_info.h \
-			src/breakpad/client/windows/crash_generation/crash_generation_client.h \
-			src/breakpad/client/windows/crash_generation/crash_generation_server.h \
-			src/breakpad/client/windows/crash_generation/minidump_generator.h \
-			src/breakpad/client/windows/handler/exception_handler.h \
-			src/breakpad/common/windows/guid_string.h
-
-		INCLUDEPATH += src/breakpad
-		INCLUDEPATH += src/breakpad/client/windows
 	}
 }
 win32-g++{
 	DEFINES += WIN32 GPP
+
+	# crash handler:注入 build id(git short hash)
+	QSG_BUILDID = $$system(git rev-parse --short HEAD)
+	isEmpty(QSG_BUILDID): QSG_BUILDID = unknown
+	DEFINES += QSG_BUILD_ID=\\\"$$QSG_BUILDID\\\"
+
+	# Release 保留精简调试信息(-g1),供崩溃符号化;Debug 不受影响。
+	# win32-g++ release 默认链接带 -Wl,-s 会把符号 strip 掉,必须移除,
+	# 否则 -g1 信息进不了 exe,发布时 objcopy 拆不出符号文件。
+	CONFIG(release, debug|release) {
+		QMAKE_CXXFLAGS_RELEASE += -g1
+		QMAKE_CFLAGS_RELEASE += -g1
+		QMAKE_LFLAGS_RELEASE -= -Wl,-s
+	}
+
+	# crash handler:模块本身始终编入(Debug 走空实现),
+	# 仅 Release 启用真实逻辑并链接 dbghelp
+	SOURCES += src/util/crashhandler.cpp
+	HEADERS += src/util/crashhandler.h
+	CONFIG(release, debug|release) {
+		DEFINES += QSG_CRASH_HANDLER
+		LIBS += -ldbghelp -lgdi32
+	}
+
 	contains(QT_ARCH, x86_64) {
 		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW64"
 	} else {

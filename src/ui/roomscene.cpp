@@ -868,17 +868,13 @@ void RoomScene::adjustItems()
 	QString to_switch;
 	QSize minSize,maxSize;
 	_getSceneSizes(minSize,maxSize);
-	if(skinName.contains("default")){
-		if(displayRegion.width() < minSize.width()||displayRegion.height() < minSize.height())
-			to_switch = factory.S_COMPACT_SKIN_NAME;
-		else if(skinName!=factory.S_DEFAULT_SKIN_NAME)
-			to_switch = factory.S_DEFAULT_SKIN_NAME;
-	} else if(skinName.contains("compact")){
-		if(displayRegion.width() > maxSize.width()&&displayRegion.height() > maxSize.height())
-			to_switch = factory.S_DEFAULT_SKIN_NAME;
-		else if(skinName!=factory.S_COMPACT_SKIN_NAME)
-			to_switch = factory.S_COMPACT_SKIN_NAME;
-	}
+	// 紧凑(compact)皮肤的 dashboard 布局从未写完 —— fullcompactSkin.layout.json
+	// 里只有 phaseArea/progressBarArea 两个字段,缺了 avatarArea 等几十项。窗口
+	// 缩到触发阈值时切过去,自己这格的武将立绘会被拉伸成一团糊。窗口过小不再切
+	// 紧凑皮肤,只依赖下方的最小场景尺寸 + fitInView 等比缩放,默认皮肤本就能
+	// 正确缩放。始终保持默认皮肤即可。
+	if(skinName!=factory.S_DEFAULT_SKIN_NAME)
+		to_switch = factory.S_DEFAULT_SKIN_NAME;
 	if(!to_switch.isEmpty()){
 		QThread*thread = QCoreApplication::instance()->thread();
 		thread->blockSignals(true);
