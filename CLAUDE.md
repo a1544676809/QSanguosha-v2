@@ -116,6 +116,19 @@ greaterThan(QT_MAJOR_VERSION,5)|greaterThan(QT_MINOR_VERSION,13): QT += qmlmodel
 
 想换成自己的资源(如改过的 `image/`):删掉那个 junction、把自己的真实目录拷进去即可 —— 部署目录里已存在的资源目录,后续部署一律不覆盖、不重新链接。
 
+### 训练器(qsanguosha-trainer)
+
+`trainer/` 是独立的 NN 训练器子项目(sibling exe),玩家不需要,仅 contributor 构建。引擎层源文件清单由仓库根 `engine.pri` 共享,主 `QSanguosha.pro` 与 `trainer/trainer.pro` 各自 `include`。trainer 走 headless 构建:`QT = core gui network sql`,不链 QtWidgets/Qml/Quick;`trainer.pro` 定义 `QSAN_TRAINER_BUILD`,使 `src/pch.h` 走 QtGui 而非 QtWidgets 分支。
+
+构建训练器:
+```powershell
+cd trainer
+qmake trainer.pro -spec win32-g++ "CONFIG+=debug"
+mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Debug
+```
+
+产物固定在 `trainer/build/qsanguosha-trainer.exe`。设计见 `docs/specs/2026-05-15-trainer-design.md`。
+
 ## 运行
 
 可执行体接受的 CLI 参数(见 `src/main.cpp`):
