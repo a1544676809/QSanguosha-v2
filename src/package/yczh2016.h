@@ -117,18 +117,6 @@ private:
     QString this_skill_name;
 };
 
-class TaoluanDialog : public GuhuoDialog
-{
-    Q_OBJECT
-
-public:
-    static TaoluanDialog *getInstance(const QString &object);
-
-protected:
-    explicit TaoluanDialog(const QString &object);
-    bool isButtonEnabled(const QString &button_name) const;
-};
-
 class TenyearTaoluanCard : public TaoluanCard
 {
     Q_OBJECT

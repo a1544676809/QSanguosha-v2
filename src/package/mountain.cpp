@@ -1257,21 +1257,6 @@ public:
     }
 };
 
-HuashenDialog::HuashenDialog()
-{
-    setWindowTitle(Sanguosha->translate("huashen"));
-}
-
-void HuashenDialog::popup()
-{
-    QList<const General *> huashens;
-    foreach(QString huashen, Self->property("Huashens").toString().split("+"))
-        huashens << Sanguosha->getGeneral(huashen);
-
-    fillGenerals(huashens);
-    show();
-}
-
 class HuashenSelect : public PhaseChangeSkill
 {
 public:

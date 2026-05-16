@@ -71,17 +71,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class HuashenDialog : public GeneralOverview
-{
-    Q_OBJECT
-
-public:
-    HuashenDialog();
-
-public slots:
-    void popup();
-};
-
 class MountainPackage : public Package
 {
     Q_OBJECT

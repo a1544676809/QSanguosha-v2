@@ -1456,29 +1456,6 @@ public:
 	}
 };
 
-YoulongDialog*YoulongDialog::getInstance(const QString &object)
-{
-	static YoulongDialog*instance;
-	if (instance == nullptr || instance->objectName() != object)
-		instance = new YoulongDialog(object);
-
-	return instance;
-}
-
-YoulongDialog::YoulongDialog(const QString &object)
-	: GuhuoDialog(object)
-{
-}
-
-bool YoulongDialog::isButtonEnabled(const QString &button_name) const
-{
-	const Card*card = map[button_name];
-	if (Self->getChangeSkillState("youlong") == 1 && !card->isNDTrick()) return false;
-	if (Self->getChangeSkillState("youlong") == 2 && !card->isKindOf("BasicCard")) return false;
-	return Self->getMark(objectName() + "_" + button_name) <= 0 && button_name != "normal_slash"
-			&& !Self->isCardLimited(card, Card::MethodUse) && card->isAvailable(Self);
-}
-
 YoulongCard::YoulongCard()
 {
 	mute = true;
@@ -10904,24 +10881,6 @@ void ShefuCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) cons
 	room->sendLog(log, source);
 }
 
-ShefuDialog*ShefuDialog::getInstance(const QString &object)
-{
-	static ShefuDialog*instance;
-	if (instance == nullptr || instance->objectName() != object)
-		instance = new ShefuDialog(object);
-	return instance;
-}
-
-ShefuDialog::ShefuDialog(const QString &object)
-	: GuhuoDialog(object, true, true, false, true, true)
-{
-}
-
-bool ShefuDialog::isButtonEnabled(const QString &button_name) const
-{
-	return Self->getMark("Shefu_" + button_name)<1;
-}
-
 class ShefuViewAsSkill : public OneCardViewAsSkill
 {
 public:
@@ -11835,109 +11794,6 @@ public:
 		return false;
 	}
 };
-
-static QHash<QString,JuguanDialog*>JuguanDialogs;
-
-JuguanDialog*JuguanDialog::getInstance(const QString &object, const QString &card_names)
-{
-	if (JuguanDialogs[object] == nullptr)
-		JuguanDialogs[object] = new JuguanDialog(object, card_names);
-
-	return JuguanDialogs[object];
-}
-
-JuguanDialog::JuguanDialog(const QString &object, const QString &card_names)
-	: cards(card_names)
-{
-	setObjectName(object);
-	setWindowTitle(Sanguosha->translate(object));
-	group = new QButtonGroup(this);
-
-	button_layout = new QVBoxLayout;
-	setLayout(button_layout);
-	connect(group, SIGNAL(buttonClicked(QAbstractButton*)), this, SLOT(selectCard(QAbstractButton*)));
-}
-
-bool JuguanDialog::isButtonEnabled(const QString &button_name) const
-{
-	QString mark = objectName() + "_juguan_remove_" + button_name;
-	foreach(QString m, Self->getMarkNames()){
-		if (m.startsWith(mark) && Self->getMark(m) > 0)
-			return false;
-	}
-	if(Self->isLocked(map[button_name])) return false;
-	return cards.startsWith("$")||Sanguosha->getCurrentCardUseReason()!=CardUseStruct::CARD_USE_REASON_PLAY||map[button_name]->isAvailable(Self);
-}
-
-void JuguanDialog::popup()
-{
-	Self->tag.remove(objectName());
-
-	if (cards.isEmpty()||(!cards.endsWith("!")&&Sanguosha->getCurrentCardUseReason()!=CardUseStruct::CARD_USE_REASON_PLAY)){
-		emit onButtonClick();
-		return;
-	}
-	foreach(QAbstractButton*button, group->buttons()){
-		button_layout->removeWidget(button);
-		delete map[button->objectName()];
-		map.remove(button->objectName());
-		group->removeButton(button);
-		delete button;
-	}
-
-	QString cards2 = cards;
-	cards2.remove("!");
-	cards2.remove("$");
-	foreach(QString name, cards2.split(",")){
-		if(name=="all_slashs"){
-			foreach(QString name, Sanguosha->getSlashNames()){
-				Card*card = Sanguosha->cloneCard(name);
-				if (card) {
-					card->setParent(this);
-					card->setSkillName(objectName());
-					button_layout->addWidget(createButton(card));
-				}
-			}
-			continue;
-		}
-		Card*card = Sanguosha->cloneCard(name);
-		if (card) {
-			card->setParent(this);
-			card->setSkillName(objectName());
-			button_layout->addWidget(createButton(card));
-		}
-	}
-
-	bool has_enabled_button = false;
-	foreach(QAbstractButton*button, group->buttons()){
-		bool enabled = isButtonEnabled(button->objectName());
-		if (enabled) has_enabled_button = true;
-		button->setEnabled(enabled);
-	}
-	if (!has_enabled_button){
-		emit onButtonClick();
-		return;
-	}
-	exec();
-}
-
-void JuguanDialog::selectCard(QAbstractButton*button)
-{
-	Self->tag[objectName()] = QVariant::fromValue(map[button->objectName()]);
-	emit onButtonClick();
-	accept();
-}
-
-QAbstractButton*JuguanDialog::createButton(const Card*card)
-{
-	QCommandLinkButton*button = new QCommandLinkButton(Sanguosha->translate(card->objectName()));
-	button->setObjectName(card->objectName());
-	button->setToolTip(card->getDescription());
-
-	map.insert(card->objectName(), card);
-	group->addButton(button);
-	return button;
-}
 
 JuguanCard::JuguanCard()
 {

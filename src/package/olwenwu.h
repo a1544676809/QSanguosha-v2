@@ -50,18 +50,6 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class CaozhaoDialog : public GuhuoDialog
-{
-    Q_OBJECT
-
-public:
-    static CaozhaoDialog *getInstance(const QString &object);
-
-protected:
-    explicit CaozhaoDialog(const QString &object);
-    bool isButtonEnabled(const QString &button_name) const;
-};
-
 class CaozhaoCard : public SkillCard
 {
     Q_OBJECT

@@ -1,16 +1,7 @@
 #include "skilldialogregistry.h"
 #include "skill.h"
 
-#include "wind.h"             // GuhuoDialog
-#include "mobile.h"           // TiansuanDialog
-#include "ol.h"               // JuguanDialog / ShefuDialog / YoulongDialog
-#include "olwenwu.h"          // CaozhaoDialog
-#include "yczh2016.h"         // TaoluanDialog
-#include "yjcm2015.h"         // HuomoDialog
-#include "mobile-strengthen.h"  // MobileJianyingDialog
-#include "sp.h"               // WeidiDialog
-#include "tenyear.h"          // PingjianDialog
-#include "mountain.h"         // HuashenDialog
+#include "skilldialogs.h"
 
 #include <QDialog>
 #include <QHash>

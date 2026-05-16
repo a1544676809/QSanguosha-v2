@@ -1243,33 +1243,6 @@ public:
     }
 };
 
-HuomoDialog::HuomoDialog() : GuhuoDialog("huomo", true, false)
-{
-}
-
-HuomoDialog *HuomoDialog::getInstance()
-{
-    static HuomoDialog *instance;
-    if (instance == nullptr || instance->objectName() != "huomo")
-        instance = new HuomoDialog;
-
-    return instance;
-}
-
-bool HuomoDialog::isButtonEnabled(const QString &button_name) const
-{
-    const Card *c = map[button_name];
-    QString classname = c->getClassName();
-    if (c->isKindOf("Slash"))
-        classname = "Slash";
-
-    bool r = Self->getMark("Huomo_" + classname) == 0;
-    if (!r)
-        return false;
-
-    return GuhuoDialog::isButtonEnabled(button_name);
-}
-
 HuomoCard::HuomoCard()
 {
     will_throw = false;

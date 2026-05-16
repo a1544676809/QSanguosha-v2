@@ -712,28 +712,6 @@ public:
     void onUse(Room *room, CardUseStruct &card_use) const;
 };
 
-class PingjianDialog : public QDialog
-{
-    Q_OBJECT
-
-public:
-    static PingjianDialog *getInstance();
-
-public slots:
-    void popup();
-    void selectSkill(QAbstractButton *button);
-
-private:
-    explicit PingjianDialog();
-
-    QAbstractButton *createSkillButton(const QString &skill_name);
-    QButtonGroup *group;
-    QVBoxLayout *button_layout;
-
-signals:
-    void onButtonClick();
-};
-
 class PingjianCard : public SkillCard
 {
     Q_OBJECT

@@ -835,26 +835,6 @@ public:
 	}
 };
 
-CaozhaoDialog *CaozhaoDialog::getInstance(const QString &object)
-{
-	static CaozhaoDialog *instance;
-	if (instance == nullptr || instance->objectName() != object)
-		instance = new CaozhaoDialog(object);
-
-	return instance;
-}
-
-CaozhaoDialog::CaozhaoDialog(const QString &object)
-	: GuhuoDialog(object)
-{
-}
-
-bool CaozhaoDialog::isButtonEnabled(const QString &button_name) const
-{
-	QStringList names = Self->property("CaozhaoNames").toString().split("+");
-	return !names.contains(button_name) && button_name != "normal_slash";
-}
-
 CaozhaoCard::CaozhaoCard()
 {
 	target_fixed = true;

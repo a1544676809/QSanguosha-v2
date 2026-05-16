@@ -966,27 +966,6 @@ public:
     }
 };
 
-TaoluanDialog *TaoluanDialog::getInstance(const QString &object)
-{
-    static TaoluanDialog *instance;
-    if (instance == nullptr || instance->objectName() != object)
-        instance = new TaoluanDialog(object);
-
-    return instance;
-}
-
-TaoluanDialog::TaoluanDialog(const QString &object)
-    : GuhuoDialog(object)
-{
-}
-
-bool TaoluanDialog::isButtonEnabled(const QString &button_name) const
-{
-    const Card *card = map[button_name];
-    return Self->getMark(objectName() + "_" + button_name) <= 0 && button_name != "normal_slash"
-            && !Self->isCardLimited(card, Card::MethodUse) && card->isAvailable(Self);
-}
-
 TaoluanCard::TaoluanCard(QString this_skill_name) : this_skill_name(this_skill_name)
 {
     mute = true;

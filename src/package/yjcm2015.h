@@ -88,18 +88,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class HuomoDialog : public GuhuoDialog
-{
-    Q_OBJECT
-
-public:
-    static HuomoDialog *getInstance();
-
-protected:
-    explicit HuomoDialog();
-    virtual bool isButtonEnabled(const QString &button_name) const;
-};
-
 class HuomoCard : public SkillCard
 {
     Q_OBJECT 
