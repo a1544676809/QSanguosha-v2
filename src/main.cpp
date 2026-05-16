@@ -88,7 +88,9 @@ int main(int argc, char *argv[])
             printf("Starting failed!\n");
         }
 
-        return qApp->exec();
+        int ret = qApp->exec();
+        CrashHandler::beginShutdown(); // 进入正常关闭流程,退出清理阶段的崩溃不再上报
+        return ret;
     }
 
     QFile file("qss/sanguosha.qss");
@@ -121,5 +123,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    return qApp->exec();
+    int ret = qApp->exec();
+    CrashHandler::beginShutdown(); // 进入正常关闭流程,退出清理阶段的崩溃不再上报
+    return ret;
 }

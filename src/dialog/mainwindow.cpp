@@ -130,6 +130,12 @@ void MainWindow::restoreFromConfig()
 
 void MainWindow::closeEvent(QCloseEvent *)
 {
+	// 主窗口关闭(点 X 或退出菜单)即进入正常关闭流程:此后退出清理阶段
+	// (Engine 析构 → Lua 关闭 → __gc 终结器经 SWIG 析构 C++ 对象)抛出的
+	// 崩溃不再上报。这些清理在 qApp->exec() 内被处理,早于 main() 里的
+	// beginShutdown(),故须在此最早的退出时点登记。
+	CrashHandler::beginShutdown();
+
 	Config.setValue("WindowSize", size());
 	Config.setValue("WindowPosition", pos());
 	Config.setValue("WindowState", (int)windowState());
