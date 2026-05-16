@@ -54,6 +54,7 @@ public:
     ushort ServerPort;
     bool DisableLua;
     bool AddGodGeneral;
+    bool GeneralVersionDedup;
 
     QStringList BossGenerals;
     int BossLevel;

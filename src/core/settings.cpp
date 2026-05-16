@@ -123,6 +123,7 @@ void Settings::init()
     ServerPort = value("ServerPort", 9527u).toUInt();
     DisableLua = value("DisableLua", false).toBool();
     AddGodGeneral = value("AddGodGeneral", true).toBool();
+    GeneralVersionDedup = value("GeneralVersionDedup", false).toBool();
 
 #ifdef Q_OS_WIN32
     UserName = value("UserName", qgetenv("USERNAME")).toString();
