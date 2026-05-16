@@ -211,10 +211,18 @@ void IQSanComponentSkin::QSanSimpleTextFont::paintText(QPainter *painter, QRect 
 void IQSanComponentSkin::QSanSimpleTextFont::paintText(QGraphicsPixmapItem *item, QRect pos,
 	Qt::Alignment align, const QString &text) const
 {
-	QPixmap pixmap(pos.size());
+	// 文字超采样:渲染进 s 倍分辨率的缓冲再标记 devicePixelRatio,
+	// 图块逻辑尺寸/位置不变,高分屏整体放大后文字依然清晰。
+	const int s = getUITextSupersample();
+	QSanSimpleTextFont big(*this);
+	big.m_fontSize = QSize(m_fontSize.width() * s, m_fontSize.height() * s);
+	big.m_spacing = m_spacing * s;
+
+	QPixmap pixmap(pos.size() * s);
 	pixmap.fill(Qt::transparent);
 	QPainter painter(&pixmap);
-	paintText(&painter, QRect(0, 0, pos.width(), pos.height()), align, text);
+	big.paintText(&painter, QRect(0, 0, pos.width() * s, pos.height() * s), align, text);
+	pixmap.setDevicePixelRatio(s);
 	item->setPixmap(pixmap);
 	item->setPos(pos.x(), pos.y());
 }
@@ -245,18 +253,29 @@ void IQSanComponentSkin::QSanShadowTextFont::paintText(QGraphicsPixmapItem *pixm
 	Qt::Alignment align,
 	const QString &text) const
 {
-	QImage image(pos.width(), pos.height(), QImage::Format_ARGB32);
+	// 文字超采样:见 QSanSimpleTextFont::paintText 的说明。阴影半径同样 ×s,
+	// 使阴影按比例放大。
+	const int s = getUITextSupersample();
+	QSanShadowTextFont big(*this);
+	big.m_fontSize = QSize(m_fontSize.width() * s, m_fontSize.height() * s);
+	big.m_spacing = m_spacing * s;
+	big.m_shadowRadius = m_shadowRadius * s;
+
+	const int w = pos.width() * s;
+	const int h = pos.height() * s;
+	QImage image(w, h, QImage::Format_ARGB32);
 	image.fill(Qt::transparent);
 	QPainter imagePainter(&image);
 	// @todo: currently, we have not considered _m_shadowOffset yet
-	QSanSimpleTextFont::paintText(&imagePainter, QRect(m_shadowRadius, m_shadowRadius,
-		pos.width() - m_shadowRadius * 2, pos.height() - m_shadowRadius * 2),
+	big.QSanSimpleTextFont::paintText(&imagePainter, QRect(big.m_shadowRadius, big.m_shadowRadius,
+		w - big.m_shadowRadius * 2, h - big.m_shadowRadius * 2),
 		align, text);
-	QImage shadow = QSanUiUtils::produceShadow(image, m_shadowColor, m_shadowRadius, m_shadowDecadeFactor);
+	QImage shadow = QSanUiUtils::produceShadow(image, m_shadowColor, big.m_shadowRadius, m_shadowDecadeFactor);
 	// now, overlay foreground on shadow
 	QPixmap pixmap = QPixmap::fromImage(shadow);
 	QPainter shadowPainter(&pixmap);
 	shadowPainter.drawImage(0, 0, image);
+	pixmap.setDevicePixelRatio(s);
 	pixmapItem->setPixmap(pixmap);
 	pixmapItem->setPos(pos.x(), pos.y());
 }
