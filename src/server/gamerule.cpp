@@ -282,8 +282,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
 		else{
 			int ts = room->getTag("TurnSeat").toInt();
 			room->setTag("TurnSeat",player->getSeat());
-			if(ts<1||ts>=player->getSeat()){
+			if(ts<1||ts>player->getSeat()){
 				QVariant rsdata = room->getTag("TurnLengthCount").toInt()+1;
+				//if(rsdata.toInt()>999) room->gameOver(".");
 				room->setTag("TurnLengthCount",rsdata);
 				room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND,rsdata);
 				foreach (ServerPlayer *p,room->getAllPlayers())
@@ -294,7 +295,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
 					if(level+rs==1) room->doLightbox("BossLevelA\\ 1 \\BossLevelB",2000,100);
 					log.type = "#BossTurnCount";
 					log.from = player;
-					log.arg = QString::number(rs);
+					log.arg = rsdata.toString();
 					room->sendLog(log);
 					if(level<Config.BossLevel&&rs>Config.value("BossModeTurnLimit",70).toInt())
 						room->gameOver("lord");
@@ -324,10 +325,10 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
 						if(mark.endsWith("_lun"))
 							room->setPlayerMark(p,mark,0);
 					}
-					foreach (const Card*c,p->getHandcards() + p->getEquips()) {
+					foreach (const Card*c,p->getHandcards()+p->getEquips()) {
 						foreach (QString flag,c->getFlags()) {
 							if(flag.endsWith("_lun"))
-								room->setCardFlag(c,"-" + flag);
+								room->setCardFlag(c,"-"+flag);
 						}
 					}
 				}
@@ -351,7 +352,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
             QStringList lose;
 			foreach (QString str,player->tag["NextTurnSkill"].toStringList()) {
 				foreach (QString sk,player->tag[str].toStringList()) {
-					if(player->hasSkill(sk,true)) lose << "-" + sk;
+					if(player->hasSkill(sk,true)) lose << "-"+sk;
 				}
 				player->tag.remove(str);
 			}
@@ -375,13 +376,13 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
                 }
 				if(p->property("Suijiyingbian").toString()!="")
 					room->setPlayerProperty(p,"Suijiyingbian","");
-                foreach (const Card*c,p->getHandcards() + p->getEquips()) {
+                foreach (const Card*c,p->getHandcards()+p->getEquips()) {
                     foreach (QString flag,c->getFlags()) {
                         if(flag.endsWith("-Clear")||(player==p&&flag.endsWith("-SelfClear")))
                             room->setCardFlag(c,"-"+flag);
                     }
                     if(c->getSkillName()=="suijiyingbian"||(p==player&&c->getSkillName()=="wangmeizhike"))
-						room->filterCards(p,QList<const Card*>() << c,true);
+						room->filterCards(p,QList<const Card*>()<<c,true);
                 }
             }
             if(log.to.length()>0){
@@ -433,9 +434,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
 			Card *gs = Sanguosha->cloneCard("_god_slash");
 			gs->setSkillName("_god_effect");
 			gs->addSubcard(card_use.card);
-			gs->deleteLater();
 			card_use.changeCard(gs);
 			data.setValue(card_use);
+			gs->deleteLater();
 		}/*
 		int n = card_use.from->getMark("drank");
 		if(n>0) {
@@ -453,7 +454,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
 		}
 		QString cardName = card_use.card->objectName();
 		
-		if(card_use.card->hasFlag("JINGYIN")){}
+		if(card_use.card->isMute()){}
 		else if(card_use.card->hasFlag("YUANBEN")) card_use.from->broadcastSkillInvoke(cardName);
 		else card_use.from->broadcastSkillInvoke(card_use.card);
 		

@@ -66,9 +66,8 @@ unsigned int QSanProtocol::Packet::createGlobalSerial()
 
 bool QSanProtocol::Packet::parse(const QByteArray &raw)
 {
-    if (raw.length() > S_MAX_PACKET_SIZE) {
+    if (raw.length() > S_MAX_PACKET_SIZE)
         return false;
-    }
 
     JsonDocument doc = JsonDocument::fromJson(raw);
     JsonArray result = doc.array();
@@ -96,8 +95,7 @@ QByteArray QSanProtocol::Packet::toJson() const
     if (!messageBody.isNull())
         result << messageBody;
 
-    JsonDocument doc(result);
-    const QByteArray &msg = doc.toJson();
+    QByteArray msg = JsonDocument(result).toJson();
 
     //return an empty string here, for Packet::parse won't parse it (line 92)
     if (msg.length() > S_MAX_PACKET_SIZE)

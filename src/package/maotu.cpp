@@ -4,9 +4,8 @@
 //#include "skill.h"
 //#include "standard-generals.h"
 #include "engine.h"
-#include "maneuvering.h"
 //#include "json.h"
-#include "settings.h"
+//#include "settings.h"
 #include "clientplayer.h"
 //#include "util.h"
 //#include "wrapped-card.h"
@@ -4074,7 +4073,7 @@ public:
                 if (!mtjijinglist.isEmpty()) {
                     foreach (int id, p->handCards()) {
                         if (mtjijinglist.contains(id))
-							room->setCardTip(id, "mtjijing");
+							room->setCardTip(id, "mtjijing-Clear");
                     }
                 }
 
@@ -4083,17 +4082,16 @@ public:
         } else {
             PindianStruct *pindian = data.value<PindianStruct *>();
             ServerPlayer *from = pindian->from, *to = pindian->to;
-            const Card *c = pindian->from_card, *cc = pindian->to_card;
 
             QList<ServerPlayer *> targets;
             if (from->isAlive() && from->getMark("mtjijing-Clear") > 0) {
                 QVariantList mtjijinglist = from->tag["mtjijing_list"].toList();
-                if (mtjijinglist.contains(c->getEffectiveId()))
+                if (mtjijinglist.contains(pindian->from_card->getEffectiveId()))
                     targets << from;
             }
             if (to->isAlive() && to->getMark("mtjijing-Clear") > 0) {
                 QVariantList mtjijinglist = to->tag["mtjijing_list"].toList();
-                if (mtjijinglist.contains(cc->getEffectiveId()))
+                if (mtjijinglist.contains(pindian->to_card->getEffectiveId()))
                     targets << to;
             }
             if (targets.isEmpty()) return false;
@@ -4102,10 +4100,10 @@ public:
             foreach (ServerPlayer *p, targets) {
                 if (p->isDead()) continue;
                 room->sendCompulsoryTriggerLog(p, this);
-                if (p == from && room->getCardPlace(c->getEffectiveId()) == Player::PlaceTable)
-                    room->obtainCard(p, c);
-                else if (p == to && room->getCardPlace(cc->getEffectiveId()) == Player::PlaceTable)
-                    room->obtainCard(p, cc);
+                if (p == from && room->getCardPlace(pindian->from_card->getEffectiveId()) == Player::PlaceTable)
+                    room->obtainCard(p, pindian->from_card);
+                else if (p == to && room->getCardPlace(pindian->to_card->getEffectiveId()) == Player::PlaceTable)
+                    room->obtainCard(p, pindian->to_card);
             }
         }
         return false;
@@ -4128,8 +4126,6 @@ public:
             if (change.to != Player::NotActive) return false;
             foreach (ServerPlayer *p, room->getPlayers()) {
                 p->tag.remove("mtjijing_list");
-                foreach (int id, p->handCards() + p->getEquipsId())
-                    room->setCardTip(id, "-mtjijing");
             }
         } else if(triggerEvent == CardsMoveOneTime) {
             if (!room->hasCurrent(true)) return false;
@@ -4139,7 +4135,7 @@ public:
 				QVariantList mtjijinglist = player->tag["mtjijing_list"].toList();
                 foreach (int id, move.card_ids) {
                     if (player->hasSkill("mtjijing", true) && player->getMark("mtjijing-Clear") > 0)
-                        room->setCardTip(id, "mtjijing");
+                        room->setCardTip(id, "mtjijing-Clear");
                     if (mtjijinglist.contains(id)) continue;
                     mtjijinglist << id;
                 }
@@ -4151,7 +4147,7 @@ public:
             if (mtjijinglist.isEmpty()) return false;
             foreach (int id, player->handCards()) {
                 if (mtjijinglist.contains(id))
-					room->setCardTip(id, "mtjijing");
+					room->setCardTip(id, "mtjijing-Clear");
             }
         }
         return false;

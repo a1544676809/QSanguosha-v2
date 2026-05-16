@@ -10,15 +10,15 @@ struct LogMessage
     LogMessage();
     QVariant toVariant() const;
 
-    QString type;
-    ServerPlayer *from;
-    QList<ServerPlayer *> to;
-    QString card_str;
-    QString arg;
-    QString arg2;
-    QString arg3;
-    QString arg4;
-    QString arg5;
+    QString type = "";
+    ServerPlayer *from = nullptr;
+    QList<ServerPlayer*> to;
+    QString card_str = "";
+    QString arg = "";
+    QString arg2 = "";
+    QString arg3 = "";
+    QString arg4 = "";
+    QString arg5 = "";
 };
 
 class EventTriplet

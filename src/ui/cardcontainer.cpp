@@ -114,7 +114,7 @@ void CardContainer::clear()
         items = items_stack.pop();
         bool retained = retained_stack.pop();
         fillCards();
-        if (retained && close_button)
+        if (retained)
             close_button->show();
     }
 }

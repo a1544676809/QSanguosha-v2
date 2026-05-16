@@ -4482,8 +4482,9 @@ public:
 				if(player->askForSkillInvoke(objectName()+"$-1",data)){
 					QList<const TriggerSkill*> skills;
 					foreach (QString gn, Sanguosha->getLimitedGeneralNames()) {
-						if(gn.contains("cao")&&!gn.endsWith("cao")){
-							foreach (const TriggerSkill*ts, Sanguosha->getGeneral(gn)->getTriggerSkills()) {
+						const General*general = Sanguosha->getGeneral(gn);
+						if(general->getBriefName().contains("曹")){
+							foreach (const TriggerSkill*ts, general->getTriggerSkills()) {
 								if(ts->hasEvent(event)){
 									QString sd = Sanguosha->getMainSkill(ts->objectName())->getDescription();
 									if(sd.contains("当你受到")&&sd.contains("伤害后，"))
@@ -10311,6 +10312,7 @@ void RengouCard::onUse(Room *room, CardUseStruct &use) const
 	room->getThread()->trigger(CardUsed, room, use.from, data);
 	use = data.value<CardUseStruct>();
 	foreach (ServerPlayer *p, use.to) {
+		room->doAnimate(1,use.from->objectName(),p->objectName());
 		use.from->skillInvoked("rengou",-1,p);
         room->throwCard(subcards,"rengou",use.from);
         room->recover(p,RecoverStruct("rengou",use.from));

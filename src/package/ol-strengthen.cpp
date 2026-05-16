@@ -5904,14 +5904,14 @@ public:
 						if(id>-1) ids << id;
 						else break;
 					}
-					room->throwCard(ids,objectName(),tp,player);
 					x = 0;
+					room->throwCard(ids,objectName(),tp,player);
 					foreach (int id, ids) {
 						if(Sanguosha->getEngineCard(id)->getTypeId()!=3)
 							x++;
 					}
 					if(x>0){
-						if(player->canDiscard("he")&&room->askForChoice(player,objectName(),QString("1=%1+2=%1"),QVariant::fromValue(tp)).contains("1=")){
+						if(player->canDiscard("he")&&room->askForChoice(player,objectName(),QString("1=%1+2=%1").arg(x),QVariant::fromValue(tp)).contains("1=")){
 							room->askForDiscard(player,objectName(),x,x,false,true);
 						}else
 							room->addPlayerMark(tp,"&oljiezhenjun-Clear",x);

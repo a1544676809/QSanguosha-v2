@@ -1924,18 +1924,6 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
-class FazhuCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE FazhuCard();
-    bool targetFixed() const;
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void onUse(Room *room, CardUseStruct &use) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-};
-
 class LiexiangCard : public SkillCard
 {
     Q_OBJECT

@@ -266,13 +266,13 @@ void Room::revivePlayer(ServerPlayer*player, bool sendlog, bool throw_mark, bool
 {
 	if (player->isAlive()) return;
 
-	QVariant rev = player->property("Revived_Times").toInt();
+	QVariant rev = player->property("Revived_Times");
 	if (thread->trigger(Revive, this, player, rev)) return;
 
 	setEmotion(player, "revive");
 
-	int turn = player->getMark("Global_TurnCount"), turn2 = player->getMark("Global_TurnCount2");
 	if (throw_mark){
+		int turn = player->getMark("Global_TurnCount"), turn2 = player->getMark("Global_TurnCount2");
 		player->throwAllMarks(visible_only);
 		if(!visible_only){
 			setPlayerMark(player, "Global_TurnCount", turn);
@@ -304,8 +304,7 @@ void Room::revivePlayer(ServerPlayer*player, bool sendlog, bool throw_mark, bool
 		log.from = player;
 		sendLog(log);
 	}
-	turn = rev.toInt();
-	rev = turn+1;
+	rev = rev.toInt()+1;
 	thread->trigger(Revived, this, player, rev);
 	player->setProperty("Revived_Times",rev);
 }
@@ -358,9 +357,16 @@ void Room::killPlayer(ServerPlayer*victim, DamageStruct*reason, HpLostStruct*hpl
 	log.to << victim;
 	log.type = "#Contingency";
 	log.arg = Config.EnableHegemony ? victim->getKingdom() : victim->getRole();
-	if(reason&&reason->from){
+	if (reason){
 		log.from = reason->from;
-		log.type = reason->from == victim ? "#Suicide" : "#Murder";
+		log.type = log.from == victim ? "#Suicide" : "#Murder";
+		setPlayerProperty(victim, "My_Death_Reason", reason->reason);
+		if (reason->card){
+			if (reason->card->isKindOf("SkillCard"))
+				setPlayerProperty(victim, "My_Death_Reason", reason->card->getSkillName());
+			else
+				setPlayerProperty(victim, "My_Death_Reason", reason->card->objectName());
+		}
 	}
 	sendLog(log);
 
@@ -384,19 +390,7 @@ void Room::killPlayer(ServerPlayer*victim, DamageStruct*reason, HpLostStruct*hpl
 	thread->trigger(BuryVictim, this, victim, data);
 	victim->detachAllSkills();
 
-	death = data.value<DeathStruct>();
-	if (death.damage){
-		QString death_reason = death.damage->reason;
-		if (death.damage->card){
-			if (death.damage->card->isKindOf("SkillCard"))
-				death_reason = death.damage->card->getSkillName();
-			else
-				death_reason = death.damage->card->objectName();
-		}
-		setPlayerProperty(victim, "My_Death_Reason", death_reason);
-	}
-
-	if (!victim->isAlive()&&Config.EnableAI){
+	if (Config.EnableAI){
 		bool expose_roles = true;
 		foreach(ServerPlayer*p, m_alivePlayers){
 			if (!p->isOffline()) expose_roles = false;
@@ -904,14 +898,10 @@ bool Room::doBroadcastNotify(QSanProtocol::CommandType command, const QVariant&a
 // the following functions for Lua
 bool Room::doNotify(ServerPlayer*player, int command, const char*arg)
 {
-	Packet packet(S_SRC_ROOM | S_TYPE_NOTIFICATION | S_DEST_CLIENT, (QSanProtocol::CommandType)command);
 	JsonDocument doc = JsonDocument::fromJson(arg);
-	if (doc.isValid()){
-		packet.setMessageBody(doc.toVariant());
-		player->invoke(&packet);
-	} else
-		output(QString("Fail to parse the Json Value %1").arg(arg));
-	return true;
+	if (doc.isValid()) return doNotify(player,(QSanProtocol::CommandType)command,doc.toVariant());
+	output(QString("Fail to parse the Json Value %1").arg(arg));
+	return false;
 }
 
 bool Room::doBroadcastNotify(const QList<ServerPlayer*>&players, int command, const char*arg)
@@ -928,10 +918,7 @@ bool Room::doBroadcastNotify(int command, const char*arg)
 
 bool Room::doNotify(ServerPlayer*player, int command, const QVariant&arg)
 {
-	Packet packet(S_SRC_ROOM | S_TYPE_NOTIFICATION | S_DEST_CLIENT, (QSanProtocol::CommandType)command);
-	packet.setMessageBody(arg);
-	player->invoke(&packet);
-	return true;
+	return doNotify(player,(QSanProtocol::CommandType)command,arg);
 }
 
 bool Room::doBroadcastNotify(const QList<ServerPlayer*>&players, int command, const QVariant&arg)
@@ -1469,6 +1456,7 @@ const Card*Room::askForCard(ServerPlayer*player, const QString&pattern, const QS
 			log.type += "_Resp";
 		}
 		sendLog(log);
+		reason.m_extraData = askedData;
 		moveCardsAtomic(CardsMoveStruct(ids, nullptr, Player::PlaceTable, reason), true);
 		thread->trigger(CardResponded, this, player, askedData);
 		if (!isProvision){
@@ -1741,20 +1729,18 @@ void Room::_setAreaMark(ServerPlayer*player, int i, bool flag)
 
 void Room::setPlayerProperty(ServerPlayer*player, const char*property_name, const QVariant&value)
 {
-	int old = player->getMaxHp();
-	bool same = player->property(property_name).toString()==value.toString();
+	QString old = player->property(property_name).toString();
+	if(old==value.toString()) return;
 
 	player->setProperty(property_name, value);
 	broadcastProperty(player, property_name);
-
-	if(same) return;
 
 	QString propertyName = QString(property_name);
 	if (propertyName == "hp"){
 		QVariant data = getTag("HpChangedData");
 		thread->trigger(HpChanged, this, player, data);
 	}else if (propertyName == "maxhp"){
-		MaxHpStruct maxhp(player, player->getMaxHp() - old);
+		MaxHpStruct maxhp(player, player->getMaxHp() - old.toInt());
 		QVariant data = QVariant::fromValue(maxhp);
 		thread->trigger(MaxHpChanged, this, player, data);
 	}else if (propertyName == "chained"){
@@ -1818,7 +1804,7 @@ void Room::setPlayerProperty(ServerPlayer*player, const char*property_name, cons
 			thread->trigger(ThrowEquipArea, this, player, data);
 		}
 	}else if (propertyName == "hasjudgearea"){
-		if (player->hasJudgeArea()){
+		if (value.toBool()){
 			thread->trigger(ObtainJudgeArea, this, player);
 		} else {
 			throwCard(player->getJudgingAreaID(), CardMoveReason(CardMoveReason::S_REASON_THROW, player->objectName()), nullptr);
@@ -1936,10 +1922,7 @@ void Room::setCardMark(const Card*card, const QString&mark, int value, ServerPla
 
 void Room::setCardMark(int card_id, const QString&mark, int value, ServerPlayer*who)
 {
-	Card*card = Sanguosha->getCard(card_id);
-	if (card->getMark(mark)==value)
-		return;
-	card->setMark(mark, value);
+	Sanguosha->getCard(card_id)->setMark(mark, value);
 	JsonArray arg;
 	arg << card_id << mark << value;
 	if (who) doNotify(who, S_COMMAND_CARD_MARK, arg);
@@ -1957,10 +1940,7 @@ void Room::setCardFlag(const Card*card, const QString&flag, ServerPlayer*who)
 
 void Room::setCardFlag(int card_id, const QString&flag, ServerPlayer*who)
 {
-	Card*card = Sanguosha->getCard(card_id);
-	if (flag.startsWith("-")!=card->hasFlag(flag.mid(1)))
-		return;
-    card->setFlags(flag);
+	Sanguosha->getCard(card_id)->setFlags(flag);
 	JsonArray arg;
 	arg << card_id << flag;
 	if (who) doNotify(who, S_COMMAND_CARD_FLAG, arg);
@@ -2673,7 +2653,7 @@ void Room::processRequestSurrender(ServerPlayer*player, const QVariant&)
 void Room::processClientPacket(const QString&request)
 {
 	Packet packet;
-	if (packet.parse(request.toLatin1())){
+	if (packet.parse(request.toUtf8())){
 		ServerPlayer*player = qobject_cast<ServerPlayer*>(sender());
 #ifdef LOGNETWORK
 		emit Sanguosha->logNetworkMessage("recv "+player->objectName()+":"+request);
@@ -3504,7 +3484,7 @@ void Room::speakCommand(ServerPlayer*player, const QVariant&arg)
 }
 	bool broadcast = true;
 	if (player){
-		QString sentence = QString::fromUtf8(QByteArray::fromBase64(arg.toString().toLatin1()));
+		QString sentence = QString::fromUtf8(QByteArray::fromBase64(arg.toString().toUtf8()));
 		if (sentence.startsWith("$")){
 			QString new_sentence = sentence;
 			new_sentence = new_sentence.mid(1);
@@ -4249,7 +4229,7 @@ bool Room::broadcastProperty(ServerPlayer*owner, const char*property_name, const
 	arg << owner->objectName() << property_name << (value.isEmpty()?owner->property(property_name).toString():value);
 	doBroadcastNotify(S_COMMAND_SET_PROPERTY, arg);
 
-	if (strcmp(property_name, "hp") == 0&&owner->getHp() > 0&&owner->hasFlag("Global_Dying")){
+	if (strcmp(property_name, "hp")==0&&owner->getHp()>0&&owner->hasFlag("Global_Dying")){
 		setPlayerFlag(owner, "-Global_Dying");
 		QStringList currentdying = getTag("CurrentDying").toStringList();
 		currentdying.removeOne(owner->objectName());
@@ -5415,8 +5395,7 @@ void Room::removeTag(const QString&key)
 void Room::setEmotion(ServerPlayer*target, const QString&emotion)
 {
 	JsonArray arg;
-	arg << target->objectName();
-	arg << (emotion.isEmpty() ? QString(".") : emotion);
+	arg << target->objectName() << emotion;
 	doBroadcastNotify(S_COMMAND_SET_EMOTION, arg);
 }
 
@@ -6288,9 +6267,8 @@ bool Room::makeCheat(ServerPlayer*player)
 
 	} else if (code == S_CHEAT_RUN_SCRIPT){
 		if (!JsonUtils::isString(arg[1])) return false;
-		QByteArray data = QByteArray::fromBase64(arg[1].toString().toLatin1());
-		data = qUncompress(data);
-		doScript(data);
+		QByteArray data = QByteArray::fromBase64(arg[1].toString().toUtf8());
+		doScript(qUncompress(data));
 
 	} else if (code == S_CHEAT_GET_ONE_CARD){
 		if (!JsonUtils::isNumber(arg[1])) return false;

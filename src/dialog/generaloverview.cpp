@@ -266,7 +266,7 @@ GeneralOverview *GeneralOverview::getInstance(QWidget *main_window)
 #ifdef ANDROID
 		delete Overview;
         Overview = new GeneralOverview(main_window);
-#endif // ANDROID
+#endif
 	}
 
     return Overview;
@@ -322,74 +322,70 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
 	static QStringList LuaPackages = Config.value("LuaPackages").toString().split("+");
 
     for (int i = 0; i < copy_generals.length(); i++) {
-        const General *general = copy_generals[i];
-        QString name, kingdom, gender, max_hp, package;
 
-        name = Sanguosha->translate(general->objectName());
-        foreach (QString kin, general->getKingdoms().split("+"))
-            kingdom.append(Sanguosha->translate(kin)).append("/");
-        if (kingdom.endsWith("/"))
-            kingdom.chop(1);
-        if (general->isMale())
-            gender = tr("Male");
-        else if (general->isFemale())
-            gender = tr("Female");
-        else if (general->isNeuter())
-            gender = tr("Neuter");
-        else if (general->isSexless())
-            gender = tr("Sexless");
-        else
-            gender = tr("NoGender");
-        int maxhp = general->getMaxHp();
-        int start_hp = qMin(general->getStartHp(),maxhp);
-        if (start_hp != maxhp) max_hp = QString("%1/%2").arg(start_hp).arg(maxhp);
-        else max_hp = QString::number(maxhp);
-        package = Sanguosha->translate(general->getPackage());
-
-        QString nickname = Sanguosha->translate("#"+general->objectName());
+        QString nickname = Sanguosha->translate("#"+copy_generals[i]->objectName());
         if (nickname.contains("_")) nickname = Sanguosha->translate("#"+nickname.split("_").last());
         if (nickname.contains("#")) nickname = "";
         QTableWidgetItem *g_item = new QTableWidgetItem(nickname);
-        g_item->setData(Qt::UserRole, general->objectName());
+        g_item->setData(Qt::UserRole, copy_generals[i]->objectName());
         g_item->setTextAlignment(Qt::AlignCenter);
 
-        if (Sanguosha->isGeneralHidden(general->objectName())) {
-            g_item->setBackground(Qt::gray);
+        if (Sanguosha->isGeneralHidden(copy_generals[i]->objectName())) {
             g_item->setToolTip(tr("This general is hidden"));
+            g_item->setBackground(Qt::gray);
         }
         ui->tableWidget->setItem(i, 0, g_item);
 
-        g_item = new QTableWidgetItem(name);
+        g_item = new QTableWidgetItem(Sanguosha->translate(copy_generals[i]->objectName()));
         g_item->setTextAlignment(Qt::AlignCenter);
-        g_item->setData(Qt::UserRole, general->objectName());
-        if (general->isLord()) {
+        g_item->setData(Qt::UserRole, copy_generals[i]->objectName());
+        if (copy_generals[i]->isLord()) {
             g_item->setIcon(lord_icon);
             g_item->setTextAlignment(Qt::AlignCenter);
         }
 
-        if (Sanguosha->isGeneralHidden(general->objectName())) {
+        if (Sanguosha->isGeneralHidden(copy_generals[i]->objectName())) {
             g_item->setBackground(Qt::gray);
             g_item->setToolTip(tr("This general is hidden"));
         }
         ui->tableWidget->setItem(i, 1, g_item);
 
+        QString kingdom, gender, max_hp;
+        foreach (QString kin, copy_generals[i]->getKingdoms().split("+"))
+            kingdom.append(Sanguosha->translate(kin)).append("/");
+        if (kingdom.endsWith("/"))
+            kingdom.chop(1);
         g_item = new QTableWidgetItem(kingdom);
         g_item->setTextAlignment(Qt::AlignCenter);
         ui->tableWidget->setItem(i, 2, g_item);
 
+        if (copy_generals[i]->isMale())
+            gender = tr("Male");
+        else if (copy_generals[i]->isFemale())
+            gender = tr("Female");
+        else if (copy_generals[i]->isNeuter())
+            gender = tr("Neuter");
+        else if (copy_generals[i]->isSexless())
+            gender = tr("Sexless");
+        else
+            gender = tr("NoGender");
         g_item = new QTableWidgetItem(gender);
         g_item->setTextAlignment(Qt::AlignCenter);
         ui->tableWidget->setItem(i, 3, g_item);
 
+        int maxhp = copy_generals[i]->getMaxHp();
+        int start_hp = qMin(copy_generals[i]->getStartHp(),maxhp);
+        if (start_hp != maxhp) max_hp = QString("%1/%2").arg(start_hp).arg(maxhp);
+        else max_hp = QString::number(maxhp);
         g_item = new QTableWidgetItem(max_hp);
         g_item->setTextAlignment(Qt::AlignCenter);
         ui->tableWidget->setItem(i, 4, g_item);
 
-        /*name = general->getSubPackage();
-		if(!name.isEmpty()) package.append("["+Sanguosha->translate(name)+"]");*/
-		g_item = new QTableWidgetItem(package);
+        /*kingdom = copy_generals[i]->getSubPackage();
+		if(!kingdom.isEmpty()) package.append("["+Sanguosha->translate(kingdom)+"]");*/
+		g_item = new QTableWidgetItem(Sanguosha->translate(copy_generals[i]->getPackage()));
         g_item->setTextAlignment(Qt::AlignCenter);
-        if (LuaPackages.contains(general->getPackage())) {
+        if (LuaPackages.contains(copy_generals[i]->getPackage())) {
             g_item->setBackground(QColor(0x66, 0xCC, 0xFF));
             g_item->setToolTip(tr("This is an Lua extension"));
         }

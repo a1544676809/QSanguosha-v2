@@ -635,11 +635,6 @@ public:
         response_pattern = "@@mobilezaiqi";
     }
 
-    bool isEnabledAtPlay(const Player *) const
-    {
-        return false;
-    }
-
     const Card *viewAs() const
     {
         return new MobileZaiqiCard;
@@ -707,7 +702,7 @@ public:
             if (move.to_place != Player::DiscardPile) return false;
             foreach (int id, move.card_ids) {
                 player->addMark(QString::number(id)+"AnzhiRecord-Clear");
-                if (Sanguosha->getCard(id)->isRed())
+                if (move.from==player&&Sanguosha->getCard(id)->isRed())
                     room->addPlayerMark(player, "mobilezaiqi-Clear");
             }
         } else {
@@ -3337,7 +3332,7 @@ public:
             if (player==move.from&&move.to_place == Player::DiscardPile && ((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE
 			 ||move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE)) {
                 //改判打出的牌CardMoveReason::S_REASON_RETRIAL，置入弃牌堆的原因是判定，而不是打出
-                const Card *card = move.reason.m_extraData.value<const Card *>();
+                const Card *card = move.reason.m_extraData.value<CardResponseStruct>().m_card;
                 if (!card || card->isKindOf("SkillCard")) return false;
                 int n = room->getTag("mobilejingce_record").toInt();
                 if (card->isVirtualCard())

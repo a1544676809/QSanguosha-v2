@@ -35,7 +35,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         QStringList log_name;
         foreach (QString str, card_str.split("+")) {
             const Card *card = Sanguosha->getEngineCard(str.toInt());
-            if (card) log_name << card->getLogName();
+           if (card) log_name << card->getLogName();
         }
         log.replace("%card", bold(log_name.join(", "), Qt::yellow));/*
         if (!arg5.isEmpty()) {

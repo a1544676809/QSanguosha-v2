@@ -277,11 +277,7 @@ void ServerPlayer::kick()
 
 void ServerPlayer::getMessage(const char *message)
 {
-	QString request = message;
-	if (request.endsWith("\n"))
-		request.chop(1);
-
-	emit request_got(request);
+	emit request_got(QString(message));
 }
 
 void ServerPlayer::unicast(const QString &message)
@@ -370,7 +366,7 @@ void ServerPlayer::sendMessage(const QString &message)
 		printf("%s", qPrintable(objectName()));
 #endif
 #ifdef LOGNETWORK
-		emit Sanguosha->logNetworkMessage("send "+this->objectName()+":"+message);
+		emit Sanguosha->logNetworkMessage("send "+objectName()+":"+message);
 #endif
 		socket->send(message);
 	}
@@ -1369,13 +1365,15 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
 	delete dummy;
 }
 
+//static QHash<ServerPlayer*,>et_data;
+
 void ServerPlayer::gainAnExtraTurn(QList<Phase> phases, bool add_turn)
 {
 	if(add_turn){
 		QStringList Qphases,p_phases = tag["ExtraTurnPhases"].toStringList();
-		if(phases.isEmpty()) phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish;
-		foreach (Phase p, phases)
-			Qphases << QString::number(p);
+		if(phases.isEmpty()) phases << RoundStart << Start << Judge << Draw << Play << Discard << Finish << NotActive;
+		foreach (Phase ph, phases)
+			Qphases << QString::number(ph);
 		p_phases << Qphases.join("+");
 		tag["ExtraTurnPhases"] = p_phases;
 		QStringList aps = room->getTag("ExtraTurnPlayers").toStringList();
@@ -1392,8 +1390,8 @@ void ServerPlayer::gainAnExtraTurn(QList<Phase> phases, bool add_turn)
 				if(p->isAlive()){
 					QVariantList Qphases;
 					QStringList p_phases = p->tag["ExtraTurnPhases"].toStringList();
-					foreach (QString p, p_phases.takeFirst().split("+"))
-						Qphases << p.toInt();
+					foreach (QString ph, p_phases.takeFirst().split("+"))
+						Qphases << ph;
 					p->tag["ExtraTurnPhases"] = p_phases;
 					p->tag["extraTurnPhases"] = Qphases;
 					p->tag["Global_ExtraTurn"] = true;

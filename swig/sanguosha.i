@@ -566,8 +566,7 @@ public:
 };
 
 struct DamageStruct {
-	DamageStruct();
-	DamageStruct(const Card*card, ServerPlayer*from, ServerPlayer*to, int damage = 1, DamageStruct::Nature nature = Normal);
+	DamageStruct(const Card*card = nullptr, ServerPlayer*from = nullptr, ServerPlayer*to = nullptr, int damage = 1, DamageStruct::Nature nature = Normal);
 	DamageStruct(const char*reason, ServerPlayer*from, ServerPlayer*to, int damage = 1, DamageStruct::Nature nature = Normal);
 
 	enum Nature {
@@ -579,70 +578,69 @@ struct DamageStruct {
 		Poison //for diy
 	};
 
-	ServerPlayer*from;
-	ServerPlayer*to;
-	const Card*card;
-	int damage;
-	Nature nature;
-	bool chain;
-	bool transfer;
-	bool by_user;
-	QString reason;
-	QString transfer_reason;
+	ServerPlayer*from = nullptr;
+	ServerPlayer*to = nullptr;
+	const Card*card = nullptr;
+	int damage = 1;
+	Nature nature = Normal;
+	bool chain = false;
+	bool transfer = false;
+	bool by_user = true;
+	QString reason = "";
+	QString transfer_reason = "";
 	QStringList tips;
-	bool prevented;
-	bool ignore_hujia;
+	bool prevented = false;
+	bool ignore_hujia = false;
 
 	QString getReason() const;
 };
 
 struct HpLostStruct {
-	HpLostStruct();
-	HpLostStruct(ServerPlayer*to, int lose = 1, const char*reason = nullptr, ServerPlayer*from = nullptr, bool ignore_hujia = true);
-	ServerPlayer*from;
-	ServerPlayer*to;
-	QString reason;
-	int lose;
-	bool ignore_hujia;
+	HpLostStruct(ServerPlayer*to = nullptr, int lose = 1, const char*reason = nullptr, ServerPlayer*from = nullptr, bool ignore_hujia = true);
+	ServerPlayer*from = nullptr;
+	ServerPlayer*to = nullptr;
+	QString reason = "";
+	int lose = 1;
+	bool ignore_hujia = true;
 };
 
 struct CardEffectStruct {
 	CardEffectStruct(ServerPlayer*from = nullptr,const Card*card = nullptr, ServerPlayer*to = nullptr, bool multiple = false);
 
-	const Card*card;
+	const Card*card = nullptr;
 	
-	const Card*offset_card;//抵消这张即将生效牌的牌
-	int offset_num;//需要用多少张牌抵消
+	const Card*offset_card = nullptr;//抵消这张即将生效牌的牌
+	int offset_num = 1;//需要用多少张牌抵消
 
-	ServerPlayer*from;
-	ServerPlayer*to;
+	ServerPlayer*from = nullptr;
+	ServerPlayer*to = nullptr;
 
-	bool multiple;
-	bool nullified;
-	bool no_respond;
-	bool no_offset;
-    int extra_effect;
+	bool multiple = false;
+	bool nullified = false;
+	bool no_respond = false;
+	bool no_offset = false;
+    int extra_effect = 0;
 };
 
 struct SlashEffectStruct {
 	SlashEffectStruct();
 
-	int jink_num;
+	int jink_num = 0;
 
-	const Card*slash;
-	const Card*jink;
+	const Card*slash = nullptr;
+	const Card*jink = nullptr;
 
-	ServerPlayer*from;
-	ServerPlayer*to;
+	ServerPlayer*from = nullptr;
+	ServerPlayer*to = nullptr;
 
-	int drank;
+	int drank = 0;
 
-	DamageStruct::Nature nature;
+	DamageStruct::Nature nature = DamageStruct::Normal;
 	
-	bool multiple;
-	bool nullified;
-	bool no_respond;
-	bool no_offset;
+	bool multiple = false;
+	bool nullified = false;
+	bool no_respond = false;
+	bool no_offset = false;
 };
 
 struct CardUseStruct {
@@ -653,28 +651,27 @@ struct CardUseStruct {
 		CARD_USE_REASON_RESPONSE_USE = 0x12
 	};
 
-	CardUseStruct();
-	CardUseStruct(const Card*card, ServerPlayer*from, QList<ServerPlayer*> to, bool isOwnerUse = true,
+	CardUseStruct(const Card*card = nullptr, ServerPlayer*from = nullptr, ServerPlayer*target = nullptr, bool isOwnerUse = true,
 				const Card*whocard = nullptr, ServerPlayer*who = nullptr);
-	CardUseStruct(const Card*card, ServerPlayer*from, ServerPlayer*target = nullptr, bool isOwnerUse = true,
+	CardUseStruct(const Card*card, ServerPlayer*from, QList<ServerPlayer*> to, bool isOwnerUse = true,
 				const Card*whocard = nullptr, ServerPlayer*who = nullptr);
 	bool isValid(const char*pattern) const;
 	void parse(const char*str, Room*room);
 	void clientReply();
 	void changeCard(Card*newcard);
 
-	const Card*card;
-	ServerPlayer*from;
+	const Card*card = nullptr;
+	ServerPlayer*from = nullptr;
 	QList<ServerPlayer*> to;
-	bool m_isOwnerUse;
-	bool m_addHistory;
-	bool m_isHandcard;
+	bool m_isOwnerUse = true;
+	bool m_addHistory = true;
+	bool m_isHandcard = false;
 	QStringList nullified_list;
-	const Card*whocard;  //令你使用牌的牌，例如【借刀杀人】
-	ServerPlayer*who;  //令你使用牌的角色
+	const Card*whocard  = nullptr;  //令你使用牌的牌，例如【借刀杀人】
+	ServerPlayer*who = nullptr;  //令你使用牌的角色
 	QStringList no_respond_list; //不能被响应
 	QStringList no_offset_list; //不能被抵消
-    int extra_use;
+    int extra_use = 0;
 };
 
 struct CardsMoveStruct {
@@ -685,27 +682,27 @@ struct CardsMoveStruct {
 	CardsMoveStruct(int id, Player*to, Player::Place to_place, CardMoveReason reason);
 
 	QList<int> card_ids;
-	Player::Place from_place, to_place;
-	QString from_player_name, to_player_name;
-	QString from_pile_name, to_pile_name;
-	Player*from,*to;
+	Player::Place from_place = Player::PlaceUnknown, to_place = Player::PlaceUnknown;
+	QString from_player_name = "", to_player_name = "";
+	QString from_pile_name = "", to_pile_name = "";
+	Player*from = nullptr,*to = nullptr;
 	CardMoveReason reason;
-	bool open;
-	bool is_last_handcard;
+	bool open = false;
+	bool is_last_handcard = false;
 	QStringList last_hand_suits;
 };
 
 struct CardsMoveOneTimeStruct {
 	QList<int> card_ids;
 	QList<Player::Place> from_places;
-	Player::Place to_place;
+	Player::Place to_place = Player::PlaceUnknown;
 	CardMoveReason reason;
-	Player*from,*to;
+	Player*from = nullptr,*to = nullptr;
 	QStringList from_pile_names;
-	QString to_pile_name;
+	QString to_pile_name = "";
 
 	QList<bool> open; // helper to prevent sending card_id to unrelevant clients
-	bool is_last_handcard;
+	bool is_last_handcard = false;
 	QStringList last_hand_suits;
 
 	void removeCardIds(const QList<int>&to_remove);
@@ -714,36 +711,35 @@ struct CardsMoveOneTimeStruct {
 struct DyingStruct {
 	DyingStruct();
 
-	ServerPlayer*who; // who is ask for help
-	DamageStruct*damage; // if it is nullptr that means the dying is caused by losing hp
-	HpLostStruct*hplost;
+	ServerPlayer*who = nullptr; // who is ask for help
+	DamageStruct*damage = nullptr; // if it is nullptr that means the dying is caused by losing hp
+	HpLostStruct*hplost = nullptr;
 };
 
 struct DeathStruct {
 	DeathStruct();
 
-	ServerPlayer*who; // who is ask for help
-	DamageStruct*damage; // if it is nullptr that means the dying is caused by losing hp
-	HpLostStruct*hplost;
+	ServerPlayer*who = nullptr; // who is ask for help
+	DamageStruct*damage = nullptr; // if it is nullptr that means the dying is caused by losing hp
+	HpLostStruct*hplost = nullptr;
 };
 
 struct RecoverStruct {
 	RecoverStruct(ServerPlayer*who = nullptr, const Card*card = nullptr, int recover = 1, const char*reason = nullptr);
 	RecoverStruct(const char*reason, ServerPlayer*who = nullptr, int recover = 1);
 	
-	int recover;
-	ServerPlayer*who;
-	const Card*card;
-	QString reason;
+	int recover = 1;
+	ServerPlayer*who = nullptr;
+	const Card*card = nullptr;
+	QString reason = "";
 };
 
 struct MaxHpStruct {
-	MaxHpStruct();
-	MaxHpStruct(ServerPlayer*who, int change, const char*reason = nullptr);
+	MaxHpStruct(ServerPlayer*who = nullptr, int change = 0, const char*reason = nullptr);
 
-	ServerPlayer*who;
-	int change;
-	QString reason;
+	ServerPlayer*who = nullptr;
+	int change = 0;
+	QString reason = "";
 };
 
 struct JudgeStruct {
@@ -755,67 +751,73 @@ struct JudgeStruct {
 
 	bool isGood(const Card*card) const; // For AI
 
-	bool negative;
-	bool play_animation;
-	ServerPlayer*who;
-	const Card*card;
-	QString pattern;
-	bool good;
-	QString reason;
-	bool time_consuming;
-	bool throw_card;//是否将判定牌置入弃牌堆
-	ServerPlayer*retrial_by_response; // record whether the current judge card is provided by a response retrial
+    ServerPlayer*who = nullptr;
+    const Card*card = nullptr;
+    QString pattern = ".";
+    bool good = true;
+    QString reason = "";
+    bool time_consuming = true;
+    bool negative = false;
+    bool play_animation = true;
+    bool throw_card = true;//是否将判定牌置入弃牌堆
+    ServerPlayer*retrial_by_response = nullptr; // record whether the current judge card is provided by a response retrial
 };
 
 struct PindianStruct {
 	PindianStruct();
+    bool isSuccess() const;
 
-	ServerPlayer*from;
-	ServerPlayer*to;
-	const Card*from_card;
-	const Card*to_card;
-	int from_number;
-	int to_number;
-	QString reason;
-	bool success;
+    ServerPlayer*from = nullptr;
+    ServerPlayer*to = nullptr;
+    const Card*from_card = nullptr;
+    const Card*to_card = nullptr;
+    int from_number = 0;
+    int to_number = 0;
+    QString reason = "";
+    bool success = false;
+
+    QList<int> numbers;
+    QList<const Card*> cards;
+    QList<ServerPlayer*> players;
+    ServerPlayer*success_player = nullptr;
 };
 
 struct PhaseChangeStruct {
 	PhaseChangeStruct();
 
-	Player::Phase from;
-	Player::Phase to;
+	Player::Phase from = Player::NotActive;
+	Player::Phase to = Player::NotActive;
 };
 
 struct CardResponseStruct {
 	CardResponseStruct();
 
-	void changeCard(Card*newcard);
+    void changeCard(Card*newcard);
 
-	const Card*m_card;
-	ServerPlayer*m_who;
-	bool m_isUse;
-	bool m_isRetrial;
-	bool m_isHandcard;
-	const Card*m_toCard;  //令你使用或打出牌的牌
-	bool nullified;//响应无效
+    const Card*m_card = nullptr;
+    ServerPlayer*m_who = nullptr;
+    bool m_isUse = false;
+    bool m_isHandcard = false;
+    bool m_isRetrial = false;
+    const Card*m_toCard = nullptr;  //令你使用或打出牌的牌
+    bool nullified = false;//响应无效
 };
 
 struct MarkStruct {
 	MarkStruct();
-	ServerPlayer*who;
-	QString name;
-	int count;
-	int gain;
+    ServerPlayer*who = nullptr;
+    QString name = "";
+    int count = 1;
+    int gain = -1;
 };
 
 struct DrawStruct {
 	DrawStruct();
-	ServerPlayer*who;//摸牌者
-	QString reason;//摸牌信息
-	int num;//摸牌数
-	bool top;//正向摸牌（从牌堆顶摸）
-	bool visible;//摸牌可见
+	ServerPlayer*who = nullptr;//摸牌者
+	QString reason = "";//摸牌信息
+	int num = 1;//摸牌数
+	bool top = true;//正向摸牌（从牌堆顶摸）
+	bool visible = false;//摸牌可见
 	QList<int> card_ids;//摸到的牌id表
 };
 
@@ -1365,15 +1367,15 @@ class QThread: public QObject {
 struct LogMessage {
 	LogMessage();
 
-	QString type;
-	ServerPlayer*from;
+	QString type = "";
+	ServerPlayer*from = nullptr;
 	QList<ServerPlayer*> to;
-	QString card_str;
-	QString arg;
-	QString arg2;
-	QString arg3;
-	QString arg4;
-	QString arg5;
+	QString card_str = "";
+	QString arg = "";
+	QString arg2 = "";
+	QString arg3 = "";
+	QString arg4 = "";
+	QString arg5 = "";
 };
 
 class RoomThread: public QThread {

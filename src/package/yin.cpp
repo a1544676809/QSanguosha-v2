@@ -1046,7 +1046,11 @@ public:
         if (move.to_place != Player::DiscardPile) return false;
         if ((move.from_places.contains(Player::PlaceTable) && (move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE)
 		 || move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE) {
-            const Card *card = move.reason.m_extraData.value<const Card *>();
+            const Card *card = nullptr;
+			if(move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE)
+				card = move.reason.m_extraData.value<CardResponseStruct>().m_card;
+			else
+				card = move.reason.m_extraData.value<const Card *>();
             if (!card) return false;
             const Card *ren = Sanguosha->getCard(player->getPile("mrren").first());
             if (card->getTypeId() != ren->getTypeId()) return false;
@@ -1165,7 +1169,11 @@ public:
         if (move.to_place != Player::DiscardPile) return false;
         if ((move.from_places.contains(Player::PlaceTable) && (move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE)
 		 || move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE) {
-            const Card *card = move.reason.m_extraData.value<const Card *>();
+            const Card *card = nullptr;
+			if(move.reason.m_reason == CardMoveReason::S_REASON_RESPONSE)
+				card = move.reason.m_extraData.value<CardResponseStruct>().m_card;
+			else
+				card = move.reason.m_extraData.value<const Card *>();
             if (!card) return false;
             const Card *ren = Sanguosha->getCard(player->getPile("mrren").first());
             if (!card->sameColorWith(ren)) return false;

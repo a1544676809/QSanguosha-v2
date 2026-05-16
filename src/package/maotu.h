@@ -1,8 +1,7 @@
 #ifndef MAOTU_H
 #define MAOTU_H
 
-//#include "package.h"
-#include "standard.h"
+#include "maneuvering.h"
 
 class MaotuPackage : public Package
 {

@@ -303,7 +303,7 @@ void Client::disconnectFromHost()
 
 void Client::processServerPacket(const QString &cmd)
 {
-	processServerPacket(cmd.toLatin1().data());
+	processServerPacket(cmd.toUtf8().data());
 }
 
 void Client::processServerPacket(const char*cmd)
@@ -354,7 +354,7 @@ void Client::addPlayer(const QVariant &player_info)
 		return;
 
 	QString name = info[0].toString();
-	QString screen_name = QString::fromUtf8(QByteArray::fromBase64(info[1].toString().toLatin1()));
+	QString screen_name = QString::fromUtf8(QByteArray::fromBase64(info[1].toString().toUtf8()));
 	QString avatar = info[2].toString();
 
 	ClientPlayer*player = new ClientPlayer(this);
@@ -373,7 +373,7 @@ void Client::updateProperty(const QVariant &arg)
 	if (!JsonUtils::isStringArray(args, 0, 2)) return;
 	ClientPlayer*player = getPlayer(args[0].toString());
 	if (player){
-		player->setProperty(args[1].toString().toLatin1().constData(), args[2].toString());
+		player->setProperty(args[1].toString().toUtf8().constData(), args[2].toString());
 		if(args[1].toString().endsWith("area")){
 			emit update_areas(args[0].toString());
 		}
@@ -1880,7 +1880,7 @@ void Client::speak(const QVariant &speak)
 	}
 
 	JsonArray args = speak.value<JsonArray>();
-	QString text = QString::fromUtf8(QByteArray::fromBase64(args[1].toString().toLatin1()));
+	QString text = QString::fromUtf8(QByteArray::fromBase64(args[1].toString().toUtf8()));
 
 	static const QString prefix("<img width=14  height=14 src='image/system/chatface/");
 	static const QString suffix(".png'></img>");
@@ -1930,9 +1930,8 @@ void Client::moveFocus(const QVariant &focus)
 void Client::setEmotion(const QVariant &set_str)
 {
 	JsonArray set = set_str.value<JsonArray>();
-	if (!JsonUtils::isStringArray(set, 0, 1)) return;
-
-	emit emotion_set(set[0].toString(), set[1].toString());
+	if (JsonUtils::isStringArray(set, 0, 1))
+		emit emotion_set(set[0].toString(), set[1].toString());
 }
 
 void Client::changeTableBg(const QVariant &set_str)

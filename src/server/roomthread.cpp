@@ -15,7 +15,6 @@
 
 using namespace QSanProtocol;
 LogMessage::LogMessage()
-	: from(nullptr)
 {
 }
 
@@ -28,21 +27,14 @@ QVariant LogMessage::toVariant() const
 	return JsonUtils::toJsonArray(log);
 }
 
-DamageStruct::DamageStruct()
-	: from(nullptr), to(nullptr), card(nullptr), damage(1), nature(Normal), chain(false),
-	transfer(false), by_user(true), prevented(false), ignore_hujia(false)
-{
-}
-
 DamageStruct::DamageStruct(const Card*card, ServerPlayer*from, ServerPlayer*to, int damage, DamageStruct::Nature nature)
-	: from(from), to(to), card(card), damage(damage), nature(nature),
-	chain(false), transfer(false), by_user(true), prevented(false), ignore_hujia(false)
+	: from(from), to(to), card(card), damage(damage), nature(nature)
 {
 }
 
 DamageStruct::DamageStruct(const QString &reason, ServerPlayer*from, ServerPlayer*to, int damage, DamageStruct::Nature nature)
-	: from(from), to(to), card(nullptr), damage(damage), nature(nature),
-	chain(false), transfer(false), by_user(true), reason(reason), prevented(false), ignore_hujia(false)
+	: from(from), to(to), damage(damage), nature(nature),
+	reason(reason)
 {
 }
 
@@ -54,8 +46,7 @@ QString DamageStruct::getReason() const
 }
 
 CardEffectStruct::CardEffectStruct(ServerPlayer*from,const Card*card, ServerPlayer*to, bool multiple)
-	: card(card), offset_card(nullptr), offset_num(1), from(from), to(to), multiple(multiple),
-	nullified(false), no_respond(false), no_offset(false), extra_effect(0)
+	: card(card), from(from), to(to), multiple(multiple)
 {
 }
 
@@ -66,12 +57,10 @@ SlashEffectStruct::SlashEffectStruct()
 }
 
 DyingStruct::DyingStruct()
-	: who(nullptr), damage(nullptr)
 {
 }
 
 DeathStruct::DeathStruct()
-	: who(nullptr), damage(nullptr)
 {
 }
 
@@ -81,32 +70,20 @@ RecoverStruct::RecoverStruct(ServerPlayer*who, const Card*card, int recover, con
 }
 
 RecoverStruct::RecoverStruct(const QString &reason, ServerPlayer*who, int recover)
-	: recover(recover), who(who), card(nullptr), reason(reason)
+	: recover(recover), who(who), reason(reason)
 {
 }
 
 MarkStruct::MarkStruct()
-	: who(nullptr), count(1), gain(-1)
 {
 }
 
 DrawStruct::DrawStruct()
-	: who(nullptr), num(1), top(true), visible(false)
-{
-}
-
-HpLostStruct::HpLostStruct()
-	: from(nullptr), to(nullptr), lose(1), ignore_hujia(true)
 {
 }
 
 HpLostStruct::HpLostStruct(ServerPlayer*to, int lose, const QString &reason, ServerPlayer*from, bool ignore_hujia)
 	: from(from), to(to), reason(reason), lose(lose), ignore_hujia(ignore_hujia)
-{
-}
-
-MaxHpStruct::MaxHpStruct()
-	: who(nullptr), change(0)
 {
 }
 
@@ -116,7 +93,6 @@ MaxHpStruct::MaxHpStruct(ServerPlayer*who, int change, const QString &reason)
 }
 
 PindianStruct::PindianStruct()
-	: from(nullptr), to(nullptr), from_card(nullptr), to_card(nullptr), success(false)
 {
 }
 
@@ -126,9 +102,6 @@ bool PindianStruct::isSuccess() const
 }
 
 JudgeStruct::JudgeStruct()
-	: who(nullptr), card(nullptr), pattern("."), good(true), time_consuming(false),
-	negative(false), play_animation(true), throw_card(true), retrial_by_response(nullptr),
-	_m_result(TRIAL_RESULT_UNKNOWN)
 {
 }
 
@@ -163,22 +136,16 @@ bool JudgeStruct::isGood(const Card*card) const
 }
 
 PhaseChangeStruct::PhaseChangeStruct()
-	: from(Player::NotActive), to(Player::NotActive)
-{
-}
-
-CardUseStruct::CardUseStruct()
-	: card(nullptr), from(nullptr), m_isOwnerUse(true), m_addHistory(true), m_isHandcard(false), whocard(nullptr), who(nullptr), extra_use(0)
 {
 }
 
 CardUseStruct::CardUseStruct(const Card*card, ServerPlayer*from, QList<ServerPlayer*> to, bool isOwnerUse, const Card*whocard, ServerPlayer*who)
-	: card(card), from(from), to(to), m_isOwnerUse(isOwnerUse), m_addHistory(true), m_isHandcard(false), whocard(whocard), who(who), extra_use(0)
+	: card(card), from(from), to(to), m_isOwnerUse(isOwnerUse), whocard(whocard), who(who)
 {
 }
 
 CardUseStruct::CardUseStruct(const Card*card, ServerPlayer*from, ServerPlayer*target, bool isOwnerUse, const Card*whocard, ServerPlayer*who)
-	: card(card), from(from), m_isOwnerUse(isOwnerUse), m_addHistory(true), m_isHandcard(false), whocard(whocard), who(who), extra_use(0)
+	: card(card), from(from), m_isOwnerUse(isOwnerUse), whocard(whocard), who(who)
 {
 	if (target) this->to << target;
 }

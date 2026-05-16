@@ -89,16 +89,12 @@ int Card::getNumber() const
 	if(m_number>0) return m_number;
 	if(isVirtualCard()&&subcards.size()==1)
 		return Sanguosha->getCard(subcards.first())->getNumber();
-	if(objectName().contains("_zhizhe_")){
-		const Card*zhizhe = Sanguosha->getCard(m_id);
-		if(zhizhe) return zhizhe->getNumber();
-	}
 	return 0;
 }
 
 void Card::setNumber(int number)
 {
-	this->m_number = number;
+	m_number = number;
 }
 
 QString Card::getNumberString() const
@@ -124,11 +120,11 @@ Card::Suit Card::getSuit() const
 			return NoSuit;
 		}
 	}*/
-	if(m_suit>-1&&m_suit<6) return m_suit;
+	if(m_suit>=0&&m_suit<=5) return m_suit;
 
 	if(isVirtualCard()&&subcards.length()>0){
-		if(subcards.length()==1) return Sanguosha->getCard(subcards.first())->getSuit();
-		Color color = Sanguosha->getCard(subcards.first())->getColor();
+		if(subcards.length()==1) return Sanguosha->getCard(subcards.last())->getSuit();
+		Color color = Sanguosha->getCard(subcards.last())->getColor();
 		for (int i = 1; i < subcards.length(); i++) {
 			if (color!=Sanguosha->getCard(subcards[i])->getColor())
 				return NoSuit;
@@ -136,16 +132,12 @@ Card::Suit Card::getSuit() const
 		if(color == Red) return NoSuitRed;
 		else if(color == Black) return NoSuitBlack;
 	}
-	if(objectName().contains("_zhizhe_")){
-		const Card*zhizhe = Sanguosha->getCard(m_id);
-		if(zhizhe) return zhizhe->getSuit();
-	}
 	return NoSuit;
 }
 
 void Card::setSuit(Suit suit)
 {
-	this->m_suit = suit;
+	m_suit = suit;
 }
 
 bool Card::sameColorWith(const Card*other) const
@@ -755,7 +747,7 @@ const Card*Card::validateInResponse(ServerPlayer*) const
 
 bool Card::isMute() const
 {
-	return mute;
+	return mute||hasFlag("JINGYIN");
 }
 
 void Card::setMute(bool flag)

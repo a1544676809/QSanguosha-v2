@@ -25,7 +25,7 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
 	LogMessage log;
 	log.type = "$ViewDrawPile";
 	log.from = effect.to;
-	log.arg = QString::number(1);
+	log.arg = "1";
 	log.card_str = ListI2S(ids).join("+");
 	room->sendLog(log, effect.to);
 
@@ -38,9 +38,8 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
 	room->setCardFlag(card,"tunan_distance");
 
 	Slash*slash = new Slash(card->getSuit(), card->getNumber());
-	slash->addSubcard(card);
 	slash->setSkillName("_tunan");
-	slash->deleteLater();
+	slash->addSubcard(card);
 
 	foreach (ServerPlayer*p, room->getAlivePlayers()) {
 		if (effect.to->canUse(card, p))
@@ -52,6 +51,7 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
 		choices << "use";
 	if (!slash_to.isEmpty())
 		choices << "slash";
+	slash->deleteLater();
 
 	room->returnToTopDrawPile(ids);
 	if (choices.isEmpty()) {
@@ -86,7 +86,6 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
 				room->useCard(CardUseStruct(slash, effect.to, target));
 		}
 	}
-	room->setPlayerMark(effect.to, "tunan_id-PlayClear", 0);
 }
 
 class Tunan : public ZeroCardViewAsSkill
@@ -9181,7 +9180,7 @@ public:
 		CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 		if (move.to_place!=Player::DiscardPile||player->hasFlag("CurrentPlayer")||move.reason.m_playerId!=player->objectName()) return false;
         if ((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE||move.reason.m_reason==CardMoveReason::S_REASON_RESPONSE){
-			const Card*card = move.reason.m_extraData.value<const Card*>();
+			const Card*card = move.reason.m_extraData.value<CardResponseStruct>().m_card;
 			if (!card||card->isKindOf("SkillCard")||room->getCardOwner(card->getEffectiveId())) return false;
 			if (player->getMark("xunxian-Clear") > 0) return false;
 
@@ -16547,6 +16546,8 @@ public:
 		if (card->isKindOf("BasicCard")&&from->getPile("#xiaosi").contains(card->getEffectiveId()))
 			return 999;
 		if (card->hasTip("bachao-PlayClear",false))
+			return 999;
+		if (from->getMark("&wujing+#bf")>0)
 			return 999;
 		return 0;
 	}
@@ -27398,7 +27399,7 @@ class Wujing : public TriggerSkill
 public:
 	Wujing() : TriggerSkill("wujing")
 	{
-		events << CardsMoveOneTime;
+		events << CardsMoveOneTime << PreCardUsed;
 		frequency = Compulsory;
 	}
 	bool triggerable(const ServerPlayer*target) const
@@ -27413,13 +27414,16 @@ public:
                 if((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)!=CardMoveReason::S_REASON_USE
 				&&player->hasFlag("CurrentPlayer")&&player->hasSkill(objectName())){
 					room->sendCompulsoryTriggerLog(player,this);
-					room->setPlayerMark(player,"&wujing-Clear",1);
+					room->setPlayerMark(player,"&wujing+#bf",1);
 				}
 				if(player->getMark("wujingNoHand-Clear")<1){
 					for (int i = 0; i < move.from_places.length(); i++) {
 						if(move.from_places.at(i)!=Player::PlaceHand){
                             if((move.reason.m_reason&CardMoveReason::S_MASK_BASIC_REASON)==CardMoveReason::S_REASON_USE
 								&&move.reason.m_useStruct.m_isHandcard)
+								break;
+                            if(move.reason.m_reason==CardMoveReason::S_REASON_RESPONSE
+								&&move.reason.m_extraData.value<CardResponseStruct>().m_isHandcard)
 								break;
 							player->addMark("wujingNoHand-Clear");
 							if(player->hasSkill(objectName())){
@@ -27431,6 +27435,10 @@ public:
 					}
 				}
 			}
+		}else{
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->getTypeId()>0)
+				room->setPlayerMark(player,"&wujing+#bf",0);
 		}
 		return false;
 	}

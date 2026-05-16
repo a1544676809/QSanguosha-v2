@@ -32069,100 +32069,6 @@ public:
 	}
 };
 
-FazhuCard::FazhuCard()
-{
-	will_throw = false;
-}
-
-bool FazhuCard::targetFixed() const
-{
-	return user_string=="@@fazhu";
-}
-
-bool FazhuCard::targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const
-{
-	return targets.length()<subcardsLength();
-}
-
-void FazhuCard::onUse(Room*room,CardUseStruct&use) const
-{
-	if(user_string=="@@fazhu")
-		SkillCard::onUse(room,use);
-	else{
-		for(int i = 0; i < subcardsLength(); i++){
-			room->giveCard(use.from,use.to[i],Sanguosha->getCard(subcards[i]),"fazhu");
-		}
-		foreach(ServerPlayer*tp,use.to){
-			if(tp->isAlive())
-				room->askForUseSlashTo(tp,room->getOtherPlayers(tp),"fazhu2",false);
-		}
-	}
-}
-
-void FazhuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
-{
-	LogMessage log;
-	log.type = "$RecastCard";
-	log.from = source;
-	log.card_str = ListI2S(subcards).join("+");
-	room->sendLog(log);
-	
-	CardMoveReason reason(CardMoveReason::S_REASON_RECAST,source->objectName(),"fazhu","");
-	room->moveCardTo(this,nullptr,Player::DiscardPile,reason,true);
-	foreach(int id,source->drawCardsList(subcardsLength(),"recast")){
-		room->setCardTip(id,"fazhu-Clear");
-	}
-	room->notifyMoveToPile(source,QList<int>(),"fazhu",true);
-	room->askForUseCard(source,"@@fazhu1","fazhu1");
-}
-
-class Fazhuvs : public ViewAsSkill
-{
-public:
-	Fazhuvs() : ViewAsSkill("fazhu")
-	{
-		response_pattern = "@@fazhu";
-		expand_pile = "#fazhu";
-	}
-	bool viewFilter(const QList<const Card*>&,const Card*card) const
-	{
-		QString pattern = Sanguosha->getCurrentCardUsePattern();
-		if(pattern=="@@fazhu1")
-			return card->hasTip("fazhu");
-		return !card->isDamageCard();
-	}
-	const Card*viewAs(const QList<const Card*>&cards) const
-	{
-		if(cards.isEmpty()) return nullptr;
-        SkillCard*sc = new FazhuCard;
-		sc->setUserString(Sanguosha->getCurrentCardUsePattern());
-		sc->addSubcards(cards);
-		return sc;
-	}
-	bool isEnabledAtResponse(const Player*,const QString&pattern) const
-	{
-		return pattern.contains(response_pattern);
-	}
-};
-
-class Fazhu : public TriggerSkill
-{
-public:
-	Fazhu() : TriggerSkill("fazhu")
-	{
-		events << EventPhaseStart;
-		view_as_skill = new Fazhuvs;
-	}
-	bool trigger(TriggerEvent,Room*room,ServerPlayer*player,QVariant&) const
-	{
-		if(player->getPhase()==Player::Start){
-			room->notifyMoveToPile(player,player->getJudgingAreaID(),objectName(),true);
-			room->askForUseCard(player,"@@fazhu","fazhu0");
-		}
-		return false;
-	}
-};
-
 BinjiCard::BinjiCard()
 {
 	will_throw = false;
@@ -32224,7 +32130,7 @@ public:
 		if(event==RoundStart){
 			if(player->hasSkill(objectName())&&player->askForSkillInvoke(objectName()+"$-1")){
 				player->drawCards(3,objectName());
-				room->askForUseCard(player,"@@fazhu","fazhu0");
+				room->askForUseCard(player,"@@binji","binji0");
 			}
 		}else{
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
@@ -32303,7 +32209,7 @@ void ZangmaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 			room->installEquip(p,getEffectiveId());
 			if(source->isDead()) break;
 			Card*dc = room->askForExchange(p,"zangmao",2,2,false,"zangmao0");
-			if(dc) source->obtainCard(dc,false);
+			if(dc) room->giveCard(p,source,dc,"zangmao");
 		}
 	}
 }
