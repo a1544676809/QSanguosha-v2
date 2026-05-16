@@ -905,6 +905,21 @@ void RoomScene::adjustItems()
 		displayRegion.setRight(scale*displayRegion.width());
 		setSceneRect(displayRegion);
 	}
+	// 窗口大于"设计上限"时,把场景逻辑尺寸按窗口宽高比缩小到上限以内,
+	// 之后 FitView 的 fitInView 会把整个场景等比放大铺满窗口 —— 高分屏下
+	// UI 不再小小一团、中间留大片空白。缩放保持窗口宽高比,故无黑边。
+	// 未填 maximumSceneSize 的皮肤(紧凑皮肤等)maxSize 无效,跳过此分支。
+	else if(maxSize.isValid()
+		&& (displayRegion.width() > maxSize.width()
+			|| displayRegion.height() > maxSize.height())){
+		displayRegion.setLeft(0);displayRegion.setTop(0);
+		double sx = maxSize.width()/displayRegion.width();
+		double sy = maxSize.height()/displayRegion.height();
+		double scale = qMin(sx,sy);
+		displayRegion.setRight(scale*displayRegion.width());
+		displayRegion.setBottom(scale*displayRegion.height());
+		setSceneRect(displayRegion);
+	}
 
 	int padding = _m_roomLayout->m_scenePadding;
 	displayRegion.moveLeft(displayRegion.x()+padding);
