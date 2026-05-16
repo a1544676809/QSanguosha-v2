@@ -62,7 +62,8 @@ handcard 五个按钮的布局是**代码排版**(`dashboard.cpp:566-575`):从
 考虑过三条路:
 
 1. **新建 `QSanTextButton : QSanButton` 子类**(本方案)—— 只重写绘制与尺寸,
-   基类与所有仍用 PNG 的按钮零改动,职责隔离干净。
+   基类仅把 `setSize`/`redraw` 补上 `virtual`(行为不变),所有仍用 PNG 的按钮
+   零改动,职责隔离干净。
 2. 给 `QSanButton` 加「文字模式」开关,`paint()` 内分支 —— 少一个文件,但把
    「图片按钮」与「矢量按钮」两种职责塞进同一个类,后续易乱。
 3. 仍走 PNG 管线,启动时把按钮画进 pixmap —— 本质仍是「定尺寸位图被放大」,
@@ -96,6 +97,8 @@ handcard 五个按钮的布局是**代码排版**(`dashboard.cpp:566-575`):从
 `DarkPlate` 用矩形 `QRegion(0,0,w,h)`,`RoundOrange` 用椭圆
 `QRegion(0,0,w,h, QRegion::Ellipse)`。不碰 `_m_bgPixmap`。基类的命中检测
 (`insideButton` / hover / press 全部走 `_m_mask`)因此原样可用,无需再改。
+注:基类 `setSize`、`redraw` 当前非虚函数,需补 `virtual` —— `setRect()` 内部
+调 `setSize()`,只有虚分发才能进子类版本。补 `virtual` 对现有调用方行为零影响。
 
 **重写 `paint(QPainter*, ...)`**:按 `theme` + 当前 `_m_state` 矢量绘制。
 开 `QPainter::Antialiasing`。
@@ -140,9 +143,12 @@ handcard 五个按钮的布局是**代码排版**(`dashboard.cpp:566-575`):从
 `setStyle(S_STYLE_TOGGLE)`、`setRect(m_trustButtonArea)`、各 `connect` 不变。
 （`tr()` 的源串用英文键还是中文,与现有 `.ts` 约定保持一致,由实现计划定。)
 
-**翻译串**:这 6 个按钮文字原先烤在 PNG 里,代码中没有对应字符串。需为
-反选 / 整理手牌 / 询问无懈可击 / 设伏 / 忍堆 / 托管 增补 `tr()` 文案并补进
-`builds/sanguosha.ts`。成员变量的标识符不变。
+**按钮文字**:这 6 个按钮文字原先烤在 PNG 里,代码中没有对应字符串。改造后由
+调用方把中文标签直接传给 `QSanTextButton` 构造函数。用 `tr("反选")` 这类**中文串
+作源串**的写法:`builds/sanguosha.ts` 里无对应条目时 `tr()` 原样返回源串,即显示
+该中文 —— **无需改 `.ts`**(`mainwindowserverlist.cpp` 已有此用法,UTF-8 源文件、
+MinGW 编译均无碍)。原 PNG 本就只有中文、无可译性,此处不损失任何东西;`tr()` 的
+壳也为日后真要做翻译留了口。成员变量的标识符不变。
 
 ### 旧素材处置
 
@@ -171,8 +177,9 @@ handcard 五个按钮的布局是**代码排版**(`dashboard.cpp:566-575`):从
 
 - 新增:`QSanTextButton` 类(`qsanbutton.{h,cpp}`),约一个 `paint()` +
   一个 `setSize()` + 构造。
-- 改动:`dashboard.cpp` 5 行替换、`roomscene.cpp` 1 行替换、`sanguosha.ts` 增
-  6 条文案。基类 `QSanButton`、图片管线、布局数据均不动。
+- 改动:`dashboard.cpp` 5 行替换、`roomscene.cpp` 1 行替换;基类 `QSanButton` 的
+  `setSize`/`redraw` 补 `virtual`(行为不变,为子类多态铺路)。图片管线、布局数据、
+  `.ts` 翻译文件均不动。
 - 风险点:四态色值取样若不准,按钮观感会与原先有偏差 —— 靠验证阶段肉眼比对、
   微调色值收敛。圆角半径、内边距、字号同样验证期微调。
 - 风险点:`QSanTextButton` 不重写 `boundingRect()`(用基类),须确保构造时
