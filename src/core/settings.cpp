@@ -82,6 +82,13 @@ void Settings::init()
 
         AppFont = value("AppFont", QApplication::font("QMainWindow")).value<QFont>();
         UIFont = value("UIFont", QApplication::font("QTextEdit")).value<QFont>();
+        // UI 正文(右侧日志框、气泡聊天等 QTextEdit 类控件)统一用微软雅黑,
+        // 与皮肤 JSON 里的 UI 正文字体一致;字号在配置值基础上调小 2pt。
+        UIFont.setFamily("Microsoft YaHei");
+        if (UIFont.pointSizeF() > 0)
+            UIFont.setPointSizeF(UIFont.pointSizeF() - 2);
+        else if (UIFont.pixelSize() > 0)
+            UIFont.setPixelSize(qMax(1, UIFont.pixelSize() - 3));
         TextEditColor = QColor(value("TextEditColor", "white").toString());
     }
 
