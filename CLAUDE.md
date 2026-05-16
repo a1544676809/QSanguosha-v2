@@ -129,6 +129,37 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Debug
 
 产物固定在 `trainer/build/qsanguosha-trainer.exe`。设计见 `docs/specs/2026-05-15-trainer-design.md`。
 
+### 测试
+
+测试体系分两块,见 `docs/specs/2026-05-17-test-infrastructure-design.md`。
+
+**单元测试**:`tests/` 是独立 QtTest 子工程(headless,不链 QtWidgets),护住技能对话框
+描述符(`Skill::dialogInfo()` 的 type)。和 `trainer/` 同构,构建:
+
+```powershell
+cd tests
+qmake tests.pro -spec win32-g++ "CONFIG+=release"
+mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
+```
+
+产物 `tests/build/qsanguosha-tests.exe`,在仓库根运行(用仓库自带 `lua/`)。
+退出码可靠:0 = 全过,非 0 = 失败数。注意本机 Qt 5.14.2 MinGW 构建下 QtTest
+报告经 Windows `OutputDebugString` 输出,管道/重定向运行时看不到 —— 要看完整
+报告用 `-o` 落地到文件:
+
+```powershell
+.\tests\build\qsanguosha-tests.exe -o report.txt,txt
+```
+
+**自对战测试**:`scripts/run-selfplay-test.ps1` 以子进程拉起已部署的
+`QSanguosha.exe -selftest`,跑 5 人局 3 场全 AI 对局,断言退出码 0。需先
+`build.ps1 -Deploy` 部署(自对战真跑 AI,须用带 modded 资源的部署目录,
+仓库 `lua/` 会 GC 崩溃)。
+
+```powershell
+.\scripts\run-selfplay-test.ps1
+```
+
 ## 运行
 
 可执行体接受的 CLI 参数(见 `src/main.cpp`):
