@@ -528,3 +528,91 @@ QSanInvokeSkillButton *QSanInvokeSkillDock::getSkillButtonByName(const QString &
     return nullptr;
 }
 
+// ============================ QSanTextButton ============================
+
+QSanTextButton::QSanTextButton(const QString &label, Theme theme, QGraphicsItem *parent)
+    : QSanButton(parent), _m_label(label), _m_theme(theme)
+{
+    // _m_label / _m_theme 必须在 setSize 之前赋值 —— _computeSize() 会用到它们。
+    setSize(_computeSize());
+}
+
+QFont QSanTextButton::_labelFont() const
+{
+    QFont f("Microsoft YaHei");
+    f.setBold(true);
+    f.setPixelSize(_m_theme == RoundOrange ? 12 : 13);
+    return f;
+}
+
+QSize QSanTextButton::_computeSize() const
+{
+    if (_m_theme == RoundOrange)
+        return QSize(31, 31);   // 圆形按钮;实际尺寸调用方会用 setRect 覆盖
+    // DarkPlate:宽 = 文字宽 + 左右各 12px 内边距;高固定 26px。
+    QFontMetrics fm(_labelFont());
+    int w = fm.horizontalAdvance(_m_label) + 2 * 12;
+    return QSize(w, 26);
+}
+
+void QSanTextButton::setSize(QSize size)
+{
+    // 重写基类版本:基类从图片素材的 alpha mask 推命中区,矢量按钮没有素材。
+    _m_size = size;
+    if (size.width() <= 0 || size.height() <= 0) {
+        _m_mask = QRegion();
+        return;
+    }
+    if (_m_theme == RoundOrange)
+        _m_mask = QRegion(0, 0, size.width(), size.height(), QRegion::Ellipse);
+    else
+        _m_mask = QRegion(0, 0, size.width(), size.height());
+}
+
+void QSanTextButton::redraw()
+{
+    // 矢量按钮无图片素材可重载(换肤回调);重画一次即可。
+    update();
+}
+
+void QSanTextButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
+{
+    int s = (int)_m_state;   // 0=up 1=hover 2=down 3=disabled
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    QRectF r = boundingRect();
+    QRectF rr = r.adjusted(0.5, 0.5, -0.5, -0.5);   // 描边内缩半像素,避免被裁
+
+    if (_m_theme == DarkPlate) {
+        static const QColor fill[4]   = { QColor("#3a3327"), QColor("#4a4133"),
+                                          QColor("#2a251c"), QColor("#353128") };
+        static const QColor border[4] = { QColor("#8a7d5a"), QColor("#c2a866"),
+                                          QColor("#6a5f44"), QColor("#555049") };
+        static const QColor textc[4]  = { QColor("#d8cba8"), QColor("#ffe9b0"),
+                                          QColor("#c8b98a"), QColor("#7a736a") };
+        painter->setPen(QPen(border[s], 1));
+        painter->setBrush(fill[s]);
+        painter->drawRoundedRect(rr, 4, 4);
+        painter->setPen(textc[s]);
+        painter->setFont(_labelFont());
+        painter->drawText(r, Qt::AlignCenter, _m_label);
+    } else {   // RoundOrange
+        static const QColor inner[4]  = { QColor("#ffc04d"), QColor("#ffce6e"),
+                                          QColor("#d99a3c"), QColor("#9b8d6f") };
+        static const QColor outer[4]  = { QColor("#d2691e"), QColor("#e67a22"),
+                                          QColor("#a8500f"), QColor("#6b5d45") };
+        static const QColor border[4] = { QColor("#7a3d10"), QColor("#7a3d10"),
+                                          QColor("#5c2d0c"), QColor("#4a4030") };
+        static const QColor textc[4]  = { QColor("#fff3d0"), QColor("#fff8e0"),
+                                          QColor("#ecdab0"), QColor("#b0a890") };
+        QRadialGradient g(rr.center(), rr.width() / 2.0);
+        g.setColorAt(0.0, inner[s]);
+        g.setColorAt(1.0, outer[s]);
+        painter->setPen(QPen(border[s], 1));
+        painter->setBrush(g);
+        painter->drawEllipse(rr);
+        painter->setPen(textc[s]);
+        painter->setFont(_labelFont());
+        painter->drawText(r, Qt::AlignCenter, _m_label);
+    }
+}
+
