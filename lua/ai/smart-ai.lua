@@ -3347,13 +3347,13 @@ function SmartAI:askForSinglePeach(dying)
 		peach_str = usePeachTo("Peach,Analeptic")
 		if peach_str and dying:getState()=="robot" and sgs.ai_humanized and math.random()<sgs.turncount*0.1
 		and #self.friends<dying:aliveCount()/2 and #self:getCard("Analeptic,Peach",true)<2 then
-			self.room:getThread():delay(global_delay*2)
+			self.room:getThread():delay(sgs.GetCurrentAIDelay()*2)
 			self:speak("no_peach",dying:isFemale())
 			peach_str = "."
 		end
 		return peach_str or "."
 	elseif sgs.ai_humanized then
-		self.room:getThread():delay(global_delay*math.random(1.5,2.5))
+		self.room:getThread():delay(sgs.GetCurrentAIDelay()*math.random(1.5,2.5))
 	end
 	local lord = getLord(self.player)
 	local process = sgs.gameProcess()
@@ -3455,7 +3455,7 @@ function SmartAI:askForSinglePeach(dying)
 				peach_str = usePeachTo()
 				if peach_str and jl_bingfen3 then
 					sgs.JLBFto = self.player
-					self.room:getThread():delay(global_delay*2)
+					self.room:getThread():delay(sgs.GetCurrentAIDelay()*2)
 					self.player:speak(jl_bingfen3[math.random(1,#jl_bingfen3)])
 				end
 			end

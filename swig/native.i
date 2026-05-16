@@ -11,6 +11,7 @@
 %native(AddTranslationEntry) int AddTranslationEntry(lua_State *lua);
 %native(GetConfig) int GetConfig(lua_State *lua);
 %native(SetConfig) int SetConfig(lua_State *lua);
+%native(GetCurrentAIDelay) int GetCurrentAIDelay(lua_State *lua);
 %native(GetProperty) int GetProperty(lua_State *lua);
 %native(Alert) int Alert(lua_State *lua);
 
@@ -107,6 +108,12 @@ static int SetConfig(lua_State *lua)
 	}
 
 	return 0;
+}
+
+static int GetCurrentAIDelay(lua_State *lua)
+{
+	lua_pushinteger(lua, Config.AIDelay);
+	return 1;
 }
 
 static int GetProperty(lua_State *lua)
