@@ -775,7 +775,7 @@ QGraphicsPixmapItem*RoomScene::createDashboardButtons()
 	connect(cancel_button,SIGNAL(clicked()),this,SLOT(doCancelButton()));
 	connect(discard_button,SIGNAL(clicked()),this,SLOT(doDiscardButton()));
 
-	trust_button = new QSanButton("platter","trust",widget);
+	trust_button = new QSanTextButton(tr("托管"), QSanTextButton::RoundOrange, widget);
 	trust_button->setStyle(QSanButton::S_STYLE_TOGGLE);
 	trust_button->setRect(G_DASHBOARD_LAYOUT.m_trustButtonArea);
 	connect(trust_button,SIGNAL(clicked()),this,SLOT(trust()));

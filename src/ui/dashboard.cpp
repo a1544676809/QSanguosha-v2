@@ -557,12 +557,12 @@ void Dashboard::highlightEquip(QString skillName, bool highlight)
 
 void Dashboard::_createExtraButtons()
 {
-    m_btnReverseSelection = new QSanButton("handcard", "reverse-selection", this);
-    m_btnSortHandcard = new QSanButton("handcard", "sort", this);
-    m_btnNoNullification = new QSanButton("handcard", "nullification", this);
+    m_btnReverseSelection = new QSanTextButton(tr("反选"), QSanTextButton::DarkPlate, this);
+    m_btnSortHandcard = new QSanTextButton(tr("整理手牌"), QSanTextButton::DarkPlate, this);
+    m_btnNoNullification = new QSanTextButton(tr("询问无懈可击"), QSanTextButton::DarkPlate, this);
     m_btnNoNullification->setStyle(QSanButton::S_STYLE_TOGGLE);
-    m_btnShefu = new QSanButton("handcard", "shefu", this);
-    m_btnRenPile = new QSanButton("handcard", "ren_pile", this);
+    m_btnShefu = new QSanTextButton(tr("设伏"), QSanTextButton::DarkPlate, this);
+    m_btnRenPile = new QSanTextButton(tr("忍堆"), QSanTextButton::DarkPlate, this);
     // @todo: auto hide.
     qreal pos = G_DASHBOARD_LAYOUT.m_leftWidth, height=-m_btnReverseSelection->boundingRect().height();
     m_btnReverseSelection->setPos(pos, height);
