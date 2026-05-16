@@ -14,6 +14,8 @@ private slots:
     void engineConstructs();
     void dialogDescriptorTypes_data();
     void dialogDescriptorTypes();
+    void nonDialogSkillHasEmptyType_data();
+    void nonDialogSkillHasEmptyType();
 };
 
 // 引擎能构造、武将加载非空。冒烟测试,顺带护住 engine.pri 文件清单。
@@ -58,6 +60,27 @@ void TestSkillDialogDescriptor::dialogDescriptorTypes()
     const Skill *skill = Sanguosha->getSkill(skillName);
     QVERIFY2(skill != nullptr, qPrintable("技能未找到: " + skillName));
     QCOMPARE(skill->dialogInfo().type, expectedType);
+}
+
+// 反向:普通无对话框技能,描述符 type 必须为空。
+// 防「描述符被误塞 type」的反向回归。取标准包里铁定无对话框的技能。
+void TestSkillDialogDescriptor::nonDialogSkillHasEmptyType_data()
+{
+    QTest::addColumn<QString>("skillName");
+
+    QTest::newRow("jianxiong") << "jianxiong";
+    QTest::newRow("rende")     << "rende";
+    QTest::newRow("kurou")     << "kurou";
+}
+
+void TestSkillDialogDescriptor::nonDialogSkillHasEmptyType()
+{
+    QFETCH(QString, skillName);
+
+    const Skill *skill = Sanguosha->getSkill(skillName);
+    QVERIFY2(skill != nullptr, qPrintable("技能未找到: " + skillName));
+    QVERIFY2(skill->dialogInfo().type.isEmpty(),
+        qPrintable(skillName + " 的描述符 type 应为空,实为: " + skill->dialogInfo().type));
 }
 
 // 定义于 tst_general_version.cpp —— 武将版本线去重的纯逻辑测试。
