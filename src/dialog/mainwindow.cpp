@@ -36,6 +36,13 @@ public:
 		// (高分屏适配),少了它位图按最近邻采样放大,会糊成马赛克方块。
 		setRenderHints(QPainter::TextAntialiasing | QPainter::Antialiasing
 			| QPainter::SmoothPixmapTransform);
+		// QGraphicsView(QAbstractScrollArea)默认带一圈 StyledPanel 凹陷边框,
+		// 会在游戏画面四周留下一道 1~2px 没铺满的细缝,且占掉视口空间使
+		// fitInView 无法严丝合缝铺满窗口。去掉边框、关掉滚动条,视口即等于
+		// 整个窗口。
+		setFrameShape(QFrame::NoFrame);
+		setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 	}
 
 	// FPS 计数 hook:主视图每次重绘调一次 tick;开关关闭时仍 tick 但

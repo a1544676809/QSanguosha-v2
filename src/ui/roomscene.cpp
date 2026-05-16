@@ -317,7 +317,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	addItem(prompt_box_widget);
 	prompt_box_widget->setDocument(ClientInstance->getPromptDoc());*/
 
-	prompt_box = new Window("提示",QSize(650,200));
+	prompt_box = new Window("提示",QSize(520,100));
 	prompt_box->setFlag(QGraphicsItem::ItemIsMovable);
 	prompt_box->setOpacity(0);
 	prompt_box->shift();
@@ -330,7 +330,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	prompt_box_widget->setDefaultTextColor(Qt::yellow);
 
 	QTextDocument*prompt_doc = ClientInstance->getPromptDoc();
-	prompt_doc->setTextWidth(630);//(prompt_box->boundingRect().width());
+	prompt_doc->setTextWidth(500);//(prompt_box->boundingRect().width());
 	prompt_box_widget->setDocument(prompt_doc);
 
 	QFont qf = Config.SmallFont;
@@ -970,9 +970,13 @@ void RoomScene::adjustItems()
 	if(m_tableBgPixmapOrig.width()==1||m_tableBgPixmapOrig.height()==1)
 		m_tableBgPixmapOrig = G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_TABLE_BG);
 
-	m_tableBgPixmap = m_tableBgPixmapOrig.scaled(m_tablew,m_tableh,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+	// 桌面背景略微外扩绘制:fitInView 等比放大整个场景后,位图整数尺寸的
+	// 截断误差、以及平滑缩放/抗锯齿在位图边缘产生的半透明羽化,都会落在这
+	// 圈外扩量内被视图裁掉,游戏画面四周不再露出一道没铺满的细边。
+	const int bgOver = 4;
+	m_tableBgPixmap = m_tableBgPixmapOrig.scaled(m_tablew+bgOver*2,m_tableh+bgOver*2,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
 
-	m_tableBg->setPos(0,0);
+	m_tableBg->setPos(-bgOver,-bgOver);
 	m_tableBg->setPixmap(m_tableBgPixmap);
 
 	m_tableh -= _m_roomLayout->m_photoDashboardPadding;
@@ -4370,7 +4374,9 @@ void RoomScene::onGameStart()
 				// we treat this condition as error and do not use it
 			} else {
 				m_tableBgPixmapOrig = pixmap;
-				m_tableBgPixmap = pixmap.scaled(m_tablew,m_tableh+_m_roomLayout->m_photoDashboardPadding,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+				const int bgOver = 4; // 见 adjustItems:桌面背景外扩,避免画面四周露出细边
+				m_tableBgPixmap = pixmap.scaled(m_tablew+bgOver*2,m_tableh+_m_roomLayout->m_photoDashboardPadding+bgOver*2,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+				m_tableBg->setPos(-bgOver,-bgOver);
 				m_tableBg->setPixmap(m_tableBgPixmap);
 			}
 		}
@@ -4460,7 +4466,9 @@ void RoomScene::changeTableBg(const QString&tableBg)
 		// we treat this condition as error and do not use it
 	} else {
 		m_tableBgPixmapOrig = pixmap;
-		m_tableBgPixmap = pixmap.scaled(m_tablew,m_tableh+_m_roomLayout->m_photoDashboardPadding,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+		const int bgOver = 4; // 见 adjustItems:桌面背景外扩,避免画面四周露出细边
+		m_tableBgPixmap = pixmap.scaled(m_tablew+bgOver*2,m_tableh+_m_roomLayout->m_photoDashboardPadding+bgOver*2,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+		m_tableBg->setPos(-bgOver,-bgOver);
 		m_tableBg->setPixmap(m_tableBgPixmap);
 	}
 }
