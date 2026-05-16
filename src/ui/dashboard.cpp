@@ -559,8 +559,11 @@ void Dashboard::_createExtraButtons()
 {
     m_btnReverseSelection = new QSanTextButton(tr("反选"), QSanTextButton::DarkPlate, this);
     m_btnSortHandcard = new QSanTextButton(tr("整理手牌"), QSanTextButton::DarkPlate, this);
-    m_btnNoNullification = new QSanTextButton(tr("询问无懈可击"), QSanTextButton::DarkPlateRed, this);
-    m_btnNoNullification->setStyle(QSanButton::S_STYLE_TOGGLE);
+    // 局部用 QSanTextButton* 持有以调用子类方法;成员仍是基类指针。
+    QSanTextButton *btnNoNulli = new QSanTextButton(tr("询问无懈可击"), QSanTextButton::DarkPlateRed, this);
+    btnNoNulli->setStyle(QSanButton::S_STYLE_TOGGLE);
+    btnNoNulli->setToggledLabel(tr("不询问无懈可击"));
+    m_btnNoNullification = btnNoNulli;
     m_btnShefu = new QSanTextButton(tr("设伏"), QSanTextButton::DarkPlate, this);
     m_btnRenPile = new QSanTextButton(tr("忍堆"), QSanTextButton::DarkPlate, this);
     // @todo: auto hide.

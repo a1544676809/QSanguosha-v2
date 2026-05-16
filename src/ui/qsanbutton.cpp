@@ -588,9 +588,28 @@ QSize QSanTextButton::_computeSize() const
     if (_m_theme == RoundOrange)
         return QSize(31, 31);   // 圆形按钮;实际尺寸调用方会用 setRect 覆盖
     // DarkPlate:宽 = 文字宽 + 左右各 11px(含 3px 边框);高固定 26px(贴原素材)。
+    // 切换式按钮按原文字与激活态文字中较宽者算,避免切换后文字溢出。
     QFontMetrics fm(_labelFont());
-    int w = fm.horizontalAdvance(_m_label) + 2 * 11;
+    int w = fm.horizontalAdvance(_m_label);
+    if (!_m_toggledLabel.isEmpty())
+        w = qMax(w, fm.horizontalAdvance(_m_toggledLabel));
+    w += 2 * 11;
     return QSize(qMax(w, 40), 26);
+}
+
+QString QSanTextButton::_currentLabel() const
+{
+    // 切换式按钮处于激活态(S_STATE_DOWN)时显示替代文字。
+    if (!_m_toggledLabel.isEmpty() && _m_style == S_STYLE_TOGGLE && _m_state == S_STATE_DOWN)
+        return _m_toggledLabel;
+    return _m_label;
+}
+
+void QSanTextButton::setToggledLabel(const QString &label)
+{
+    _m_toggledLabel = label;
+    setSize(_computeSize());   // 宽度需重新容纳较宽的那种文字
+    update();
 }
 
 void QSanTextButton::setSize(QSize size)
@@ -647,7 +666,7 @@ void QSanTextButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, 
             red << QGradientStop(0.0, QColor("#6b5a44")) << QGradientStop(1.0, QColor("#4a3f30"));
         else
             red << QGradientStop(0.0, QColor("#a83612")) << QGradientStop(1.0, QColor("#741d00"));
-        paintMetalText(painter, r, _labelFont(), _m_label, red,
+        paintMetalText(painter, r, _labelFont(), _currentLabel(), red,
                        QColor(36, 12, 0, 200), 0.8);
         return;
     }
@@ -699,7 +718,7 @@ void QSanTextButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, 
               << QGradientStop(0.76, QColor("#c3953e"))
               << QGradientStop(1.0, QColor("#bb8a37"));
     }
-    paintMetalText(painter, r, _labelFont(), _m_label, stops,
+    paintMetalText(painter, r, _labelFont(), _currentLabel(), stops,
                    QColor(13, 8, 4, 240), 1.2);
 }
 
