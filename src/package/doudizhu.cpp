@@ -83,9 +83,9 @@ public:
         if (n < 2) return false;
 
         QList<int> ids = player->getJudgingAreaID();
-		room->notifyMoveToPile(player, ids, objectName(), Player::PlaceDelayedTrick, true);
+		room->notifyMoveToPile(player, ids, objectName(), true);
         const Card *c = room->askForUseCard(player, "@@feiyang", "@feiyang");
-        room->notifyMoveToPile(player, ids, objectName(), Player::PlaceDelayedTrick, false);
+        room->notifyMoveToPile(player, ids, objectName(), false);
         if (!c) return false;
 
         room->setPlayerFlag(player, objectName());
@@ -135,9 +135,9 @@ public:
     bool onPhaseChange(ServerPlayer *player, Room *room) const
     {
         QList<int> ids = player->getJudgingAreaID();
-		room->notifyMoveToPile(player, ids, objectName(), Player::PlaceDelayedTrick, true);
+		room->notifyMoveToPile(player, ids, objectName(), true);
         const Card *c = room->askForUseCard(player, "@@feiyang", "@feiyang");
-        room->notifyMoveToPile(player, ids, objectName(), Player::PlaceDelayedTrick, false);
+        room->notifyMoveToPile(player, ids, objectName(), false);
         if (!c) return false;
 
         room->setPlayerFlag(player, objectName());
@@ -1569,6 +1569,7 @@ public:
 				existed << p->getGeneralName();
 				existed << p->getGeneral2Name();
 			}
+			existed.remove("");
 			QStringList gs = Sanguosha->getRandomGenerals(3,existed);
 			QString gn = room->askForGeneral(player,gs);
 			gs.clear();

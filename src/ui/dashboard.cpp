@@ -635,12 +635,24 @@ void Dashboard::selectAll()
     adjustCards(true);
 }
 
-void Dashboard::cardTip()
+void Dashboard::cardTip(int id)
 {
-	//qShuffle(m_handCards);
-	foreach(CardItem *h, m_handCards)
-		h->hideFootnote();
-	adjustCards(true);
+	foreach(CardItem *h, m_handCards){
+		if(h->getId()==id){
+            QStringList footnotes;
+			const Card *card = Sanguosha->getCard(id, false);
+            foreach (QString tip, card->getTips())
+                footnotes << Sanguosha->translate(tip);
+            if (!(card->getSkillName().isEmpty()||Sanguosha->getEngineCard(id)->objectName().contains("_zhizhe_"))) {
+				QString info = Sanguosha->translate(card->objectName());
+				info.append(Sanguosha->translate(card->getSuitString()));
+				info.append(card->getNumberString());
+				footnotes << info;
+            }
+			h->setFootnote(footnotes.join(","));
+			h->showFootnote();
+		}
+	}
 }
 
 void Dashboard::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
@@ -915,17 +927,17 @@ void Dashboard::updateAvatar()
     _m_skillDock->update();
 }
 
-static bool CompareByNumber(const CardItem *a, const CardItem *b)
+bool CompareByNumber(const CardItem *a, const CardItem *b)
 {
     return Card::CompareByNumber(a->getCard(), b->getCard());
 }
 
-static bool CompareBySuit(const CardItem *a, const CardItem *b)
+bool CompareBySuit(const CardItem *a, const CardItem *b)
 {
     return Card::CompareBySuit(a->getCard(), b->getCard());
 }
 
-static bool CompareByType(const CardItem *a, const CardItem *b)
+bool CompareByType(const CardItem *a, const CardItem *b)
 {
     return Card::CompareByType(a->getCard(), b->getCard());
 }

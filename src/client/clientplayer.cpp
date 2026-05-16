@@ -3,9 +3,9 @@
 #include "engine.h"
 #include "clientstruct.h"
 
-ClientPlayer *Self = nullptr;
+ClientPlayer*Self = nullptr;
 
-ClientPlayer::ClientPlayer(Client *client)
+ClientPlayer::ClientPlayer(Client*client)
 	: Player(client)//, handcard_num(0)
 {
 	mark_doc = new QTextDocument(this);
@@ -16,9 +16,9 @@ int ClientPlayer::aliveCount() const
 	return ClientInstance->alivePlayerCount();
 }
 
-void ClientPlayer::addKnownHandCard(const Card *card)
+void ClientPlayer::addKnownHandCard(const Card*card)
 {
-	foreach (const Card *kc, known_cards) {
+	foreach (const Card*kc, known_cards) {
 		if(kc->getId()==card->getId())
 			return;
 	}
@@ -31,7 +31,8 @@ void ClientPlayer::addCard(int id, Place place)
 	Player::addCard(id, place);
 	if(place==PlaceHand){
 		known_cards << Sanguosha->getCard(id);
-		if(!hand_ids.contains(id)) hand_ids << id;
+		if(hand_ids.contains(id)) return;
+		hand_ids << id;
 		if(hand_ids.size()>1) qShuffle(hand_ids);
 	}
 	/*switch (place) {
@@ -68,8 +69,8 @@ void ClientPlayer::removeCard(int id, Place place)
 		if(hand_ids.isEmpty()&&!hasFlag("S_REASON_SWAP"))
 			known_cards.clear();
 		else{
-			foreach (const Card *kc, known_cards) {
-				if(kc->getId()==id) known_cards.removeAll(kc);
+			foreach (const Card*kc, known_cards) {
+				if(kc->getId()==id) known_cards.removeOne(kc);
 			}
 		}
 	}
@@ -96,7 +97,7 @@ void ClientPlayer::removeCard(int id, Place place)
 }
 
 /*
-bool ClientPlayer::isLastHandCard(const Card *card, bool contain) const
+bool ClientPlayer::isLastHandCard(const Card*card, bool contain) const
 {
 	if(card->isVirtualCard()){
 		QList<int> ids = card->getSubcards();
@@ -120,9 +121,9 @@ bool ClientPlayer::isLastHandCard(const Card *card, bool contain) const
 	return false;
 }
 
-QList<const Card *> ClientPlayer::getHandcards() const
+QList<const Card*> ClientPlayer::getHandcards() const
 {
-	QList<const Card *> cards;
+	QList<const Card*> cards;
 	foreach (int id, hand_ids)
 		cards << Sanguosha->getCard(id);
 
@@ -139,7 +140,7 @@ QList<int> ClientPlayer::handCards() const
 	return hand_ids;
 }
 
-QList<const Card *> ClientPlayer::getKnownCards() const
+QList<const Card*> ClientPlayer::getKnownCards() const
 {
 	return known_cards;
 }
@@ -150,6 +151,7 @@ void ClientPlayer::addHandIds(JsonArray args)
 	JsonUtils::tryParse(args.first(), ids);
 	foreach(int id, ids){
 		Player::addCard(id,PlaceHand);
+		if(hand_ids.contains(id)) continue;
 		hand_ids << id;
 	}
 	if (hand_ids.size()>1)
@@ -171,9 +173,9 @@ void ClientPlayer::removeHandIds(JsonArray args)
 void ClientPlayer::setKnownCards(QList<int> card_ids)
 {
 	known_cards.clear();
-	foreach(int cardId, card_ids){
-		if(cardId < 0) continue;
-		known_cards << Sanguosha->getCard(cardId);
+	foreach(int id, card_ids){
+		if(id < 0) continue;
+		known_cards << Sanguosha->getCard(id);
 	}
 }
 
@@ -182,7 +184,7 @@ void ClientPlayer::setKnownCards(QList<const Card*> cards)
 	known_cards = cards;
 }
 
-QTextDocument *ClientPlayer::getMarkDoc() const
+QTextDocument*ClientPlayer::getMarkDoc() const
 {
 	return mark_doc;
 }

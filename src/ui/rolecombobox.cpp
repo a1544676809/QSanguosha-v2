@@ -103,8 +103,9 @@ void RoleComboBox::fix(const QString &role)
     m_currentRole->setRole(role);
     _m_fixedRole = role;
     // delete all
-    foreach(RoleComboBoxItem *item, items)
-        delete item;
+    foreach(RoleComboBoxItem *item, items){
+		delete item;
+	}
     items.clear();
 }
 

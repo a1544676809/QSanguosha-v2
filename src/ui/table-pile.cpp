@@ -82,6 +82,7 @@ void TablePile::_fadeOutCardsLocked(const QList<CardItem *> &cards)
 		toRemove->setHomeOpacity(0.0);
 		toRemove->setHomePos(QPointF(toRemove->homePos().x(), toRemove->homePos().y()));
 		group->addAnimation(toRemove->getGoBackAnimation(true, false, 1000));
+		//RoomSceneInstance->removeItem(toRemove);
 		toRemove->deleteLater();
 	}
 	group->start(QAbstractAnimation::DeleteWhenStopped);

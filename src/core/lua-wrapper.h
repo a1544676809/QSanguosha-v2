@@ -64,10 +64,10 @@ public:
     int priority;
 
 protected:
-    QMap<TriggerEvent, int> priority_table;
     QString guhuo_type;
     QString juguan_type;
     QString tiansuan_type;
+    QMap<TriggerEvent, int> priority_table;
 };
 
 class LuaScenarioRule : public ScenarioRule

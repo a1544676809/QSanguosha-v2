@@ -128,17 +128,6 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
-class XuejiCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE XuejiCard();
-
-    bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-};
-
 class MobileShanxiCard : public SkillCard
 {
     Q_OBJECT
@@ -313,7 +302,7 @@ private:
     bool MarkJudge(const QString &choice);
     QButtonGroup *group;
     QVBoxLayout *button_layout;
-    QString tiansuan_choices;
+    QStringList tiansuan_choices;
 
 signals:
     void onButtonClick();
@@ -470,16 +459,6 @@ public:
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     bool targetsFeasible(const QList<const Player *> &targets, const Player *) const;
     void onUse(Room *room, CardUseStruct &card_use) const;
-    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
-};
-
-class NewxuehenCard : public SkillCard
-{
-    Q_OBJECT
-
-public:
-    Q_INVOKABLE NewxuehenCard();
-    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
@@ -1125,7 +1104,25 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class MobileHuxiaoCard : public SkillCard
+{
+    Q_OBJECT
 
+public:
+    Q_INVOKABLE MobileHuxiaoCard();
+    bool targetFilter(const QList<const Player *> &targets, const Player *, const Player *Self) const;
+    bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
+};
+
+class MobileWujiCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE MobileWujiCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
 
 

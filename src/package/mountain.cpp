@@ -57,7 +57,7 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
         int equip_index = -1;
         if (place == Player::PlaceEquip) {
             const EquipCard *equip = qobject_cast<const EquipCard *>(card->getRealCard());
-            equip_index = static_cast<int>(equip->location());
+            equip_index = equip->location();
         }
 
         QList<ServerPlayer *> tos;
@@ -66,7 +66,7 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
                 if (p->getEquip(equip_index) == nullptr)
                     tos << p;
             } else {
-                if (!zhanghe->isProhibited(p, card) && !p->containsTrick(card->objectName()))
+                if (!zhanghe->isProhibited(p, card))
                     tos << p;
             }
         }
@@ -78,7 +78,7 @@ void QiaobianCard::use(Room *room, ServerPlayer *zhanghe, QList<ServerPlayer *> 
         room->setTag(tag, QVariant::fromValue(from));
         ServerPlayer *to = room->askForPlayerChosen(zhanghe, tos, m_skillName, "@qiaobian-to:::" + card->objectName());
         if (to){
-			room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, from->objectName(), to->objectName());
+			room->doAnimate(QSanProtocol::S_ANIMATE_INDICATE, zhanghe->objectName(), to->objectName());
             room->moveCardTo(card, from, to, place,
 			CardMoveReason(CardMoveReason::S_REASON_TRANSFER, zhanghe->objectName(), m_skillName, ""), true);
 		}

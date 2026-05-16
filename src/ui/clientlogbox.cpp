@@ -35,9 +35,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
         QStringList log_name;
         foreach (QString str, card_str.split("+")) {
             const Card *card = Sanguosha->getEngineCard(str.toInt());
-            if (type == "$JudgeResult" || type == "$PasteCard")
-				card = Sanguosha->getCard(str.toInt());
-            if (card) log_name << card->getLogName();
+           if (card) log_name << card->getLogName();
         }
         log.replace("%card", bold(log_name.join(", "), Qt::yellow));/*
         if (!arg5.isEmpty()) {
@@ -115,9 +113,9 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
 		}
     }
 
-    if (from_general!="")
+    if (log.contains("%from"))
 		log.replace("%from", bold(ClientInstance->getPlayerName(from_general), Qt::green));
-    if (tos.length()>0) {
+    if (log.contains("%to")) {
         QStringList to_list;
         foreach(QString t, tos){
             if(t==from_general) to_list << "自己";

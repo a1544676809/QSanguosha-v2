@@ -22,7 +22,7 @@ int LuaTriggerSkill::getPriority(TriggerEvent triggerEvent) const
 {
     if (priority_table.keys().contains(triggerEvent))
         return priority_table[triggerEvent];
-    return priority;//TriggerSkill::getPriority(triggerEvent);
+    return priority;
 }
 
 QDialog *LuaTriggerSkill::getDialog() const
@@ -58,8 +58,8 @@ LuaViewAsSkill::LuaViewAsSkill(const QString &name, const QString &response_patt
     this->response_pattern = response_pattern;
     this->response_or_use = response_or_use;
     this->expand_pile = expand_pile;
+    this->limit_mark = limit_mark;
     this->frequency = frequency;
-    this->limit_mark = QString(limit_mark);
 }
 
 QDialog *LuaViewAsSkill::getDialog() const
@@ -132,10 +132,9 @@ LuaSkillCard::LuaSkillCard(const QString &name, const QString &skillName)
 	if(name.isEmpty()) return;
 	setObjectName(name);
 	LuaSkillCards.insert(name, this);
+	m_skillName = skillName;
 	if (skillName.isEmpty())
 		m_skillName = name.toLower().remove("card");
-	else
-		m_skillName = skillName;
 }
 
 LuaSkillCard *LuaSkillCard::clone() const

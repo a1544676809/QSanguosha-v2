@@ -17,7 +17,7 @@
 
 using namespace QSanProtocol;
 
-static QLayout *HLay(QWidget *left, QWidget *right)
+QLayout *HLay(QWidget *left, QWidget *right)
 {
 	QHBoxLayout *layout = new QHBoxLayout;
 	layout->addWidget(left);
@@ -175,7 +175,7 @@ QWidget *ServerDialog::createPackageTab()
 			QString cardNames;
 			foreach (const General *general, package->findChildren<const General *>()) {
 				if (general->isTotallyHidden()) continue;
-				QString trn = Sanguosha->translate(general->objectName());
+				QString trn = general->getBriefName();
 				if (cardNames.contains(trn)) continue;
 				if (cardNames.isEmpty()) cardNames.append("<b>武将</b>：");
 				else cardNames.append("，");

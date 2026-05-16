@@ -280,7 +280,7 @@ public:
     void preparePlayers();
     void changePlayerGeneral(ServerPlayer*player, const QString&new_general);
     void changePlayerGeneral2(ServerPlayer*player, const QString&new_general);
-    void filterCards(ServerPlayer*player, QList<const Card*> cards, bool refilter);
+    void filterCards(ServerPlayer*player, QList<const Card*> cards, bool refilter, const QString&skill_name = "");
 
     void acquireSkill(ServerPlayer*player, const Skill*skill, bool open = true, bool getmark = true, bool event_and_log = true);
     void acquireSkill(ServerPlayer*player, const QString&skill_name, bool open = true, bool getmark = true, bool event_and_log = true);
@@ -299,6 +299,7 @@ public:
     QList<ServerPlayer*> findPlayersBySkillName(const QString&skill_name) const;
     ServerPlayer*findPlayerBySkillName(const QString&skill_name, bool include_lose = false) const;
     ServerPlayer*findPlayerByObjectName(const QString&objectName, bool include_dead = false) const;
+    void installEquip(ServerPlayer*player, int eid);
     void installEquip(ServerPlayer*player, const QString&equip_name);
     void resetAI(ServerPlayer*player);
     void changeHero(ServerPlayer*player, const QString&new_general, bool full_state, bool invoke_start = true,
@@ -468,7 +469,7 @@ public:
     QList<ServerPlayer*> getCardTargets(ServerPlayer*from, const Card*card, QList<ServerPlayer*> except_players = QList<ServerPlayer*>());
     bool canMoveField(const QString&flags = "ej", QList<ServerPlayer*> froms = QList<ServerPlayer*>(),
                       QList<ServerPlayer*> tos = QList<ServerPlayer*>());
-    bool moveField(ServerPlayer*player, const QString&reason, bool optional = false, const QString&flags = "ej",
+    int moveField(ServerPlayer*player, const QString&reason, bool optional = false, const QString&flags = "ej",
                    QList<ServerPlayer*> froms = QList<ServerPlayer*>(), QList<ServerPlayer*> tos = QList<ServerPlayer*>());
     void changeTranslation(ServerPlayer*player, const QString&skill_name, const QString&new_translation, int num = 0);
     void changeTranslation(ServerPlayer*player, const QString&skill_name, int num = 1);
@@ -484,7 +485,8 @@ public:
     void breakCard(QList<int> ids, ServerPlayer*player = nullptr);
     void breakCard(int id, ServerPlayer*player = nullptr);
     void breakCard(const Card*card, ServerPlayer*player = nullptr);
-    void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const QString&reason, Player::Place place = Player::PlaceUnknown, bool in = true, bool visible = true);
+    void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const QString&reason, bool in = true, bool visible = true);
+    void notifyMoveToPile(ServerPlayer*player, const QList<int>&cards, const QString&reason, Player::Place place, bool in = true, bool visible = true);
     QString ZhizheCardViewAsEquip(const Card*card);
     void notifyWeaponRange(const QString&weapon_name, int range = 1);
 
@@ -679,7 +681,7 @@ private:
 
     static QString generatePlayerName();
     void prepareForStart();
-    void assignGeneralsForPlayers(const QList<ServerPlayer*>&to_assign);
+    void assignGeneralsForPlayers(QList<ServerPlayer*>&to_assign);
     void assignGeneralsForPlayersOfJianGeDefenseMode(const QList<ServerPlayer*>&to_assign);
     void chooseGenerals(QList<ServerPlayer*> players = QList<ServerPlayer*>());
     void chooseGeneralsOfJianGeDefenseMode();

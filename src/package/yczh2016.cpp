@@ -485,8 +485,9 @@ public:
 			room->setPlayerProperty(player, "fulin_list", "");
         } else if(triggerEvent == CardsMoveOneTime) {
             CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-            QStringList fulinlist = player->property("fulin_list").toString().split("+");
-            if (fulinlist.length()>0 && move.from == player && move.from_places.contains(Player::PlaceHand)) {
+            QString str = player->property("fulin_list").toString();
+            if (str.length()>0 && move.from == player && move.from_places.contains(Player::PlaceHand)) {
+				QStringList fulinlist = str.split("+");
 				QList<int> hands = player->handCards();
                 foreach (int id, move.card_ids) {
                     if (hands.contains(id)) continue;
@@ -494,14 +495,17 @@ public:
                 }
                 room->setPlayerProperty(player, "fulin_list", fulinlist.join("+"));
             }
-            if (player->hasFlag("CurrentPlayer") && move.to == player && move.to_place == Player::PlaceHand) {
-                fulinlist = player->property("fulin_list").toString().split("+");
-				foreach (int id, move.card_ids) {
-					if(player->hasSkill("fulin",true))
-						room->setCardTip(id, "fulin-Clear");
-                    QString str = QString::number(id);
-                    if (fulinlist.contains(str)) continue;
-                    fulinlist << str;
+            if (move.to == player && move.to_place == Player::PlaceHand&&player->hasFlag("CurrentPlayer")) {
+                str = player->property("fulin_list").toString();
+				QStringList fulinlist = str.isEmpty()?QStringList():str.split("+");
+				foreach (int id, player->handCards()) {
+					if(move.card_ids.contains(id)){
+						if(player->hasSkill("fulin",true))
+							room->setCardTip(id, "fulin-Clear");
+						str = QString::number(id);
+						if (fulinlist.contains(str)) continue;
+						fulinlist << str;
+					}
                 }
                 room->setPlayerProperty(player, "fulin_list", fulinlist.join("+"));
             }

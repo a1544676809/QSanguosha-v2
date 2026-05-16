@@ -13,16 +13,16 @@
 using namespace std;
 using namespace QSanProtocol;
 
-Client *ClientInstance = nullptr;
-static bool recorder_eventsave = false;
+Client*ClientInstance = nullptr;
+bool recorder_eventsave = false;
 
-Client::Client(QObject *parent, const QString &filename)
+Client::Client(QObject*parent, const QString &filename)
 	: QObject(parent), m_isDiscardActionRefusable(true), m_bossLevel(0),
 	status(NotActive), alive_count(1), swap_pile(0), add_round(0), _m_roomState(true)
 {
 	ClientInstance = this;
-	m_isGameOver = false;
 	m_isDisconnected = true;
+	m_isGameOver = false;
 
 	m_callbacks[S_COMMAND_CHECK_VERSION] = &Client::checkVersion;
 	m_callbacks[S_COMMAND_SETUP] = &Client::setup;
@@ -124,11 +124,13 @@ Client::Client(QObject *parent, const QString &filename)
 	m_callbacks[S_COMMAND_SKILL_DESCRIPTION_SWAP] = &Client::setSkillDescriptionSwap;
 	m_callbacks[S_COMMAND_ADD_EQUIP_AREA] = &Client::addEquipArea;
 
-	m_noNullificationThisTime = false;
 	m_noNullificationTrickName = ".";
+	m_noNullificationThisTime = false;
 	m_respondingUseFixedTarget = nullptr;
 
 	recorder_eventsave = Config.value("recorder/eventsave").toBool();
+	QString path = QDir::currentPath()+"/record";
+	if(!QDir(path).exists()) QDir().mkpath(path);
 
 	Self = new ClientPlayer(this);
 	Self->setScreenName(Config.UserName);
@@ -155,8 +157,8 @@ Client::Client(QObject *parent, const QString &filename)
 
 		replayer = nullptr;
 
-		connect(socket, SIGNAL(message_got(const char *)), recorder, SLOT(record(const char *)));
-		connect(socket, SIGNAL(message_got(const char *)), this, SLOT(processServerPacket(const char *)));
+		connect(socket, SIGNAL(message_got(const char*)), recorder, SLOT(record(const char*)));
+		connect(socket, SIGNAL(message_got(const char*)), this, SLOT(processServerPacket(const char*)));
 		connect(socket, SIGNAL(error_message(QString)), this, SIGNAL(error_message(QString)));
 		socket->connectToHost();
 	} else {
@@ -170,25 +172,23 @@ Client::Client(QObject *parent, const QString &filename)
 
 Client::~Client()
 {
-	foreach (const ClientPlayer *p, m_players)
+	foreach (const ClientPlayer*p, m_players)
 		delete p;
 	ClientInstance = nullptr;
 }
 
 void Client::updateCard(const QVariant &val)
 {
-	if (JsonUtils::isNumber(val)) {
-		// reset card
+	if (JsonUtils::isNumber(val)) {// reset card
 		int cardId = val.toInt();/*
-		WrappedCard *wrapped = Sanguosha->getWrappedCard(cardId);
+		WrappedCard*wrapped = Sanguosha->getWrappedCard(cardId);
 		if (wrapped && wrapped->isModified())*/
 			_m_roomState.resetCard(cardId);
-	} else {
-		// update card
+	} else {// update card
 		JsonArray args = val.value<JsonArray>();
 		//Q_ASSERT(args.size() >= 5);
 		int cardId = args[0].toInt();
-		Card::Suit suit = (Card::Suit) args[1].toInt();
+		Card::Suit suit = (Card::Suit)args[1].toInt();
 		int number = args[2].toInt();
 		QString cardName = args[3].toString();
 		QString skillName = args[4].toString();
@@ -196,11 +196,11 @@ void Client::updateCard(const QVariant &val)
 		QStringList flags;
 		JsonUtils::tryParse(args[6], flags);
 
-		Card *card = Sanguosha->cloneCard(cardName, suit, number, flags);
+		Card*card = Sanguosha->cloneCard(cardName, suit, number, flags);
 		card->setId(cardId);
 		card->setSkillName(skillName);
 		card->setObjectName(objectName);
-		WrappedCard *wrapped = Sanguosha->getWrappedCard(cardId);
+		WrappedCard*wrapped = Sanguosha->getWrappedCard(cardId);
 		//Q_ASSERT(wrapped != nullptr);
 		wrapped->copyEverythingFrom(card);
 	}
@@ -236,11 +236,8 @@ void Client::replyToServer(CommandType command, const QVariant &arg)
 
 void Client::handleGameEvent(const QVariant &arg)
 {
-	if(recorder_eventsave){
-		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists()) QDir().mkpath(path);
-		save(path+"/debug.txt");
-	}
+	if(recorder_eventsave)
+		save(QDir::currentPath()+"/record/debug.txt");
 	emit event_received(arg);
 }
 
@@ -306,10 +303,10 @@ void Client::disconnectFromHost()
 
 void Client::processServerPacket(const QString &cmd)
 {
-	processServerPacket(cmd.toLatin1().data());
+	processServerPacket(cmd.toUtf8().data());
 }
 
-void Client::processServerPacket(const char *cmd)
+void Client::processServerPacket(const char*cmd)
 {
 	if (m_isGameOver) return;
 	Packet packet;
@@ -357,10 +354,10 @@ void Client::addPlayer(const QVariant &player_info)
 		return;
 
 	QString name = info[0].toString();
-	QString screen_name = QString::fromUtf8(QByteArray::fromBase64(info[1].toString().toLatin1()));
+	QString screen_name = QString::fromUtf8(QByteArray::fromBase64(info[1].toString().toUtf8()));
 	QString avatar = info[2].toString();
 
-	ClientPlayer *player = new ClientPlayer(this);
+	ClientPlayer*player = new ClientPlayer(this);
 	player->setObjectName(name);
 	player->setScreenName(screen_name);
 	player->setProperty("avatar", avatar);
@@ -374,9 +371,9 @@ void Client::updateProperty(const QVariant &arg)
 {
 	JsonArray args = arg.value<JsonArray>();
 	if (!JsonUtils::isStringArray(args, 0, 2)) return;
-	ClientPlayer *player = getPlayer(args[0].toString());
+	ClientPlayer*player = getPlayer(args[0].toString());
 	if (player){
-		player->setProperty(args[1].toString().toLatin1().constData(), args[2].toString());
+		player->setProperty(args[1].toString().toUtf8().constData(), args[2].toString());
 		if(args[1].toString().endsWith("area")){
 			emit update_areas(args[0].toString());
 		}
@@ -385,9 +382,9 @@ void Client::updateProperty(const QVariant &arg)
 
 void Client::removePlayer(const QVariant &player_name)
 {
-	ClientPlayer *player = findChild<ClientPlayer *>(player_name.toString());
+	ClientPlayer*player = findChild<ClientPlayer*>(player_name.toString());
 	if (player) {
-		foreach (const ClientPlayer *p, m_players){
+		foreach (const ClientPlayer*p, m_players){
 			if(p==player) m_players.removeOne(p);
 		}
 		player->setParent(nullptr);
@@ -413,7 +410,7 @@ void Client::getCards(const QVariant &arg)
 	for (int i = 1; i < args.length(); i++) {
 		CardsMoveStruct move;
 		if (move.tryParse(args[i])){
-			ClientPlayer *to = getPlayer(move.to_player_name);
+			ClientPlayer*to = getPlayer(move.to_player_name);
 			move.from = getPlayer(move.from_player_name);
 			move.to = to;
 			if (move.to_place == Player::PlaceSpecial)
@@ -421,28 +418,25 @@ void Client::getCards(const QVariant &arg)
 			else {
 				if(move.to_place == Player::PlaceHand)
 					to->addHandIds(args[i].value<JsonArray>());
-				foreach(int card_id, move.card_ids){
+				foreach(int id, move.card_ids){
 					if (move.to_place == Player::DrawPile) pile_num++;
-					else if (move.to_place == Player::DiscardPile) discarded_list.prepend(card_id);
-					else if (move.to) to->addCard(card_id, move.to_place);
-					//_getSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
+					else if (move.to_place == Player::DiscardPile) discarded_list.prepend(id);
+					else if (move.to) to->addCard(id, move.to_place);
+					//_getSingleCard(id, move);//DDHEJ->DDHEJ, DDH/EJ->EJ
 				}
 			}
 			moves.append(move);
 			QList<int> card_ids;
 			JsonUtils::tryParse(args[i].value<JsonArray>().first(), card_ids);
-			foreach(int card_id, card_ids){
-				owner_map.insert(card_id, to);
-				place_map.insert(card_id, move.to_place);
+			foreach(int id, card_ids){
+				owner_map.insert(id, to);
+				place_map.insert(id, move.to_place);
 			}
 		}
 	}
 	updatePileNum();
-	if(recorder_eventsave){
-		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists()) QDir().mkpath(path);
-		save(path+"/debug.txt");
-	}
+	if(recorder_eventsave)
+		save(QDir::currentPath()+"/record/debug.txt");
 	emit move_cards_got(args[0].toInt(), moves);
 }
 
@@ -466,35 +460,36 @@ void Client::loseCards(const QVariant &arg)
 	for (int i = 1; i < args.length(); i++) {
 		CardsMoveStruct move;
 		if (move.tryParse(args[i])){
-			ClientPlayer *from = getPlayer(move.from_player_name);
-			ClientPlayer *to = getPlayer(move.to_player_name);
+			ClientPlayer*from = getPlayer(move.from_player_name);
+			ClientPlayer*to = getPlayer(move.to_player_name);
 			move.from = from;
 			move.to = to;
 			if (move.from_place == Player::PlaceSpecial)
 				from->changePile(move.from_pile_name, false, move.card_ids);
 			else {
-				bool SWAP = move.reason.m_reason==CardMoveReason::S_REASON_SWAP&&move.from_place==Player::PlaceHand;
-				if(SWAP){
-					from->setFlags("S_REASON_SWAP");
-					if(i==1){
-						QList<const Card*>fcards = from->getKnownCards(),tcards = to->getKnownCards();
-						from->setKnownCards(tcards);
-						to->setKnownCards(fcards);
+				if(move.from_place == Player::PlaceHand){
+					if(move.reason.m_reason==CardMoveReason::S_REASON_SWAP&&move.card_ids.length()==from->getHandcardNum()){
+						from->setFlags("S_REASON_SWAP");
+						if(i==1){
+							QList<const Card*>fcards = from->getKnownCards(),tcards = to->getKnownCards();
+							from->setKnownCards(tcards);
+							to->setKnownCards(fcards);
+						}
 					}
-				}
-				foreach (int card_id, move.card_ids){
-					if (move.from_place == Player::DiscardPile)
-						discarded_list.removeOne(card_id);
-					else if (move.from_place == Player::DrawPile){
-						if(!Self->hasFlag("marshalling"))
-							pile_num--;
-					}else if (move.from)
-						from->removeCard(card_id, move.from_place);
-					//_loseSingleCard(card_id, move); // DDHEJ->DDHEJ, DDH/EJ->EJ
-				}
-				if(move.from_place == Player::PlaceHand)
 					from->removeHandIds(args[i].value<JsonArray>());
-				if(SWAP) from->setFlags("-S_REASON_SWAP");
+				}
+				foreach (int id, move.card_ids){
+					if (move.from_place == Player::DiscardPile)
+						discarded_list.removeAll(id);
+					else if (move.from_place == Player::DrawPile){
+						if(Self->hasFlag("marshalling")) continue;
+						pile_num--;
+					}else if (move.from)
+						from->removeCard(id, move.from_place);
+					//_loseSingleCard(id, move);//DDHEJ->DDHEJ, DDH/EJ->EJ
+				}
+				if(move.reason.m_reason==CardMoveReason::S_REASON_SWAP)
+					from->setFlags("-S_REASON_SWAP");
 			}
 			moves.append(move);
 		}
@@ -503,7 +498,7 @@ void Client::loseCards(const QVariant &arg)
 	emit move_cards_lost(args[0].toInt(), moves);
 }
 
-const Player *Client::getCardOwner(int card_id) const
+const Player*Client::getCardOwner(int card_id) const
 {
 	return owner_map.value(card_id);
 }
@@ -595,13 +590,13 @@ void Client::addRobot(int num)
 	notifyServer(S_COMMAND_ADD_ROBOT, num);
 }
 
-void Client::onPlayerResponseCard(const Card *card, const QList<const Player *> &targets)
+void Client::onPlayerResponseCard(const Card*card, const QList<const Player*> &targets)
 {
 	if ((status & ClientStatusBasicMask) == Responding)
 		_m_roomState.setCurrentCardUsePattern("");
 	if (card) {
 		JsonArray targetNames;
-		foreach (const Player *target, targets)
+		foreach (const Player*target, targets)
 			targetNames << target->objectName();
 
 		replyToServer(S_COMMAND_RESPONSE_CARD, JsonArray() << card->toString() << QVariant::fromValue(targetNames));
@@ -638,14 +633,14 @@ void Client::arrangeSeats(const QVariant &seats_arr)
 	m_players.clear();
 
 	for (int i = 0; i < player_names.length(); i++) {
-		ClientPlayer *player = findChild<ClientPlayer *>(player_names.at(i));
+		ClientPlayer*player = findChild<ClientPlayer*>(player_names.at(i));
 
 		//Q_ASSERT(player != nullptr);
 		player->setSeat(i + 1);
 		m_players << player;
 	}
 
-	QList<const ClientPlayer *> seats;
+	QList<const ClientPlayer*> seats;
 	int self_index = m_players.indexOf(Self);
 
 	//Q_ASSERT(self_index != -1);
@@ -680,7 +675,7 @@ void Client::startGame(const QVariant &pile)
 	_m_roomState.reset();
 
 	setAvailableCards(pile);
-	//alive_count = findChildren<ClientPlayer *>().count();
+	//alive_count = findChildren<ClientPlayer*>().count();
 
 	emit game_started();
 }
@@ -716,11 +711,8 @@ void Client::setStatus(Status status)
 		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
 	else
 		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_UNKNOWN);
-	if(recorder_eventsave){
-		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists()) QDir().mkpath(path);
-		save(path+"/debug.txt");
-	}
+	if(recorder_eventsave)
+		save(QDir::currentPath()+"/record/debug.txt");
 	emit status_changed(old_status, status);
 }
 
@@ -775,8 +767,8 @@ void Client::exchangeKnownCards(const QVariant &players)
 {
 	JsonArray args = players.value<JsonArray>();
 	if (args.size() != 2/* || !JsonUtils::isString(args[0]) || !JsonUtils::isString(args[1])*/) return;
-	ClientPlayer *a = getPlayer(args[0].toString()), *b = getPlayer(args[1].toString());
-	QList<const Card *> a_known = a->getKnownCards(), b_known = b->getKnownCards();
+	ClientPlayer*a = getPlayer(args[0].toString()),*b = getPlayer(args[1].toString());
+	QList<const Card*> a_known = a->getKnownCards(), b_known = b->getKnownCards();
 	a->setKnownCards(b_known);
 	b->setKnownCards(a_known);
 }
@@ -785,7 +777,7 @@ void Client::setKnownCards(const QVariant &set_str)
 {
 	JsonArray set = set_str.value<JsonArray>();
 	if (set.size() != 2) return;
-	ClientPlayer *player = getPlayer(set[0].toString());
+	ClientPlayer*player = getPlayer(set[0].toString());
 	if (player == nullptr) return;
 	QList<int> ids;
 	JsonUtils::tryParse(set[1], ids);
@@ -802,7 +794,7 @@ void Client::viewGenerals(const QVariant &arg)
 	emit generals_viewed(reason, names);
 }
 
-Replayer *Client::getReplayer() const
+Replayer*Client::getReplayer() const
 {
 	return replayer;
 }
@@ -811,7 +803,7 @@ QString Client::getPlayerName(const QString &str)
 {
 	static QRegExp rx("sgs\\d+");
 	if (rx.exactMatch(str)) {
-		const ClientPlayer *player = getPlayer(str);
+		const ClientPlayer*player = getPlayer(str);
 		if (player) return player->getLogName();
 	}
 	return Sanguosha->translate(str);
@@ -839,11 +831,6 @@ void Client::onPlayerInvokeSkill(bool invoke)
 QString Client::setPromptList(const QStringList &texts)
 {
 	QString prompt = Sanguosha->translate(texts.at(0));
-	if (texts.length() >= 2)
-		prompt.replace("%src", getPlayerName(texts.at(1)));
-
-	if (texts.length() >= 3)
-		prompt.replace("%dest", getPlayerName(texts.at(2)));
 
 	if (texts.length() >= 5)
 		prompt.replace("%arg2", Sanguosha->translate(texts.at(4)));
@@ -851,11 +838,17 @@ QString Client::setPromptList(const QStringList &texts)
 	if (texts.length() >= 4)
 		prompt.replace("%arg", Sanguosha->translate(texts.at(3)));
 
+	if (texts.length() >= 3)
+		prompt.replace("%dest", getPlayerName(texts.at(2)));
+
+	if (texts.length() >= 2)
+		prompt.replace("%src", getPlayerName(texts.at(1)));
+
 	prompt_doc->setHtml(prompt);
 	return prompt;
 }
 
-void Client::commandFormatWarning(const QString &str, const QRegExp &rx, const char *command)
+void Client::commandFormatWarning(const QString &str, const QRegExp &rx, const char*command)
 {
 	QString text = tr("The argument (%1) of command %2 does not conform the format %3")
 		.arg(str).arg(command).arg(rx.pattern());
@@ -894,7 +887,7 @@ void Client::askForCardOrUseCard(const QVariant &cardUsage)
 	QString text = _processCardPattern(card_pattern);
 	static QRegExp rx("^@@?(\\w+)(-card)?$");
 	if (rx.exactMatch(text)) {
-		const Skill *skill = Sanguosha->getSkill(rx.capturedTexts().at(1));
+		const Skill*skill = Sanguosha->getSkill(rx.capturedTexts().at(1));
 		if (skill) {
 			text = prompt_doc->toHtml();
 			textsString = skill->getNotice(index);
@@ -984,15 +977,15 @@ void Client::askForNullification(const QVariant &arg)
 	JsonArray args = arg.value<JsonArray>();
 	if (args.size() != 3) return;
 
-	const ClientPlayer *target_player = getPlayer(args[2].toString());
+	const ClientPlayer*target_player = getPlayer(args[2].toString());
 
 	if (!target_player || !target_player->getGeneral()) return;
 
 	QString trick_name = args[0].toString();
-	ClientPlayer *source = getPlayer(args[1].toString());
+	ClientPlayer*source = getPlayer(args[1].toString());
 
 	if (Config.NeverNullifyMyTrick && source == Self) {
-		const Card *trick_card = Sanguosha->findChild<const Card *>(trick_name);
+		const Card*trick_card = Sanguosha->findChild<const Card*>(trick_name);
 		if (trick_card->isKindOf("SingleTargetTrick") || !trick_card->targetFixed()) {
 			onPlayerResponseCard(nullptr);
 			return;
@@ -1031,15 +1024,15 @@ void Client::onPlayerChooseCard(int card_id)
 	setStatus(NotActive);
 }
 
-void Client::onPlayerChoosePlayer(const QList<const Player *> &players)
+void Client::onPlayerChoosePlayer(const QList<const Player*> &players)
 {
 	if (replayer) return;
 	QStringList names;
-	foreach (const Player *p, players)
+	foreach (const Player*p, players)
 		names << p->objectName();
 	if (players.length() < choose_min_num && !m_isDiscardActionRefusable) {
 		QList<const Player*> to_choose;
-		foreach (const Player *p, findChildren<const Player *>()) {
+		foreach (const Player*p, findChildren<const Player*>()) {
 			if (!players.contains(p))
 				to_choose.append(p);
 		}
@@ -1116,11 +1109,11 @@ int Client::alivePlayerCount() const
 	return num;
 }
 
-ClientPlayer *Client::getPlayer(const QString &name)
+ClientPlayer*Client::getPlayer(const QString &name)
 {
 	if (name == Self->objectName() || name == QSanProtocol::S_PLAYER_SELF_REFERENCE_ID)
 		return Self;
-	return findChild<ClientPlayer *>(name);
+	return findChild<ClientPlayer*>(name);
 }
 
 bool Client::save(const QString &filename) const
@@ -1144,12 +1137,12 @@ QString Client::getReplayPath() const
 	return "";
 }
 
-QTextDocument *Client::getLinesDoc() const
+QTextDocument*Client::getLinesDoc() const
 {
 	return lines_doc;
 }
 
-QTextDocument *Client::getPromptDoc() const
+QTextDocument*Client::getPromptDoc() const
 {
 	return prompt_doc;
 }
@@ -1203,7 +1196,7 @@ void Client::setCardMark(const QVariant &pattern_str)
 	JsonArray pattern = pattern_str.value<JsonArray>();
 	if (pattern.length() < 3) return;
 
-	Card *card = Sanguosha->getCard(pattern[0].toInt());
+	Card*card = Sanguosha->getCard(pattern[0].toInt());
 	if (card != nullptr) card->setMark(pattern[1].toString(), pattern[2].toInt());
 }
 
@@ -1213,16 +1206,16 @@ void Client::setCardFlag(const QVariant &pattern_str)
 	if (pattern.length() < 2) return;
 
 	int id = pattern[0].toInt();
-	Card *card = Sanguosha->getCard(id);
+	Card*card = Sanguosha->getCard(id);
 	if (card != nullptr){
 		QString flag = pattern[1].toString();
 		card->setFlags(flag);
 		if(flag.contains("-cardTip:")){
-			emit card_tip();
+			emit card_tip(id);
 		}else if(flag.endsWith("visible")){
 			if(flag.startsWith("-")){
-				QList<const Card *> cards;
-				foreach (const Card *kc, Self->getKnownCards()) {
+				QList<const Card*> cards;
+				foreach (const Card*kc, Self->getKnownCards()) {
 					if(kc->getId()!=id) cards << kc;
 				}
 				Self->setKnownCards(cards);
@@ -1331,7 +1324,7 @@ void Client::gameOver(const QVariant &arg)
 
 	//Q_ASSERT(roles.length() == m_players.length());
 	for (int i = 0; i < roles.length(); i++){
-		ClientPlayer *p = (ClientPlayer*)m_players.at(i);
+		ClientPlayer*p = (ClientPlayer*)m_players.at(i);
 		p->setProperty("win",winners.contains(p->objectName())||winners.contains(roles.at(i)));
 		p->setRole(roles.at(i));
 	}
@@ -1345,11 +1338,11 @@ void Client::gameOver(const QVariant &arg)
 
 void Client::killPlayer(const QVariant &player_name)
 {
-	ClientPlayer *player = getPlayer(player_name.toString());
+	ClientPlayer*player = getPlayer(player_name.toString());
 	if (!player) return;
 
 	if (player == Self) {
-		foreach (const Skill *skill, Self->getVisibleSkills())
+		foreach (const Skill*skill, Self->getVisibleSkills())
 			emit skill_detached(skill->objectName());
 	}
 	player->detachAllSkills();
@@ -1434,7 +1427,7 @@ void Client::askForCardChosen(const QVariant &ask_str)
 	bool handcard_visible = ask[3].toBool();
 	Card::HandlingMethod method = (Card::HandlingMethod)ask[4].toInt();
 	bool can_cancel = ask[6].toBool();
-	ClientPlayer *player = getPlayer(player_name);
+	ClientPlayer*player = getPlayer(player_name);
 	if (player == nullptr) return;
 	QList<int> disabled_ids;
 	JsonUtils::tryParse(ask[5], disabled_ids);
@@ -1481,7 +1474,7 @@ void Client::setMark(const QVariant &mark_var)
 	QString mark = mark_str[1].toString();
 	int value = mark_str[2].toInt();
 
-	ClientPlayer *player = getPlayer(who);
+	ClientPlayer*player = getPlayer(who);
 	player->setMark(mark, value);
 
 	// for all the skills has a ViewAsSkill Effect { RoomScene::detachSkill(const QString &) }
@@ -1508,7 +1501,7 @@ void Client::onPlayerChooseKingdom()
 	setStatus(NotActive);
 }
 
-void Client::onPlayerDiscardCards(const Card *cards)
+void Client::onPlayerDiscardCards(const Card*cards)
 {
 	if (cards) {
 		JsonArray arr;
@@ -1550,7 +1543,7 @@ void Client::takeAG(const QVariant &take_var)
 		}
 		emit ag_taken(nullptr, card_id, move_cards);
 	} else {
-		ClientPlayer *taker = getPlayer(take[0].toString());
+		ClientPlayer*taker = getPlayer(take[0].toString());
 		if (move_cards)
 			taker->addCard(card_id, Player::PlaceHand);
 		emit ag_taken(taker, card_id, move_cards);
@@ -1566,7 +1559,7 @@ void Client::askForSinglePeach(const QVariant &arg)
 {
 	JsonArray args = arg.value<JsonArray>();
 	if (args.size() != 2/* || !JsonUtils::isString(args[0]) || !JsonUtils::isNumber(args[1])*/) return;
-	ClientPlayer *dying = getPlayer(args[0].toString());
+	ClientPlayer*dying = getPlayer(args[0].toString());
 	int peaches = args[1].toInt();
 	// @todo: anti-cheating of askForSinglePeach is not done yet!!!
 	QString pattern = "peach";
@@ -1601,7 +1594,7 @@ void Client::askForAG(const QVariant &arg)
 	QString source;
 
 	if (!reason.isEmpty() && prompt.startsWith("@")) {
-		const Skill *sk = Sanguosha->getSkill(reason);
+		const Skill*sk = Sanguosha->getSkill(reason);
 		if (sk) {
 			if (sk->isVisible())
 				source = reason;
@@ -1622,8 +1615,7 @@ void Client::askForAG(const QVariant &arg)
 		if (!translate.isEmpty()) prompt.append(tr("<br/> <b>Source</b>: %1<br/>").arg(translate));
 		prompt_doc->setHtml(prompt);
 	} else {
-		QStringList texts = prompt.split(":");
-		QString text = setPromptList(texts);
+		QString text = setPromptList(prompt.split(":"));
 		if (!translate.isEmpty()) text.append(tr("<br/> <b>Source</b>: %1<br/>").arg(translate));
 		prompt_doc->setHtml(text);
 	}
@@ -1636,7 +1628,7 @@ void Client::onPlayerChooseAG(int card_id)
 	setStatus(NotActive);
 }
 
-QList<const ClientPlayer *> Client::getPlayers() const
+QList<const ClientPlayer*> Client::getPlayers() const
 {
 	return m_players;
 }
@@ -1657,7 +1649,7 @@ void Client::showCard(const QVariant &show_str)
 	QList<int> card_ids = ListS2I(show[1].toString().split("+"));
 
 	if (player_name != Self->objectName()) {
-		ClientPlayer *player = getPlayer(player_name);
+		ClientPlayer*player = getPlayer(player_name);
 		foreach (int card_id, player->handCards()){
 			if(card_ids.contains(card_id))
 				player->addKnownHandCard(Sanguosha->getCard(card_id));
@@ -1712,7 +1704,7 @@ void Client::showAllCards(const QVariant &arg)
 
 	QList<int> card_ids;
 	if (!JsonUtils::tryParse(args[2], card_ids)) return;
-	ClientPlayer *who = getPlayer(args[0].toString());
+	ClientPlayer*who = getPlayer(args[0].toString());
 
 	if (who) who->setKnownCards(card_ids);
 
@@ -1729,7 +1721,7 @@ void Client::askForGongxin(const QVariant &args)
 	if (!JsonUtils::tryParse(arg[2], card_ids)) return;
 	QList<int> enabled_ids;
 	if (!JsonUtils::tryParse(arg[3], enabled_ids)) return;
-	ClientPlayer *who = getPlayer(arg[0].toString());
+	ClientPlayer*who = getPlayer(arg[0].toString());
 	bool enable_heart = arg[1].toBool();
 
 	who->setKnownCards(card_ids);
@@ -1782,17 +1774,17 @@ void Client::askForYiji(const QVariant &ask_str)
 			texts.append(QString::number(count));
 		}
 		setPromptList(texts);
-}
+	}
 
 	//@todo: use cards directly rather than the QString
 	QStringList card_str,names;
 	foreach (const QVariant &card, card_list)
-		card_str << QString::number(card.toInt());
+		card_str << card.toString();
 
 	JsonArray players = ask[3].value<JsonArray>();
 	JsonUtils::tryParse(players, names);
 
-	_m_roomState.setCurrentCardUsePattern(QString("%1=%2=%3").arg(count).arg(card_str.join("+")).arg(names.join("+")));
+	_m_roomState.setCurrentCardUsePattern(QString("%1=%2=%3").arg(names.join("+")).arg(count).arg(card_str.join("+")));
 	setStatus(AskForYiji);
 }
 
@@ -1836,7 +1828,7 @@ void Client::askForPlayerChosen(const QVariant &players)
 	setStatus(AskForPlayerChoose);
 }
 
-void Client::onPlayerReplyYiji(const Card *card, const Player *to)
+void Client::onPlayerReplyYiji(const Card*card, const Player*to)
 {
 	if (card){
 		JsonArray req;
@@ -1863,19 +1855,16 @@ void Client::onPlayerReplyGuanxing(const QList<int> &up_cards, const QList<int> 
 void Client::log(const QVariant &log_str)
 {
 	QStringList log;
-	if(recorder_eventsave){
-		QString path = QDir::currentPath()+"/record";
-		if(!QDir(path).exists()) QDir().mkpath(path);
-		save(path+"/debug.txt");
-	}
+	if(recorder_eventsave)
+		save(QDir::currentPath()+"/record/debug.txt");
 	if (JsonUtils::tryParse(log_str,log)&&log.size()>8) {
 		if (log.first().contains("#BasaraReveal"))
 			Sanguosha->playSystemAudioEffect("choose-item");
 		else if (log.first() == "#Zombify") {
-			ClientPlayer *from = getPlayer(log.at(1));
+			ClientPlayer*from = getPlayer(log.at(1));
 			if (from) Sanguosha->playSystemAudioEffect(QString("zombify-%1").arg(from->isFemale() ? "female" : "male"));
 		}/* else if (log.first() == "#UseLuckCard") {
-			ClientPlayer *from = getPlayer(log.at(1));
+			ClientPlayer*from = getPlayer(log.at(1));
 			if (from && from != Self)
 				from->setHandcardNum(0);
 		}*/
@@ -1891,13 +1880,13 @@ void Client::speak(const QVariant &speak)
 	}
 
 	JsonArray args = speak.value<JsonArray>();
-	QString text = QString::fromUtf8(QByteArray::fromBase64(args[1].toString().toLatin1()));
+	QString text = QString::fromUtf8(QByteArray::fromBase64(args[1].toString().toUtf8()));
 
 	static const QString prefix("<img width=14  height=14 src='image/system/chatface/");
 	static const QString suffix(".png'></img>");
 	text = text.replace("<#", prefix).replace("#>", suffix);
 
-	const ClientPlayer *from = getPlayer(args[0].toString());
+	const ClientPlayer*from = getPlayer(args[0].toString());
 
 	if (from) {
 		emit player_speak(args[0].toString(), QString("<p style=\"margin:3px 2px;\">%1</p>").arg(text));
@@ -1917,7 +1906,7 @@ void Client::moveFocus(const QVariant &focus)
 	QStringList players;
 	JsonArray json_players = args[0].value<JsonArray>();
 	if (json_players.isEmpty()) {
-		foreach (const ClientPlayer *player, m_players) {
+		foreach (const ClientPlayer*player, m_players) {
 			if (player->isAlive())
 				players << player->objectName();
 		}
@@ -1941,9 +1930,8 @@ void Client::moveFocus(const QVariant &focus)
 void Client::setEmotion(const QVariant &set_str)
 {
 	JsonArray set = set_str.value<JsonArray>();
-	if (!JsonUtils::isStringArray(set, 0, 1)) return;
-
-	emit emotion_set(set[0].toString(), set[1].toString());
+	if (JsonUtils::isStringArray(set, 0, 1))
+		emit emotion_set(set[0].toString(), set[1].toString());
 }
 
 void Client::changeTableBg(const QVariant &set_str)
@@ -1972,7 +1960,7 @@ void Client::animate(const QVariant &animate_str)
 			if(ar.contains("@sgs")){
 				QString _ar = ar;
 				_ar.remove("@");
-				const ClientPlayer *who = getPlayer(_ar);
+				const ClientPlayer*who = getPlayer(_ar);
 				if(who) arg1.replace(ar,who->screenName());
 			}
 		}
@@ -1992,8 +1980,8 @@ void Client::setFixedDistance(const QVariant &set_str)
 		|| !JsonUtils::isNumber(set[2])
 		|| !JsonUtils::isBool(set[3])*/) return;
 
-	ClientPlayer *from = getPlayer(set[0].toString());
-	ClientPlayer *to = getPlayer(set[1].toString());
+	ClientPlayer*from = getPlayer(set[0].toString());
+	ClientPlayer*to = getPlayer(set[1].toString());
 	int distance = set[2].toInt();
 	bool isSet = set[3].toBool();
 
@@ -2011,8 +1999,8 @@ void Client::setAttackRangePair(const QVariant &set_arg)
 	if (set.size() != 3/*||!JsonUtils::isString(set[0]) || !JsonUtils::isString(set[1]) || !JsonUtils::isBool(set[2])*/)
 		return;
 
-	ClientPlayer *from = getPlayer(set[0].toString());
-	ClientPlayer *to = getPlayer(set[1].toString());
+	ClientPlayer*from = getPlayer(set[0].toString());
+	ClientPlayer*to = getPlayer(set[1].toString());
 	bool isSet = set[2].toBool();
 
 	if (from && to) {
@@ -2090,7 +2078,7 @@ void Client::revealGeneral(const QVariant &reveal)
 
 void Client::onPlayerChooseOrder()
 {
-	OptionButton *button = qobject_cast<OptionButton *>(sender());
+	OptionButton*button = qobject_cast<OptionButton*>(sender());
 	QString order = "cool";
 	if (button) {
 		order = button->objectName();
@@ -2138,7 +2126,7 @@ void Client::setSkillDescriptionSwap(const QVariant &reveal)
 {
 	JsonArray args = reveal.value<JsonArray>();
 	if (args.length()<4) return;
-	ClientPlayer *player = getPlayer(args[0].toString());
+	ClientPlayer*player = getPlayer(args[0].toString());
 	if(player) player->setSkillDescriptionSwap(args[1].toString(),args[2].toString(),args[3].toString());
 }
 
@@ -2146,7 +2134,7 @@ void Client::addEquipArea(const QVariant &reveal)
 {
 	JsonArray args = reveal.value<JsonArray>();
 	if (args.length()<2) return;
-	ClientPlayer *player = getPlayer(args[0].toString());
+	ClientPlayer*player = getPlayer(args[0].toString());
 	if(player) player->addEquipArea(args[1].toInt());
 }
 

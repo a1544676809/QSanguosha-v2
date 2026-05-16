@@ -1,9 +1,10 @@
 ﻿#include "yjcm2023.h"
 #include "engine.h"
-#include "maneuvering.h"
+//#include "maneuvering.h"
 #include "wrapped-card.h"
 #include "room.h"
 #include "clientplayer.h"
+#include "roomthread.h"
 
 
 
@@ -155,7 +156,7 @@ class Gongqiao : public TriggerSkill
 public:
 	Gongqiao() : TriggerSkill("gongqiao")
 	{
-		events << PreHpRecover << ConfirmDamage << CardFinished << CardsMoveOneTime;
+		events << PreHpRecover << ConfirmDamage << CardFinished << CardsMoveOneTime << PreCardUsed;
 		view_as_skill = new GongqiaoVs;
 	}
 	bool triggerable(const ServerPlayer *target) const
@@ -168,8 +169,7 @@ public:
 			RecoverStruct recover = data.value<RecoverStruct>();
 			if(recover.card&&recover.card->isKindOf("BasicCard")&&player->hasSkill(objectName())){
 				foreach (int id, player->getEquipsId()){
-					const Card*c = Sanguosha->getEngineCard(id);
-					if(c->isKindOf("BasicCard")){
+					if(Sanguosha->getEngineCard(id)->isKindOf("BasicCard")){
 						room->sendCompulsoryTriggerLog(player,objectName());
 						recover.recover++;
 						data.setValue(recover);
@@ -194,26 +194,28 @@ public:
 			DamageStruct damage = data.value<DamageStruct>();
 			if(damage.card&&damage.card->isKindOf("BasicCard")&&player->hasSkill(objectName())){
 				foreach (int id, player->getEquipsId()){
-					const Card*c = Sanguosha->getEngineCard(id);
-					if(c->isKindOf("BasicCard")){
+					if(Sanguosha->getEngineCard(id)->isKindOf("BasicCard")){
 						room->sendCompulsoryTriggerLog(player,objectName());
 						player->damageRevises(data,1);
 						break;
 					}
 				}
 			}
-		}else if(event==CardFinished){
+		}else if(event==PreCardUsed){
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()>0){
 				player->addMark(use.card->getType()+"gongqiaoUse-Clear");
-				if(player->getMark(use.card->getType()+"gongqiaoUse-Clear")==1&&player->hasSkill(objectName())){
-					foreach (int id, player->getEquipsId()){
-						const Card*c = Sanguosha->getEngineCard(id);
-						if(c->isKindOf("TrickCard")){
-							room->sendCompulsoryTriggerLog(player,objectName());
-							player->drawCards(1,objectName());
-							break;
-						}
+				if(player->getMark(use.card->getType()+"gongqiaoUse-Clear")==1)
+					room->setCardFlag(use.card,"gongqiaoUse");
+			}
+		}else if(event==CardFinished){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if(use.card->hasFlag("gongqiaoUse")&&player->hasSkill(objectName())){
+				foreach (int id, player->getEquipsId()){
+					if(Sanguosha->getEngineCard(id)->isKindOf("TrickCard")){
+						room->sendCompulsoryTriggerLog(player,objectName());
+						player->drawCards(1,objectName());
+						break;
 					}
 				}
 			}
@@ -352,7 +354,7 @@ void ThQimeiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 			while(source->isAlive()&&ids.length()>0){
 				room->notifyMoveToPile(source,ids,"thqimei");
 				tc = room->askForUseCard(source,"@@thqimei","thqimei1");
-				room->notifyMoveToPile(source,ids,"thqimei",Player::PlaceHand,false);
+				room->notifyMoveToPile(source,ids,"thqimei",false);
 				if(tc) ids.removeOne(tc->getEffectiveId());
 				else break;
 			}
@@ -464,6 +466,99 @@ public:
 	}
 };
 
+FazhuCard::FazhuCard()
+{
+	will_throw = false;
+}
+
+bool FazhuCard::targetFixed() const
+{
+	return user_string=="@@fazhu";
+}
+
+bool FazhuCard::targetFilter(const QList<const Player *> &targets, const Player *, const Player *) const
+{
+	return targets.length()<subcardsLength();
+}
+
+void FazhuCard::onUse(Room*room,CardUseStruct&use) const
+{
+	if(user_string=="@@fazhu")
+		SkillCard::onUse(room,use);
+	else{
+		for(int i = 0; i < subcardsLength(); i++){
+			room->giveCard(use.from,use.to[i],Sanguosha->getCard(subcards[i]),"fazhu");
+		}
+		foreach(ServerPlayer*tp,use.to){
+			if(tp->isAlive())
+				room->askForUseSlashTo(tp,room->getOtherPlayers(tp),"fazhu2",false);
+		}
+	}
+}
+
+void FazhuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
+{
+	LogMessage log;
+	log.type = "$RecastCard";
+	log.from = source;
+	log.card_str = ListI2S(subcards).join("+");
+	room->sendLog(log);
+	
+	CardMoveReason reason(CardMoveReason::S_REASON_RECAST,source->objectName(),"fazhu","");
+	room->moveCardTo(this,nullptr,Player::DiscardPile,reason,true);
+	foreach(int id,source->drawCardsList(subcardsLength(),"recast")){
+		room->setCardTip(id,"fazhu-Clear");
+	}
+	room->notifyMoveToPile(source,QList<int>(),"fazhu",true);
+	room->askForUseCard(source,"@@fazhu1","fazhu1");
+}
+
+class Fazhuvs : public ViewAsSkill
+{
+public:
+	Fazhuvs() : ViewAsSkill("fazhu")
+	{
+		response_pattern = "@@fazhu";
+		expand_pile = "#fazhu";
+	}
+	bool viewFilter(const QList<const Card*>&,const Card*card) const
+	{
+		QString pattern = Sanguosha->getCurrentCardUsePattern();
+		if(pattern=="@@fazhu1")
+			return card->hasTip("fazhu");
+		return !card->isDamageCard();
+	}
+	const Card*viewAs(const QList<const Card*>&cards) const
+	{
+		if(cards.isEmpty()) return nullptr;
+        SkillCard*sc = new FazhuCard;
+		sc->setUserString(Sanguosha->getCurrentCardUsePattern());
+		sc->addSubcards(cards);
+		return sc;
+	}
+	bool isEnabledAtResponse(const Player*,const QString&pattern) const
+	{
+		return pattern.contains(response_pattern);
+	}
+};
+
+class Fazhu : public TriggerSkill
+{
+public:
+	Fazhu() : TriggerSkill("fazhu")
+	{
+		events << EventPhaseStart;
+		view_as_skill = new Fazhuvs;
+	}
+	bool trigger(TriggerEvent,Room*room,ServerPlayer*player,QVariant&) const
+	{
+		if(player->getPhase()==Player::Start){
+			room->notifyMoveToPile(player,player->getJudgingAreaID(),objectName(),true);
+			room->askForUseCard(player,"@@fazhu","fazhu0");
+		}
+		return false;
+	}
+};
 
 
 
@@ -524,6 +619,11 @@ YJCM2023Package::YJCM2023Package()
 	th_majun->addSkill(new Gongqiao);
 	th_majun->addSkill(new Jingqiao);
 	addMetaObject<GongqiaoCard>();
+
+	General*xukun = new General(this,"xukun","wu",4);
+	xukun->addSkill(new Fazhu);
+	addMetaObject<FazhuCard>();
+
 
 
 

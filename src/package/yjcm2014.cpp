@@ -290,7 +290,7 @@ public:
                 i++;
             }
             while (!shenduan_card.isEmpty()&&player->isAlive()) {
-				room->notifyMoveToPile(player, shenduan_card, objectName(), Player::DiscardPile, true);
+				room->notifyMoveToPile(player, shenduan_card, objectName(), true);
                 const Card *c = room->askForUseCard(player, "@@shenduan", "@shenduan-use");
 				if (!c) break;
 				shenduan_card.removeOne(c->getEffectiveId());

@@ -306,7 +306,7 @@ public:
         QSanInvokeSkillButton::SkillButtonWidth width) const;
     QPixmap getCardMainPixmap(const QString &cardName, bool cache = false) const;
     QPixmap getCardSuitPixmap(Card::Suit suit) const;
-    QPixmap getCardNumberPixmap(int point, bool isBlack) const;
+    QPixmap getCardNumberPixmap(int point, bool isRed) const;
     QPixmap getCardJudgeIconPixmap(const QString &judgeName) const;
     QPixmap getCardFramePixmap(const QString &frameType) const;
     QPixmap getCardAvatarPixmap(const QString &generalName) const;

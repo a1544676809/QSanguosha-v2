@@ -16,7 +16,7 @@
 
 using namespace google_breakpad;
 
-static bool callback(const wchar_t *dump_path, const wchar_t *id, void *, EXCEPTION_POINTERS *, MDRawAssertionInfo *, bool succeeded){
+bool callback(const wchar_t *dump_path, const wchar_t *id, void *, EXCEPTION_POINTERS *, MDRawAssertionInfo *, bool succeeded){
     if (succeeded)
         qWarning("Dump file created in %s, dump guid is %ws\n", dump_path, id);
     else
@@ -52,7 +52,7 @@ int main(int argc, char *argv[])
 
 #ifdef Q_OS_LINUX
     QDir dir("lua");
-    if (dir.exists() && (dir.exists("config.lua"))) {
+    if (dir.exists() && dir.exists("config.lua")) {
         // things look good and use current dir
     } else
         QDir::setCurrent(qApp->applicationFilePath().replace("games", "share"));
@@ -69,6 +69,10 @@ int main(int argc, char *argv[])
     qApp->installTranslator(&translator);
 
     Sanguosha = new Engine;
+
+	qApp->setApplicationVersion(Sanguosha->getVersionNumber()); // 设置当前版本号
+	qApp->setApplicationName("QSanguosha");
+
     Config.init();
     qApp->setFont(Config.AppFont);
     BanPair::loadBanPairs();

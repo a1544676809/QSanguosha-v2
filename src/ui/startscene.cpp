@@ -78,8 +78,11 @@ void StartScene::switchToServer(Server *server)
 	group->addAnimation(logo_shrink);
 	group->start(QAbstractAnimation::DeleteWhenStopped);
 
-	foreach(Button *button, buttons)
+	foreach(Button *button, buttons){
+		removeItem(button);
 		delete button;
+		button = nullptr;
+	}
 	buttons.clear();
 
 	server_log = new QTextEdit();

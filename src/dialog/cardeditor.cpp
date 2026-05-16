@@ -599,14 +599,12 @@ void CardScene::setFrame(const QString &kingdom, bool is_lord)
 void CardScene::setGeneralPhoto(const QString &filename)
 {
 	photo->load(filename);
-
 	Config.setValue("CardEditor/Photo", filename);
 }
 
 void SkillBox::setTextEditable(bool editable)
 {
 	Qt::TextInteractionFlags flags = editable ? Qt::TextEditorInteraction : Qt::NoTextInteraction;
-
 	skill_description->setTextInteractionFlags(flags);
 }
 
@@ -669,7 +667,6 @@ void CardScene::keyPressEvent(QKeyEvent *event)
 void CardScene::setRatio(int ratio)
 {
 	photo->setScale(ratio / 100.0);
-
 	Config.setValue("CardEditor/ImageRatio", ratio);
 }
 
@@ -678,8 +675,7 @@ void CardScene::setMaxHp(int max_hp)
 	int n = magatamas.length();
 	max_hp = qBound(0, max_hp, n - 1);
 
-	int i;
-	for (i = 0; i < n; i++)
+	for (int i = 0; i < n; i++)
 		magatamas.at(i)->setVisible(i < max_hp);
 
 	Config.setValue("CardEditor/MaxHP", max_hp);
@@ -688,7 +684,6 @@ void CardScene::setMaxHp(int max_hp)
 void CardScene::makeAvatar(AvatarRectItem *item)
 {
 	hideAvatarRects();
-
 	item->setName(Config.value("CardEditor/NameText").toString());
 	item->show();
 }
@@ -748,7 +743,9 @@ void CardScene::setAvatarNameBox(const QString &text)
 void CardScene::resetPhoto()
 {
 	if (photo) {
+		removeItem(photo);
 		photo->deleteLater();
+		photo = nullptr;
 		Config.remove("CardEditor/Photo");
 	}
 
@@ -772,9 +769,8 @@ void CardScene::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)
 		}
 	}
 
-	if (!skill_box->hasFocus() && menu) {
+	if (menu&&!skill_box->hasFocus())
 		menu->popup(event->screenPos());
-	}
 }
 
 void CardScene::setMenu(QMenu *menu)
@@ -799,8 +795,7 @@ QMainWindow(parent)
 	connect(card_scene, SIGNAL(avatar_snapped(QRectF)), this, SLOT(saveAvatar(QRectF)));
 
 	view->setScene(card_scene);
-	view->setFixedSize(card_scene->sceneRect().width() + 2,
-		card_scene->sceneRect().height() + 2);
+	view->setFixedSize(card_scene->sceneRect().width() + 2, card_scene->sceneRect().height() + 2);
 
 	layout->addWidget(createLeft());
 	layout->addWidget(view);

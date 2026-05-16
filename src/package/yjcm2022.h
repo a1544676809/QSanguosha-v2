@@ -1,8 +1,8 @@
 #ifndef YJCM2022_H
 #define YJCM2022_H
 
-#include "package.h"
-#include "card.h"
+//#include "package.h"
+#include "maneuvering.h"
 //#include "skill.h"
 
 class YJCM2022Package : public Package

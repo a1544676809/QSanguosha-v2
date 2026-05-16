@@ -2156,6 +2156,126 @@ public:
     }
 };
 
+XuejiCard::XuejiCard()
+{
+}
+
+bool XuejiCard::targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const
+{
+	return Self->inMyAttackRange(to_select, subcards) && targets.length() < Self->getLostHp() && to_select != Self;
+}
+
+void XuejiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
+{
+	DamageStruct damage;
+	damage.from = source;
+	damage.reason = "xueji";
+
+	foreach (ServerPlayer *p, targets) {
+		damage.to = p;
+		room->damage(damage);
+	}
+	foreach (ServerPlayer *p, targets) {
+		if (p->isAlive())
+			p->drawCards(1, "xueji");
+	}
+}
+
+class Xueji : public OneCardViewAsSkill
+{
+public:
+	Xueji() : OneCardViewAsSkill("xueji")
+	{
+		filter_pattern = ".|red!";
+	}
+
+	bool isEnabledAtPlay(const Player *player) const
+	{
+		return player->getLostHp() > 0 && player->canDiscard(player, "he") && !player->hasUsed("XuejiCard");
+	}
+
+	const Card *viewAs(const Card *originalcard) const
+	{
+		XuejiCard *first = new XuejiCard;
+		first->addSubcard(originalcard->getId());
+		first->setSkillName(objectName());
+		return first;
+	}
+};
+
+class Huxiao : public TargetModSkill
+{
+public:
+	Huxiao() : TargetModSkill("huxiao")
+	{
+	}
+
+	int getResidueNum(const Player *from, const Card *, const Player *) const
+	{
+		if (from->hasSkill(objectName()))
+			return from->getMark("huxiao-PlayClear");
+		return 0;
+	}
+};
+
+class HuxiaoCount : public TriggerSkill
+{
+public:
+	HuxiaoCount() : TriggerSkill("#huxiao-count")
+	{
+		events << CardOffset;
+	}
+
+	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
+	{
+		if (triggerEvent == CardOffset) {
+			CardEffectStruct effect = data.value<CardEffectStruct>();
+			if (player->getPhase() == Player::Play&&effect.card->isKindOf("Slash"))
+				room->addPlayerMark(player, "huxiao-PlayClear");
+		}
+		return false;
+	}
+};
+
+class Wuji : public PhaseChangeSkill
+{
+public:
+	Wuji() : PhaseChangeSkill("wuji")
+	{
+		frequency = Wake;
+	}
+
+	bool triggerable(const ServerPlayer *player) const
+	{
+		return player && player->isAlive()&&player->getPhase() == Player::Finish
+		&& player->getMark(objectName())<1 && player->hasSkill(objectName());
+	}
+
+	bool onPhaseChange(ServerPlayer *player, Room *room) const
+	{
+		if (player->getMark("damage_point_round") >= 3) {
+			LogMessage log;
+			log.type = "#WujiWake";
+			log.from = player;
+			log.arg = QString::number(player->getMark("damage_point_round"));
+			log.arg2 = objectName();
+			room->sendLog(log);
+		}else if(!player->canWake(objectName()))
+			return false;
+		room->broadcastSkillInvoke(objectName());
+		room->notifySkillInvoked(player, objectName());
+		room->doSuperLightbox(player, "wuji");
+
+		room->setPlayerMark(player, "wuji", 1);
+		if (room->changeMaxHpForAwakenSkill(player, 1, objectName())) {
+			room->recover(player, RecoverStruct("wuji", player));
+			if (player->getMark("wuji") == 1)
+				room->detachSkillFromPlayer(player, "huxiao");
+		}
+
+		return false;
+	}
+};
 
 SPPackage::SPPackage()
 : Package("sp")
@@ -2247,6 +2367,14 @@ SPPackage::SPPackage()
     zhaoxiang->addSkill(new FanghunDraw("fanghun"));
     zhaoxiang->addSkill(new Fuhan);
     related_skills.insertMulti("fanghun", "#fanghun");
+
+	General *guanyinping = new General(this, "guanyinping", "shu", 3, false); // SP 014
+	guanyinping->addSkill(new Xueji);
+	guanyinping->addSkill(new Huxiao);
+	guanyinping->addSkill(new HuxiaoCount);
+	guanyinping->addSkill(new Wuji);
+	related_skills.insertMulti("huxiao", "#huxiao-count");
+	addMetaObject<XuejiCard>();
 
     related_skills.insertMulti("olfanghun", "#olfanghun");
 	skills << new OLFanghun << new FanghunDraw("olfanghun") << new OLFuhan

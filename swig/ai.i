@@ -309,7 +309,7 @@ QList<ServerPlayer *> LuaAI::askForPlayersChosen(const QList<ServerPlayer *> &ta
 	lua_pushnumber(L, max_num);
 	lua_pushnumber(L, min_num);
 
-	if (lua_pcall(L, 5, 1, 0)!-0) {
+	if (lua_pcall(L, 5, 1, 0)!=0) {
 		const char *error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
 		room->output(error_msg);

@@ -232,6 +232,9 @@ int Player::getAttackRange(bool include_weapon) const
     return qMax(range, 0);
 }
 
+bool can_shibian = true;
+//bool can_chengwu = true;
+
 bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu) const
 {
     if (attack_range_pair.contains(other)) return true;
@@ -252,6 +255,17 @@ bool Player::inMyAttackRange(const Player *other, int distance_fix, bool chengwu
             if (p->getKingdom() == "jin" && p->inMyAttackRange(other, distance_fix, false))
                 return true;
         }
+    }
+
+    if (can_shibian&&hasSkill("shibian",true)){
+		can_shibian = false;
+		foreach(const Player *p, getAliveSiblings()){
+            if (p->getMark("&shibian+#"+objectName()+"_lun")>0&&p->inMyAttackRange(other,distance_fix)){
+				can_shibian = true;
+                return true;
+			}
+        }
+		can_shibian = true;
     }
 
     return distanceTo(other, distance_fix) <= getAttackRange();
@@ -295,7 +309,7 @@ void Player::removeAttackRangePair(const Player *player)
 
 int Player::distanceTo(const Player *other, int distance_fix) const
 {
-	if (!other || this == other)
+	if (this == other)
 		return 0;
 	if(other->seat<0)
 		return 999;
@@ -322,8 +336,8 @@ int Player::distanceTo(const Player *other, int distance_fix) const
 
 void Player::setGeneral(const General *new_general)
 {
-    if (this->general != new_general){
-        this->general = new_general;
+    if (general != new_general){
+        general = new_general;
 
         if (new_general && kingdom.isEmpty())
             setKingdom(new_general->getKingdom());
@@ -549,7 +563,7 @@ void Player::setPhaseString(const QString &phase_str)
     setPhase(phase_map.value(phase_str, NotActive));
 }
 
-static bool CompareByLocation(const EquipCard *a, const EquipCard *b)
+bool CompareByLocation(const EquipCard *a, const EquipCard *b)
 {
     return a->location() <= b->location();
 }
@@ -966,7 +980,7 @@ bool Player::isAllNude() const
 
 bool Player::canDiscard(const Player *to, const QString &flags) const
 {
-    if (!to || isDead() || to->isDead()) return false;
+    if (!alive || to->isDead()) return false;
     if (flags.contains("h")){
 		foreach(const Card *h, to->getHandcards())
 			if (canDiscard(to,h->getId())) return true;
@@ -1069,7 +1083,7 @@ QStringList Player::getMarkNames() const
 bool Player::canSlash(const Player *other, const Card *slash, bool distance_limit,
     int rangefix, const QList<const Player *> &others) const
 {
-	if (!other || !other->isAlive())
+	if (!other->isAlive())
 		return false;
 	if (!slash){
 		Slash *newslash = new Slash(Card::NoSuit, 0);
@@ -1232,7 +1246,7 @@ QList<const Skill *> Player::getSkillList(bool include_equip, bool visible_only)
     foreach(QString skill_name, skills + acquired_skills){
         if(!include_equip&&hasEquipSkill(skill_name)) continue;
 		const Skill *skill = Sanguosha->getSkill(skill_name);
-		if(skill==nullptr||(visible_only&&!skill->isVisible())) continue;
+		if(!skill||(visible_only&&!skill->isVisible())) continue;
         skillList << skill;
     }
     return skillList;
@@ -1323,8 +1337,7 @@ bool Player::canSlashWithoutCrossbow(const Card *slash) const
 void Player::setCardLimitation(const QString &limit_list, const QString &pattern, bool single_turn)
 {
     QString _pattern = pattern;
-    if (!pattern.contains("$"))
-        _pattern.append(single_turn ? "$1" : "$0");
+    if (!pattern.contains("$")) _pattern.append(single_turn ? "$1" : "$0");
     foreach(QString limit, limit_list.split(","))
         card_limitation[Sanguosha->getCardHandlingMethod(limit)] << _pattern;
 }
@@ -1332,8 +1345,7 @@ void Player::setCardLimitation(const QString &limit_list, const QString &pattern
 void Player::removeCardLimitation(const QString &limit_list, const QString &pattern)
 {
     QString _pattern = pattern;
-    if (!pattern.contains("$"))
-        _pattern.append("$0");
+    if (!pattern.contains("$")) _pattern.append("$0");
     foreach(QString limit, limit_list.split(","))
         card_limitation[Sanguosha->getCardHandlingMethod(limit)].removeOne(_pattern);
 }
@@ -1617,10 +1629,7 @@ bool Player::isYourFriend(const Player *fri) const
 
 int Player::getChangeSkillState(const QString &skill_name) const
 {
-    QString str = "ChangeSkill_" + skill_name + "_State";
-    int n = property(str.toStdString().c_str()).toInt();
-    if (n <= 0) n = 1;
-    return n;
+    return qMax(1,property(("ChangeSkill_"+skill_name+"_State").toStdString().c_str()).toInt());
 }
 
 bool Player::hasCard(const Card *card) const

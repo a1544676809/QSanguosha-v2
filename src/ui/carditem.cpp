@@ -277,15 +277,18 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
             painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getCardMainPixmap(objectName(), true));
 	}
     if (card&&!(card_now&&card_now->isKindOf("Xumou"))) {
-		painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
-		painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isBlack()));
 		QStringList footnotes;
         if (zhizhe) {
 			footnotes << Sanguosha->translate(card_now->getSkillName());
 			QString description = card_now->getDescription();
 			if (m_isShiny) description = QString("<font color=#FF0000>%1</font>").arg(description);
 			setToolTip(description);
-        }
+			painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card_now->getSuit()));
+			painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card_now->getNumber(), card_now->isRed()));
+        }else{
+			painter->drawPixmap(G_COMMON_LAYOUT.m_cardSuitArea, G_ROOM_SKIN.getCardSuitPixmap(card->getSuit()));
+			painter->drawPixmap(G_COMMON_LAYOUT.m_cardNumberArea, G_ROOM_SKIN.getCardNumberPixmap(card->getNumber(), card->isRed()));
+		}
 		QString info = card->property("YingBianEffects").toString();
 		if (!info.isEmpty()) footnotes << Sanguosha->translate(":" + info);
 		foreach (QString tag, card->property("CharTag").toStringList())

@@ -129,7 +129,7 @@ public:
 			room->doSuperLightbox(player, "xingshuai");
 
             foreach (ServerPlayer *wei, weis) {
-                if (wei->askForSkillInvoke("_xingshuai", "xing:"+player->objectName())) {
+                if (wei->askForSkillInvoke("_xingshuai", "xing:"+player->objectName(),false)) {
                     room->recover(player, RecoverStruct("xingshuai", wei));
                     invokes << wei;
                 }
@@ -1812,9 +1812,7 @@ public:
 
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
-        if (from->getMark("&newmingjian") > 0)
-            return from->getMark("&newmingjian");
-        return 0;
+        return from->getMark("&newmingjian");
     }
 };
 

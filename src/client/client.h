@@ -371,7 +371,7 @@ signals:
 
     void role_state_changed(const QString &state_str);
     void generals_viewed(const QString &reason, const QStringList &names);
-    void card_tip();
+    void card_tip(int id);
 
     void assign_asked();
     void start_in_xs();

@@ -1256,7 +1256,7 @@ public:
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (to&&from->getHandcardNum()<=to->getHandcardNum()&&from->hasSkill("tenyearduanliang"))
-            return 1000;
+            return 999;
         return 0;
     }
 };

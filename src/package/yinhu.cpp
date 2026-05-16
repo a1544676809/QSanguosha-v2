@@ -2804,14 +2804,14 @@ public:
 	int getResidueNum(const Player *from, const Card *, const Player *to) const
 	{
 		if (to && from->getMark("yhpodi_cishu_" + to->objectName() + "-Clear") > 0)
-			return 1000;
+			return 999;
 		return 0;
 	}
 
 	int getDistanceLimit(const Player *from, const Card *, const Player *to) const
 	{
 		if (to && from->getMark("yhpodi_juli_" + to->objectName() + "-Clear") > 0)
-			return 1000;
+			return 999;
 		return 0;
 	}
 };

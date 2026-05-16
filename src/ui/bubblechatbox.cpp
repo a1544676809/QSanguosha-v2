@@ -65,11 +65,10 @@ void BubbleChatBox::setText(const QString &text)
     int lineCount = 1;
     if (width > PixelsPerLine) {
         lineCount = width / PixelsPerLine;
-        if (lineCount >= MaxLineCount) {
+        if (lineCount >= MaxLineCount)
             lineCount = MaxLineCount;
-        } else if (width % PixelsPerLine != 0) {
+        else if (width % PixelsPerLine != 0)
             lineCount++;
-        }
 
         width = PixelsPerLine;
     }
@@ -78,9 +77,8 @@ void BubbleChatBox::setText(const QString &text)
     if (boxWidth <= BoxMinWidth) {
         boxWidth = BoxMinWidth;
         chatLabel->setAlignment(Qt::AlignHCenter);
-    } else {
+    } else
         chatLabel->setAlignment(Qt::AlignLeft);
-    }
     chatLabel->setTextWidth(boxWidth);
 
     QRectF oldRect = rect;
@@ -100,12 +98,10 @@ void BubbleChatBox::setText(const QString &text)
         appearAndDisappear->start();
     }
 
-    if (oldRect.width() > rect.width()) {
-        QRectF sceneRect = mapRectToScene(oldRect);
-        scene()->update(sceneRect);
-    } else {
+    if (oldRect.width() > rect.width())
+        scene()->update(mapRectToScene(oldRect));
+    else
         update();
-    }
 
     timer.start(Config.BubbleChatBoxKeepTime);
 }

@@ -479,14 +479,14 @@ public:
 	int getResidueNum(const Player *from, const Card *, const Player *) const
 	{
 		if (from->hasSkill(objectName()))
-			return 1000;
+			return 999;
 		return 0;
 	}
 
 	int getDistanceLimit(const Player *from, const Card *, const Player *) const
 	{
 		if (from->getMark("tenyearpaoxiao-PlayClear") > 0 && from->hasSkill(objectName()))
-			return 1000;
+			return 999;
 		return 0;
 	}
 };
@@ -2368,7 +2368,7 @@ public:
 	int getDistanceLimit(const Player *from, const Card *, const Player *) const
 	{
 		if (from->getMark("secondtenyearjiangchi_slash-PlayClear") > 0)
-			return 1000;
+			return 999;
 		return 0;
 	}
 };
@@ -3315,7 +3315,7 @@ public:
 				}
 			}
 			while (!shenduan_card.isEmpty()&&player->isAlive()) {
-				room->notifyMoveToPile(player, shenduan_card, objectName(), Player::DiscardPile, true);
+				room->notifyMoveToPile(player, shenduan_card, objectName(), true);
 				const Card *c = room->askForUseCard(player, "@@tenyearshenduan", "@tenyearshenduan");
 				if (!c) break;
 				shenduan_card.removeOne(c->getEffectiveId());
@@ -3798,14 +3798,14 @@ public:
 	int getResidueNum(const Player *from, const Card *, const Player *to) const
 	{
 		if (from->getMark(xianzhen + "_from-Clear") > 0 && to && to->getMark(xianzhen + "_to-Clear") > 0)
-			return 1000;
+			return 999;
 		return 0;
 	}
 
 	int getDistanceLimit(const Player *from, const Card *, const Player *to) const
 	{
 		if (from->getMark(xianzhen + "_from-Clear") > 0 && to && to->getMark(xianzhen + "_to-Clear") > 0)
-			return 1000;
+			return 999;
 		return 0;
 	}
 private:
@@ -4116,7 +4116,7 @@ void TenyearyongjinCard::use(Room *room, ServerPlayer *source, QList<ServerPlaye
 
 	for (int i = 1; i <= 3; i++) {
 		if (source->isDead()) break;
-		if (!room->moveField(source, "tenyearyongjin", i==1, "e"))
+		if (room->moveField(source, "tenyearyongjin", i==1, "e")<0)
 			break;
 	}
 }
@@ -4806,7 +4806,7 @@ public:
 	int getResidueNum(const Player *from, const Card *card, const Player *) const
 	{
 		if (from->getMark("tenyeargongqi_slash_" + card->getSuitString() + "-Clear") > 0)
-			return 1000;
+			return 999;
 		return 0;
 	}
 };
@@ -5472,7 +5472,7 @@ public:
 
 			if (player->isDead() || zongxuan_card.isEmpty()) return false;
 
-			room->notifyMoveToPile(player, zongxuan_card, objectName(), Player::DiscardPile, true);
+			room->notifyMoveToPile(player, zongxuan_card, objectName(), true);
 
 			try {
 				const Card *c = room->askForUseCard(player, pattern, pattern.endsWith("!") ? "@tenyearzongxuan" : "@mobilezongxuan");
@@ -5488,7 +5488,7 @@ public:
 					log.card_str = ListI2S(subcards).join("+");
 					room->sendLog(log);
 
-					room->notifyMoveToPile(player, subcards, objectName(), Player::DiscardPile, false);
+					room->notifyMoveToPile(player, subcards, objectName(), false);
 
 					CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "tenyearzongxuan", "");
 					room->moveCardTo(c, nullptr, Player::DrawPile, reason, true, true);
@@ -5503,12 +5503,12 @@ public:
 			catch (TriggerEvent triggerEvent) {
 				if (triggerEvent == TurnBroken || triggerEvent == StageChange) {
 					if (!zongxuan_card.isEmpty())
-						room->notifyMoveToPile(player, zongxuan_card, objectName(), Player::DiscardPile, false);
+						room->notifyMoveToPile(player, zongxuan_card, objectName(), false);
 				}
 				throw triggerEvent;
 			}
 			if (!zongxuan_card.isEmpty())
-				room->notifyMoveToPile(player, zongxuan_card, objectName(), Player::DiscardPile, false);
+				room->notifyMoveToPile(player, zongxuan_card, objectName(), false);
 		}
 		return false;
 	}

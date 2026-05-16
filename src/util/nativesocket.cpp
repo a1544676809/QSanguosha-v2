@@ -1,4 +1,4 @@
-﻿#include "nativesocket.h"
+#include "nativesocket.h"
 #include "settings.h"
 #include "src/pch.h"
 
@@ -88,13 +88,21 @@ void NativeClientSocket::connectToHost()
 
 void NativeClientSocket::getMessage()
 {
-    while (socket->canReadLine()) {
+    /*while (socket->canReadLine()) {
         buffer_t msg;
         socket->readLine(msg, sizeof(msg));
 #ifndef QT_NO_DEBUG
         printf("RX: %s", msg);
 #endif
         emit message_got(msg);
+    }*/
+    while (socket->canReadLine()) {
+        QByteArray line = socket->readLine();
+#ifndef QT_NO_DEBUG
+        printf("RX: %s", line.constData());
+#endif
+        line.chop(1);// 移除换行符
+        emit message_got(line.constData());
     }
 }
 
@@ -105,11 +113,12 @@ void NativeClientSocket::disconnectFromHost()
 
 void NativeClientSocket::send(const QString &message)
 {
-    socket->write(message.toLatin1());
-    if (!message.endsWith("\n"))
-        socket->write("\n");
+    QString str = message;
+    if (!str.endsWith("\n")) str.append("\n");
+	QByteArray utf8Data = str.toUtf8();
+    socket->write(utf8Data);
 #ifndef QT_NO_DEBUG
-    printf("TX: %s\n", message.toLatin1().constData());
+    printf("TX: %s", utf8Data.constData());
 #endif
     socket->flush();
 }

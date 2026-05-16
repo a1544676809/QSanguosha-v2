@@ -987,14 +987,14 @@ public:
     int getResidueNum(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark("xiongluan_from-Clear") > 0 && to && to->getMark("xiongluan_to-Clear") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 
     int getDistanceLimit(const Player *from, const Card *, const Player *to) const
     {
         if (from->getMark("xiongluan_from-Clear") > 0 && to && to->getMark("xiongluan_to-Clear") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -1665,11 +1665,11 @@ void PoxiCard::onEffect(CardEffectStruct &effect) const
         log.to << effect.to;
         log.card_str = ListI2S(hand).join("+");
         room->sendLog(log, effect.from);
-        room->notifyMoveToPile(effect.from, hand, "poxi", Player::PlaceHand, true);
+        room->notifyMoveToPile(effect.from, hand, "poxi", true);
     }
 
     const Card *c = room->askForUseCard(effect.from, "@@poxi", "@poxi:" + effect.to->objectName());
-    if (!hand.isEmpty()) room->notifyMoveToPile(effect.from, hand, "poxi", Player::PlaceHand, false);
+    if (!hand.isEmpty()) room->notifyMoveToPile(effect.from, hand, "poxi", false);
 
     if (!c) return;
 

@@ -5,10 +5,12 @@
 TARGET = QSanguosha
 
 # Qt 5.14 compatible modules
-QT += widgets quickwidgets #multimedia multimediawidgets sql network core gui qml quick
+QT += widgets quickwidgets sql network core gui qml quick
+
+#QT += multimedia multimediawidgets
 
 # Add required Qt 5.14 modules (保留用于技能特效)
-#QT += qmlmodels
+QT += qmlmodels
 
 # Android-specific modules
 android {
@@ -16,11 +18,11 @@ android {
 }
 
 TEMPLATE = app
-CONFIG(release,debug|release) {
-	CONFIG += audio
-}
+CONFIG += audio
 CONFIG += lua
 CONFIG -= flat
+
+CONFIG(debug, debug|release): win32:CONFIG += console #添加控制台
 
 # Platform-specific libraries
 win32 {
@@ -174,10 +176,10 @@ SOURCES += \
 	src/server/qtupnpportmapping.cpp \
 	src/package/olwenwu.cpp \
 	src/package/yinhu.cpp \
-	src/package/maotu.cpp
+	src/package/maotu.cpp \
+	src/package/dream.cpp
 
-# Android-specific sources
-android {
+android {# Android-specific sources
 	SOURCES += src/core/android_assets.cpp
 }
 
@@ -322,10 +324,10 @@ HEADERS += \
 	src/package/mobilemougong.h \
 	src/package/olwenwu.h \
 	src/package/yinhu.h \
-	src/package/maotu.h
+	src/package/maotu.h \
+	src/package/dream.h
 
-# Android-specific headers
-android {
+android {# Android-specific headers
 	HEADERS += src/core/android_assets.h
 }
 
@@ -364,12 +366,12 @@ macx{
 LIBS += -L.
 win32-msvc*{
 	DEFINES += _CRT_SECURE_NO_WARNINGS
-	!contains(QMAKE_HOST.arch, x86_64) {
-		DEFINES += WIN32
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/x86"
-	} else {
+	contains(QMAKE_HOST.arch, x86_64) {
 		DEFINES += WIN64
 		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/x64"
+	} else {
+		DEFINES += WIN32
+		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/x86"
 	}
 	CONFIG(debug, debug|release) {
 		!winrt:INCLUDEPATH += include/vld
@@ -403,12 +405,12 @@ win32-g++{
 winrt{
 	DEFINES += _CRT_SECURE_NO_WARNINGS
 	DEFINES += WINRT
-	!winphone {
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/winrt/x64"
-	} else {
+	winphone {
 		DEFINES += WINPHONE
 		contains($$QMAKESPEC, arm): LIBS += -L"$$_PRO_FILE_PWD_/lib/winphone/arm"
 		else : LIBS += -L"$$_PRO_FILE_PWD_/lib/winphone/x86"
+	} else {
+		LIBS += -L"$$_PRO_FILE_PWD_/lib/winrt/x64"
 	}
 }
 macx{
@@ -419,8 +421,7 @@ ios{
 	DEFINES += IOS
 	CONFIG(iphonesimulator){
 		LIBS += -L"$$_PRO_FILE_PWD_/lib/ios/simulator/lib"
-	}
-	else {
+	} else {
 		LIBS += -L"$$_PRO_FILE_PWD_/lib/ios/device/lib"
 	}
 }
@@ -436,7 +437,7 @@ linux{
 		ANDROID_TARGET_SDK_VERSION = 28
 		ANDROID_MIN_SDK_VERSION = 21
 
-		CONFIG -= audio  # Disable FMOD audio for now
+		#CONFIG -= audio  # Disable FMOD audio for now
         # 根据架构添加FMOD库
         contains(ANDROID_TARGET_ARCH, arm64-v8a) {
             LIBS += -L"$$_PRO_FILE_PWD_/lib/android/arm64-v8a"
@@ -489,16 +490,14 @@ linux{
 		ANDROID_PACKAGE_NAME = "org.qsanguosha.game"
 		ANDROID_VERSION_NAME = "2.0.0"
 		ANDROID_VERSION_CODE = 1
-	}
-	else {
+	} else {
 		DEFINES += LINUX
-		!contains(QMAKE_HOST.arch, x86_64) {
-			LIBS += -L"$$_PRO_FILE_PWD_/lib/linux/x86"
-			QMAKE_LFLAGS += -Wl,--rpath=lib/linux/x86
-		}
-		else {
+		contains(QMAKE_HOST.arch, x86_64) {
 			LIBS += -L"$$_PRO_FILE_PWD_/lib/linux/x64"
 			QMAKE_LFLAGS += -Wl,--rpath=lib/linux/x64
+		} else {
+			LIBS += -L"$$_PRO_FILE_PWD_/lib/linux/x86"
+			QMAKE_LFLAGS += -Wl,--rpath=lib/linux/x86
 		}
 	}
 }
@@ -507,17 +506,13 @@ CONFIG(audio){
     DEFINES += AUDIO_SUPPORT
     INCLUDEPATH += include/fmod
 
-    # Platform-specific audio libraries
-    win32|linux:!android {
-        CONFIG(debug, debug|release): LIBS += -lfmodexL
-        else:LIBS += -lfmodex
-    }
-
-    # 添加Android平台的FMOD支持
-    android {
+    android {# 添加Android平台的FMOD支持
         CONFIG(debug, debug|release): LIBS += -lfmodL
         else: LIBS += -lfmod
-    }
+    } else {
+        CONFIG(debug, debug|release): LIBS += -lfmodexL
+        else:LIBS += -lfmodex
+	}
 
     SOURCES += src/core/audio.cpp
 }
@@ -599,17 +594,7 @@ android:DEFINES += "\"getlocaledecpoint()='.'\""
 
 TRANSLATIONS += builds/sanguosha.ts
 
-# FreeType library - only for desktop platforms
-!android {
-	CONFIG(debug, debug|release): LIBS += -lfreetype_D
-	else:LIBS += -lfreetype
-
-	INCLUDEPATH += $$_PRO_FILE_PWD_/include/freetype
-	DEPENDPATH += $$_PRO_FILE_PWD_/include/freetype
-}
-
-# Android-specific optimizations and settings
-android {    
+android {# Android-specific optimizations and settings
 	# Optimize for mobile devices
 	QMAKE_CXXFLAGS += -Os  # Optimize for size
 	QMAKE_CXXFLAGS += -ffunction-sections -fdata-sections
@@ -625,9 +610,24 @@ android {
 
 	# Enable Android logging
 	DEFINES += ANDROID_LOGGING
+} else {# FreeType library - only for desktop platforms
+	CONFIG(debug, debug|release): LIBS += -lfreetype_D
+	else:LIBS += -lfreetype
+
+	INCLUDEPATH += $$_PRO_FILE_PWD_/include/freetype
+	DEPENDPATH += $$_PRO_FILE_PWD_/include/freetype
 }
 
 # Note: The following lines were corrupted in the original file
 # If heroskincontainer files exist, uncomment and fix the paths:
 # SOURCES += src/ui/heroskincontainer.cpp
 # HEADERS += src/ui/heroskincontainer.h
+
+DISTFILES += \
+    resource/android/AndroidManifest.xml \
+    resource/android/build.gradle \
+    resource/android/gradle/wrapper/gradle-wrapper.jar \
+    resource/android/gradle/wrapper/gradle-wrapper.properties \
+    resource/android/gradlew \
+    resource/android/gradlew.bat \
+    resource/android/res/values/libs.xml

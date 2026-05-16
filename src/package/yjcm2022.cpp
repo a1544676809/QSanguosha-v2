@@ -3,9 +3,8 @@
 //#include "skill.h"
 //#include "standard.h"
 //#include "client.h"
-#include "clientplayer.h"
+//#include "clientplayer.h"
 #include "engine.h"
-#include "maneuvering.h"
 //#include "util.h"
 #include "wrapped-card.h"
 #include "room.h"
@@ -139,17 +138,22 @@ public:
 	
 				DamageStruct damage = data.value<DamageStruct>();
 				LogMessage log;
-				log.type = damage.from ? "#BiejunPrevent1" : "#BiejunPrevent2";
+				log.type = "#BiejunPrevent2";
 				log.from = player;
-				log.to << damage.from;
+				if(damage.from){
+					log.to << damage.from;
+					log.type = "#BiejunPrevent1";
+				}
 				log.arg = QString::number(damage.damage);
 				room->sendLog(log);
 				return true;
 			}
-		}else if (triggerEvent == EventAcquireSkill)
-			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
-				if (p->getPhase()==Player::Play&&!p->hasSkill("biejun-give",true)&&player->hasSkill(objectName(),true)){
-					room->attachSkillToPlayer(p, "biejun-give");
+        }else if (triggerEvent == EventAcquireSkill){
+			if(player->hasSkill(objectName(),true)){
+				foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+					if (p->getPhase()==Player::Play&&!p->hasSkill("biejun-give",true))
+						room->attachSkillToPlayer(p, "biejun-give");
+				}
 			}
 		}else if(player->getPhase()==Player::Play){
 			if (triggerEvent == EventPhaseStart) {
@@ -447,7 +451,7 @@ public:
         QString suit = from->property("SkillDescriptionSuit1_bushilk").toString();
         if (suit.isEmpty()) suit = "spade";
         if (card->getSuitString() == suit && from->hasSkill("bushilk"))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -588,7 +592,7 @@ public:
     int getResidueNum(const Player *from, const Card *card, const Player *) const
     {
         if (card->getSkillName() == "koujing")
-            return 1000;
+            return 999;
 		if(card->isKindOf("Slash")&&from->getMark("diezhang")<1&&from->hasSkill("diezhang"))
 			return 1;
         return 0;
@@ -852,7 +856,7 @@ public:
     {
         QStringList ids = from->property("cibeiIds").toString().split(",");
 		if (ids.contains(card->toString())&&from->hasSkill("cibei"))
-            return 1000;
+            return 999;
         return 0;
     }
 
@@ -860,7 +864,7 @@ public:
     {
         QStringList ids = from->property("cibeiIds").toString().split(",");
 		if (ids.contains(card->toString())&&from->hasSkill("cibei"))
-            return 1000;
+            return 999;
         return 0;
     }
 };

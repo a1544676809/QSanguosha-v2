@@ -247,7 +247,8 @@ QString QSanRoomSkin::getButtonPixmapPath(const QString &groupName,
 	QSanButton::ButtonState state) const
 {
 	QString qkey = QString(QSanRoomSkin::S_SKIN_KEY_BUTTON).arg(groupName);
-	const char *key = qkey.toLatin1().constData();
+	QByteArray ba = qkey.toLatin1(); // 强制让这个字节数组“活”到函数结束
+	const char *key = ba.constData();
 	if (!isImageKeyDefined(key)) return "";
 	QString path = _m_imageConfig[key].toString();
 	QString stateKey;
@@ -319,10 +320,11 @@ QPixmap QSanRoomSkin::getCardMainPixmap(const QString &cardName, bool cache) con
 {
 	if (cardName == "unknown") return getPixmap("handCardBack", "", true);
 	QString name = cardName;
-	if (ServerInfo.GameMode == "06_3v3" && name.startsWith("vs_"))
-		name = name.mid(3);
-	else if (ServerInfo.GameMode == "02_1v1" && name.startsWith("kof_"))
-		name = name.mid(4);
+	if (ServerInfo.GameMode == "06_3v3"){
+		if(name.startsWith("vs_")) name = name.mid(3);
+	}else if (ServerInfo.GameMode == "02_1v1"){
+		if(name.startsWith("kof_")) name = name.mid(4);
+	}
 	return getPixmap(S_SKIN_KEY_HAND_CARD_MAIN_PHOTO, name, cache);
 }
 
@@ -331,9 +333,9 @@ QPixmap QSanRoomSkin::getCardSuitPixmap(Card::Suit suit) const
 	return getPixmap(QSanRoomSkin::S_SKIN_KEY_HAND_CARD_SUIT, Card::Suit2String(suit), true);
 }
 
-QPixmap QSanRoomSkin::getCardNumberPixmap(int point, bool isBlack) const
+QPixmap QSanRoomSkin::getCardNumberPixmap(int point, bool isRed) const
 {
-	QString pathKey = isBlack ? S_SKIN_KEY_HAND_CARD_NUMBER_BLACK : S_SKIN_KEY_HAND_CARD_NUMBER_RED;
+	QString pathKey = isRed ? S_SKIN_KEY_HAND_CARD_NUMBER_RED : S_SKIN_KEY_HAND_CARD_NUMBER_BLACK;
 	return getPixmap(pathKey, QString::number(point), true);
 }
 
@@ -643,7 +645,7 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
 			int skin_index = Config.value("HeroSkin/"+gn, 0).toInt();
 			if (skin_index > 0) {
 				fileName.replace("image/", "image/heroskin/");
-				fileName.replace(gn, QString(gn+"_%1").arg(skin_index));
+				fileName.replace(gn, QString("%1_%2").arg(gn).arg(skin_index));
 			}else if(!QFile::exists(fileName)){
 				fileName.replace(gn, gn.split("_").last());
 			}

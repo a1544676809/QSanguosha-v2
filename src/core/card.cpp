@@ -89,16 +89,12 @@ int Card::getNumber() const
 	if(m_number>0) return m_number;
 	if(isVirtualCard()&&subcards.size()==1)
 		return Sanguosha->getCard(subcards.first())->getNumber();
-	if(objectName().contains("_zhizhe_")){
-		const Card*zhizhe = Sanguosha->getCard(m_id);
-		if(zhizhe) return zhizhe->getNumber();
-	}
 	return 0;
 }
 
 void Card::setNumber(int number)
 {
-	this->m_number = number;
+	m_number = number;
 }
 
 QString Card::getNumberString() const
@@ -124,11 +120,11 @@ Card::Suit Card::getSuit() const
 			return NoSuit;
 		}
 	}*/
-	if(m_suit>-1&&m_suit<6) return m_suit;
+	if(m_suit>=0&&m_suit<=5) return m_suit;
 
 	if(isVirtualCard()&&subcards.length()>0){
-		if(subcards.length()==1) return Sanguosha->getCard(subcards.first())->getSuit();
-		Color color = Sanguosha->getCard(subcards.first())->getColor();
+		if(subcards.length()==1) return Sanguosha->getCard(subcards.last())->getSuit();
+		Color color = Sanguosha->getCard(subcards.last())->getColor();
 		for (int i = 1; i < subcards.length(); i++) {
 			if (color!=Sanguosha->getCard(subcards[i])->getColor())
 				return NoSuit;
@@ -136,16 +132,12 @@ Card::Suit Card::getSuit() const
 		if(color == Red) return NoSuitRed;
 		else if(color == Black) return NoSuitBlack;
 	}
-	if(objectName().contains("_zhizhe_")){
-		const Card*zhizhe = Sanguosha->getCard(m_id);
-		if(zhizhe) return zhizhe->getSuit();
-	}
 	return NoSuit;
 }
 
 void Card::setSuit(Suit suit)
 {
-	this->m_suit = suit;
+	m_suit = suit;
 }
 
 bool Card::sameColorWith(const Card*other) const
@@ -362,19 +354,19 @@ bool Card::isGift() const
 
 void Card::setGift(bool flag)
 {
-	if (this->is_gift != flag)
-		this->is_gift = flag;
+	this->is_gift = flag;
 }
 
-bool Card::isDamageCard() const
+bool Card::isDamageCard(bool excludeDT) const
 {
+	if(excludeDT&&isKindOf("DelayedTrick"))
+		return false;
 	return getRealCard()->damage_card;
 }
 
 void Card::setDamageCard(bool flag)
 {
-	if (this->damage_card != flag)
-		this->damage_card = flag;
+	this->damage_card = flag;
 }
 
 bool Card::isSingleTargetCard() const
@@ -386,8 +378,7 @@ bool Card::isSingleTargetCard() const
 
 void Card::setSingleTargetCard(bool flag)
 {
-	if (this->single_target != flag)
-		this->single_target = flag;
+	this->single_target = flag;
 }
 
 bool Card::isZhinangCard() const
@@ -488,7 +479,7 @@ bool Card::isVirtualCard(bool include_filter) const
 	return m_id < 0 || (include_filter && Sanguosha->getWrappedCard(m_id)->isModified());
 }
 
-const Card*Card::Parse(const QString &str)
+Card*Card::Parse(const QString &str)
 {
 	static QMap<QString, Card::Suit> suit_map;
 	if (suit_map.isEmpty()) {
@@ -502,7 +493,7 @@ const Card*Card::Parse(const QString &str)
 		//suit_map.insert("to_be_decided", SuitToBeDecided);
 	}
 	QString copy = str;
-	if (str.contains("->")) copy = copy.split("->").first();
+	if (str.contains("->")) copy = str.split("->").first();
 	if (str.startsWith("@")) {// skill card
 		static QRegExp pattern("@(\\w+)=([^:]+)(:.+)?");
 		static QRegExp ex_pattern("@(\\w*)\\[(\\w+):(.+)\\]=([^:]+)(:.+)?");
@@ -522,7 +513,7 @@ const Card*Card::Parse(const QString &str)
 			user_string = texts.at(5);
 		}
 		SkillCard*card = Sanguosha->cloneSkillCard(card_name);
-		if (card){
+		if (card) {
 			// skill name
 			// @todo: This is extremely dirty and would cause endless troubles.
 			if (card->getSkillName().isEmpty()) card->setSkillName(card_name.remove("Card").toLower());
@@ -547,9 +538,9 @@ const Card*Card::Parse(const QString &str)
 		dummy->deleteLater();
 		return dummy;
 	} else if (str.startsWith("#")) {
-		LuaSkillCard*new_card = LuaSkillCard::Parse(copy);
-		new_card->deleteLater();
-		return new_card;
+		LuaSkillCard*card = LuaSkillCard::Parse(copy);
+		card->deleteLater();
+		return card;
 	} else if (str.contains("=")) {
 		static QRegExp pattern("(\\w+):(\\w*)\\[(\\w+):(.+)\\]=(.+)");
 		if (pattern.exactMatch(copy)){
@@ -573,7 +564,7 @@ const Card*Card::Parse(const QString &str)
 				return card;
 			}
 		}
-	} else if(copy != "."){
+	} else {
 		bool ok = false;
 		int card_id = copy.toInt(&ok);
 		if (ok) return Sanguosha->getCard(card_id);//->getRealCard();
@@ -756,13 +747,12 @@ const Card*Card::validateInResponse(ServerPlayer*) const
 
 bool Card::isMute() const
 {
-	return mute;
+	return mute||hasFlag("JINGYIN");
 }
 
 void Card::setMute(bool flag)
 {
-	if (mute != flag)
-		this->mute = flag;
+	this->mute = flag;
 }
 
 bool Card::willThrow() const

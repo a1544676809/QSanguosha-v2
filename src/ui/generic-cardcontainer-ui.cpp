@@ -37,6 +37,7 @@ CardItem *GenericCardContainer::_createCard(int card_id)
 void GenericCardContainer::_destroyCard()
 {
     CardItem *card = (CardItem *)sender();
+	RoomSceneInstance->removeItem(card);
     card->setVisible(false);
     card->deleteLater();
 }
@@ -90,7 +91,7 @@ void GenericCardContainer::_playMoveCardsAnimation(QList<CardItem *> &cards, boo
         animation->addAnimation(card_item->getGoBackAnimation(true));
     }
 
-    connect(animation, SIGNAL(finished()), this, SLOT(update()));
+    //connect(animation, SIGNAL(finished()), this, SLOT(update()));
     connect(animation, SIGNAL(finished()), this, SLOT(onAnimationFinished()));
     animation->start();
 }
@@ -313,7 +314,7 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
         if (_m_privatePiles.contains(pile_name)) {
 			_m_privatePiles[pile_name]->widget()->deleteLater();
 			_m_privatePiles[pile_name]->setWidget(nullptr);
-            delete _m_privatePiles[pile_name];
+			delete _m_privatePiles[pile_name];
             _m_privatePiles.remove(pile_name);
         }
     } else {
@@ -335,7 +336,6 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
             _m_privatePiles[pile_name]->setObjectName(pile_name);
             _m_privatePiles[pile_name]->setWidget(button);
         }
-
         button->setText(QString("%1(%2)").arg(Sanguosha->translate(pile_name)).arg(pile.length()));
 
         //Sort the cards in pile by number can let players know what is in this pile more clear.
@@ -520,7 +520,7 @@ void PlayerCardContainer::_updateEquips()
 				_m_equipRegions[i]->setOpacity(0);
 			//_m_equipRegions[i]->setEnabled(true);
 			//_m_equipLabel[i]->setEnabled(true);
-		}else{
+		}else if(_m_equipCards[i]==nullptr){
 			_m_equipLabel[i]->setPixmap(_getEquipPixmap(nullptr,QString("equip%1lose").arg(i)));
 			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
 			_m_equipRegions[i]->setToolTip("");
@@ -750,15 +750,10 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &a
 		// equip suit
 		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(equip->getSuit()));
 		// equip point
-		if (realCard->isRed()) {
-			_m_layout->m_equipPointFontRed.paintText(&painter,
-				pointArea, Qt::AlignLeft | Qt::AlignCenter,
-				equip->getNumberString());
-		} else {
-			_m_layout->m_equipPointFontBlack.paintText(&painter,
-				pointArea, Qt::AlignLeft | Qt::AlignCenter,
-				equip->getNumberString());
-		}
+		if (realCard->isRed())
+			_m_layout->m_equipPointFontRed.paintText(&painter, pointArea, Qt::AlignLeft | Qt::AlignCenter, equip->getNumberString());
+		else
+			_m_layout->m_equipPointFontBlack.paintText(&painter, pointArea, Qt::AlignLeft | Qt::AlignCenter, equip->getNumberString());
 	}else if(!arg.isEmpty()){
 		// icon / background
 		QRect imageArea = _m_layout->m_equipImageArea;
@@ -773,8 +768,7 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &a
 		// equip suit
 		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(Card::NoSuit));
 		// equip point
-		_m_layout->m_equipPointFontBlack.paintText(&painter,
-			pointArea, Qt::AlignLeft | Qt::AlignVCenter, "");
+		_m_layout->m_equipPointFontBlack.paintText(&painter, pointArea, Qt::AlignLeft | Qt::AlignVCenter, "");
 	}
     return equipIcon;
 }
@@ -798,11 +792,17 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         //Q_ASSERT(_m_equipCards[index] == nullptr);
         int index = qobject_cast<const EquipCard *>(card->getRealCard())->location();
         connect(equip, SIGNAL(mark_changed()), this, SLOT(_onEquipSelectChanged()));
+		if(_m_equipCards[index]){
+			for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
+				if(m_player->hasEquipArea(i)) continue;
+				index = i;
+				break;
+			}
+		}
         equip->setHomePos(_m_layout->m_equipAreas[index].center());
         equip->setHomeOpacity(0.0);
         _m_equipCards[index] = equip;
-        QString description = card->getDescription();
-        _m_equipRegions[index]->setToolTip(description);
+        //_m_equipRegions[index]->setToolTip(card->getDescription());
 		
         QPixmap pixmap = _getEquipPixmap(card);
         _m_equipLabel[index]->setPixmap(pixmap);
@@ -1210,12 +1210,12 @@ void PlayerCardContainer::_createControls()
     m_changePrimaryHeroSKinBtn = new QSanButton("player_container", "change-heroskin", _getAvatarParent());
     m_changePrimaryHeroSKinBtn->hide();
     connect(m_changePrimaryHeroSKinBtn, SIGNAL(clicked()), this, SLOT(showHeroSkinList()));
-    connect(m_changePrimaryHeroSKinBtn, SIGNAL(clicked_mouse_outside()), this, SLOT(heroSkinBtnMouseOutsideClicked()));
+    connect(m_changePrimaryHeroSKinBtn, SIGNAL(clicked()), this, SLOT(heroSkinBtnMouseOutsideClicked()));
 
     m_changeSecondaryHeroSkinBtn = new QSanButton("player_container", "change-heroskin", _getAvatarParent());
     m_changeSecondaryHeroSkinBtn->hide();
     connect(m_changeSecondaryHeroSkinBtn, SIGNAL(clicked()), this, SLOT(showHeroSkinList()));
-    connect(m_changeSecondaryHeroSkinBtn, SIGNAL(clicked_mouse_outside()), this, SLOT(heroSkinBtnMouseOutsideClicked()));
+    connect(m_changeSecondaryHeroSkinBtn, SIGNAL(clicked()), this, SLOT(heroSkinBtnMouseOutsideClicked()));
 
     _createRoleComboBox();
     repaintAll();

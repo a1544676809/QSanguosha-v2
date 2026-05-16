@@ -266,7 +266,7 @@ public:
     int getDistanceLimit(const Player *from, const Card *, const Player *) const
     {
         if (from->hasFlag("JiangchiInvoke"))
-            return 1000;
+            return 999;
         return 0;
     }
 };

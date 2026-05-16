@@ -1368,7 +1368,7 @@ public:
     int getResidueNum(const Player *from, const Card *, const Player *) const
     {
         if (from->hasSkill(objectName()))
-            return 1000;
+            return 999;
         return 0;
     }
 };
@@ -2356,7 +2356,7 @@ public:
     int getDistanceLimit(const Player *from, const Card *card, const Player *) const
     {
         if (card->isRed() && from->getMark("zhaxiang") > 0)
-            return 1000;
+            return 999;
         return 0;
     }
 };
