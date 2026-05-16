@@ -155,10 +155,11 @@ void PlayerCardContainer::_paintPixmap(QGraphicsPixmapItem *&item, const QRect &
         item->setTransformationMode(Qt::SmoothTransformation);
     }
     item->setPos(rect.x(), rect.y());
-    if (pixmap.size() == rect.size())
-        item->setPixmap(pixmap);
-    else
-        item->setPixmap(pixmap.scaled(rect.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+    // pixmap 可能带 devicePixelRatio(高分屏文字超采样):按逻辑尺寸与 rect 比较,
+    // 一致则直接用,避免把超采样像素 scaled 掉。DPR=1 时与原行为完全一致。
+    const int dpr = (int)pixmap.devicePixelRatio();
+    if (pixmap.size() == rect.size() * dpr) item->setPixmap(pixmap);
+    else item->setPixmap(pixmap.scaled(rect.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
     item->setParentItem(parent);
 }
 
@@ -737,9 +738,14 @@ void PlayerCardContainer::addDelayedTricks(QList<CardItem *> &tricks)
 
 QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &arg)
 {
-    QPixmap equipIcon(_m_layout->m_equipAreas[0].size());
+    // 文字超采样:equipIcon 重建为 s 倍 DPR 缓冲,图标/花色放大铺入,点数经
+    // paintTextToQPixmap 按 s 倍渲染。逻辑尺寸 = m_equipAreas[0].size() 不变。
+    const int s = getUITextSupersample();
+    QPixmap equipIcon(_m_layout->m_equipAreas[0].size() * s);
     equipIcon.fill(Qt::transparent);
+    equipIcon.setDevicePixelRatio(s);
     QPainter painter(&equipIcon);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
 	if(equip){
 		const Card *realCard = Sanguosha->getEngineCard(equip->getEffectiveId());
 		if (realCard->objectName().contains("_zhizhe_")) realCard = equip;
@@ -757,9 +763,9 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &a
 		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(equip->getSuit()));
 		// equip point
 		if (realCard->isRed())
-			_m_layout->m_equipPointFontRed.paintText(&painter, pointArea, Qt::AlignLeft | Qt::AlignCenter, equip->getNumberString());
+			painter.drawPixmap(pointArea.topLeft(), _m_layout->m_equipPointFontRed.paintTextToQPixmap(pointArea.size(), Qt::AlignLeft | Qt::AlignCenter, equip->getNumberString()));
 		else
-			_m_layout->m_equipPointFontBlack.paintText(&painter, pointArea, Qt::AlignLeft | Qt::AlignCenter, equip->getNumberString());
+			painter.drawPixmap(pointArea.topLeft(), _m_layout->m_equipPointFontBlack.paintTextToQPixmap(pointArea.size(), Qt::AlignLeft | Qt::AlignCenter, equip->getNumberString()));
 	}else if(!arg.isEmpty()){
 		// icon / background
 		QRect imageArea = _m_layout->m_equipImageArea;
@@ -773,8 +779,6 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, const QString &a
 		painter.drawPixmap(imageArea, _getPixmap(QSanRoomSkin::S_SKIN_KEY_EQUIP_ICON, arg));
 		// equip suit
 		painter.drawPixmap(suitArea, G_ROOM_SKIN.getCardSuitPixmap(Card::NoSuit));
-		// equip point
-		_m_layout->m_equipPointFontBlack.paintText(&painter, pointArea, Qt::AlignLeft | Qt::AlignVCenter, "");
 	}
     return equipIcon;
 }
@@ -812,7 +816,7 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
 		
         QPixmap pixmap = _getEquipPixmap(card);
         _m_equipLabel[index]->setPixmap(pixmap);
-        _m_equipLabel[index]->setFixedSize(pixmap.size());
+        _m_equipLabel[index]->setFixedSize(pixmap.size() / getUITextSupersample());
 		
         _mutexEquipAnim.lock();
         _m_equipRegions[index]->setPos(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
