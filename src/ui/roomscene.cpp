@@ -385,13 +385,13 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	start_game = nullptr;
 	return_to_main_menu = nullptr;
 	if(ServerInfo.EnableAI){
-		add_robot = new Button(tr("Add robots"), 0.8);
+		add_robot = new Button(tr("Add robots"));
 		add_robot->setParentItem(control_panel);
 		add_robot->setTransform(QTransform::fromTranslate(-add_robot->boundingRect().width()/2,-add_robot->boundingRect().height()/2),true);
 		add_robot->setPos(0,-add_robot->boundingRect().height()-10);
 		add_robot->hide();
 
-		start_game = new Button(tr("Start new game"), 0.8);
+		start_game = new Button(tr("Start new game"));
 		start_game->setParentItem(control_panel);
 		start_game->setToolTip(tr("Fill robots and start a new game"));
 		start_game->setTransform(QTransform::fromTranslate(-start_game->boundingRect().width()/2,-start_game->boundingRect().height()/2),true);
@@ -403,7 +403,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 		connect(Self,SIGNAL(owner_changed(bool)),this,SLOT(showOwnerButtons(bool)));
 	}
 
-	return_to_main_menu = new Button(tr("Return to main menu"), 0.8);
+	return_to_main_menu = new Button(tr("Return to main menu"));
 	return_to_main_menu->setParentItem(control_panel);
 	return_to_main_menu->setTransform(QTransform::fromTranslate(-return_to_main_menu->boundingRect().width()/2,-return_to_main_menu->boundingRect().height()/2),true);
 	return_to_main_menu->setPos(0,return_to_main_menu->boundingRect().height()+10);
@@ -934,6 +934,15 @@ void RoomScene::adjustItems()
 		if(maxSize.isValid()){
 			double sMax = qMin(maxSize.width()/w,maxSize.height()/h);
 			scale = qMax(sMin,qMin(1.0,sMax));
+		}
+		// 整体 UI 缩放档位(设置→界面缩放):1x = 不放大(场景=窗口,等同
+		// 高分屏适配前的原始大小),2x = 适配满放大铺满窗口(默认),1~2 之间
+		// 按放大倍率线性插值。仅在确有放大空间(scale<1)时生效。
+		double uiScale = qBound(1.0,Config.value("UIScale",2.0).toDouble(),2.0);
+		if(uiScale<2.0&&scale<1.0){
+			double magFull = 1.0/scale;
+			double mag = 1.0+(uiScale-1.0)*(magFull-1.0);
+			scale = 1.0/mag;
 		}
 		if(scale!=1.0||displayRegion.left()!=0||displayRegion.top()!=0){
 			displayRegion.setLeft(0);displayRegion.setTop(0);
