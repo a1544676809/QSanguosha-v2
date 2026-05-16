@@ -8,7 +8,48 @@
 
 **Tech Stack:** C++ / Qt 5.14 / qmake / MinGW GCC 7.3。
 
-**前置文档:** [设计 spec](../specs/2026-05-15-engine-gui-decouple-design.md)。本计划对应 spec §13 的步骤 1-4 + 收尾。
+**前置文档:** [设计 spec](../specs/2026-05-15-engine-gui-decouple-design.md)。本计划对应 spec §13 的步骤 1-6 + 收尾。
+
+---
+
+## 执行修订(2026-05-15)
+
+Plan A 已开始执行;Task 1 实测推翻了本计划的一个前提——"引擎已能无头跑全 AI 对局,Task 1 只是接入口"。设计 spec 已据实修订(§1 目标、§7.5 新增 D 类、§10.2、§13)。**本节为修订说明,与下文冲突处以本节为准。**
+
+### 已执行(勿重做)
+
+- **Task 1(harness)已完成**,但有偏差,以仓库实际文件为准:
+  - `src/selftest.{h,cpp}`、`src/main.cpp` 的 `-selftest` 分支、`QSanguosha.pro` 注册——已落地。
+  - 偏差 1:游戏模式用 `08p`(标准 8 人身份局),非本计划 Task 1 写的 `08_zhijian`(后者是非法 mode key,会触发 `engine.cpp:1218` 的 `Q_ASSERT`)。
+  - 偏差 2:`selftest.cpp` 加了 `setvbuf(stdout/stderr, _IONBF)`,崩溃时不丢日志。
+  - 偏差 3:`getLuaState()` 为空不再致命退出,改为打警告后继续(允许对局走 C++ 后备 AI)。
+  - 偏差 4:`src/core/settings.cpp` 的 `Settings::init()` 字体块守卫加 `&& !contains("-selftest")`,让 `-selftest` 跟 `-server` 一样跳过 GUI 字体初始化(否则 `QCoreApplication` 下 `QFont`/`QApplication::font` 崩)。
+  - 偏差 5:新建 worktree 内 `.test-deploy/` 目录(已加进 `.gitignore`),放 exe + 运行时 DLL;`-selftest` 运行时 **cwd 须指向含 modded lua 的目录**(仓库自带 `lua/ai` 的 AI 是坏的——`smart-ai.lua` 调用未定义的全局 `patterns`,详见 spec §10.2)。
+  - **本计划 Task 1 正文里的 `selftest.cpp` 代码块已过时,以仓库实际文件为准。**
+- **Task 2(A 类 9 处 QMessageBox→日志)已完成**,编译链接通过,**尚未提交**(原 Task 2 Step 8 的冒烟回归要等 D 类做完才能跑,故提交时机顺延)。
+
+### 新增 Task:D 类——无头逻辑 bug(插在 Task 3 之后、Task 4 之前)
+
+见 spec §7.5。A/B/C 是编译期解耦;D 是运行时——代码假设有人类玩家 / GUI 存在,纯 AI 无头对局崩溃。迭代修复:
+
+- [x] **D-1**:用 modded lua 跑 `-selftest 1`(exe 在 `.test-deploy/`,cwd 设 `e:\games\QSanguosha-local`),崩溃则用 gdb 抓栈。
+- [x] **D-2**:修崩溃 `Room::canPause(ServerPlayer*)`(`room.cpp:2019`)对空 `player` 调 `isOwner()` 崩——`tryPause()` 在全机器人局拿不到房主,传入 `nullptr`。已加 `if (!player) return false;`。
+- [x] **D-3**:重编、重跑。modded `-selftest 1` 退出码 0,一局完整跑完。
+- [x] **D-4**:`-selftest` 连跑实测。**结论:单局稳定(连过 15 局),单进程连跑约十几局后撞堆损坏 fail-fast(`0xC0000602`,实测 game 16)。**根因是 `runOneGame` 每局 `new Room` 从不释放(`~Room` 删运行中的 `RoomThread` 会触发 QThread 致命错误,故原设计选择泄漏),泄漏对象累积所致——**不是 Plan A 解耦的回归**(game 1 即可重现单局成功;最干净的第一局也能跑完)。`fail-fast` 绕过 VEH,doom 的崩溃处理器无法捕获,属预期。**决定(2026-05-16,用户已拍板)**:不深挖单进程多局堆损坏;`-selftest` 默认局数降到 5(安全余量),`-selftest`(modded lua)作单局回归基线可用;训练器走"一局/一小批一进程"的多进程 worker。
+
+**实测发现(2026-05-15,用户已拍板)**:仓库自带的 `lua/` 跑不起来——补了 `addFunction.lua`(commit `388874c0`)后 `smart-ai.lua` 能加载,但 AI 真正运行时引擎一个技能对象被 Lua GC 提前释放,`Engine::getMaxCardsSkills` 遍历 `skills` 撞悬空指针 → use-after-free 崩溃。同一 exe 跑 modded `lua/` 正常。**决定**:仓库 `lua/` 的 GC bug 记为已知上游缺陷、不在 Plan A 范围;`-selftest`/trainer 的资源基线一律用 modded `lua/`(cwd `e:\games\QSanguosha-local`)。
+
+### 修正后的执行顺序
+
+1. Task 1 harness —— ✅ 已完成
+2. Task 2 A 类 —— ✅ 已完成(待提交)
+3. Task 3 B 类
+4. **新增 D 类**(见上)—— 做完 `-selftest` 才跑得通
+5. Task 4 C2
+6. Task 5 C3
+7. Task 6 收尾
+
+下文 Task 2-6 各步里"改完重跑冒烟测试回归"的字样,要推迟到 D 类完成后才有意义。
 
 ---
 
@@ -223,7 +264,7 @@ git add src/selftest.h src/selftest.cpp src/main.cpp QSanguosha.pro
 git commit -m "test: 新增 -selftest 无头全 AI 对局冒烟测试"
 ```
 
-> 提交正文说明:`QSanguosha.exe -selftest [N]` 在无 GUI 下连跑 N 局(默认 20)全 AI 标准身份局到结束,退出码 0/非 0 表示通过/失败;作为引擎 GUI 解耦后续每步的回归基线。
+> 提交正文说明:`QSanguosha.exe -selftest [N]` 在无 GUI 下连跑 N 局(默认 5)全 AI 标准身份局到结束,退出码 0/非 0 表示通过/失败;作为引擎 GUI 解耦后续每步的回归基线。单进程连跑约十几局后会撞堆损坏(见 D-4),默认局数已据此设小。
 
 ---
 
@@ -1025,10 +1066,10 @@ Expected: 三处均无结果(C1 范围内 `getDialog` 相关的 QtWidgets 由 Pl
 
 ```powershell
 cd F:\Projects\QSanguosha-v2\.claude\worktrees\trainer-p1-build-system
-.\build_mingw\debug\QSanguosha.exe -selftest 20
+.\build_mingw\debug\QSanguosha.exe -selftest 5
 echo "exit code: $LASTEXITCODE"
 ```
-Expected: `all 20 games passed`,退出码 0。
+Expected: `all 5 games passed`,退出码 0。注:exe 运行 cwd 须为含 modded `lua/` 的目录;勿用 `-selftest 20` 等大局数,单进程连跑十几局会撞堆损坏(见 D-4)。
 
 - [ ] **Step 4: 主 exe 行为抽查**
 

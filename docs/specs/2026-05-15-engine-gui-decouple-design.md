@@ -1,7 +1,7 @@
 # 引擎 GUI 解耦设计
 
 **日期**:2026-05-15
-**状态**:设计已定稿,待转 writing-plans
+**状态**:设计已定稿 → 已转 Plan A/B;**2026-05-15 执行 Plan A 时实测推翻部分前提,据实修订**(§1 目标、§2 范围、§7.5 新增 D 类、§10.2 冒烟测试、§12 风险、§13 顺序)
 **前置**:[trainer 设计 spec](2026-05-15-trainer-design.md)、[引擎 GUI 解耦交接文档](../plans/2026-05-15-engine-gui-decouple-handoff.md)
 
 ---
@@ -12,13 +12,15 @@ QSanguosha-v2 正在做 NN AI 训练器(独立 `qsanguosha-trainer.exe`,headless
 
 **目标**:让 `engine.pri` 列出的引擎侧源文件能在 `QT = core gui network sql`(**无 widgets**)下编译、链接通过,且**主 `QSanguosha.exe` 行为零变化**。
 
+> **执行修订(2026-05-15)**:Plan A Task 1 实测发现,引擎不仅"链 QtWidgets",还存在**只在无头全 AI 对局下才暴露的运行时 bug**——代码假设有人类房主 / 有 GUI 存在(如 `Room::canPause` 对空 `player` 取值崩溃)。"编译链接通过"不等于"能跑"。目标因此扩展:引擎还须能真正无头跑完一局标准身份局(见 §7.5 D 类、§10.2)。
+
 **激进度决策**:采用**彻底干净**方案——对话框类全部移到 UI 层,`getDialog()` 走 registry,引擎代码里**零 `#ifdef QSAN_TRAINER_BUILD`**。理由:这次解耦要回馈上游开源项目,引擎代码不应被构建开关污染。代价是工作量比"混合方案"大 2-3 倍,可接受。
 
 ---
 
 ## 2. 范围
 
-覆盖交接文档调研得出的 A / B / C 三类耦合:
+覆盖交接文档调研得出的 A / B / C 三类耦合,外加 Plan A 执行中实测发现的 D 类:
 
 | 类 | 内容 | 量级 |
 |---|---|---|
@@ -27,6 +29,7 @@ QSanguosha-v2 正在做 NN AI 训练器(独立 `qsanguosha-trainer.exe`,headless
 | C1 | `getDialog()` 虚函数 → 描述符 + UI 层 registry | 66 处 override + 12 个对话框类迁移 |
 | C2 | `clientstruct.h` 拆头(数据 / GUI 分离) | 1 头拆 2 |
 | C3 | `server.h` 的 4 个 QDialog 子类抽到 UI 层 | 4 类 |
+| D | 无头逻辑 bug:代码假设有人类玩家 / GUI 存在,纯 AI 无头对局下运行时崩溃 | 数量未知,迭代发现 |
 
 **附带**:`src/client/` 文件的构建归属处理(见 §8)——经核实绝大部分留在 `engine.pri` 即可。
 
@@ -191,6 +194,25 @@ C1 的正确性靠一张**完整的 63 处迁移对照表**(旧 `getDialog` 调�
 
 ---
 
+## 7.5 D 类:无头逻辑 bug(headless-readiness,2026-05-15 执行中发现)
+
+A / B / C 三类都是**编译期**耦合——目标是引擎不链 QtWidgets。但 Plan A Task 1 实测发现:即使 QtWidgets 耦合全部解开,引擎跑纯 AI 无头对局**仍会崩**,因为部分**运行时逻辑**假设"有人类玩家"或"有 GUI"存在。
+
+已确认实例:
+
+- `Room::canPause(player)`(`room.cpp:2021`)对传入的 `player` 调 `isOwner()`;`Room::tryPause()`(`room.cpp:2033`)在全机器人对局里拿不到房主玩家,传入 `nullptr` → 空指针崩溃。栈:`Room::run` → `chooseGenerals` → `askForGeneral` → `tryPause` → `canPause(0)` → `Player::isOwner` 解引用 `this=0`。
+
+这类 bug 的特点:
+
+- 不是 `#include` / 链接问题,grep 不到,**只能跑起来才暴露**。
+- 数量未知。引擎从未被当作纯无头全机器人对局跑过,可能还有更多(cross-thread、依赖 GUI 单例等;`CLAUDE.local.md` 已记录一个 Debug 下选将阶段 cross-thread `sendEvent` 隐患,可能在 D 类修复过程中浮现)。
+
+处理方式:不是一次性枚举,而是**迭代发现**——反复跑 `-selftest`,抓一个崩溃修一个,直到能无头跑完一局。每个修复以"不改变主 exe 既有行为"为约束(如 `canPause` 加 `nullptr` 守卫,语义上"无房主则不可暂停",对正常有人类玩家的对局无影响)。
+
+D 类是**新增范围**。理由:本项目的真实目的是让 trainer 能无头自对战;一个"能编译但一跑就崩"的引擎对 trainer 毫无价值。验收必须以"`-selftest` 能跑完"为准(§10.2、§11)。
+
+---
+
 ## 8. client 层处理(clientplayer / aux-skills / client / record-analysis)
 
 调研结论(plan 阶段已逐一核实):
@@ -231,18 +253,24 @@ C1 的正确性靠一张**完整的 63 处迁移对照表**(旧 `getDialog` 调�
 
 ### 10.2 第 2 层:无头冒烟测试(覆盖引擎逻辑回归)
 
-主 exe 新增 CLI 模式 `QSanguosha.exe -selftest`:
+主 exe 新增 CLI 模式 `QSanguosha.exe -selftest [N]`:
 
-- `QCoreApplication` 下创建一个全 AI `Room`(`new Room` + N 个 robot `ServerPlayer`,`addRobotCommand` 已支持纯机器人填房;AI 玩家 `socket=nullptr`,消息静默丢弃)。
-- `room->start()` 跑标准身份局到 `game_over` 信号。
-- 连跑数局(如 20,具体局数 plan 定),带超时(防死锁/死循环),全部正常结束 → 退出码 0;崩溃/超时 → 非 0。
+- `QCoreApplication` 下创建全 AI `Room`(`new Room(nullptr, "08p")` + `addRobotCommand(nullptr, -1)` 填满机器人;AI 玩家 `socket=nullptr`,消息静默丢弃)。
+- `room->start()` 跑标准身份局(mode `08p`)到 `game_over` 信号。
+- 连跑 N 局(默认 20),带单局超时(防死锁),全部正常结束 → 退出码 0;崩溃 / 超时 → 非 0。
+- 输出无缓冲(`setvbuf`),崩溃时也能看到进度。
+
+**实测修订(2026-05-15)**:harness(`src/selftest.{h,cpp}` + `-selftest` CLI)已建好,但实测推翻原设计的两个前提:
+
+1. **原以为"引擎已能无头跑,Task 1 只是接入口、可作改动前的回归基线"——不成立。** `-selftest` 一跑就连环崩:`Config.init()` 字体子系统(无 GUI 时崩,已让 `-selftest` 跳过字体块)、`Room` 构造里的 `QMessageBox`(A 类)、`canPause` 空指针(D 类)……"冒烟测试能跑完"本身要等 **A + B + D 全部做完**才成立。它不是"改动前的基线",而是 A/B/D 完成后的**验收里程碑**;之后才作为 C2/C3/C1 的回归基线。
+2. **仓库自带的 `lua/ai/` 依赖一个未入库的 helper 文件,缺它则 SmartAI 加载失败。** `smart-ai.lua` 顶层(第 2553 行)调用全局函数 `patterns`;`patterns` 连同 `dummyCard`/`RandomList` 等约 53 个 AI 工具函数,定义在 `addFunction.lua` 中。该文件不在仓库(`extensions/` 被 gitignore),上游 `wdlwx/QSanguosha-v2` 同样不带——是上游遗留缺陷(搬入了消费方 AI 脚本、漏带依赖库)。缺它时 `-selftest` 报 `lua/ai/smart-ai.lua:2553: attempt to call global 'patterns' (a nil value)`,LuaAI 加载失败、对局退化为 C++ 后备 `TrustAI`。**2026-05-15 已实测**:把 `addFunction.lua` 放进 `extensions/` 后,仓库自带 `lua/ai/` 正常加载,`patterns` 错误消失。**修法**:将 `addFunction.lua` 纳入 git(`.gitignore` 放行该单文件);此事独立于本解耦,单列任务跟踪。
+
+运行约定:exe 与运行时 DLL 放 worktree 内的 `.test-deploy/`(已 gitignore);**运行时 cwd 指向含完整运行资源的目录**(`lua/`、`lang/`、`sanguosha.qm` 等 + `extensions/addFunction.lua`)——worktree 根目录放入 `addFunction.lua` 后即满足。
 
 落点说明:
 
-- 放主 exe 而非 trainer——它要验证的就是"主 exe 行为零变化",且不被解耦阻塞。
-- **实施时机**:先于所有解耦改动建好(§13 步骤 1)。它是后续每步的回归基线——每改完一步就重跑一次比对,故必须最先到位,不能放在解耦之后。
-- 复用价值:这个 Room bootstrap 是 trainer sub-plan 5 `IdentityModeAdapter::setupRoom` 的雏形,非一次性代码。标准身份局也正对应 trainer v1 的唯一模式(身份局)。
-- 调研确认 `Room` / `RoomThread` / `ai.cpp` / `gamerule.cpp` 零 QtWidgets 依赖,可在 `QCoreApplication` 下运行;预估 1-2 天。
+- 放主 exe 而非 trainer——验证"主 exe 行为零变化",且不被解耦阻塞。
+- 复用价值:这个 Room bootstrap 是 trainer sub-plan 5 `IdentityModeAdapter::setupRoom` 的雏形,非一次性代码。标准身份局也正对应 trainer v1 的唯一模式。
 - **盲区**:AI 玩家不触发 `getDialog`(对话框是给真人选的),故冒烟测试**测不到 C1**;C1 由 §10.3 registry 自检覆盖。
 
 ### 10.3 第 3 层:C1 专项(覆盖 getDialog 迁移)
@@ -274,20 +302,22 @@ C1 的正确性靠一张**完整的 63 处迁移对照表**(旧 `getDialog` 调�
 | 63 处 getDialog 迁移翻译出错(flag 字符串编码错) | §3.7 完整对照表逐条可审 + §10.3 registry 自检逐处覆盖 |
 | 对话框类从 package 迁出后,package `.cpp` 仍残留对其引用 | 迁移时全仓 grep 每个对话框类名,确认只剩 UI 层引用 |
 | `clientstruct` / `server.h` 拆头后 include 链遗漏 | 编译门(§10.1)直接暴露 |
-| 无头冒烟测试 bootstrap 踩 Lua 资源路径 / 多线程死锁坑 | 调研已识别(预估 1-2 天含调试);超时机制兜底死锁 |
+| D 类无头逻辑 bug 数量未知,可能拖长工期 | 迭代发现:每轮 `-selftest` 抓一个崩溃修一个;超时机制兜底死锁;每个修复以"主 exe 行为零变化"为约束 |
+| 仓库自带 `lua/ai/` 缺 helper 文件 `addFunction.lua`,SmartAI 无法加载 | 把 `addFunction.lua` 纳入 git(`.gitignore` 放行单文件);单列任务跟踪,独立于本解耦 |
 | `HuashenDialog` 异类(非 QDialog)破坏 registry 返回类型 | 保持其现状返回路径不动,registry 仅多一个 type 分支,不强行归一 |
 
 ---
 
-## 13. 实施顺序建议(供 writing-plans)
+## 13. 实施顺序建议(2026-05-15 据实测修订)
 
-大致顺序,每步可独立验证:
+每步可独立验证。**修订要点**:原"步骤 1 冒烟测试作改动前基线"不成立——冒烟测试要等 A/B/D 做完才跑得起来。
 
-1. **无头冒烟测试**:`-selftest` CLI 模式(仅游戏循环部分)。**必须最先做**——它是后续每步的回归基线,先建好才能在每步改动后重跑比对。此步不含 registry 自检(registry 尚不存在)。
-2. **A 类 + B 类**:QMessageBox→日志(9 处,含 `client.cpp` 3 处)、QApplication→QGuiApplication、`alertFocus` 重定位到 `roomscene`。最机械,先清场。
-3. **C2 + client 层 widget-free 化**:`clientstruct.h`/`.cpp` 拆头;删 `client.cpp` 的死 include `choosegeneraldialog.h` + `boss-mode-scenario.cpp`/`zombie-scenario.cpp` 的死 include `client.h`。解开 core/server/client 对 GUI 头的依赖。
-4. **C3**:`server.h` 对话框抽出。
-5. **C1**:descriptor 机制 + Lua 侧改造 + 对话框迁移 `src/dialog/skill/` + registry + roomscene 消费侧;**同时给 `-selftest` 补上 §10.3 的 registry 自检**。最大一块,生成 §3.7 对照表。
-6. **收尾验证**:trainer.pro 无 widgets 构建,回到 trainer P1 plan 的 Task 4-5。
+1. **冒烟测试 harness**:`-selftest` CLI + `src/selftest.{h,cpp}` + worktree 内 `.test-deploy/` 测试部署目录。先把壳建好(**已完成**),但此时它**跑不通**,这是预期的。
+2. **A 类 + B 类**:QMessageBox→日志(9 处,含 `client.cpp` 3 处)、QApplication→QGuiApplication、`alertFocus` 重定位到 `roomscene`。`-selftest` 要跑到对局阶段,A 类(尤其 `util.cpp` / `room.cpp` 的 QMessageBox)是前置。
+3. **D 类:无头逻辑 bug**(新增):迭代跑 `-selftest`,逐个修无头崩溃(`canPause` 空指针起步),直到能无头跑完一局标准身份局。**此步完成后 `-selftest` 才成为真正的回归基线。**
+4. **C2 + client 层 widget-free 化**:`clientstruct.h`/`.cpp` 拆头;删 `client.cpp` 死 include `choosegeneraldialog.h` + `boss-mode-scenario.cpp`/`zombie-scenario.cpp` 死 include `client.h`。
+5. **C3**:`server.h` 对话框抽出。
+6. **C1**:descriptor 机制 + Lua 侧改造 + 对话框迁移 `src/dialog/skill/` + registry + roomscene 消费侧;**给 `-selftest` 补上 §10.3 registry 自检**。最大一块,生成 §3.7 对照表。
+7. **收尾验证**:trainer.pro 无 widgets 构建,回到 trainer P1 plan 的 Task 4-5。
 
-每步是独立可 PR 的增量。每步完成后重跑步骤 1 的冒烟测试确认无回归。
+每步是独立可 PR 的增量。步骤 4-7 每步完成后重跑步骤 3 已跑通的冒烟测试确认无回归。
