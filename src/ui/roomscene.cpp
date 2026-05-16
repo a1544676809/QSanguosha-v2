@@ -366,6 +366,8 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	m_pileCardNumInfoTextBox->setParentItem(m_rolesBox);
 	m_pileCardNumInfoTextBox->setDocument(ClientInstance->getLinesDoc());
 	m_pileCardNumInfoTextBox->setDefaultTextColor(Config.TextEditColor);
+	// 摸牌堆/弃牌堆信息绑的是共享 QTextDocument,显式设一次字体,确保用微软雅黑。
+	m_pileCardNumInfoTextBox->setFont(Config.AppFont);
 	updateRoles(roles);
 
 	control_panel = addRect(0,0,500,150,Qt::NoPen);

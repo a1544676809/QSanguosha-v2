@@ -81,6 +81,10 @@ void Settings::init()
         SmallFont.setWeight(QFont::Bold);
 
         AppFont = value("AppFont", QApplication::font("QMainWindow")).value<QFont>();
+        // 应用全局默认字体用微软雅黑:摸牌堆信息、计时器、玩家标记、对话框、菜单栏等
+        // 凡是没单独指定字体的控件/图元都统一成微软雅黑。显式指定字体的(武将名隶书、
+        // 提示框楷体、日志框 UIFont 等)不受影响。
+        AppFont.setFamily("Microsoft YaHei");
         UIFont = value("UIFont", QApplication::font("QTextEdit")).value<QFont>();
         // UI 正文(右侧日志框、气泡聊天等 QTextEdit 类控件)统一用微软雅黑,
         // 与皮肤 JSON 里的 UI 正文字体一致;字号在配置值基础上调小 2pt。
