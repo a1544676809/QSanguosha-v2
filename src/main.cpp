@@ -46,7 +46,9 @@ int main(int argc, char *argv[])
         // (详见 selftest.cpp 注释),5 局留足安全余量;要更多局请走多进程多开。
         int games = (argc > 2) ? QString(argv[2]).toInt() : 5;
         if (games < 1) games = 5;
-        return runSelfTest(games);
+        // 第三个参数为对局模式串,缺省 "08p"(8 人身份局)。
+        QString mode = (argc > 3) ? QString(argv[3]) : QString("08p");
+        return runSelfTest(games, mode);
     } else if (argc > 1 && strcmp(argv[1], "-dialogcheck") == 0) {
         // QDialog 是 QWidget,构造前必须有 QApplication(不能用 QCoreApplication)
         new QApplication(argc, argv);

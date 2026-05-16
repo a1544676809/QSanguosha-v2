@@ -67,13 +67,12 @@ static bool runOneGame(const QString &mode, int timeoutMs)
     return finished;
 }
 
-int runSelfTest(int gameCount)
+int runSelfTest(int gameCount, const QString &mode)
 {
     // 无缓冲输出:崩溃时也能看到进度,不丢日志。
     setvbuf(stdout, nullptr, _IONBF, 0);
     setvbuf(stderr, nullptr, _IONBF, 0);
 
-    const QString mode = "08p";   // 标准 8 人身份局
     const int timeoutMs = 600000;        // 单局 10 分钟上限
 
     int ok = 0;
