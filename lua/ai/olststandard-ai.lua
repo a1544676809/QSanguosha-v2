@@ -2206,6 +2206,32 @@ sgs.ai_skill_invoke.oljiejingce = function(self,data)
 	return self:canDraw()
 end
 
+sgs.ai_skill_playerchosen.oljiezhenjun = function(self,players)
+	local destlist = sgs.QList2Table(players) -- 将列表转换为表
+	self:sort(destlist)
+    for _,p in sgs.list(destlist)do
+		if self:doDisCard(p,"he")
+		then return p end
+	end
+end
+
+sgs.ai_target_revises.oljieyizhong = function(to,card,self)
+    if card:isKindOf("Slash") and card:isBlack() then
+		if self.player:getHp()>=to:getHp()
+		then return true end
+	end
+end
+
+
+
+
+
+
+
+
+
+
+
 
 
 

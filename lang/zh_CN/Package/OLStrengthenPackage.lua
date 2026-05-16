@@ -619,6 +619,8 @@ return {
 	["oljieyizhong"] = "毅重",
 	[":oljieyizhong"] = "锁定技，当[体力值不小于你的角色/你]使用黑色【杀】指定[你/手牌数不大于你的角色]为目标后，你令此牌[无效/不能被响应]。",
 	["oljiezhenjun0"] = "你可以发动“镇军”选择角色弃置牌",
+	["oljiezhenjun:1"] = "你弃置%src张牌",
+	["oljiezhenjun:2"] = "结束阶段，其摸%src张牌",
 
 	["$oljiezhenjun1"] = "奉令无犯，当敌制决，靡有遗失！",
 	["$oljiezhenjun2"] = "军令在此，围而后降者皆不赦！",

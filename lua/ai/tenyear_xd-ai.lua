@@ -2254,12 +2254,128 @@ sgs.ai_skill_suit.moyou = function(self)
 	return handcards[1]:getSuit()
 end
 
+sgs.ai_fill_skill.liexiang = function(self)
+    return sgs.Card_Parse("@LiexiangCard=.")
+end
 
+sgs.ai_skill_use_func["LiexiangCard"] = function(card,use,self)
+	self:sort(self.enemies)
+	if self.player:usedTimes("LiexiangCard")<1 then
+		for i,p in sgs.list(self.enemies)do
+			local x = p:getHandcardNum()-self.player:getHandcardNum()
+			if x>1 then
+				use.card = sgs.Card_Parse("@LiexiangCard=.:"..x-1)
+				use.to:append(p)
+				return
+			end
+		end
+		for i,p in sgs.list(self.enemies)do
+			if self:damageIsEffective(p,"N",self.player) then
+				use.to:append(p)
+				use.card = sgs.Card_Parse("@LiexiangCard=.:5")
+				return
+			end
+		end
+	else
+		for i,p in sgs.list(self.enemies)do
+			if use.to.length()<=self.player:getMark("liexiangNum-Clear") then
+				use.to:append(p)
+				use.card = sgs.Card_Parse("@LiexiangCard=.:5")
+			end
+		end
+	end
+end
 
+sgs.ai_use_value.LiexiangCard = 5.4
+sgs.ai_use_priority.LiexiangCard = 7.8
 
+sgs.ai_fill_skill.rengouvs = function(self)
+    local hs = sgs.QList2Table(self.player:getCards("he"))
+	self:sortByKeepValue(hs,nil,"j") -- 按保留值排序
+    if #hs<2 then return end
+	return sgs.Card_Parse("@RengouCard="..hs[1]:toString())
+end
 
+sgs.ai_skill_use_func["RengouCard"] = function(card,use,self)
+	self:sort(self.friends_noself)
+	for i,p in sgs.list(self.friends_noself)do
+		if p:isWounded() and p:hasSkill("rengou") then
+			use.card = card
+			use.to:append(p)
+			return
+		end
+	end
+	for i,p in sgs.list(self.friends_noself)do
+		if p:hasSkill("rengou") then
+			use.card = card
+			use.to:append(p)
+			return
+		end
+	end
+end
 
+sgs.ai_use_value.RengouCard = 5.4
+sgs.ai_use_priority.RengouCard = 3.8
 
+sgs.ai_skill_use["@@liexiang"] = function(self,prompt)
+	self:sort(self.enemies)
+	for i,to in sgs.list(self.enemies)do
+		if self:damageIsEffective(to,"N",self.player) then
+			return string.format("@LiexiangCard=.:2->%s",to:objectName())
+		end
+	end
+end
+
+sgs.ai_skill_invoke.rengou = function(self,data)
+    local str = data:toString()
+	for i,p in sgs.list(self.friends)do
+		if str:endsWith(p:objectName()) then
+			return true
+		end
+	end
+end
+
+sgs.ai_skill_use["@@liexiang1"] = function(self,prompt)
+	local cs = self.player:getCards("he")
+	local tps = self.room:getOtherPlayers(self.player)
+	local ids = {}
+	for i=0,9 do
+		local c,p = self:getCardNeedPlayer(cs,false,tps)
+		if c and p then
+			table.insert(ids,c:getId())
+			cs:removeOne(c)
+			tps = {p}
+			if #ids>=self.player:getMark("liexiangNum-Clear")
+			then break end
+		else
+			break
+		end
+	end
+	if #ids>0 then
+		return "@LiexiangCard="..table.concat(ids,"+")..":@@liexiang1->"..tps[1]:objectName()
+	end
+end
+
+sgs.ai_fill_skill.yinzhi = function(self)
+    return sgs.Card_Parse("@YinzhiCard=.")
+end
+
+sgs.ai_skill_use_func["YinzhiCard"] = function(card,use,self)
+	self:sort(self.enemies,nil,true)
+	for i,p in sgs.list(self.enemies)do
+		use.card = card
+		use.to:append(p)
+		return
+	end
+end
+
+sgs.ai_use_value.LiexiangCard = 5.4
+sgs.ai_use_priority.LiexiangCard = 11.8
+
+sgs.ai_skill_invoke.keming = function(self,data)
+    
+	return self:canDraw()
+end
 
 
 

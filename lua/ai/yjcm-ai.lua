@@ -1082,8 +1082,7 @@ sgs.ai_skill_use_func.OLSanyaoCard = function(card,use,self)
 		end
 		for _,p in sgs.list(self.enemies)do
 			if p:getHp()>=x and self:damageIsEffective(p,"N",self.player) then
-				card:setUserString("hp")
-				use.card = card
+				use.card = sgs.Card_Parse(card:toString()..":hp")
 				use.to:append(p)
 				return
 			end
@@ -1096,8 +1095,7 @@ sgs.ai_skill_use_func.OLSanyaoCard = function(card,use,self)
 		end
 		for _,p in sgs.list(self.enemies)do
 			if p:getHandcardNum()>=x and self:damageIsEffective(p,"N",self.player) then
-				card:setUserString("hand")
-				use.card = card
+				use.card = sgs.Card_Parse(card:toString()..":hand")
 				use.to:append(p)
 				return
 			end

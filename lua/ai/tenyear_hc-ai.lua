@@ -10624,7 +10624,114 @@ end
 sgs.ai_use_value.KuizhenCard = 9.4
 sgs.ai_use_priority.KuizhenCard = 3.8
 
+sgs.ai_skill_invoke.binji = function(self,data)
+	return self:canDraw()
+end
 
+sgs.ai_skill_use["@@binji"] = function(self,prompt)
+	local tps = {}
+	local ids = {}
+	local cs = {}
+	for _,c in sgs.list(self.player:getCards("he"))do
+		table.insert(cs,c)
+	end
+	local aps = self.room:getAlivePlayers()
+	for i=0,9 do
+		local c,p = self:getCardNeedPlayer(cs,false,aps)
+		if c and p then
+			table.insert(ids,c:toString())
+			table.insert(tps,p:objectName())
+			table.removeOne(cs,c)
+			aps:removeOne(p)
+			if #ids>2 then break end
+		end
+	end
+	if #ids>0 and #tps>0 then
+		return "@BinjiCard="..table.concat(ids,"+").."->"..table.concat(tps,"+")
+	end
+end
+
+addAiSkills("zangmao").getTurnUseCard = function(self)
+	local cards = sgs.QList2Table(self.player:getCards("he"))
+    self:sortByKeepValue(cards) -- 按保留值排序
+	self.zangmao_tps = {}
+	for _,c in sgs.list(cards)do
+		if table.contains(self.toUse,c) or c:getSuit()~=3 then continue end
+		if self:getCardsNum("Horse")<1 then
+			for _,p in sgs.list(self.friends_noself)do
+				for _,e in sgs.list(p:getEquips())do
+					if(e:isKindOf("Horse")and self:doDisCard(p,e:getId(),true))then
+						table.insert(self.zangmao_tps,p)
+						return sgs.Card_Parse("@ZangmaoCard="..c:toString()..":2")
+					end
+				end
+			end
+			for _,p in sgs.list(self.enemies)do
+				for _,e in sgs.list(p:getEquips())do
+					if(e:isKindOf("Horse")and self:doDisCard(p,e:getId(),true))then
+						table.insert(self.zangmao_tps,p)
+						return sgs.Card_Parse("@ZangmaoCard="..c:toString()..":2")
+					end
+				end
+			end
+			return sgs.Card_Parse("@ZangmaoCard="..c:toString()..":1")
+		end
+	end
+	for _,c in sgs.list(cards)do
+		if table.contains(self.toUse,c) then continue end
+		if c:isKindOf("Horse") then
+			if(#self:poisonCards({c})>0)then
+				for _,p in sgs.list(self.enemies)do
+					if(self.player:isProhibited(p,c) or p:getHandcardNum()<2)then continue end
+					table.insert(self.zangmao_tps,p)
+					return sgs.Card_Parse("@ZangmaoCard="..c:toString()..":3")
+				end
+			else
+				for _,p in sgs.list(self.friends_noself)do
+					if(self.player:isProhibited(p,c) or self:getOverflow(p<1))then continue end
+					table.insert(self.zangmao_tps,p)
+					return sgs.Card_Parse("@ZangmaoCard="..c:toString()..":3")
+				end
+			end
+		end
+	end
+end
+
+sgs.ai_skill_use_func["ZangmaoCard"] = function(card,use,self)
+	use.card = card
+	for _,p in sgs.list(self.zangmao_tps)do
+		use.to:append(p)
+	end
+end
+
+sgs.ai_use_value.ZangmaoCard = 9.4
+sgs.ai_use_priority.ZangmaoCard = 3.8
+
+
+addAiSkills("xiangchen").getTurnUseCard = function(self)
+	return sgs.Card_Parse("@XiangchenCard=.")
+end
+
+sgs.ai_skill_use_func["XiangchenCard"] = function(card,use,self)
+	for _,p in sgs.list(self:sort(self.room:getAlivePlayers()))do
+		use.to:append(p)
+		use.card = card
+		break
+	end
+end
+
+sgs.ai_use_value.XiangchenCard = 9.4
+sgs.ai_use_priority.XiangchenCard = 7.8
+
+sgs.ai_skill_use["@@xiangchen"] = function(self,prompt)
+	for _,p in sgs.list(self:sort(self.room:getAlivePlayers()))do
+		return "@XiangchenCard=.->"..p:objectName()
+	end
+end
+
+sgs.ai_skill_invoke.mingding = function(self,data)
+	return self:getAllPeachNum()+self.player:getHp()<1
+end
 
 
 
