@@ -1,7 +1,6 @@
 #ifndef _MOUNTAIN_H
 #define _MOUNTAIN_H
 
-#include "generaloverview.h"
 #include "skill.h"
 
 class QiaobianCard : public SkillCard

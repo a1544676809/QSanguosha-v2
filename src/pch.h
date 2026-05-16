@@ -19,13 +19,16 @@
 
 #ifdef __cplusplus
 
-//#include <QtCore>
-//#include <QtNetwork>
 #ifdef QSAN_TRAINER_BUILD
 #include <QtGui>
 #else
 #include <QtWidgets>
 #endif
+
+// 引擎层(nativesocket / qtupnpportmapping 等)用 QTcpServer/QTcpSocket 等,
+// 这些头不自带 QtNetwork include,靠 PCH 提供。主 exe 历史上经 QtWidgets 间接
+// 拿到;trainer 走 QtGui 分支拿不到,故这里显式引入,两个构建一致。
+#include <QtNetwork>
 
 // Qt 5.14 compatibility: Include algorithm for std::sort and std::stable_sort
 #include <algorithm>
