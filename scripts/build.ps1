@@ -203,6 +203,18 @@ function Resolve-DeployDir {
 
 # ============================ 剥离调试符号 ============================
 
+# 从 Release 的 Makefile 读出烘进 exe 的 QSG_BUILD_ID。符号 zip 与崩溃报告都按
+# 这个 id 配对,故统一从生成该 exe 的 Makefile 取,不另跑 git。
+function Get-BuildId {
+    param([string]$BuildDir)
+    $makefile = Join-Path $BuildDir 'Makefile.Release'
+    if (-not (Test-Path $makefile)) { throw "找不到 Makefile.Release: $makefile" }
+    $m = Select-String -Path $makefile -Pattern 'QSG_BUILD_ID=\\"([0-9A-Za-z]+)\\"' |
+         Select-Object -First 1
+    if (-not $m) { throw "Makefile 里未找到 QSG_BUILD_ID" }
+    return $m.Matches[0].Groups[1].Value
+}
+
 # Release 构建后立即剥符号:objcopy 把 -g1 调试信息拆进 build 目录
 # symbols\QSanguosha-<buildid>.debug.zip 单独留存,再 strip 瘦身 exe。
 # 幂等 —— 用 .symdone 标记记录 strip 后的 exe 时间戳;exe 未重新链接则跳过
@@ -218,14 +230,7 @@ function Invoke-StripSymbols {
         return
     }
 
-    # build id 必须与 exe 里烘进去的 QSG_BUILD_ID 一致 —— crashreporter 按 exe 的
-    # build id 去 symbols\ 找符号 zip。故从生成该 exe 的 Makefile 读,不独立跑 git。
-    $makefile = Join-Path $BuildDir 'Makefile.Release'
-    if (-not (Test-Path $makefile)) { throw "找不到 Makefile.Release: $makefile" }
-    $m = Select-String -Path $makefile -Pattern 'QSG_BUILD_ID=\\"([0-9A-Za-z]+)\\"' |
-         Select-Object -First 1
-    if (-not $m) { throw "Makefile 里未找到 QSG_BUILD_ID" }
-    $buildId = $m.Matches[0].Groups[1].Value
+    $buildId = Get-BuildId -BuildDir $BuildDir
 
     $symDir = Join-Path $BuildDir 'symbols'
     if (-not (Test-Path $symDir)) { New-Item -ItemType Directory -Path $symDir | Out-Null }
@@ -436,10 +441,19 @@ function Invoke-BuildArch {
         }
         Write-Host "已部署 -> $dstExe" -ForegroundColor Green
 
-        # Release:构建并部署崩溃报告器。符号不进部署目录(不随发行版扩散)——
-        # 已留在构建目录 symbols\,开发者按 build id 自行留存、事后配对符号化。
+        # Release:构建并部署崩溃报告器,并把符号 zip 随发行包放进 dmp\ ——
+        # 它供开发者事后符号化,也供玩家在开发者本地符号丢失时回传(crash 包不带符号)。
         if ($Config -eq 'Release') {
             Build-CrashReporter -DeployDir $deployDir
+
+            $buildId = Get-BuildId -BuildDir $buildDir
+            $symZip  = Join-Path $buildDir "symbols\QSanguosha-$buildId.debug.zip"
+            if (Test-Path $symZip) {
+                Copy-Item $symZip (Join-Path $deployDir 'dmp') -Force
+                Write-Host "已部署 -> dmp\$(Split-Path $symZip -Leaf)" -ForegroundColor Green
+            } else {
+                Write-Host "警告:符号 zip 不存在,未随发行包部署:$symZip" -ForegroundColor Yellow
+            }
         }
     }
 

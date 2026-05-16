@@ -105,7 +105,7 @@ Release 构建**特意保留**精简调试信息(`-g1`,且移除链接期的 `-W
 - `objcopy --only-keep-debug` 把符号拆进 `build_mingw_x64\symbols\QSanguosha-<buildid>.debug.zip` 单独留存;
 - `strip --strip-all` 把构建目录里的 exe 瘦身到约 20 MB。
 
-所以 `build.ps1` 的默认产物就是「Release + 已剥符号」的 ~20 MB exe,可直接发行。**符号文件不随发行版分发**(扩散后难回收)—— 开发者自行留存 `build_mingw_x64\symbols\*.debug.zip`,日后按崩溃报告里的 build id 配对符号化;用户发来的崩溃 zip 用 `scripts\unpack-crash.ps1` 解包。崩溃报告机制详见 `docs\specs\2026-05-15-crash-handler-design.md`。
+所以 `build.ps1` 的默认产物就是「Release + 已剥符号」的 ~20 MB exe,可直接发行。`-Deploy` 时,符号 zip 会被复制进部署目录的 `dmp\` **随发行包一起发出** —— QSanguosha 是开源项目,符号(函数名/行号)无泄露顾虑,随包则崩溃报告里的 build id 与符号永不失配,也免去开发者之间另维护符号库。崩溃报告 zip 本身不带符号(保持小巧、附一份 readme 说明);开发者按 zip 里的 build id 配对符号化,本地 `build_mingw_x64\symbols\` 没有就向发包玩家索取他游戏目录 `dmp\` 里的那份。用户发来的崩溃 zip 用 `scripts\unpack-crash.ps1` 解包。崩溃报告机制详见 `docs\specs\2026-05-15-crash-handler-design.md`。
 
 如需手工剥离(不走脚本):
 
@@ -116,4 +116,4 @@ objcopy --only-keep-debug $exe QSanguosha.debug   # 拆出符号文件(事后符
 strip --strip-all $exe                            # 剥离 exe 自身符号,瘦身到约 20 MB
 ```
 
-> 直接发布未 strip 的 exe 不会有功能问题,只是体积白白大三倍多;且符号一旦随发行版扩散又难回收。务必先剥离再分发。
+> 直接发布未 strip 的 exe 不会有功能问题,只是体积白白大三倍多(符号信息混在 exe 里)。务必先剥离再分发 —— 拆出来的符号 zip 会另行随发行包部署。
