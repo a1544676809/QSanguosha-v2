@@ -47,6 +47,12 @@ int main(int argc, char *argv[])
         int games = (argc > 2) ? QString(argv[2]).toInt() : 5;
         if (games < 1) games = 5;
         return runSelfTest(games);
+    } else if (argc > 1 && strcmp(argv[1], "-dialogcheck") == 0) {
+        // QDialog 是 QWidget,构造前必须有 QApplication(不能用 QCoreApplication)
+        new QApplication(argc, argv);
+        Sanguosha = new Engine;
+        Config.init();
+        return runDialogCheck();
     } else
         new QApplication(argc, argv);
 

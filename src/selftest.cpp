@@ -4,6 +4,9 @@
 #include "room.h"
 #include "serverplayer.h"
 #include "settings.h"
+#include "skill.h"
+#include "skilldialogregistry.h"
+#include "clientplayer.h"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
@@ -85,4 +88,35 @@ int runSelfTest(int gameCount)
     }
     fprintf(stdout, "[selftest] all %d games passed\n", ok);
     return 0;
+}
+
+int runDialogCheck()
+{
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    setvbuf(stderr, nullptr, _IONBF, 0);
+
+    // 部分对话框(如 fuping/fengying 的 GuhuoDialog)构造时读全局 Self 的属性/标记。
+    // -dialogcheck 没有真实对局,补一个空 ClientPlayer 兜底:属性/标记全空,
+    // 对话框照样能构造完整,只是内容为空 —— 对「能否造出对话框」的校验足够。
+    if (Self == nullptr)
+        Self = new ClientPlayer(nullptr);
+
+    int total = 0, failed = 0;
+    foreach (const QString &name, Sanguosha->getSkillNames()) {
+        const Skill *skill = Sanguosha->getSkill(name);
+        if (skill == nullptr || skill->dialogInfo().type.isEmpty())
+            continue;
+        total++;
+        QDialog *dialog = SkillDialogRegistry::dialogFor(skill);
+        if (dialog == nullptr) {
+            fprintf(stderr, "[dialogcheck] FAIL skill='%s' type='%s' -> nullptr\n",
+                qPrintable(skill->objectName()), qPrintable(skill->dialogInfo().type));
+            failed++;
+        } else {
+            fprintf(stdout, "[dialogcheck] ok   skill='%s' type='%s'\n",
+                qPrintable(skill->objectName()), qPrintable(skill->dialogInfo().type));
+        }
+    }
+    fprintf(stdout, "[dialogcheck] %d skills with dialog, %d failed\n", total, failed);
+    return failed == 0 ? 0 : 1;
 }
