@@ -2034,13 +2034,10 @@ class Jiejiu : public TriggerSkill
 public:
     Jiejiu() : TriggerSkill("jiejiu")
     {
+        setDialogInfo("guhuo", "l");
         events << GameStart;
 		view_as_skill = new Jiejiuvs;
         frequency = Compulsory;
-    }
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance(objectName(), true, false);
     }
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &) const
     {

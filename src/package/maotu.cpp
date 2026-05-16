@@ -351,14 +351,10 @@ class MTJieli : public TriggerSkill
 public:
     MTJieli() :TriggerSkill("mtjieli")
     {
+        setDialogInfo("tiansuan", "");
         events << CardFinished << DamageDone << EventPhaseChanging;
         view_as_skill = new MTJieliVS;
         waked_skills = "#mtjieli";
-    }
-
-    QDialog *getDialog() const
-    {
-        return TiansuanDialog::getInstance("mtjieli");
     }
 
     bool triggerable(const ServerPlayer *target) const
@@ -2352,13 +2348,9 @@ class MTZhihe : public TriggerSkill
 public:
     MTZhihe() : TriggerSkill("mtzhihe")
     {
+        setDialogInfo("guhuo", "lr");
         events << CardFinished;
         view_as_skill = new MTZhiheVS;
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("mtzhihe", true, true, true);
     }
 
     int getPriority(TriggerEvent) const
@@ -2572,6 +2564,7 @@ class MTJishi : public TriggerSkill
 public:
     MTJishi() : TriggerSkill("mtjishi")
     {
+        setDialogInfo("tiansuan", "hp,maxhp");
         events << Damage;
         view_as_skill = new MTJishiVS;
         waked_skills = "#mtjishi";
@@ -2580,11 +2573,6 @@ public:
     bool triggerable(const ServerPlayer *target) const
     {
         return target != NULL && target->isAlive();
-    }
-
-    QDialog *getDialog() const
-    {
-        return TiansuanDialog::getInstance("mtjishi", "hp,maxhp");
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const
@@ -2713,6 +2701,7 @@ class MTYitao : public TriggerSkill
 public:
     MTYitao() : TriggerSkill("mtyitao")
     {
+        setDialogInfo("tiansuan", "hp,maxhp");
         events << Damage;
         view_as_skill = new MTYitaoVS;
     }
@@ -2720,11 +2709,6 @@ public:
     bool triggerable(const ServerPlayer *target) const
     {
         return target != NULL && target->isAlive();
-    }
-
-    QDialog *getDialog() const
-    {
-        return TiansuanDialog::getInstance("mtyitao", "hp,maxhp");
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *, QVariant &data) const

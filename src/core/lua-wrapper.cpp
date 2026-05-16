@@ -1,8 +1,5 @@
 #include "lua-wrapper.h"
 #include "util.h"
-#include "wind.h"
-#include "mobile.h"
-#include "ol.h"
 
 LuaTriggerSkill::LuaTriggerSkill(const QString &name, Frequency frequency, const QString &limit_mark,
 	bool change_skill, bool limited_skill, bool hide_skill, bool shiming_skill, const QString &waked_skills)
@@ -23,19 +20,6 @@ int LuaTriggerSkill::getPriority(TriggerEvent triggerEvent) const
     if (priority_table.keys().contains(triggerEvent))
         return priority_table[triggerEvent];
     return priority;
-}
-
-QDialog *LuaTriggerSkill::getDialog() const
-{
-    if (guhuo_type != "") {
-        return GuhuoDialog::getInstance(objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
-            !guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"), guhuo_type.contains("u"));
-    } else if (juguan_type != "") {
-        return JuguanDialog::getInstance(objectName(), juguan_type);
-    } else if (tiansuan_type != "") {
-        return TiansuanDialog::getInstance(objectName(), tiansuan_type);
-    }
-    return nullptr;
 }
 
 LuaProhibitSkill::LuaProhibitSkill(const QString &name, Frequency frequency)
@@ -60,19 +44,6 @@ LuaViewAsSkill::LuaViewAsSkill(const QString &name, const QString &response_patt
     this->expand_pile = expand_pile;
     this->limit_mark = limit_mark;
     this->frequency = frequency;
-}
-
-QDialog *LuaViewAsSkill::getDialog() const
-{
-    if (guhuo_type != "") {
-        return GuhuoDialog::getInstance(objectName(), guhuo_type.contains("l"), guhuo_type.contains("r"),
-			!guhuo_type.startsWith("!"), guhuo_type.contains("s"), guhuo_type.contains("d"), guhuo_type.contains("u"));
-    } else if (juguan_type != "") {
-        return JuguanDialog::getInstance(objectName(), juguan_type);
-    } else if (tiansuan_type != "") {
-        return TiansuanDialog::getInstance(objectName(), tiansuan_type);
-    }
-    return nullptr;
 }
 
 LuaFilterSkill::LuaFilterSkill(const QString &name, Frequency frequency)

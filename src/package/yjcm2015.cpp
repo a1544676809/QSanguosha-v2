@@ -844,13 +844,9 @@ class Zhenshan : public TriggerSkill
 public:
     Zhenshan() : TriggerSkill("zhenshan")
     {
+        setDialogInfo("guhuo", "l");
         view_as_skill = new ZhenshanVS;
         events << CardAsked;
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("zhenshan", true, false);
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1540,13 +1536,9 @@ class Huomo : public TriggerSkill
 public:
     Huomo() : TriggerSkill("huomo")
     {
+        setDialogInfo("huomo", "");
         view_as_skill = new HuomoVS;
         events << EventPhaseChanging;
-    }
-
-    QDialog *getDialog() const
-    {
-        return HuomoDialog::getInstance();
     }
 
     bool triggerable(const ServerPlayer *target) const

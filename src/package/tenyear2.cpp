@@ -2257,13 +2257,9 @@ class Pingjian : public TriggerSkill
 public:
 	Pingjian(): TriggerSkill("pingjian")
 	{
+		setDialogInfo("pingjian", "");
 		events << Damaged << EventPhaseStart;
 		view_as_skill = new PingjianVS;
-	}
-
-	QDialog*getDialog() const
-	{
-		return PingjianDialog::getInstance();
 	}
 
 	void getpingjianskill(ServerPlayer*source,const QString&str,const QString&strr,TriggerEvent event,QVariant&data) const
@@ -3278,11 +3274,7 @@ class TenyearGue : public ZeroCardViewAsSkill
 public:
 	TenyearGue(): ZeroCardViewAsSkill("tenyeargue")
 	{
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance("tenyeargue",true,false);
+		setDialogInfo("guhuo", "l");
 	}
 
 	bool isEnabledAtPlay(const Player*player) const
@@ -3642,6 +3634,7 @@ class TenyearQuanjian : public TriggerSkill
 public:
 	TenyearQuanjian(): TriggerSkill("tenyearquanjian")
 	{
+		setDialogInfo("tiansuan", "damage,card");
 		events << DamageInflicted;
 		view_as_skill = new TenyearQuanjianVS;
 		waked_skills = "#tenyearquanjian-limit";
@@ -3650,11 +3643,6 @@ public:
 	bool triggerable(const ServerPlayer*target) const
 	{
 		return target != nullptr&& target->isAlive()&& target->getMark("&tenyearquanjian_debuff-Clear")> 0;
-	}
-
-	QDialog*getDialog() const
-	{
-		return TiansuanDialog::getInstance("tenyearquanjian","damage,card");
 	}
 
 	bool trigger(TriggerEvent,Room*room,ServerPlayer*player,QVariant&data) const
@@ -5855,6 +5843,7 @@ class Dunshi : public TriggerSkill
 public:
 	Dunshi(): TriggerSkill("dunshi")
 	{
+		setDialogInfo("guhuo", "l");
 		events << DamageCaused;
 		view_as_skill = new DunshiVS;
 	}
@@ -5862,11 +5851,6 @@ public:
 	bool triggerable(const ServerPlayer*target) const
 	{
 		return target != nullptr;
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance("dunshi",true,false);
 	}
 
 	QStringList getSkills(ServerPlayer*player) const
@@ -8867,6 +8851,7 @@ class Fuping : public TriggerSkill
 public:
 	Fuping(): TriggerSkill("fuping")
 	{
+		setDialogInfo("guhuo", "lrsdu");
 		events << CardFinished << EventAcquireSkill << EventLoseSkill << ThrowEquipArea << CardUsed;
 		view_as_skill = new FupingVS;
 	}
@@ -8874,11 +8859,6 @@ public:
 	bool triggerable(const ServerPlayer*target) const
 	{
 		return target&& target->isAlive();
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(),true,true,true,true,true,true);
 	}
 
 	bool trigger(TriggerEvent event,Room*room,ServerPlayer*player,QVariant&data) const
@@ -13117,11 +13097,7 @@ public:
 	Jiusi(): ZeroCardViewAsSkill("jiusi")
 	{
         response_or_use = true;
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance("jiusi",true,false);
+        setDialogInfo("guhuo", "l");
 	}
 
 	bool isEnabledAtResponse(const Player*player,const QString&pattern) const
@@ -14648,16 +14624,12 @@ class SpMouzhu : public ZeroCardViewAsSkill
 public:
 	SpMouzhu(): ZeroCardViewAsSkill("spmouzhu")
 	{
+		setDialogInfo("tiansuan", "distance,hp");
 	}
 
 	const Card*viewAs() const
 	{
 		return new SpMouzhuCard;
-	}
-
-	QDialog*getDialog() const
-	{
-		return TiansuanDialog::getInstance("spmouzhu","distance,hp");
 	}
 
 	bool isEnabledAtPlay(const Player*player) const
@@ -17710,12 +17682,6 @@ public:
 		view_as_skill = new HeqiaVS;
 	}
 
-	/*QDialog*getDialog() const
-	{
-		//if(Sanguosha->getCurrentCardUsePattern()== "@@heqia1")return nullptr;
-		return GuhuoDialog::getInstance("heqia",true,false,false);
-	}*/
-
 	bool onPhaseChange(ServerPlayer*player,Room*room) const
 	{
 		if(player->getPhase()!= Player::Play)return false;
@@ -17812,6 +17778,7 @@ class JingongSkill : public TriggerSkill
 public:
 	JingongSkill(const QString&name): TriggerSkill(name),name(name)
 	{
+		setDialogInfo("guhuo", "rd");
 		events << EventPhaseStart << EventAcquireSkill << PreCardUsed;
 		view_as_skill = new JingongViewAsSkill(name);
 	}
@@ -17821,11 +17788,6 @@ public:
 		if(event==PreCardUsed)
 			return 5;
 		return TriggerSkill::getPriority(event);
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(name,false,true,true,false,true);
 	}
 
 	bool triggerable(const ServerPlayer*target) const
@@ -20477,14 +20439,10 @@ class TenyearHuace : public TriggerSkill
 public:
 	TenyearHuace(): TriggerSkill("tenyearhuace")
 	{
+		setDialogInfo("guhuo", "r");
 		events << RoundStart << PreCardUsed;
 		view_as_skill = new TenyearHuaceVS;
 		global = true;
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance("tenyearhuace",false);
 	}
 
 	bool trigger(TriggerEvent event,Room*room,ServerPlayer*player,QVariant&data) const
@@ -22561,11 +22519,7 @@ class Fengyan : public ZeroCardViewAsSkill
 public:
 	Fengyan(): ZeroCardViewAsSkill("fengyan")
 	{
-	}
-
-	QDialog*getDialog() const
-	{
-		return TiansuanDialog::getInstance("fengyan","hp,hand");
+		setDialogInfo("tiansuan", "hp,hand");
 	}
 
 	bool isEnabledAtPlay(const Player*player) const
@@ -23463,13 +23417,9 @@ class Miaoxian : public TriggerSkill
 public:
 	Miaoxian(): TriggerSkill("miaoxian")
 	{
+		setDialogInfo("guhuo", "r");
 		events << CardUsed << CardResponded;
 		view_as_skill = new MiaoxianVS;
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance("miaoxian",false);
 	}
 
 	bool trigger(TriggerEvent event,Room*room,ServerPlayer*player,QVariant&data) const
@@ -26156,12 +26106,8 @@ class Fengying : public PhaseChangeSkill
 public:
 	Fengying(): PhaseChangeSkill("fengying")
 	{
+		setDialogInfo("guhuo", "lru");
 		view_as_skill = new FengyingVS;
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(),true,true,true,false,false,true);
 	}
 
 	bool triggerable(const ServerPlayer*target) const
@@ -28950,13 +28896,9 @@ class Fuhui : public TriggerSkill
 public:
 	Fuhui(): TriggerSkill("fuhui")
 	{
+		setDialogInfo("guhuo", "lr");
 		events << CardUsed;
 		view_as_skill = new Fuhuivs;
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(),true,true);
 	}
 
 	bool trigger(TriggerEvent triggerEvent,Room*,ServerPlayer*player,QVariant&data) const
@@ -32209,10 +32151,7 @@ class Zangmao : public ViewAsSkill
 public:
 	Zangmao() : ViewAsSkill("zangmao")
 	{
-	}
-	QDialog*getDialog() const
-	{
-		return TiansuanDialog::getInstance(objectName(),"1,2,3");
+		setDialogInfo("tiansuan", "1,2,3");
 	}
 	bool viewFilter(const QList<const Card*>&cards,const Card*card) const
 	{

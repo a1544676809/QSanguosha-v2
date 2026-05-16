@@ -1211,13 +1211,9 @@ class MobileZhiMiewu : public TriggerSkill
 public:
     MobileZhiMiewu() : TriggerSkill("mobilezhimiewu")
     {
+        setDialogInfo("guhuo", "lrd");
         events << CardFinished << CardResponded;
         view_as_skill = new MobileZhiMiewuVS;
-    }
-
-    QDialog*getDialog() const
-    {
-        return GuhuoDialog::getInstance("mobilezhimiewu", true, true, true, false, true);
     }
 
     int getPriority(TriggerEvent) const

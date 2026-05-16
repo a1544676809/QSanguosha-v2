@@ -337,6 +337,7 @@ class Weidi : public GameStartSkill
 public:
     Weidi() : GameStartSkill("weidi")
     {
+        setDialogInfo("weidi", "");
         frequency = Compulsory;
         view_as_skill = new WeidiViewAsSkill;
     }
@@ -344,11 +345,6 @@ public:
     void onGameStart(ServerPlayer *) const
     {
         return;
-    }
-
-    QDialog *getDialog() const
-    {
-        return WeidiDialog::getInstance();
     }
 };
 
@@ -1857,7 +1853,7 @@ class Zhanyi : public OneCardViewAsSkill
 public:
     Zhanyi() : OneCardViewAsSkill("zhanyi")
     {
-
+        setDialogInfo("guhuo", "l");
     }
 
     bool isResponseOrUse() const
@@ -1886,11 +1882,6 @@ public:
             if (ch.isUpper() || ch.isDigit()) return false; // This is an extremely dirty hack!! For we need to prevent patterns like 'BasicCard'
         }
         return !(pattern == "nullification");
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("zhanyi", true, false);
     }
 
     bool viewFilter(const Card *to_select) const

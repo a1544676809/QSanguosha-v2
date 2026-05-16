@@ -1228,6 +1228,7 @@ class Guhuo : public OneCardViewAsSkill
 public:
     Guhuo() : OneCardViewAsSkill("guhuo")
     {
+        setDialogInfo("guhuo", "lr");
         filter_pattern = ".|.|.|hand";
         response_or_use = true;
     }
@@ -1274,11 +1275,6 @@ public:
             return card;
         }
 		return nullptr;
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("guhuo");
     }
 
     int getEffectIndex(const ServerPlayer *, const Card *card) const
@@ -1856,6 +1852,7 @@ class NosGuhuo : public OneCardViewAsSkill
 public:
     NosGuhuo() : OneCardViewAsSkill("nosguhuo")
     {
+        setDialogInfo("guhuo", "lr");
         filter_pattern = ".|.|.|hand";
         response_or_use = true;
     }
@@ -1899,11 +1896,6 @@ public:
             return card;
         }
 		return nullptr;
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("nosguhuo");
     }
 
     int getEffectIndex(const ServerPlayer *, const Card *card) const

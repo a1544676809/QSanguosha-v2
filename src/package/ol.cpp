@@ -1622,6 +1622,7 @@ class Youlong : public ZeroCardViewAsSkill
 public:
 	Youlong() : ZeroCardViewAsSkill("youlong")
 	{
+		setDialogInfo("youlong", "");
 		change_skill = true;
 	}
 
@@ -1694,11 +1695,6 @@ public:
 			return card;
 		}
 		return nullptr;
-	}
-
-	QDialog*getDialog() const
-	{
-		return YoulongDialog::getInstance("youlong");
 	}
 };
 
@@ -1946,6 +1942,7 @@ class Jinzhi : public ViewAsSkill
 public:
 	Jinzhi(const QString &skill_name) : ViewAsSkill(skill_name), skill_name(skill_name)
 	{
+		setDialogInfo("guhuo", "l");
 	}
 
 	bool isEnabledAtPlay(const Player*player) const
@@ -2023,11 +2020,6 @@ public:
 			return card;
 		}
 		return nullptr;
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(skill_name, true, false);
 	}
 
 private:
@@ -10964,6 +10956,7 @@ class Shefu : public TriggerSkill
 public:
 	Shefu() : TriggerSkill("shefu")
 	{
+		setDialogInfo("shefu", "");
 		events << CardUsed << EventPhaseStart;
 		view_as_skill = new ShefuViewAsSkill;
 	}
@@ -11010,11 +11003,6 @@ public:
 			room->askForUseCard(player, "@@shefu", "@shefu-prompt", -1, Card::MethodNone);
 		}
 		return false;
-	}
-
-	QDialog*getDialog() const
-	{
-		return ShefuDialog::getInstance(objectName());
 	}
 
 	int getEffectIndex(const ServerPlayer*, const Card*) const
@@ -12027,6 +12015,7 @@ class Juguan : public TriggerSkill
 public:
 	Juguan() : TriggerSkill("juguan")
 	{
+		setDialogInfo("juguan", "slash,duel");
 		events << DamageDone << EventPhaseChanging << DrawNCards;
 		view_as_skill = new JuguanVS;
 	}
@@ -12034,11 +12023,6 @@ public:
 	bool triggerable(const ServerPlayer*target) const
 	{
 		return target != nullptr;
-	}
-
-	QDialog*getDialog() const
-	{
-		return JuguanDialog::getInstance(objectName(), "slash,duel");
 	}
 
 	bool trigger(TriggerEvent event, Room*room, ServerPlayer*player, QVariant &data) const
@@ -21486,12 +21470,9 @@ class Leiluan : public TriggerSkill
 public:
 	Leiluan() : TriggerSkill("leiluan")
 	{
+		setDialogInfo("guhuo", "l");
 		events << RoundEnd << PreCardUsed << CardsMoveOneTime;
 		view_as_skill = new LeiluanVs;
-	}
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, false);
 	}
 	bool triggerable(const ServerPlayer*target) const
 	{
@@ -23835,12 +23816,9 @@ class Jueya : public TriggerSkill
 public:
 	Jueya() : TriggerSkill("jueya")
 	{
+		setDialogInfo("guhuo", "l");
 		events << PreCardUsed;
 		view_as_skill = new Jueyavs;
-	}
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, false);
 	}
 	bool triggerable(const ServerPlayer*target) const
 	{
@@ -25238,12 +25216,9 @@ class Lucun : public TriggerSkill
 public:
 	Lucun() : TriggerSkill("lucun")
 	{
+		setDialogInfo("guhuo", "lr");
 		events << EventPhaseChanging << CardFinished;
 		view_as_skill = new LucunVs;
-	}
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, true);
 	}
 	bool triggerable(const ServerPlayer*target) const
 	{
@@ -27861,6 +27836,7 @@ class Huanpei : public ZeroCardViewAsSkill
 public:
 	Huanpei() : ZeroCardViewAsSkill("huanpei")
 	{
+		setDialogInfo("guhuo", "l");
 	}
 
 	const Card*viewAs() const
@@ -27901,11 +27877,6 @@ public:
 				return true;
 		}
 		return false;
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, false);
 	}
 };
 
@@ -28069,6 +28040,7 @@ class Fuzhai : public TriggerSkill
 public:
 	Fuzhai() : TriggerSkill("fuzhai")
 	{
+		setDialogInfo("juguan", "collateral,ex_nihilo");
 		view_as_skill = new Fuzhaivs;
 		waked_skills = "#FuzhaiBf";
 		events << HpChanged << MaxHpChanged << CardsMoveOneTime;
@@ -28077,10 +28049,6 @@ public:
 	int getEffectIndex(const ServerPlayer*, const Card*) const
 	{
 		return qrand()%3+1;
-	}
-	QDialog*getDialog() const
-	{
-		return JuguanDialog::getInstance(objectName(), "collateral,ex_nihilo");
 	}
 	bool trigger(TriggerEvent, Room*room, ServerPlayer*player, QVariant &) const
 	{
@@ -28580,12 +28548,9 @@ class OLJinjin : public TriggerSkill
 public:
 	OLJinjin() : TriggerSkill("oljinjin")
 	{
+		setDialogInfo("guhuo", "r");
 		events << CardsMoveOneTime << EventPhaseChanging << DamageDone;
 		view_as_skill = new OLJinjinvs;
-	}
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), false, true);
 	}
 	bool triggerable(const ServerPlayer*target) const
 	{

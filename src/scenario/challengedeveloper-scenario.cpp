@@ -376,6 +376,7 @@ class DevLvedongVs : public ZeroCardViewAsSkill
 public:
     DevLvedongVs() : ZeroCardViewAsSkill("dev_lvedong")
     {
+        setDialogInfo("guhuo", "l");
     }
 
     bool isEnabledAtPlay(const Player *player) const
@@ -415,11 +416,6 @@ public:
             return card;
         }
 		return nullptr;
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("dev_lvedong", true, false);
     }
 };
 
@@ -2969,6 +2965,7 @@ class DevTumou : public TriggerSkill
 public:
     DevTumou() : TriggerSkill("dev_tumou")
     {
+        setDialogInfo("guhuo", "r");
         events << CardUsed << EventPhaseChanging << Damage;
         view_as_skill = new DevTumouVS;
     }
@@ -2976,11 +2973,6 @@ public:
     bool triggerable(const ServerPlayer *target) const
     {
         return target && target->isAlive();
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("dev_tumou", false, true);
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const

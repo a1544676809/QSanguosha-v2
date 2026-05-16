@@ -36,6 +36,7 @@
 #include "crashhandler.h"
 #include "graphicspixmaphoveritem.h"
 #include "heroskincontainer.h"
+#include "skilldialogregistry.h"
 
 #include "ui-utils.h"
 
@@ -2577,7 +2578,7 @@ void RoomScene::addSkillButton(const Skill*skill)
 			connect(btn,SIGNAL(skill_deactivated()),this,SLOT(onSkillDeactivated()));
 		}
 
-		QDialog*dialog = skill->getDialog();
+		QDialog*dialog = SkillDialogRegistry::dialogFor(skill);
 		if(dialog){
 			dialog->setParent(main_window,Qt::Dialog);
 			connect(btn,SIGNAL(skill_activated()),dialog,SLOT(popup()));
@@ -2962,7 +2963,7 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 			CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
 			if(newStatus==Client::Playing){
 				reason = CardUseStruct::CARD_USE_REASON_PLAY;
-				QDialog*dialog = button->getSkill()->getDialog();
+				QDialog*dialog = SkillDialogRegistry::dialogFor(button->getSkill());
 				if(dialog&&dialog->parent()!=main_window){
 					dialog->setParent(main_window,Qt::Dialog);
 					connect(button,SIGNAL(skill_activated()),dialog,SLOT(popup()));
@@ -3041,7 +3042,7 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 					if(button->getViewAsSkill()!=skill) continue;
 					if(skill->isAvailable(Self,reason,pattern)){
 						button->click();
-						QDialog*dialog = button->getSkill()->getDialog();
+						QDialog*dialog = SkillDialogRegistry::dialogFor(button->getSkill());
 						if(dialog&&dialog->parent()!=main_window){
 							dialog->setParent(main_window,Qt::Dialog);
 							connect(button,SIGNAL(skill_activated()),dialog,SLOT(popup()));
@@ -3264,7 +3265,7 @@ void RoomScene::onSkillActivated()
 				}
 			}
 			useSelectedCard();
-		} else if(skill->inherits("OneCardViewAsSkill")&&Config.EnableIntellectualSelection&&!skill->getDialog())
+		} else if(skill->inherits("OneCardViewAsSkill")&&Config.EnableIntellectualSelection&&!SkillDialogRegistry::dialogFor(skill))
 			dashboard->selectOnlyCard(ClientInstance->getStatus()==Client::Playing);
 	}
 }

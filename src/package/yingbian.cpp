@@ -191,13 +191,9 @@ class WuxinghelingshanSkill : public WeaponSkill
 public:
     WuxinghelingshanSkill() : WeaponSkill("wuxinghelingshan")
     {
+        setDialogInfo("guhuo", "l");
         events << ChangeSlash;
         view_as_skill = new WuxinghelingshanVSSkill;
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("wuxinghelingshan", true, false);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

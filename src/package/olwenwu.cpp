@@ -914,17 +914,13 @@ class Caozhao : public OneCardViewAsSkill
 public:
 	Caozhao() : OneCardViewAsSkill("caozhao")
 	{
+		setDialogInfo("caozhao", "");
 		filter_pattern = ".|.|.|hand";
 	}
 
 	bool isEnabledAtPlay(const Player *player) const
 	{
 		return !player->hasUsed("CaozhaoCard");
-	}
-
-	QDialog *getDialog() const
-	{
-		return CaozhaoDialog::getInstance("caozhao");
 	}
 
 	const Card *viewAs(const Card *originalcard) const
@@ -3399,11 +3395,7 @@ class JinBingxin : public ZeroCardViewAsSkill
 public:
 	JinBingxin() : ZeroCardViewAsSkill("jinbingxin")
 	{
-	}
-
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance("jinbingxin", true, false);
+		setDialogInfo("guhuo", "l");
 	}
 
 	bool isEnabledAtPlay(const Player *player) const

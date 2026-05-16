@@ -1083,6 +1083,7 @@ class Huashen : public GameStartSkill
 public:
     Huashen() : GameStartSkill("huashen")
     {
+        setDialogInfo("huashen", "");
     }
 
     static void playAudioEffect(ServerPlayer *zuoci, const QString &skill_name)
@@ -1253,16 +1254,6 @@ public:
         zuoci->getRoom()->sendCompulsoryTriggerLog(zuoci, objectName());
         AcquireGenerals(zuoci, 2);
         SelectSkill(zuoci);
-    }
-
-    QDialog *getDialog() const
-    {
-        static HuashenDialog *dialog;
-
-        if (dialog == nullptr)
-            dialog = new HuashenDialog;
-
-        return dialog;
     }
 };
 

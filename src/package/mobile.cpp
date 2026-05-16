@@ -936,13 +936,9 @@ class CsTaoluan : public TriggerSkill
 public:
 	CsTaoluan() : TriggerSkill("cstaoluan")
 	{
+		setDialogInfo("guhuo", "lr");
 		events << PreCardUsed;
 		view_as_skill = new CsTaoluanVs;
-	}
-
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, true);
 	}
 
 	bool triggerable(const ServerPlayer *target) const
@@ -2858,13 +2854,10 @@ class Weizhuang : public TriggerSkill
 public:
 	Weizhuang() : TriggerSkill("weizhuang&")
 	{
+		setDialogInfo("juguan", "slash,jink,peach,analeptic");
 		events << CardFinished << EventPhaseStart << TargetSpecified
 		<< EventForDiy << DrawNCards << ConfirmDamage << HpRecover;
 		view_as_skill = new Weizhuangvs;
-	}
-	QDialog *getDialog() const
-	{
-		return JuguanDialog::getInstance(objectName(), "slash,jink,peach,analeptic");
 	}
 	int getEffectIndex(const ServerPlayer *, const Card *) const
 	{
@@ -8631,6 +8624,7 @@ class Tiansuan : public TriggerSkill
 public:
 	Tiansuan() : TriggerSkill("tiansuan")
 	{
+		setDialogInfo("tiansuan", "0,1,2,3,4");
 		events << Death << EventPhaseStart;
 		view_as_skill = new TiansuanVS;
 	}
@@ -8653,11 +8647,6 @@ public:
 		}
 		if (!limit)
 			room->removePlayerCardLimitation(player, "use", "Peach,Analeptic");
-	}
-
-	QDialog *getDialog() const
-	{
-		return TiansuanDialog::getInstance(objectName(),"0,1,2,3,4");
 	}
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -10502,13 +10491,9 @@ class Yizan : public TriggerSkill
 public:
 	Yizan() : TriggerSkill("yizan")
 	{
+		setDialogInfo("guhuo", "l");
 		events << PreCardResponded << PreCardUsed;
 		view_as_skill = new YizanVS;
-	}
-
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, false);
 	}
 
 	int getPriority(TriggerEvent) const
@@ -11700,6 +11685,7 @@ class SecondZhanyi : public TriggerSkill
 public:
 	SecondZhanyi() : TriggerSkill("secondzhanyi")
 	{
+		setDialogInfo("guhuo", "l");
 		events << PreHpRecover << ConfirmDamage << PreCardUsed << EventPhaseChanging
 			<< PreCardResponded << TrickCardCanceling << TargetSpecified;
 		view_as_skill = new SecondZhanyiVS;
@@ -11708,11 +11694,6 @@ public:
 	bool triggerable(const ServerPlayer *target) const
 	{
 		return target != nullptr;
-	}
-
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance("secondzhanyi", true, false);
 	}
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -12696,11 +12677,7 @@ class jiaohua : public ZeroCardViewAsSkill
 public:
 	jiaohua() : ZeroCardViewAsSkill("jiaohua")
 	{
-	}
-
-	QDialog *getDialog() const
-	{
-		return TiansuanDialog::getInstance("jiaohua", "basic,trick,equip");
+		setDialogInfo("tiansuan", "basic,trick,equip");
 	}
 
 	bool isEnabledAtPlay(const Player *player) const
@@ -19324,12 +19301,9 @@ class Daozhuan : public TriggerSkill
 public:
 	Daozhuan() : TriggerSkill("daozhuan")
 	{
+		setDialogInfo("guhuo", "l");
 		events << PreCardUsed;
 		view_as_skill = new DaozhuanVs;
-	}
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, false);
 	}
 
 	bool triggerable(const ServerPlayer *target) const

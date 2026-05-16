@@ -3288,12 +3288,8 @@ class YHYuren : public OneCardViewAsSkill
 public:
 	YHYuren() : OneCardViewAsSkill("yhyuren")
 	{
+		setDialogInfo("guhuo", "l");
 		response_or_use = true;
-	}
-
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance("yhyuren", true, false);
 	}
 
 	bool isEnabledAtPlay(const Player *) const
