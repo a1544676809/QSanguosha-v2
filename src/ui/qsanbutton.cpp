@@ -3,6 +3,7 @@
 //#include "skin-bank.h"
 #include "engine.h"
 #include "roomscene.h"
+#include "settings.h"
 
 QSanButton::QSanButton(QGraphicsItem *parent) : QGraphicsObject(parent)
 {
@@ -530,6 +531,40 @@ QSanInvokeSkillButton *QSanInvokeSkillDock::getSkillButtonByName(const QString &
 
 // ============================ QSanTextButton ============================
 
+// 把文字画成「描边 + 竖向渐变填充」的金属字 —— 还原原素材里烤进 PNG 的金属浮雕效果。
+// 用 QPainterPath 矢量绘制,经 QGraphicsScene 缩放后依旧清晰。
+static void paintMetalText(QPainter *painter, const QRectF &rect, const QFont &font,
+                           const QString &text, const QGradientStops &fillStops,
+                           const QColor &outline, qreal outlineWidth)
+{
+    QPainterPath path;
+    path.addText(0, 0, font, text);
+    QRectF pb = path.boundingRect();
+    if (pb.isEmpty())
+        return;
+    // 把字形包围盒精确居中到按钮矩形。
+    path.translate(rect.center().x() - pb.center().x(),
+                   rect.center().y() - pb.center().y());
+    pb = path.boundingRect();
+
+    QLinearGradient grad(pb.left(), pb.top(), pb.left(), pb.bottom());
+    grad.setStops(fillStops);
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    if (outlineWidth > 0.0) {
+        // 描边宽度取 2 倍:一半被填充盖住、一半露在字形外,得到干净的描边。
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(outline, outlineWidth * 2.0,
+                             Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter->drawPath(path);
+    }
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(grad);
+    painter->drawPath(path);
+    painter->restore();
+}
+
 QSanTextButton::QSanTextButton(const QString &label, Theme theme, QGraphicsItem *parent)
     : QSanButton(parent), _m_label(label), _m_theme(theme)
 {
@@ -539,9 +574,12 @@ QSanTextButton::QSanTextButton(const QString &label, Theme theme, QGraphicsItem 
 
 QFont QSanTextButton::_labelFont() const
 {
-    QFont f("Microsoft YaHei");
-    f.setBold(true);
-    f.setPixelSize(_m_theme == RoundOrange ? 12 : 13);
+    // 隶书 —— 复用游戏启动时注册的字体族。font/simli.ttf 注册后的族名是中文「隶书」,
+    // 不是「SimLi」,直接写族名匹配不上;Config.TinyFont 的 family 已由 Settings::init()
+    // 设成该注册族,取之最稳妥。
+    QFont f = Config.TinyFont;
+    f.setPixelSize(_m_theme == RoundOrange ? 13 : 18);
+    f.setStyleStrategy(QFont::PreferAntialias);
     return f;
 }
 
@@ -549,10 +587,10 @@ QSize QSanTextButton::_computeSize() const
 {
     if (_m_theme == RoundOrange)
         return QSize(31, 31);   // 圆形按钮;实际尺寸调用方会用 setRect 覆盖
-    // DarkPlate:宽 = 文字宽 + 左右各 12px 内边距;高固定 26px。
+    // DarkPlate:宽 = 文字宽 + 左右各 11px(含 3px 边框);高固定 26px(贴原素材)。
     QFontMetrics fm(_labelFont());
-    int w = fm.horizontalAdvance(_m_label) + 2 * 12;
-    return QSize(w, 26);
+    int w = fm.horizontalAdvance(_m_label) + 2 * 11;
+    return QSize(qMax(w, 40), 26);
 }
 
 void QSanTextButton::setSize(QSize size)
@@ -579,40 +617,89 @@ void QSanTextButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, 
 {
     int s = (int)_m_state;   // 0=up 1=hover 2=down 3=disabled
     painter->setRenderHint(QPainter::Antialiasing, true);
+    painter->setRenderHint(QPainter::TextAntialiasing, true);
     QRectF r = boundingRect();
-    QRectF rr = r.adjusted(0.5, 0.5, -0.5, -0.5);   // 描边内缩半像素,避免被裁
+    if (r.isEmpty())
+        return;
 
-    if (_m_theme == DarkPlate) {
-        static const QColor fill[4]   = { QColor("#3a3327"), QColor("#4a4133"),
-                                          QColor("#2a251c"), QColor("#353128") };
-        static const QColor border[4] = { QColor("#8a7d5a"), QColor("#c2a866"),
-                                          QColor("#6a5f44"), QColor("#555049") };
-        static const QColor textc[4]  = { QColor("#d8cba8"), QColor("#ffe9b0"),
-                                          QColor("#c8b98a"), QColor("#7a736a") };
-        painter->setPen(QPen(border[s], 1));
-        painter->setBrush(fill[s]);
-        painter->drawRoundedRect(rr, 4, 4);
-        painter->setPen(textc[s]);
-        painter->setFont(_labelFont());
-        painter->drawText(r, Qt::AlignCenter, _m_label);
-    } else {   // RoundOrange
-        static const QColor inner[4]  = { QColor("#ffc04d"), QColor("#ffce6e"),
-                                          QColor("#d99a3c"), QColor("#9b8d6f") };
-        static const QColor outer[4]  = { QColor("#d2691e"), QColor("#e67a22"),
-                                          QColor("#a8500f"), QColor("#6b5d45") };
-        static const QColor border[4] = { QColor("#7a3d10"), QColor("#7a3d10"),
-                                          QColor("#5c2d0c"), QColor("#4a4030") };
-        static const QColor textc[4]  = { QColor("#fff3d0"), QColor("#fff8e0"),
-                                          QColor("#ecdab0"), QColor("#b0a890") };
-        QRadialGradient g(rr.center(), rr.width() / 2.0);
-        g.setColorAt(0.0, inner[s]);
-        g.setColorAt(1.0, outer[s]);
-        painter->setPen(QPen(border[s], 1));
+    if (_m_theme == RoundOrange) {
+        // 橙色球体 —— 暗色外环 + 立体光照的橙色球面 + 暗红隶书字。
+        // 颜色取自 image/system/button/platter/trust/*.png 逐像素采样。
+        static const QColor cen[4] = { QColor("#f0a24a"), QColor("#ffb058"),
+                                       QColor("#d68f3e"), QColor("#a4937a") };
+        static const QColor mid[4] = { QColor("#c5763a"), QColor("#d4843f"),
+                                       QColor("#aa6030"), QColor("#80735b") };
+        static const QColor rim[4] = { QColor("#341a08"), QColor("#3a1e0b"),
+                                       QColor("#260f04"), QColor("#2c261f") };
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(rim[s]);                      // 暗色外环
+        painter->drawEllipse(r);
+        QRectF orb = r.adjusted(1.6, 1.6, -1.6, -1.6);  // 球面,焦点偏上模拟高光
+        QRadialGradient g(orb.center().x(), orb.center().y() - orb.height() * 0.16,
+                          orb.width() * 0.62);
+        g.setColorAt(0.0, cen[s]);
+        g.setColorAt(0.6, mid[s]);
+        g.setColorAt(1.0, mid[s].darker(155));
         painter->setBrush(g);
-        painter->drawEllipse(rr);
-        painter->setPen(textc[s]);
-        painter->setFont(_labelFont());
-        painter->drawText(r, Qt::AlignCenter, _m_label);
+        painter->drawEllipse(orb);
+        QGradientStops red;                             // 暗红文字
+        if (s == 3)
+            red << QGradientStop(0.0, QColor("#6b5a44")) << QGradientStop(1.0, QColor("#4a3f30"));
+        else
+            red << QGradientStop(0.0, QColor("#a83612")) << QGradientStop(1.0, QColor("#741d00"));
+        paintMetalText(painter, r, _labelFont(), _m_label, red,
+                       QColor(36, 12, 0, 200), 0.8);
+        return;
     }
+
+    // DarkPlate / DarkPlateRed —— 3 层边框(暗 / 亮 / 暗)+ 棕色竖向渐变填充。
+    // 颜色取自 image/system/button/handcard/*/normal.png 逐像素采样。
+    static const QColor o0[4] = { QColor("#0b0807"), QColor("#0d0a08"),
+                                  QColor("#070504"), QColor("#0a0807") };  // 外暗框
+    static const QColor o1[4] = { QColor("#6e6256"), QColor("#7d7062"),
+                                  QColor("#52483f"), QColor("#4a443c") };  // 亮边
+    static const QColor o2[4] = { QColor("#161009"), QColor("#1b140c"),
+                                  QColor("#100b07"), QColor("#13100b") };  // 内暗框
+    static const QColor ftop[4] = { QColor("#5a3c2b"), QColor("#6a4833"),
+                                    QColor("#3f2a1f"), QColor("#3a2c23") };  // 填充顶
+    static const QColor fmid[4] = { QColor("#41291f"), QColor("#4e3326"),
+                                    QColor("#2e1d16"), QColor("#2c211a") };  // 填充中
+    static const QColor fbot[4] = { QColor("#321f18"), QColor("#3c2820"),
+                                    QColor("#241710"), QColor("#241b15") };  // 填充底
+
+    const qreal rad = 6.0;
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(o0[s]);
+    painter->drawRoundedRect(r, rad, rad);
+    painter->setBrush(o1[s]);
+    painter->drawRoundedRect(r.adjusted(1, 1, -1, -1), rad - 1, rad - 1);
+    painter->setBrush(o2[s]);
+    painter->drawRoundedRect(r.adjusted(2, 2, -2, -2), rad - 2, rad - 2);
+    QRectF fillR = r.adjusted(3, 3, -3, -3);
+    QLinearGradient fg(fillR.left(), fillR.top(), fillR.left(), fillR.bottom());
+    fg.setColorAt(0.0, ftop[s]);
+    fg.setColorAt(0.5, fmid[s]);
+    fg.setColorAt(1.0, fbot[s]);
+    painter->setBrush(fg);
+    painter->drawRoundedRect(fillR, rad - 3, rad - 3);
+
+    // 金属字:DarkPlate 金色、DarkPlateRed 红色、禁用态灰色。竖向渐变取自原素材采样。
+    QGradientStops stops;
+    if (s == 3) {
+        stops << QGradientStop(0.0, QColor("#dedede")) << QGradientStop(1.0, QColor("#8a8378"));
+    } else if (_m_theme == DarkPlateRed) {
+        stops << QGradientStop(0.0, QColor("#ffffff"))
+              << QGradientStop(0.34, QColor("#ffe2e2"))
+              << QGradientStop(0.62, QColor("#ffbdbd"))
+              << QGradientStop(1.0, QColor("#ff7979"));
+    } else {
+        stops << QGradientStop(0.0, QColor("#f7f5f4"))
+              << QGradientStop(0.42, QColor("#efe6d0"))
+              << QGradientStop(0.60, QColor("#d8bc83"))
+              << QGradientStop(0.76, QColor("#c3953e"))
+              << QGradientStop(1.0, QColor("#bb8a37"));
+    }
+    paintMetalText(painter, r, _labelFont(), _m_label, stops,
+                   QColor(13, 8, 4, 240), 1.2);
 }
 

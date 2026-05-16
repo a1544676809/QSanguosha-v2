@@ -87,8 +87,9 @@ class QSanTextButton : public QSanButton
 public:
     enum Theme
     {
-        DarkPlate,    // 深色圆角矩形(反选 / 整理手牌 等 handcard 组按钮)
-        RoundOrange   // 圆形橙色(托管按钮)
+        DarkPlate,     // 深色底板 + 金色金属字(反选 / 整理手牌 / 设伏 / 忍堆)
+        DarkPlateRed,  // 深色底板 + 红色金属字(询问无懈可击)
+        RoundOrange    // 橙色球体 + 暗红字(托管按钮)
     };
 
     QSanTextButton(const QString &label, Theme theme, QGraphicsItem *parent = nullptr);

@@ -559,7 +559,7 @@ void Dashboard::_createExtraButtons()
 {
     m_btnReverseSelection = new QSanTextButton(tr("反选"), QSanTextButton::DarkPlate, this);
     m_btnSortHandcard = new QSanTextButton(tr("整理手牌"), QSanTextButton::DarkPlate, this);
-    m_btnNoNullification = new QSanTextButton(tr("询问无懈可击"), QSanTextButton::DarkPlate, this);
+    m_btnNoNullification = new QSanTextButton(tr("询问无懈可击"), QSanTextButton::DarkPlateRed, this);
     m_btnNoNullification->setStyle(QSanButton::S_STYLE_TOGGLE);
     m_btnShefu = new QSanTextButton(tr("设伏"), QSanTextButton::DarkPlate, this);
     m_btnRenPile = new QSanTextButton(tr("忍堆"), QSanTextButton::DarkPlate, this);
