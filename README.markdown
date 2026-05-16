@@ -117,3 +117,24 @@ strip --strip-all $exe                            # 剥离 exe 自身符号,瘦�
 ```
 
 > 直接发布未 strip 的 exe 不会有功能问题,只是体积白白大三倍多(符号信息混在 exe 里)。务必先剥离再分发 —— 拆出来的符号 zip 会另行随发行包部署。
+
+### 排查崩溃报告(unpack-crash.ps1)
+
+玩家崩溃后,游戏目录下的 `crashreporter.exe` 会自动打包一个崩溃报告
+`dmp\crash-<时间戳>.zip`。拿到这个 zip,用 `scripts\unpack-crash.ps1` 一键解包排查:
+
+```powershell
+.\scripts\unpack-crash.ps1 <crash-xxx.zip>
+.\scripts\unpack-crash.ps1 <crash-xxx.zip> -OutDir <目标目录>   # 指定解包位置
+```
+
+脚本会:
+
+- 解包 zip 并打印文件清单;
+- 打印崩溃摘要(崩溃类型、build id、崩溃地址、玩家所处阶段、硬件环境等);
+- **自动符号化** —— 找到对应版本的符号文件后,调 `addr2line` 把崩溃地址翻译成函数名 + 源文件:行号;
+- 打印崩溃当局录像 `record.txt` 的最后 10 行,便于看出事时玩家在做什么。
+
+自动符号化需要与崩溃版本 build id 对应的符号文件 `QSanguosha-<buildid>.debug.zip`。脚本按序在这些位置找:崩溃 zip 所在目录、脚本所在 / 上级 / 当前工作目录下的 `dmp\`(release 发行目录的符号位置)与 `build_mingw_x64\symbols\`、`build_mingw_x86\symbols\`(源代码仓库的符号位置)。本机构建过该版本就直接命中;否则让发来 crash zip 的玩家把他游戏目录 `dmp\` 里的 `QSanguosha-*.debug.zip` 一起发来即可(符号随发行包分发,玩家那边本来就有)。
+
+`addr2line` 由脚本按 `build-config.ini` 里的 QtRoot 自动定位。符号文件或 `addr2line` 任一缺失,脚本会跳过符号化、只打印摘要,不会报错中断。
