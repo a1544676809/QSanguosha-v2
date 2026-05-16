@@ -202,11 +202,12 @@ void MagatamasBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
         rect.translate(m_imageArea.topLeft());
         if (m_orientation == Qt::Horizontal)
             rect.translate(xStep * 0.5, yStep * 0.5);
-        G_COMMON_LAYOUT.m_hpFont[imageIndex].paintText(painter, rect, Qt::AlignCenter, QString::number(m_hp));
+        // 文字超采样:把数字渲成 s 倍 DPR pixmap 再 drawPixmap,场景整体放大后仍清晰。
+        painter->drawPixmap(rect.topLeft(), G_COMMON_LAYOUT.m_hpFont[imageIndex].paintTextToQPixmap(rect.size(), Qt::AlignCenter, QString::number(m_hp)));
         rect.translate(xStep, yStep);
-        G_COMMON_LAYOUT.m_hpFont[imageIndex].paintText(painter, rect, Qt::AlignCenter, "/");
+        painter->drawPixmap(rect.topLeft(), G_COMMON_LAYOUT.m_hpFont[imageIndex].paintTextToQPixmap(rect.size(), Qt::AlignCenter, "/"));
         rect.translate(xStep, yStep);
-        G_COMMON_LAYOUT.m_hpFont[imageIndex].paintText(painter, rect, Qt::AlignCenter, QString::number(m_maxHp));
+        painter->drawPixmap(rect.topLeft(), G_COMMON_LAYOUT.m_hpFont[imageIndex].paintTextToQPixmap(rect.size(), Qt::AlignCenter, QString::number(m_maxHp)));
     }
 }
 
