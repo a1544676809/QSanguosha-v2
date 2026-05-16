@@ -32,6 +32,7 @@ tags
 .cproject
 .project
 .settings
+.idea/
 /extension-doc
 /extensions
 card_intention.txt
@@ -70,7 +71,8 @@ build_mingw*/
 tools/
 aqtinstall.log
 hb_dump.txt
-build-and-deploy.ps1
+build-config.ini
+*.log
 
 # Per-user Claude Code config
 CLAUDE.local.md

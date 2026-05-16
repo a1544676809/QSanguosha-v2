@@ -48,27 +48,42 @@
 
 ### 构建
 
-仓库根 `scripts\build-windows.ps1` 是一个 PowerShell 构建脚本,支持双架构。
+`scripts\build.ps1` 是一体化构建工具:构建 → 剥离调试符号 → 部署 → 启动,
+支持双架构。**首次运行**会交互式询问三项路径并写入仓库根 `build-config.ini`
+(已 gitignore,不入库),之后直接读取:
+
+- **Qt 安装根** —— 其下应有 `5.14.2\mingw73_64\bin\qmake.exe`。
+- **资源目录** —— 存放运行时游戏资源与运行时 DLL(`lua` / `skins` / `image` /
+  `audio` / 平台插件 / Qt 与 FMOD DLL 等)。部署时它会被链接进部署目录。
+- **部署目录** —— 游戏的运行目录(不存在会帮你创建)。
 
 ```powershell
-# 默认编 64 位 Release
-$env:QT_ROOT = "F:\Qt\Qt5.14.2"   # 或用 -QtRoot 参数显式传入
-.\scripts\build-windows.ps1
+# 默认编 64 位 Release(不部署)
+.\scripts\build.ps1
 
-# 只编 32 位
-.\scripts\build-windows.ps1 -Arch x86
+# 编完部署:从资源目录把资源链接进部署目录;Release 还会剥离符号、构建崩溃报告器
+.\scripts\build.ps1 -Deploy
 
-# 同时编 32 + 64 位
-.\scripts\build-windows.ps1 -Arch Both
+# 编完部署并启动
+.\scripts\build.ps1 -Deploy -Run
+
+# 只编 32 位 / 同时编 32 + 64 位
+.\scripts\build.ps1 -Arch x86
+.\scripts\build.ps1 -Arch Both
 
 # Debug
-.\scripts\build-windows.ps1 -Config Debug
+.\scripts\build.ps1 -Config Debug
 
-# 改了 .pro / 新加源文件 / 切换 Debug↔Release 后,清 PCH 重编
-.\scripts\build-windows.ps1 -Clean
+# 改了 .pro / 新加源文件后重跑 qmake;切换 Debug↔Release 后清 PCH 重编
+.\scripts\build.ps1 -Qmake
+.\scripts\build.ps1 -Clean
+
+# 重跑首次配置向导(改路径)
+.\scripts\build.ps1 -Reconfigure
 ```
 
-构建产物分别在 `build_mingw_x86\` 与 `build_mingw_x64\`。
+构建产物分别在 `build_mingw_x86\` 与 `build_mingw_x64\`。默认不部署,加 `-Deploy`
+才部署;`linked worktree` 会自动部署到 `<部署目录>__<worktree名>`,互不干扰。
 
 ### 手工命令(不用脚本)
 
@@ -83,9 +98,16 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
 
 ### 发布:剥离调试符号(避免 exe 膨胀)
 
-Release 构建**特意保留**精简调试信息(`-g1`,且移除链接期的 `-Wl,-s`),供崩溃报告事后符号化。代价是 `build_mingw_x64\release\QSanguosha.exe` 原始产物有 **70 MB 以上** —— 这是带符号的中间产物,**不要直接当发行版分发**。
+Release 构建**特意保留**精简调试信息(`-g1`,且移除链接期的 `-Wl,-s`),供崩溃报告事后符号化 —— 链接出的原始 exe 因此有 **70 MB 以上**。
 
-发布前需把调试符号从 exe 里剥离、单独留存:
+`build.ps1` **每次 Release 构建后会自动剥离符号**(默认行为,与是否部署无关):
+
+- `objcopy --only-keep-debug` 把符号拆进 `build_mingw_x64\symbols\QSanguosha-<buildid>.debug.zip` 单独留存;
+- `strip --strip-all` 把构建目录里的 exe 瘦身到约 20 MB。
+
+所以 `build.ps1` 的默认产物就是「Release + 已剥符号」的 ~20 MB exe,可直接发行。**符号文件不随发行版分发**(扩散后难回收)—— 开发者自行留存 `build_mingw_x64\symbols\*.debug.zip`,日后按崩溃报告里的 build id 配对符号化;用户发来的崩溃 zip 用 `scripts\unpack-crash.ps1` 解包。崩溃报告机制详见 `docs\specs\2026-05-15-crash-handler-design.md`。
+
+如需手工剥离(不走脚本):
 
 ```powershell
 # objcopy / strip 在 MinGW 的 Tools\mingw730_64\bin 下
@@ -93,7 +115,5 @@ $exe = "build_mingw_x64\release\QSanguosha.exe"
 objcopy --only-keep-debug $exe QSanguosha.debug   # 拆出符号文件(事后符号化崩溃报告用)
 strip --strip-all $exe                            # 剥离 exe 自身符号,瘦身到约 20 MB
 ```
-
-仓库脚本 `scripts\release-crashkit.ps1 -Symbols` 封装了这一步:它把符号压成 `symbols\QSanguosha-<buildid>.debug.zip`、strip 部署目录里的 exe,并一并构建崩溃报告器 `crashreporter.exe`。崩溃报告机制详见 `docs\specs\2026-05-15-crash-handler-design.md`。
 
 > 直接发布未 strip 的 exe 不会有功能问题,只是体积白白大三倍多;且符号一旦随发行版扩散又难回收。务必先剥离再分发。
