@@ -230,6 +230,9 @@ void IQSanComponentSkin::QSanSimpleTextFont::paintText(QGraphicsPixmapItem *item
 	Qt::Alignment align, const QString &text) const
 {
 	item->setPixmap(paintTextToQPixmap(pos.size(), align, text));
+	// QGraphicsPixmapItem 默认 FastTransformation,会覆盖视图的 SmoothPixmapTransform:
+	// 场景被 fitInView 按非整数倍缩放时,超采样文字位图按最近邻采样会出锯齿。
+	item->setTransformationMode(Qt::SmoothTransformation);
 	item->setPos(pos.x(), pos.y());
 }
 
@@ -288,6 +291,8 @@ void IQSanComponentSkin::QSanShadowTextFont::paintText(QGraphicsPixmapItem *pixm
 	const QString &text) const
 {
 	pixmapItem->setPixmap(paintTextToQPixmap(pos.size(), align, text));
+	// 见 QSanSimpleTextFont::paintText:超采样文字位图须平滑缩放,否则 fitInView 出锯齿。
+	pixmapItem->setTransformationMode(Qt::SmoothTransformation);
 	pixmapItem->setPos(pos.x(), pos.y());
 }
 
