@@ -74,5 +74,6 @@ build-and-deploy.ps1
 
 # Per-user Claude Code config
 CLAUDE.local.md
-.claude/
+.claude/settings.local.json
+.claude/worktrees/
 
