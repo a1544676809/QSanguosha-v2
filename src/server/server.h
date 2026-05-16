@@ -139,6 +139,7 @@ private:
     QComboBox *role_choose_xmode_ComboBox;
     QCheckBox *disable_lua_checkbox;
     QCheckBox *add_god_general;
+    QCheckBox *general_version_dedup;
     QCheckBox *checkBoxUpnp;
     QCheckBox *checkBoxAddToListServer;
 

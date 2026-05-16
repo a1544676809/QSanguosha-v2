@@ -211,8 +211,19 @@ QWidget *ServerDialog::createPackageTab()
 	add_god_general->setChecked(Config.AddGodGeneral);
 	add_god_general->setToolTip("不启用此项则游戏中不会加入神势力武将");
 
+	general_version_dedup = new QCheckBox("同名武将只保留高版本");
+	general_version_dedup->setChecked(Config.GeneralVersionDedup);
+	general_version_dedup->setToolTip("勾选后,同一角色的多个版本只保留版本最高的一个"
+		"(十周年>新版>手杀>OL>怀旧>基础);不勾则随机保留一个。");
+
+	QHBoxLayout *optionRow = new QHBoxLayout;
+	optionRow->addWidget(disable_lua_checkbox);
+	optionRow->addWidget(add_god_general);
+	optionRow->addWidget(general_version_dedup);
+	optionRow->addStretch();
+
 	QVBoxLayout *layout = new QVBoxLayout;
-	layout->addLayout(HLay(disable_lua_checkbox, add_god_general));
+	layout->addLayout(optionRow);
 	layout->addWidget(scroll);
 
 	QWidget *widget = new QWidget;
@@ -1358,6 +1369,7 @@ int ServerDialog::config()
 	Config.ServerPort = port_edit->text().toInt();
 	Config.DisableLua = disable_lua_checkbox->isChecked();
 	Config.AddGodGeneral = add_god_general->isChecked();
+	Config.GeneralVersionDedup = general_version_dedup->isChecked();
 	Config.SurrenderAtDeath = surrender_at_death_checkbox->isChecked();
 
 	// game mode
@@ -1415,6 +1427,7 @@ int ServerDialog::config()
 	Config.setValue("Address", Config.Address);
 	Config.setValue("DisableLua", disable_lua_checkbox->isChecked());
 	Config.setValue("AddGodGeneral", add_god_general->isChecked());
+	Config.setValue("GeneralVersionDedup", general_version_dedup->isChecked());
 	Config.setValue("serverconfig/upnp",checkBoxUpnp->isChecked());
 	Config.setValue("serverconfig/addtolistserver",checkBoxAddToListServer->isChecked());
 
