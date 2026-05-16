@@ -80,3 +80,20 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
 ```
 
 32 位把 `mingw73_64` / `mingw730_64` 换成 `mingw73_32` / `mingw730_32`,构建目录改 `build_mingw_x86`。`.pro` 会按 `QT_ARCH` 自动从 `lib/win/MinGW`(32 位)或 `lib/win/MinGW64`(64 位)链接 FMOD/freetype import lib。
+
+### 发布:剥离调试符号(避免 exe 膨胀)
+
+Release 构建**特意保留**精简调试信息(`-g1`,且移除链接期的 `-Wl,-s`),供崩溃报告事后符号化。代价是 `build_mingw_x64\release\QSanguosha.exe` 原始产物有 **70 MB 以上** —— 这是带符号的中间产物,**不要直接当发行版分发**。
+
+发布前需把调试符号从 exe 里剥离、单独留存:
+
+```powershell
+# objcopy / strip 在 MinGW 的 Tools\mingw730_64\bin 下
+$exe = "build_mingw_x64\release\QSanguosha.exe"
+objcopy --only-keep-debug $exe QSanguosha.debug   # 拆出符号文件(事后符号化崩溃报告用)
+strip --strip-all $exe                            # 剥离 exe 自身符号,瘦身到约 20 MB
+```
+
+仓库脚本 `scripts\release-crashkit.ps1 -Symbols` 封装了这一步:它把符号压成 `symbols\QSanguosha-<buildid>.debug.zip`、strip 部署目录里的 exe,并一并构建崩溃报告器 `crashreporter.exe`。崩溃报告机制详见 `docs\specs\2026-05-15-crash-handler-design.md`。
+
+> 直接发布未 strip 的 exe 不会有功能问题,只是体积白白大三倍多;且符号一旦随发行版扩散又难回收。务必先剥离再分发。
