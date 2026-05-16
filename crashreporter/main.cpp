@@ -54,14 +54,15 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
 {
     int argc = 0;
     LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
-    if (argc < 5) {
+    if (argc < 4) {
         MessageBoxW(nullptr, L"crashreporter 参数不足。", L"崩溃报告器", MB_OK);
         return 1;
     }
     const wchar_t *dmpPath    = argv[1];
     const wchar_t *txtPath    = argv[2];
     const wchar_t *recordPath = argv[3]; // 可能为空串
-    const wchar_t *buildId    = argv[4];
+    // argv[4](若有)为 build id —— 已写进摘要 txt,崩溃报告只打包必要文件、
+    // 不再单独搬运符号,故此处不用。
 
     // ZIP 路径:与 dmp 同目录,crash-<...>.zip(取 dmp 文件名去扩展名)
     wchar_t zipPath[MAX_PATH];
@@ -81,16 +82,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
         if (recordPath[0])
             addFile(&zip, recordPath, L"record.txt", MZ_BEST_COMPRESSION);
 
-        // 符号文件:从游戏目录 symbols/ 取对应 build 的 .debug.zip。
-        // 它已是压缩态,以 store 模式(MZ_NO_COMPRESSION)直接搬入,不二次压缩。
-        // symbols/ 不存在时 addFile 返回 false,自动降级为前 3 个文件。
-        wchar_t selfDir[MAX_PATH];
-        GetModuleFileNameW(nullptr, selfDir, MAX_PATH);
-        wchar_t *slash = wcsrchr(selfDir, L'\\');
-        if (slash) *(slash + 1) = 0;
-        wchar_t debugZip[MAX_PATH];
-        wsprintfW(debugZip, L"%ssymbols\\QSanguosha-%s.debug.zip", selfDir, buildId);
-        addFile(&zip, debugZip, baseName(debugZip), MZ_NO_COMPRESSION);
+        // 崩溃报告只打包必要文件:dmp + 摘要 txt(+ 录像)。符号不随报告分发 ——
+        // 开发者按摘要 txt 里的 build id,用自己留存的 symbols\*.debug.zip 配对符号化。
 
         zipOk = mz_zip_writer_finalize_archive(&zip) != MZ_FALSE;
         mz_zip_writer_end(&zip);
@@ -99,7 +92,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
     if (!zipOk) {
         MessageBoxW(nullptr,
             L"崩溃报告打包失败。\n请手动打包游戏目录下的 dmp 文件夹,"
-            L"发到百度贴吧「太阳神三国杀吧」。",
+            L"发到 QQ 群 817559487。",
             L"QSanguosha 崩溃报告", MB_OK | MB_ICONWARNING);
         LocalFree(argv);
         return 1;
@@ -114,7 +107,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
     wchar_t content[1024];
     wsprintfW(content,
         L"已生成崩溃报告:\n%s\n\n"
-        L"如果方便,请把这个文件发到\n百度贴吧「太阳神三国杀吧」,\n"
+        L"如果方便,请把这个文件发到\nQQ 群 817559487,\n"
         L"帮助作者定位并修复问题。",
         baseName(zipPath));
 
