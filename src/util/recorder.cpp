@@ -1,6 +1,10 @@
 ﻿#include "recorder.h"
 //#include "client.h"
 #include "serverplayer.h"
+#include "crashhandler.h"
+
+#include <QDir>
+#include <QDateTime>
 
 using namespace QSanProtocol;
 
@@ -8,6 +12,30 @@ Recorder::Recorder(QObject *parent)
     : QObject(parent)
 {
     watch.start();
+
+    QDir dir(QDir::currentPath() + "/record");
+    if (!dir.exists())
+        dir.mkpath(".");
+
+    // 清理上次崩溃残留的 live-*.txt
+    foreach (const QString &stale, dir.entryList(QStringList() << "live-*.txt", QDir::Files))
+        dir.remove(stale);
+
+    m_livePath = dir.absoluteFilePath(
+        "live-" + QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss") + ".txt");
+    m_liveFile.setFileName(m_livePath);
+    if (m_liveFile.open(QIODevice::WriteOnly | QIODevice::Text))
+        CrashHandler::setLiveRecordPath((const wchar_t *)m_livePath.utf16());
+}
+
+Recorder::~Recorder()
+{
+    if (m_liveFile.isOpen())
+        m_liveFile.close();
+    CrashHandler::setLiveRecordPath(nullptr);
+    // 对局正常结束:live 文件已无用(正式录像由 recorderAutoSave 另存),删除
+    if (!m_livePath.isEmpty())
+        QFile::remove(m_livePath);
 }
 
 void Recorder::record(const char *line)
@@ -18,10 +46,14 @@ void Recorder::record(const char *line)
 void Recorder::recordLine(const QString &line)
 {
     int elapsed = watch.elapsed();
-    if (line.endsWith("\n"))
-        data.append(QString("%1 %2").arg(elapsed).arg(line));
-    else
-        data.append(QString("%1 %2\n").arg(elapsed).arg(line));
+    QString entry = line.endsWith("\n")
+        ? QString("%1 %2").arg(elapsed).arg(line)
+        : QString("%1 %2\n").arg(elapsed).arg(line);
+    data.append(entry);
+    if (m_liveFile.isOpen()) {
+        m_liveFile.write(entry.toUtf8());
+        m_liveFile.flush(); // 推到 OS 缓存即可,不 fsync;进程崩溃场景数据安全
+    }
 }
 
 bool Recorder::save(const QString &filename) const

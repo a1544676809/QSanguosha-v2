@@ -6,33 +6,26 @@
 #include "server.h"
 //#include "serverplayer.h"
 #include "engine.h"
+#include "crashhandler.h"
 
 #ifdef ANDROID
 #include "android_assets.h"
 #endif
 
-#if defined(WIN32) && defined(VS2013)
-#include "breakpad/client/windows/handler/exception_handler.h"
-
-using namespace google_breakpad;
-
-bool callback(const wchar_t *dump_path, const wchar_t *id, void *, EXCEPTION_POINTERS *, MDRawAssertionInfo *, bool succeeded){
-    if (succeeded)
-        qWarning("Dump file created in %s, dump guid is %ws\n", dump_path, id);
-    else
-        qWarning("Dump failed\n");
-    return succeeded;
-}
-
-int main(int argc, char *argv[]) {
-    ExceptionHandler eh(L"./dmp", nullptr, callback, nullptr, ExceptionHandler::HANDLER_ALL);
-#else
 int main(int argc, char *argv[])
 {
-#endif
 #ifdef ANDROID
 	AndroidAssets::copyAssetsToWritableLocation();
 #endif
+    CrashHandler::install();
+
+    // 隐藏入口:-crashtest <type> 触发一次崩溃用于验证 crash handler
+    if (argc > 2 && strcmp(argv[1], "-crashtest") == 0) {
+        new QCoreApplication(argc, argv); // selfTest 可能用到 CWD
+        CrashHandler::selfTest(argv[2]);
+        return 0; // 正常情况下不会执行到这里
+    }
+
     // 4K/高分辨率屏幕适配
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QGuiApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
@@ -77,6 +70,9 @@ int main(int argc, char *argv[])
 	qApp->setApplicationVersion(Sanguosha->getVersionNumber()); // 设置当前版本号
 	qApp->setApplicationName("QSanguosha");
 
+    // Engine 已就绪,把真实版本号补登记给 crash handler(install() 时拿不到)
+    CrashHandler::setVersion(Sanguosha->getVersionNumber().toUtf8().constData());
+
     Config.init();
     qApp->setFont(Config.AppFont);
     BanPair::loadBanPairs();
@@ -92,7 +88,9 @@ int main(int argc, char *argv[])
             printf("Starting failed!\n");
         }
 
-        return qApp->exec();
+        int ret = qApp->exec();
+        CrashHandler::beginShutdown(); // 进入正常关闭流程,退出清理阶段的崩溃不再上报
+        return ret;
     }
 
     QFile file("qss/sanguosha.qss");
@@ -125,5 +123,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    return qApp->exec();
+    int ret = qApp->exec();
+    CrashHandler::beginShutdown(); // 进入正常关闭流程,退出清理阶段的崩溃不再上报
+    return ret;
 }

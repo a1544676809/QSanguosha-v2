@@ -26,7 +26,7 @@
 | 录像 | 改 Recorder 增量落盘 | 崩溃局录像现状只在内存,需落盘才能进 ZIP |
 | 捕获范围 | SEH + terminate + SIGABRT 三类 | SEH 只抓访问违例;abort/未捕获异常需另挂。purecall/invalid-parameter 是 MSVC CRT 机制,实测确认 MinGW 工具链上不生效,已移除(详见 4.1) |
 | 启用条件 | 仅 Release(x86/x64) | Debug 装上会干扰 gdb 断在崩溃点 |
-| 符号策略 | 发行包含 19MB stripped exe + 11MB 符号 zip(`-g1`) | 符号随发行包扩散,本地归档丢了也能找回 |
+| 符号策略 | 发行包 = stripped exe + 符号 zip(放 `dmp\`);crash 报告本身不带符号 | 开源项目符号无泄露顾虑,随包则 build id 永不失配;crash 包保持小巧 |
 | 联系方式 | 对话框写"百度贴吧「太阳神三国杀吧」" | 后续可补具体链接 |
 | 上传 | 不做自动上传,仅本地生成 + 提示联系 | 保持简单;隐私可控 |
 
@@ -55,8 +55,8 @@
   │   8. 返回,主进程退出
   │
   └─ crashreporter.exe(独立运行)
-      9.  miniz 压 dmp/crash-<...>.zip(dmp/txt/录像 + symbols/ 里
-          对应 build 的符号 zip,至多 4 项),删掉散落的源文件
+      9.  miniz 压 dmp/crash-<...>.zip(dmp/txt/录像,至多 3 项),
+          删掉散落的源文件
       10. 弹 TaskDialog:告知崩溃 + 引导联系作者
       11. 用户点"打开报告所在文件夹" → ShellExecuteW explorer /select 高亮该 ZIP
 ```
@@ -157,28 +157,29 @@
 
 - **发行 exe**:`-g1` 编译 + `objcopy --strip-all` → 19 MB stripped exe(与现发行版一致)。
 - **符号文件**:`objcopy --only-keep-debug` 拆出 `.debug`(`-g1` 实测 50.9 MB),打 ZIP 后 **11.4 MB**。
-- **符号随发行包分发**:发行包内放 `symbols/` 子目录,含 `QSanguosha-<buildid>.debug.zip` + 一个 README 说明"供开发者排查崩溃,玩家无需理会"。符号随每次分发被复制多份,本地归档丢失也能从任意网友的发行包找回,彻底消除"丢符号"风险。
+- **符号随发行包分发**:`build.ps1` 每次 Release 构建后把符号拆进构建目录 `build_mingw_x64\symbols\QSanguosha-<buildid>.debug.zip`;`-Deploy` 时再把这个符号 zip 复制进部署目录的 `dmp\`,随发行包一起发出。QSanguosha 是开源项目,源码本就公开,符号(函数名/行号)不构成额外泄露;符号随包则 build id 与符号永不失配,也免去开发者之间另建共享符号库。
 - **build id**:`.pro` 的 release 块用 `system(git rev-parse --short HEAD)` 取 git short hash,`DEFINES += QSG_BUILD_ID=...` 注入。crash handler 写进文件名与 txt,用于精确对回 `.debug`。
-- **符号来源**:crash zip 已自带对应版本的 `QSanguosha-<buildid>.debug.zip`(见第 6 节),解压即得符号,不依赖本地归档是否完整;开发者本地归档与发行包 `symbols/` 作为冗余备份。
+- **符号配对**:crash zip 本身不含符号(见第 6 节)。开发者按 txt 里的 build id 找对应 `QSanguosha-<buildid>.debug.zip` —— 本地构建过就在 `build_mingw_x64\symbols\`;否则向发来 crash zip 的玩家索取他游戏目录 `dmp\` 里的那一份(crash zip 内附的 `crash-report-readme.txt` 写明了这一步)。
 - **调查工作流**:
   - 快速定位:txt 里直接带崩溃指令的「模块 + 相对偏移」,`addr2line -e QSanguosha.exe.debug -f -C -i 0x<偏移>` 即得函数名 + 源文件:行号,连 dmp 都不必打开。
-  - 完整调用栈:WinDbg 打开 `.dmp` → `k` 列出「模块+偏移」→ 逐个 `addr2line`。可后续做一键脚本(拖入 ZIP → 自动解压、读 txt、批量 `addr2line`)。
+  - 完整调用栈:WinDbg 打开 `.dmp` → `k` 列出「模块+偏移」→ 逐个 `addr2line`。`scripts\unpack-crash.ps1` 已封装「解压 crash zip + 打印摘要 txt」这一步。
 
 ## 6. 崩溃报告 ZIP 内容
 
-ZIP 含至多 4 个文件:
+ZIP 只含必要文件,至多 4 个:
 
 - `crash-<时间>-<版本>-<buildid>.dmp` —— minidump(`MiniDumpNormal`,仅线程栈,几百 KB)
 - `crash-<时间>-<版本>-<buildid>.txt` —— 崩溃点摘要(异常码、崩溃地址、模块+偏移、线程 ID、游戏版本、游戏阶段、窗口状态)+ 环境信息
 - `record.txt` —— 崩溃那一局的录像(不在对局中崩溃时无此项)
-- `QSanguosha-<buildid>.debug.zip` —— 该构建的符号文件(约 11 MB),helper 从游戏目录 `symbols/` 直接搬入
+- `crash-report-readme.txt` —— 给开发者的排查说明,由 crashreporter 内置文本写入(讲明符号文件用途与索取方式)
 
-**为什么纳入符号文件**:开发者本地对历史版本的符号归档可能缺失,届时无符号则 dump 无法定位到源码行。让每个 crash zip 自包含对应版本的符号,保证任何历史版本的崩溃报告拿到即可分析,不依赖开发者归档是否完整。代价是 ZIP 体积升到约 12 MB(符号文件已是压缩态,helper 以 store 模式直接搬入、不二次压缩)。游戏目录 `symbols/` 缺失时(如该版本发布时未生成符号),helper 跳过此项,降级为前 3 个文件。
+**符号不进 ZIP**:符号文件(约 11 MB)体积远大于 dmp/txt,塞进每份崩溃报告既臃肿又无必要 —— 符号已随发行包分发到玩家 `dmp\` 目录(见第 5 节)。crash zip 只带必要文件、保持小巧(几百 KB);开发者按 txt 里的 build id 配对符号,本地没有就照 `crash-report-readme.txt` 的指引向玩家索取。收到 zip 用 `scripts\unpack-crash.ps1` 一键解包。
 
 ## 7. 文件清理策略
 
 - `record/live-*.txt`(增量录像临时文件):对局正常结束即删;只在对局进行中存在一个;遗留的由 Recorder 启动时清理。不会堆积。
-- `dmp/crash-*.zip`(崩溃报告):**故意不自动清理**。玩家可能尚未发出,自动删旧的会误删。崩溃低频,单个 ZIP 约 12 MB(含符号),堆积数个可接受;由玩家/开发者自行清理。
+- `dmp/crash-*.zip`(崩溃报告):**故意不自动清理**。玩家可能尚未发出,自动删旧的会误删。崩溃低频,单个 ZIP 仅几百 KB(只含 dmp/txt/录像/readme),堆积数个完全可接受;由玩家/开发者自行清理。
+- `dmp/QSanguosha-<buildid>.debug.zip`(符号文件):发行包自带、非运行时产物,与崩溃报告同放 `dmp\` 仅因都关乎崩溃排查。清理 `dmp\` 时应保留它 —— 玩家无需理会,开发者排查同版本崩溃时可能要回收。
 - 现有正式录像(`record/*.txt`,每局一个、游戏从不清理)是**既有行为**,不在本设计范围内。
 
 ## 8. 错误处理
@@ -200,7 +201,8 @@ ZIP 含至多 4 个文件:
 - `src/util/crashhandler.{h,cpp}` —— 模块始终编入 `win32-g++` 块(Debug 走空实现以保证链接);`QSG_CRASH_HANDLER` 定义与 `dbghelp`、`gdi32` 链接仅在 release 块(`gdi32` 用于采集屏幕 DPI),真实逻辑只在 Release 生效。
 - `.pro` release 块:`-g1` 编译标志;`system(git rev-parse --short HEAD)` 注入 `QSG_BUILD_ID`。
 - `crashreporter/crashreporter.pro` —— 独立构建,产物 `crashreporter.exe`。
-- `scripts/release-crashkit.ps1` —— 入库的发布辅助脚本(不写死本机路径,路径靠参数传入):构建并部署 `crashreporter.exe`;加 `-Symbols` 时用 `objcopy --only-keep-debug` 拆出 `.debug` 符号、压成 `symbols/QSanguosha-<buildid>.debug.zip`,并 `strip` 部署目录的 exe。本机的发布脚本(如 gitignore 的 `build-and-deploy.ps1`)只需把本机的 Qt/MinGW/部署路径传给它即可,发布流程本身因此随仓库版本化。
+- `scripts/build.ps1` —— 入库的一体化构建工具:构建 → 剥符号 → 部署 → 启动。每次 Release 构建后自动 `objcopy --only-keep-debug` 拆出 `.debug` 符号、压成构建目录 `symbols/QSanguosha-<buildid>.debug.zip`,并 `strip` 构建产物 exe;`-Deploy` 时另构建并部署 `crashreporter.exe`,并把符号 zip 复制进部署目录 `dmp\` 随发行包发出。本机路径走 gitignore 的 `build-config.ini`(首次运行向导生成),发布流程随仓库版本化。
+- `scripts/unpack-crash.ps1` —— 入库的崩溃报告解包工具:把用户发来的 crash zip 摊开、打印崩溃摘要 txt,方便开发者排查。
 - `main.cpp` —— 改为调用新的 crash handler 安装函数。
 - **移除失效的 Breakpad**:`src/breakpad/` 自 2020-10-29 Initial commit 即从上游继承而来,从未生效。已核查确认它与 Android 手机版无关:
   - `.pro` 的 breakpad 块位于 `win32-msvc*{` 块内(仅 MSVC mkspec);`win32-g++`(MinGW)与 `android{` 块均不引用它。

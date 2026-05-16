@@ -12,6 +12,11 @@ void install();
 // Engine 尚未就绪拿不到版本号,只能稍后补登记。内部会拷贝字符串。
 void setVersion(const char *version);
 
+// 由 main() 在 qApp->exec() 返回后调用,标记进程进入正常关闭流程。
+// 此后退出清理阶段(Lua 关闭、__gc 终结器经 SWIG 回调 C++ 析构等)抛出的
+// 崩溃不再上报 —— 玩家已主动退出,这类崩溃无损失、非游戏内闪退。
+void beginShutdown();
+
 // 由 Recorder 调用,登记当前对局录像文件的绝对路径(宽字符)。
 // 传 nullptr 清除登记(对局结束/不在对局中)。内部会拷贝字符串。
 void setLiveRecordPath(const wchar_t *path);

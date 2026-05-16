@@ -20,6 +20,9 @@
 #include "clientstruct.h"
 #include "settings.h"
 #include "button.h"
+#include "crashhandler.h"
+
+#include <QScreen>
 
 class FitView : public QGraphicsView
 {
@@ -127,9 +130,37 @@ void MainWindow::restoreFromConfig()
 
 void MainWindow::closeEvent(QCloseEvent *)
 {
+	// 主窗口关闭(点 X 或退出菜单)即进入正常关闭流程:此后退出清理阶段
+	// (Engine 析构 → Lua 关闭 → __gc 终结器经 SWIG 析构 C++ 对象)抛出的
+	// 崩溃不再上报。这些清理在 qApp->exec() 内被处理,早于 main() 里的
+	// beginShutdown(),故须在此最早的退出时点登记。
+	CrashHandler::beginShutdown();
+
 	Config.setValue("WindowSize", size());
 	Config.setValue("WindowPosition", pos());
 	Config.setValue("WindowState", (int)windowState());
+}
+
+// 把当前窗口几何与所在屏幕登记给 crash handler,崩溃摘要里用得到。
+static void reportWindowState(QWidget *w)
+{
+	QRect g = w->geometry();
+	QScreen *scr = QGuiApplication::screenAt(g.center());
+	QString name = scr ? scr->name() : QString();
+	CrashHandler::setWindowState(g.x(), g.y(), g.width(), g.height(),
+		(const wchar_t *)name.utf16());
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+	QMainWindow::resizeEvent(event);
+	reportWindowState(this);
+}
+
+void MainWindow::moveEvent(QMoveEvent *event)
+{
+	QMainWindow::moveEvent(event);
+	reportWindowState(this);
 }
 
 MainWindow::~MainWindow()
@@ -343,6 +374,7 @@ void MainWindow::enterRoom()
 
 void MainWindow::gotoStartScene()
 {
+	CrashHandler::setGamePhase(CrashHandler::PhaseLobby);
 	ServerInfo.DuringGame = false;
 	delete systray;
 	systray = nullptr;

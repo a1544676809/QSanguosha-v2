@@ -20,6 +20,12 @@ namespace {
 // 防重入:崩溃处理过程中若再次崩溃,直接放弃,不递归。
 volatile LONG g_handling = 0;
 
+// 进程是否已进入正常关闭流程(qApp->exec() 已返回)。
+// 退出时 Lua 关闭状态机会跑 __gc 终结器,终结器经 SWIG 回调 C++ 析构,
+// 期间抛出的未捕获异常会走到 terminate/SEH —— 这是退出清理阶段的崩溃,
+// 玩家已主动退出、无任何损失,不是"玩到一半闪退",故不弹崩溃报告。
+volatile LONG g_shuttingDown = 0;
+
 // 启动时填充,崩溃时直接写出。8KB 足够。
 char g_envInfo[8192] = {0};
 
@@ -394,6 +400,10 @@ void launchReporter(const wchar_t *prefix)
 // 所有捕获路径最终汇入这里。pointers 可能为 nullptr(abort/terminate 等路径)。
 void handleCrash(const char *reason, EXCEPTION_POINTERS *pointers)
 {
+    // 已进入正常关闭流程:退出清理阶段的崩溃不上报(见 g_shuttingDown 注释)。
+    if (g_shuttingDown)
+        return;
+
     if (InterlockedExchange(&g_handling, 1) != 0)
         return;
 
@@ -447,6 +457,11 @@ void setVersion(const char *version)
         lstrcpynA(g_version, version, sizeof(g_version));
 }
 
+void beginShutdown()
+{
+    InterlockedExchange(&g_shuttingDown, 1);
+}
+
 void setLiveRecordPath(const wchar_t *path)
 {
     if (path && path[0])
@@ -489,6 +504,7 @@ void selfTest(const char *type)
 namespace CrashHandler {
 void install() {}
 void setVersion(const char *) {}
+void beginShutdown() {}
 void setLiveRecordPath(const wchar_t *) {}
 void setGamePhase(GamePhase) {}
 void setWindowState(int, int, int, int, const wchar_t *) {}

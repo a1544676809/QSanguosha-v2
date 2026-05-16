@@ -2,6 +2,7 @@
 #define _RECORDER_H
 
 //#include "protocol.h"
+#include <QFile>
 
 class Recorder : public QObject
 {
@@ -9,6 +10,7 @@ class Recorder : public QObject
 
 public:
     explicit Recorder(QObject *parent = nullptr);
+    ~Recorder();
 
     static QImage TXT2PNG(QByteArray data);
     static QByteArray PNG2TXT(const QString filename);
@@ -23,6 +25,8 @@ public slots:
 private:
     QElapsedTimer watch;
     QByteArray data;
+    QFile m_liveFile;        // 当局增量落盘文件
+    QString m_livePath;      // m_liveFile 的绝对路径
 };
 
 class Replayer : public QThread

@@ -29,6 +29,7 @@
 #include "chatwidget.h"
 #include "sprite.h"
 #include "EmbeddedQmlLoader.h"
+#include "crashhandler.h"
 
 #include "ui-utils.h"
 
@@ -103,6 +104,9 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	if(ClientInstance->getReplayer()){
 		dashboard->hideControlButtons();
 		createReplayControlBar();
+		CrashHandler::setGamePhase(CrashHandler::PhaseReplay);
+	} else {
+		CrashHandler::setGamePhase(CrashHandler::PhasePlaying);
 	}
 
 	response_skill = new ResponseSkill;
@@ -3926,6 +3930,9 @@ void RoomScene::killPlayer(const QString&who)
 	m_roomMutex.lock();
 	const General*general = nullptr;
 	if(who==Self->objectName()){
+		// 真人玩家阵亡 —— 之后 AI 接管快进(录像回放不算)
+		if(!ClientInstance->getReplayer())
+			CrashHandler::setGamePhase(CrashHandler::PhaseDeadFastForward);
 		dashboard->stopHuaShen();
 		dashboard->killPlayer();
 		dashboard->update();
@@ -3954,6 +3961,9 @@ void RoomScene::killPlayer(const QString&who)
 void RoomScene::revivePlayer(const QString&who)
 {
 	if(who==Self->objectName()){
+		// 真人玩家复活,重新接管对局
+		if(!ClientInstance->getReplayer())
+			CrashHandler::setGamePhase(CrashHandler::PhasePlaying);
 		dashboard->revivePlayer();
 		item2player.insert(dashboard,Self);
 		updateSkillButtons();

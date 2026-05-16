@@ -48,27 +48,42 @@
 
 ### 构建
 
-仓库根 `scripts\build-windows.ps1` 是一个 PowerShell 构建脚本,支持双架构。
+`scripts\build.ps1` 是一体化构建工具:构建 → 剥离调试符号 → 部署 → 启动,
+支持双架构。**首次运行**会交互式询问三项路径并写入仓库根 `build-config.ini`
+(已 gitignore,不入库),之后直接读取:
+
+- **Qt 安装根** —— 其下应有 `5.14.2\mingw73_64\bin\qmake.exe`。
+- **资源目录** —— 存放运行时游戏资源与运行时 DLL(`lua` / `skins` / `image` /
+  `audio` / 平台插件 / Qt 与 FMOD DLL 等)。部署时它会被链接进部署目录。
+- **部署目录** —— 游戏的运行目录(不存在会帮你创建)。
 
 ```powershell
-# 默认编 64 位 Release
-$env:QT_ROOT = "F:\Qt\Qt5.14.2"   # 或用 -QtRoot 参数显式传入
-.\scripts\build-windows.ps1
+# 默认编 64 位 Release(不部署)
+.\scripts\build.ps1
 
-# 只编 32 位
-.\scripts\build-windows.ps1 -Arch x86
+# 编完部署:从资源目录把资源链接进部署目录;Release 还会剥离符号、构建崩溃报告器
+.\scripts\build.ps1 -Deploy
 
-# 同时编 32 + 64 位
-.\scripts\build-windows.ps1 -Arch Both
+# 编完部署并启动
+.\scripts\build.ps1 -Deploy -Run
+
+# 只编 32 位 / 同时编 32 + 64 位
+.\scripts\build.ps1 -Arch x86
+.\scripts\build.ps1 -Arch Both
 
 # Debug
-.\scripts\build-windows.ps1 -Config Debug
+.\scripts\build.ps1 -Config Debug
 
-# 改了 .pro / 新加源文件 / 切换 Debug↔Release 后,清 PCH 重编
-.\scripts\build-windows.ps1 -Clean
+# 改了 .pro / 新加源文件后重跑 qmake;切换 Debug↔Release 后清 PCH 重编
+.\scripts\build.ps1 -Qmake
+.\scripts\build.ps1 -Clean
+
+# 重跑首次配置向导(改路径)
+.\scripts\build.ps1 -Reconfigure
 ```
 
-构建产物分别在 `build_mingw_x86\` 与 `build_mingw_x64\`。
+构建产物分别在 `build_mingw_x86\` 与 `build_mingw_x64\`。默认不部署,加 `-Deploy`
+才部署;`linked worktree` 会自动部署到 `<部署目录>__<worktree名>`,互不干扰。
 
 ### 手工命令(不用脚本)
 
@@ -80,3 +95,46 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
 ```
 
 32 位把 `mingw73_64` / `mingw730_64` 换成 `mingw73_32` / `mingw730_32`,构建目录改 `build_mingw_x86`。`.pro` 会按 `QT_ARCH` 自动从 `lib/win/MinGW`(32 位)或 `lib/win/MinGW64`(64 位)链接 FMOD/freetype import lib。
+
+### 发布:剥离调试符号(避免 exe 膨胀)
+
+Release 构建**特意保留**精简调试信息(`-g1`,且移除链接期的 `-Wl,-s`),供崩溃报告事后符号化 —— 链接出的原始 exe 因此有 **70 MB 以上**。
+
+`build.ps1` **每次 Release 构建后会自动剥离符号**(默认行为,与是否部署无关):
+
+- `objcopy --only-keep-debug` 把符号拆进 `build_mingw_x64\symbols\QSanguosha-<buildid>.debug.zip` 单独留存;
+- `strip --strip-all` 把构建目录里的 exe 瘦身到约 20 MB。
+
+所以 `build.ps1` 的默认产物就是「Release + 已剥符号」的 ~20 MB exe,可直接发行。`-Deploy` 时,符号 zip 会被复制进部署目录的 `dmp\` **随发行包一起发出** —— QSanguosha 是开源项目,符号(函数名/行号)无泄露顾虑,随包则崩溃报告里的 build id 与符号永不失配,也免去开发者之间另维护符号库。崩溃报告 zip 本身不带符号(保持小巧、附一份 readme 说明);开发者按 zip 里的 build id 配对符号化,本地 `build_mingw_x64\symbols\` 没有就向发包玩家索取他游戏目录 `dmp\` 里的那份。用户发来的崩溃 zip 用 `scripts\unpack-crash.ps1` 解包。崩溃报告机制详见 `docs\specs\2026-05-15-crash-handler-design.md`。
+
+如需手工剥离(不走脚本):
+
+```powershell
+# objcopy / strip 在 MinGW 的 Tools\mingw730_64\bin 下
+$exe = "build_mingw_x64\release\QSanguosha.exe"
+objcopy --only-keep-debug $exe QSanguosha.debug   # 拆出符号文件(事后符号化崩溃报告用)
+strip --strip-all $exe                            # 剥离 exe 自身符号,瘦身到约 20 MB
+```
+
+> 直接发布未 strip 的 exe 不会有功能问题,只是体积白白大三倍多(符号信息混在 exe 里)。务必先剥离再分发 —— 拆出来的符号 zip 会另行随发行包部署。
+
+### 排查崩溃报告(unpack-crash.ps1)
+
+玩家崩溃后,游戏目录下的 `crashreporter.exe` 会自动打包一个崩溃报告
+`dmp\crash-<时间戳>.zip`。拿到这个 zip,用 `scripts\unpack-crash.ps1` 一键解包排查:
+
+```powershell
+.\scripts\unpack-crash.ps1 <crash-xxx.zip>
+.\scripts\unpack-crash.ps1 <crash-xxx.zip> -OutDir <目标目录>   # 指定解包位置
+```
+
+脚本会:
+
+- 解包 zip 并打印文件清单;
+- 打印崩溃摘要(崩溃类型、build id、崩溃地址、玩家所处阶段、硬件环境等);
+- **自动符号化** —— 找到对应版本的符号文件后,调 `addr2line` 把崩溃地址翻译成函数名 + 源文件:行号;
+- 打印崩溃当局录像 `record.txt` 的最后 10 行,便于看出事时玩家在做什么。
+
+自动符号化需要与崩溃版本 build id 对应的符号文件 `QSanguosha-<buildid>.debug.zip`。脚本按序在这些位置找:崩溃 zip 所在目录、脚本所在 / 上级 / 当前工作目录下的 `dmp\`(release 发行目录的符号位置)与 `build_mingw_x64\symbols\`、`build_mingw_x86\symbols\`(源代码仓库的符号位置)。本机构建过该版本就直接命中;否则让发来 crash zip 的玩家把他游戏目录 `dmp\` 里的 `QSanguosha-*.debug.zip` 一起发来即可(符号随发行包分发,玩家那边本来就有)。
+
+`addr2line` 由脚本按 `build-config.ini` 里的 QtRoot 自动定位。符号文件或 `addr2line` 任一缺失,脚本会跳过符号化、只打印摘要,不会报错中断。

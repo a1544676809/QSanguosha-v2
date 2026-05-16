@@ -48,6 +48,8 @@ public:
 
 protected:
     virtual void closeEvent(QCloseEvent *);
+    virtual void resizeEvent(QResizeEvent *);
+    virtual void moveEvent(QMoveEvent *);
 
 private:
     FitView *view;
