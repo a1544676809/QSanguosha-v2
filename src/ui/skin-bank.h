@@ -27,6 +27,9 @@ public:
         // this function's prototype is confusing. It will CLEAR ALL contents on the
         // QGraphicsPixmapItem passed in and then start drawing.
         void paintText(QGraphicsPixmapItem *item, QRect pos, Qt::Alignment align, const QString &text) const;
+        // 把文字渲染成一张透明、内部 S 倍像素、已标 devicePixelRatio=S 的高清 pixmap。
+        // 逻辑尺寸为入参 size;Part B 各处经 paintText(QPainter*) 的文字超采样统一调它。
+        QPixmap paintTextToQPixmap(QSize size, Qt::Alignment align, const QString &text) const;
 
     protected:
         static QHash<QString, int *> _m_fontBank;
@@ -44,6 +47,7 @@ public:
         // this function's prototype is confusing. It will CLEAR ALL contents on the
         // QGraphicsPixmapItem passed in and then start drawing.
         void paintText(QGraphicsPixmapItem *item, QRect pos, Qt::Alignment align, const QString &text) const;
+        QPixmap paintTextToQPixmap(QSize size, Qt::Alignment align, const QString &text) const;
     };
 
     class AnchoredRect

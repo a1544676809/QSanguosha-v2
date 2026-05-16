@@ -208,22 +208,28 @@ void IQSanComponentSkin::QSanSimpleTextFont::paintText(QPainter *painter, QRect 
 }
 
 
-void IQSanComponentSkin::QSanSimpleTextFont::paintText(QGraphicsPixmapItem *item, QRect pos,
+QPixmap IQSanComponentSkin::QSanSimpleTextFont::paintTextToQPixmap(QSize size,
 	Qt::Alignment align, const QString &text) const
 {
 	// 文字超采样:渲染进 s 倍分辨率的缓冲再标记 devicePixelRatio,
-	// 图块逻辑尺寸/位置不变,高分屏整体放大后文字依然清晰。
+	// 图块逻辑尺寸不变,高分屏整体放大后文字依然清晰。
 	const int s = getUITextSupersample();
 	QSanSimpleTextFont big(*this);
 	big.m_fontSize = QSize(m_fontSize.width() * s, m_fontSize.height() * s);
 	big.m_spacing = m_spacing * s;
 
-	QPixmap pixmap(pos.size() * s);
+	QPixmap pixmap(size * s);
 	pixmap.fill(Qt::transparent);
 	QPainter painter(&pixmap);
-	big.paintText(&painter, QRect(0, 0, pos.width() * s, pos.height() * s), align, text);
+	big.paintText(&painter, QRect(0, 0, size.width() * s, size.height() * s), align, text);
 	pixmap.setDevicePixelRatio(s);
-	item->setPixmap(pixmap);
+	return pixmap;
+}
+
+void IQSanComponentSkin::QSanSimpleTextFont::paintText(QGraphicsPixmapItem *item, QRect pos,
+	Qt::Alignment align, const QString &text) const
+{
+	item->setPixmap(paintTextToQPixmap(pos.size(), align, text));
 	item->setPos(pos.x(), pos.y());
 }
 
@@ -248,21 +254,18 @@ void IQSanComponentSkin::QSanShadowTextFont::paintText(QPainter *painter, QRect 
 	painter->drawImage(pos.topLeft(), image); //pos, image);
 }
 
-void IQSanComponentSkin::QSanShadowTextFont::paintText(QGraphicsPixmapItem *pixmapItem,
-	QRect pos,
-	Qt::Alignment align,
-	const QString &text) const
+QPixmap IQSanComponentSkin::QSanShadowTextFont::paintTextToQPixmap(QSize size,
+	Qt::Alignment align, const QString &text) const
 {
-	// 文字超采样:见 QSanSimpleTextFont::paintText 的说明。阴影半径同样 ×s,
-	// 使阴影按比例放大。
+	// 文字超采样:见 QSanSimpleTextFont::paintTextToQPixmap。阴影半径同样 ×s。
 	const int s = getUITextSupersample();
 	QSanShadowTextFont big(*this);
 	big.m_fontSize = QSize(m_fontSize.width() * s, m_fontSize.height() * s);
 	big.m_spacing = m_spacing * s;
 	big.m_shadowRadius = m_shadowRadius * s;
 
-	const int w = pos.width() * s;
-	const int h = pos.height() * s;
+	const int w = size.width() * s;
+	const int h = size.height() * s;
 	QImage image(w, h, QImage::Format_ARGB32);
 	image.fill(Qt::transparent);
 	QPainter imagePainter(&image);
@@ -276,7 +279,15 @@ void IQSanComponentSkin::QSanShadowTextFont::paintText(QGraphicsPixmapItem *pixm
 	QPainter shadowPainter(&pixmap);
 	shadowPainter.drawImage(0, 0, image);
 	pixmap.setDevicePixelRatio(s);
-	pixmapItem->setPixmap(pixmap);
+	return pixmap;
+}
+
+void IQSanComponentSkin::QSanShadowTextFont::paintText(QGraphicsPixmapItem *pixmapItem,
+	QRect pos,
+	Qt::Alignment align,
+	const QString &text) const
+{
+	pixmapItem->setPixmap(paintTextToQPixmap(pos.size(), align, text));
 	pixmapItem->setPos(pos.x(), pos.y());
 }
 
