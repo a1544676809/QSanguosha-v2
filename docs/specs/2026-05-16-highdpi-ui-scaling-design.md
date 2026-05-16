@@ -26,25 +26,32 @@
 
 ### 1. `RoomScene::adjustItems()`(`src/ui/roomscene.cpp`,约第 895 行)
 
-现有分支处理"窗口 < `minSize`"。在其后追加 `else if` 分支处理"窗口 > `maxSize`":
+把原先只处理"窗口 < `minSize`"的 `if` 块,改写为统一的"双边夹取"逻辑:求一个作用于窗口尺寸的缩放系数 `scale`,使场景逻辑尺寸落在 `[minSize, maxSize]` 内,并保持窗口宽高比。
 
 ```cpp
-else if (maxSize.isValid()
-    && (displayRegion.width() > maxSize.width()
-        || displayRegion.height() > maxSize.height())) {
-    displayRegion.setLeft(0); displayRegion.setTop(0);
-    double sx = (double)maxSize.width() / displayRegion.width();
-    double sy = (double)maxSize.height() / displayRegion.height();
-    double scale = qMin(sx, sy); // 缩到两个维度都不超过上限
-    displayRegion.setRight(scale * displayRegion.width());
-    displayRegion.setBottom(scale * displayRegion.height());
-    setSceneRect(displayRegion);
+{
+    double w = displayRegion.width(), h = displayRegion.height();
+    double sMin = qMax(minSize.width()/w, minSize.height()/h); // 不低于下限所需
+    double scale = qMax(sMin, 1.0);
+    if (maxSize.isValid()) {
+        double sMax = qMin(maxSize.width()/w, maxSize.height()/h); // 不超上限所容
+        scale = qMax(sMin, qMin(1.0, sMax));
+    }
+    if (scale != 1.0 || displayRegion.left() != 0 || displayRegion.top() != 0) {
+        displayRegion.setLeft(0); displayRegion.setTop(0);
+        displayRegion.setRight(scale*w);
+        displayRegion.setBottom(scale*h);
+        setSceneRect(displayRegion);
+    }
 }
 ```
 
-`scale = qMin(sx, sy)` 保证缩放后宽、高都 ≤ 上限,且按同一比例缩放 → 维持窗口宽高比。
+- 窗口尺寸在 `[min,max]` 之间:`sMin ≤ 1 ≤ sMax` → `scale == 1`,场景 = 窗口,1:1 绘制(原有行为)。
+- 窗口大于 `maxSize`:`scale = sMax < 1`,缩小场景 → `fitInView` 再等比放大铺满。
+- 窗口小于 `minSize`:`scale = sMin > 1`,放大场景 → `fitInView` 再等比缩小(原有行为)。
+- 两约束冲突(窗口宽高比过于极端,如超宽屏):`sMax < sMin`,取 `sMin` —— **下限优先**,宁可一个维度略超上限(密度稍低)也不把布局压到 `minSize` 以下导致挤压 / 裁切。
 
-`maxSize.isValid()` 守卫:未填 `maximumSceneSize` 的皮肤(紧凑皮肤等)`m_maximumSceneSize` 为默认 `QSize(-1,-1)`,`isValid()` 为 false,跳过该分支,行为不变。
+`maxSize.isValid()` 守卫:未填 `maximumSceneSize` 的皮肤(紧凑皮肤等)`m_maximumSceneSize` 为默认 `QSize(-1,-1)`,`isValid()` 为 false,此时 `scale = qMax(sMin, 1.0)` 即只保留下限,行为与改动前完全一致。
 
 ### 2. 默认皮肤布局 JSON 新增 `maximumSceneSize`
 
@@ -75,4 +82,5 @@ else if (maxSize.isValid()
 - 构建 x64 Debug(`.\build-and-deploy.ps1`)。
 - 在 4K / 高分屏窗口最大化下开一局:UI 应放大铺满窗口,中央无大片空白,四周无黑边。
 - 把窗口缩到小于 1130×650:仍能等比缩小铺满(原有行为不回归)。
+- 把窗口拖成很扁 / 很窄的极端宽高比:布局不被压扁、不裁切(下限优先生效)。
 - 10 人局(国战 / 大型模式)同样铺满。

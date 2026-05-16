@@ -894,31 +894,29 @@ void RoomScene::adjustItems()
 	// update the sizes since we have reloaded the skin.
 	_getSceneSizes(minSize,maxSize);
 
-	if(displayRegion.left()!=0||displayRegion.top()!=0
-		|| displayRegion.bottom() < minSize.height()
-		|| displayRegion.right() < minSize.width()){
-		displayRegion.setLeft(0);displayRegion.setTop(0);
-		double sy = minSize.height()/displayRegion.height();
-		double sx = minSize.width()/displayRegion.width();
-		double scale = qMax(sx,sy);
-		displayRegion.setBottom(scale*displayRegion.height());
-		displayRegion.setRight(scale*displayRegion.width());
-		setSceneRect(displayRegion);
-	}
-	// 窗口大于"设计上限"时,把场景逻辑尺寸按窗口宽高比缩小到上限以内,
-	// 之后 FitView 的 fitInView 会把整个场景等比放大铺满窗口 —— 高分屏下
-	// UI 不再小小一团、中间留大片空白。缩放保持窗口宽高比,故无黑边。
-	// 未填 maximumSceneSize 的皮肤(紧凑皮肤等)maxSize 无效,跳过此分支。
-	else if(maxSize.isValid()
-		&& (displayRegion.width() > maxSize.width()
-			|| displayRegion.height() > maxSize.height())){
-		displayRegion.setLeft(0);displayRegion.setTop(0);
-		double sx = maxSize.width()/displayRegion.width();
-		double sy = maxSize.height()/displayRegion.height();
-		double scale = qMin(sx,sy);
-		displayRegion.setRight(scale*displayRegion.width());
-		displayRegion.setBottom(scale*displayRegion.height());
-		setSceneRect(displayRegion);
+	// 把场景的逻辑尺寸限制在 [minSize, maxSize] 内,并保持窗口宽高比:
+	//  - 窗口比 minSize 小 -> 放大场景,FitView 的 fitInView 再等比缩小,
+	//    界面不会糊成马赛克;
+	//  - 窗口比 maxSize 大 -> 缩小场景,fitInView 再等比放大铺满窗口 ——
+	//    高分屏下界面不再小一团、四周留大片空白;
+	//  - 两个约束冲突时(窗口宽高比过于极端)以 minSize 为准,宁可少铺满
+	//    也不挤压布局。
+	// 缩放统一作用于宽高,场景与窗口宽高比一致,故 fitInView 时不产生黑边。
+	// 未填 maximumSceneSize 的皮肤(紧凑皮肤等)maxSize 无效,只保留下限。
+	{
+		double w = displayRegion.width(),h = displayRegion.height();
+		double sMin = qMax(minSize.width()/w,minSize.height()/h);
+		double scale = qMax(sMin,1.0);
+		if(maxSize.isValid()){
+			double sMax = qMin(maxSize.width()/w,maxSize.height()/h);
+			scale = qMax(sMin,qMin(1.0,sMax));
+		}
+		if(scale!=1.0||displayRegion.left()!=0||displayRegion.top()!=0){
+			displayRegion.setLeft(0);displayRegion.setTop(0);
+			displayRegion.setRight(scale*w);
+			displayRegion.setBottom(scale*h);
+			setSceneRect(displayRegion);
+		}
 	}
 
 	int padding = _m_roomLayout->m_scenePadding;
