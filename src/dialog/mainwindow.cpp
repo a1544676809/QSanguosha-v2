@@ -79,6 +79,11 @@ public:
 			setSceneRect(start_scene->sceneRect());
 			if (newSceneRect != start_scene->sceneRect())
 				fitInView(start_scene->sceneRect(), Qt::KeepAspectRatio);
+			else
+				// 开始场景的场景矩形恒等于窗口大小,本应 1:1 显示。少了这个
+				// 分支,从对局返回主菜单时会残留对局场景 fitInView 留下的放大
+				// 变换,导致主菜单被放大、内容显示不全。
+				resetTransform();
 		}
 		if (main_window)
 			main_window->setBackgroundBrush(true);
