@@ -29,3 +29,54 @@
 
 3.扩展
 * 会基于此游戏提供的一些 MOD
+
+构建(Windows / MinGW)
+----------
+
+### 依赖
+
+- **Qt 5.14.2 MinGW**:`win32_mingw73`(32 位)和/或 `win64_mingw73`(64 位)。Qt 5.14.2 是历史上最后一个提供 MinGW 32 位预编译包的版本;5.15 起仅 64 位。可用 [`aqtinstall`](https://github.com/miurahr/aqtinstall) 装:
+  ```
+  python -m aqt install-qt windows desktop 5.14.2 win32_mingw73 -O <QtRoot>
+  python -m aqt install-qt windows desktop 5.14.2 win64_mingw73 -O <QtRoot>
+  python -m aqt install-tool windows desktop tools_mingw qt.tools.win32_mingw730
+  python -m aqt install-tool windows desktop tools_mingw qt.tools.win64_mingw730
+  ```
+- **SWIG**:从 <https://www.swig.org/download.html> 下载 swigwin,解压后将内容放到仓库根的 `tools\swig\`,使 `tools\swig\swig.exe` 可用(`tools/` 不进 git)。
+- **运行时 DLL**:`fmodex.dll` / `fmodex64.dll`(FMOD Ex)、`libfreetype-6.dll` 及其传递依赖(libpng / harfbuzz / brotli / zlib / 等),不在仓库内,部署时与 exe 一起放到运行目录。`libfreetype-6.dll` 可从 MSYS2 mingw32 / mingw64 包抽出。
+- **游戏资源**(image / audio / font 等)不在仓库,需从老 release 提取。
+
+### 构建
+
+仓库根 `scripts\build-windows.ps1` 是一个 PowerShell 构建脚本,支持双架构。
+
+```powershell
+# 默认编 64 位 Release
+$env:QT_ROOT = "F:\Qt\Qt5.14.2"   # 或用 -QtRoot 参数显式传入
+.\scripts\build-windows.ps1
+
+# 只编 32 位
+.\scripts\build-windows.ps1 -Arch x86
+
+# 同时编 32 + 64 位
+.\scripts\build-windows.ps1 -Arch Both
+
+# Debug
+.\scripts\build-windows.ps1 -Config Debug
+
+# 改了 .pro / 新加源文件 / 切换 Debug↔Release 后,清 PCH 重编
+.\scripts\build-windows.ps1 -Clean
+```
+
+构建产物分别在 `build_mingw_x86\` 与 `build_mingw_x64\`。
+
+### 手工命令(不用脚本)
+
+```powershell
+$env:Path = "F:\Qt\Qt5.14.2\5.14.2\mingw73_64\bin;F:\Qt\Qt5.14.2\Tools\mingw730_64\bin;" + $env:Path
+mkdir build_mingw_x64; cd build_mingw_x64
+qmake ..\QSanguosha.pro -spec win32-g++ "CONFIG+=release"
+mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
+```
+
+32 位把 `mingw73_64` / `mingw730_64` 换成 `mingw73_32` / `mingw730_32`,构建目录改 `build_mingw_x86`。`.pro` 会按 `QT_ARCH` 自动从 `lib/win/MinGW`(32 位)或 `lib/win/MinGW64`(64 位)链接 FMOD/freetype import lib。

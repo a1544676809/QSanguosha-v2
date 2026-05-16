@@ -22,9 +22,11 @@ CONFIG += audio
 CONFIG += lua
 CONFIG -= flat
 
-CONFIG(debug, debug|release): win32:CONFIG += console #添加控制台
-
+# debug 版本默认不再附带控制台窗口:引擎初始化会刷大量警告,同步写控制台会拖慢游戏。
+# 需要看 qDebug/qWarning 输出时,用 build-and-deploy.ps1 -Gdb 在调试器里跑,或取消下面这行注释。
+# CONFIG(debug, debug|release): win32:CONFIG += console #添加控制台
 # Platform-specific libraries
+
 win32 {
 	LIBS += -lwinhttp
 }
@@ -398,9 +400,12 @@ win32-msvc*{
 	}
 }
 win32-g++{
-	DEFINES += WIN32
-	LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW"
-	DEFINES += GPP
+	DEFINES += WIN32 GPP
+	contains(QT_ARCH, x86_64) {
+		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW64"
+	} else {
+		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW"
+	}
 }
 winrt{
 	DEFINES += _CRT_SECURE_NO_WARNINGS
