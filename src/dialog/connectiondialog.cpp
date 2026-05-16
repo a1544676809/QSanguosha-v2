@@ -6,9 +6,6 @@
 #include "skin-bank.h"
 #include "mainwindowserverlist.h"
 
-static const int ShrinkWidth = 285;
-static const int ExpandWidth = 826;
-
 void ConnectionDialog::hideAvatarList()
 {
     if (!ui->avatarList->isVisible()) return;
@@ -52,9 +49,6 @@ ConnectionDialog::ConnectionDialog(QWidget *parent)
     hideAvatarList();
 
     ui->reconnectionCheckBox->setChecked(Config.value("EnableReconnection", false).toBool());
-
-    setFixedHeight(height());
-    setFixedWidth(ShrinkWidth);
 }
 
 ConnectionDialog::~ConnectionDialog()
@@ -87,13 +81,10 @@ void ConnectionDialog::on_changeAvatarButton_clicked()
         QListWidgetItem *selected = ui->avatarList->currentItem();
         if (selected)
             on_avatarList_itemDoubleClicked(selected);
-        else {
+        else
             hideAvatarList();
-            setFixedWidth(ShrinkWidth);
-        }
     } else {
         showAvatarList();
-        setFixedWidth(ExpandWidth);
     }
 }
 
@@ -105,8 +96,6 @@ void ConnectionDialog::on_avatarList_itemDoubleClicked(QListWidgetItem *item)
     Config.UserAvatar = general_name;
     Config.setValue("UserAvatar", general_name);
     hideAvatarList();
-
-    setFixedWidth(ShrinkWidth);
 }
 
 void ConnectionDialog::on_clearHistoryButton_clicked()

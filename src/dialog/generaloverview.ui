@@ -42,102 +42,68 @@
        <property name="maximumSize">
         <size>
          <width>220</width>
-         <height>91</height>
+         <height>16777215</height>
         </size>
        </property>
-       <widget class="QLineEdit" name="cvLineEdit">
-        <property name="geometry">
-         <rect>
-          <x>46</x>
-          <y>23</y>
-          <width>161</width>
-          <height>20</height>
-         </rect>
-        </property>
-        <property name="frame">
-         <bool>true</bool>
-        </property>
-        <property name="alignment">
-         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-       <widget class="QLabel" name="cvLabel">
-        <property name="geometry">
-         <rect>
-          <x>5</x>
-          <y>25</y>
-          <width>51</width>
-          <height>16</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>CV</string>
-        </property>
-       </widget>
-       <widget class="QLineEdit" name="designerLineEdit">
-        <property name="geometry">
-         <rect>
-          <x>46</x>
-          <y>0</y>
-          <width>161</width>
-          <height>20</height>
-         </rect>
-        </property>
-        <property name="alignment">
-         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-       <widget class="QLabel" name="designerLabel">
-        <property name="geometry">
-         <rect>
-          <x>5</x>
-          <y>3</y>
-          <width>64</width>
-          <height>16</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>Designer</string>
-        </property>
-       </widget>
-       <widget class="QLabel" name="illustratorLabel">
-        <property name="geometry">
-         <rect>
-          <x>5</x>
-          <y>49</y>
-          <width>88</width>
-          <height>16</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>Illustrator</string>
-        </property>
-       </widget>
-       <widget class="QLineEdit" name="illustratorLineEdit">
-        <property name="geometry">
-         <rect>
-          <x>46</x>
-          <y>46</y>
-          <width>161</width>
-          <height>20</height>
-         </rect>
-        </property>
-        <property name="frame">
-         <bool>true</bool>
-        </property>
-        <property name="alignment">
-         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
+       <layout class="QFormLayout" name="frame1FormLayout">
+        <item row="0" column="0">
+         <widget class="QLabel" name="designerLabel">
+          <property name="text">
+           <string>Designer</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QLineEdit" name="designerLineEdit">
+          <property name="alignment">
+           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+          </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="cvLabel">
+          <property name="text">
+           <string>CV</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <widget class="QLineEdit" name="cvLineEdit">
+          <property name="frame">
+           <bool>true</bool>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+          </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="0">
+         <widget class="QLabel" name="illustratorLabel">
+          <property name="text">
+           <string>Illustrator</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1">
+         <widget class="QLineEdit" name="illustratorLineEdit">
+          <property name="frame">
+           <bool>true</bool>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+          </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
       </widget>
      </item>
      <item alignment="Qt::AlignHCenter|Qt::AlignVCenter">
