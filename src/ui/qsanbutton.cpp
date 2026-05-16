@@ -323,20 +323,27 @@ void QSanSkillButton::setSkill(const Skill *skill)
 
 void QSanInvokeSkillButton::_repaint()
 {
+    // 文字超采样:按钮位图重建为 s 倍分辨率缓冲(标 devicePixelRatio=s,逻辑尺寸不变),
+    // 底图放大铺入(偏软,可接受),技能名经 paintTextToQPixmap 按 s 倍渲染后合成。
+    const int s = getUITextSupersample();
     for (int i = 0; i < (int)S_NUM_BUTTON_STATES; i++) {
-        _m_bgPixmap[i] = G_ROOM_SKIN.getSkillButtonPixmap((ButtonState)i, _m_skillType, _m_enumWidth);
-        Q_ASSERT(!_m_bgPixmap[i].isNull());
+        QPixmap bg = G_ROOM_SKIN.getSkillButtonPixmap((ButtonState)i, _m_skillType, _m_enumWidth);
+        Q_ASSERT(!bg.isNull());
+        QPixmap big(bg.size() * s);
+        big.fill(Qt::transparent);
+        big.setDevicePixelRatio(s);
+        QPainter painter(&big);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform);
+        painter.drawPixmap(QRect(QPoint(0, 0), bg.size()), bg);
         const IQSanComponentSkin::QSanShadowTextFont &font = G_DASHBOARD_LAYOUT.getSkillTextFont((ButtonState)i, _m_skillType, _m_enumWidth);
-        QPainter painter(&_m_bgPixmap[i]);
         QString skillName = Sanguosha->translate(_m_skill->objectName());
         if (_m_enumWidth != S_WIDTH_WIDE) skillName = skillName.left(4);
-        font.paintText(&painter,
-            (ButtonState)i == S_STATE_DOWN ? G_DASHBOARD_LAYOUT.m_skillTextAreaDown[_m_enumWidth] :
-            G_DASHBOARD_LAYOUT.m_skillTextArea[_m_enumWidth],
-            Qt::AlignCenter, skillName);
-
+        QRect textArea = (ButtonState)i == S_STATE_DOWN ? G_DASHBOARD_LAYOUT.m_skillTextAreaDown[_m_enumWidth] :
+            G_DASHBOARD_LAYOUT.m_skillTextArea[_m_enumWidth];
+        painter.drawPixmap(textArea.topLeft(), font.paintTextToQPixmap(textArea.size(), Qt::AlignCenter, skillName));
+        _m_bgPixmap[i] = big;
     }
-    setSize(_m_bgPixmap[0].size());
+    setSize(_m_bgPixmap[0].size() / s);
 }
 
 void QSanInvokeSkillButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
