@@ -1208,7 +1208,7 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
         LogMessage log;
         log.type = "$InitialJudge";
         log.from = player;
-        log.card_str = QString::number(judge->card->getEffectiveId());
+        log.card_str = judge->card->toString();
         room->sendLog(log);
         room->moveCardTo(judge->card,judge->who,Player::PlaceJudge,CardMoveReason(CardMoveReason::S_REASON_JUDGE,judge->who->objectName(),judge->reason,""),true);
         judge->updateResult();
@@ -1218,9 +1218,9 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
     case FinishRetrial: {
         JudgeStruct *judge = data.value<JudgeStruct *>();
         LogMessage log;
-        log.type = "$JudgeResult";
+        log.type = "#JudgeResult";
         log.from = player;
-        log.card_str = QString::number(judge->card->getEffectiveId());
+        log.card_str = judge->card->toString();
         room->sendLog(log);
         int delay = Config.AIDelay;
         if(judge->time_consuming) delay /= 1.25;

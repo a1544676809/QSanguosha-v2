@@ -29060,6 +29060,7 @@ public:
 				room->addPlayerMark(player,"&shunji+#"+p->objectName()+"_lun");
 				int n = room->askForChoice(p,objectName(),"1+2",data).toInt();
 				p->drawCards(n,objectName());
+				if(p==player) continue;
 				Card*dc = room->askForExchange(p,objectName(),n,n,true,"shunji0:"+player->objectName());
 				if(dc){
 					bool damage = false;
