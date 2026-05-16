@@ -104,20 +104,21 @@ EmphasizeEffect::EmphasizeEffect(bool stay, QObject *parent)
 
 void EmphasizeEffect::draw(QPainter *painter)
 {
-    QSizeF s = this->sourceBoundingRect().size();
+    // hover「鼓一下」只是把卡牌整体缩放,不需要逐像素加工。给画笔加一个绕卡牌
+    // 中心的缩放变换后直接 drawSource(),避开离屏 QPixmap —— 后者在远程桌面下
+    // 跟随屏幕的无 alpha 像素格式,会把卡牌周围的透明区烤成黑框。
     qreal scale = (-qAbs(index - 50) + 50) / 1000.0;
     scale = 0.1 - scale;
+    const qreal factor = 1.2 - 2.0 * scale;   // index 0 → 1.0 原大;index 40 → 1.08 放大 8%
 
-    QPoint offset;
-    QPixmap pixmap = sourcePixmap(Qt::LogicalCoordinates, &offset);
-    const QRectF target = boundingRect().adjusted(s.width() * scale - 1,
-        s.height() * scale,
-        -s.width() * scale,
-        -s.height() * scale);
-    const QRectF source(s.width() * 0.1, s.height() * 0.1, s.width(), s.height());
-
+    const QPointF c = sourceBoundingRect().center();
+    painter->save();
     painter->setRenderHint(QPainter::SmoothPixmapTransform);
-    painter->drawPixmap(target, pixmap, source);
+    painter->translate(c);
+    painter->scale(factor, factor);
+    painter->translate(-c);
+    drawSource(painter);
+    painter->restore();
 }
 
 QRectF EmphasizeEffect::boundingRectFor(const QRectF &sourceRect) const
@@ -181,33 +182,38 @@ QRectF SentbackEffect::boundingRectFor(const QRectF &sourceRect) const
 
 void SentbackEffect::draw(QPainter *painter)
 {
-    QPoint offset;
-    QPixmap pixmap = sourcePixmap(Qt::LogicalCoordinates, &offset);
+    // 置后变灰要逐像素读卡牌成品像素算灰度,绕不开离屏渲染。但不能用 sourcePixmap()
+    // —— 它返回的 QPixmap 跟随屏幕格式,远程桌面无 alpha 通道,透明区会变黑。改为
+    // 自己把源渲染到固定 32 位带 alpha 的 QImage,再做灰度处理。
+    const QRectF br = boundingRect();
+    if (br.isEmpty()) return;
+
+    QImage source(br.size().toSize(), QImage::Format_ARGB32);
+    source.fill(Qt::transparent);
+    {
+        QPainter ip(&source);
+        ip.translate(-br.topLeft());
+        drawSource(&ip);
+    }
 
     if (!grayed) {
-        grayed = new QImage(pixmap.size(), QImage::Format_ARGB32);
+        grayed = new QImage(source.size(), QImage::Format_ARGB32);
 
-        QImage image = pixmap.toImage();
-        int width = image.width();
-        int height=image.height();
-        int gray;
-
-        QRgb col;
+        int width = source.width();
+        int height = source.height();
 
         for (int i = 0; i < width; ++i) {
             for (int j = 0; j < height; ++j) {
-                col = image.pixel(i, j);
-                gray = qGray(col) >> 1;
+                QRgb col = source.pixel(i, j);
+                int gray = qGray(col) >> 1;
                 grayed->setPixel(i, j, qRgba(gray, gray, gray, qAlpha(col)));
             }
         }
     }
 
-    painter->drawPixmap(offset, pixmap);
+    painter->drawImage(br.topLeft(), source);
     painter->setOpacity((40 - qAbs(index - 40)) / 80.0);
-    painter->drawImage(offset, *grayed);
-
-    return;
+    painter->drawImage(br.topLeft(), *grayed);
 }
 
 FadeEffect::FadeEffect(bool stay, QObject *parent)
@@ -226,9 +232,9 @@ FadeEffect::FadeEffect(bool stay, QObject *parent)
 
 void FadeEffect::draw(QPainter *painter)
 {
-    QPoint offset;
-    QPixmap pixmap = sourcePixmap(Qt::LogicalCoordinates, &offset);
+    // 渐入只调整整体透明度,不需要离屏 QPixmap。直接 drawSource() 避开远程桌面下
+    // 无 alpha 像素格式把透明区烤成黑框的问题。
     painter->setOpacity(index / 40.0);
-    painter->drawPixmap(offset, pixmap);
+    drawSource(painter);
 }
 
