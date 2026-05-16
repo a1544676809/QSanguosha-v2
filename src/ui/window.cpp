@@ -11,7 +11,35 @@ Window::Window(const QString &title, const QSizeF &size, const QString &path)
     else if(size.width() > size.height()) bg = new QPixmap("image/system/tip.png");
 	else bg = new QPixmap("image/system/about.png");
 
+    outimg = nullptr;
+    buildBackground();
+
+    scaleTransform = new QGraphicsScale(this);
+    scaleTransform->setXScale(1.05);
+    scaleTransform->setYScale(0.95);
+    scaleTransform->setOrigin(QVector3D(boundingRect().width() / 2, boundingRect().height() / 2, 0));
+
+    QList<QGraphicsTransform *> transforms;
+    transforms << scaleTransform;
+    setTransformations(transforms);
+
+    setOpacity(0.0);
+
+    titleItem = new QGraphicsTextItem(this);
+    setTitle(title);
+}
+
+Window::~Window()
+{
+    delete bg;
+    delete outimg;
+}
+
+// 用九宫格(四角不拉伸、四边与中心拉伸)方式把背景图缩放到当前窗口尺寸。
+void Window::buildBackground()
+{
     QImage bgimg = bg->toImage();
+    delete outimg;
     outimg = new QImage(size.toSize(), QImage::Format_ARGB32);
 
     qreal pad = 10;
@@ -39,26 +67,16 @@ Window::Window(const QString &title, const QSizeF &size, const QString &path)
             outimg->setPixel(i, j, rgb);
         }
     }
-
-    scaleTransform = new QGraphicsScale(this);
-    scaleTransform->setXScale(1.05);
-    scaleTransform->setYScale(0.95);
-    scaleTransform->setOrigin(QVector3D(boundingRect().width() / 2, boundingRect().height() / 2, 0));
-
-    QList<QGraphicsTransform *> transforms;
-    transforms << scaleTransform;
-    setTransformations(transforms);
-
-    setOpacity(0.0);
-
-    titleItem = new QGraphicsTextItem(this);
-    setTitle(title);
 }
 
-Window::~Window()
+void Window::resizeContent(const QSizeF &newSize)
 {
-    delete bg;
-    delete outimg;
+    if (newSize == size) return;
+    prepareGeometryChange();
+    size = newSize;
+    buildBackground();
+    // 缩放动画的原点跟随新尺寸,保持从中心弹出。
+    scaleTransform->setOrigin(QVector3D(size.width() / 2, size.height() / 2, 0));
 }
 
 void Window::addContent(const QString &content)

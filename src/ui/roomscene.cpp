@@ -2742,6 +2742,16 @@ void RoomScene::doTimeout()
 
 void RoomScene::showPromptBox()
 {
+	// 提示框高度随提示文字内容自适应:多行提示(如投降确认、技能发动提示)
+	// 不再溢出框外,单行提示也不会撑出一大块空白。重设尺寸后保持框中心不动。
+	qreal docH = ClientInstance->getPromptDoc()->size().height();
+	QSizeF newSize(520, qMax<qreal>(100, 30 + docH + 20));
+	QPointF center = prompt_box->pos()
+		+ QPointF(prompt_box->boundingRect().width() / 2,
+			prompt_box->boundingRect().height() / 2);
+	prompt_box->resizeContent(newSize);
+	prompt_box->setPos(center - QPointF(newSize.width() / 2, newSize.height() / 2));
+
 	bringToFront(prompt_box);
 	prompt_box->appear();
 }
