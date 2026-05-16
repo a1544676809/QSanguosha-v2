@@ -333,24 +333,22 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 
 void CardItem::setFootnote(const QString &desc)
 {
+    // 文字超采样:_m_footnoteImage 改由 paintTextToQPixmap 产出 s 倍像素的图像;
+    // paint() 用 drawImage(目标矩形, image) 绘制,目标矩形显式给定,s 倍像素在终端
+    // 设备分辨率采样后保持清晰。
     const IQSanComponentSkin::QSanShadowTextFont &font = G_COMMON_LAYOUT.m_cardFootnoteFont;
     QRect rect = G_COMMON_LAYOUT.m_cardFootnoteArea;
     rect.moveTopLeft(QPoint(0, 0));
-    _m_footnoteImage = QImage(rect.size(), QImage::Format_ARGB32);
-    _m_footnoteImage.fill(Qt::transparent);
-    QPainter painter(&_m_footnoteImage);
-    font.paintText(&painter, QRect(QPoint(0, 0), rect.size()),
-        (Qt::AlignmentFlag)((int)Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWrapAnywhere), desc);
+    _m_footnoteImage = font.paintTextToQPixmap(rect.size(),
+        (Qt::AlignmentFlag)((int)Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWrapAnywhere), desc).toImage();
 }
 
 void CardItem::setYingbiannote(const QString &desc)
 {
+    // 文字超采样:同 setFootnote。
     const IQSanComponentSkin::QSanShadowTextFont &font = G_COMMON_LAYOUT.m_cardFootnoteFont;
     QRect rect = G_COMMON_LAYOUT.m_cardYingbianArea;
     rect.moveTopLeft(QPoint(0, 0));
-    _m_yingbiannoteImage = QImage(rect.size(), QImage::Format_ARGB32);
-    _m_yingbiannoteImage.fill(Qt::transparent);
-    QPainter painter(&_m_yingbiannoteImage);
-    font.paintText(&painter, QRect(QPoint(0, 0), rect.size()),
-        (Qt::AlignmentFlag)((int)Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWrapAnywhere), desc);
+    _m_yingbiannoteImage = font.paintTextToQPixmap(rect.size(),
+        (Qt::AlignmentFlag)((int)Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWrapAnywhere), desc).toImage();
 }
