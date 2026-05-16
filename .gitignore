@@ -71,6 +71,8 @@ tests/release/
 # Local build & tooling
 build_mingw*/
 tools/
+trainer/debug/
+trainer/release/
 aqtinstall.log
 hb_dump.txt
 build-config.ini

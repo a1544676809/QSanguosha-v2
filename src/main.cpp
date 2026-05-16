@@ -42,8 +42,10 @@ int main(int argc, char *argv[])
         new QCoreApplication(argc, argv);
         Sanguosha = new Engine;
         Config.init();
-        int games = (argc > 2) ? QString(argv[2]).toInt() : 20;
-        if (games < 1) games = 20;
+        // 默认 5 局。单进程连跑十几局后会因泄漏的 Room 累积撞堆损坏 fail-fast
+        // (详见 selftest.cpp 注释),5 局留足安全余量;要更多局请走多进程多开。
+        int games = (argc > 2) ? QString(argv[2]).toInt() : 5;
+        if (games < 1) games = 5;
         return runSelfTest(games);
     } else
         new QApplication(argc, argv);

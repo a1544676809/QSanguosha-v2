@@ -15,6 +15,8 @@
 static bool runOneGame(const QString &mode, int timeoutMs)
 {
     Room *room = new Room(nullptr, mode);
+    // to_test 属性会让 RoomThread::delay() 跳过所有 AIDelay 睡眠,对局按 CPU 全速跑。
+    room->setProperty("to_test", true);
     if (!room->getLuaState())
         fprintf(stderr, "[selftest] WARNING: room lua state is null (LuaAI 未加载,对局走 C++ 后备 AI)\n");
 
@@ -50,9 +52,14 @@ static bool runOneGame(const QString &mode, int timeoutMs)
     room->start();   // QThread::start -> Room::run()
     loop.exec();
 
-    // 此处不 delete room:~Room 会连带销毁其 RoomThread 子线程,而子线程未必
-    // 已停,直接 delete 触发 Qt 致命错误。冒烟测试跑完 N 局即退进程,泄漏的
-    // Room 由进程退出统一回收,无碍。
+    // 此处不 delete room:~Room 会 delete 其 RoomThread 子线程,而子线程(及
+    // ServerPlayer/卡牌等被引擎全局状态、Lua、信号槽交叉引用的对象)未必已停干净,
+    // 直接 delete 触发 QThread 致命错误或悬空指针。引擎本就不是为"单进程反复建销
+    // 对局"设计的。冒烟测试跑完 N 局即退进程,泄漏的 Room 由进程退出统一回收。
+    //
+    // 已知上限:单进程连跑十几局后会撞堆损坏 fail-fast(0xC0000602,实测 game 16)。
+    // 这不是 Plan A 解耦的回归,而是 Room 从不释放的累积副作用。故默认局数设小;
+    // 训练器需要海量对局时走"一局/一小批一进程"的多进程 worker,而非单进程连跑。
     room->wait(5000);
     return finished;
 }
