@@ -11,6 +11,8 @@
 #include "carditem.h"
 #include "generaloverview.h"
 #include "heroskincontainer.h"
+#include "phase-banner.h"
+#include <QPainter>
 
 #include <QToolTip>
 #include <QGraphicsSceneHoverEvent>
@@ -291,7 +293,21 @@ void PlayerCardContainer::updatePhase()
 	if(m_player&&m_player->isAlive()){
 		if(m_player->getPhase() < Player::NotActive){
 			QRect phaseArea = _m_layout->m_phaseArea.getTranslatedRect(_getPhaseParent()->boundingRect().toRect());
-			_paintPixmap(_m_phaseIcon, phaseArea, _getPixmap(QSanRoomSkin::S_SKIN_KEY_PHASE, QString::number(m_player->getPhase()), true), _getPhaseParent());
+			// 阶段横幅改为矢量绘制:按 phaseArea ×超采样系数 渲染一张高分位图,
+			// 标上 devicePixelRatio —— 逻辑尺寸仍等于 phaseArea,场景被 fitInView
+			// 缩放时依旧清晰。updatePhase 仅在换阶段时调用,重绘开销可忽略。
+			const int s = getUITextSupersample();
+			QPixmap banner(phaseArea.size() * s);
+			banner.setDevicePixelRatio(s);
+			banner.fill(Qt::transparent);
+			QPainter bannerPainter(&banner);
+			bannerPainter.setRenderHints(QPainter::Antialiasing
+				| QPainter::SmoothPixmapTransform | QPainter::TextAntialiasing);
+			paintPhaseBanner(&bannerPainter,
+				QRectF(QPointF(0, 0), QSizeF(phaseArea.size())),
+				m_player->getPhase());
+			bannerPainter.end();
+			_paintPixmap(_m_phaseIcon, phaseArea, banner, _getPhaseParent());
 			_m_phaseIcon->show();
 		}else{
 			if (_m_progressBar) _m_progressBar->hide();

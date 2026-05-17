@@ -27,9 +27,9 @@ void paintPhaseBanner(QPainter *painter, const QRectF &rect, int phase)
         QStringLiteral("出牌阶段"), QStringLiteral("弃牌阶段"),
         QStringLiteral("结束阶段"),
     };
-    // 共用形状遮罩:play@2x.png 的 alpha(7 个阶段横幅形状一致,只用 alpha 通道)。
+    // 共用形状遮罩:mask.png 的 alpha(7 个阶段横幅形状一致,只用 alpha 通道)。
     // 函数内静态,首次调用时(运行期,QApplication 已存在)加载一次。
-    static const QPixmap mask(QStringLiteral("image/system/phase/play@2x.png"));
+    static const QPixmap mask(QStringLiteral("image/system/phase/mask.png"));
 
     painter->save();
 
@@ -46,20 +46,18 @@ void paintPhaseBanner(QPainter *painter, const QRectF &rect, int phase)
     if (!mask.isNull())
         painter->drawPixmap(rect, mask, QRectF(mask.rect()));
 
-    // --- 字:隶书阶段名,居中,深色阴影 + 白字(浅底上也清晰) ---
+    // --- 字:隶书阶段名,居中,白字 ---
     painter->setCompositionMode(QPainter::CompositionMode_SourceOver);
     QFont font;
     font.setFamilies(QStringList() << QStringLiteral("隶书")
                                    << QStringLiteral("华文隶书"));
-    font.setPixelSize(qMax(1, qRound(rect.height() * 0.6)));
+    font.setPixelSize(qMax(1, qRound(rect.height() * 0.95)));
     font.setBold(true);
     painter->setFont(font);
-    const QString &text = phaseText[phase];
-    painter->setPen(QColor(0, 0, 0, 150));
-    painter->drawText(rect.translated(rect.height() * 0.05, rect.height() * 0.06),
-                      Qt::AlignCenter, text);
     painter->setPen(Qt::white);
-    painter->drawText(rect, Qt::AlignCenter, text);
+    // 略上移:隶书在 AlignCenter 下视觉偏低,上抬一点更贴横幅彩带
+    painter->drawText(rect.translated(0, -rect.height() * 0.05),
+                      Qt::AlignCenter, phaseText[phase]);
 
     painter->restore();
 }
