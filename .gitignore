@@ -50,6 +50,7 @@ platforms/
 fmod.log
 *.dll
 src/bot_version.cpp
+src/util/build_id.h
 *.lastcodeanalysissucceeded
 *.ipch
 serverlist.log
