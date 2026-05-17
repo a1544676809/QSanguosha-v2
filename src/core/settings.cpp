@@ -2,6 +2,7 @@
 //#include "photo.h"
 //#include "card.h"
 #include "engine.h"
+#include "package.h"
 
 Settings Config;
 
@@ -86,18 +87,52 @@ void Settings::init()
     CountDownSeconds = value("CountDownSeconds", 3).toInt();
     GameMode = value("GameMode", "02p").toString();
 
-    BanPackages = value("BanPackages").toStringList();
-    if (BanPackages.isEmpty()) {
-        BanPackages << "ling" << "nostalgia"
-            << "nostal_standard" << "nostal_general" << "nostal_wind"
-            << "nostal_yjcm" << "nostal_yjcm2012" << "nostal_yjcm2013"
-            << "Special3v3" << "Special1v1"
-            << "BossMode" << "test" << "GreenHand" << "dragon"
-            << "sp_cards" << "GreenHandCard"
-            << "New3v3Card" << "New3v3_2013Card" << "New1v1Card"
-            << "yitian" << "wisdom" << "BGM" << "BGMDIY"
-            << "hegemony" << "h_formation" << "h_momentum";
-		setValue("BanPackages", BanPackages);
+    // 选包勾选状态以「启用包白名单」(EnabledPackages)持久化。运行时仍维护
+    // BanPackages(禁用包)供引擎/房间/Lua/联机等约 80 处读取,由白名单反推。
+    // 设计见 docs/specs/2026-05-17-enabled-packages-whitelist-design.md。
+    //
+    // 反推用的「可选包全集」:全部已注册包,排除剧情模式包与模式专属包
+    // —— 与选包页 createPackageTab() 跳过的口径一致(这些包由游戏模式决定)。
+    QStringList banUniverse;
+    foreach (const Package *pkg, Sanguosha->getPackages()) {
+        if (pkg->inherits("Scenario")
+                || packageGroupOf(pkg->objectName()) == PackageGroup::SpecialPlay)
+            continue;
+        banUniverse << pkg->objectName();
+    }
+
+    EnabledPackages.clear();
+    if (contains("EnabledPackages")) {
+        // B 版用户:直接读白名单。
+        EnabledPackages = value("EnabledPackages").toStringList();
+    } else if (contains("BanPackages")) {
+        // 老用户:把旧黑名单一次性迁移成等价白名单,勾选体验不变。
+        QStringList legacyBan = value("BanPackages").toStringList();
+        foreach (const QString &name, banUniverse) {
+            if (!legacyBan.contains(name))
+                EnabledPackages << name;
+        }
+        setValue("EnabledPackages", EnabledPackages);
+        remove("BanPackages");
+    } else {
+        // 全新用户:默认只启用一小撮基础包(标准 + 风火林山 + 一将2011/2012
+        // 武将,标准 / EX / 军争卡牌)。
+        static const char *const defaultEnabled[] = {
+            "standard", "wind", "fire", "thicket", "mountain",
+            "YJCM", "YJCM2012",
+            "standard_cards", "standard_ex_cards", "maneuvering"
+        };
+        const int count = sizeof(defaultEnabled) / sizeof(defaultEnabled[0]);
+        for (int i = 0; i < count; i++)
+            EnabledPackages << QString::fromUtf8(defaultEnabled[i]);
+        setValue("EnabledPackages", EnabledPackages);
+    }
+
+    // 反推运行时禁用包列表。
+    BanPackages.clear();
+    foreach (const QString &name, banUniverse) {
+        if (!EnabledPackages.contains(name))
+            BanPackages << name;
     }
 
     RandomSeat = value("RandomSeat", true).toBool();

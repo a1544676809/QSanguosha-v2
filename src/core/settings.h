@@ -29,7 +29,8 @@ public:
     int NullificationCountDown;
     bool EnableMinimizeDialog;
     QString GameMode;
-    QStringList BanPackages;
+    QStringList EnabledPackages;  // 选包页勾选的「启用包白名单」,持久化用
+    QStringList BanPackages;      // 运行时「禁用包」,由白名单反推,不直接存盘
     bool RandomSeat;
     bool EnableCheat;
     bool FreeChoose;

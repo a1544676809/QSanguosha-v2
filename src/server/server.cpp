@@ -1472,13 +1472,20 @@ int ServerDialog::config()
 	Config.setValue("RoleChooseX", role_choose_xmode_ComboBox->itemData(role_choose_xmode_ComboBox->currentIndex()).toString());
 	Config.endGroup();
 
+	// 选包勾选状态以「启用包白名单」持久化:勾选包入 EnabledPackages 存盘,
+	// 未勾选包仍填运行时 BanPackages 与引擎 ban_package(由白名单反推那套
+	// 见 settings.cpp)。设计见 2026-05-17-enabled-packages-whitelist-design.md。
 	Config.BanPackages.clear();
+	Config.EnabledPackages.clear();
 	foreach (QAbstractButton *checkbox, extension_group->buttons()) {
-		if (checkbox->isChecked()) continue;
-		Sanguosha->addBanPackage(checkbox->objectName());
-		Config.BanPackages << checkbox->objectName();
+		if (checkbox->isChecked()) {
+			Config.EnabledPackages << checkbox->objectName();
+		} else {
+			Sanguosha->addBanPackage(checkbox->objectName());
+			Config.BanPackages << checkbox->objectName();
+		}
 	}
-	Config.setValue("BanPackages", Config.BanPackages);
+	Config.setValue("EnabledPackages", Config.EnabledPackages);
 
 	// QSettings 默认只在析构/sync 时落盘。Debug build 退出时若崩溃,
 	// 析构不跑,本次所有设置(含扩展包勾选)就丢了。这里强制立即落盘。
