@@ -160,12 +160,27 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
 .\scripts\run-selfplay-test.ps1
 ```
 
+**性能基准**:`scripts/bench-selfplay.ps1` 用同一固定种子重复拉起 K 个进程、
+每进程跑 1 局,采集每局纯对局耗时,汇总 avg/min/max/stddev。固定种子下 K 局
+对局逐一 bit-exact 相同(赢家、流程全一致),工作负载零方差 —— 改代码前后各
+跑一次、比 avg,即可判断优化是否有效,不被对局长短的随机方差淹没。
+
+```powershell
+.\scripts\bench-selfplay.ps1 -Runs 10            # 种子 12345,08p,跑 10 次
+```
+
+确定性由 `-selftest [局数] [模式] [种子]` 的第四参数触发:给非 0 种子即进基准
+模式 —— 所有 `qsrand` 走固定种子、`QHash` 与嵌入式 Lua 字符串哈希种子固定、
+Lua `math.random` 逐局重播、`os.time` 冻结。**一局一进程**是硬要求:单进程连跑
+多局会撞 Room 不释放导致的堆损坏(见 `src/selftest.cpp` 注释)。
+
 ## 运行
 
 可执行体接受的 CLI 参数(见 `src/main.cpp`):
 - 无参数:启动客户端 GUI(`QApplication`)。
 - `-server`:服务端模式(仅 `QCoreApplication`)。
 - `-manual`:构造一次 `Engine(true)` 后退出,用于离线/手动初始化。
+- `-selftest [局数] [模式] [种子]`:无头全 AI 自对战,用于冒烟测试与性能基准,详见上文「测试」。
 
 运行时工作目录需包含 `lua/`、`lang/`、`skins/`、`resource/`、`qss/` 等资源;Linux 下 `main.cpp` 按 `lua/config.lua` 是否存在自适应当前目录。
 

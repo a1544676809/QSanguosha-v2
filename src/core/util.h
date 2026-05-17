@@ -17,6 +17,10 @@ void qShuffle(QList<T> &list)
 // lua interpreter related
 lua_State *CreateLuaState();
 bool DoLuaScript(lua_State *L, const char *script);
+// 用固定值重播 Lua 的 math.random,使脚本侧 RNG 可复现(基准测试用)。
+void SeedLuaRandom(lua_State *L, int seed);
+// 把 os.time 冻成常量,消除脚本侧基于墙钟的节流带来的不确定性(基准测试用)。
+void FreezeLuaClock(lua_State *L);
 
 QVariant GetValueFromLuaState(lua_State *L, const char *table_name, const char *key);
 

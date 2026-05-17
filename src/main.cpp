@@ -1,5 +1,7 @@
 #include <cstring>
 
+#include <QHash>
+
 #include "mainwindow.h"
 #include "settings.h"
 #include "banpair.h"
@@ -40,14 +42,27 @@ int main(int argc, char *argv[])
         return 0;
     } else if (argc > 1 && strcmp(argv[1], "-selftest") == 0) {
         new QCoreApplication(argc, argv);
-        Sanguosha = new Engine;
-        Config.init();
         // 默认 5 局。单进程连跑十几局后会因泄漏的 Room 累积撞堆损坏 fail-fast
         // (详见 selftest.cpp 注释),5 局留足安全余量;要更多局请走多进程多开。
         int games = (argc > 2) ? QString(argv[2]).toInt() : 5;
         if (games < 1) games = 5;
         // 第三个参数为对局模式串,缺省 "08p"(8 人身份局)。
         QString mode = (argc > 3) ? QString(argv[3]) : QString("08p");
+        // 第四个参数:基准测试随机种子。给定非 0 值即进入基准模式 —— 所有 qsrand
+        // 与 Lua math.random 都用固定种子、QHash 遍历顺序固定为 0,N 局对局逐一
+        // 可复现,排除局长方差,供性能 A/B 对比。qSetGlobalQHashSeed 必须在 Engine
+        // 构造前调用(引擎构造期已大量建表)。
+        int seed = (argc > 4) ? QString(argv[4]).toInt() : 0;
+        if (seed != 0) {
+            BenchmarkSeed = seed;
+            qSetGlobalQHashSeed(0);
+            // 让嵌入式 Lua 固定字符串哈希种子(makeseed 读此环境变量),
+            // 否则 pairs() 遍历顺序逐进程变化,AI 决策无法复现。须在 Engine
+            // 构造前置好(引擎构造期即建 Lua 状态)。
+            qputenv("QSAN_LUA_DETSEED", "1");
+        }
+        Sanguosha = new Engine;
+        Config.init();
         return runSelfTest(games, mode);
     } else if (argc > 1 && strcmp(argv[1], "-dialogcheck") == 0) {
         // QDialog 是 QWidget,构造前必须有 QApplication(不能用 QCoreApplication)
@@ -75,7 +90,7 @@ int main(int argc, char *argv[])
 #endif
 
     // initialize random seed for later use
-    qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
+    qsrand(qsanRandomSeed());
 
     QTranslator qt_translator, translator;
     qt_translator.load("qt_zh_CN.qm");

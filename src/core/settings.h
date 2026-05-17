@@ -126,4 +126,9 @@ extern Settings Config;
 QByteArray buildGameConfigSummary();
 void stashGameConfigForCrash();
 
+// 基准测试:固定随机种子。0 = 关闭(走时间播种,正常游戏行为不变)。
+extern int BenchmarkSeed;
+// 返回当前应使用的随机种子:基准模式下为固定 BenchmarkSeed,否则为时间派生值。
+uint qsanRandomSeed();
+
 #endif

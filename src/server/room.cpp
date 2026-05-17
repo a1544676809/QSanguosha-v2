@@ -3172,7 +3172,7 @@ bool Room::changeBGM(const QString&bgm_name, bool reset, QList<ServerPlayer*> to
 void Room::run()
 {
 	// initialize random seed for later use
-	qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
+	qsrand(qsanRandomSeed());
 	AIHumanized = Config.value("AIHumanized", true).toBool();
 	Config.AIDelay = Config.OriginAIDelay;
 

@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 #include <string.h>
+#include <stdlib.h>
 
 #define lstate_c
 #define LUA_CORE
@@ -90,6 +91,10 @@ static unsigned int makeseed (lua_State *L) {
   char buff[4 * sizeof(size_t)];
   unsigned int h = luai_makeseed();
   int p = 0;
+  /* QSanguosha 基准测试:置 QSAN_LUA_DETSEED 后字符串哈希种子固定为 0,
+  ** 使 pairs() 遍历顺序逐进程可复现。单机游戏无 hash-flooding 风险。 */
+  if (getenv("QSAN_LUA_DETSEED") != NULL)
+    return 0;
   addbuff(buff, p, L);  /* heap variable */
   addbuff(buff, p, &h);  /* local variable */
   addbuff(buff, p, luaO_nilobject);  /* global variable */

@@ -77,6 +77,22 @@ bool DoLuaScript(lua_State *L, const char *script)
     return true;
 }
 
+void SeedLuaRandom(lua_State *L, int seed)
+{
+    lua_getglobal(L, "math");
+    lua_getfield(L, -1, "randomseed");
+    lua_pushinteger(L, seed);
+    lua_call(L, 1, 0);
+    lua_pop(L, 1);
+}
+
+void FreezeLuaClock(lua_State *L)
+{
+    // smart-ai.lua 用 os.time() 做 re-sort 阀门等节流,墙钟一变决策就变。
+    // 冻成常量后这些节流的差值恒为 0、行为固定,逐局对局得以复现。
+    luaL_dostring(L, "os.time = function() return 1700000000 end");
+}
+
 QStringList ListI2S(const QList<int> &intlist)
 {
     QStringList stringlist;

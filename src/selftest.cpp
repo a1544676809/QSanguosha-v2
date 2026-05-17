@@ -1,6 +1,7 @@
 #include "selftest.h"
 
 #include "engine.h"
+#include "util.h"
 #include "room.h"
 #include "serverplayer.h"
 #include "settings.h"
@@ -73,19 +74,43 @@ int runSelfTest(int gameCount, const QString &mode)
     setvbuf(stdout, nullptr, _IONBF, 0);
     setvbuf(stderr, nullptr, _IONBF, 0);
 
+    // headless 自对战没有客户端,音效纯属浪费:每次技能/卡牌触发都会走
+    // Engine::playAudioEffect 做一次 QFile::exists 磁盘 stat,命中再调进 FMOD
+    // (Audio::init 从未调用,System 为空)。关掉 EnableEffects 直接短路这条路径。
+    // 只是表现层,不影响对局流程与 AI 决策。
+    Config.EnableEffects = false;
+
     const int timeoutMs = 600000;        // 单局 10 分钟上限
 
+    if (BenchmarkSeed != 0) {
+        fprintf(stdout, "[selftest] benchmark mode: seed=%d,%d 局固定种子复现\n",
+            BenchmarkSeed, gameCount);
+        // os.time 冻成常量,消除脚本侧基于墙钟的节流抖动。
+        FreezeLuaClock(Sanguosha->getLuaState());
+    }
+
     int ok = 0;
+    qint64 total = 0, best = -1, worst = -1;
     for (int i = 0; i < gameCount; i++) {
         fprintf(stdout, "[selftest] === game %d/%d ===\n", i + 1, gameCount);
-        if (runOneGame(mode, timeoutMs))
-            ok++;
-        else {
+        QElapsedTimer t;
+        t.start();
+        bool good = runOneGame(mode, timeoutMs);
+        qint64 ms = t.elapsed();
+        if (!good) {
             fprintf(stderr, "[selftest] game %d FAILED\n", i + 1);
             return 1;
         }
+        ok++;
+        total += ms;
+        if (best < 0 || ms < best) best = ms;
+        if (worst < 0 || ms > worst) worst = ms;
+        fprintf(stdout, "[selftest] game %d done in %d ms\n", i + 1, int(ms));
     }
     fprintf(stdout, "[selftest] all %d games passed\n", ok);
+    if (ok > 0)
+        fprintf(stdout, "[selftest] wall: total=%d ms, avg=%d ms, min=%d ms, max=%d ms\n",
+            int(total), int(total / ok), int(best), int(worst));
     return 0;
 }
 

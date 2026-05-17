@@ -5,7 +5,7 @@
 //#include "generalselector.h"
 //#include "json.h"
 //#include "package.h"
-//#include "util.h"
+#include "util.h"
 
 using namespace QSanProtocol;
 
@@ -18,7 +18,10 @@ RoomThreadXMode::RoomThreadXMode(Room *room)
 void RoomThreadXMode::run()
 {
     // initialize the random seed for this thread
-    qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
+    qsrand(qsanRandomSeed());
+    // 基准模式:逐局重播 Lua math.random(Lua 状态全进程共享,见标准 RoomThread::run)。
+    if (BenchmarkSeed != 0 && room->getLuaState() != nullptr)
+        SeedLuaRandom(room->getLuaState(), BenchmarkSeed);
     QString scheme = Config.value("XMode/RoleChooseX", "Normal").toString();
     assignRoles(scheme);
     room->adjustSeats();

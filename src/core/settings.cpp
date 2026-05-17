@@ -5,7 +5,18 @@
 #include "package.h"
 #include "crashhandler.h"
 
+#include <QTime>
+
 Settings Config;
+
+int BenchmarkSeed = 0;
+
+uint qsanRandomSeed()
+{
+    if (BenchmarkSeed != 0)
+        return uint(BenchmarkSeed);
+    return uint(QTime(0, 0, 0).secsTo(QTime::currentTime()));
+}
 
 static const qreal ViewWidth = 1280 * 0.8;
 static const qreal ViewHeight = 800 * 0.8;
