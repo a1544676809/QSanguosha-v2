@@ -306,10 +306,13 @@ function Build-CrashReporter {
 # ============================ 部署目录初始化 ============================
 
 # 把资源目录的内容铺进部署目录(已存在的条目不动 —— 幂等,可反复跑):
-#   资源子目录   → junction(目录符号链接,免管理员权限,不占额外空间)
-#   运行时子目录 → 部署目录内真实建空目录(游戏会往里写)
-#   config.ini   → 真实复制(每个部署目录各自一份设置,绝不能 hardlink 共享)
-#   其余文件     → hardlink(失败回退复制)—— DLL 等只读文件
+#   脚本/数据目录 → 真实复制(lua/扩展/剧本/配置等纯文本,体积小;每个部署目录
+#                   独立一份,可单独改,不与资源目录共享)
+#   大体积资源目录 → junction(image/audio/font/Qt 运行时,只读且各 worktree 相同,
+#                   目录符号链接共享,免管理员权限、不占额外空间)
+#   运行时子目录   → 部署目录内真实建空目录(dmp/record 等游戏会往里写)
+#   config.ini     → 真实复制(每个部署目录各自一份设置,绝不能 hardlink 共享)
+#   其余文件       → hardlink(失败回退复制)—— DLL 等只读文件
 # exe / crashreporter.exe / symbols 由构建产物另行写入,这里跳过。
 function Initialize-DeployDir {
     param([string]$ResourceDir, [string]$DeployDir)
@@ -318,7 +321,11 @@ function Initialize-DeployDir {
         New-Item -ItemType Directory -Path $DeployDir -Force | Out-Null
     }
 
-    $runtimeDirs  = @('dmp', 'record', 'listserver', 'etc')
+    $runtimeDirs  = @('dmp', 'record', 'listserver')
+    # 脚本/数据类目录:lua、扩展、剧本、配置等纯文本/代码,真实复制进部署目录,
+    # 每个 worktree 拿到独立可改的一份。合计仅 ~12M,复制代价可忽略。
+    $scriptDirs   = @('lua', 'extensions', 'extension-doc', 'diy',
+                      'scenarios', 'ui-script', 'lang', 'qss', 'skins', 'etc', 'doc')
     $runtimeFiles = @('config.ini')
     $skip         = @('QSanguosha.exe', 'crashreporter.exe', 'symbols')
 
@@ -331,7 +338,10 @@ function Initialize-DeployDir {
         if ($item.PSIsContainer) {
             if ($runtimeDirs -contains $name) {
                 New-Item -ItemType Directory -Path $dst | Out-Null
+            } elseif ($scriptDirs -contains $name) {
+                Copy-Item -LiteralPath $item.FullName -Destination $dst -Recurse -Force
             } else {
+                # 大体积二进制资源(image/audio/font/Qt 运行时)—— junction 共享。
                 New-Item -ItemType Junction -Path $dst -Target $item.FullName | Out-Null
             }
         } else {

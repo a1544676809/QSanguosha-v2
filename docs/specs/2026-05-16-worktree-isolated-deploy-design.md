@@ -1,12 +1,12 @@
 # Worktree 隔离部署 — 设计文档
 
-日期:2026-05-16
-状态:待实现
-范围:`build-and-deploy.ps1`(本机脚本,gitignore)
+日期:2026-05-16(部署脚本 2026-05 已实现并按现状校对)
+状态:已实现 —— 脚本后更名为 `build.ps1` 并入库为 `scripts/build.ps1`
+范围:`scripts/build.ps1`(已入库)
 
 ## 背景与问题
 
-同时在多个 git worktree 里开发不同功能时,每个 worktree 都要 build + deploy 才能测试。当前 `build-and-deploy.ps1`:
+同时在多个 git worktree 里开发不同功能时,每个 worktree 都要 build + deploy 才能测试。改造前的 `build-and-deploy.ps1`(即今 `scripts/build.ps1` 的前身):
 
 1. **杀进程按进程名全局杀** —— `Get-Process QSanguosha,gdb,gdborig` 不区分是哪个 worktree 的进程。
 2. **部署目录按 arch 写死** —— x64 永远是 `e:\games\QSanguosha-local`,x86 永远是 `QSanguosha-local-x86`。
@@ -45,21 +45,20 @@
 
 引入"首次初始化"判定:**linked worktree 的部署目录不存在,或缺少标记文件 `.worktree-deploy`** → 执行首次初始化,以主目录 `$BaseDeploy` 为模板源。
 
-首次初始化把模板源的每个条目按以下规则归类(**规则优先于硬编码清单**,modded build 新增目录也能正确归类):
+首次初始化把模板源的每个条目按以下规则归类。脚本/运行时目录用**显式清单**列出,其余一律默认 junction —— modded build 新增的大体积资源目录会安全地默认共享,不会被误复制撑大部署目录。
 
-**规则(按优先级匹配):**
+**归类(按优先级匹配):**
 
 | 优先级 | 匹配 | 处理 | 理由 |
 |---|---|---|---|
-| 1 | 构建产物 `QSanguosha.exe` | 跳过,不预置 | 由 build 步骤真实拷入 |
-| 2 | 调试符号 `symbols/` | 真实复制 | 必须跟 exe 版本走,共享会错配崩溃栈 |
-| 3 | 脚本类目录:`lua/ lang/ qss/ extensions/ diy/ skins/ scenarios/ ui-script/` | 真实复制(modded 那一套,**不做仓库脚本 overlay**) | ~11M,隔离代价小;每个 worktree 拿到一份独立的 *modded* 脚本 |
-| 4 | 运行时产物:`dmp/ record/ listserver/ etc/` 目录 → 建空目录;`config.ini`、`records.db` 文件 → 真实复制一份 | 真实(空/复制) | 两个 worktree 同时跑不抢同一份配置/录像/dump |
-| 5 | 其它一切(默认):`audio/ image/ font/` + Qt 运行时(插件目录、QML 模块、`translations/` 等)+ 根目录所有 `.dll`、`opengl32sw.dll`、`qt_zh_CN.qm`、`sanguosha.qm` | 目录 → directory junction;文件 → hardlink | 跨 worktree 完全相同;免管理员、零额外空间 |
+| 1 | `QSanguosha.exe`、`crashreporter.exe`、`symbols/` | 跳过,不预置 | exe / crashreporter.exe 由 build 步骤真实写入;`symbols/` 不部署,当前版本的符号 zip 另行放进 `dmp/` |
+| 2 | 脚本/数据目录:`lua/ extensions/ extension-doc/ diy/ scenarios/ ui-script/ lang/ qss/ skins/ etc/ doc/` | 真实复制(modded 那一套,**不做仓库脚本 overlay**) | 纯文本/代码,合计 ~12M,隔离代价小;每个 worktree 拿到一份独立、可单独改的 *modded* 脚本。`etc/` 含 AI 选将权重表与自定义场景,真实复制保证静态数据在位、玩家新建场景写入各自副本 |
+| 3 | 运行时目录 `dmp/ record/ listserver/` → 建空目录;`config.ini` 文件 → 真实复制一份 | 真实(空/复制) | 两个 worktree 同时跑不抢同一份配置/录像/dump |
+| 4 | 其它一切(默认):`audio/ image/ font/` + Qt 运行时(插件目录、QML 模块、`translations/` 等)+ 根目录所有 `.dll`、`opengl32sw.dll`、`qt_zh_CN.qm`、`sanguosha.qm` | 目录 → directory junction;文件 → hardlink | 跨 worktree 完全相同;免管理员、零额外空间 |
 
-> 注:`sanguosha.qm` 虽是构建期 `lrelease` 产物,但当前 `build-and-deploy.ps1` 的部署逻辑**从不部署它**(主 worktree 也用 `$BaseDeploy` 里那份)。为与主 worktree 行为一致,这里归为共享 hardlink,不当构建产物处理。
+> 注:`sanguosha.qm` 虽是构建期 `lrelease` 产物,但 `build.ps1` 的部署逻辑**从不部署它**(主 worktree 也用 `$BaseDeploy` 里那份)。为与主 worktree 行为一致,这里归为共享 hardlink,不当构建产物处理。
 
-默认归到"共享"(规则 5)的好处:Qt 运行时的目录清单又长又随 Qt 版本变,枚举不可靠;反过来"需隔离"的清单(符号 + 脚本 + 运行时)短且稳定。modded build 新增 Qt-ish 目录会自动共享(正确)。
+默认归到"共享"的好处:Qt 运行时的目录清单又长又随 Qt 版本变,枚举不可靠;反过来"需隔离/独立"的清单(脚本 + 运行时)短且稳定。modded build 新增 Qt-ish 资源目录会自动共享(正确)。
 
 **链接方式**(均免管理员、目标盘 `e:` 同盘):
 - 目录:`New-Item -ItemType Junction`。
@@ -101,7 +100,7 @@ linked worktree 非首次部署(`.worktree-deploy` 已存在):
 
 **新增 Qt 模块** —— 某 worktree 在 `.pro` 里 `QT += xxx`,exe 依赖一个共享目录里没有的新 DLL,游戏起不来。脚本**不自动探测**(判断"游戏是否因缺 DLL 启动失败"不可靠)。处理方式:
 
-- 人工流程写进 `CLAUDE.local.md` + `build-and-deploy.ps1` 头注释:
+- 人工流程写进 `CLAUDE.local.md` + `build.ps1` 头注释:
   1. 往主目录 `$BaseDeploy` 跑一次 `windeployqt` 补全新 DLL。
   2. 删掉该 worktree 部署目录的 `.worktree-deploy` 标记文件(或整个目录),下次部署会重新 init,重新 hardlink 出新 DLL。
 
@@ -111,13 +110,12 @@ linked worktree 非首次部署(`.worktree-deploy` 已存在):
 
 ## 磁盘占用
 
-每个 linked worktree 部署目录实际占盘 ≈ `QSanguosha.exe` 266M + `symbols/` 23M + 脚本类 ~11M + config/records ≈ **~300M**(全量复制需 ~1.3G)。首次初始化只真实复制 ~300M 内的非 exe 部分(exe 由 build 产出),junction / hardlink 均瞬时完成。
+每个 linked worktree 部署目录实际占盘 ≈ 已剥符号的 `QSanguosha.exe` ~20M + 脚本/数据类 ~12M + `config.ini`,再加随发行包放进 `dmp/` 的崩溃符号 zip ~12M ≈ **~45M**(全量复制需 ~1.3G)。`audio/`/`image/`/`font/` 与 Qt 运行时全部 junction / hardlink 共享,零额外空间;junction / hardlink 均瞬时完成。
 
 ## 验证
 
-- **主 worktree** 跑 `.\build-and-deploy.ps1`:部署目录仍为 `QSanguosha-local`,流程与改造前一致(回归)。
-- **linked worktree** 跑:部署到 `QSanguosha-local__<名>`;首次后目录中 `audio/`/`image/` 为 junction、`symbols/`/`lua/` 为真实目录、`.worktree-deploy` 标记存在。
-- 两个 linked worktree 各跑一个游戏,对其一跑 build-and-deploy,**另一个游戏不被杀**。
-- linked worktree 仓库改一个 `lua/` 文件 → 部署后游戏内生效。
+- **主 worktree** 跑 `.\scripts\build.ps1 -Deploy`:部署目录仍为 `QSanguosha-local`,流程与改造前一致(回归)。
+- **linked worktree** 跑:部署到 `QSanguosha-local__<名>`;首次后目录中 `audio/`/`image/` 为 junction、`lua/`/`etc/` 为真实目录、`.worktree-deploy` 标记存在。
+- 两个 linked worktree 各跑一个游戏,对其一跑 `build.ps1 -Deploy`,**另一个游戏不被杀**。
 - `-DeployTag custom` → 部署到 `QSanguosha-local__custom`。
 - x86(`-Arch x86`)同样派生 `QSanguosha-local-x86__<名>`。
