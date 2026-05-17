@@ -135,6 +135,17 @@ void Settings::init()
             BanPackages << name;
     }
 
+    // 特殊玩法 / 剧情模式包不在 banUniverse(选包页不给它们复选框,启用与否
+    // 由游戏模式决定)。普通模式下须一律禁掉,否则其武将与卡牌会漏进选将 /
+    // 选卡。特殊模式自有剧本逻辑与模式专属禁将表(Banlist/Doudizhu 等),
+    // 不受此处影响。
+    foreach (const Package *pkg, Sanguosha->getPackages()) {
+        if ((pkg->inherits("Scenario")
+                || packageGroupOf(pkg->objectName()) == PackageGroup::SpecialPlay)
+                && !BanPackages.contains(pkg->objectName()))
+            BanPackages << pkg->objectName();
+    }
+
     RandomSeat = value("RandomSeat", true).toBool();
     EnableCheat = value("EnableCheat", false).toBool();
     FreeChoose = EnableCheat && value("FreeChoose", false).toBool();
