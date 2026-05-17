@@ -35,6 +35,10 @@
 
 #include "ui-utils.h"
 
+#include <QTextDocument>
+#include <QFontMetrics>
+#include <QFontInfo>
+
 using namespace QSanProtocol;
 
 //RoomScene*RoomSceneInstance = nullptr;
@@ -374,6 +378,10 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	m_pileCardNumInfoTextBox->setDefaultTextColor(Config.TextEditColor);
 	// 摸牌堆/弃牌堆信息绑的是共享 QTextDocument,显式设一次字体,确保用微软雅黑。
 	m_pileCardNumInfoTextBox->setFont(Config.AppFont);
+	// 摸牌堆信息每次刷新都走 lines_doc->setHtml(updatePileNum),内容变化后重新
+	// 套一遍换行宽度 —— 否则一旦 textWidth 失效,长行不换行会被窗口右缘裁掉。
+	connect(ClientInstance->getLinesDoc(), &QTextDocument::contentsChanged,
+		this, &RoomScene::adjustPileInfoWidth);
 	updateRoles(roles);
 
 	control_panel = addRect(0,0,500,150,Qt::NoPen);
@@ -5389,8 +5397,37 @@ void RoomScene::updateRolesBox()
 		item->setParentItem(m_rolesBox);
 		item->setPos(21*(i-n/2)+centerX,6);
 	}
-	m_pileCardNumInfoTextBox->setTextWidth(m_rolesBox->boundingRect().width());
+	adjustPileInfoWidth();
 	m_pileCardNumInfoTextBox->setPos(0,35);
+}
+
+void RoomScene::adjustPileInfoWidth()
+{
+	if(!m_pileCardNumInfoTextBox) return;
+	// 摸牌堆信息(m_pileCardNumInfoTextBox)是身份框 m_rolesBox 的子项,身份框
+	// 只有一行文字的高度。textWidth 给足换行宽度,但界面放大档位高时字体被放大,
+	// 整串单行容不下就会换行,第二行落进下方日志框被盖住、看不全。
+	// 取一个可靠的正数:优先用 rolesBox 位图宽,位图未就绪时回退到信息栏宽 /
+	// 封顶系数(= rolesBox 应有的局部宽度)。
+	qreal w = m_rolesBox->boundingRect().width();
+	if(w < 1.0)
+		w = (m_infoColScale > 0.0) ? _m_infoPlane.width()/m_infoColScale : _m_infoPlane.width();
+	if(w < 1.0) return;
+	m_pileCardNumInfoTextBox->setTextWidth(w);
+
+	// 自适应字号:从 AppFont 原始字号起逐档缩小,直到整串能在一行内放下
+	// (下限 6px,避免缩到看不清)。各放大档位下摸牌堆都保持单行、不被裁。
+	const QString plain = m_pileCardNumInfoTextBox->document()->toPlainText();
+	QFont f = Config.AppFont;
+	int px = QFontInfo(f).pixelSize();
+	for(; px > 6; --px){
+		f.setPixelSize(px);
+		if(QFontMetricsF(f).horizontalAdvance(plain) <= w)
+			break;
+	}
+	f.setPixelSize(px);
+	if(m_pileCardNumInfoTextBox->font().pixelSize() != px)
+		m_pileCardNumInfoTextBox->setFont(f);
 }
 
 void RoomScene::appendChatEdit(QString txt)
