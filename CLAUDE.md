@@ -25,6 +25,47 @@ Bash 工具跑的是 POSIX shell,**不是 PowerShell**。给 `git commit` 传多
 
 QSanguosha-v2(太阳神三国杀)是一个开源三国杀网络游戏的 C++/Qt 克隆。Qt 5.x(5.12 / 5.14 均可构建,见下文),FMOD 音频引擎,Lua 作 AI 与扩展脚本语言,SWIG 把 C++ 引擎暴露给 Lua。
 
+## 目录结构
+
+### 源码仓库 ≠ 游戏部署版本
+
+先分清两个概念,后面反复用到:
+
+- **源码仓库**(本仓库)—— 全部**源文件**:C++ 引擎代码、Lua 脚本与 AI、`extensions/` 扩展包、`scenarios/` 剧本说明、`etc/` 配置、`lang/` 翻译、`qss/` 样式、文档等。**不含**图片、音频、皮肤贴图、字体等二进制资源 —— 这些体积大、不适合进 git。
+- **游戏部署版本** —— 源码编译出的 `QSanguosha.exe` 加一整份资源(图片/音频/皮肤贴图/字体)拼成的、可直接双击运行的目录。资源不在 git 里,需另行获取(见 `CLAUDE.local.md` 描述的 modded 部署目录,或从老 release 提取)。
+
+换句话说:`git clone` 拿到的是「能编译的源码」,不是「能玩的游戏」;要跑起来还得叠加一份资源。`scripts/build.ps1 -Deploy` 做的正是「编译 + 把资源链接进部署目录」这件事。
+
+> 2026-05 这次上游「数据更新」之前,`extensions/`、`extension-doc/`、`scenarios/`、`etc/`、`ui-script/`、`doc/` 只存在于本地 modded 部署目录,不在 git 里 —— 当时只有 C++ 代码进仓库,Lua 与资源都在 modded 目录单独维护。该次上传后,**除图片/音频/皮肤贴图/字体等二进制资源外,所有源文件都已进仓库**。
+
+### 顶层目录一览
+
+| 目录 | 说明 |
+|------|------|
+| `src/` | C++ 引擎、Qt UI、服务端/客户端源码。内部结构详见下文「整体架构」。 |
+| `swig/` | SWIG 接口文件(`*.i`),把 C++ 引擎暴露给 Lua;`sanguosha_wrap.cxx` 构建期生成,不入库。 |
+| `lua/` | Lua 入口与运行时脚本:`sanguosha.lua` 入口、`config.lua` 配置、`sgs_ex.lua` 技能/卡牌工厂、`ai/` 各扩展 AI、`lib/`、`qss/`。 |
+| `extensions/` | **纯 Lua 扩展包** —— 大批扩展武将/技能/卡牌定义(新将、神话杀、十周年、海外版等)。启动时由 `lua/sanguosha.lua` 自动扫描加载,无需编译。 |
+| `extension-doc/` | DIY 扩展开发教程与接口示例(Lua 编写的入门文档)。仅供阅读参考,不参与运行。 |
+| `scenarios/` | 各剧本模式(乱斗/Boss/官渡/樊城/僵尸等)的图文说明 HTML,游戏内剧本介绍界面展示。 |
+| `etc/` | AI 选将权重与优先级数据(`loyalist/rebel/renegade.txt`、`double-generals.txt`、`1v1/3v3-priority.txt`)、自定义场景配置 `customScenes/`。 |
+| `ui-script/` | 运行时加载的 QML 界面脚本(开场动画、特效等)。 |
+| `lang/` | 各扩展/模式的中文字符串(武将台词、技能描述),Lua 表形式。 |
+| `qss/` | Qt 样式表(QSS),界面主题与配色。 |
+| `builds/` | `sanguosha.ts` 翻译源,构建时 `lrelease` 生成 `sanguosha.qm`。 |
+| `doc/` | 杂项文档:通信协议说明 `protocol.txt`、AI 策略/对局参考数据等。 |
+| `docs/` | 本项目自己的开发文档:`specs/` 设计稿(入库)、`plans/` 实现计划稿(本地,gitignore)。 |
+| `skins/` | 皮肤的布局/图片映射 JSON 配置(`*.layout.json` / `*.image.json` 等)。**皮肤贴图本身是资源,不在 git。** |
+| `resource/` | Android 打包资源、应用图标(`icon.rc`)等构建期资源。 |
+| `lib/` | 各平台 FMOD import lib / 动态库(Windows `.a`、Android `.so`、Linux/macOS)。 |
+| `include/` | 第三方库头文件(FMOD、freetype、vld)。 |
+| `crashreporter/` | 独立的崩溃报告器子项目(玩家崩溃后打包诊断包)。 |
+| `listserver/` | 游戏大厅/服务器列表服务(Node.js)。 |
+| `scripts/` | 开发脚本:`build.ps1` 一体化构建、`unpack-crash.ps1` 崩溃报告解包。 |
+| `dmp/` | Breakpad 崩溃 dump 输出目录。 |
+
+> 图片、音频、皮肤贴图、字体等二进制资源**不在以上任何目录的 git 内容里** —— 运行游戏时它们来自部署版本叠加的那份资源。
+
 ## 构建
 
 项目用 qmake,主构建文件 `QSanguosha.pro`。
@@ -87,11 +128,13 @@ C++ 引擎 + Qt UI + Lua 扩展三层结构,源码集中在 `src/`:
 - `src/client/` —— 客户端会话状态:`client.cpp` 与服务端通信、`clientplayer.cpp` 镜像玩家状态、`aux-skills.cpp` 客户端响应卡牌选择等交互。
 - `src/ui/` —— Qt 图形场景:`roomscene.cpp`(游戏主场景)、`dashboard.cpp`、`photo.cpp`、`carditem.cpp`、`skin-bank.cpp`(皮肤/资源加载)、`startscene.cpp` 等,全部基于 `QGraphicsScene`。
 - `src/dialog/` —— Qt Designer 对话框(`.ui` 在 `FORMS +=`):`mainwindow`、`connectiondialog`、`configdialog`、`generaloverview`、`cardeditor`。
-- `src/package/` —— **武将与卡牌内容包**:标准包、风林火山、神话再临扩展、SP、各年份 OL/YJCM 扩展、神话杀、十周年强化、移动版等。每个 `.cpp` 注册一个 `Package`,内部定义武将、技能、卡牌。新增武将/技能通常就是在这里加新文件并在 `.pro` 的 `SOURCES`/`HEADERS` 注册,再在 `engine.cpp` 注册(或通过 Package 自动注册)。
+- `src/package/` —— **武将与卡牌内容包**:标准包、风林火山、神话再临扩展、SP、各年份 OL/YJCM 扩展、神话杀、十周年强化、移动版等。每个 `.cpp` 注册一个 `Package`,内部定义武将、技能、卡牌。新增武将/技能有两条路径:**(1)C++ 内容包** —— 在这里加新文件并在 `.pro` 的 `SOURCES`/`HEADERS` 注册,再在 `engine.cpp` 注册(或通过 Package 自动注册);**(2)纯 Lua 扩展包** —— 不写 C++,直接在仓库根 `extensions/` 下加 `.lua` 文件,启动时由 `lua/sanguosha.lua` 自动扫描加载,免编译(详见上文「目录结构」)。
 - `src/scenario/` —— 剧情/特殊模式(Boss、双人、官渡、樊城、僵尸、挑战开发者等)。
 - `src/util/` —— `nativesocket.cpp`、`recorder.cpp`(录像)、`detector.cpp`(局域网发现)。
 - `src/breakpad/` —— Google Breakpad 崩溃转储(仅 MSVC Release)。
 - `src/lua/` —— 内嵌 Lua 5.x 源(项目自带,不依赖系统 Lua)。
+
+以上是 C++ 三层;**游戏内容的另一半在仓库根而非 `src/`**:`lua/` 是 Lua 入口与 AI 脚本,`extensions/` 是纯 Lua 扩展武将/技能包(启动时自动加载),`lang/`、`qss/`、`scenarios/`、`etc/` 等是翻译与配置数据。各目录职责见上文「目录结构」。
 
 ### Lua 与 SWIG 桥
 
