@@ -183,7 +183,7 @@ void RoleComboBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
     const qreal gap = 0.0;                                 // 字间距:最小
     const qreal blockH = ink0.height() + gap + ink1.height();
     const qreal cx = rect.center().x() + 1.0;   // 整体微调:鸡蛋形遮罩视觉重心略偏左,右移 1px 配平
-    const qreal top = rect.center().y() - blockH / 2.0;
+    const qreal top = rect.center().y() - blockH / 2.0 - 1.0;   // 文字整体上移 1px
 
     // 竖向:tightBoundingRect 以基线为原点,top() 是墨迹顶相对基线的偏移(负值);
     // 其墨迹高度准确,据此把两字墨迹紧贴堆叠、整体竖向居中。
