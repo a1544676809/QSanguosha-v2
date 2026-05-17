@@ -133,7 +133,7 @@ QWidget *ServerDialog::createPackageTab()
 		PackageGroup::CommonCard,
 		PackageGroup::Offline, PackageGroup::OL, PackageGroup::Tenyear,
 		PackageGroup::Mobile, PackageGroup::Taiwan, PackageGroup::Hegemony,
-		PackageGroup::SpecialPlay, PackageGroup::SpOther,
+		PackageGroup::SpOther,
 		PackageGroup::Ungrouped
 	};
 	const int groupCount = sizeof(groupOrder) / sizeof(groupOrder[0]);
@@ -145,9 +145,15 @@ QWidget *ServerDialog::createPackageTab()
 		sections[static_cast<int>(g)] = new CollapsibleSection(packageGroupName(g));
 	}
 
-	// 遍历全部包(不再跳过 Scenario),为每个包建 checkbox 并投进所属分区。
+	// 遍历全部包,为每个包建 checkbox 并投进所属分区。模式专属包不显示:
+	// Scenario 类(官渡 / 樊城等剧情模式),以及归在「特殊玩法」分区的包
+	// (1v1 / 3v3 / 斗地主 / 虎牢关 / Boss 等)。这类包是否启用完全由游戏
+	// 模式决定,选包页勾选无效,故一律跳过。
 	QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
 	foreach (const Package *package, packages) {
+		if (package->inherits("Scenario")
+				|| packageGroupOf(package->objectName()) == PackageGroup::SpecialPlay)
+			continue;
 		QCheckBox *checkbox = new QCheckBox;
 		checkbox->setObjectName(package->objectName());
 		checkbox->setText(Sanguosha->translate(package->objectName()));

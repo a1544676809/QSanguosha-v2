@@ -19,10 +19,10 @@ namespace {
     {
         QHash<QString, PackageGroup> t;
 
-        // —— 线下版(26)——
+        // —— 线下版(25)——
         static const char *const offline[] = {
             "standard", "strengthen", "wind", "fire", "thicket", "mountain",
-            "Yin", "Lei", "ol_god",
+            "Yin", "Lei",
             "YJCM", "YJCM2012", "YJCM2013", "YJCM2014", "YJCM2015",
             "YJCM2022", "YJCM2023", "YCZH2016", "YCZH2017",
             "nostal_wind", "nostal_yjcm", "nostal_yjcm2012", "nostal_yjcm2013",
@@ -30,13 +30,13 @@ namespace {
         };
         addGroup(t, offline, sizeof(offline) / sizeof(offline[0]), PackageGroup::Offline);
 
-        // —— OL(网络版)(24)——
+        // —— OL(网络版)(25)——
         static const char *const ol[] = {
             "OLStStandard", "OLStWind", "OLStThicket", "OLStFire", "OLStMountain",
             "OLStYin", "OLStLei",
             "OLStYJ2011", "OLStYJ2012", "OLStYJ2013", "OLStYJ2014", "OLStYJ2015",
             "OLStYC2016", "OLStYC2017",
-            "ol_qifu", "ol_sp", "ol_ccxh", "ol_demon", "ol_mou",
+            "ol_god", "ol_qifu", "ol_sp", "ol_ccxh", "ol_demon", "ol_mou",
             "li", "bei", "guo", "jie_package", "yue"
         };
         addGroup(t, ol, sizeof(ol) / sizeof(ol[0]), PackageGroup::OL);
@@ -73,12 +73,20 @@ namespace {
         };
         addGroup(t, hegemony, sizeof(hegemony) / sizeof(hegemony[0]), PackageGroup::Hegemony);
 
-        // —— 特殊玩法(15)——
+        // —— 特殊玩法 / 模式专属包(21)——
+        // 这些包是否启用完全由游戏模式决定,选包页勾选无效。createPackageTab()
+        // 据此分组判定整组跳过、不在选包页显示。本表保留仅作「模式专属」标记。
         static const char *const specialPlay[] = {
+            // 1v1 / 3v3 / 斗地主 / 欢乐2v2 的武将与卡牌包。
             "Special1v1", "Special1v1Ext", "Special3v3", "Special3v3Ext",
             "New1v1Card", "New3v3Card", "New3v3_2013Card",
             "Doudizhu", "yitian", "yitian_cards", "Happy2v2",
-            "JianGeDefense", "HulaoPass", "BossMode", "Godlailailai"
+            // 剑阁防卫 / 虎牢关 / Boss / 神来也 —— 非 Scenario 的模式专属包。
+            "JianGeDefense", "HulaoPass", "BossMode", "Godlailailai",
+            // 官渡 / 夫妻协战 / 樊城 / 僵尸 / 绝境 / 挑战开发组 —— Scenario 子类,
+            // 登记于此仅为完整;实际靠 inherits("Scenario") 整类跳过。
+            "guandu", "couple", "fancheng", "zombie_mode",
+            "impasse_fight", "challengedeveloper"
         };
         addGroup(t, specialPlay, sizeof(specialPlay) / sizeof(specialPlay[0]), PackageGroup::SpecialPlay);
 
