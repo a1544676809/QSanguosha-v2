@@ -108,6 +108,14 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Debug
 greaterThan(QT_MAJOR_VERSION,5)|greaterThan(QT_MINOR_VERSION,13): QT += qmlmodels
 ```
 
+### 部署目录里的 junction —— 删除有坑
+
+`scripts/build.ps1 -Deploy` 把 `image/`、`audio/`、`font/` 等大体积资源以**目录 junction**(符号链接)接进部署目录,多个 worktree 共享同一份、不占额外空间。
+
+**删 junction 千万别用 `Remove-Item -Recurse`** —— 对 junction 加 `-Recurse`,PowerShell 可能顺着链接把**目标目录**(共享的资源源目录)里的内容一并删掉,连累所有 worktree。删 junction 只删链接本身,用 `cmd /c rmdir "<路径>"`、不带 `-Recurse` 的 `Remove-Item`、或 `(Get-Item "<路径>").Delete()`。
+
+想换成自己的资源(如改过的 `image/`):删掉那个 junction、把自己的真实目录拷进去即可 —— 部署目录里已存在的资源目录,后续部署一律不覆盖、不重新链接。
+
 ## 运行
 
 可执行体接受的 CLI 参数(见 `src/main.cpp`):

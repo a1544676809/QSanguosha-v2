@@ -24,6 +24,9 @@
 #
 # linked worktree 自动部署到 <部署目录>__<worktree文件夹名>,与主 worktree 互不干扰。
 # 配置文件 build-config.ini 始终落在主 worktree 根 —— 一份配置服务所有 worktree。
+#
+# 想自己改某个资源目录(如 image):删掉它的 junction、换上自己的真实目录即可 ——
+# 部署目录里已存在的资源目录,后续部署一律不覆盖、不重新链接(见 Initialize-DeployDir)。
 
 [CmdletBinding()]
 param(
@@ -305,14 +308,19 @@ function Build-CrashReporter {
 
 # ============================ 部署目录初始化 ============================
 
-# 把资源目录的内容铺进部署目录(已存在的条目不动 —— 幂等,可反复跑):
-#   脚本/数据目录 → 真实复制(lua/扩展/剧本/配置等纯文本,体积小;每个部署目录
-#                   独立一份,可单独改,不与资源目录共享)
-#   大体积资源目录 → junction(image/audio/font/Qt 运行时,只读且各 worktree 相同,
+# 脚本/数据目录:全部由 git 仓库管理(lua/扩展/剧本/翻译/配置等纯文本)。部署时从
+# 「当前 worktree 的 git 仓库」复制并覆盖到部署目录 —— 改了仓库里的脚本再部署即生效,
+# 每个 worktree 跑的就是它自己那个 checkout 的脚本。二进制资源不归这里管。
+$ScriptDirs = @('lua', 'extensions', 'extension-doc', 'scenarios',
+                'ui-script', 'lang', 'qss', 'skins', 'etc', 'doc')
+
+# 用资源目录把部署目录的「二进制资源 + 运行时骨架」铺好(已存在的条目不动 —— 幂等):
+#   大体积资源目录 → junction(image/audio/font/diy/Qt 运行时,只读且各 worktree 相同,
 #                   目录符号链接共享,免管理员权限、不占额外空间)
 #   运行时子目录   → 部署目录内真实建空目录(dmp/record 等游戏会往里写)
 #   config.ini     → 真实复制(每个部署目录各自一份设置,绝不能 hardlink 共享)
 #   其余文件       → hardlink(失败回退复制)—— DLL 等只读文件
+# 脚本/数据目录($ScriptDirs)在这里跳过 —— 它们由 Sync-RepoScriptDirs 从 git 仓库部署。
 # exe / crashreporter.exe / symbols 由构建产物另行写入,这里跳过。
 function Initialize-DeployDir {
     param([string]$ResourceDir, [string]$DeployDir)
@@ -322,26 +330,23 @@ function Initialize-DeployDir {
     }
 
     $runtimeDirs  = @('dmp', 'record', 'listserver')
-    # 脚本/数据类目录:lua、扩展、剧本、配置等纯文本/代码,真实复制进部署目录,
-    # 每个 worktree 拿到独立可改的一份。合计仅 ~12M,复制代价可忽略。
-    $scriptDirs   = @('lua', 'extensions', 'extension-doc', 'diy',
-                      'scenarios', 'ui-script', 'lang', 'qss', 'skins', 'etc', 'doc')
     $runtimeFiles = @('config.ini')
     $skip         = @('QSanguosha.exe', 'crashreporter.exe', 'symbols')
 
     foreach ($item in (Get-ChildItem -LiteralPath $ResourceDir -Force)) {
         $name = $item.Name
         if ($skip -contains $name) { continue }
+        if ($ScriptDirs -contains $name) { continue }   # 脚本目录改由 git 仓库部署,跳过
         $dst = Join-Path $DeployDir $name
-        if (Test-Path -LiteralPath $dst) { continue }   # 已存在不覆盖
+        # 已存在就不动:无论是上次部署的 junction,还是你删掉 junction 后换上的
+        # 自己的真实目录(改过的 image 等),后续部署一律不覆盖、不重新链接。
+        if (Test-Path -LiteralPath $dst) { continue }
 
         if ($item.PSIsContainer) {
             if ($runtimeDirs -contains $name) {
                 New-Item -ItemType Directory -Path $dst | Out-Null
-            } elseif ($scriptDirs -contains $name) {
-                Copy-Item -LiteralPath $item.FullName -Destination $dst -Recurse -Force
             } else {
-                # 大体积二进制资源(image/audio/font/Qt 运行时)—— junction 共享。
+                # 大体积二进制资源(image/audio/font/diy/Qt 运行时)—— junction 共享。
                 New-Item -ItemType Junction -Path $dst -Target $item.FullName | Out-Null
             }
         } else {
@@ -362,6 +367,29 @@ function Initialize-DeployDir {
         $p = Join-Path $DeployDir $rd
         if (-not (Test-Path -LiteralPath $p)) { New-Item -ItemType Directory -Path $p | Out-Null }
     }
+}
+
+# 把脚本/数据目录从「当前 worktree 的 git 仓库」部署到部署目录 —— 每次部署都重新覆盖,
+# 改了仓库里的 lua/扩展再部署即生效。$ScriptDirs 全部入 git;二进制资源不经此函数。
+# 旧版本曾把这些目录 junction 到资源目录,这里检测到 junction 只删链接、绝不动目标内容。
+function Sync-RepoScriptDirs {
+    param([string]$RepoRoot, [string]$DeployDir)
+
+    foreach ($name in $ScriptDirs) {
+        $src = Join-Path $RepoRoot $name
+        if (-not (Test-Path -LiteralPath $src)) { continue }   # 仓库没有该目录就跳过
+        $dst = Join-Path $DeployDir $name
+        if (Test-Path -LiteralPath $dst) {
+            $existing = Get-Item -LiteralPath $dst -Force
+            if ($existing.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+                [System.IO.Directory]::Delete($dst)             # junction:只删链接
+            } else {
+                Remove-Item -LiteralPath $dst -Recurse -Force   # 真实目录:整删重铺
+            }
+        }
+        Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
+    }
+    Write-Host "已从仓库部署脚本目录:$($ScriptDirs -join ' ')" -ForegroundColor Green
 }
 
 # 杀掉指定部署目录下正在运行的游戏 / 调试器(用带尾分隔符的前缀比较,
@@ -459,6 +487,12 @@ function Invoke-BuildArch {
         }
         Stop-DeployProcesses -DeployDir $deployDir
         Initialize-DeployDir -ResourceDir $cfg.ResourceDir -DeployDir $deployDir
+        Sync-RepoScriptDirs -RepoRoot $RepoRoot -DeployDir $deployDir
+
+        Write-Host "提示:image/audio/font 等资源以目录 junction 接入。要换成自己改的资源," -ForegroundColor DarkYellow
+        Write-Host "      删掉对应 junction 再拷自己的进去即可(部署目录已存在的资源目录不会被覆盖)。" -ForegroundColor DarkYellow
+        Write-Host "      删 junction 务必用 'cmd /c rmdir <路径>',勿用 Remove-Item -Recurse —— 后者会" -ForegroundColor DarkYellow
+        Write-Host "      顺着链接删掉共享源目录的内容,连累所有 worktree。" -ForegroundColor DarkYellow
 
         $dstExe = Join-Path $deployDir 'QSanguosha.exe'
         if (Test-Path $dstExe) {
