@@ -4690,8 +4690,14 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
 
         // 使用嵌入式QML加载器
         QString qmlPath = "ui-script/animation.qml";
-        int effectWidth = sceneRect().width();
-        int effectHeight = sceneRect().height();
+        // 特效叠加层是覆在 QGraphicsView 上的 QWidget,尺寸要取「视口实际像素」。
+        // 场景经 fitInView 缩放后显示,sceneRect() 是场景逻辑尺寸、与视口并不相等;
+        // 用 sceneRect() 会让立绘特效缩成一团、偏离屏幕中心(界面缩放档位越高越明显)。
+        QWidget *gview = views().isEmpty() ? nullptr : views().first();
+        int effectWidth = gview ? gview->width() : qRound(sceneRect().width());
+        int effectHeight = gview ? gview->height() : qRound(sceneRect().height());
+        // tableWidth 与 sceneWidth 同坐标系,按同一比例换算到视口像素。
+        double effScale = sceneRect().width() > 0 ? effectWidth / sceneRect().width() : 1.0;
 
         // 准备上下文变量
         QVariantMap params;
@@ -4700,7 +4706,7 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         params.insert("skill",Sanguosha->translate(skill));
         params.insert("sceneWidth",effectWidth);
         params.insert("sceneHeight",effectHeight);
-        params.insert("tableWidth",m_tableCenterPos.x()*2);
+        params.insert("tableWidth",m_tableCenterPos.x()*2*effScale);
 
         // 设置QML参数
 
@@ -4754,9 +4760,11 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         // 使用嵌入式QML加载器（幽灵特效）
         QString qmlPath = "ui-script/animation.qml";
 
-        // 使用游戏场景的实际尺寸
-        int effectWidth = sceneRect().width();
-        int effectHeight = sceneRect().height();
+        // 特效叠加层覆在 QGraphicsView 上,尺寸取视口实际像素(理由见上方 skill= 分支)。
+        QWidget *gview = views().isEmpty() ? nullptr : views().first();
+        int effectWidth = gview ? gview->width() : qRound(sceneRect().width());
+        int effectHeight = gview ? gview->height() : qRound(sceneRect().height());
+        double effScale = sceneRect().width() > 0 ? effectWidth / sceneRect().width() : 1.0;
 
         // 准备上下文变量
         QVariantMap params;
@@ -4765,7 +4773,7 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         params.insert("skill",Sanguosha->translate(skill));
         params.insert("sceneWidth",effectWidth);
         params.insert("sceneHeight",effectHeight);
-        params.insert("tableWidth",m_tableCenterPos.x()*2);
+        params.insert("tableWidth",m_tableCenterPos.x()*2*effScale);
 
         // 设置幽灵特效参数
 
