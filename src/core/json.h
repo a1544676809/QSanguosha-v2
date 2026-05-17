@@ -78,8 +78,11 @@ namespace JsonUtils {
 
     inline bool isNumber(const QVariant &var)
     {
-        //three number types defined by JsonCPP
-        return var.userType() == QMetaType::Double || var.userType() == QMetaType::Int || var.userType() == QMetaType::UInt;
+        //JSON 数字类型。Qt6 起 QJsonValue 区分整数,整型经 toVariant() 会变成
+        //LongLong/ULongLong(Qt5 一律是 Double),不补上这两种会把整数误判成非数字
+        return var.userType() == QMetaType::Double || var.userType() == QMetaType::Int
+            || var.userType() == QMetaType::UInt || var.userType() == QMetaType::LongLong
+            || var.userType() == QMetaType::ULongLong;
     }
 
     inline bool isString(const QVariant &var)
