@@ -314,6 +314,34 @@ bool writeMiniDump(const wchar_t *prefix, EXCEPTION_POINTERS *pointers)
     return ok != FALSE;
 }
 
+// 读磁盘上 PE 文件(exe/dll)头里的链接时首选基址 ImageBase。
+// 关键:不能从内存里映射模块的 PE 头取这个值 —— 开了 ASLR 后,加载器会把内存
+// 里的 OptionalHeader.ImageBase 改写成重定位后的运行时随机基址;只有磁盘上的
+// 文件不被改动,读它才拿得到 addr2line 要的链接基址。失败返回 0。
+ULONGLONG diskImageBase(const wchar_t *path)
+{
+    HANDLE f = CreateFileW(path, GENERIC_READ,
+                           FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE)
+        return 0;
+
+    ULONGLONG base = 0;
+    IMAGE_DOS_HEADER dos;
+    DWORD got = 0;
+    if (ReadFile(f, &dos, sizeof(dos), &got, nullptr) && got == sizeof(dos)
+        && dos.e_magic == IMAGE_DOS_SIGNATURE
+        && SetFilePointer(f, dos.e_lfanew, nullptr, FILE_BEGIN)
+               != INVALID_SET_FILE_POINTER) {
+        IMAGE_NT_HEADERS nt;
+        if (ReadFile(f, &nt, sizeof(nt), &got, nullptr) && got == sizeof(nt)
+            && nt.Signature == IMAGE_NT_SIGNATURE)
+            base = nt.OptionalHeader.ImageBase;
+    }
+    CloseHandle(f);
+    return base;
+}
+
 // 写崩溃摘要 txt 到 <prefix>.txt。
 void writeSummary(const wchar_t *prefix, const char *reason,
                   EXCEPTION_POINTERS *pointers)
@@ -398,13 +426,15 @@ void writeSummary(const wchar_t *prefix, const char *reason,
             modName = modName ? modName + 1 : modPath;
             uintptr_t offset = (uintptr_t)addr - (uintptr_t)mod;
 
-            // addr2line 要的是"PE 首选基址 + RVA"的虚拟地址 —— 不是运行时
-            // 地址(模块可能被 ASLR 重定位过),也不是裸 RVA。首选基址从
-            // 内存里模块的 PE 头读取。
-            IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)mod;
-            IMAGE_NT_HEADERS *nt =
-                (IMAGE_NT_HEADERS *)((BYTE *)mod + dos->e_lfanew);
-            ULONGLONG va = nt->OptionalHeader.ImageBase + offset;
+            // addr2line 要的是"PE 链接时首选基址 + RVA"的虚拟地址 —— 不是运行
+            // 时地址(模块可能被 ASLR 重定位过),也不是裸 RVA。首选基址必须从
+            // 磁盘上的模块文件读:内存里 PE 头的 ImageBase 已被加载器改成运行
+            // 时随机基址。读盘失败时退回内存基址(等价修复前的老行为 —— 未开
+            // ASLR 时仍正确,Qt5 的 mingw730 构建即此情形)。
+            ULONGLONG linkBase = diskImageBase(modPath);
+            if (linkBase == 0)
+                linkBase = (ULONGLONG)mod;
+            ULONGLONG va = linkBase + offset;
 
             wsprintfA(buf, "崩溃模块: %S\r\n模块内偏移: 0x%IX\r\n"
                            "符号化地址: 0x%I64X\r\n"

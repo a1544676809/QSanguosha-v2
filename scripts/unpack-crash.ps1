@@ -31,51 +31,72 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # 符号 / 工具的搜索基准目录:脚本所在目录、其上级(脚本位于 scripts\ 子目录时即
-# 仓库或发行根)、当前工作目录 —— 同时覆盖「源代码仓库」与「release 发行目录」。
-$SearchBases = @(
-    $PSScriptRoot
-    (Split-Path $PSScriptRoot -Parent)
-    $PWD.Path
-) | Where-Object { $_ } | Select-Object -Unique
+# 仓库或发行根)、当前工作目录,以及主 worktree 根(linked worktree 里 build-config.ini
+# 只存在于主 worktree;通过 git --git-common-dir 解析)—— 同时覆盖「源代码仓库」「linked
+# worktree」与「release 发行目录」。
+$BaseList = New-Object System.Collections.Generic.List[string]
+$BaseList.Add($PSScriptRoot) | Out-Null
+$BaseList.Add((Split-Path $PSScriptRoot -Parent)) | Out-Null
+$BaseList.Add($PWD.Path) | Out-Null
+$repoRoot = (& git -C $PSScriptRoot rev-parse --show-toplevel 2>$null)
+if ($LASTEXITCODE -eq 0 -and $repoRoot) {
+    $commonGitDir = (& git -C $repoRoot rev-parse --git-common-dir 2>$null)
+    if ($LASTEXITCODE -eq 0 -and $commonGitDir) {
+        if (-not [System.IO.Path]::IsPathRooted($commonGitDir)) {
+            $commonGitDir = Join-Path $repoRoot $commonGitDir
+        }
+        $mainRoot = Split-Path -Parent (Resolve-Path $commonGitDir).Path
+        if ($mainRoot) { $BaseList.Add($mainRoot) | Out-Null }
+    }
+}
+$SearchBases = $BaseList | Where-Object { $_ } | Select-Object -Unique
 
-# 找 addr2line:先看 PATH,再按各基准目录下 build-config.ini 的 QtRoot 找 MinGW 工具链。
-function Find-Addr2line {
-    $cmd = Get-Command addr2line -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
-
+# 收集所有候选 MinGW bin 目录:先 build-config.ini 的 Qt6MingwBin(Qt6 显式给的完整路径),
+# 再按 QtRoot 扫 Tools\mingw*\bin\(Qt5 老布局或新版扫描),最后兜底硬编码两个老 Qt5 工具链名。
+function Get-MingwBinCandidates {
+    $bins = New-Object System.Collections.Generic.List[string]
     foreach ($base in $SearchBases) {
         $cfg = Join-Path $base 'build-config.ini'
         if (-not (Test-Path -LiteralPath $cfg)) { continue }
-        $qtRoot = Get-Content -LiteralPath $cfg |
-                  Where-Object { $_ -match '^\s*QtRoot\s*=' } |
+        $lines = Get-Content -LiteralPath $cfg
+        # Qt6 配置直接给 bin 完整路径,优先用。
+        $qt6Bin = $lines | Where-Object { $_ -match '^\s*Qt6MingwBin\s*=' } |
                   ForEach-Object { ($_ -split '=', 2)[1].Trim() } |
                   Select-Object -First 1
-        if (-not $qtRoot) { continue }
-        foreach ($mw in 'mingw730_64', 'mingw730_32') {
-            $a = Join-Path $qtRoot "Tools\$mw\bin\addr2line.exe"
-            if (Test-Path -LiteralPath $a) { return $a }
+        if ($qt6Bin) { $bins.Add($qt6Bin) }
+        # Qt5 / 老布局:QtRoot\Tools\mingw*\bin\,扫所有 mingw* 子目录(版本无关)。
+        $qtRoot = $lines | Where-Object { $_ -match '^\s*QtRoot\s*=' } |
+                  ForEach-Object { ($_ -split '=', 2)[1].Trim() } |
+                  Select-Object -First 1
+        if ($qtRoot) {
+            $toolsDir = Join-Path $qtRoot 'Tools'
+            if (Test-Path -LiteralPath $toolsDir) {
+                Get-ChildItem -LiteralPath $toolsDir -Directory -Filter 'mingw*' -ErrorAction SilentlyContinue |
+                    ForEach-Object { $bins.Add((Join-Path $_.FullName 'bin')) }
+            }
         }
+    }
+    return $bins | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -Unique
+}
+
+# 找 addr2line:先看 PATH,再按 MinGW 候选目录找。
+function Find-Addr2line {
+    $cmd = Get-Command addr2line -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    foreach ($bin in Get-MingwBinCandidates) {
+        $a = Join-Path $bin 'addr2line.exe'
+        if (Test-Path -LiteralPath $a) { return $a }
     }
     return $null
 }
 
-# 找 g++:先看 PATH,再按各基准目录下 build-config.ini 的 QtRoot 找 MinGW 工具链。
+# 找 g++:先看 PATH,再按 MinGW 候选目录找。
 function Find-Gpp {
     $cmd = Get-Command g++ -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
-
-    foreach ($base in $SearchBases) {
-        $cfg = Join-Path $base 'build-config.ini'
-        if (-not (Test-Path -LiteralPath $cfg)) { continue }
-        $qtRoot = Get-Content -LiteralPath $cfg |
-                  Where-Object { $_ -match '^\s*QtRoot\s*=' } |
-                  ForEach-Object { ($_ -split '=', 2)[1].Trim() } |
-                  Select-Object -First 1
-        if (-not $qtRoot) { continue }
-        foreach ($mw in 'mingw730_64', 'mingw730_32') {
-            $g = Join-Path $qtRoot "Tools\$mw\bin\g++.exe"
-            if (Test-Path -LiteralPath $g) { return $g }
-        }
+    foreach ($bin in Get-MingwBinCandidates) {
+        $g = Join-Path $bin 'g++.exe'
+        if (Test-Path -LiteralPath $g) { return $g }
     }
     return $null
 }
@@ -117,9 +138,10 @@ function Find-SymbolZip {
     $candidates = New-Object System.Collections.Generic.List[string]
     # 1. 崩溃 zip 所在目录 —— 玩家把 dmp\ 里的崩溃包发来,符号就在旁边。
     $candidates.Add((Join-Path (Split-Path $CrashZip -Parent) $name))
-    # 2. 各基准目录下的 dmp\(release 发行目录)与 build_mingw_x*\symbols\(源码仓库)。
+    # 2. 各基准目录下的 dmp\(release 发行目录)与 build_*\symbols\(源码仓库)。
     foreach ($base in $SearchBases) {
         $candidates.Add((Join-Path $base "dmp\$name"))
+        $candidates.Add((Join-Path $base "build_qt6_x64\symbols\$name"))
         $candidates.Add((Join-Path $base "build_mingw_x64\symbols\$name"))
         $candidates.Add((Join-Path $base "build_mingw_x86\symbols\$name"))
     }
