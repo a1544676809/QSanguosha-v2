@@ -155,11 +155,18 @@ void PlayerCardContainer::_paintPixmap(QGraphicsPixmapItem *&item, const QRect &
         item->setTransformationMode(Qt::SmoothTransformation);
     }
     item->setPos(rect.x(), rect.y());
-    // pixmap 可能带 devicePixelRatio(高分屏文字超采样):按逻辑尺寸与 rect 比较,
-    // 一致则直接用,避免把超采样像素 scaled 掉。DPR=1 时与原行为完全一致。
-    const int dpr = (int)pixmap.devicePixelRatio();
-    if (pixmap.size() == rect.size() * dpr) item->setPixmap(pixmap);
-    else item->setPixmap(pixmap.scaled(rect.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+    // pixmap 可能带 devicePixelRatio(@2x 高清素材 / 文字超采样):它的「逻辑尺寸」
+    // = 物理尺寸 / dpr,QGraphicsPixmapItem 按逻辑尺寸渲染。逻辑尺寸已等于目标
+    // rect 就直接用;否则缩放到 rect 的物理像素(rect × dpr)再标回 dpr —— 最终
+    // 逻辑尺寸贴合 rect 且不丢高清。dpr=1 时与原行为完全一致。
+    const qreal dpr = pixmap.devicePixelRatio();
+    if (pixmap.size() == rect.size() * dpr) {
+        item->setPixmap(pixmap);
+    } else {
+        QPixmap scaled = pixmap.scaled(rect.size() * dpr, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        scaled.setDevicePixelRatio(dpr);
+        item->setPixmap(scaled);
+    }
     item->setParentItem(parent);
 }
 
@@ -929,8 +936,9 @@ void PlayerCardContainer::startHuaShen(QString generalName, QString skillName)
     QPixmap pixmap = G_ROOM_SKIN.getGeneralPixmap(generalName, (QSanRoomSkin::GeneralIconSize)avatarSize);
 
     QRect animRect = second_zuoci ? _m_layout->m_smallAvatarArea : _m_layout->m_avatarArea;
-    if (pixmap.size() != animRect.size())
-        pixmap = pixmap.scaled(animRect.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    // pixmap 可能是 @2x 素材(dpr=2):按逻辑尺寸缩放,scaledKeepingDpr 会保留 dpr。
+    if (pixmap.size() != animRect.size() * pixmap.devicePixelRatio())
+        pixmap = scaledKeepingDpr(pixmap, animRect.size());
     if (second_zuoci)
         pixmap = paintByMask(pixmap);
 

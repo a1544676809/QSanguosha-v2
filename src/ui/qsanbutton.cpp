@@ -26,7 +26,10 @@ QSanButton::QSanButton(const QString &groupName, const QString &buttonName, QGra
 
     for (int i = 0; i < (int)S_NUM_BUTTON_STATES; i++)
         _m_bgPixmap[i] = G_ROOM_SKIN.getButtonPixmap(groupName, buttonName, (QSanButton::ButtonState)i);
-    setSize(_m_bgPixmap[0].size());
+    // 取逻辑尺寸(物理像素 ÷ devicePixelRatio):@2x 素材物理 140×140、逻辑 70×70,
+    // 占位须按逻辑算。随后调 setRect 的按钮会被布局表尺寸覆盖,这里只对不调
+    // setRect、直接吃素材尺寸的按钮(如录像回放键)起作用。
+    setSize(_m_bgPixmap[0].size() / _m_bgPixmap[0].devicePixelRatio());
 
     setAcceptHoverEvents(true);
     setAcceptedMouseButtons(Qt::LeftButton);
@@ -63,7 +66,15 @@ QRectF QSanButton::boundingRect() const
 
 void QSanButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
-    painter->drawPixmap(0, 0, _m_bgPixmap[(int)_m_state]);
+    // 按素材的「逻辑尺寸」绘制:drawPixmap 会按 pixmap 的 devicePixelRatio,把
+    // @2x 素材自动画成一半的物理大小,落点、占位与 1x 完全一致,只是更清晰。
+    // 不能缩进 boundingRect —— 平台按钮(确定/取消等)的弯月美术本就画得比
+    // 点击热区大、故意超出热区,缩进热区会压扁变形。
+    const QPixmap &pm = _m_bgPixmap[(int)_m_state];
+    if (pm.isNull())
+        return;
+    painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+    painter->drawPixmap(0, 0, pm);
 }
 
 void QSanButton::setSize(QSize newSize)
@@ -195,7 +206,8 @@ void QSanButton::redraw()
     for (int i = 0; i < (int)S_NUM_BUTTON_STATES; ++i)
         _m_bgPixmap[i] = G_ROOM_SKIN.getButtonPixmap(_m_groupName, _m_buttonName, (QSanButton::ButtonState)i);
 
-    setSize(_m_bgPixmap[0].size());
+    // 与构造函数一致:取逻辑尺寸(物理 ÷ dpr),@2x 素材才不会把按钮撑成 2 倍。
+    setSize(_m_bgPixmap[0].size() / _m_bgPixmap[0].devicePixelRatio());
 }
 
 QSanSkillButton::QSanSkillButton(QGraphicsItem *parent)
@@ -330,12 +342,15 @@ void QSanInvokeSkillButton::_repaint()
     for (int i = 0; i < (int)S_NUM_BUTTON_STATES; i++) {
         QPixmap bg = G_ROOM_SKIN.getSkillButtonPixmap((ButtonState)i, _m_skillType, _m_enumWidth);
         Q_ASSERT(!bg.isNull());
-        QPixmap big(bg.size() * s);
+        // bg 可能是 @2x 素材(dpr=2):.size() 是物理像素,缓冲与占位都要用逻辑尺寸,
+        // 否则技能按钮会被画成 2 倍宽、2 倍高。
+        const QSize bgLogical = bg.size() / bg.devicePixelRatio();
+        QPixmap big(bgLogical * s);
         big.fill(Qt::transparent);
         big.setDevicePixelRatio(s);
         QPainter painter(&big);
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
-        painter.drawPixmap(QRect(QPoint(0, 0), bg.size()), bg);
+        painter.drawPixmap(QRect(QPoint(0, 0), bgLogical), bg);
         const IQSanComponentSkin::QSanShadowTextFont &font = G_DASHBOARD_LAYOUT.getSkillTextFont((ButtonState)i, _m_skillType, _m_enumWidth);
         QString skillName = Sanguosha->translate(_m_skill->objectName());
         if (_m_enumWidth != S_WIDTH_WIDE) skillName = skillName.left(4);

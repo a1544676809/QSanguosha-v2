@@ -761,8 +761,9 @@ void RoomScene::handleGameEvent(const QVariant&args)
 
 QGraphicsPixmapItem*RoomScene::createDashboardButtons()
 {
-	QGraphicsPixmapItem*widget = new QGraphicsPixmapItem(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
-		.scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
+	QGraphicsPixmapItem*widget = new QGraphicsPixmapItem(scaledKeepingDpr(
+		G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG),
+		G_DASHBOARD_LAYOUT.m_buttonSetSize));
 	widget->setTransformationMode(Qt::SmoothTransformation);
 
 	ok_button = new QSanButton("platter","confirm",widget);
@@ -876,11 +877,19 @@ void RoomScene::_getSceneSizes(QSize&minSize,QSize&maxSize)
 
 // 把背景图等比缩放到目标尺寸后居中裁剪:铺满目标区域且不拉伸变形,
 // 较长的一边多出的部分平均裁掉两端。
+// 把背景图等比放大铺满并居中裁切到「逻辑尺寸」w×h。src 可能是 @2x 素材(dpr=2),
+// 缩放裁切一律按物理像素(w/h × dpr)算,最后把结果标回 dpr —— 逻辑尺寸才等于
+// w×h,既铺满又不丢高清。dpr=1 时与原行为完全一致。
 static QPixmap scaledCroppedBg(const QPixmap &src, int w, int h)
 {
 	if (src.isNull() || w <= 0 || h <= 0) return src;
-	QPixmap s = src.scaled(w, h, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-	return s.copy((s.width() - w) / 2, (s.height() - h) / 2, w, h);
+	const qreal dpr = src.devicePixelRatio();
+	const int pw = qRound(w * dpr);
+	const int ph = qRound(h * dpr);
+	QPixmap s = src.scaled(pw, ph, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+	QPixmap cropped = s.copy((s.width() - pw) / 2, (s.height() - ph) / 2, pw, ph);
+	cropped.setDevicePixelRatio(dpr);
+	return cropped;
 }
 
 void RoomScene::adjustItems()
@@ -979,8 +988,12 @@ void RoomScene::adjustItems()
 	const double colK = colMag>1.5 ? 1.5/colMag : 1.0;
 	m_infoColScale = colK; // 供 setChatBoxVisible 等处复用同一封顶系数
 
-	static const QPixmap rolesBoxOrig("image/system/state.png");
-	m_rolesBoxBackground = rolesBoxOrig.scaled(_m_infoPlane.width()/colK,_m_roomLayout->m_roleBoxHeight/colK);
+	// 经 getPixmapFromFileName 加载,自动取 state@2x.png 并打上 devicePixelRatio。
+	static const QPixmap rolesBoxOrig = G_ROOM_SKIN.getPixmapFromFileName("image/system/state.png");
+	const qreal roleDpr = rolesBoxOrig.devicePixelRatio();
+	const QSize roleLogical(qRound(_m_infoPlane.width()/colK), qRound(_m_roomLayout->m_roleBoxHeight/colK));
+	m_rolesBoxBackground = rolesBoxOrig.scaled(roleLogical * roleDpr, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+	m_rolesBoxBackground.setDevicePixelRatio(roleDpr);
 	m_rolesBox->setPixmap(m_rolesBoxBackground);
 	m_rolesBox->setScale(colK);
 	m_rolesBox->setPos(_m_infoPlane.left(),displayRegion.top());

@@ -9,6 +9,25 @@
 
 #include "json.h"
 
+#include <QPixmap>
+
+// 把(可能带 devicePixelRatio 的)pixmap 缩放到指定「逻辑尺寸」。
+// @2x 高清素材 dpr=2、物理像素是逻辑尺寸的 2 倍;直接 .scaled(逻辑尺寸) 因为
+// QPixmap::scaled 会保留 dpr,结果逻辑尺寸又减半 —— 素材被画成一半大。
+// 本函数按物理像素(逻辑 × dpr)缩放并保留 dpr,结果逻辑尺寸正好 = logicalSize。
+// dpr=1 的普通素材与直接 scaled 完全等价。
+inline QPixmap scaledKeepingDpr(const QPixmap &src, const QSize &logicalSize)
+{
+    if (src.isNull() || logicalSize.isEmpty())
+        return src;
+    const qreal dpr = src.devicePixelRatio();
+    QPixmap scaled = src.scaled(QSize(qRound(logicalSize.width() * dpr),
+                                      qRound(logicalSize.height() * dpr)),
+                                Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    scaled.setDevicePixelRatio(dpr);
+    return scaled;
+}
+
 class IQSanComponentSkin
 { // interface class
 public:

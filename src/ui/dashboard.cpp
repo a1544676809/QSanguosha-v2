@@ -144,8 +144,9 @@ int Dashboard::width()
 
 void Dashboard::repaintAll(bool all)
 {
-    button_widget->setPixmap(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
-							.scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
+    button_widget->setPixmap(scaledKeepingDpr(
+        G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG),
+        G_DASHBOARD_LAYOUT.m_buttonSetSize));
     RoomSceneInstance->redrawDashboardButtons();
 
     _paintLeftFrame();
@@ -240,7 +241,9 @@ void Dashboard::_paintRightFrame()
 {
     QPixmap rightFramePixmap = _getPixmap(QSanRoomSkin::S_SKIN_KEY_RIGHTFRAME);
     int middleFrameHeight = G_DASHBOARD_LAYOUT.m_normalHeight;
-    int rightFrameHeight = rightFramePixmap.height();
+    // rightFramePixmap 可能是 @2x 素材(dpr=2):.height() 是物理像素,布局须用逻辑高度,
+    // 否则右侧框(及其下方技能区)会被画成 2 倍高。
+    int rightFrameHeight = qRound(rightFramePixmap.height() / rightFramePixmap.devicePixelRatio());
     m_middleFrameAndRightFrameHeightDiff = middleFrameHeight - rightFrameHeight;
 
     int rightFrameWidth = G_DASHBOARD_LAYOUT.m_rightWidth;

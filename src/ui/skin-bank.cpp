@@ -708,19 +708,32 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
 
 	QPixmap pixmap = getPixmapFromFileName(fileName, cache);
 	if (clipping) {
-		QRect clipRegion2 = clipRegion;
-		if (clipRegion2.right() > pixmap.width())
-			clipRegion2.setRight(pixmap.width());
-		if (clipRegion2.bottom() > pixmap.height())
-			clipRegion2.setBottom(pixmap.height());
+		// pixmap 可能是 @2x 素材(dpr=2):clipRegion / scaleRegion 来自配置、是逻辑
+		// 坐标,必须换算到物理像素(× dpr)再裁剪缩放,最后把结果标回 dpr —— 逻辑
+		// 尺寸才与 1x 一致,不会只裁出左上角 1/4。dpr=1 时与原行为完全相同。
+		const qreal dpr = pixmap.devicePixelRatio();
+		QRect physClip(qRound(clipRegion.x() * dpr), qRound(clipRegion.y() * dpr),
+			qRound(clipRegion.width() * dpr), qRound(clipRegion.height() * dpr));
+		QRect physClip2 = physClip;
+		if (physClip2.right() > pixmap.width())
+			physClip2.setRight(pixmap.width());
+		if (physClip2.bottom() > pixmap.height())
+			physClip2.setBottom(pixmap.height());
 
-		QPixmap clipped = QPixmap(clipRegion.size());
+		QPixmap clipped(physClip.size());
 		clipped.fill(Qt::transparent);
-		QPainter painter(&clipped);
-		painter.drawPixmap(0, 0, pixmap.copy(clipRegion2));
+		{
+			QPainter painter(&clipped);
+			QPixmap sub = pixmap.copy(physClip2);
+			sub.setDevicePixelRatio(1.0); // 物理子图,按物理像素 1:1 贴入物理画布
+			painter.drawPixmap(0, 0, sub);
+		}
 
 		if (scaled)
-			clipped = clipped.scaled(scaleRegion, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+			clipped = clipped.scaled(QSize(qRound(scaleRegion.width() * dpr),
+				qRound(scaleRegion.height() * dpr)),
+				Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+		clipped.setDevicePixelRatio(dpr);
 		pixmap = clipped;
 	}
 	return pixmap;
@@ -735,19 +748,33 @@ QPixmap IQSanComponentSkin::getPixmapFromFileName(const QString &fileName, bool 
 {
 	if (fileName == "deprecated" || fileName.isEmpty())
 		return QPixmap(1, 1);
-	else {
-		QPixmap pixmap;
-		bool success = true;
-		if (cache) {
-			if (!QPixmapCache::find(fileName, &pixmap)) {
-				success = pixmap.load(fileName);
-				if (success) QPixmapCache::insert(fileName, pixmap);
-			}
-		} else
-			success = pixmap.load(fileName);
-		if (success) return pixmap;
-		else return QPixmap(1, 1); // make Qt happy
+
+	QPixmap pixmap;
+	if (cache && QPixmapCache::find(fileName, &pixmap))
+		return pixmap;
+
+	// @2x 高清素材:同目录下存在 <名>@2x.<扩展> 时优先加载它,并打上
+	// devicePixelRatio=2 —— 绘制接口与 QGraphicsPixmapItem 都会按一半的逻辑尺寸
+	// 渲染,占位、落点与 1x 素材完全一致,只是更清晰。没有 @2x 变体的素材原样
+	// 加载,因此高清化可以一张一张增量替换,未替换的部分不受影响。
+	QString actualFile = fileName;
+	qreal dpr = 1.0;
+	const int dot = fileName.lastIndexOf('.');
+	if (dot > 0) {
+		const QString hd = fileName.left(dot) + "@2x" + fileName.mid(dot);
+		if (QFile::exists(hd)) {
+			actualFile = hd;
+			dpr = 2.0;
+		}
 	}
+
+	if (!pixmap.load(actualFile))
+		return QPixmap(1, 1); // make Qt happy
+	if (dpr != 1.0)
+		pixmap.setDevicePixelRatio(dpr);
+	if (cache)
+		QPixmapCache::insert(fileName, pixmap);
+	return pixmap;
 }
 
 bool QSanRoomSkin::_loadAnimationConfig(const QVariant &)

@@ -31,8 +31,9 @@ void MagatamasBoxItem::_updateLayout()
     }
 
     for (int i = 0; i < 6; i++) {
-        _icons[i] = G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS).arg(i), QString(), true)
-            .scaled(m_iconSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        _icons[i] = scaledKeepingDpr(
+            G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS).arg(i), QString(), true),
+            m_iconSize);
     }
 
     for (int i = 1; i < 6; i++) {
@@ -44,8 +45,9 @@ void MagatamasBoxItem::_updateLayout()
             bgSize.setWidth((yStep + 1) * i);
             bgSize.setHeight(m_iconSize.width());
         }
-        _bgImages[i] = G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS_BG).arg(i))
-            .scaled(bgSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        _bgImages[i] = scaledKeepingDpr(
+            G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS_BG).arg(i)),
+            bgSize);
     }
 }
 
