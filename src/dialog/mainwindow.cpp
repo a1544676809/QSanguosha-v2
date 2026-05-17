@@ -588,7 +588,19 @@ void MainWindow::on_actionAbout_triggered()
 void MainWindow::setBackgroundBrush(bool centerAsOrigin)
 {
 	if (scene) {
-		QPixmap pixmap(Config.BackgroundImage);
+		QString bgFile = Config.BackgroundImage;
+#ifndef ANDROID
+		// PC / Linux / Mac:同目录存在 <名>@2x.<扩展> 高清背景时优先加载它。
+		// 下方缩放比直接由位图实际尺寸算出,2x 图天然铺满同一窗口、只是更清晰。
+		// Android 屏幕小、显存吃紧,不走高清,沿用原图。
+		const int dot = bgFile.lastIndexOf('.');
+		if (dot > 0) {
+			const QString hd = bgFile.left(dot) + "@2x" + bgFile.mid(dot);
+			if (QFile::exists(hd))
+				bgFile = hd;
+		}
+#endif
+		QPixmap pixmap(bgFile);
 		if (pixmap.isNull()) return;
 		// 背景图等比缩放铺满窗口(不再按窗口宽高比独立拉伸而变形):取
 		// 宽高两个方向所需缩放比的较大者,多出的部分居中,被窗口裁掉。
