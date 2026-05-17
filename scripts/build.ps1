@@ -16,6 +16,15 @@
 #   .\scripts\build.ps1 -Gdb              # 用 gdb 启动
 #   .\scripts\build.ps1 -Reconfigure      # 重跑首次配置向导
 #   .\scripts\build.ps1 -DeployTag foo    # 覆盖 worktree 自动派生的部署标签
+#   .\scripts\build.ps1 -Qt6 -Deploy -Run # 用 Qt6 工具链构建并部署运行(见下)
+#
+# -Qt6:改用 Qt6 工具链构建(x64 only —— Qt6 无 32 位 MinGW)。Qt6 的 bin /
+# MinGW bin 路径走 build-config.ini 的 Qt6Bin / Qt6MingwBin 两行(缺则首次询问)。
+# 构建目录 build_qt6_x64\,部署目录 <DeployDir>-qt6[__tag]\。Qt6 部署不复用
+# ResourceDir 里的 Qt5 运行时(DLL / 平台插件 / qml),改由 windeployqt6 铺;
+# 仅 junction modded 资源目录,FMOD/freetype 等第三方 DLL 另拷。Qt6 模式
+# 剥符号、构建 crashreporter 均与 Qt5 一致(crashreporter 是纯 Win32 helper,
+# CONFIG -= qt,不依赖 Qt,用 Qt6 配套的 MinGW 工具链构建即可)。
 #
 # 默认 Release、默认不部署。Release 构建特意保留 -g1 调试信息供崩溃事后符号化,
 # 原始 exe 70MB+;故每次 Release 构建后**立即剥符号**:objcopy 把符号拆进
@@ -41,7 +50,8 @@ param(
     [switch]$Gdb,
     [switch]$NoStrip,
     [string]$DeployTag = '',
-    [switch]$Reconfigure
+    [switch]$Reconfigure,
+    [switch]$Qt6
 )
 
 $ErrorActionPreference = 'Stop'
@@ -70,7 +80,7 @@ $ConfigPath = Join-Path $MainRoot 'build-config.ini'
 
 function Read-BuildConfig {
     param([string]$Path)
-    $cfg = @{ QtRoot = ''; ResourceDir = ''; DeployDir = '' }
+    $cfg = @{ QtRoot = ''; ResourceDir = ''; DeployDir = ''; Qt6Bin = ''; Qt6MingwBin = '' }
     if (Test-Path -LiteralPath $Path) {
         foreach ($line in Get-Content -LiteralPath $Path) {
             $t = $line.Trim()
@@ -94,7 +104,11 @@ function Write-BuildConfig {
         '',
         "QtRoot=$($Cfg.QtRoot)",
         "ResourceDir=$($Cfg.ResourceDir)",
-        "DeployDir=$($Cfg.DeployDir)"
+        "DeployDir=$($Cfg.DeployDir)",
+        '',
+        '# 仅 build.ps1 -Qt6 需要:Qt6 的 bin 目录与配套 MinGW 的 bin 目录。',
+        "Qt6Bin=$($Cfg.Qt6Bin)",
+        "Qt6MingwBin=$($Cfg.Qt6MingwBin)"
     )
     Set-Content -LiteralPath $Path -Value $lines -Encoding UTF8
 }
@@ -180,6 +194,45 @@ if (-not (Test-Path -LiteralPath $QtRoot)) {
     throw "Qt 安装根不存在:$QtRoot(编辑 $ConfigPath 或跑 build.ps1 -Reconfigure)"
 }
 
+# ---- Qt6 工具链(仅 -Qt6 时需要)----
+if ($Qt6) {
+    if ($Arch -ne 'x64') {
+        throw "-Qt6 仅支持 x64:Qt6 不再发布 32 位 MinGW 版本。去掉 -Arch 参数或显式 -Arch x64。"
+    }
+    # 缺 Qt6 路径则询问并补进 build-config.ini(不动既有 Qt5 配置)。
+    function Read-Qt6Path {
+        param([string]$Prompt, [string]$Default, [string]$Probe)
+        while ($true) {
+            $p = $Prompt
+            if ($Default) { $p += " [$Default]" }
+            $v = (Read-Host $p).Trim('"', ' ')
+            if (-not $v -and $Default) { $v = $Default }
+            if (-not $v) { Write-Host "  不能为空。" -ForegroundColor Yellow; continue }
+            if (-not (Test-Path -LiteralPath (Join-Path $v $Probe))) {
+                Write-Host "  目录里没找到 ${Probe}:$v" -ForegroundColor Yellow; continue
+            }
+            return (Resolve-Path -LiteralPath $v).Path
+        }
+    }
+    if (-not $cfg.Qt6Bin -or -not $cfg.Qt6MingwBin -or
+        -not (Test-Path -LiteralPath (Join-Path $cfg.Qt6Bin 'qmake.exe'))) {
+        Write-Host ""
+        Write-Host "== -Qt6 首次配置 ==" -ForegroundColor Cyan
+        Write-Host "需要 Qt6 的 bin 目录(含 qmake.exe / windeployqt6.exe)与配套 MinGW 的 bin 目录。" -ForegroundColor DarkGray
+        $cfg.Qt6Bin      = Read-Qt6Path 'Qt6 bin 目录(如 F:\Qt\6.11.1\mingw_64\bin)' $cfg.Qt6Bin 'qmake.exe'
+        $cfg.Qt6MingwBin = Read-Qt6Path 'Qt6 配套 MinGW bin 目录(如 F:\Qt\Tools\mingw1310_64\bin)' $cfg.Qt6MingwBin 'g++.exe'
+        Write-BuildConfig -Path $ConfigPath -Cfg $cfg
+        Write-Host "已写入 Qt6 路径到 $ConfigPath" -ForegroundColor Green
+    }
+    $Qt6Bin      = $cfg.Qt6Bin
+    $Qt6MingwBin = $cfg.Qt6MingwBin
+    foreach ($d in @($Qt6Bin, $Qt6MingwBin)) {
+        if (-not (Test-Path -LiteralPath $d)) {
+            throw "Qt6 路径不存在:$d(编辑 $ConfigPath 的 Qt6Bin / Qt6MingwBin)"
+        }
+    }
+}
+
 # ============================ 部署目录派生 ============================
 
 # linked worktree 的 git 目录形如 <main>/.git/worktrees/<名>。
@@ -201,6 +254,7 @@ function Resolve-DeployDir {
     param([string]$ArchName)
     $d = $cfg.DeployDir
     if ($ArchName -eq 'x86') { $d = "$d-x86" }
+    if ($Qt6) { $d = "$d-qt6" }   # Qt6 部署目录与 Qt5 彻底分开(运行时 DLL 不兼容)
     if ($tag) { $d = "${d}__${tag}" }
     return $d
 }
@@ -429,6 +483,94 @@ function Sync-RepoTranslation {
     Write-Host "已部署 -> sanguosha.qm(翻译)" -ForegroundColor Green
 }
 
+# Qt6 版部署目录初始化。与 Initialize-DeployDir 同样幂等(已存在不覆盖),
+# 区别:ResourceDir 里混着 Qt5 的运行时(DLL / 平台插件目录 / qml 目录),
+# Qt6 一概不要 —— Qt6 运行时由 Deploy-Qt6Runtime 走 windeployqt6 另铺。
+# 这里只把 modded 资源目录 junction 过去,松散 DLL 一律跳过。
+function Initialize-DeployDirQt6 {
+    param([string]$ResourceDir, [string]$DeployDir)
+
+    if (-not (Test-Path -LiteralPath $DeployDir)) {
+        New-Item -ItemType Directory -Path $DeployDir -Force | Out-Null
+    }
+
+    $runtimeDirs = @('dmp', 'record', 'listserver', 'etc')
+    $runtimeFiles = @('config.ini')
+    # ResourceDir 里属于 Qt5 运行时的目录 —— Qt6 不复用,windeployqt6 会铺自己的。
+    $qt5RuntimeDirs = @('Qt', 'QtGraphicalEffects', 'QtQml', 'QtQuick', 'QtQuick.2',
+        'bearer', 'gamepads', 'geometryloaders', 'iconengines', 'imageformats',
+        'platforminputcontexts', 'platforms', 'qmltooling', 'renderplugins',
+        'sceneparsers', 'sqldrivers', 'styles', 'translations', 'virtualkeyboard')
+    $skip = @('QSanguosha.exe', 'crashreporter.exe', 'symbols')
+
+    foreach ($item in (Get-ChildItem -LiteralPath $ResourceDir -Force)) {
+        $name = $item.Name
+        if ($skip -contains $name) { continue }
+        $dst = Join-Path $DeployDir $name
+        if (Test-Path -LiteralPath $dst) { continue }
+
+        if ($item.PSIsContainer) {
+            if ($qt5RuntimeDirs -contains $name) { continue }   # Qt5 运行时,跳过
+            if ($runtimeDirs -contains $name) {
+                New-Item -ItemType Directory -Path $dst | Out-Null
+            } else {
+                New-Item -ItemType Junction -Path $dst -Target $item.FullName | Out-Null
+            }
+        } else {
+            if ($item.Extension -eq '.dll') { continue }   # DLL 一律跳过(Qt5 的不能用)
+            if ($runtimeFiles -contains $name) {
+                Copy-Item -LiteralPath $item.FullName -Destination $dst -Force
+            } else {
+                try {
+                    New-Item -ItemType HardLink -Path $dst -Target $item.FullName -ErrorAction Stop | Out-Null
+                } catch {
+                    Copy-Item -LiteralPath $item.FullName -Destination $dst -Force
+                }
+            }
+        }
+    }
+
+    foreach ($rd in $runtimeDirs) {
+        $p = Join-Path $DeployDir $rd
+        if (-not (Test-Path -LiteralPath $p)) { New-Item -ItemType Directory -Path $p | Out-Null }
+    }
+}
+
+# 给 Qt6 部署目录铺运行时:windeployqt6 拷 Qt6 DLL / 插件 / qml,
+# 再从 ResourceDir 拷 FMOD / freetype 等与 Qt 版本无关的第三方 DLL。
+# windeployqt6 幂等,每次部署都跑一遍 —— .pro 新增 Qt 模块也能自动跟上。
+function Deploy-Qt6Runtime {
+    param([string]$ResourceDir, [string]$DeployDir, [string]$Qt6Bin)
+
+    $windeploy = Join-Path $Qt6Bin 'windeployqt6.exe'
+    if (-not (Test-Path $windeploy)) {
+        $windeploy = Join-Path $Qt6Bin 'windeployqt.exe'
+    }
+    if (-not (Test-Path $windeploy)) { throw "找不到 windeployqt:$Qt6Bin" }
+
+    Write-Host "-- windeployqt6 --" -ForegroundColor Yellow
+    & $windeploy --release --compiler-runtime --no-translations (Join-Path $DeployDir 'QSanguosha.exe') | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "windeployqt6 失败" }
+
+    # FMOD / freetype 及其传递依赖 —— 与 Qt 版本无关,直接取 ResourceDir 里的。
+    # 放在 windeployqt 之后拷,GCC 运行时以 ResourceDir 的版本为准(向后兼容)。
+    $thirdParty = @('fmodex64.dll', 'libfreetype-6.dll', 'libpng16-16.dll',
+        'libharfbuzz-0.dll', 'libbrotlicommon.dll', 'libbrotlidec.dll', 'libbz2-1.dll',
+        'libgraphite2.dll', 'zlib1.dll', 'libglib-2.0-0.dll', 'libgio-2.0-0.dll',
+        'libgmodule-2.0-0.dll', 'libgobject-2.0-0.dll', 'libintl-8.dll', 'libiconv-2.dll',
+        'libcharset-1.dll', 'libpcre2-8-0.dll', 'libgcc_s_seh-1.dll', 'libstdc++-6.dll',
+        'libwinpthread-1.dll', 'libatomic-1.dll', 'libgomp-1.dll', 'libquadmath-0.dll')
+    $copied = 0
+    foreach ($d in $thirdParty) {
+        $src = Join-Path $ResourceDir $d
+        if (Test-Path -LiteralPath $src) {
+            Copy-Item -LiteralPath $src -Destination (Join-Path $DeployDir $d) -Force
+            $copied++
+        }
+    }
+    Write-Host "已部署 Qt6 运行时 + $copied 个第三方 DLL" -ForegroundColor Green
+}
+
 # 杀掉指定部署目录下正在运行的游戏 / 调试器(用带尾分隔符的前缀比较,
 # 避免 QSanguosha-local 误杀 QSanguosha-local__xxx)。
 function Stop-DeployProcesses {
@@ -465,7 +607,11 @@ $makefile    = "Makefile.$Config"
 function Invoke-BuildArch {
     param([string]$ArchName)
 
-    if ($ArchName -eq 'x64') {
+    if ($Qt6) {
+        $qtBin    = $Qt6Bin
+        $mingwBin = $Qt6MingwBin
+        $buildDir = Join-Path $RepoRoot 'build_qt6_x64'
+    } elseif ($ArchName -eq 'x64') {
         $qtBin    = Join-Path $QtRoot '5.14.2\mingw73_64\bin'
         $mingwBin = Join-Path $QtRoot 'Tools\mingw730_64\bin'
         $buildDir = Join-Path $RepoRoot 'build_mingw_x64'
@@ -524,7 +670,11 @@ function Invoke-BuildArch {
             throw "资源目录不存在:$($cfg.ResourceDir)(编辑 $ConfigPath 或 build.ps1 -Reconfigure)"
         }
         Stop-DeployProcesses -DeployDir $deployDir
-        Initialize-DeployDir -ResourceDir $cfg.ResourceDir -DeployDir $deployDir
+        if ($Qt6) {
+            Initialize-DeployDirQt6 -ResourceDir $cfg.ResourceDir -DeployDir $deployDir
+        } else {
+            Initialize-DeployDir -ResourceDir $cfg.ResourceDir -DeployDir $deployDir
+        }
         Sync-RepoScriptDirs -RepoRoot $RepoRoot -DeployDir $deployDir
         Sync-RepoTranslation -RepoRoot $RepoRoot -DeployDir $deployDir
 
@@ -549,9 +699,26 @@ function Invoke-BuildArch {
         }
         Write-Host "已部署 -> $dstExe" -ForegroundColor Green
 
+        if ($Qt6) {
+            # Qt6:windeployqt6 铺运行时 + 第三方 DLL。
+            Deploy-Qt6Runtime -ResourceDir $cfg.ResourceDir -DeployDir $deployDir -Qt6Bin $Qt6Bin
+            if ($Config -eq 'Release') {
+                # crashreporter 是纯 Win32 helper(CONFIG -= qt,不依赖 Qt),
+                # 用当前 PATH 上的 Qt6 配套 MinGW 工具链构建即可。
+                Build-CrashReporter -DeployDir $deployDir
+                # 剥符号产出的符号 zip 随部署放进 dmp\(供事后崩溃符号化)。
+                $symZip  = Join-Path $buildDir "symbols\QSanguosha-$BuildId.debug.zip"
+                if (Test-Path $symZip) {
+                    Copy-Item $symZip (Join-Path $deployDir 'dmp') -Force
+                    Write-Host "已部署 -> dmp\$(Split-Path $symZip -Leaf)" -ForegroundColor Green
+                } else {
+                    Write-Host "警告:符号 zip 不存在,未随部署放入 dmp:$symZip" -ForegroundColor Yellow
+                }
+            }
+        }
         # Release:构建并部署崩溃报告器,并把符号 zip 随发行包放进 dmp\ ——
         # 它供开发者事后符号化,也供玩家在开发者本地符号丢失时回传(crash 包不带符号)。
-        if ($Config -eq 'Release') {
+        elseif ($Config -eq 'Release') {
             Build-CrashReporter -DeployDir $deployDir
 
             $symZip = Join-Path $buildDir "symbols\QSanguosha-$BuildId.debug.zip"
@@ -591,11 +758,16 @@ if ($Run -or $Gdb) {
     if (-not (Test-Path -LiteralPath $deployDir)) {
         throw "部署目录不存在:$deployDir —— 先跑一次 build.ps1 -Deploy。"
     }
-    $mingwBin = if ($runArch -eq 'x64') {
+    $mingwBin = if ($Qt6) {
+        $Qt6MingwBin
+    } elseif ($runArch -eq 'x64') {
         Join-Path $QtRoot 'Tools\mingw730_64\bin'
     } else {
         Join-Path $QtRoot 'Tools\mingw730_32\bin'
     }
+
+    # Qt6:把 Qt6 / MinGW bin 放进 PATH —— 原地运行的 exe 与 gdb 都要找到 Qt6 DLL。
+    if ($Qt6) { $env:Path = "$Qt6Bin;$Qt6MingwBin;$basePath" }
 
     if ($Deploy) {
         # 跑部署目录里的 exe。
