@@ -39,6 +39,7 @@ param(
     [switch]$Qmake,
     [switch]$Run,
     [switch]$Gdb,
+    [switch]$NoStrip,
     [string]$DeployTag = '',
     [switch]$Reconfigure
 )
@@ -512,7 +513,8 @@ function Invoke-BuildArch {
     Write-Host ("[$ArchName] 构建完成:{0:N0} 字节  {1}" -f $info.Length, $info.LastWriteTime) -ForegroundColor Green
 
     # ---- 剥符号(Release 默认行为,与是否部署无关)----
-    if ($Config -eq 'Release') {
+    # -NoStrip 保留 -g1 调试信息于 exe 内,供采样剖析器(Very Sleepy 等)按函数名归类。
+    if ($Config -eq 'Release' -and -not $NoStrip) {
         Invoke-StripSymbols -BuildDir $buildDir -Exe $srcExe -MingwBin $mingwBin -BuildId $BuildId
     }
 
