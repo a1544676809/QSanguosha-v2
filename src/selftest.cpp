@@ -3,6 +3,7 @@
 #include "engine.h"
 #include "util.h"
 #include "room.h"
+#include "roomthread.h"
 #include "serverplayer.h"
 #include "settings.h"
 #include "skill.h"
@@ -56,15 +57,22 @@ static bool runOneGame(const QString &mode, int timeoutMs)
     room->start();   // QThread::start -> Room::run()
     loop.exec();
 
-    // 此处不 delete room:~Room 会 delete 其 RoomThread 子线程,而子线程(及
-    // ServerPlayer/卡牌等被引擎全局状态、Lua、信号槽交叉引用的对象)未必已停干净,
-    // 直接 delete 触发 QThread 致命错误或悬空指针。引擎本就不是为"单进程反复建销
-    // 对局"设计的。冒烟测试跑完 N 局即退进程,泄漏的 Room 由进程退出统一回收。
-    //
-    // 已知上限:单进程连跑十几局后会撞堆损坏 fail-fast(0xC0000602,实测 game 16)。
-    // 这不是 Plan A 解耦的回归,而是 Room 从不释放的累积副作用。故默认局数设小;
-    // 训练器需要海量对局时走"一局/一小批一进程"的多进程 worker,而非单进程连跑。
+    // 真正跑整局对局的是 Room 内部的 RoomThread(getThread()),不是 Room 这个
+    // QThread 自身 —— Room::run() 起了 RoomThread 后几毫秒就返回了。game_over
+    // 信号发出时 RoomThread 仍在收尾(GameOver 触发、GameFinished 异常退栈)。
+    // 必须等它彻底结束再开下一局:否则两局的 RoomThread 会并发操作同一个全局
+    // Lua 解释器(Sanguosha->getLuaState(),Lua 不允许多线程并发),把解释器内部
+    // 堆写烂 → fail-fast(0xC0000602)。这就是单进程连跑十几局后必崩的真因 ——
+    // 此前这里 room->wait() 等的是早已结束的 Room 线程,立刻返回、根本没等。
+    if (finished) {
+        if (RoomThread *gameThread = room->getThread())
+            gameThread->wait(30000);
+    }
     room->wait(5000);
+
+    // room 仍不 delete:RoomThread 等停后 delete 本已安全,但 ~Room 会连带删
+    // ServerPlayer/卡牌等与引擎全局状态交叉引用的对象,牵涉面大、未验证。泄漏
+    // 只会让长跑进程缓慢涨内存,不再是堆损坏;冒烟测试 N 局即退进程,无碍。
     return finished;
 }
 
