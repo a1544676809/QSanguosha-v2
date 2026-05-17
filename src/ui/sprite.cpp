@@ -114,7 +114,13 @@ void EmphasizeEffect::draw(QPainter *painter)
         s.height() * scale,
         -s.width() * scale,
         -s.height() * scale);
-    const QRectF source(s.width() * 0.1, s.height() * 0.1, s.width(), s.height());
+    // drawPixmap 的 source 子矩形按 pixmap 的物理像素计。高分屏(开了
+    // AA_EnableHighDpiScaling)下 sourcePixmap 返回的图带 devicePixelRatio>1,
+    // 物理尺寸是逻辑尺寸的 dpr 倍,故 source 必须乘 dpr —— 否则只框到物理图
+    // 左上一角,hover 卡牌时画残、显示不全(200% 缩放/远程桌面下尤为明显)。
+    const qreal dpr = pixmap.devicePixelRatio();
+    const QRectF source(s.width() * 0.1 * dpr, s.height() * 0.1 * dpr,
+        s.width() * dpr, s.height() * dpr);
 
     painter->setRenderHint(QPainter::SmoothPixmapTransform);
     painter->drawPixmap(target, pixmap, source);
@@ -186,6 +192,9 @@ void SentbackEffect::draw(QPainter *painter)
 
     if (!grayed) {
         grayed = new QImage(pixmap.size(), QImage::Format_ARGB32);
+        // pixmap.size() 是物理像素;高分屏下灰化层须同步 devicePixelRatio,
+        // 否则 drawImage 会把它按逻辑尺寸放大 dpr 倍,糊出大片灰色残影。
+        grayed->setDevicePixelRatio(pixmap.devicePixelRatio());
 
         QImage image = pixmap.toImage();
         int width = image.width();
