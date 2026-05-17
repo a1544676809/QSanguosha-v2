@@ -17,6 +17,8 @@
 #include "collapsible-section.h"
 #include "package.h"
 
+#include <algorithm>
+
 using namespace QSanProtocol;
 
 QLayout *HLay(QWidget *left, QWidget *right)
@@ -145,10 +147,13 @@ QWidget *ServerDialog::createPackageTab()
 		sections[static_cast<int>(g)] = new CollapsibleSection(packageGroupName(g));
 	}
 
-	// 遍历全部包,为每个包建 checkbox 并投进所属分区。模式专属包不显示:
+	// 遍历全部包,为每个包建 checkbox 并按分区暂存。模式专属包不显示:
 	// Scenario 类(官渡 / 樊城等剧情模式),以及归在「特殊玩法」分区的包
 	// (1v1 / 3v3 / 斗地主 / 虎牢关 / Boss 等)。这类包是否启用完全由游戏
 	// 模式决定,选包页勾选无效,故一律跳过。
+	// checkbox 先按分区收进 pending,稍后排序再投入网格 —— 引擎注册顺序
+	// 杂乱,直接按它排会把「怀旧」「新版」等同线扩展打散。
+	QList<QCheckBox *> pending[10];
 	QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
 	foreach (const Package *package, packages) {
 		if (package->inherits("Scenario")
@@ -186,7 +191,20 @@ QWidget *ServerDialog::createPackageTab()
 		extension_group->addButton(checkbox);
 
 		PackageGroup g = packageGroupOf(package->objectName());
-		sections[static_cast<int>(g)]->addPackageCheckbox(checkbox);
+		pending[static_cast<int>(g)].append(checkbox);
+	}
+
+	// 每个分区内,checkbox 按 package.cpp 分类表里的顺序排进网格(同线扩展
+	// 相邻);表外的包排序键相同,stable_sort 让它们保持原遍历顺序。
+	for (int i = 0; i < groupCount; i++) {
+		int gi = static_cast<int>(groupOrder[i]);
+		QList<QCheckBox *> &boxes = pending[gi];
+		std::stable_sort(boxes.begin(), boxes.end(),
+			[](QCheckBox *a, QCheckBox *b) {
+				return packageSortKey(a->objectName()) < packageSortKey(b->objectName());
+			});
+		foreach (QCheckBox *checkbox, boxes)
+			sections[gi]->addPackageCheckbox(checkbox);
 	}
 
 	// 非空分区按顺序竖排;空分区销毁、不显示。

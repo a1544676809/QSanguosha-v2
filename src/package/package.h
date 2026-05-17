@@ -136,6 +136,11 @@ enum class PackageGroup
 // 表里没有的包返回 PackageGroup::Ungrouped。
 PackageGroup packageGroupOf(const QString &packageObjectName);
 
+// 返回包在所属分区内的排序键 —— 即它在 package.cpp 分类数组里的下标。
+// 选包页据此在分区网格里排列 checkbox(同线扩展挨在一起),而非按引擎
+// 注册顺序。表里没有的包返回一个大数,排在最后、彼此保持原遍历顺序。
+int packageSortKey(const QString &packageObjectName);
+
 // 返回分区的中文显示名。
 QString packageGroupName(PackageGroup group);
 

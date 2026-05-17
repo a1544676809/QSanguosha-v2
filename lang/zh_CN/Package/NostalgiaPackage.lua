@@ -9,10 +9,10 @@ return {
 
 	["nostal_general"] = "怀旧·测试",
 	["nostal_standard"] = "怀旧·标准",
-	["nostal_wind"] = "怀旧·风",
-	["nostal_yjcm"] = "怀旧·一将",
-	["nostal_yjcm2012"] = "怀旧·一将2",
-	["nostal_yjcm2013"] = "怀旧·一将3",
+	["nostal_wind"] = "怀旧·神话再临·风",
+	["nostal_yjcm"] = "怀旧·一将成名2011",
+	["nostal_yjcm2012"] = "怀旧·一将成名2012",
+	["nostal_yjcm2013"] = "怀旧·一将成名2013",
 
 	["nos_caocao"] = "曹操",
 	["illustrator:nos_caocao"] = "KayaK",

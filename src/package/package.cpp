@@ -7,17 +7,27 @@ PackageHash &PackageAdder::packages()
 }
 
 namespace {
-    // 把一组 objectName 全部登记到某个分区。
-    void addGroup(QHash<QString, PackageGroup> &table,
+    // 分类表:每个包的所属分区,以及它在分区内的排序键。
+    struct PackageGroupTable
+    {
+        QHash<QString, PackageGroup> group;  // objectName -> 分区
+        QHash<QString, int> order;           // objectName -> 分区内排序键(数组下标)
+    };
+
+    // 把一组 objectName 全部登记到某个分区。数组里的先后顺序即选包页内的显示顺序。
+    void addGroup(PackageGroupTable &t,
                   const char *const *names, int count, PackageGroup group)
     {
-        for (int i = 0; i < count; i++)
-            table.insert(QString::fromUtf8(names[i]), group);
+        for (int i = 0; i < count; i++) {
+            QString name = QString::fromUtf8(names[i]);
+            t.group.insert(name, group);
+            t.order.insert(name, i);
+        }
     }
 
-    QHash<QString, PackageGroup> buildPackageGroupTable()
+    PackageGroupTable buildPackageGroupTable()
     {
-        QHash<QString, PackageGroup> t;
+        PackageGroupTable t;
 
         // —— 线下版(25)——
         static const char *const offline[] = {
@@ -109,10 +119,23 @@ namespace {
     }
 }
 
+namespace {
+    const PackageGroupTable &packageGroupTable()
+    {
+        static const PackageGroupTable table = buildPackageGroupTable();
+        return table;
+    }
+}
+
 PackageGroup packageGroupOf(const QString &packageObjectName)
 {
-    static const QHash<QString, PackageGroup> table = buildPackageGroupTable();
-    return table.value(packageObjectName, PackageGroup::Ungrouped);
+    return packageGroupTable().group.value(packageObjectName, PackageGroup::Ungrouped);
+}
+
+int packageSortKey(const QString &packageObjectName)
+{
+    // 表外的包(Ungrouped)统一给一个大数,排到分区末尾。
+    return packageGroupTable().order.value(packageObjectName, 100000);
 }
 
 QString packageGroupName(PackageGroup group)
