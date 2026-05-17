@@ -87,3 +87,5 @@ docs/plans/
 # crash-stackwalk 工具的编译产物 —— unpack-crash.ps1 首次用时自动现编
 scripts/crash-stackwalk/crash-stackwalk.exe
 
+# 可视化伴侣(brainstorming visual companion)草图缓存
+.superpowers/
