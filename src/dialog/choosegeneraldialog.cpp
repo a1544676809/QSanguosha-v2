@@ -152,7 +152,12 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
         mapper->setMapping(this, default_name);
         connect(this, SIGNAL(rejected()), mapper, SLOT(map()));
 
+        // Qt6 移除了 QSignalMapper::mapped(),改名为 mappedString()(Qt5.15 起)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        connect(mapper, SIGNAL(mappedString(QString)), ClientInstance, SLOT(onPlayerChooseGeneral(QString)));
+#else
         connect(mapper, SIGNAL(mapped(QString)), ClientInstance, SLOT(onPlayerChooseGeneral(QString)));
+#endif
     }
 
     QVBoxLayout *dialog_layout = new QVBoxLayout;

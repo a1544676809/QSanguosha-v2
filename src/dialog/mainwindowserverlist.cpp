@@ -429,7 +429,12 @@ void CSLSocketHandle::getInfo()
     connect(socket,&QTcpSocket::connected,this,&CSLSocketHandle::handleConnected);
     connect(socket,&QTcpSocket::readyRead,this,&CSLSocketHandle::handleRead);
     connect(socket,&QTcpSocket::disconnected,this,&CSLSocketHandle::handleDisconnected);
+    // Qt6 把 QAbstractSocket::error() 信号改名为 errorOccurred()
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    connect(socket,SIGNAL(errorOccurred(QAbstractSocket::SocketError)),this,SLOT(handleError(QAbstractSocket::SocketError)));
+#else
     connect(socket,SIGNAL(error(QAbstractSocket::SocketError)),this,SLOT(handleError(QAbstractSocket::SocketError)));
+#endif
     lastTime=QDateTime::currentDateTime();
     int i=item->row();
     QTableWidgetItem *ti;
