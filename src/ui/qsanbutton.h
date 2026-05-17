@@ -41,7 +41,7 @@ public:
     {
         return _m_style;
     }
-    void setRect(QRect rect);
+    virtual void setRect(QRect rect);
     virtual QRectF boundingRect() const;
     bool insideButton(QPointF pos) const;
     void setEnabled(bool enabled);
@@ -95,6 +95,7 @@ public:
     QSanTextButton(const QString &label, Theme theme, QGraphicsItem *parent = nullptr);
     // 切换式按钮(S_STYLE_TOGGLE)激活后显示的替代文字;空串则始终显示原文字。
     void setToggledLabel(const QString &label);
+    virtual void setRect(QRect rect);
 
 protected:
     virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget);

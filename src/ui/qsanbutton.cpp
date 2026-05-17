@@ -580,6 +580,12 @@ static void paintMetalText(QPainter *painter, const QRectF &rect, const QFont &f
     painter->restore();
 }
 
+// RoundOrange 橙球矢量按钮(托管)的定位微调:直径,以及球体左上角相对布局表
+// trustButtonArea 左上角的偏移。仪表盘上的圆形凹槽位置与原 platter/trust 素材
+// 并不完全一致,经实机逐步校准;要再调大小/位置,改这两个常量即可。
+static const int    S_ROUND_ORANGE_DIAM = 30;
+static const QPoint S_ROUND_ORANGE_OFFSET(6, -3);
+
 QSanTextButton::QSanTextButton(const QString &label, Theme theme, QGraphicsItem *parent)
     : QSanButton(parent), _m_label(label), _m_theme(theme)
 {
@@ -601,7 +607,8 @@ QFont QSanTextButton::_labelFont() const
 QSize QSanTextButton::_computeSize() const
 {
     if (_m_theme == RoundOrange)
-        return QSize(31, 31);   // 圆形按钮;实际尺寸调用方会用 setRect 覆盖
+        // 直径取微调常量;位置由 setRect 按 trustButtonArea + 偏移定位。
+        return QSize(S_ROUND_ORANGE_DIAM, S_ROUND_ORANGE_DIAM);
     // DarkPlate:宽 = 文字宽 + 左右各 11px(含 3px 边框);高固定 26px(贴原素材)。
     // 切换式按钮按原文字与激活态文字中较宽者算,避免切换后文字溢出。
     QFontMetrics fm(_labelFont());
@@ -625,6 +632,18 @@ void QSanTextButton::setToggledLabel(const QString &label)
     _m_toggledLabel = label;
     setSize(_computeSize());   // 宽度需重新容纳较宽的那种文字
     update();
+}
+
+void QSanTextButton::setRect(QRect rect)
+{
+    if (_m_theme == RoundOrange) {
+        // 橙球直径取微调常量,左上角 = trustButtonArea 左上角 + 微调偏移。
+        // 旧实现把 trustButtonArea 的 36×35 当球径、又居中,都让球偏出仪表盘凹槽。
+        setSize(QSize(S_ROUND_ORANGE_DIAM, S_ROUND_ORANGE_DIAM));
+        setPos(rect.topLeft() + S_ROUND_ORANGE_OFFSET);
+        return;
+    }
+    QSanButton::setRect(rect);
 }
 
 void QSanTextButton::setSize(QSize size)
@@ -657,8 +676,8 @@ void QSanTextButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, 
         return;
 
     if (_m_theme == RoundOrange) {
-        // 橙色球体 —— 暗色外环 + 立体光照的橙色球面 + 暗红隶书字。
-        // 颜色取自 image/system/button/platter/trust/*.png 逐像素采样。
+        // 橙色球体 —— 暗色外环 + 立体光照的橙色球面 + 金色金属隶书字。
+        // 球体颜色取自 image/system/button/platter/trust/*.png 逐像素采样。
         static const QColor cen[4] = { QColor("#f0a24a"), QColor("#ffb058"),
                                        QColor("#d68f3e"), QColor("#a4937a") };
         static const QColor mid[4] = { QColor("#c5763a"), QColor("#d4843f"),
@@ -676,13 +695,20 @@ void QSanTextButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, 
         g.setColorAt(1.0, mid[s].darker(155));
         painter->setBrush(g);
         painter->drawEllipse(orb);
-        QGradientStops red;                             // 暗红文字
-        if (s == 3)
-            red << QGradientStop(0.0, QColor("#6b5a44")) << QGradientStop(1.0, QColor("#4a3f30"));
-        else
-            red << QGradientStop(0.0, QColor("#a83612")) << QGradientStop(1.0, QColor("#741d00"));
-        paintMetalText(painter, r, _labelFont(), _currentLabel(), red,
-                       QColor(36, 12, 0, 200), 0.8);
+        // 文字仿「反选」按钮:同一套金色金属渐变 + 深色描边。暗红字压在橙球上
+        // 对比度太低看不清,金字配深描边在橙底上清晰得多;禁用态转灰。
+        QGradientStops stops;
+        if (s == 3) {
+            stops << QGradientStop(0.0, QColor("#dedede")) << QGradientStop(1.0, QColor("#8a8378"));
+        } else {
+            stops << QGradientStop(0.0, QColor("#f7f5f4"))
+                  << QGradientStop(0.42, QColor("#efe6d0"))
+                  << QGradientStop(0.60, QColor("#d8bc83"))
+                  << QGradientStop(0.76, QColor("#c3953e"))
+                  << QGradientStop(1.0, QColor("#bb8a37"));
+        }
+        paintMetalText(painter, r, _labelFont(), _currentLabel(), stops,
+                       QColor(13, 8, 4, 240), 1.2);
         return;
     }
 
