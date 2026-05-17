@@ -156,7 +156,7 @@
     "delayedTrickStep": [28, 0],
     // the width of the region to disperse cards when the cards are to be moved to the special pile.
     "disperseWidth": 250,
-    "roleComboBoxPos": [-30, 34],
+    "roleComboBoxPos": [-30, 32],
     "changePrimaryHeroSkinBtnPos": [25, 30],
     "changeSecondaryHeroSkinBtnPos": [110, 30],
     "borderWidth": 6,
