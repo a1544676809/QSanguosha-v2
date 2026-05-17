@@ -6,6 +6,7 @@ QProgressBar{
     padding: 0px;
     text-align : center ;
 }
+
 QProgressBar::chunk{
     background: #B22222;
 }
@@ -20,7 +21,6 @@ QTextEdit{
     border: 10px;
     border-image: url(image/system/border.png) 10 10 10 10;
     background-color: rgba(43, 45, 31, 120);
-
 }
 
 QLabel#guhuo_text {
@@ -35,34 +35,34 @@ QTextEdit[description = true]{
 }
 
 QTextEdit QScrollBar:vertical  {
-     margin: 22px 0 22px 0;
+    margin: 22px 0 22px 0;
 }
 
 QScrollBar:add-page
 {
-     background-color: rgba(0,0,0,255);
+    background-color: rgba(0,0,0,255);
 }
 
 QScrollBar:sub-page
 {
-     background-color: rgba(0,0,0,255);
+    background-color: rgba(0,0,0,255);
 }
 
- QScrollBar::add-line:vertical  {
+QScrollBar::add-line:vertical  {
 
-     background-color: rgba(43,45,31,255);
-     height: 15px;
-     subcontrol-position: bottom;
-     subcontrol-origin: margin;
- }
+    background-color: rgba(43,45,31,255);
+    height: 15px;
+    subcontrol-position: bottom;
+    subcontrol-origin: margin;
+}
 
- QScrollBar::sub-line:vertical  {
+QScrollBar::sub-line:vertical  {
 
-     background-color: rgba(43,45,31,255);
-     height: 15px;
-     subcontrol-position: top;
-     subcontrol-origin: margin;
- }
+    background-color: rgba(43,45,31,255);
+    height: 15px;
+    subcontrol-position: top;
+    subcontrol-origin: margin;
+}
 
 QScrollBar::handle:vertical    {    
     border : 2px solid gray;
@@ -81,17 +81,17 @@ QScrollBar::down-arrow:vertical
     border-image: url(image/system/button/scroll-down-arrow.png);
 }
 
- QLineEdit#chat_edit{
+QLineEdit#chat_edit{
     background-color: rgba(20,20,20,255);
     color: white;
     border: 10px transparent;
     height: 20px;
     border-image: url(image/system/border.png)10 10 10 10 ;
- }
+}
 
 QStatusBar::item {
-     border: 0px solid grey;
- }
+    border: 0px solid grey;
+}
  
 QStatusBar{
     background-image: url(image/system/skill-dock.png);

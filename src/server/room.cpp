@@ -6132,7 +6132,7 @@ QList<ServerPlayer*> Room::askForPlayersChosen(ServerPlayer*player, const QList<
 {
 	tryPause();
 	min_num = qMin(min_num, targets.length());
-	max_num = qMin(max_num, targets.length());
+	if(min_num>=0) max_num = qMin(max_num, targets.length());
 	notifyMoveFocus(player, S_COMMAND_CHOOSE_PLAYER);
 	LogMessage log;
 	log.arg = skillName;

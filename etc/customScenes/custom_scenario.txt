@@ -1,0 +1,3 @@
+
+general:select role:lord starter:true 
+general:wumiao_zhugeliang role:rebel 
