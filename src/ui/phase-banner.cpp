@@ -1,0 +1,65 @@
+#include "phase-banner.h"
+#include <QColor>
+#include <QFont>
+#include <QLinearGradient>
+#include <QPainter>
+#include <QPixmap>
+#include <QStringList>
+
+void paintPhaseBanner(QPainter *painter, const QRectF &rect, int phase)
+{
+    if (phase < 0 || phase > 6 || rect.isEmpty())
+        return;
+
+    // 7 个阶段的底色(扫描各 image/system/phase/<阶段>@2x.png 体部得出)
+    static const QColor phaseColor[7] = {
+        QColor(196, 139,  85),  // RoundStart 回合开始
+        QColor( 85, 183, 170),  // Start      准备阶段
+        QColor(114, 130,  40),  // Judge      判定阶段
+        QColor( 49,  74, 176),  // Draw       摸牌阶段
+        QColor(120,  34, 192),  // Play       出牌阶段
+        QColor(153,   0,   0),  // Discard    弃牌阶段
+        QColor(112, 112, 112),  // Finish     结束阶段
+    };
+    static const QString phaseText[7] = {
+        QStringLiteral("回合开始"), QStringLiteral("准备阶段"),
+        QStringLiteral("判定阶段"), QStringLiteral("摸牌阶段"),
+        QStringLiteral("出牌阶段"), QStringLiteral("弃牌阶段"),
+        QStringLiteral("结束阶段"),
+    };
+    // 共用形状遮罩:play@2x.png 的 alpha(7 个阶段横幅形状一致,只用 alpha 通道)。
+    // 函数内静态,首次调用时(运行期,QApplication 已存在)加载一次。
+    static const QPixmap mask(QStringLiteral("image/system/phase/play@2x.png"));
+
+    painter->save();
+
+    // --- 底:竖向渐变填满 rect,再用遮罩 alpha 裁出横幅形状 ---
+    const QColor base = phaseColor[phase];
+    QLinearGradient grad(rect.topLeft(), rect.bottomLeft());
+    grad.setColorAt(0.0, base.lighter(122));
+    grad.setColorAt(0.5, base);
+    grad.setColorAt(1.0, base.darker(118));
+    painter->setCompositionMode(QPainter::CompositionMode_SourceOver);
+    painter->fillRect(rect, grad);
+    // DestinationIn:保留已画的渐变 × 遮罩 alpha,遮罩 RGB 被忽略。
+    painter->setCompositionMode(QPainter::CompositionMode_DestinationIn);
+    if (!mask.isNull())
+        painter->drawPixmap(rect, mask, QRectF(mask.rect()));
+
+    // --- 字:隶书阶段名,居中,深色阴影 + 白字(浅底上也清晰) ---
+    painter->setCompositionMode(QPainter::CompositionMode_SourceOver);
+    QFont font;
+    font.setFamilies(QStringList() << QStringLiteral("隶书")
+                                   << QStringLiteral("华文隶书"));
+    font.setPixelSize(qMax(1, qRound(rect.height() * 0.6)));
+    font.setBold(true);
+    painter->setFont(font);
+    const QString &text = phaseText[phase];
+    painter->setPen(QColor(0, 0, 0, 150));
+    painter->drawText(rect.translated(rect.height() * 0.05, rect.height() * 0.06),
+                      Qt::AlignCenter, text);
+    painter->setPen(Qt::white);
+    painter->drawText(rect, Qt::AlignCenter, text);
+
+    painter->restore();
+}

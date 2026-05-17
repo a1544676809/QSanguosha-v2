@@ -131,6 +131,7 @@ SOURCES += \
 	src/core/wrapped-card.cpp \
 	src/ui/bubblechatbox.cpp \
 	src/ui/generic-cardcontainer-ui.cpp \
+	src/ui/phase-banner.cpp \
 	src/ui/qsan-selectable-item.cpp \
 	src/ui/skin-bank.cpp \
 	src/ui/table-pile.cpp \
@@ -315,6 +316,7 @@ HEADERS += \
 	src/core/wrapped-card.h \
 	src/ui/bubblechatbox.h \
 	src/ui/generic-cardcontainer-ui.h \
+	src/ui/phase-banner.h \
 	src/ui/qsan-selectable-item.h \
 	src/ui/skin-bank.h \
 	src/ui/table-pile.h \
