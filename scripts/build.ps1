@@ -24,6 +24,9 @@
 #
 # linked worktree 自动部署到 <部署目录>__<worktree文件夹名>,与主 worktree 互不干扰。
 # 配置文件 build-config.ini 始终落在主 worktree 根 —— 一份配置服务所有 worktree。
+#
+# 想自己改某个资源目录(如 image):删掉它的 junction、换上自己的真实目录即可 ——
+# 部署目录里已存在的资源目录,后续部署一律不覆盖、不重新链接(见 Initialize-DeployDir)。
 
 [CmdletBinding()]
 param(
@@ -203,16 +206,33 @@ function Resolve-DeployDir {
 
 # ============================ 剥离调试符号 ============================
 
-# 从 Release 的 Makefile 读出烘进 exe 的 QSG_BUILD_ID。符号 zip 与崩溃报告都按
-# 这个 id 配对,故统一从生成该 exe 的 Makefile 取,不另跑 git。
-function Get-BuildId {
-    param([string]$BuildDir)
-    $makefile = Join-Path $BuildDir 'Makefile.Release'
-    if (-not (Test-Path $makefile)) { throw "找不到 Makefile.Release: $makefile" }
-    $m = Select-String -Path $makefile -Pattern 'QSG_BUILD_ID=\\"([0-9A-Za-z]+)\\"' |
-         Select-Object -First 1
-    if (-not $m) { throw "Makefile 里未找到 QSG_BUILD_ID" }
-    return $m.Matches[0].Groups[1].Value
+# build id = 当前 git HEAD 的 short hash。崩溃符号包名与 exe 内嵌的 id 都取它,
+# 单一数据源。不在 git 仓库 / git 不可用时回退 'unknown'。
+function Get-CurrentBuildId {
+    $id = (& git -C $RepoRoot rev-parse --short HEAD 2>$null)
+    if ($LASTEXITCODE -ne 0 -or -not $id) { return 'unknown' }
+    return $id.Trim()
+}
+
+# 把 build id 写进 src/util/build_id.h,供 crashhandler.cpp #include。
+# 关键:id 没变就不动文件 —— 否则每次构建都刷新 mtime,白白触发 crashhandler.o
+# 重编。只有 HEAD 真的变了才重写,变更随即驱动 make 重编、exe 拿到新 id。
+function Write-BuildIdHeader {
+    param([string]$BuildId)
+    $header = Join-Path $RepoRoot 'src\util\build_id.h'
+    $line   = "#define QSG_BUILD_ID `"$BuildId`""
+    if ((Test-Path -LiteralPath $header) -and
+        (Select-String -LiteralPath $header -Pattern ([regex]::Escape($line)) -SimpleMatch -Quiet)) {
+        return
+    }
+    $content = @(
+        '// 由 build.ps1 每次构建前按当前 git HEAD 生成 —— crash handler 内嵌的 build id。',
+        '// 本文件已 gitignore,不入库;内容改动会让 crashhandler.o 重新编译。',
+        '#pragma once',
+        $line
+    )
+    Set-Content -LiteralPath $header -Value $content -Encoding UTF8
+    Write-Host "build id: $BuildId  → src\util\build_id.h" -ForegroundColor DarkGray
 }
 
 # Release 构建后立即剥符号:objcopy 把 -g1 调试信息拆进 build 目录
@@ -220,7 +240,7 @@ function Get-BuildId {
 # 幂等 —— 用 .symdone 标记记录 strip 后的 exe 时间戳;exe 未重新链接则跳过
 # (对已 strip 的 exe 再跑 objcopy 会拆出空符号文件,污染 .debug.zip)。
 function Invoke-StripSymbols {
-    param([string]$BuildDir, [string]$Exe, [string]$MingwBin)
+    param([string]$BuildDir, [string]$Exe, [string]$MingwBin, [string]$BuildId)
 
     $marker = "$Exe.symdone"
     $exeTicks = (Get-Item $Exe).LastWriteTimeUtc.Ticks
@@ -230,12 +250,10 @@ function Invoke-StripSymbols {
         return
     }
 
-    $buildId = Get-BuildId -BuildDir $BuildDir
-
     $symDir = Join-Path $BuildDir 'symbols'
     if (-not (Test-Path $symDir)) { New-Item -ItemType Directory -Path $symDir | Out-Null }
-    $debugFile = Join-Path $symDir "QSanguosha-$buildId.debug"
-    $zipFile   = Join-Path $symDir "QSanguosha-$buildId.debug.zip"
+    $debugFile = Join-Path $symDir "QSanguosha-$BuildId.debug"
+    $zipFile   = Join-Path $symDir "QSanguosha-$BuildId.debug.zip"
 
     & (Join-Path $MingwBin 'objcopy.exe') --only-keep-debug $Exe $debugFile
     if ($LASTEXITCODE -ne 0) { throw "objcopy 拆符号失败" }
@@ -248,7 +266,17 @@ function Invoke-StripSymbols {
 
     Set-Content -LiteralPath $marker -Value ((Get-Item $Exe).LastWriteTimeUtc.Ticks)
     $info = Get-Item $Exe
-    Write-Host ("符号已剥离 → symbols\QSanguosha-$buildId.debug.zip;exe 瘦身到 {0:N0} 字节" -f $info.Length) -ForegroundColor Green
+    Write-Host ("符号已剥离 → symbols\QSanguosha-$BuildId.debug.zip;exe 瘦身到 {0:N0} 字节" -f $info.Length) -ForegroundColor Green
+
+    # 滚动保留最近 5 个符号包 —— build id 现在逐 commit 变,不清理会无限累积
+    # (每个约 12MB)。留 5 个够回溯前几版,更旧的删掉。
+    Get-ChildItem -LiteralPath $symDir -Filter 'QSanguosha-*.debug.zip' |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -Skip 5 |
+        ForEach-Object {
+            Remove-Item $_.FullName -Force
+            Write-Host "清理旧符号包:$($_.Name)" -ForegroundColor DarkGray
+        }
 }
 
 # 构建崩溃报告器 crashreporter.exe(纯 Win32 helper),拷进部署目录。
@@ -280,11 +308,19 @@ function Build-CrashReporter {
 
 # ============================ 部署目录初始化 ============================
 
-# 把资源目录的内容铺进部署目录(已存在的条目不动 —— 幂等,可反复跑):
-#   资源子目录   → junction(目录符号链接,免管理员权限,不占额外空间)
-#   运行时子目录 → 部署目录内真实建空目录(游戏会往里写)
-#   config.ini   → 真实复制(每个部署目录各自一份设置,绝不能 hardlink 共享)
-#   其余文件     → hardlink(失败回退复制)—— DLL 等只读文件
+# 脚本/数据目录:全部由 git 仓库管理(lua/扩展/剧本/翻译/配置等纯文本)。部署时从
+# 「当前 worktree 的 git 仓库」复制并覆盖到部署目录 —— 改了仓库里的脚本再部署即生效,
+# 每个 worktree 跑的就是它自己那个 checkout 的脚本。二进制资源不归这里管。
+$ScriptDirs = @('lua', 'extensions', 'extension-doc', 'scenarios',
+                'ui-script', 'lang', 'qss', 'skins', 'etc', 'doc')
+
+# 用资源目录把部署目录的「二进制资源 + 运行时骨架」铺好(已存在的条目不动 —— 幂等):
+#   大体积资源目录 → junction(image/audio/font/diy/Qt 运行时,只读且各 worktree 相同,
+#                   目录符号链接共享,免管理员权限、不占额外空间)
+#   运行时子目录   → 部署目录内真实建空目录(dmp/record 等游戏会往里写)
+#   config.ini     → 真实复制(每个部署目录各自一份设置,绝不能 hardlink 共享)
+#   其余文件       → hardlink(失败回退复制)—— DLL 等只读文件
+# 脚本/数据目录($ScriptDirs)在这里跳过 —— 它们由 Sync-RepoScriptDirs 从 git 仓库部署。
 # exe / crashreporter.exe / symbols 由构建产物另行写入,这里跳过。
 function Initialize-DeployDir {
     param([string]$ResourceDir, [string]$DeployDir)
@@ -293,20 +329,24 @@ function Initialize-DeployDir {
         New-Item -ItemType Directory -Path $DeployDir -Force | Out-Null
     }
 
-    $runtimeDirs  = @('dmp', 'record', 'listserver', 'etc')
+    $runtimeDirs  = @('dmp', 'record', 'listserver')
     $runtimeFiles = @('config.ini')
     $skip         = @('QSanguosha.exe', 'crashreporter.exe', 'symbols')
 
     foreach ($item in (Get-ChildItem -LiteralPath $ResourceDir -Force)) {
         $name = $item.Name
         if ($skip -contains $name) { continue }
+        if ($ScriptDirs -contains $name) { continue }   # 脚本目录改由 git 仓库部署,跳过
         $dst = Join-Path $DeployDir $name
-        if (Test-Path -LiteralPath $dst) { continue }   # 已存在不覆盖
+        # 已存在就不动:无论是上次部署的 junction,还是你删掉 junction 后换上的
+        # 自己的真实目录(改过的 image 等),后续部署一律不覆盖、不重新链接。
+        if (Test-Path -LiteralPath $dst) { continue }
 
         if ($item.PSIsContainer) {
             if ($runtimeDirs -contains $name) {
                 New-Item -ItemType Directory -Path $dst | Out-Null
             } else {
+                # 大体积二进制资源(image/audio/font/diy/Qt 运行时)—— junction 共享。
                 New-Item -ItemType Junction -Path $dst -Target $item.FullName | Out-Null
             }
         } else {
@@ -327,6 +367,29 @@ function Initialize-DeployDir {
         $p = Join-Path $DeployDir $rd
         if (-not (Test-Path -LiteralPath $p)) { New-Item -ItemType Directory -Path $p | Out-Null }
     }
+}
+
+# 把脚本/数据目录从「当前 worktree 的 git 仓库」部署到部署目录 —— 每次部署都重新覆盖,
+# 改了仓库里的 lua/扩展再部署即生效。$ScriptDirs 全部入 git;二进制资源不经此函数。
+# 旧版本曾把这些目录 junction 到资源目录,这里检测到 junction 只删链接、绝不动目标内容。
+function Sync-RepoScriptDirs {
+    param([string]$RepoRoot, [string]$DeployDir)
+
+    foreach ($name in $ScriptDirs) {
+        $src = Join-Path $RepoRoot $name
+        if (-not (Test-Path -LiteralPath $src)) { continue }   # 仓库没有该目录就跳过
+        $dst = Join-Path $DeployDir $name
+        if (Test-Path -LiteralPath $dst) {
+            $existing = Get-Item -LiteralPath $dst -Force
+            if ($existing.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+                [System.IO.Directory]::Delete($dst)             # junction:只删链接
+            } else {
+                Remove-Item -LiteralPath $dst -Recurse -Force   # 真实目录:整删重铺
+            }
+        }
+        Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
+    }
+    Write-Host "已从仓库部署脚本目录:$($ScriptDirs -join ' ')" -ForegroundColor Green
 }
 
 # 杀掉指定部署目录下正在运行的游戏 / 调试器(用带尾分隔符的前缀比较,
@@ -414,7 +477,7 @@ function Invoke-BuildArch {
 
     # ---- 剥符号(Release 默认行为,与是否部署无关)----
     if ($Config -eq 'Release') {
-        Invoke-StripSymbols -BuildDir $buildDir -Exe $srcExe -MingwBin $mingwBin
+        Invoke-StripSymbols -BuildDir $buildDir -Exe $srcExe -MingwBin $mingwBin -BuildId $BuildId
     }
 
     # ---- 部署 ----
@@ -424,6 +487,12 @@ function Invoke-BuildArch {
         }
         Stop-DeployProcesses -DeployDir $deployDir
         Initialize-DeployDir -ResourceDir $cfg.ResourceDir -DeployDir $deployDir
+        Sync-RepoScriptDirs -RepoRoot $RepoRoot -DeployDir $deployDir
+
+        Write-Host "提示:image/audio/font 等资源以目录 junction 接入。要换成自己改的资源," -ForegroundColor DarkYellow
+        Write-Host "      删掉对应 junction 再拷自己的进去即可(部署目录已存在的资源目录不会被覆盖)。" -ForegroundColor DarkYellow
+        Write-Host "      删 junction 务必用 'cmd /c rmdir <路径>',勿用 Remove-Item -Recurse —— 后者会" -ForegroundColor DarkYellow
+        Write-Host "      顺着链接删掉共享源目录的内容,连累所有 worktree。" -ForegroundColor DarkYellow
 
         $dstExe = Join-Path $deployDir 'QSanguosha.exe'
         if (Test-Path $dstExe) {
@@ -446,10 +515,14 @@ function Invoke-BuildArch {
         if ($Config -eq 'Release') {
             Build-CrashReporter -DeployDir $deployDir
 
-            $buildId = Get-BuildId -BuildDir $buildDir
-            $symZip  = Join-Path $buildDir "symbols\QSanguosha-$buildId.debug.zip"
+            $symZip = Join-Path $buildDir "symbols\QSanguosha-$BuildId.debug.zip"
             if (Test-Path $symZip) {
-                Copy-Item $symZip (Join-Path $deployDir 'dmp') -Force
+                # dmp\ 只保留当前这一版的符号包 —— 部署目录代表当前能跑的游戏,
+                # 历史版本的符号包堆在这里没意义,先清旧的再拷。
+                $dmpDir = Join-Path $deployDir 'dmp'
+                Get-ChildItem -LiteralPath $dmpDir -Filter 'QSanguosha-*.debug.zip' -ErrorAction SilentlyContinue |
+                    ForEach-Object { Remove-Item $_.FullName -Force }
+                Copy-Item $symZip $dmpDir -Force
                 Write-Host "已部署 -> dmp\$(Split-Path $symZip -Leaf)" -ForegroundColor Green
             } else {
                 Write-Host "警告:符号 zip 不存在,未随发行包部署:$symZip" -ForegroundColor Yellow
@@ -463,6 +536,12 @@ function Invoke-BuildArch {
 # ============================ 主流程 ============================
 
 $archs = if ($Arch -eq 'Both') { @('x86', 'x64') } else { @($Arch) }
+
+# build id —— 每次构建前按当前 git HEAD 刷新 build_id.h。符号包文件名与 exe
+# 内嵌的 id 都源自这一个值,保证崩溃符号化永远对得上。
+$BuildId = Get-CurrentBuildId
+Write-BuildIdHeader -BuildId $BuildId
+
 $builtExe = @{}
 foreach ($a in $archs) { $builtExe[$a] = Invoke-BuildArch $a }
 

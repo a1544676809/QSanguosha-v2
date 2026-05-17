@@ -158,7 +158,7 @@
 - **发行 exe**:`-g1` 编译 + `objcopy --strip-all` → 19 MB stripped exe(与现发行版一致)。
 - **符号文件**:`objcopy --only-keep-debug` 拆出 `.debug`(`-g1` 实测 50.9 MB),打 ZIP 后 **11.4 MB**。
 - **符号随发行包分发**:`build.ps1` 每次 Release 构建后把符号拆进构建目录 `build_mingw_x64\symbols\QSanguosha-<buildid>.debug.zip`;`-Deploy` 时再把这个符号 zip 复制进部署目录的 `dmp\`,随发行包一起发出。QSanguosha 是开源项目,源码本就公开,符号(函数名/行号)不构成额外泄露;符号随包则 build id 与符号永不失配,也免去开发者之间另建共享符号库。
-- **build id**:`.pro` 的 release 块用 `system(git rev-parse --short HEAD)` 取 git short hash,`DEFINES += QSG_BUILD_ID=...` 注入。crash handler 写进文件名与 txt,用于精确对回 `.debug`。
+- **build id**:`build.ps1` 每次构建前实时 `git rev-parse --short HEAD`,写入 gitignore 的头文件 `src/util/build_id.h`(`#define QSG_BUILD_ID`),`crashhandler.cpp` 直接 `#include`(`__has_include` 守卫,文件缺失时回退 `unknown`)。crash handler 把它写进文件名与 txt,用于精确对回 `.debug`。**不走编译宏**:早期由 `.pro` 的 `system(git ...)` 在 qmake 时 `DEFINES +=` 注入,但增量构建不重跑 qmake,build id 会停在上次 qmake 的 commit、与真实 HEAD 失配;改走头文件后,HEAD 一变文件内容即变并触发 `crashhandler.o` 重编,exe 内嵌 id 与符号包名始终同步当前 HEAD。
 - **符号配对**:crash zip 本身不含符号(见第 6 节)。开发者按 txt 里的 build id 找对应 `QSanguosha-<buildid>.debug.zip` —— 本地构建过就在 `build_mingw_x64\symbols\`;否则向发来 crash zip 的玩家索取他游戏目录 `dmp\` 里的那一份(crash zip 内附的 `crash-report-readme.txt` 写明了这一步)。
 - **调查工作流**:
   - 快速定位:txt 里直接带崩溃指令的「模块 + 相对偏移」,`addr2line -e QSanguosha.exe.debug -f -C -i 0x<偏移>` 即得函数名 + 源文件:行号,连 dmp 都不必打开。
@@ -179,7 +179,7 @@ ZIP 只含必要文件,至多 4 个:
 
 - `record/live-*.txt`(增量录像临时文件):对局正常结束即删;只在对局进行中存在一个;遗留的由 Recorder 启动时清理。不会堆积。
 - `dmp/crash-*.zip`(崩溃报告):**故意不自动清理**。玩家可能尚未发出,自动删旧的会误删。崩溃低频,单个 ZIP 仅几百 KB(只含 dmp/txt/录像/readme),堆积数个完全可接受;由玩家/开发者自行清理。
-- `dmp/QSanguosha-<buildid>.debug.zip`(符号文件):发行包自带、非运行时产物,与崩溃报告同放 `dmp\` 仅因都关乎崩溃排查。清理 `dmp\` 时应保留它 —— 玩家无需理会,开发者排查同版本崩溃时可能要回收。
+- `dmp/QSanguosha-<buildid>.debug.zip`(符号文件):发行包自带、非运行时产物,与崩溃报告同放 `dmp\` 仅因都关乎崩溃排查。清理 `dmp\` 时应保留它 —— 玩家无需理会,开发者排查同版本崩溃时可能要回收。`build.ps1 -Deploy` 每次只在 `dmp\` 保留当前版本的符号包,旧版随版本更替自动替换(构建目录 `symbols\` 则滚动保留最近 5 个)。
 - 现有正式录像(`record/*.txt`,每局一个、游戏从不清理)是**既有行为**,不在本设计范围内。
 
 ## 8. 错误处理
@@ -199,7 +199,7 @@ ZIP 只含必要文件,至多 4 个:
 ## 10. 构建与部署
 
 - `src/util/crashhandler.{h,cpp}` —— 模块始终编入 `win32-g++` 块(Debug 走空实现以保证链接);`QSG_CRASH_HANDLER` 定义与 `dbghelp`、`gdi32` 链接仅在 release 块(`gdi32` 用于采集屏幕 DPI),真实逻辑只在 Release 生效。
-- `.pro` release 块:`-g1` 编译标志;`system(git rev-parse --short HEAD)` 注入 `QSG_BUILD_ID`。
+- `.pro` release 块:`-g1` 编译标志(`QSG_BUILD_ID` 改由 `build.ps1` 生成的 `src/util/build_id.h` 提供,见第 5 节;`.pro` 不再注入)。
 - `crashreporter/crashreporter.pro` —— 独立构建,产物 `crashreporter.exe`。
 - `scripts/build.ps1` —— 入库的一体化构建工具:构建 → 剥符号 → 部署 → 启动。每次 Release 构建后自动 `objcopy --only-keep-debug` 拆出 `.debug` 符号、压成构建目录 `symbols/QSanguosha-<buildid>.debug.zip`,并 `strip` 构建产物 exe;`-Deploy` 时另构建并部署 `crashreporter.exe`,并把符号 zip 复制进部署目录 `dmp\` 随发行包发出。本机路径走 gitignore 的 `build-config.ini`(首次运行向导生成),发布流程随仓库版本化。
 - `scripts/unpack-crash.ps1` —— 入库的崩溃报告解包工具:把用户发来的 crash zip 摊开、打印崩溃摘要 txt,方便开发者排查。

@@ -50,6 +50,7 @@ platforms/
 fmod.log
 *.dll
 src/bot_version.cpp
+src/util/build_id.h
 *.lastcodeanalysissucceeded
 *.ipch
 serverlist.log
@@ -62,6 +63,10 @@ font/
 image/
 Bin/
 resource/QSimpleUpdater/
+
+# Test project build output
+tests/debug/
+tests/release/
 
 # Local build & tooling
 build_mingw*/

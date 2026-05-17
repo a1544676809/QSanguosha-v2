@@ -13,6 +13,7 @@
 //#include "json.h"
 #include "exppattern.h"
 #include "yjcm2013.h"
+#include "wind.h"
 
 TenyearZhihengCard::TenyearZhihengCard()
 {
@@ -7586,6 +7587,7 @@ TenyearStWindPackage::TenyearStWindPackage()
 	tenyear_xiaoqiao->addSkill(new TenyearTianxiang);
 	tenyear_xiaoqiao->addSkill("hongyan");
 
+	MigrateToTenyearStWind(this);
 }
 ADD_PACKAGE(TenyearStWind)
 

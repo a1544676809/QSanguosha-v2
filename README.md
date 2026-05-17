@@ -30,6 +30,39 @@
 3.扩展
 * 会基于此游戏提供的一些 MOD
 
+源码与资源
+----------
+
+本仓库是**源码仓库**:包含 C++ 引擎、Lua 脚本与 AI、扩展包(`extensions/`)、剧本说明(`scenarios/`)、翻译(`lang/`)、样式(`qss/`)等全部源文件,但**不含**图片、音频、皮肤贴图、字体等二进制资源。
+
+因此 `git clone` 下来的是「能编译的源码」,不是「能直接玩的游戏」—— 要跑起来,需把编译出的 `QSanguosha.exe` 与一份完整资源(图片/音频/皮肤贴图/字体)拼到一起,资源需从老 release 提取(见下方「依赖」)。
+
+### 顶层目录一览
+
+| 目录 | 说明 |
+|------|------|
+| `src/` | C++ 引擎、Qt UI、服务端/客户端源码。 |
+| `swig/` | SWIG 接口文件(`*.i`),把 C++ 引擎暴露给 Lua;`sanguosha_wrap.cxx` 构建期生成,不入库。 |
+| `lua/` | Lua 入口与运行时脚本:`sanguosha.lua` 入口、`config.lua` 配置、`sgs_ex.lua` 技能/卡牌工厂、`ai/` 各扩展 AI。 |
+| `extensions/` | 纯 Lua 扩展包 —— 大批扩展武将/技能/卡牌定义,启动时自动扫描加载,无需编译。 |
+| `extension-doc/` | DIY 扩展开发教程与接口示例,仅供阅读参考。 |
+| `scenarios/` | 各剧本模式(乱斗/Boss/官渡/樊城/僵尸等)的图文说明 HTML。 |
+| `etc/` | AI 选将权重与优先级数据、自定义场景配置 `customScenes/`。 |
+| `ui-script/` | 运行时加载的 QML 界面脚本(开场动画、特效等)。 |
+| `lang/` | 各扩展/模式的中文字符串(武将台词、技能描述)。 |
+| `qss/` | Qt 样式表(QSS),界面主题与配色。 |
+| `builds/` | `sanguosha.ts` 翻译源,构建时 `lrelease` 生成 `sanguosha.qm`。 |
+| `doc/` | 杂项文档:通信协议说明、AI 策略/对局参考数据等。 |
+| `docs/` | 本项目自己的开发文档:`specs/` 设计稿、`plans/` 实现计划稿。 |
+| `skins/` | 皮肤的布局/图片映射 JSON 配置(皮肤贴图本身是资源,不在 git)。 |
+| `resource/` | Android 打包资源、应用图标等构建期资源。 |
+| `lib/` `include/` | 各平台 FMOD/freetype 等第三方库的 import lib、动态库与头文件。 |
+| `crashreporter/` | 独立的崩溃报告器子项目(玩家崩溃后打包诊断包)。 |
+| `listserver/` | 游戏大厅/服务器列表服务(Node.js)。 |
+| `scripts/` | 开发脚本:`build.ps1` 一体化构建、`unpack-crash.ps1` 崩溃报告解包。 |
+
+> 图片、音频、皮肤贴图、字体等二进制资源不在以上任何目录里 —— 运行游戏时它们来自另行获取的那份资源。
+
 构建(Windows / MinGW)
 ----------
 

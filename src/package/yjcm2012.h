@@ -13,6 +13,22 @@ public:
     YJCM2012Package();
 };
 
+class NostalgiaYJCM2012Package : public Package
+{
+    Q_OBJECT
+
+public:
+    NostalgiaYJCM2012Package();
+};
+
+class NewYJCM2012Package : public Package
+{
+    Q_OBJECT
+
+public:
+    NewYJCM2012Package();
+};
+
 class QiceCard : public SkillCard
 {
     Q_OBJECT
@@ -100,6 +116,8 @@ public:
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
+
+void MigrateToOLStYJ2012(Package *pkg);
 
 #endif
 

@@ -2091,21 +2091,8 @@ YJCM2015Package::YJCM2015Package()
     related_skills.insertMulti("mingjian", "#mingjian-give");
     caorui->addSkill(new Xingshuai);
 
-    General *new_caorui = new General(this, "new_caorui$", "wei", 3);
-    new_caorui->addSkill("huituo");
-    new_caorui->addSkill(new NewMingjian);
-    new_caorui->addSkill(new NewMingjianTargetMod);
-    new_caorui->addSkill(new NewMingjianKeep);
-    new_caorui->addSkill("xingshuai");
-    related_skills.insertMulti("newmingjian", "#newmingjian-target");
-    related_skills.insertMulti("newmingjian", "#newmingjian-keep");
-
     General *caoxiu = new General(this, "caoxiu", "wei");
     caoxiu->addSkill(new Taoxi);
-
-    General *new_caoxiu = new General(this, "new_caoxiu", "wei");
-    new_caoxiu->addSkill(new Qianju);
-    new_caoxiu->addSkill(new Qingxi);
 
     General *gongsun = new General(this, "gongsunyuan", "qun");
     gongsun->addSkill(new Huaiyi);
@@ -2120,25 +2107,13 @@ YJCM2015Package::YJCM2015Package()
     liuchen->addSkill(new Zhanjue);
     liuchen->addSkill(new Qinwang);
 
-    General *ol_liuchen = new General(this, "ol_liuchen$", "shu");
-    ol_liuchen->addSkill(new OLZhanjue);
-    ol_liuchen->addSkill("qinwang");
-
     General *quancong = new General(this, "quancong", "wu");
     quancong->addSkill(new Zhenshan);
-
-    General *new_quancong = new General(this, "new_quancong", "wu");
-    new_quancong->addSkill(new Yaoming);
 
     General *sunxiu = new General(this, "sunxiu$", "wu", 3);
     sunxiu->addSkill(new Yanzhu);
     sunxiu->addSkill(new Xingxue);
     sunxiu->addSkill(new Skill("zhaofu$", Skill::Compulsory));
-
-    General *ol_sunxiu = new General(this, "ol_sunxiu$", "wu", 3);
-    ol_sunxiu->addSkill("yanzhu");
-    ol_sunxiu->addSkill("xingxue");
-    ol_sunxiu->addSkill(new OLzhaofu);
 
     General *xiahou = new General(this, "yj_xiahoushi", "shu", 3, false);
     xiahou->addSkill(new Qiaoshi);
@@ -2159,9 +2134,6 @@ YJCM2015Package::YJCM2015Package()
     General *zhuzhi = new General(this, "zhuzhi", "wu");
     zhuzhi->addSkill(new Anguo);
 
-    General *new_zhuzhi = new General(this, "new_zhuzhi", "wu", 4);
-    new_zhuzhi->addSkill(new NewAnguo);
-
     addMetaObject<HuaiyiCard>();
     addMetaObject<HuaiyiSnatchCard>();
     addMetaObject<QinwangCard>();
@@ -2172,10 +2144,50 @@ YJCM2015Package::YJCM2015Package()
     addMetaObject<WurongCard>();
     addMetaObject<HuomoCard>();
     addMetaObject<AnguoCard>();
-    addMetaObject<NewMingjianCard>();
-    addMetaObject<NewAnguoCard>();
-    addMetaObject<OLzhaofuCard>();
 
     skills << new QinwangDraw;
 }
 ADD_PACKAGE(YJCM2015)
+
+OLStYJ2015Package::OLStYJ2015Package()
+    : Package("OLStYJ2015")
+{
+    General *ol_liuchen = new General(this, "ol_liuchen$", "shu");
+    ol_liuchen->addSkill(new OLZhanjue);
+    ol_liuchen->addSkill("qinwang");
+
+    General *ol_sunxiu = new General(this, "ol_sunxiu$", "wu", 3);
+    ol_sunxiu->addSkill("yanzhu");
+    ol_sunxiu->addSkill("xingxue");
+    ol_sunxiu->addSkill(new OLzhaofu);
+
+    addMetaObject<OLzhaofuCard>();
+}
+ADD_PACKAGE(OLStYJ2015)
+
+NewYJCM2015Package::NewYJCM2015Package()
+    : Package("NewYJCM2015")
+{
+    General *new_caorui = new General(this, "new_caorui$", "wei", 3);
+    new_caorui->addSkill("huituo");
+    new_caorui->addSkill(new NewMingjian);
+    new_caorui->addSkill(new NewMingjianTargetMod);
+    new_caorui->addSkill(new NewMingjianKeep);
+    new_caorui->addSkill("xingshuai");
+    related_skills.insertMulti("newmingjian", "#newmingjian-target");
+    related_skills.insertMulti("newmingjian", "#newmingjian-keep");
+
+    General *new_caoxiu = new General(this, "new_caoxiu", "wei");
+    new_caoxiu->addSkill(new Qianju);
+    new_caoxiu->addSkill(new Qingxi);
+
+    General *new_quancong = new General(this, "new_quancong", "wu");
+    new_quancong->addSkill(new Yaoming);
+
+    General *new_zhuzhi = new General(this, "new_zhuzhi", "wu", 4);
+    new_zhuzhi->addSkill(new NewAnguo);
+
+    addMetaObject<NewMingjianCard>();
+    addMetaObject<NewAnguoCard>();
+}
+ADD_PACKAGE(NewYJCM2015)

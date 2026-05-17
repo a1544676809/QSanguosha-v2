@@ -49,6 +49,7 @@ SOURCES += \
 	src/core/card.cpp \
 	src/core/engine.cpp \
 	src/core/general.cpp \
+	src/core/general-version.cpp \
 	src/core/json.cpp \
 	src/core/lua-wrapper.cpp \
 	src/core/player.cpp \
@@ -105,6 +106,7 @@ SOURCES += \
 	src/ui/chatwidget.cpp \
 	src/ui/clientlogbox.cpp \
 	src/ui/dashboard.cpp \
+	src/ui/collapsible-section.cpp \
 	src/ui/indicatoritem.cpp \
 	src/ui/magatamas-item.cpp \
 	src/ui/photo.cpp \
@@ -196,6 +198,7 @@ HEADERS += \
 	src/core/compiler-specific.h \
 	src/core/engine.h \
 	src/core/general.h \
+	src/core/general-version.h \
 	src/core/json.h \
 	src/core/lua-wrapper.h \
 	src/core/player.h \
@@ -248,6 +251,7 @@ HEADERS += \
 	src/ui/chatwidget.h \
 	src/ui/clientlogbox.h \
 	src/ui/dashboard.h \
+	src/ui/collapsible-section.h \
 	src/ui/indicatoritem.h \
 	src/ui/magatamas-item.h \
 	src/ui/photo.h \
@@ -384,10 +388,11 @@ win32-msvc*{
 win32-g++{
 	DEFINES += WIN32 GPP
 
-	# crash handler:注入 build id(git short hash)
-	QSG_BUILDID = $$system(git rev-parse --short HEAD)
-	isEmpty(QSG_BUILDID): QSG_BUILDID = unknown
-	DEFINES += QSG_BUILD_ID=\\\"$$QSG_BUILDID\\\"
+	# crash handler 的 build id 由 src/util/build_id.h 提供 —— build.ps1 每次构建前
+	# 按当前 HEAD 刷新它(见该脚本 Write-BuildIdHeader)。旧做法用 $$system(git ...)
+	# 在 qmake 时把 hash 固化进编译宏,增量构建不重跑 qmake 就一直停在旧 commit。
+	# crashhandler.cpp 用 __has_include 守卫,该文件缺失(不经 build.ps1 直接
+	# qmake)时回退 unknown,故这里 .pro 无需再注入。
 
 	# Release 保留精简调试信息(-g1),供崩溃符号化;Debug 不受影响。
 	# win32-g++ release 默认链接带 -Wl,-s 会把符号 strip 掉,必须移除,

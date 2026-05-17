@@ -114,4 +114,34 @@ public:
 
 #define ADD_PACKAGE(name) static PackageAdder name##PackageAdder(#name, new name##Package);
 
+// 选包页用的「版本线分区」。分区在选包页的显示顺序由
+// server.cpp 的 groupOrder 决定;此枚举仅作分区标识。
+// 注:武将版本去重(core/general-version.cpp)按武将变体前缀分级,
+// 与此处按扩展线分类整包是不同维度,不共用本枚举。
+enum class PackageGroup
+{
+    Offline,      // 线下版
+    OL,           // OL(网络版)
+    Tenyear,      // 十周年
+    Mobile,       // 手杀(移动版)
+    Taiwan,       // TW版
+    Hegemony,     // 国战
+    SpecialPlay,  // 特殊玩法
+    SpOther,      // SP·其他
+    CommonCard,   // 通用卡牌
+    Ungrouped     // 其他·未分类(分类表里没有的包落这里)
+};
+
+// 传入包的 objectName(即 package->objectName()),返回它所属分区。
+// 表里没有的包返回 PackageGroup::Ungrouped。
+PackageGroup packageGroupOf(const QString &packageObjectName);
+
+// 返回包在所属分区内的排序键 —— 即它在 package.cpp 分类数组里的下标。
+// 选包页据此在分区网格里排列 checkbox(同线扩展挨在一起),而非按引擎
+// 注册顺序。表里没有的包返回一个大数,排在最后、彼此保持原遍历顺序。
+int packageSortKey(const QString &packageObjectName);
+
+// 返回分区的中文显示名。
+QString packageGroupName(PackageGroup group);
+
 #endif

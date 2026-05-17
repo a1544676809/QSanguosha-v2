@@ -14,6 +14,10 @@
 #include "clientstruct.h"
 #include "qtupnpportmapping.h"
 #include "defines.h"
+#include "collapsible-section.h"
+#include "package.h"
+
+#include <algorithm>
 
 using namespace QSanProtocol;
 
@@ -126,116 +130,125 @@ QWidget *ServerDialog::createPackageTab()
 	extension_group = new QButtonGroup;
 	extension_group->setExclusive(false);
 
-	QGroupBox *box1 = new QGroupBox(tr("General package"));
-	QGroupBox *box2 = new QGroupBox(tr("Card package"));
+	// 分区在选包页的显示顺序。通用卡牌置顶,方便先调卡牌包。
+	static const PackageGroup groupOrder[] = {
+		PackageGroup::CommonCard,
+		PackageGroup::Offline, PackageGroup::OL, PackageGroup::Tenyear,
+		PackageGroup::Mobile, PackageGroup::Taiwan, PackageGroup::Hegemony,
+		PackageGroup::SpOther,
+		PackageGroup::Ungrouped
+	};
+	const int groupCount = sizeof(groupOrder) / sizeof(groupOrder[0]);
 
-	QGridLayout *layout1 = new QGridLayout;
-	QGridLayout *layout2 = new QGridLayout;
-	box1->setLayout(layout1);
-	box2->setLayout(layout2);
+	// sections 按 PackageGroup 的枚举值索引,便于直接用 packageGroupOf() 的结果取分区。
+	CollapsibleSection *sections[10] = {};
+	for (int i = 0; i < groupCount; i++) {
+		PackageGroup g = groupOrder[i];
+		sections[static_cast<int>(g)] = new CollapsibleSection(packageGroupName(g));
+	}
 
-	select_all_generals_button = new QPushButton(tr("Select All"));
-	layout1->addWidget(select_all_generals_button, 0, 1);
-	connect(select_all_generals_button, &QPushButton::clicked, this, &ServerDialog::selectAllGenerals);
-	deselect_all_generals_button = new QPushButton(tr("Select None"));
-	layout1->addWidget(deselect_all_generals_button, 0, 2);
-	connect(deselect_all_generals_button, &QPushButton::clicked, this, &ServerDialog::deselectAllGenerals);
-	select_reverse_generals_button = new QPushButton(tr("Reverse Select"));
-	layout1->addWidget(select_reverse_generals_button, 0, 3);
-	connect(select_reverse_generals_button, &QPushButton::clicked, this, &ServerDialog::selectReverseGenerals);
-	select_all_cards_button = new QPushButton(tr("Select All"));
-	layout2->addWidget(select_all_cards_button, 0, 1);
-	connect(select_all_cards_button, &QPushButton::clicked, this, &ServerDialog::selectAllCards);
-	deselect_all_cards_button = new QPushButton(tr("Select None"));
-	layout2->addWidget(deselect_all_cards_button, 0, 2);
-	connect(deselect_all_cards_button, &QPushButton::clicked, this, &ServerDialog::deselectAllCards);
-	select_reverse_cards_button = new QPushButton(tr("Reverse Select"));
-	layout2->addWidget(select_reverse_cards_button, 0, 3);
-	connect(select_reverse_cards_button, &QPushButton::clicked, this, &ServerDialog::selectReverseCards);
-
-	int i = 0, j = 0, row = 0, column = 0;
-    static QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
+	// 遍历全部包,为每个包建 checkbox 并按分区暂存。模式专属包不显示:
+	// Scenario 类(官渡 / 樊城等剧情模式),以及归在「特殊玩法」分区的包
+	// (1v1 / 3v3 / 斗地主 / 虎牢关 / Boss 等)。这类包是否启用完全由游戏
+	// 模式决定,选包页勾选无效,故一律跳过。
+	// checkbox 先按分区收进 pending,稍后排序再投入网格 —— 引擎注册顺序
+	// 杂乱,直接按它排会把「怀旧」「新版」等同线扩展打散。
+	QList<QCheckBox *> pending[10];
+	QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
 	foreach (const Package *package, packages) {
-		if (package->inherits("Scenario")) continue;
+		if (package->inherits("Scenario")
+				|| packageGroupOf(package->objectName()) == PackageGroup::SpecialPlay)
+			continue;
 		QCheckBox *checkbox = new QCheckBox;
 		checkbox->setObjectName(package->objectName());
 		checkbox->setText(Sanguosha->translate(package->objectName()));
 		checkbox->setChecked(!Config.BanPackages.contains(package->objectName()) && !package->isForbid());
 		checkbox->setEnabled(!package->isForbid());
 
-		switch (package->getType()) {
-		case Package::GeneralPack: {
-			extension_group->addButton(checkbox);
-			row = i / 5;
-			column = i % 5;
-			i++;
-			layout1->addWidget(checkbox, row + 1, column + 1);
-			m_generalPackages << checkbox;
+		// tooltip:列出包内武将与卡牌(沿用原武将框分支的逻辑,对所有类型通用)。
+		QString cardNames;
+		foreach (const General *general, package->findChildren<const General *>()) {
+			if (general->isTotallyHidden()) continue;
+			QString trn = general->getBriefName();
+			if (cardNames.contains(trn)) continue;
+			if (cardNames.isEmpty()) cardNames.append("<b>武将</b>：");
+			else cardNames.append("，");
+			cardNames.append(trn);
+		}
+		if (cardNames.length() > 0) cardNames += "<br/><br/>";
+		foreach (const Card *card, package->findChildren<const Card *>()) {
+			QString trn = Sanguosha->translate(card->objectName());
+			if (cardNames.contains(trn)) continue;
+			if (cardNames.contains("<b>卡牌</b>："))
+				cardNames.append("，");
+			else
+				cardNames.append("<b>卡牌</b>：");
+			cardNames.append(trn);
+		}
+		checkbox->setToolTip(cardNames);
 
-			QString cardNames;
-			foreach (const General *general, package->findChildren<const General *>()) {
-				if (general->isTotallyHidden()) continue;
-				QString trn = general->getBriefName();
-				if (cardNames.contains(trn)) continue;
-				if (cardNames.isEmpty()) cardNames.append("<b>武将</b>：");
-				else cardNames.append("，");
-				cardNames.append(trn);
-			}
-			if (cardNames.length()>0) cardNames += "<br/><br/>";
-			foreach (const Card *card, package->findChildren<const Card *>()) {
-				QString trn = Sanguosha->translate(card->objectName());
-				if (cardNames.contains(trn)) continue;
-				if (cardNames.contains("<b>卡牌</b>："))
-					cardNames.append("，");
-				else
-					cardNames.append("<b>卡牌</b>：");
-				cardNames.append(trn);
-			}
-			checkbox->setToolTip(cardNames);
-			break;
-		}
-		case Package::CardPack: {
-			extension_group->addButton(checkbox);
-			row = j / 6;
-			column = j % 6;
-			j++;
-			layout2->addWidget(checkbox, row + 1, column + 1);
-			m_cardPackages << checkbox;
+		// 存盘逻辑(applyConfig)遍历 extension_group,故每个 checkbox 必须加入它。
+		extension_group->addButton(checkbox);
 
-			QString cardNames;
-			foreach (const Card *card, package->findChildren<const Card *>()) {
-				QString trn = Sanguosha->translate(card->objectName());
-				if (cardNames.contains(trn)) continue;
-				if (cardNames.isEmpty()) cardNames.append("<b>卡牌</b>：");
-				else cardNames.append("，");
-				cardNames.append(trn);
-			}
-			checkbox->setToolTip(cardNames);
-			break;
-		}
-		default:
-			delete checkbox;
-			break;
-		}
+		PackageGroup g = packageGroupOf(package->objectName());
+		pending[static_cast<int>(g)].append(checkbox);
 	}
 
-	QVBoxLayout *layout = new QVBoxLayout;
-	//layout->addWidget(disable_lua_checkbox);
+	// 每个分区内,checkbox 按 package.cpp 分类表里的顺序排进网格(同线扩展
+	// 相邻);表外的包排序键相同,stable_sort 让它们保持原遍历顺序。
+	for (int i = 0; i < groupCount; i++) {
+		int gi = static_cast<int>(groupOrder[i]);
+		QList<QCheckBox *> &boxes = pending[gi];
+		std::stable_sort(boxes.begin(), boxes.end(),
+			[](QCheckBox *a, QCheckBox *b) {
+				return packageSortKey(a->objectName()) < packageSortKey(b->objectName());
+			});
+		foreach (QCheckBox *checkbox, boxes)
+			sections[gi]->addPackageCheckbox(checkbox);
+	}
+
+	// 非空分区按顺序竖排;空分区销毁、不显示。
+	QVBoxLayout *sectionsLayout = new QVBoxLayout;
+	for (int i = 0; i < groupCount; i++) {
+		CollapsibleSection *sec = sections[static_cast<int>(groupOrder[i])];
+		if (sec->isEmpty()) {
+			delete sec;
+			continue;
+		}
+		sectionsLayout->addWidget(sec);
+	}
+	sectionsLayout->addStretch();
+
+	QWidget *sectionsContainer = new QWidget;
+	sectionsContainer->setLayout(sectionsLayout);
+
+	QScrollArea *scroll = new QScrollArea;
+	scroll->setWidget(sectionsContainer);
+	scroll->setWidgetResizable(true);
+#ifndef ANDROID
+	// 让滚动区至少和分区内容一样宽(+24 给竖向滚动条和边框留位),
+	// 对话框据此撑开,一打开就不会出现横向滚动条。
+	scroll->setMinimumWidth(sectionsContainer->sizeHint().width() + 24);
+#endif
 
 	add_god_general = new QCheckBox("加入神将");
 	add_god_general->setChecked(Config.AddGodGeneral);
 	add_god_general->setToolTip("不启用此项则游戏中不会加入神势力武将");
 
-	layout->addLayout(HLay(disable_lua_checkbox, add_god_general));
+	general_version_dedup = new QCheckBox("同名武将只保留高版本");
+	general_version_dedup->setChecked(Config.GeneralVersionDedup);
+	general_version_dedup->setToolTip("勾选后,同一角色的多个版本只保留版本最高的一个"
+		"(十周年>新版>手杀>OL>怀旧>基础);不勾则随机保留一个。");
 
-	QScrollArea *scroll1 = new QScrollArea;
-	scroll1->setWidget(box1);
-	scroll1->setMaximumHeight(300);
-	QScrollArea *scroll2 = new QScrollArea;
-	scroll2->setWidget(box2);
-	scroll2->setMaximumHeight(300);
-	layout->addWidget(scroll1);
-	layout->addWidget(scroll2);
+	QHBoxLayout *optionRow = new QHBoxLayout;
+	optionRow->addWidget(disable_lua_checkbox);
+	optionRow->addWidget(add_god_general);
+	optionRow->addWidget(general_version_dedup);
+	optionRow->addStretch();
+
+	QVBoxLayout *layout = new QVBoxLayout;
+	layout->addLayout(optionRow);
+	layout->addWidget(scroll);
 
 	QWidget *widget = new QWidget;
 	widget->setLayout(layout);
@@ -1380,6 +1393,7 @@ int ServerDialog::config()
 	Config.ServerPort = port_edit->text().toInt();
 	Config.DisableLua = disable_lua_checkbox->isChecked();
 	Config.AddGodGeneral = add_god_general->isChecked();
+	Config.GeneralVersionDedup = general_version_dedup->isChecked();
 	Config.SurrenderAtDeath = surrender_at_death_checkbox->isChecked();
 
 	// game mode
@@ -1437,6 +1451,7 @@ int ServerDialog::config()
 	Config.setValue("Address", Config.Address);
 	Config.setValue("DisableLua", disable_lua_checkbox->isChecked());
 	Config.setValue("AddGodGeneral", add_god_general->isChecked());
+	Config.setValue("GeneralVersionDedup", general_version_dedup->isChecked());
 	Config.setValue("serverconfig/upnp",checkBoxUpnp->isChecked());
 	Config.setValue("serverconfig/addtolistserver",checkBoxAddToListServer->isChecked());
 
@@ -1457,13 +1472,24 @@ int ServerDialog::config()
 	Config.setValue("RoleChooseX", role_choose_xmode_ComboBox->itemData(role_choose_xmode_ComboBox->currentIndex()).toString());
 	Config.endGroup();
 
+	// 选包勾选状态以「启用包白名单」持久化:勾选包入 EnabledPackages 存盘,
+	// 未勾选包仍填运行时 BanPackages 与引擎 ban_package(由白名单反推那套
+	// 见 settings.cpp)。设计见 2026-05-17-enabled-packages-whitelist-design.md。
 	Config.BanPackages.clear();
+	Config.EnabledPackages.clear();
 	foreach (QAbstractButton *checkbox, extension_group->buttons()) {
-		if (checkbox->isChecked()) continue;
-		Sanguosha->addBanPackage(checkbox->objectName());
-		Config.BanPackages << checkbox->objectName();
+		if (checkbox->isChecked()) {
+			Config.EnabledPackages << checkbox->objectName();
+		} else {
+			Sanguosha->addBanPackage(checkbox->objectName());
+			Config.BanPackages << checkbox->objectName();
+		}
 	}
-	Config.setValue("BanPackages", Config.BanPackages);
+	Config.setValue("EnabledPackages", Config.EnabledPackages);
+
+	// QSettings 默认只在析构/sync 时落盘。Debug build 退出时若崩溃,
+	// 析构不跑,本次所有设置(含扩展包勾选)就丢了。这里强制立即落盘。
+	Config.sync();
 
 	return accept_type;
 }
@@ -1626,54 +1652,6 @@ void Server::gameOver()
 	foreach(ServerPlayer *player, room->findChildren<ServerPlayer *>()) {
 		name2objname.remove(player->screenName(), player->objectName());
 		players.remove(player->objectName());
-	}
-}
-
-void ServerDialog::selectAllGenerals()
-{
-	foreach (QCheckBox *c, m_generalPackages) {
-		if (c->isEnabled())
-			c->setChecked(true);
-	}
-}
-
-void ServerDialog::deselectAllGenerals()
-{
-	foreach (QCheckBox *c, m_generalPackages) {
-		if (c->isEnabled())
-			c->setChecked(false);
-	}
-}
-
-void ServerDialog::selectReverseGenerals()
-{
-	foreach (QCheckBox *c, m_generalPackages) {
-		if (c->isEnabled())
-			c->setChecked(!c->isChecked());
-	}
-}
-
-void ServerDialog::selectAllCards()
-{
-	foreach (QCheckBox *c, m_cardPackages) {
-		if (c->isEnabled())
-			c->setChecked(true);
-	}
-}
-
-void ServerDialog::deselectAllCards()
-{
-	foreach (QCheckBox *c, m_cardPackages) {
-		if (c->isEnabled())
-			c->setChecked(false);
-	}
-}
-
-void ServerDialog::selectReverseCards()
-{
-	foreach (QCheckBox *c, m_cardPackages) {
-		if (c->isEnabled())
-			c->setChecked(!c->isChecked());
 	}
 }
 

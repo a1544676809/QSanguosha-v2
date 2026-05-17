@@ -2,6 +2,19 @@
 
 #if defined(QSG_CRASH_HANDLER) && defined(Q_OS_WIN)
 
+// QSG_BUILD_ID —— 由 build.ps1 每次构建前按当前 git HEAD 刷新写入 build_id.h。
+// 走头文件而非编译宏:头文件内容变才能让 make 重编本文件,exe 内嵌的 id
+// 因此始终与符号包文件名一致。详见 build.ps1 的 Write-BuildIdHeader。
+// 不经 build.ps1 直接 qmake 时该文件可能缺失,__has_include 守卫 + 回退 unknown。
+#if defined(__has_include)
+#  if __has_include("build_id.h")
+#    include "build_id.h"
+#  endif
+#endif
+#ifndef QSG_BUILD_ID
+#  define QSG_BUILD_ID "unknown"
+#endif
+
 #include <windows.h>
 #include <dbghelp.h>
 #include <psapi.h>

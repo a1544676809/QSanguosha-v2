@@ -2115,14 +2115,6 @@ LeiPackage::LeiPackage()
     guanqiujian->addSkill(new Zhengrong);
     guanqiujian->addSkill(new Hongju);
 
-    General *ol_guanqiujian = new General(this, "ol_guanqiujian", "wei", 4);
-    ol_guanqiujian->addSkill(new OLZhengrong);
-    ol_guanqiujian->addSkill(new OLHongju);
-
-    General *mobile_guanqiujian = new General(this, "mobile_guanqiujian", "wei", 4);
-    mobile_guanqiujian->addSkill(new MobileZhengrong);
-    mobile_guanqiujian->addSkill(new MobileHongju);
-
     General *lei_yuanshu = new General(this, "lei_yuanshu$", "qun", 4);
     lei_yuanshu->addSkill(new Leiyongsi);
     lei_yuanshu->addSkill(new LeiyongsiMaxCards);
@@ -2147,14 +2139,6 @@ LeiPackage::LeiPackage()
     related_skills.insertMulti("duorui", "#duorui-inv");
     related_skills.insertMulti("zhiti", "#zhiti-effect");
 
-    General *ol_shenzhangliao = new General(this, "ol_shenzhangliao", "god");
-    ol_shenzhangliao->addSkill(new OLDuorui);
-    ol_shenzhangliao->addSkill(new OLDuoruiClear);
-    ol_shenzhangliao->addSkill(new OLZhiti);
-    ol_shenzhangliao->addSkill(new OLZhitiEffect);
-    related_skills.insertMulti("olduorui", "#olduorui-clear");
-    related_skills.insertMulti("olzhiti", "#olzhiti-effect");
-
     General *shenganning = new General(this, "shenganning", "god", 6, true, false, false, 3);
     shenganning->addSkill(new Poxi);
     shenganning->addSkill(new Jieyingg);
@@ -2173,10 +2157,38 @@ LeiPackage::LeiPackage()
     addMetaObject<HongjuCard>();
     addMetaObject<QingceCard>();
     addMetaObject<XiongluanCard>();
-    addMetaObject<OLHongjuCard>();
     addMetaObject<OLQingceCard>();
-    addMetaObject<MobileHongjuCard>();
 
     skills << new Huairou << new Qingce << new OLQingce;
 }
 ADD_PACKAGE(Lei)
+
+OLStLeiPackage::OLStLeiPackage()
+    : Package("OLStLei")
+{
+    General *ol_guanqiujian = new General(this, "ol_guanqiujian", "wei", 4);
+    ol_guanqiujian->addSkill(new OLZhengrong);
+    ol_guanqiujian->addSkill(new OLHongju);
+
+    General *ol_shenzhangliao = new General(this, "ol_shenzhangliao", "god");
+    ol_shenzhangliao->addSkill(new OLDuorui);
+    ol_shenzhangliao->addSkill(new OLDuoruiClear);
+    ol_shenzhangliao->addSkill(new OLZhiti);
+    ol_shenzhangliao->addSkill(new OLZhitiEffect);
+    related_skills.insertMulti("olduorui", "#olduorui-clear");
+    related_skills.insertMulti("olzhiti", "#olzhiti-effect");
+
+    addMetaObject<OLHongjuCard>();
+}
+ADD_PACKAGE(OLStLei)
+
+MobileStLeiPackage::MobileStLeiPackage()
+    : Package("MobileStLei")
+{
+    General *mobile_guanqiujian = new General(this, "mobile_guanqiujian", "wei", 4);
+    mobile_guanqiujian->addSkill(new MobileZhengrong);
+    mobile_guanqiujian->addSkill(new MobileHongju);
+
+    addMetaObject<MobileHongjuCard>();
+}
+ADD_PACKAGE(MobileStLei)

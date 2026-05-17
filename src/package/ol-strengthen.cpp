@@ -12,6 +12,10 @@
 #include "roomthread.h"
 //#include "json.h"
 #include "wind.h"
+#include "yjcm.h"
+#include "yjcm2012.h"
+#include "yjcm2013.h"
+#include "yjcm2014.h"
 //#include "mountain.h"
 //#include "ai.h"
 #include "exppattern.h"
@@ -6078,7 +6082,7 @@ OLStWindPackage::OLStWindPackage()
 	General *ol_yuji = new General(this, "ol_yuji", "qun", 3);
 	ol_yuji->addSkill(new OLGuhuo);
 
-
+	MigrateToOLStWind(this);
 }
 ADD_PACKAGE(OLStWind)
 
@@ -6280,6 +6284,7 @@ OLStYJ2011Package::OLStYJ2011Package()
 
 
 
+	MigrateToOLStYJ2011(this);
 }
 ADD_PACKAGE(OLStYJ2011)
 
@@ -6310,6 +6315,7 @@ OLStYJ2012Package::OLStYJ2012Package()
 	oljie_madai->addSkill(new OLJieQianxi);
 	oljie_madai->addSkill(new OLJieQianxiLimit);
 
+	MigrateToOLStYJ2012(this);
 }
 ADD_PACKAGE(OLStYJ2012)
 
@@ -6338,7 +6344,7 @@ OLStYJ2013Package::OLStYJ2013Package()
 	oljie_liru->addSkill("tenyearfencheng");
 	addMetaObject<OLMiejiCard>();
 
-
+	MigrateToOLStYJ2013(this);
 }
 ADD_PACKAGE(OLStYJ2013)
 
@@ -6353,11 +6359,7 @@ OLStYJ2014Package::OLStYJ2014Package()
 	oljie_sunluban->addSkill(new OLZenhui);
 	oljie_sunluban->addSkill(new OLJiaojin);
 
-
-
-
-
-
+	MigrateToOLStYJ2014(this);
 }
 ADD_PACKAGE(OLStYJ2014)
 
