@@ -31,10 +31,11 @@ namespace {
 
         // —— 线下版(25)——
         static const char *const offline[] = {
-            "standard", "strengthen", "wind", "fire", "thicket", "mountain",
+            "standard", "wind", "fire", "thicket", "mountain",
             "Yin", "Lei",
             "YJCM", "YJCM2012", "YJCM2013", "YJCM2014", "YJCM2015",
             "YJCM2022", "YJCM2023", "YCZH2016", "YCZH2017",
+            "strengthen",
             "nostal_wind", "nostal_yjcm", "nostal_yjcm2012", "nostal_yjcm2013",
             "NewShen", "NewYJCM2012", "NewYJCM2014", "NewYJCM2015"
         };
