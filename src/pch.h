@@ -39,6 +39,21 @@
 #endif
 #endif
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+// Qt6:QRegExp / QTextCodec / QLinkedList 迁到 core5compat 模块,且不再由
+// <QtCore>/<QtWidgets> 伞头自动带入,需显式包含。集中放这里,各处零改动。
+#include <QRegExp>
+#include <QTextCodec>
+#include <QLinkedList>
+
+// Qt6 移除了 qrand()/qsrand()。项目里有数百处调用,这里集中补一个等价实现,
+// 让所有调用点零改动。底层换成 QRandomGenerator(线程安全、自带种子)。
+#include <QRandomGenerator>
+#include <cstdlib> // RAND_MAX
+inline int qrand() { return int(QRandomGenerator::global()->bounded(uint(RAND_MAX) + 1u)); }
+inline void qsrand(uint) {} // QRandomGenerator 自播种,qsrand 成空操作
+#endif
+
 #ifdef AUDIO_SUPPORT
 #include <fmod.hpp>
 #endif

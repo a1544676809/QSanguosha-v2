@@ -12,6 +12,9 @@ QT += widgets quickwidgets sql network core gui qml quick
 # Add required Qt 5.14 modules (保留用于技能特效)
 QT += qmlmodels
 
+# Qt6:QRegExp / QTextCodec / QLinkedList 等迁出到 core5compat 兼容模块
+greaterThan(QT_MAJOR_VERSION, 5): QT += core5compat
+
 # Android-specific modules
 android {
 	QT += androidextras

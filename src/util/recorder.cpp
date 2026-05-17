@@ -49,7 +49,7 @@ void Recorder::recordLine(const QString &line)
     QString entry = line.endsWith("\n")
         ? QString("%1 %2").arg(elapsed).arg(line)
         : QString("%1 %2\n").arg(elapsed).arg(line);
-    data.append(entry);
+    data.append(entry.toUtf8());
     if (m_liveFile.isOpen()) {
         m_liveFile.write(entry.toUtf8());
         m_liveFile.flush(); // 推到 OS 缓存即可,不 fsync;进程崩溃场景数据安全

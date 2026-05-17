@@ -261,7 +261,11 @@ Engine::Engine(bool isManualMode)
             QFile file(QString("manual/Chapter%1.lua").arg(upper));
             if (file.open(QFile::WriteOnly | QFile::Truncate)) {
                 QTextStream stream(&file);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+                stream.setEncoding(QStringConverter::Utf8);
+#else
                 stream.setCodec(QTextCodec::codecForName("UTF-8"));
+#endif
 
                 ManualSkillList list;
                 while (iter != allSkills.end()) {
@@ -277,7 +281,7 @@ Engine::Engine(bool isManualMode)
                 else info = translate("Manual_Index") + list.join(" ");
 
                 stream << translate("Manual_Head").arg(upper).arg(info).arg(getVersion())
-						<< endl;
+						<< Qt::endl;
 
                 for (QList<ManualSkill*>::iterator it = list.begin(); it < list.end(); ++it) {
                     ManualSkill*skill =*it;
@@ -287,7 +291,7 @@ Engine::Engine(bool isManualMode)
                         generals << QString("%1-%2").arg(translate(general->getPackage())).arg(general->getBriefName());
                     }
                     stream << translate("Manual_Skill").arg(translate(skill->skill->objectName())).arg(generals.join(" ")).arg(skill->skill->getDescription())
-                           << endl << endl;
+                           << Qt::endl << Qt::endl;
                 }
 
                 list.clear();
@@ -528,7 +532,12 @@ void Engine::addPackage(Package*package)
 
     package->setParent(this);
     //sp_convert_pairs.unite(package->getConvertPairs());
-    patterns.unite(package->getPatterns());
+    // Qt6 移除了 QMap::unite();逐条 insert 等价于「合并、同键覆盖」。
+    {
+        const auto &pkgPatterns = package->getPatterns();
+        for (auto it = pkgPatterns.cbegin(); it != pkgPatterns.cend(); ++it)
+            patterns.insert(it.key(), it.value());
+    }
     related_skills.unite(package->getRelatedSkills());
 
     foreach (Card*card, package->findChildren<Card*>()) {

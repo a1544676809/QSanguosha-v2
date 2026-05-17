@@ -1609,7 +1609,7 @@ public:
     {
         if (event == TargetConfirmed) {
             CardUseStruct use = data.value<CardUseStruct>();
-            if (!use.to.contains(player) || !use.card->isKindOf("Slash") || (use.card->isVirtualCard() && use.card->subcardString() == 0))
+            if (!use.to.contains(player) || !use.card->isKindOf("Slash") || (use.card->isVirtualCard() && use.card->subcardString().isEmpty()))
                 return false;
             if (!player->askForSkillInvoke(this, data)) return false;
             room->broadcastSkillInvoke(this);

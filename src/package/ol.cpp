@@ -28733,7 +28733,7 @@ public:
 			}
 		}else if(event==CardsMoveOneTime){
 			CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
-			if(move.to_place==Player::DiscardPile&&move.reason.m_skillName=="dismantlement"&&&move.reason.m_playerId==player->objectName()){
+			if(move.to_place==Player::DiscardPile&&move.reason.m_skillName=="dismantlement"&&move.reason.m_playerId==player->objectName()){
 				player->setMark("qianfuId",move.card_ids.last());
 			}
 		}else if(event==ChoiceMade){

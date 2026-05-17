@@ -7,6 +7,8 @@ TEMPLATE = app
 
 # 控制台测试程序:引入 QtTest(testlib),不链 QtWidgets / qml / quick。
 QT = core gui network sql testlib
+# Qt6:引擎层用到的 QRegExp / QTextCodec 等迁到 core5compat 兼容模块
+greaterThan(QT_MAJOR_VERSION, 5): QT += core5compat
 CONFIG += console c++11
 CONFIG -= app_bundle
 CONFIG += lua          # 引擎层需要内嵌 Lua(AI 桥接)

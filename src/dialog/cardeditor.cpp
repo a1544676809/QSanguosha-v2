@@ -787,8 +787,7 @@ QMainWindow(parent)
 	QGraphicsView *view = new QGraphicsView;
 
 	view->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing |
-		QPainter::SmoothPixmapTransform |
-		QPainter::HighQualityAntialiasing
+		QPainter::SmoothPixmapTransform
 		);
 
 	card_scene = new CardScene;
