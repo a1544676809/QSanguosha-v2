@@ -174,6 +174,18 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
 Lua `math.random` 逐局重播、`os.time` 冻结。**一局一进程**是硬要求:单进程连跑
 多局会撞 Room 不释放导致的堆损坏(见 `src/selftest.cpp` 注释)。
 
+**并行吞吐**:`scripts/selfplay-parallel.ps1` 同时拉起 `-Jobs` 个子进程、各跑
+1 局,跑完即补,直到累计 `-Games` 局,汇总吞吐(局/分)。这是训练器海量自对战
+数据生成的工具 —— 实测 i7-13700K(16 核 / 24 线程)上满核并行约 10-14× 加速。
+`-Seed` 非 0 时所有进程跑同一固定局(零长短方差,精确测并行效率);默认每进程
+种子=局序号(各局不同,贴近真实数据生成)。个别种子会撞上长达数分钟的超长
+对局,`-TimeoutSec`(默认 300s)会把超时的子进程强杀。
+
+```powershell
+.\scripts\selfplay-parallel.ps1                                 # 满核,Games=核数*2
+.\scripts\selfplay-parallel.ps1 -Games 48 -Jobs 24 -Seed 12345  # 固定种子,精确测加速比
+```
+
 ## 运行
 
 可执行体接受的 CLI 参数(见 `src/main.cpp`):
