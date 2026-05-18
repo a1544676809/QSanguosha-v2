@@ -1725,7 +1725,7 @@ void Client::showGuhuo(const QVariant &arg)
 void Client::askForGongxin(const QVariant &args)
 {
 	JsonArray arg = args.value<JsonArray>();
-	if (arg.size() != 4/* || !JsonUtils::isString(arg[0]) || !JsonUtils::isBool(arg[1])*/)
+	if (arg.size() < 4/* || !JsonUtils::isString(arg[0]) || !JsonUtils::isBool(arg[1])*/)
 		return;
 
 	QList<int> card_ids;
@@ -1737,7 +1737,10 @@ void Client::askForGongxin(const QVariant &args)
 
 	who->setKnownCards(card_ids);
 
-	emit gongxin(card_ids, enable_heart, enabled_ids);
+	// 末两个元素(可选):攻心发动者与技能名,供 UI 拼出框顶标题。
+	QString shower = arg.size() > 4 ? arg[4].toString() : QString();
+	QString reason = arg.size() > 5 ? arg[5].toString() : QString();
+	emit gongxin(card_ids, enable_heart, enabled_ids, shower, reason);
 	setStatus(AskForGongxin);
 }
 

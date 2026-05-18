@@ -4321,11 +4321,14 @@ void RoomScene::doGongxin(const QList<int>&card_ids,bool enable_heart,QList<int>
                           const QString&shower,const QString&reason)
 {
 	fillCards(card_ids);
-	// 展示所有手牌:框顶显示「谁 因 某技能 展示了所有手牌」;观心(shower 为空)不加标题。
+	// 框顶标题:攻心类(enable_heart,发动者查看他人手牌)显示「X 发动了某技能」;
+	// 展示所有手牌类显示「X 因某技能展示了所有手牌」。shower 为空则不加标题。
 	QString title;
 	if(!shower.isEmpty()){
 		QString who = ClientInstance->getPlayerName(shower);
-		if(!reason.isEmpty())
+		if(enable_heart)
+			title = tr("%1 invokes %2").arg(who).arg(Sanguosha->translate(reason));
+		else if(!reason.isEmpty())
 			title = tr("%1 reveals all hand cards by %2").arg(who).arg(Sanguosha->translate(reason));
 		else
 			title = tr("%1 reveals all hand cards").arg(who);

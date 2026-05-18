@@ -6022,7 +6022,9 @@ int Room::doGongxin(ServerPlayer*shenlvmeng, ServerPlayer*target, QList<int> ena
 			//else notifyResetCard(shenlvmeng, cardId);
 		}*/
 		JsonArray args;
-		args << target->objectName() << true << JsonUtils::toJsonArray(hand) << JsonUtils::toJsonArray(enabled_ids);
+		// 末两个元素:发动者与技能名,供客户端在攻心框顶显示「X 发动了攻心」。
+		args << target->objectName() << true << JsonUtils::toJsonArray(hand) << JsonUtils::toJsonArray(enabled_ids)
+			<< shenlvmeng->objectName() << skill_name;
 		if(doRequest(shenlvmeng, S_COMMAND_SKILL_GONGXIN, args, true)){
 			const QVariant&clientReply = shenlvmeng->getClientReply();
 			if(JsonUtils::isNumber(clientReply))
