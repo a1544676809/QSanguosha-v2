@@ -12,6 +12,9 @@
 #include "generaloverview.h"
 #include "heroskincontainer.h"
 
+#include <QToolTip>
+#include <QGraphicsSceneHoverEvent>
+
 using namespace QSanProtocol;
 
 QList<CardItem *> GenericCardContainer::cloneCardItems(QList<int> card_ids)
@@ -1062,6 +1065,8 @@ PlayerCardContainer::PlayerCardContainer()
     m_changeSecondaryHeroSkinBtn = nullptr;
     m_primaryHeroSkinContainer = nullptr;
     m_secondaryHeroSkinContainer = nullptr;
+    _m_mouseOverHandcard = false;
+    setAcceptHoverEvents(true);
 }
 
 void PlayerCardContainer::hideAvatars()
@@ -1327,6 +1332,37 @@ void PlayerCardContainer::revivePlayer()
 
 void PlayerCardContainer::mousePressEvent(QGraphicsSceneMouseEvent *)
 {
+}
+
+void PlayerCardContainer::hoverMoveEvent(QGraphicsSceneHoverEvent *event)
+{
+    // 手牌上限只读服务端推送来的缓存值 handMax —— 客户端绝不能调 getMaxCards()。
+    // getMaxCards() 会执行扩展武将的「手牌上限」Lua 技能,而 Lua 状态机由服务端
+    // RoomThread 独占;UI 线程一旦也去跑 Lua,两个线程并发踩同一个 lua_State,
+    // 虚拟机必崩(crash-20260519 即此因)。handMax 由 RoomThread 算好后下发,
+    // 这里读到的是纯整数,无 Lua、无线程问题。
+    bool over = m_player != nullptr && _m_handCardBg != nullptr && _m_handCardBg->isVisible()
+        && _m_handCardBg->boundingRect().contains(_m_handCardBg->mapFromScene(event->scenePos()));
+    if (over && !_m_mouseOverHandcard) {
+        const int handMax = m_player->property("handMax").toInt();
+        QString tip = tr("Handcards: %1 / Max: %2")
+            .arg(m_player->getHandcardNum())
+            .arg(handMax > 0 ? QString::number(handMax) : QStringLiteral("—"));
+        QToolTip::showText(event->screenPos(), tip);
+    } else if (!over && _m_mouseOverHandcard) {
+        QToolTip::hideText();
+    }
+    _m_mouseOverHandcard = over;
+    GenericCardContainer::hoverMoveEvent(event);
+}
+
+void PlayerCardContainer::hoverLeaveEvent(QGraphicsSceneHoverEvent *event)
+{
+    if (_m_mouseOverHandcard) {
+        QToolTip::hideText();
+        _m_mouseOverHandcard = false;
+    }
+    GenericCardContainer::hoverLeaveEvent(event);
 }
 
 void PlayerCardContainer::updateVotes(bool need_select, bool display_1)
