@@ -21,16 +21,21 @@ private slots:
     void dedup_descendingInputKeepsHighest();
     void dedup_multipleCharactersIndependent();
     void dedup_duplicateDropped();
-    void dedup_equalPriorityKeepsFirst();
+    void dedup_secondLineSupersedes();
     void dedup_emptyList();
 };
 
 void TestGeneralVersion::priority_knownPrefixes()
 {
-    QCOMPARE(generalVersionPriority("tenyear_zhangjiao"), 5);
-    QCOMPARE(generalVersionPriority("new_zhangjiao"), 4);
-    QCOMPARE(generalVersionPriority("mobile_zhangjiao"), 3);
-    QCOMPARE(generalVersionPriority("ol_zhangjiao"), 2);
+    QCOMPARE(generalVersionPriority("third_zhangjiao"), 10);
+    QCOMPARE(generalVersionPriority("second_zhangjiao"), 9);
+    QCOMPARE(generalVersionPriority("mobilemou_zhangjiao"), 8);
+    QCOMPARE(generalVersionPriority("oljie_zhangjiao"), 7);
+    QCOMPARE(generalVersionPriority("tenyear_zhangjiao"), 6);
+    QCOMPARE(generalVersionPriority("new_zhangjiao"), 5);
+    QCOMPARE(generalVersionPriority("mobile_zhangjiao"), 4);
+    QCOMPARE(generalVersionPriority("ol_zhangjiao"), 3);
+    QCOMPARE(generalVersionPriority("neo_zhangjiao"), 2);
     QCOMPARE(generalVersionPriority("nos_zhangjiao"), 1);
 }
 
@@ -81,16 +86,16 @@ void TestGeneralVersion::dedup_duplicateDropped()
     QCOMPARE(dedupByVersion(in, sameBaseName), expected);
 }
 
-void TestGeneralVersion::dedup_equalPriorityKeepsFirst()
+void TestGeneralVersion::dedup_secondLineSupersedes()
 {
-    // 优先级相同(wangyi 与 second_wangyi 均为基础级 0)→ 保留先遍历到的。
+    // 二版(second_,优先级 6)高于基础版 wangyi(0)→ 无论输入顺序都保留二版。
     QStringList in1;
     in1 << "wangyi" << "second_wangyi";
     QStringList expected1;
-    expected1 << "wangyi";
+    expected1 << "second_wangyi";
     QCOMPARE(dedupByVersion(in1, sameBaseName), expected1);
 
-    // 反向输入 → 保留的换成先出现的 second_wangyi。
+    // 反向输入,结果不变 —— 取的是更高版本,不是先遍历到的。
     QStringList in2;
     in2 << "second_wangyi" << "wangyi";
     QStringList expected2;

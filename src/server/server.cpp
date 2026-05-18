@@ -238,7 +238,7 @@ QWidget *ServerDialog::createPackageTab()
 	general_version_dedup = new QCheckBox("同名武将只保留高版本");
 	general_version_dedup->setChecked(Config.GeneralVersionDedup);
 	general_version_dedup->setToolTip("勾选后,同一角色的多个版本只保留版本最高的一个"
-		"(十周年>新版>手杀>OL>怀旧>基础);不勾则随机保留一个。");
+		"(三版>二版>谋攻篇>界·OL>十周年>新版>手杀>OL>翼>怀旧>基础);不勾则随机保留一个。");
 
 	QHBoxLayout *optionRow = new QHBoxLayout;
 	optionRow->addWidget(disable_lua_checkbox);
