@@ -159,7 +159,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	connect(ClientInstance,SIGNAL(player_killed(QString)),this,SLOT(killPlayer(QString)));
 	connect(ClientInstance,SIGNAL(player_revived(QString)),this,SLOT(revivePlayer(QString)));
 	connect(ClientInstance,SIGNAL(card_shown(QString,QList<int>)),this,SLOT(showCard(QString,QList<int>)));
-	connect(ClientInstance,SIGNAL(gongxin(QList<int>,bool,QList<int>)),this,SLOT(doGongxin(QList<int>,bool,QList<int>)));
+	connect(ClientInstance,SIGNAL(gongxin(QList<int>,bool,QList<int>,QString,QString)),this,SLOT(doGongxin(QList<int>,bool,QList<int>,QString,QString)));
 	connect(ClientInstance,SIGNAL(focus_moved(QStringList,QSanProtocol::Countdown,int)),this,SLOT(moveFocus(QStringList,QSanProtocol::Countdown,int)));
 	connect(ClientInstance,SIGNAL(emotion_set(QString,QString)),this,SLOT(setEmotion(QString,QString)));
 	connect(ClientInstance,SIGNAL(change_table_bg(QString)),this,SLOT(changeTableBg(QString)));
@@ -4304,15 +4304,24 @@ void RoomScene::fillCards(const QList<int>&card_ids,const QList<int>&disabled_id
 	card_container->show();
 }
 
-void RoomScene::doGongxin(const QList<int>&card_ids,bool enable_heart,QList<int> enabled_ids)
+void RoomScene::doGongxin(const QList<int>&card_ids,bool enable_heart,QList<int> enabled_ids,
+                          const QString&shower,const QString&reason)
 {
 	fillCards(card_ids);
+	// 展示所有手牌:框顶显示「谁 因 某技能 展示了所有手牌」;观心(shower 为空)不加标题。
+	QString title;
+	if(!shower.isEmpty()){
+		QString who = ClientInstance->getPlayerName(shower);
+		if(!reason.isEmpty())
+			title = tr("%1 reveals all hand cards by %2").arg(who).arg(Sanguosha->translate(reason));
+		else
+			title = tr("%1 reveals all hand cards").arg(who);
+	}
+	card_container->setMainTitle(title);
 	if(enable_heart)
 		card_container->startGongxin(enabled_ids);
-	else{
+	else
 		card_container->addCloseButton();
-		//QTimer::singleShot(6666,this,SLOT(hideContainer()));
-	}
 }
 
 void RoomScene::hideContainer()

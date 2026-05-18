@@ -598,7 +598,7 @@ void DaheCard::use(Room *room, ServerPlayer *zhangfei, QList<ServerPlayer *> &ta
 		to_give->obtainCard(pd->to_card);
 	}else{
 		if (!zhangfei->isKongcheng()) {
-			room->showAllCards(zhangfei);
+			room->showAllCards(zhangfei, nullptr, "dahe");
 			room->askForDiscard(zhangfei, "dahe", 1, 1, false, false);
 		}
 	}
@@ -1973,7 +1973,7 @@ bool ZhaoxinCard::targetFilter(const QList<const Player *> &targets, const Playe
 
 void ZhaoxinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    room->showAllCards(source);
+    room->showAllCards(source, nullptr, "zhaoxin");
 
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->setSkillName("_zhaoxin");
@@ -2096,7 +2096,7 @@ public:
                             other << card_id;
                     }
                     if (langgu_discard.isEmpty()) {
-                        room->showAllCards(damage.from, simazhao);
+                        room->showAllCards(damage.from, simazhao, objectName());
                         return false;
                     }
 

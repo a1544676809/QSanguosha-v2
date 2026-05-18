@@ -5,6 +5,8 @@
 #include "client.h"
 #include "qsan-frame.h"
 
+#include <QPainter>
+
 namespace {
     // 五谷丰登框外框尺寸:在原 card-container.png 560×346 基础上加高 24,
     // 给顶部主/副标题区让位。
@@ -250,10 +252,28 @@ void CardContainer::gongxinItem()
 }
 
 CloseButton::CloseButton()
-    : QSanSelectableItem("image/system/close.png", false)
+    : QSanSelectableItem(false)
 {
+    _m_width = 28;
+    _m_height = 28;
     setFlag(ItemIsFocusable);
     setAcceptedMouseButtons(Qt::LeftButton);
+}
+
+// 深色圆底 + 暖米黄描边 + 米黄叉,与 QSanFrame 框风格统一,矢量绘制 4K 下不糊。
+void CloseButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
+{
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    const QRectF r(0.0, 0.0, _m_width, _m_height);
+    painter->setPen(QPen(QColor(166, 150, 122, 230), 1.4));
+    painter->setBrush(QColor(8, 9, 4, 220));
+    painter->drawEllipse(r.adjusted(1.5, 1.5, -1.5, -1.5));
+    const qreal m = 9.0;
+    painter->setPen(QPen(QColor(232, 210, 150), 2.2, Qt::SolidLine, Qt::RoundCap));
+    painter->drawLine(QPointF(m, m), QPointF(_m_width - m, _m_height - m));
+    painter->drawLine(QPointF(_m_width - m, m), QPointF(m, _m_height - m));
+    painter->restore();
 }
 
 void CloseButton::mousePressEvent(QGraphicsSceneMouseEvent *event)

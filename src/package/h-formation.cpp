@@ -414,7 +414,7 @@ void ShangyiCard::onEffect(CardEffectStruct &effect) const
     Room *room = effect.from->getRoom();
     ServerPlayer *player = effect.to;
     if (!effect.from->isKongcheng())
-        room->showAllCards(effect.from, player);
+        room->showAllCards(effect.from, player, "shangyi");
     QStringList choicelist;
     if (!effect.to->isKongcheng())
         choicelist.append("handcards");

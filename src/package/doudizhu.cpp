@@ -1439,7 +1439,7 @@ void LisaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 		}
 	}
 	foreach (ServerPlayer *p, tps) {
-		room->showAllCards(p);
+		room->showAllCards(p, nullptr, "lisao");
 	}
 	foreach (ServerPlayer *p, targets) {
 		if(tps.contains(p)) continue;

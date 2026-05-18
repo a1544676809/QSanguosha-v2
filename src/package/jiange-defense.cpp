@@ -444,7 +444,7 @@ bool JGYingjiCard::targetFilter(const QList<const Player *> &targets, const Play
 
 void JGYingjiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-	room->showAllCards(source);
+	room->showAllCards(source, nullptr, "jgyingji");
 	QStringList ts;
 	foreach (const Card*h, source->getHandcards()) {
 		if(ts.contains(h->getType())) continue;

@@ -3725,7 +3725,7 @@ public:
 						player->addMark(p->objectName()+"shuxingUse-Clear");
 						use.nullified_list << p->objectName();
 						data.setValue(use);
-						room->showAllCards(player);
+						room->showAllCards(player, nullptr, objectName());
 						Card*dc = dummyCard();
 						foreach(const Card*h,player->getHandcards()){
 							if(h->isKindOf("Jink")) dc->addSubcard(h);
@@ -9032,14 +9032,14 @@ public:
 		if (targets.isEmpty()) {
 			if (!player->askForSkillInvoke(this)) return false;
 			room->broadcastSkillInvoke(objectName());
-			room->showAllCards(player);
+			room->showAllCards(player, nullptr, objectName());
 			return false;
 		}
 
 		ServerPlayer *target = room->askForPlayerChosen(player, targets, objectName(), "@shuaiyan-invoke", true, true);
 		if (!target) return false;
 		room->broadcastSkillInvoke(objectName());
-		room->showAllCards(player);
+		room->showAllCards(player, nullptr, objectName());
 		if (target->isNude()) return false;
 		const Card *c = room->askForExchange(target, objectName(), 1, 1, true, "@shuaiyan-give:" + player->objectName());
 		CardMoveReason reason(CardMoveReason::S_REASON_GIVE, target->objectName(), player->objectName(), "shuaiyan", "");
@@ -11335,7 +11335,7 @@ public:
 		if (!player->askForSkillInvoke(this, d)) return false;
 		room->broadcastSkillInvoke(objectName());
 		room->addPlayerMark(player, "daigong-Clear");
-		room->showAllCards(player);
+		room->showAllCards(player, nullptr, objectName());
 
 		if (!damage.from || damage.from->isDead()) return false;
 		QStringList suits;
@@ -18649,7 +18649,7 @@ void QiantunCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
 					source->obtainCard(dc);
 				}
 			}
-			room->showAllCards(source);
+			room->showAllCards(source, nullptr, "qiantun");
 		}
 	}
 }

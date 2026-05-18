@@ -8,6 +8,7 @@ class ClientPlayer;
 #include "generic-cardcontainer-ui.h"
 
 
+// 矢量绘制的关闭按钮(原 image/system/close.png 位图,4K 下糊)。
 class CloseButton : public QSanSelectableItem
 {
     Q_OBJECT
@@ -16,6 +17,8 @@ public:
     CloseButton();
 
 protected:
+    virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
+                       QWidget *widget);
     virtual void mousePressEvent(QGraphicsSceneMouseEvent *event);
     virtual void mouseReleaseEvent(QGraphicsSceneMouseEvent *event);
 

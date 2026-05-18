@@ -332,7 +332,8 @@ signals:
     void card_shown(const QString &player_name, QList<int> card_ids);
     void log_received(const QStringList &log_str);
     void guanxing(const QList<int> &card_ids, int single_side, const QString &reason);
-    void gongxin(const QList<int> &card_ids, bool enable_heart, QList<int> enabled_ids);
+    void gongxin(const QList<int> &card_ids, bool enable_heart, QList<int> enabled_ids,
+                 const QString &shower = QString(), const QString &reason = QString());
     void focus_moved(const QStringList &focus, QSanProtocol::Countdown countdown, int command);
     void emotion_set(const QString &target, const QString &emotion);
     void change_table_bg(const QString &tableBg);

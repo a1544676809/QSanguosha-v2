@@ -6684,12 +6684,12 @@ void Room::showCard(ServerPlayer*player, QList<int> card_ids, QList<ServerPlayer
 		thread->trigger(ChoiceMade, this, p, data);
 }
 
-void Room::showAllCards(ServerPlayer*player, ServerPlayer*to)
+void Room::showAllCards(ServerPlayer*player, ServerPlayer*to, const QString &reason)
 {
-	showAllCards(player,QList<ServerPlayer*>()<<to);
+	showAllCards(player, to ? (QList<ServerPlayer*>() << to) : QList<ServerPlayer*>(), reason);
 }
 
-void Room::showAllCards(ServerPlayer*player, QList<ServerPlayer*> players)
+void Room::showAllCards(ServerPlayer*player, QList<ServerPlayer*> players, const QString &reason)
 {
 	QList<int> has_ids = player->handCards();
 	if (has_ids.isEmpty()) return;
@@ -6706,7 +6706,8 @@ void Room::showAllCards(ServerPlayer*player, QList<ServerPlayer*> players)
 		}
 	}*/
 	JsonArray gongxinArgs;
-	gongxinArgs << player->objectName() << false << JsonUtils::toJsonArray(has_ids);
+	// 第 4 个元素:触发展示的技能/卡名,供客户端在框顶拼出「X 因【某技能】展示了所有手牌」。
+	gongxinArgs << player->objectName() << false << JsonUtils::toJsonArray(has_ids) << reason;
 
 	LogMessage log;
 	log.card_str = ListI2S(has_ids).join("+");

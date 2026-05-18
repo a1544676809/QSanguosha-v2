@@ -1696,7 +1696,7 @@ void Client::askForGuanxing(const QVariant &arg)
 void Client::showAllCards(const QVariant &arg)
 {
 	JsonArray args = arg.value<JsonArray>();
-	if (args.size() != 3/* || !JsonUtils::isString(args[0]) || !JsonUtils::isBool(args[1])*/)
+	if (args.size() < 3)
 		return;
 
 	QList<int> card_ids;
@@ -1705,7 +1705,9 @@ void Client::showAllCards(const QVariant &arg)
 
 	if (who) who->setKnownCards(card_ids);
 
-	emit gongxin(card_ids, false, QList<int>());
+	// 第 4 个元素:触发展示的技能名(可选),供客户端在框顶拼标题。
+	QString reason = args.size() > 3 ? args[3].toString() : QString();
+	emit gongxin(card_ids, false, QList<int>(), args[0].toString(), reason);
 }
 
 void Client::askForGongxin(const QVariant &args)

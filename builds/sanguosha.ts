@@ -3654,6 +3654,14 @@
         <translation>%1 使用的 %2</translation>
     </message>
     <message>
+        <source>%1 reveals all hand cards</source>
+        <translation>%1 展示了所有手牌</translation>
+    </message>
+    <message>
+        <source>%1 reveals all hand cards by %2</source>
+        <translation>%1 因【%2】展示了所有手牌</translation>
+    </message>
+    <message>
         <location filename="../src/ui/roomscene.cpp" line="249"/>
         <source>Please enter text to chat ... </source>
         <translation>聊天请在此输入 ...</translation>
