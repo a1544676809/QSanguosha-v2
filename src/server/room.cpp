@@ -6756,6 +6756,16 @@ void Room::showAllCards(ServerPlayer*player, QList<ServerPlayer*> players, const
 	}*/
 }
 
+void Room::showGuhuoBox(const QString &phase, ServerPlayer *yuji, const QString &declared, int real_id)
+{
+	JsonArray arg;
+	arg << phase;
+	arg << (yuji ? yuji->objectName() : QString());
+	arg << declared;
+	arg << real_id;
+	doBroadcastNotify(S_COMMAND_SHOW_GUHUO, arg);
+}
+
 void Room::retrial(const Card*card, ServerPlayer*player, JudgeStruct*judge, const QString&skill_name, bool exchange)
 {
 	CardResponseStruct resp(card, judge->who);

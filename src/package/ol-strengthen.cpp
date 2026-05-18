@@ -651,6 +651,7 @@ bool OLGuhuoCard::olguhuo(ServerPlayer *yuji) const
 {
 	Room *room = yuji->getRoom();
 	room->setTag("OLGuhuoType", user_string);
+	room->showGuhuoBox("declare", yuji, user_string, -1);
 
 	QList<ServerPlayer *> questioned,aps = room->getOtherPlayers(yuji);
 	foreach (ServerPlayer *player, aps) {
@@ -677,6 +678,10 @@ bool OLGuhuoCard::olguhuo(ServerPlayer *yuji) const
 	log.from = yuji;
 	log.card_str = QString::number(subcards.first());
 	room->sendLog(log);
+
+	room->showGuhuoBox("reveal", yuji, user_string, subcards.first());
+	room->getThread()->delay(2000);
+	room->showGuhuoBox("clear", yuji, QString(), -1);
 
 	QList<CardsMoveStruct> moves;
 	bool success = false;

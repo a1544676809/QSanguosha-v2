@@ -169,6 +169,7 @@ public:
     void askForYiji(const QVariant &);
     void askForGuanxing(const QVariant &);
     void showAllCards(const QVariant &);
+    void showGuhuo(const QVariant &);
     void askForGongxin(const QVariant &);
     void askForAssign(const QVariant &); // Assign roles at the beginning of game
     void askForSurrender(const QVariant &);
@@ -334,6 +335,8 @@ signals:
     void guanxing(const QList<int> &card_ids, int single_side, const QString &reason);
     void gongxin(const QList<int> &card_ids, bool enable_heart, QList<int> enabled_ids,
                  const QString &shower = QString(), const QString &reason = QString());
+    // 蛊惑「声明牌」中央 UI:phase 为 declare/reveal/clear。
+    void guhuoBox(const QString &phase, const QString &yuji, const QString &declared, int real_id);
     void focus_moved(const QStringList &focus, QSanProtocol::Countdown countdown, int command);
     void emotion_set(const QString &target, const QString &emotion);
     void change_table_bg(const QString &tableBg);

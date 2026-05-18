@@ -3622,6 +3622,21 @@
     </message>
 </context>
 <context>
+    <name>GuhuoBox</name>
+    <message>
+        <source>%1 invokes Guhuo</source>
+        <translation>%1 发动了蛊惑</translation>
+    </message>
+    <message>
+        <source>Declared: %1</source>
+        <translation>声明为【%1】</translation>
+    </message>
+    <message>
+        <source>Peach or Analeptic</source>
+        <translation>桃或酒</translation>
+    </message>
+</context>
+<context>
     <name>KOFOrderBox</name>
     <message>
         <source>Your generals</source>

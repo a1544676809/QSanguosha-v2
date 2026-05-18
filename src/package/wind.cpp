@@ -922,6 +922,7 @@ bool GuhuoCard::guhuo(ServerPlayer *yuji) const
     Room *room = yuji->getRoom();
 
     room->setTag("GuhuoType", user_string);
+    room->showGuhuoBox("declare", yuji, user_string, -1);
 
     ServerPlayer *questioned = nullptr;
     foreach (ServerPlayer *player, room->getOtherPlayers(yuji)) {
@@ -952,6 +953,10 @@ bool GuhuoCard::guhuo(ServerPlayer *yuji) const
     room->addPlayerMark(yuji, "guhuoUsed-Clear");
 	foreach(ServerPlayer *player, room->getAlivePlayers())
 		room->setEmotion(player, ".");
+
+    room->showGuhuoBox("reveal", yuji, user_string, subcards.first());
+    room->getThread()->delay(2000);
+    room->showGuhuoBox("clear", yuji, QString(), -1);
 
     bool success = false;
     if (!questioned) {
@@ -1585,6 +1590,7 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
     QList<ServerPlayer *> questioned;
 
     room->setTag("NosGuhuoType", user_string);
+    room->showGuhuoBox("declare", yuji, user_string, -1);
 
     foreach (ServerPlayer *player, room->getOtherPlayers(yuji)) {
         QString choice = "question+noquestion";
@@ -1618,6 +1624,10 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
     room->sendLog(log);
 	foreach(ServerPlayer *player, room->getAlivePlayers())
 		room->setEmotion(player, ".");
+
+    room->showGuhuoBox("reveal", yuji, user_string, subcards.first());
+    room->getThread()->delay(2000);
+    room->showGuhuoBox("clear", yuji, QString(), -1);
 
     bool success = questioned.isEmpty();
     if (!success) {

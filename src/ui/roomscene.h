@@ -17,6 +17,7 @@ class Window;
 class Button;
 class CardContainer;
 class GuanxingBox;
+class GuhuoBox;
 class QSanButton;
 class QGroupBox;
 class BubbleChatBox;
@@ -320,6 +321,7 @@ private:
     QList<int> RenPile;
 
     GuanxingBox *guanxing_box;
+    GuhuoBox *guhuo_box;
 
     QList<CardItem *> gongxin_items;
 

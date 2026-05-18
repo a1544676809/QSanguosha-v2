@@ -10,6 +10,7 @@
 #include "window.h"
 #include "button.h"
 #include "cardcontainer.h"
+#include "guhuo-box.h"
 #include "qsan-frame.h"
 #include "recorder.h"
 #include "indicatoritem.h"
@@ -191,6 +192,13 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	addItem(guanxing_box);
 
 	connect(ClientInstance,SIGNAL(guanxing(QList<int>,int,QString)),guanxing_box,SLOT(doGuanxing(QList<int>,int,QString)));
+
+	guhuo_box = new GuhuoBox;
+	guhuo_box->hide();
+	guhuo_box->setZValue(21);
+	addItem(guhuo_box);
+
+	connect(ClientInstance,SIGNAL(guhuoBox(QString,QString,QString,int)),guhuo_box,SLOT(doGuhuoBox(QString,QString,QString,int)));
 
 	card_container = new CardContainer();
 	card_container->hide();
@@ -1189,6 +1197,7 @@ void RoomScene::updateTable()
 	m_tablePile->adjustCards();
 	card_container->setPos(m_tableCenterPos);
 	guanxing_box->setPos(m_tableCenterPos);
+	guhuo_box->setPos(m_tableCenterPos);
 
 	m_timerLabel->setPos(QPointF(width()*0.77,-1));
 

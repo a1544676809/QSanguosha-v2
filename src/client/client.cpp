@@ -50,6 +50,7 @@ Client::Client(QObject*parent, const QString &filename)
 	m_callbacks[S_COMMAND_CHANGE_TABLE_BG] = &Client::changeTableBg;
 	m_callbacks[S_COMMAND_INVOKE_SKILL] = &Client::skillInvoked;
 	m_callbacks[S_COMMAND_SHOW_ALL_CARDS] = &Client::showAllCards;
+	m_callbacks[S_COMMAND_SHOW_GUHUO] = &Client::showGuhuo;
 	m_callbacks[S_COMMAND_SKILL_GONGXIN] = &Client::askForGongxin;
 	m_callbacks[S_COMMAND_LOG_EVENT] = &Client::handleGameEvent;
 	m_callbacks[S_COMMAND_ADD_HISTORY] = &Client::addHistory;
@@ -1708,6 +1709,17 @@ void Client::showAllCards(const QVariant &arg)
 	// 第 4 个元素:触发展示的技能名(可选),供客户端在框顶拼标题。
 	QString reason = args.size() > 3 ? args[3].toString() : QString();
 	emit gongxin(card_ids, false, QList<int>(), args[0].toString(), reason);
+}
+
+// 蛊惑「声明牌」中央 UI:服务端单向通知,转成信号交给 GuhuoBox。
+// 参数 [phase, yuji_objectName, declared_name, real_card_id]。
+void Client::showGuhuo(const QVariant &arg)
+{
+	JsonArray args = arg.value<JsonArray>();
+	if (args.size() < 4)
+		return;
+	emit guhuoBox(args[0].toString(), args[1].toString(),
+	              args[2].toString(), args[3].toInt());
 }
 
 void Client::askForGongxin(const QVariant &args)
