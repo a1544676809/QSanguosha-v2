@@ -261,10 +261,9 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 {
     painter->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
 
-    if (!isEnabled()) {
-        painter->fillRect(G_COMMON_LAYOUT.m_cardMainArea, QColor(100, 100, 100, 255 * opacity()));
-        painter->setOpacity(0.7 * opacity());
-    }
+    // 置灰标记:卡牌不可选(被人选走 / 禁用)。蒙版必须画在卡面 pixmap 之后,
+    // 否则被随后绘制的卡面盖掉 —— 旧代码在此处 fillRect 即因此失效、变暗不明显。
+    const bool dimmed = !isEnabled();
 
     const Card *card = Sanguosha->getEngineCard(m_cardId);
     const Card *card_now = Sanguosha->getCard(m_cardId, false);
@@ -329,6 +328,10 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         painter->setBrush(painter_brush);
         painter->drawRect(G_COMMON_LAYOUT.m_cardMainArea);
     }
+
+    // 不可选的牌:卡面全部画完后盖一层半透明深色蒙版,明显变暗。
+    if (dimmed)
+        painter->fillRect(G_COMMON_LAYOUT.m_cardMainArea, QColor(0, 0, 0, 150));
 }
 
 void CardItem::setFootnote(const QString &desc)
