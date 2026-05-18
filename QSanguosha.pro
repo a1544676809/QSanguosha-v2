@@ -133,6 +133,7 @@ SOURCES += \
 	src/ui/generic-cardcontainer-ui.cpp \
 	src/ui/phase-banner.cpp \
 	src/ui/qsan-selectable-item.cpp \
+	src/ui/qsan-frame.cpp \
 	src/ui/skin-bank.cpp \
 	src/ui/table-pile.cpp \
 	src/ui/timed-progressbar.cpp \
@@ -318,6 +319,7 @@ HEADERS += \
 	src/ui/generic-cardcontainer-ui.h \
 	src/ui/phase-banner.h \
 	src/ui/qsan-selectable-item.h \
+	src/ui/qsan-frame.h \
 	src/ui/skin-bank.h \
 	src/ui/table-pile.h \
 	src/ui/timed-progressbar.h \

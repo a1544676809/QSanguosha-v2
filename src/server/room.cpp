@@ -5872,7 +5872,7 @@ ServerPlayer*Room::getLord() const
 	return nullptr;
 }
 
-QList<int> Room::askForGuanxing(ServerPlayer*zhuge, const QList<int>&cards, GuanxingType guanxing_type, bool sendLod)
+QList<int> Room::askForGuanxing(ServerPlayer*zhuge, const QList<int>&cards, GuanxingType guanxing_type, bool sendLod, const QString &reason)
 {
 	if (cards.isEmpty()) return cards;
 
@@ -5893,7 +5893,8 @@ QList<int> Room::askForGuanxing(ServerPlayer*zhuge, const QList<int>&cards, Guan
 				thread->delay(Config.AIDelay-timer.elapsed());
 		} else {
 			JsonArray guanxingArgs;
-			guanxingArgs << JsonUtils::toJsonArray(cards) << guanxing_type;
+			// 第 3 个元素:技能名,供客户端观星框显示主标题「X 发动观星」。
+			guanxingArgs << JsonUtils::toJsonArray(cards) << guanxing_type << reason;
 			if(doRequest(zhuge, S_COMMAND_SKILL_GUANXING, guanxingArgs, true)){
 				guanxingArgs = zhuge->getClientReply().value<JsonArray>();
 				if (guanxingArgs.size() > 1){
@@ -6468,10 +6469,13 @@ void Room::makeReviving(const QString&name)
 	broadcastProperty(player, "hp");
 }
 
-void Room::fillAG(const QList<int>&card_ids, ServerPlayer*who, const QList<int>&disabled_ids)
+void Room::fillAG(const QList<int>&card_ids, ServerPlayer*who, const QList<int>&disabled_ids, ServerPlayer*source, const QString &reason)
 {
 	m_fillAGarg.clear();
-	m_fillAGarg << JsonUtils::toJsonArray(card_ids) << JsonUtils::toJsonArray(disabled_ids);
+	// 第 3、4 个元素:发起者 objectName 与名目(卡名/技能名),供客户端拼出
+	// 五谷框主标题「X 使用的五谷丰登」。不传则为空,客户端不显示主标题。
+	m_fillAGarg << JsonUtils::toJsonArray(card_ids) << JsonUtils::toJsonArray(disabled_ids)
+		<< (source ? QVariant(source->objectName()) : QVariant()) << reason;
 	if (who) doNotify(who, S_COMMAND_FILL_AMAZING_GRACE, m_fillAGarg);
 	else doBroadcastNotify(S_COMMAND_FILL_AMAZING_GRACE, m_fillAGarg);
 }

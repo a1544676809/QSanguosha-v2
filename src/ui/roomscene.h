@@ -17,7 +17,6 @@ class Window;
 class Button;
 class CardContainer;
 class GuanxingBox;
-class GuanxingXBox;
 class QSanButton;
 class QGroupBox;
 class BubbleChatBox;
@@ -35,6 +34,7 @@ class ChoosePlayerSkill;
 class ClientLogBox;
 class ChatWidget;
 class QSanSelectableItem;
+class QSanFrameItem;
 class EffectAnimation;
 class HeroSkinContainer;
 
@@ -109,16 +109,24 @@ private:
     void fillComboBox(QComboBox *ComboBox);
 };
 
-class KOFOrderBox : public QGraphicsPixmapItem
+// 1v1 对方/本方武将列。原为 1v1/enemy.png、self.png 位图,4K 下糊;现矢量绘制。
+class KOFOrderBox : public QGraphicsObject
 {
+    Q_OBJECT
+
 public:
     KOFOrderBox(bool self, QGraphicsScene *scene);
     void revealGeneral(const QString &name);
     void killPlayer(const QString &general_name);
 
+    virtual QRectF boundingRect() const;
+    virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
+                       QWidget *widget);
+
 private:
     QSanSelectableItem *avatars[3];
     int revealed;
+    bool m_self;
 };
 
 class ReplayerControlBar : public QGraphicsObject
@@ -311,9 +319,7 @@ private:
 
     QList<int> RenPile;
 
-    GuanxingBox *guanxing_box3,*guanxing_box,*guanxing_box7,*guanxing_box9;
-
-    GuanxingXBox *guanxing_x_box;
+    GuanxingBox *guanxing_box;
 
     QList<CardItem *> gongxin_items;
 
@@ -347,7 +353,7 @@ private:
     QSet<HeroSkinContainer *> m_heroSkinContainers;
 
     // for 3v3 & 1v1 mode
-    QSanSelectableItem *selector_box;
+    QSanFrameItem *selector_box;
     QList<CardItem *> general_items, up_generals, down_generals;
     CardItem *to_change;
     QList<QGraphicsRectItem *> arrange_rects;
@@ -441,7 +447,8 @@ private:
 #endif
 
 private slots:
-    void fillCards(const QList<int> &card_ids, const QList<int> &disabled_ids = QList<int>());
+    void fillCards(const QList<int> &card_ids, const QList<int> &disabled_ids = QList<int>(),
+                   const QString &source = QString(), const QString &reason = QString());
     void updateSkillButtons(bool isPrepare = false);
     void acquireSkill(const ClientPlayer *player, const QString &skill_name);
     void updateSelectedTargets();

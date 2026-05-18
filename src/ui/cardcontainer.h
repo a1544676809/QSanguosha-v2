@@ -39,6 +39,9 @@ public:
     ClientPlayer *m_currentPlayer;
     virtual void paint(QPainter *, const QStyleOptionGraphicsItem *, QWidget *);
     bool retained();
+    // 五谷框顶部主标题(「X 使用的五谷丰登」)与副标题(提示文字)。
+    void setMainTitle(const QString &title);
+    void setSubtitle(const QString &subtitle);
 
 public slots:
     void fillCards(const QList<int> &card_ids = QList<int>(), const QList<int> &disabled_ids = QList<int>());
@@ -52,9 +55,9 @@ protected:
 private:
     QList<CardItem *> items;
     CloseButton *close_button;
-    QPixmap _m_background;
     QStack<QList<CardItem *> > items_stack;
     QStack<bool> retained_stack;
+    QString m_mainTitle, m_subtitle;
 
     void _addCardItem(int card_id, const QPointF &pos);
 
@@ -68,46 +71,39 @@ signals:
     void item_gongxined(int card_id);
 };
 
+// 观星框:观星等技能用的「拖动排列卡牌」框。原为 guanxing-box{,3,7,9}.png 四张
+// 固定位图,4K 下糊;现整框矢量绘制(QSanFrame),按牌数自适应宽度,一个类取代四张图。
 class GuanxingBox : public QSanSelectableItem
 {
     Q_OBJECT
 
 public:
-    GuanxingBox(const QString &box = "image/system/guanxing-box.png");
+    GuanxingBox();
     void clear();
     void reply();
 
+    virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
+                       QWidget *widget);
+
 public slots:
-    void doGuanxing(const QList<int> &card_ids, int type);
+    void doGuanxing(const QList<int> &card_ids, int type,
+                    const QString &reason = QStringLiteral("guanxing"));
     void adjust();
 
 private:
+    int boxWidth() const;
+    int boxHeight() const;
+
     QList<CardItem *> up_items, down_items;
     int type;
+    int m_count;   // 当前框容纳的卡槽列数(= 牌数),决定框宽
+    QString m_mainTitle;   // 主标题「X 发动观星」
 
-    static const int start_x = 76;
-    static const int start_y1 = 105;
-    static const int start_y2 = 249;
-    static const int middle_y = 173;
-    static const int skip = 102;
-};
-
-class GuanxingXBox : public GuanxingBox
-{
-    Q_OBJECT
-
-public:
-    GuanxingXBox();
-    void clear();
-    void reply();
-public slots:
-    void doGuanxing(const QList<int> &card_ids, int type);
-    void addBox3(GuanxingBox* box);
-    void addBox7(GuanxingBox* box);
-    void addBox9(GuanxingBox* box);
-private:
-    int n;
-	GuanxingBox *guanxing_box3, *guanxing_box7, *guanxing_box9;
+    static const int kCardW  = 93;   // 卡牌常规宽(皮肤 cardNormalWidth)
+    static const int kCardH  = 130;  // 卡牌常规高
+    static const int kColGap = 9;    // 卡槽水平间隙
+    static const int kRowGap = 16;   // 上下两排间隙
+    static const int skip    = kCardW + kColGap;   // 卡槽水平步距 = 102
 };
 
 #endif

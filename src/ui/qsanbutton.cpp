@@ -552,12 +552,26 @@ static void paintMetalText(QPainter *painter, const QRectF &rect, const QFont &f
                            const QString &text, const QGradientStops &fillStops,
                            const QColor &outline, qreal outlineWidth)
 {
+    // text 含 '\n' 时按多行处理:各行字形水平居中、按行高竖直堆叠
+    //(「取消托管」激活态文字即用 2×2 两行排进圆形托管按钮)。
+    const QStringList lines = text.split(QLatin1Char('\n'));
+    if (lines.isEmpty())
+        return;
+    const qreal lineH = QFontMetricsF(font).height();
     QPainterPath path;
-    path.addText(0, 0, font, text);
+    for (int i = 0; i < lines.size(); ++i) {
+        QPainterPath lp;
+        lp.addText(0, 0, font, lines.at(i));
+        const QRectF lb = lp.boundingRect();
+        if (lb.isEmpty())
+            continue;
+        lp.translate(-lb.center().x(), i * lineH);
+        path.addPath(lp);
+    }
     QRectF pb = path.boundingRect();
     if (pb.isEmpty())
         return;
-    // 把字形包围盒精确居中到按钮矩形。
+    // 把整块字形包围盒精确居中到按钮矩形。
     path.translate(rect.center().x() - pb.center().x(),
                    rect.center().y() - pb.center().y());
     pb = path.boundingRect();
@@ -599,7 +613,11 @@ QFont QSanTextButton::_labelFont() const
     // 不是「SimLi」,直接写族名匹配不上;Config.TinyFont 的 family 已由 Settings::init()
     // 设成该注册族,取之最稳妥。
     QFont f = Config.TinyFont;
-    f.setPixelSize(_m_theme == RoundOrange ? 13 : 18);
+    int px = (_m_theme == RoundOrange) ? 13 : 18;
+    // 圆形托管按钮切到「取消\n托管」2×2 排布时,字号收小才塞得进 30px 橙球。
+    if (_m_theme == RoundOrange && _currentLabel().contains(QLatin1Char('\n')))
+        px = 10;
+    f.setPixelSize(px);
     f.setStyleStrategy(QFont::PreferAntialias);
     return f;
 }

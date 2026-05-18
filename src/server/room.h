@@ -128,12 +128,12 @@ public:
     void sendJudgeResult(const JudgeStruct*judge);
     QList<int> getNCards(int n, bool update_pile_number = true, bool isTop = true);
     ServerPlayer*getLord() const;
-    QList<int> askForGuanxing(ServerPlayer*zhuge, const QList<int>&cards, GuanxingType guanxing_type = GuanxingBothSides, bool sendLod = true);
+    QList<int> askForGuanxing(ServerPlayer*zhuge, const QList<int>&cards, GuanxingType guanxing_type = GuanxingBothSides, bool sendLod = true, const QString &reason = "guanxing");
     void returnToTopDrawPile(QList<int> cards);
     void returnToEndDrawPile(QList<int> cards);
     int doGongxin(ServerPlayer*shenlvmeng, ServerPlayer*target, QList<int> enabled_ids = QList<int>(), QString skill_name = "gongxin");
     int drawCard(bool isTop = true);
-    void fillAG(const QList<int>&card_ids, ServerPlayer*who = nullptr, const QList<int>&disabled_ids = QList<int>());
+    void fillAG(const QList<int>&card_ids, ServerPlayer*who = nullptr, const QList<int>&disabled_ids = QList<int>(), ServerPlayer*source = nullptr, const QString &reason = QString());
     void takeAG(ServerPlayer*player, int card_id, bool move_cards = true, QList<ServerPlayer*> to_notify = QList<ServerPlayer*>());
     void clearAG(ServerPlayer*player = nullptr);
     void provide(const Card*card, QList<ServerPlayer*> tos = QList<ServerPlayer*>());

@@ -1,14 +1,21 @@
 #include "cardcontainer.h"
-//#include "clientplayer.h"
+#include "clientplayer.h"
 #include "carditem.h"
 #include "engine.h"
 #include "client.h"
+#include "qsan-frame.h"
+
+namespace {
+    // 五谷丰登框外框尺寸:在原 card-container.png 560×346 基础上加高 24,
+    // 给顶部主/副标题区让位。
+    const QSize kCardContainerSize(560, 370);
+}
 
 CardContainer::CardContainer()
-    : _m_background("image/system/card-container.png")
 {
-    setTransform(QTransform::fromTranslate(-_m_background.width() / 2, -_m_background.height() / 2), true);
-    _m_boundingRect = QRectF(QPoint(0, 0), _m_background.size());
+    setTransform(QTransform::fromTranslate(-kCardContainerSize.width() / 2,
+                                           -kCardContainerSize.height() / 2), true);
+    _m_boundingRect = QRectF(QPointF(0, 0), kCardContainerSize);
     setFlag(ItemIsFocusable);
     setFlag(ItemIsMovable);
     close_button = new CloseButton;
@@ -20,7 +27,8 @@ CardContainer::CardContainer()
 
 void CardContainer::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
-    painter->drawPixmap(0, 0, _m_background);
+    // 五谷丰登框:原 card-container.png 位图,4K 下糊;现矢量绘制,顶部带主/副标题。
+    QSanFrame::paintFrame(painter, _m_boundingRect, m_mainTitle, m_subtitle);
 }
 
 QRectF CardContainer::boundingRect() const
@@ -51,8 +59,9 @@ void CardContainer::fillCards(const QList<int> &card_ids, const QList<int> &disa
         card_items = _createCards(card_ids);
 
     int card_width = G_COMMON_LAYOUT.m_cardNormalWidth;
-    QPointF pos1(30 + card_width / 2, 40 + G_COMMON_LAYOUT.m_cardNormalHeight / 2);
-    QPointF pos2(30 + card_width / 2, 184 + G_COMMON_LAYOUT.m_cardNormalHeight / 2);
+    // 顶部 64px 留给主/副标题区,两排卡牌相应下移(原基线 40 / 184)。
+    QPointF pos1(30 + card_width / 2, 64 + G_COMMON_LAYOUT.m_cardNormalHeight / 2);
+    QPointF pos2(30 + card_width / 2, 208 + G_COMMON_LAYOUT.m_cardNormalHeight / 2);
     int skip = 102;
     qreal whole_width = skip * 4;
     items.append(card_items);
@@ -100,6 +109,18 @@ bool CardContainer::retained()
     return close_button != nullptr && close_button->isVisible();
 }
 
+void CardContainer::setMainTitle(const QString &title)
+{
+    m_mainTitle = title;
+    update();
+}
+
+void CardContainer::setSubtitle(const QString &subtitle)
+{
+    m_subtitle = subtitle;
+    update();
+}
+
 void CardContainer::clear()
 {
     foreach (CardItem *item, items) {
@@ -107,6 +128,8 @@ void CardContainer::clear()
 		delete item;
     }
     items.clear();
+    m_mainTitle.clear();
+    m_subtitle.clear();
     if (items_stack.isEmpty()) {
         close_button->hide();
         hide();
@@ -252,64 +275,111 @@ void CardContainer::view(const ClientPlayer *player)
     fillCards(card_ids);
 }
 
-GuanxingBox::GuanxingBox(const QString &box)
-    : QSanSelectableItem(box, true)
+namespace {
+    // 观星框布局(框本地坐标):卡槽 0 左上角 + 两排基线,由 QSanFrame 规格推导。
+    const int gx_title_h  = 52;   // 双标题区高度(主标题「X 发动观星」+ 副标题)
+    const int gx_start_x  = QSanFrame::kBorder + QSanFrame::kPad;
+    const int gx_start_y1 = QSanFrame::kBorder + gx_title_h + QSanFrame::kPad;
+    const int gx_start_y2 = gx_start_y1 + 130 + 16;
+    const int gx_middle_y = gx_start_y1 + 130 + 8;
+}
+
+GuanxingBox::GuanxingBox()
+    : QSanSelectableItem(true), type(0), m_count(0)
 {
     setFlag(ItemIsFocusable);
     setFlag(ItemIsMovable);
 }
 
-void GuanxingBox::doGuanxing(const QList<int> &card_ids, int type)
+int GuanxingBox::boxWidth() const
+{
+    const int cols = qMax(1, m_count);
+    return QSanFrame::kBorder * 2 + QSanFrame::kPad * 2 + (cols - 1) * skip + kCardW;
+}
+
+int GuanxingBox::boxHeight() const
+{
+    return QSanFrame::kBorder * 2 + gx_title_h + QSanFrame::kPad * 2
+           + kCardH * 2 + kRowGap;
+}
+
+void GuanxingBox::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
+{
+    if (m_count <= 0)
+        return;
+    QSanFrame::paintFrame(painter, QRectF(0, 0, _m_width, _m_height),
+                          m_mainTitle, tr("Please arrange cards"));
+    for (int i = 0; i < m_count; i++) {
+        QSanFrame::paintSlot(painter, QRectF(gx_start_x + i * skip, gx_start_y1, kCardW, kCardH),
+                             tr("Top"));
+        QSanFrame::paintSlot(painter, QRectF(gx_start_x + i * skip, gx_start_y2, kCardW, kCardH),
+                             tr("Bottom"));
+    }
+}
+
+void GuanxingBox::doGuanxing(const QList<int> &card_ids, int type, const QString &reason)
 {
     if (card_ids.isEmpty()) {
         clear();
         return;
     }
     this->type = type;
+    // 主标题「X 发动观星」:观星框总是当前玩家自己排自己的牌,发动者即 Self。
+    QString who = Self ? Sanguosha->translate(Self->getGeneralName()) : QString();
+    m_mainTitle = tr("%1 invokes %2").arg(who).arg(Sanguosha->translate(reason));
     up_items.clear();
     down_items.clear();
 
+    // 按牌数定框尺寸,重设「以中心为原点」的变换。
+    m_count = card_ids.length();
+    _m_width = boxWidth();
+    _m_height = boxHeight();
+    prepareGeometryChange();
+    resetTransform();
+    setTransform(QTransform::fromTranslate(-_m_width / 2.0, -_m_height / 2.0));
+
     foreach (int card_id, card_ids) {
-        const Card*c = Sanguosha->getCard(card_id);
-		CardItem *card_item = new CardItem(c);
+        const Card *c = Sanguosha->getCard(card_id);
+        CardItem *card_item = new CardItem(c);
         card_item->setAutoBack(false);
         card_item->setFlag(QGraphicsItem::ItemIsFocusable);
-		QStringList footnotes;
-		foreach (const QString &tip, c->getTips()){
-			footnotes << Sanguosha->translate(tip);
-			if(Sanguosha->getGeneral(tip))
-				card_item->showAvatar(tip);
-		}
-		card_item->setFootnote(footnotes.join(","));
+        QStringList footnotes;
+        foreach (const QString &tip, c->getTips()) {
+            footnotes << Sanguosha->translate(tip);
+            if (Sanguosha->getGeneral(tip))
+                card_item->showAvatar(tip);
+        }
+        card_item->setFootnote(footnotes.join(","));
 
         connect(card_item, SIGNAL(released()), this, SLOT(adjust()));
 
-        if(type!=-1) up_items << card_item;
-		else down_items << card_item;
+        if (type != -1) up_items << card_item;
+        else down_items << card_item;
         card_item->setParentItem(this);
     }
 
     show();
 
-    if(type==-1){
-		QPointF source(start_x, start_y2);
-		for (int i = 0; i < down_items.length(); i++) {
-			CardItem *card_item = down_items.at(i);
-			QPointF pos(start_x + i * skip, start_y2);
-			card_item->setPos(source);
-			card_item->setHomePos(pos);
-			card_item->goBack(true);
-		}
-	}else{
-		QPointF source(start_x, start_y1);
-		for (int i = 0; i < up_items.length(); i++) {
-			CardItem *card_item = up_items.at(i);
-			QPointF pos(start_x + i * skip, start_y1);
-			card_item->setPos(source);
-			card_item->setHomePos(pos);
-			card_item->goBack(true);
-		}
-	}
+    // CardItem 以中心为原点,定位时卡槽左上角要加上半张卡偏移(同五谷丰登框 fillCards)。
+    if (type == -1) {
+        QPointF source(gx_start_x + kCardW / 2, gx_start_y2 + kCardH / 2);
+        for (int i = 0; i < down_items.length(); i++) {
+            CardItem *card_item = down_items.at(i);
+            QPointF pos(gx_start_x + i * skip + kCardW / 2, gx_start_y2 + kCardH / 2);
+            card_item->setPos(source);
+            card_item->setHomePos(pos);
+            card_item->goBack(true);
+        }
+    } else {
+        QPointF source(gx_start_x + kCardW / 2, gx_start_y1 + kCardH / 2);
+        for (int i = 0; i < up_items.length(); i++) {
+            CardItem *card_item = up_items.at(i);
+            QPointF pos(gx_start_x + i * skip + kCardW / 2, gx_start_y1 + kCardH / 2);
+            card_item->setPos(source);
+            card_item->setHomePos(pos);
+            card_item->goBack(true);
+        }
+    }
 }
 
 void GuanxingBox::adjust()
@@ -320,20 +390,21 @@ void GuanxingBox::adjust()
     up_items.removeOne(item);
     down_items.removeOne(item);
 
-    QList<CardItem *> *items = (item->y()<=middle_y)?&up_items:&down_items;
-	if(type==-1) items = &down_items;
-	else if(type==1) items = &up_items;
-    int n = (item->x() + item->boundingRect().width() / 2 - start_x) / G_COMMON_LAYOUT.m_cardNormalWidth;
+    QList<CardItem *> *items = (item->y() <= gx_middle_y) ? &up_items : &down_items;
+    if (type == -1) items = &down_items;
+    else if (type == 1) items = &up_items;
+    // item->x() 是卡牌中心 x(中心原点),减框内起点即得落在第几列。
+    int n = (item->x() - gx_start_x) / G_COMMON_LAYOUT.m_cardNormalWidth;
     items->insert(qBound(0, n, items->length()), item);
 
     for (int i = 0; i < up_items.length(); i++) {
-        QPointF pos(start_x + i * skip, start_y1);
+        QPointF pos(gx_start_x + i * skip + kCardW / 2, gx_start_y1 + kCardH / 2);
         up_items.at(i)->setHomePos(pos);
         up_items.at(i)->goBack(true);
     }
 
     for (int i = 0; i < down_items.length(); i++) {
-        QPointF pos(start_x + i * skip, start_y2);
+        QPointF pos(gx_start_x + i * skip + kCardW / 2, gx_start_y2 + kCardH / 2);
         down_items.at(i)->setHomePos(pos);
         down_items.at(i)->goBack(true);
     }
@@ -341,13 +412,14 @@ void GuanxingBox::adjust()
 
 void GuanxingBox::clear()
 {
-    foreach(CardItem *card_item, up_items)
+    foreach (CardItem *card_item, up_items)
         card_item->deleteLater();
-    foreach(CardItem *card_item, down_items)
+    foreach (CardItem *card_item, down_items)
         card_item->deleteLater();
 
     up_items.clear();
     down_items.clear();
+    m_count = 0;
 
     hide();
 }
@@ -355,70 +427,13 @@ void GuanxingBox::clear()
 void GuanxingBox::reply()
 {
     QList<int> up_cards, down_cards;
-    foreach(CardItem *card_item, up_items)
+    foreach (CardItem *card_item, up_items)
         up_cards << card_item->getId();
 
-    foreach(CardItem *card_item, down_items)
+    foreach (CardItem *card_item, down_items)
         down_cards << card_item->getId();
 
     ClientInstance->onPlayerReplyGuanxing(up_cards, down_cards);
     clear();
-}
-
-GuanxingXBox::GuanxingXBox()
-    : GuanxingBox()
-{
-}
-
-void GuanxingXBox::addBox3(GuanxingBox* box)
-{
-    guanxing_box3 = box;
-}
-
-void GuanxingXBox::addBox7(GuanxingBox* box)
-{
-    guanxing_box7 = box;
-}
-
-void GuanxingXBox::addBox9(GuanxingBox* box)
-{
-    guanxing_box9 = box;
-}
-
-void GuanxingXBox::doGuanxing(const QList<int> &card_ids, int type)
-{
-	n = card_ids.length();
-	if(n<=3){
-		guanxing_box3->doGuanxing(card_ids,type);
-	}else if(n<=5)
-		GuanxingBox::doGuanxing(card_ids,type);
-	else if(n<=7){
-		guanxing_box7->doGuanxing(card_ids,type);
-	}else
-		guanxing_box9->doGuanxing(card_ids,type);
-}
-
-void GuanxingXBox::clear()
-{
-	if(n<=3)
-		guanxing_box3->clear();
-	else if(n<=5)
-		GuanxingBox::clear();
-	else if(n<=7)
-		guanxing_box7->clear();
-	else
-		guanxing_box9->clear();
-}
-
-void GuanxingXBox::reply()
-{
-	if(n<=3)
-		guanxing_box3->reply();
-	else if(n<=5)
-		GuanxingBox::reply();
-	else if(n<=7)
-		guanxing_box7->reply();
-	else
-		guanxing_box9->reply();
 }
 

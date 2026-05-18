@@ -10,6 +10,7 @@
 #include "window.h"
 #include "button.h"
 #include "cardcontainer.h"
+#include "qsan-frame.h"
 #include "recorder.h"
 #include "indicatoritem.h"
 #include "pixmapanimation.h"
@@ -183,32 +184,13 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	connect(ClientInstance,&Client::skill_updated,this,&RoomScene::updateSkill);
 
-	guanxing_x_box = new GuanxingXBox;
-	guanxing_x_box->hide();
-	addItem(guanxing_x_box);
-	guanxing_x_box->setZValue(21);
+	guanxing_box = new GuanxingBox;
+	guanxing_box->hide();
+	guanxing_box->setZValue(21);
+	guanxing_box->moveBy(-120,0);
+	addItem(guanxing_box);
 
-	connect(ClientInstance,SIGNAL(guanxing(QList<int>,int)),guanxing_x_box,SLOT(doGuanxing(QList<int>,int)));
-	guanxing_x_box->moveBy(-120,0);
-
-	guanxing_box3 = new GuanxingBox("image/system/guanxing-box3.png");
-	guanxing_box3->hide();
-	guanxing_box3->setZValue(21);
-	guanxing_box3->moveBy(-120,0);
-	guanxing_x_box->addBox3(guanxing_box3);
-	addItem(guanxing_box3);
-	guanxing_box7 = new GuanxingBox("image/system/guanxing-box7.png");
-	guanxing_box7->hide();
-	guanxing_box7->setZValue(21);
-	guanxing_box7->moveBy(-120,0);
-	guanxing_x_box->addBox7(guanxing_box7);
-	addItem(guanxing_box7);
-	guanxing_box9 = new GuanxingBox("image/system/guanxing-box9.png");
-	guanxing_box9->hide();
-	guanxing_box9->setZValue(21);
-	guanxing_box9->moveBy(-120,0);
-	guanxing_x_box->addBox9(guanxing_box9);
-	addItem(guanxing_box9);
+	connect(ClientInstance,SIGNAL(guanxing(QList<int>,int,QString)),guanxing_box,SLOT(doGuanxing(QList<int>,int,QString)));
 
 	card_container = new CardContainer();
 	card_container->hide();
@@ -218,7 +200,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	connect(card_container,SIGNAL(item_chosen(int)),ClientInstance,SLOT(onPlayerChooseAG(int)));
 	connect(card_container,SIGNAL(item_gongxined(int)),ClientInstance,SLOT(onPlayerReplyGongxin(int)));
 
-	connect(ClientInstance,SIGNAL(ag_filled(QList<int>,QList<int>)),this,SLOT(fillCards(QList<int>,QList<int>)));
+	connect(ClientInstance,SIGNAL(ag_filled(QList<int>,QList<int>,QString,QString)),this,SLOT(fillCards(QList<int>,QList<int>,QString,QString)));
 	connect(ClientInstance,SIGNAL(ag_taken(ClientPlayer*,int,bool)),this,SLOT(takeAmazingGrace(ClientPlayer*,int,bool)));
 	connect(ClientInstance,SIGNAL(ag_cleared()),card_container,SLOT(clear()));
 
@@ -775,17 +757,20 @@ QGraphicsPixmapItem*RoomScene::createDashboardButtons()
 	widget->setTransformationMode(Qt::SmoothTransformation);
 
 	ok_button = new QSanButton("platter","confirm",widget);
-	ok_button->setRect(G_DASHBOARD_LAYOUT.m_confirmButtonArea);
+	ok_button->setRect(G_DASHBOARD_LAYOUT.m_confirmButtonArea.translated(1, 0));   // 确定:右移 1px
 	cancel_button = new QSanButton("platter","cancel",widget);
-	cancel_button->setRect(G_DASHBOARD_LAYOUT.m_cancelButtonArea);
+	cancel_button->setRect(G_DASHBOARD_LAYOUT.m_cancelButtonArea.adjusted(1, 0, 1, -3));   // 取消:底部上收 3px、右移 1px
 	discard_button = new QSanButton("platter","discard",widget);
-	discard_button->setRect(G_DASHBOARD_LAYOUT.m_discardButtonArea);
+	discard_button->setRect(G_DASHBOARD_LAYOUT.m_discardButtonArea.adjusted(0, -3, 0, 3));   // 结束:上下各拓 3px
 	connect(ok_button,SIGNAL(clicked()),this,SLOT(doOkButton()));
 	connect(cancel_button,SIGNAL(clicked()),this,SLOT(doCancelButton()));
 	connect(discard_button,SIGNAL(clicked()),this,SLOT(doDiscardButton()));
 
-	trust_button = new QSanTextButton(tr("托管"), QSanTextButton::RoundOrange, widget);
-	trust_button->setStyle(QSanButton::S_STYLE_TOGGLE);
+	QSanTextButton *trust_text_button = new QSanTextButton(tr("托管"), QSanTextButton::RoundOrange, widget);
+	trust_text_button->setStyle(QSanButton::S_STYLE_TOGGLE);
+	// 托管激活后橙球转为按下态,文字换成「取消托管」(2×2 排布的四个小字)。
+	trust_text_button->setToggledLabel(QStringLiteral("取消\n托管"));
+	trust_button = trust_text_button;
 	trust_button->setRect(G_DASHBOARD_LAYOUT.m_trustButtonArea);
 	connect(trust_button,SIGNAL(clicked()),this,SLOT(trust()));
 	connect(Self,SIGNAL(state_changed()),this,SLOT(updateTrustButton()));
@@ -1203,10 +1188,7 @@ void RoomScene::updateTable()
 		_m_roomLayout->m_discardPileMinWidth),_m_commonLayout->m_cardNormalHeight);
 	m_tablePile->adjustCards();
 	card_container->setPos(m_tableCenterPos);
-	guanxing_x_box->setPos(m_tableCenterPos);
-	guanxing_box3->setPos(m_tableCenterPos);
-	guanxing_box7->setPos(m_tableCenterPos);
-	guanxing_box9->setPos(m_tableCenterPos);
+	guanxing_box->setPos(m_tableCenterPos);
 
 	m_timerLabel->setPos(QPointF(width()*0.77,-1));
 
@@ -2633,7 +2615,7 @@ void RoomScene::useSelectedCard()
 		break;
 	}
 	case Client::AskForGuanxing: {
-		guanxing_x_box->reply();
+		guanxing_box->reply();
 		break;
 	}
 	case Client::AskForGongxin: {
@@ -2940,7 +2922,7 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 			if(m_choiceDialog!=nullptr&&m_choiceDialog->isVisible())
 				m_choiceDialog->hide();
 		} else if(oldStatus==Client::AskForGuanxing||oldStatus==Client::AskForGongxin){
-			guanxing_x_box->clear();
+			guanxing_box->clear();
 			if(!card_container->retained())
 				card_container->clear();
 		}
@@ -3110,7 +3092,8 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 		cancel_button->setEnabled(ClientInstance->m_isDiscardActionRefusable);
 		discard_button->setEnabled(false);
 
-		showPromptBox();
+		// 提示文字挂到五谷框副标题,不再单独弹 prompt_box。
+		card_container->setSubtitle(ClientInstance->getPromptDoc()->toPlainText());
 
 		card_container->startChoose();
 		break;
@@ -3218,6 +3201,14 @@ void RoomScene::updateTrustButton()
 {
 	if(!ClientInstance->getReplayer()){
 		bool trusting = Self->getState()=="trust";
+		// 把橙球的按下态与真实托管状态对齐 —— F1 快捷键、服务端改状态等
+		// 不经鼠标点击的路径也能让按钮显示「取消托管」激活态。禁用态不动。
+		if (trust_button->getState() != QSanButton::S_STATE_DISABLED) {
+			QSanButton::ButtonState target = trusting ? QSanButton::S_STATE_DOWN
+			                                          : QSanButton::S_STATE_UP;
+			if (trust_button->getState() != target)
+				trust_button->setState(target);
+		}
 		trust_button->update();
 		dashboard->setTrust(trusting);
 	}
@@ -4298,10 +4289,18 @@ void RoomScene::speak()
 	chat_edit->clear();
 }
 
-void RoomScene::fillCards(const QList<int>&card_ids,const QList<int>&disabled_ids)
+void RoomScene::fillCards(const QList<int>&card_ids,const QList<int>&disabled_ids,const QString&source,const QString&reason)
 {
 	bringToFront(card_container);
 	card_container->fillCards(card_ids,disabled_ids);
+	// 带发起者信息时,在五谷框顶部显示主标题「X 使用的五谷丰登」。
+	QString title;
+	if(!source.isEmpty()){
+		QString who = ClientInstance->getPlayerName(source);
+		QString what = Sanguosha->translate(reason);
+		title = tr("%1's %2").arg(who).arg(what);
+	}
+	card_container->setMainTitle(title);
 	card_container->show();
 }
 
@@ -4361,21 +4360,36 @@ void RoomScene::showPlayerCards()
 }
 
 KOFOrderBox::KOFOrderBox(bool self,QGraphicsScene*scene)
+	: m_self(self)
 {
-	QString basename = self ? "self" : "enemy";
-	QString path = QString("image/system/1v1/%1.png").arg(basename);
-	setPixmap(QPixmap(path));
+	setFlag(ItemIsMovable);
 	scene->addItem(this);
 
 	for (int i = 0;i < 3;i++){
 		avatars[i] = new QSanSelectableItem;
 		avatars[i]->load("image/system/1v1/unknown.png",QSize(122,50));
 		avatars[i]->setParentItem(this);
-		avatars[i]->setPos(5,23+62*i);
+		avatars[i]->setPos(QSanFrame::kBorder+QSanFrame::kPad,
+			QSanFrame::kBorder+QSanFrame::kTitleH+QSanFrame::kPad+56*i);
 		avatars[i]->setObjectName("unknown");
 	}
 
 	revealed = 0;
+}
+
+QRectF KOFOrderBox::boundingRect() const
+{
+	const int inset = QSanFrame::kBorder + QSanFrame::kPad;
+	const int w = inset * 2 + 122;
+	const int h = QSanFrame::kBorder * 2 + QSanFrame::kTitleH + QSanFrame::kPad * 2
+		+ 50 * 3 + 6 * 2;
+	return QRectF(0,0,w,h);
+}
+
+void KOFOrderBox::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
+{
+	QSanFrame::paintFrame(painter, boundingRect(),
+		m_self ? tr("Your generals") : tr("Enemy generals"));
 }
 
 void KOFOrderBox::revealGeneral(const QString&name)
@@ -4954,8 +4968,8 @@ void RoomScene::surrender()
 void RoomScene::fillGenerals1v1(const QStringList&names)
 {
 	int len = names.length()/2;
-	QString path = QString("image/system/1v1/select%1.png").arg(len==5 ? "" : "2");
-	selector_box = new QSanSelectableItem(path,true);
+	QSizeF boxSize = (len==5) ? QSizeF(510,578) : QSizeF(593,578);
+	selector_box = new QSanFrameItem(boxSize,tr("Select generals"));
 	selector_box->setFlag(QGraphicsItem::ItemIsMovable);
 	selector_box->setPos(m_tableCenterPos);
 	addItem(selector_box);
@@ -5002,8 +5016,8 @@ void RoomScene::fillGenerals3v3(const QStringList&names)
 	else
 		temperature = "cool";
 
-	QString path = QString("image/system/3v3/select-%1.png").arg(temperature);
-	selector_box = new QSanSelectableItem(path,true);
+	Q_UNUSED(temperature);
+	selector_box = new QSanFrameItem(QSizeF(800,653),tr("Select generals"));
 	selector_box->setFlag(QGraphicsItem::ItemIsMovable);
 	addItem(selector_box);
 	selector_box->setZValue(10);
@@ -5183,16 +5197,20 @@ void RoomScene::startArrange(const QString&to_arrange)
 			positions << QPointF(130,335) << QPointF(260,335) << QPointF(390,335);
 		else
 			positions << QPointF(173,335) << QPointF(303,335) << QPointF(433,335);
-		QString path = QString("image/system/XMode/arrange%1.png").arg((arrangeList.length()==5) ? 1 : 2);
-		selector_box = new QSanSelectableItem(path,true);
+		QSizeF boxSize = (arrangeList.length()==5) ? QSizeF(510,578) : QSizeF(593,578);
+		selector_box = new QSanFrameItem(boxSize,tr("Arrange generals"));
 		selector_box->setFlag(QGraphicsItem::ItemIsMovable);
 		selector_box->setPos(m_tableCenterPos);
 		addItem(selector_box);
 		selector_box->setZValue(10);
 	} else {
-		QString suffix = (mode=="1v1"&&down_generals.length()==6) ? "2" : "";
-		QString path = QString("image/system/%1/arrange%2.png").arg(mode).arg(suffix);
-		selector_box->load(path);
+		QSizeF boxSize;
+		if(mode=="3v3")
+			boxSize = QSizeF(800,653);
+		else
+			boxSize = (down_generals.length()==6) ? QSizeF(593,578) : QSizeF(510,578);
+		selector_box->resizeFrame(boxSize);
+		selector_box->setFrameTitle(tr("Arrange generals"));
 		selector_box->setPos(m_tableCenterPos);
 	}
 

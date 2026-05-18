@@ -1512,11 +1512,14 @@ void Client::onPlayerDiscardCards(const Card*cards)
 void Client::fillAG(const QVariant &cards_str)
 {
 	JsonArray cards = cards_str.value<JsonArray>();
-	if (cards.size() != 2) return;
+	if (cards.size() < 2) return;
 	QList<int> card_ids, disabled_ids;
 	JsonUtils::tryParse(cards[0], card_ids);
 	JsonUtils::tryParse(cards[1], disabled_ids);
-	emit ag_filled(card_ids, disabled_ids);
+	// 第 3、4 个元素(发起者 objectName、名目)可选 —— 旧调用点不带,此时为空。
+	QString source = cards.size() > 2 ? cards[2].toString() : QString();
+	QString reason = cards.size() > 3 ? cards[3].toString() : QString();
+	emit ag_filled(card_ids, disabled_ids, source, reason);
 }
 
 void Client::takeAG(const QVariant &take_var)
@@ -1684,7 +1687,9 @@ void Client::askForGuanxing(const QVariant &arg)
 	QList<int> card_ids;
 	JsonUtils::tryParse(args[0], card_ids);
 
-	emit guanxing(card_ids, args[1].toInt());
+	// 第 3 个元素:技能名,供观星框拼主标题「X 发动观星」;旧消息无此元素时默认观星。
+	QString reason = args.size() > 2 ? args[2].toString() : QString("guanxing");
+	emit guanxing(card_ids, args[1].toInt(), reason);
 	setStatus(AskForGuanxing);
 }
 
