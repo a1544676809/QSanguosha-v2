@@ -1373,13 +1373,16 @@ void RoomScene::enableTargets(const Card*card)
 		} else if(Config.EnableAutoTarget){
 			if(!card->targetsFeasible(selected_targets,Self)){
 				unselectAllTargets();
+				// 只统计「对手」里能选的数量:对手唯一时即自动选中。
+				// 能否指向自己不计入此数 —— 否则像火攻这种既能打对手、又能打
+				// 自己的牌,会因为「自己」多算一个目标,使「自动选择唯一目标」
+				// 永远不生效。仅当除自己外无目标时,才退而自动选自己。
 				int count = 0;
 				foreach(Photo*photo,photos)
 					if(photo->flags()&QGraphicsItem::ItemIsSelectable)
 						count++;
-				if(dashboard->flags()&QGraphicsItem::ItemIsSelectable)
-					count++;
-				if(count==1)
+				bool selfOnly = count==0 && (dashboard->flags()&QGraphicsItem::ItemIsSelectable);
+				if(count==1 || selfOnly)
 					selectNextTarget(false);
 			}
 		}
