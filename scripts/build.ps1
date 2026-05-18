@@ -327,7 +327,10 @@ $ScriptDirs = @('lua', 'extensions', 'extension-doc', 'scenarios',
 #   config.ini     → 真实复制(每个部署目录各自一份设置,绝不能 hardlink 共享)
 #   其余文件       → hardlink(失败回退复制)—— DLL 等只读文件
 # 脚本/数据目录($ScriptDirs)在这里跳过 —— 它们由 Sync-RepoScriptDirs 从 git 仓库部署。
-# exe / crashreporter.exe / symbols 由构建产物另行写入,这里跳过。
+# exe / crashreporter.exe / symbols / sanguosha.qm 由构建产物另行写入,这里跳过。
+# sanguosha.qm 是 lrelease 从 builds/sanguosha.ts 编出的产物,改由 Sync-RepoTranslation
+# 部署 —— 绝不能从 ResourceDir hardlink,否则译文一改就写穿污染共享源、且各 worktree
+# 的 .ts 可能不同。
 function Initialize-DeployDir {
     param([string]$ResourceDir, [string]$DeployDir)
 
@@ -337,7 +340,7 @@ function Initialize-DeployDir {
 
     $runtimeDirs  = @('dmp', 'record', 'listserver')
     $runtimeFiles = @('config.ini')
-    $skip         = @('QSanguosha.exe', 'crashreporter.exe', 'symbols')
+    $skip         = @('QSanguosha.exe', 'crashreporter.exe', 'symbols', 'sanguosha.qm')
 
     foreach ($item in (Get-ChildItem -LiteralPath $ResourceDir -Force)) {
         $name = $item.Name
@@ -396,6 +399,33 @@ function Sync-RepoScriptDirs {
         Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
     }
     Write-Host "已从仓库部署脚本目录:$($ScriptDirs -join ' ')" -ForegroundColor Green
+}
+
+# 把翻译文件 sanguosha.qm 部署进部署目录。.qm 是 lrelease 从 builds/sanguosha.ts
+# 编出的构建产物(落在仓库根),不是静态资源 —— 改了 .ts 就得重新编、重新覆盖。
+# 注意:qmake 的 !build_pass 块只在 qmake 时跑 lrelease,增量构建不会重生成 .qm;
+# 这里按 mtime 自己补编一次,确保不带 -Qmake 改翻译也能进游戏。
+function Sync-RepoTranslation {
+    param([string]$RepoRoot, [string]$DeployDir)
+
+    $ts = Join-Path $RepoRoot 'builds\sanguosha.ts'
+    $qm = Join-Path $RepoRoot 'sanguosha.qm'
+    if (-not (Test-Path -LiteralPath $ts)) { return }
+
+    # .qm 缺失或旧于 .ts 就重新编译(lrelease 取自 $env:Path 上的 Qt bin)。
+    $stale = (-not (Test-Path -LiteralPath $qm)) -or
+             ((Get-Item -LiteralPath $ts).LastWriteTimeUtc -gt (Get-Item -LiteralPath $qm).LastWriteTimeUtc)
+    if ($stale) {
+        & lrelease $ts -qm $qm
+        if ($LASTEXITCODE -ne 0) { throw "lrelease 编译翻译失败" }
+    }
+
+    $dst = Join-Path $DeployDir 'sanguosha.qm'
+    # 部署目录里可能残留旧版从 ResourceDir 硬链来的 .qm —— 先删链接再复制,
+    # 直接 Copy -Force 写穿 hardlink 会污染共享源。
+    if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
+    Copy-Item -LiteralPath $qm -Destination $dst -Force
+    Write-Host "已部署 -> sanguosha.qm(翻译)" -ForegroundColor Green
 }
 
 # 杀掉指定部署目录下正在运行的游戏 / 调试器(用带尾分隔符的前缀比较,
@@ -494,6 +524,7 @@ function Invoke-BuildArch {
         Stop-DeployProcesses -DeployDir $deployDir
         Initialize-DeployDir -ResourceDir $cfg.ResourceDir -DeployDir $deployDir
         Sync-RepoScriptDirs -RepoRoot $RepoRoot -DeployDir $deployDir
+        Sync-RepoTranslation -RepoRoot $RepoRoot -DeployDir $deployDir
 
         Write-Host "提示:image/audio/font 等资源以目录 junction 接入。要换成自己改的资源," -ForegroundColor DarkYellow
         Write-Host "      删掉对应 junction 再拷自己的进去即可(部署目录已存在的资源目录不会被覆盖)。" -ForegroundColor DarkYellow
