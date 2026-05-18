@@ -1311,7 +1311,7 @@ void ServerPlayer::exchangeFreelyFromPrivatePile(const QString &skill_name, cons
 	Config.AIDelay = 0;
 
 	QList<int> will_to_handcard;
-	room->fillAG(pile, this);
+	room->fillAG(pile, this, QList<int>(), this, skill_name);
 	while (!pile.isEmpty()) {
 		int card_id = room->askForAG(this, pile, true, skill_name);
 		if (card_id == -1) break;

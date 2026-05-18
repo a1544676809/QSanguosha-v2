@@ -1478,7 +1478,7 @@ public:
             QList<int> ids;
 			need = nosbuqu.length() - need;
             for (int i = 0; i < need; i++) {
-				room->fillAG(nosbuqu,zhoutai);
+				room->fillAG(nosbuqu,zhoutai,QList<int>(),zhoutai,"nosbuqu");
                 int card_id = room->askForAG(zhoutai, nosbuqu, false, "nosbuqu");
                 nosbuqu.removeOne(card_id);
                 room->clearAG(zhoutai);
@@ -2139,7 +2139,8 @@ public:
 
         QList<int> card_ids = room->getNCards(5);
         std::sort(card_ids.begin(), card_ids.end(), CompareBySuit);
-        room->fillAG(card_ids);
+        // 涉猎广播给全场,补发动者与名目供 AG 框显示标题。
+        room->fillAG(card_ids, nullptr, QList<int>(), shenlvmeng, objectName());
 
         QList<int> to_get, to_throw;
         while (!card_ids.isEmpty()) {

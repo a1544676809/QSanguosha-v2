@@ -234,7 +234,7 @@ public:
 			QStringList choices;
 			for (int i = 0; i < 3; i++) {
 				if (cards.isEmpty() || player->isDead()) break;
-				room->fillAG(cards, player);
+				room->fillAG(cards, player, QList<int>(), player, objectName());
 				int id = room->askForAG(player, cards, i != 0, objectName(), "@sangu-card");
 				room->clearAG(player);
 				if (id < 0) break;
@@ -778,7 +778,7 @@ public:
 				}
 				if(can.length()>0&&p->askForSkillInvoke(this)){
 					p->peiyin(this);
-					room->fillAG(can,p);
+					room->fillAG(can, p, QList<int>(), p, objectName());
 					int id = room->askForAG(p,can,can.length()<2,objectName());
 					if(id<0) id = can.first();
 					room->clearAG(p);

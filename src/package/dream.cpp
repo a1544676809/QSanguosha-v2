@@ -811,7 +811,7 @@ public:
 	{
 		if(player->getPhase()==Player::Start&&player->askForSkillInvoke(objectName())){
 			QList<int>ids = room->getNCards(3);
-			room->fillAG(ids,player);
+			room->fillAG(ids,player,QList<int>(),player,objectName());
 			int id = room->askForAG(player,ids,false,objectName());
 			room->clearAG(player);
 			room->returnToTopDrawPile(ids);
@@ -1061,7 +1061,7 @@ const Card*IfSixiangCard::validateInResponse(ServerPlayer*player) const
 		if(ids.length()+ids2.length()>2) break;
 	}
 	room->setPlayerFlag(player,"ifsixiangFailed");
-	room->fillAG(ids+ids2,player,ids2);
+	room->fillAG(ids+ids2,player,ids2,player,"ifsixiang");
 	int id = room->askForAG(player,ids,true,"ifsixiang");
 	room->clearAG(player);
 	if(id>=0){
@@ -1085,7 +1085,7 @@ const Card*IfSixiangCard::validate(CardUseStruct&use) const
 				ids2 << id;
 			if(ids.length()+ids2.length()>2) break;
 		}
-		room->fillAG(ids+ids2,use.from,ids2);
+		room->fillAG(ids+ids2,use.from,ids2,use.from,"ifsixiang");
 		int id = room->askForAG(use.from,ids,true,"ifsixiang");
 		room->clearAG(use.from);
 		if(id>=0){
@@ -1402,7 +1402,7 @@ public:
 						ids << id;
 					}
 					dc = dummyCard();
-					room->fillAG(ids,player);
+					room->fillAG(ids,player,QList<int>(),player,objectName());
 					while(ids.length()>0){
 						n = room->askForAG(player,ids,false,objectName());
 						dc->addSubcard(n);

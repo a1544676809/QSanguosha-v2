@@ -1503,7 +1503,7 @@ public:
 				room->addPlayerMark(player, "HandcardVisible_"+dongchaee->objectName());
 				player->setFlags("HandcardVisible_"+dongchaee->objectName());
 
-				room->showAllCards(dongchaee, player);
+				room->showAllCards(dongchaee, player, objectName());
 			}
 			break;
 		}case Player::NotActive:{
@@ -1900,7 +1900,7 @@ public:
 							ids.append(id);
 					}
 					if(ids.isEmpty()) break;
-					room->fillAG(ids,p);
+					room->fillAG(ids, p, QList<int>(), p, "xiliang");
 					if(p->askForSkillInvoke(objectName()+"$-1", data)){
 						int n = ids.length();
 						QList<int>ids2,ids3;

@@ -1092,7 +1092,7 @@ public:
 
 			while (!chongfu.isEmpty()) {
 				if (player->isDead()) break;
-				room->fillAG(chongfu, player);   //偷懒用AG，而且九张牌移进手里，牌太多操作也麻烦
+				room->fillAG(chongfu, player, QList<int>(), player, objectName());   //偷懒用AG，而且九张牌移进手里，牌太多操作也麻烦
 				int id = room->askForAG(player, chongfu, false, objectName());
 				room->clearAG(player);
 
@@ -3911,7 +3911,7 @@ public:
 					QList<int>ids = room->getNCards(1);
 					ids << room->getNCards(1,true,false);
 					Card*dc = dummyCard();
-					room->fillAG(ids,p);
+					room->fillAG(ids,p,QList<int>(),p,objectName());
 					kanyu_p = p->tag["kanyu_p"].toString();
 					for (int i = 0; i < 2; i++) {
 						int id = room->askForAG(p,ids,true,objectName(),"kanyu0");
@@ -3942,7 +3942,7 @@ public:
 				QList<int>ids = room->getNCards(1);
 				ids << room->getNCards(1,true,false);
 				Card*dc = dummyCard();
-				room->fillAG(ids,player);
+				room->fillAG(ids,player,QList<int>(),player,objectName());
 				QString kanyu_p = player->tag["kanyu_p"].toString();
 				for (int i = 0; i < 2; i++) {
 					int id = room->askForAG(player,ids,true,objectName(),"kanyu0");
@@ -5341,7 +5341,7 @@ void ShimouCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
 		if(source->isAlive()&&p->isAlive()){
 			QList<int>ids = room->getAvailableCardList(p,"trick","shimou",nullptr,true);
 			if(ids.length()>0){
-				room->fillAG(ids,source);
+				room->fillAG(ids,source,QList<int>(),source,"shimou");
 				n = room->askForAG(source,ids,ids.length()<2,"shimou","shimou0");
 				room->clearAG(source);
 				QString pnt = "shimou1:"+p->objectName()+":"+Sanguosha->getEngineCard(n)->objectName();
@@ -6464,7 +6464,7 @@ public:
 					if(c->isDamageCard()) ids << id;
 				}
 				if(ids.length()>0){
-					room->fillAG(ids,player);
+					room->fillAG(ids,player,QList<int>(),player,objectName());
 					int id = room->askForAG(player,ids,true,objectName(),"zhiwang0");
 					room->clearAG(player);
 					if(id<0) id = ids.first();
@@ -7374,7 +7374,7 @@ public:
 					ServerPlayer *tp = room->askForPlayerChosen(p,tps2,objectName(),"zhenting20");
 					if(tp){
 						room->doAnimate(1,p->objectName(),tp->objectName());
-						room->fillAG(ids2,tp);
+						room->fillAG(ids2,tp,QList<int>(),tp,objectName());
 						Card*dc = dummyCard();
 						for (int i = 0; i < 2; i++) {
 							int id = room->askForAG(tp,ids2,false,objectName(),"zhenting21");
@@ -7446,7 +7446,7 @@ public:
 		}else if(player->getPhase()==Player::Play
 		&&player->hasSkill(objectName())&&player->askForSkillInvoke(objectName()+"$-1")){
 			QList<int>ids = room->getNCards(3,false,false);
-			room->fillAG(ids,player);
+			room->fillAG(ids,player,QList<int>(),player,objectName());
 			room->askForAG(player,ids,true,objectName());
 			room->clearAG(player);
 			room->returnToEndDrawPile(ids);
@@ -8309,7 +8309,7 @@ void ShurenCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &ta
 	source->throwEquipArea(n);
 	foreach (ServerPlayer *p, targets){
 		QList<int>ids = room->showDrawPile(source,3,"shuren");
-		room->fillAG(ids);
+		room->fillAG(ids, nullptr, QList<int>(), source, "shuren");
 		n = room->askForAG(source,ids,false,"shuren");
 		room->takeAG(source,n);
 		ids.removeOne(n);

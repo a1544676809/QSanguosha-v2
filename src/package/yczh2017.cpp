@@ -646,7 +646,7 @@ public:
 						equipcards << card;
 				}
 				if (equipcards.isEmpty()) {
-					room->showAllCards(target);
+					room->showAllCards(target, nullptr, objectName());
 					return false;
 				}
 				const Card *card = room->askForDiscard(target, objectName(), 1, 1, false, true, "qingxian-discard", "EquipCard");
@@ -811,7 +811,7 @@ public:
 				equipcards << card;
 		}
 		if (equipcards.isEmpty()) {
-			room->showAllCards(damage.from);
+			room->showAllCards(damage.from, nullptr, objectName());
 			return false;
 		}
 		const Card *card = room->askForCard(damage.from, "EquipCard!", "qingxian-discard"); //rouxian-discard
@@ -847,7 +847,7 @@ public:
 				equipcards << card;
 		}
 		if (equipcards.isEmpty()) {
-			room->showAllCards(target);
+			room->showAllCards(target, nullptr, objectName());
 			return false;
 		}
 		const Card *card = room->askForCard(target, "EquipCard!", "qingxian-discard"); //hexian-discard
@@ -1220,7 +1220,7 @@ public:
 		}
 		if (alllist.isEmpty() || !player->askForSkillInvoke(this, data)) return false;
 		room->broadcastSkillInvoke(objectName());
-		room->fillAG(ids, player);
+		room->fillAG(ids, player, QList<int>(), player, objectName());
 		int id = room->askForAG(player, ids, false, objectName());
 		room->clearAG(player);
 
@@ -1361,7 +1361,7 @@ public:
 		log.from = player;
 		log.card_str = cardlist.join("+");
 		room->sendLog(log);
-		room->fillAG(ids);
+		room->fillAG(ids, nullptr, QList<int>(), player, objectName());
 		if (start_player == nullptr)
 			start_player = room->askForPlayerChosen(player, sp, objectName(), "@huimin-chooseplayer");
 		LogMessage newlog;

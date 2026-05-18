@@ -519,7 +519,7 @@ void JianyanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
                 QList<int> ids;
                 ids << id;
                 cardIds.removeOne(id);
-                room->fillAG(ids, source);
+                room->fillAG(ids, source, QList<int>(), source, "jianyan");
                 source->setMark("jianyan", id); // For AI
                 ServerPlayer *target = room->askForPlayerChosen(source, males, "jianyan",
                     QString("@jianyan-give:::%1:%2\\%3").arg(card->objectName())
@@ -2912,7 +2912,7 @@ public:
                 QList<ServerPlayer *> p_list;
                 p_list << lidian;
                 QList<int> obtained,card_ids = room->getNCards(4);
-                room->fillAG(card_ids, lidian);
+                room->fillAG(card_ids, lidian, QList<int>(), lidian, objectName());
                 int id = room->askForAG(lidian, card_ids, false, objectName());
                 card_ids.removeOne(id);
                 obtained << id;

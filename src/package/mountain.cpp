@@ -824,7 +824,8 @@ public:
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 				p->tag["GuzhengToGet"] = lids;
 				if(p->isAlive()&&p->hasSkill(objectName())&&p->askForSkillInvoke(objectName()+"$-1",player)){
-					room->fillAG(ids,p);
+					// 第 4、5 个参数传发动者与技能名,让客户端 AG 框顶部显示「X 发动了固政」。
+					room->fillAG(ids,p,QList<int>(),p,objectName());
 					int id = room->askForAG(p,ids,false,objectName(),"@guzheng:" + player->objectName());
 					room->clearAG(p);
 					ids.removeOne(id);

@@ -3669,6 +3669,10 @@
         <translation>%1 使用的 %2</translation>
     </message>
     <message>
+        <source>%1 invokes %2</source>
+        <translation>%1 发动了%2</translation>
+    </message>
+    <message>
         <source>%1 reveals all hand cards</source>
         <translation>%1 展示了所有手牌</translation>
     </message>

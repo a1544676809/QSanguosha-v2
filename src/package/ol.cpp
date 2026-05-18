@@ -29,7 +29,7 @@ void TunanCard::onEffect(CardEffectStruct &effect) const
 	log.card_str = ListI2S(ids).join("+");
 	room->sendLog(log, effect.to);
 
-	room->fillAG(ids, effect.to);
+	room->fillAG(ids, effect.to, QList<int>(), effect.to, "tunan");
 	room->askForAG(effect.to, ids, true, "tunan");
 
 	QStringList choices;
@@ -1109,7 +1109,7 @@ public:
 				log.type = "$FujianWatch";
 				log.card_str = slist.join("+");
 				room->sendLog(log, player);
-				room->fillAG(list, player);
+				room->fillAG(list, player, QList<int>(), player, objectName());
 				room->askForAG(player, list, true, objectName());
 				room->clearAG(player);
 			}
@@ -2153,7 +2153,7 @@ public:
 		Room*room = player->getRoom();
 		room->broadcastSkillInvoke("zhuangshu");
 
-		room->fillAG(baoshus, player);
+		room->fillAG(baoshus, player, QList<int>(), player, "zhuangshu");
 		int id = room->askForAG(player, baoshus, false, "zhuangshu");
 		room->clearAG(player);
 
@@ -3764,7 +3764,7 @@ public:
 		if (triggerEvent == EventPhaseStart){
 			if (player->getPhase() == Player::Play && !player->isKongcheng()
 				&& TriggerSkill::triggerable(player) && player->askForSkillInvoke(this, data)){
-				room->showAllCards(player);
+				room->showAllCards(player, nullptr, objectName());
 				foreach(const Card*card, player->getHandcards()){
 					if (card->isKindOf("Slash")){
 						room->broadcastSkillInvoke(objectName(), 1);
@@ -5473,7 +5473,7 @@ public:
 					log.type = "#OLNewZhuijiLog";
 					log.from = p;
 					room->sendLog(log);
-					room->showAllCards(p);
+					room->showAllCards(p, nullptr, objectName());
 				} else
 					room->askForDiscard(p, objectName(), 1, 1, false, true, prompt);
 				continue;
@@ -5846,7 +5846,7 @@ void ShengongCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) c
 	room->setPlayerMark(source,"&shengong1",0);
 	room->setPlayerMark(source,"&shengong2",0);
 	if(ids2.isEmpty()||source->isDead()) return;
-	room->fillAG(ids2,source);
+	room->fillAG(ids2, source, QList<int>(), source, getSkillName());
 	n = room->askForAG(source, ids2, true, getSkillName());
 	room->clearAG(source);
 	if(n==-1) n = ids2.first();
@@ -6188,7 +6188,7 @@ public:
 			if(tp){
 				player->peiyin(this);
 				QString chouce = room->askForChoice(tp,objectName(),"red+black",QVariant::fromValue(player));
-				room->showAllCards(player);
+				room->showAllCards(player, nullptr, objectName());
 				room->removeTag("liantaoDamage");
 				while(player->getHandcardNum()>0&&tp->isAlive()){
 					QStringList ids;
@@ -6698,7 +6698,7 @@ public:
 			room->broadcastSkillInvoke(this);
 			room->addPlayerMark(player, "wanwei-Clear");
 
-			room->fillAG(move.card_ids, player);
+			room->fillAG(move.card_ids, player, QList<int>(), player, objectName());
 			int id = room->askForAG(player, move.card_ids, false, objectName());
 			room->clearAG(player);
 			const Card*card = Sanguosha->getCard(id);
@@ -6746,7 +6746,7 @@ public:
 			room->broadcastSkillInvoke(this);
 			room->addPlayerMark(player, "yuejian-Clear");
 
-			room->showAllCards(player);
+			room->showAllCards(player, nullptr, objectName());
 			if (!use.card->hasSuit() || !room->CardInTable(use.card)) return false;
 			foreach(const Card*c, player->getHandcards()){
 				if (c->getSuit() == use.card->getSuit())
@@ -7319,7 +7319,7 @@ public:
 		player->peiyin(this);
 		room->addPlayerMark(player, "qingliangUsed-Clear");
 
-		room->showAllCards(player);
+		room->showAllCards(player, nullptr, objectName());
 
 		QStringList choices;
 		choices << "draw=" + use.from->objectName();
@@ -10336,7 +10336,7 @@ public:
 			if (p->isDead() || !p->hasSkill(objectName())) continue;
 			if (!p->askForSkillInvoke(this)) continue;
 			room->broadcastSkillInvoke(objectName());
-			room->fillAG(tricks, p);
+			room->fillAG(tricks, p, QList<int>(), p, objectName());
 			int id = room->askForAG(p, tricks, false, objectName());
 			room->clearAG(p);
 			changeTrick(p, Sanguosha->getEngineCard(id)->objectName());
@@ -10422,7 +10422,7 @@ public:
 				room->moveCardsAtomic(moves, false);
 
 			if (p->isAlive() && !tricks.isEmpty()){
-				room->fillAG(tricks, p);
+				room->fillAG(tricks, p, QList<int>(), p, "xianlve");
 				int id = room->askForAG(p, tricks, true, "xianlve");
 				room->clearAG(p);
 				QString name;
@@ -12580,7 +12580,7 @@ public:
 				if(ag_ids.isEmpty()){
 					player->drawCards(1,xingluan);
 				}else{
-					room->fillAG(ag_ids);
+					room->fillAG(ag_ids, nullptr, QList<int>(), player, xingluan);
 					int id = room->askForAG(player, ag_ids, true, xingluan);
 					room->clearAG();
 					room->obtainCard(player, id, true);
@@ -14979,7 +14979,7 @@ public:
 				room->sendCompulsoryTriggerLog(player, objectName());
 
 				QList<int> ids = player->getPile("yinbing");
-				room->fillAG(ids, player);
+				room->fillAG(ids, player, QList<int>(), player, objectName());
 				int id = room->askForAG(player, ids, false, objectName());
 				room->clearAG(player);
 				room->throwCard(id, nullptr);
@@ -16304,7 +16304,7 @@ public:
 			if (ids.isEmpty() || !player->askForSkillInvoke(this)) return false;
 			player->peiyin(this);
 			player->addMark("gengzhan-PlayClear");
-			room->fillAG(ids, player);
+			room->fillAG(ids, player, QList<int>(), player, objectName());
 			int id = room->askForAG(player, ids, false, objectName(), "@gengzhan-slash");
 			room->clearAG(player);
 			room->obtainCard(player, id);
@@ -16747,7 +16747,7 @@ public:
 			arg << "." << false << JsonUtils::toJsonArray(ids);
 			room->doNotify(player, QSanProtocol::S_COMMAND_SHOW_ALL_CARDS, arg);
 		} else {
-			room->fillAG(ids, player, disabled);
+			room->fillAG(ids, player, disabled, player, "aocai");
 			int id = room->askForAG(player, enabled, true, "aocai");
 			if (id > -1){
 				index = ids.indexOf(id);
@@ -19733,7 +19733,7 @@ public:
 					}
 					if(ids.length()>0){
 						DummyCard*dc = new DummyCard();
-						room->fillAG(ids,p);
+						room->fillAG(ids, p, QList<int>(), p, objectName());
 						for (int i = 0; i < 2; i++){
 							int id = room->askForAG(p, ids, true, objectName());
 							if(id<0) break;
@@ -19756,7 +19756,7 @@ public:
 				}
 				if(ids.length()>0){
 					DummyCard*dc = new DummyCard();
-					room->fillAG(ids,player);
+					room->fillAG(ids, player, QList<int>(), player, objectName());
 					ServerPlayer*to = room->askForPlayerChosen(player,room->getOtherPlayers(player),objectName(),"lianju0:",true,true);
 					if(to){
 						int id = room->askForAG(player, ids, false, objectName());
@@ -19769,7 +19769,7 @@ public:
 									ids.removeOne(idn);
 							}
 							if(ids.length()>0){
-								room->fillAG(ids,player);
+								room->fillAG(ids, player, QList<int>(), player, objectName());
 								id = room->askForAG(player, ids, true, objectName());
 								if(id>-1) dc->addSubcard(id);
 								room->clearAG(player);
@@ -19868,7 +19868,7 @@ public:
 			room->sendCompulsoryTriggerLog(player,this);
 			QList<int>ids = room->showDrawPile(player,3,objectName(),false,false);
 			DummyCard*dc = new DummyCard();
-			room->fillAG(ids,player);
+			room->fillAG(ids, player, QList<int>(), player, objectName());
 			int n = 0;
 			player->tag["changxinDamage"] = data;
 			while(player->isAlive()){
@@ -20501,7 +20501,7 @@ void Xuanzhu2Card::onUse(Room*room, CardUseStruct &use) const
 		}
 	}
 	if(ids.isEmpty()) return;
-	room->fillAG(ids,use.from);
+	room->fillAG(ids, use.from, QList<int>(), use.from, "xuanzhu");
 	int id = room->askForAG(use.from,ids,true,"xuanzhu");
 	room->clearAG(use.from);
 	if(id>-1){
@@ -23512,11 +23512,11 @@ public:
 					}
 					if(ids2.isEmpty()) continue;
 					room->sendCompulsoryTriggerLog(p,this);
-					room->fillAG(ids2,p);
+					room->fillAG(ids2, p, QList<int>(), p, "xutu1");
 					int id1 = room->askForAG(p,ids2,ids2.length()<2,"xutu1","xutu1");
 					if(id1<0) id1 = ids2.first();
 					room->clearAG(p);
-					room->fillAG(ids,p);
+					room->fillAG(ids, p, QList<int>(), p, "xutu2");
 					int id2 = room->askForAG(p,ids,ids.length()<2,"xutu2","xutu2");
 					if(id2<0) id2 = ids.first();
 					room->clearAG(p);
@@ -24429,7 +24429,7 @@ public:
 				}else
 					ids2 << id;
 			}
-			room->fillAG(ids,player,ids2);
+			room->fillAG(ids, player, ids2, player, objectName());
 			int tid = room->askForAG(player,ids3,ids3.length()<2,objectName(),"siqi0");
 			room->clearAG(player);
 			room->returnToEndDrawPile(ids);
@@ -24466,7 +24466,7 @@ QiaozhiCard::QiaozhiCard()
 void QiaozhiCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) const
 {
 	QList<int> ids = room->showDrawPile(source,2,"qiaozhi");
-	room->fillAG(ids,source);
+	room->fillAG(ids, source, QList<int>(), source, "qiaozhi");
 	int id = room->askForAG(source,ids,false,"qiaozhi");
 	ids.removeOne(id);
 	room->clearAG(source);
@@ -25259,7 +25259,7 @@ public:
 						p->setFlags("-lucunUse");
 						QList<int>ids = p->getPile("lu_cun");
 						if(ids.isEmpty()) continue;
-						room->fillAG(ids,p);
+						room->fillAG(ids, p, QList<int>(), player, objectName());
 						int id = room->askForAG(player,ids,false,objectName());
 						room->clearAG(p);
 						room->throwCard(id,objectName(),nullptr);
@@ -27292,7 +27292,7 @@ void ZhitianCard::onUse(Room*room, CardUseStruct &card_use) const
 		ids << id;
 		if(ids.length()>=n) break;
 	}
-	room->fillAG(ids,card_use.from);
+	room->fillAG(ids, card_use.from, QList<int>(), card_use.from, "zhijue");
 	room->askForAG(card_use.from,ids,true,"zhijue");
 	room->clearAG(card_use.from);
 	room->returnToTopDrawPile(ids);
@@ -27360,7 +27360,7 @@ public:
 					bool has = false;
 					if(effect.from->askForSkillInvoke(objectName()+"$-1",data)){
 						QList<int>hids,ids = room->getNCards(7-player->getMark("zhijueNum"),false);
-						room->fillAG(ids,effect.from);
+						room->fillAG(ids, effect.from, QList<int>(), effect.from, objectName());
 						foreach(int id, ids){
 							const Card*dc = Sanguosha->getCard(id);
 							if(dc->getSuit()==c->getSuit()) hids << id;
@@ -28444,7 +28444,7 @@ const Card*OLJinjinCard::validateInResponse(ServerPlayer*user) const
 		if(user->getMark(QString("%1oljinjinId-Clear").arg(id))<1) continue;
 		ids << id;
 	}
-	room->fillAG(ids,user);
+	room->fillAG(ids, user, QList<int>(), user, "oljinjin");
 	bool can = false;
 	while(ids.length()>0){
 		int id = room->askForAG(user,ids,can,"oljinjin","oljinjin0");
@@ -28482,7 +28482,7 @@ const Card*OLJinjinCard::validate(CardUseStruct &use) const
 		if(use.from->getMark(QString("%1oljinjinId-Clear").arg(id))<1) continue;
 		ids << id;
 	}
-	room->fillAG(ids,use.from);
+	room->fillAG(ids, use.from, QList<int>(), use.from, "oljinjin");
 	bool can = false;
 	while(ids.length()>0){
 		int id = room->askForAG(use.from,ids,can,"oljinjin","oljinjin0");
@@ -29006,7 +29006,7 @@ public:
 					room->removePlayerMark(player,limit_mark);
 					room->doSuperLightbox(player,objectName());
 					int n = qMin(ids.length(),room->getAlivePlayers().length());
-					room->fillAG(ids,tp);
+					room->fillAG(ids, tp, QList<int>(), tp, objectName());
 					Card*dc = dummyCard();
 					for (int i = 0; i < n; i++) {
 						int id = room->askForAG(tp,ids,false,objectName());

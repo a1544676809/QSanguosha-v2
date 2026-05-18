@@ -198,7 +198,7 @@ public:
 
             if (target->isKongcheng())
                 return;
-            room->showAllCards(target);
+            room->showAllCards(target, nullptr, objectName());
 
             QList<const Card *> cards = target->getHandcards();
             Card::Color color = cards.first()->getColor();

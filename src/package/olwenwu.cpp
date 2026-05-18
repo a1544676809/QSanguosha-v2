@@ -45,7 +45,7 @@ void JinYingshiCard::onUse(Room *room, CardUseStruct &card_use) const
 	card_use.from->peiyin(getSkillName());
 	QList<int> list = room->getNCards(maxhp);
 	room->returnToTopDrawPile(list);
-	room->fillAG(list, card_use.from);
+	room->fillAG(list, card_use.from, QList<int>(), card_use.from, "jinyingshi");
 	room->askForAG(card_use.from, list, true, "jinyingshi");
 	room->clearAG(card_use.from);
 }
@@ -203,13 +203,13 @@ public:
 				enabled << id;
 		}
 		if (enabled.isEmpty()) {
-			room->fillAG(list, player);
+			room->fillAG(list, player, QList<int>(), player, objectName());
 			room->askForAG(player, list, true, objectName());
 			room->clearAG(player);
 			room->askForGuanxing(player, list, Room::GuanxingUpOnly);
 			return false;
 		}
-		room->fillAG(list, player, disabled);
+		room->fillAG(list, player, disabled, player, objectName());
 		int id = room->askForAG(player, enabled, false, objectName());
 		room->clearAG(player);
 		room->obtainCard(player, id, true);
@@ -271,7 +271,7 @@ public:
 			log.from = player;
 			log.card_str = ListI2S(list).join("+");
 			room->sendLog(log, player);
-			room->fillAG(list, player);
+			room->fillAG(list, player, QList<int>(), player, objectName());
 			room->askForAG(player, list, true, objectName());
 			room->clearAG(player);
 			room->returnToEndDrawPile(list);
@@ -284,7 +284,7 @@ public:
 		log.card_str = ListI2S(list).join("+");
 		room->sendLog(log, player);
 
-		room->fillAG(list, player);
+		room->fillAG(list, player, QList<int>(), player, objectName());
 		QList<int> enabled = list, disabled;
 		while (disabled.length() < get_num) {
 			if (player->isDead()||enabled.isEmpty()) break;
@@ -736,7 +736,7 @@ void ChexuanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
 		ids << id3;
 	if (ids.isEmpty()) return;
 
-	room->fillAG(ids, source);
+	room->fillAG(ids, source, QList<int>(), source, "chexuan");
 	int id = room->askForAG(source, ids, false, "chexuan");
 	room->clearAG(source);
 
@@ -2184,7 +2184,7 @@ public:
 		room->addPlayerMark(player, "HandcardVisible_ALL-PlayClear");
 		room->addPlayerMark(player, "jinzhaoran-PlayClear");
 		if (!player->isKongcheng())
-			room->showAllCards(player);
+			room->showAllCards(player, nullptr, objectName());
 		return false;
 	}
 };
@@ -2281,7 +2281,7 @@ void JinYanxiCard::onEffect(CardEffectStruct &effect) const
 	room->returnToTopDrawPile(list);
 	if (new_list.isEmpty()) return;
 
-	room->fillAG(new_list, effect.from);
+	room->fillAG(new_list, effect.from, QList<int>(), effect.from, "jinyanxi");
 	int id = room->askForAG(effect.from, new_list, false, "jinyanxi");
 	room->clearAG(effect.from);
 
@@ -3758,7 +3758,7 @@ public:
 			player->peiyin(this);
 			QList<int> wanyi = player->getPile(objectName());
 			if (wanyi.isEmpty()) return false;
-			room->fillAG(wanyi, t);
+			room->fillAG(wanyi, t, QList<int>(), t, objectName());
 			int id = room->askForAG(t, wanyi, false, objectName(), "@jinwanyi-get");
 			room->clearAG(t);
 

@@ -631,7 +631,7 @@ public:
                     QList<int> ids = yuji->getPile("sorcery");
                     int id = -1;
                     if (ids.length() > 1) {
-                        room->fillAG(ids, yuji);
+                        room->fillAG(ids, yuji, QList<int>(), yuji, objectName());
                         id = room->askForAG(yuji, ids, false, objectName());
                         room->clearAG(yuji);
                     } else {

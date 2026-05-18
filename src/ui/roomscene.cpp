@@ -4302,12 +4302,16 @@ void RoomScene::fillCards(const QList<int>&card_ids,const QList<int>&disabled_id
 {
 	bringToFront(card_container);
 	card_container->fillCards(card_ids,disabled_ids);
-	// 带发起者信息时,在五谷框顶部显示主标题「X 使用的五谷丰登」。
+	// 带发起者信息时,在 AG 框顶部显示主标题。
 	QString title;
 	if(!source.isEmpty()){
 		QString who = ClientInstance->getPlayerName(source);
 		QString what = Sanguosha->translate(reason);
-		title = tr("%1's %2").arg(who).arg(what);
+		// reason 是技能名(如固政)→「X 发动了 Y」;是卡名(如五谷丰登)→「X 使用的 Y」。
+		if(Sanguosha->getSkill(reason))
+			title = tr("%1 invokes %2").arg(who).arg(what);
+		else
+			title = tr("%1's %2").arg(who).arg(what);
 	}
 	card_container->setMainTitle(title);
 	card_container->show();

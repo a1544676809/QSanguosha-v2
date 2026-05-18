@@ -443,7 +443,7 @@ public:
                         ids << id;
                 }
                 while (ids.length()>0&&player->isAlive()) {
-                    room->fillAG(ids, player);
+                    room->fillAG(ids, player, QList<int>(), player, objectName());
                     int card_id = room->askForAG(player, ids, true, objectName());
                     room->clearAG(player);
                     if (card_id < 0) break;

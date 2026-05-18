@@ -4105,7 +4105,7 @@ public:
 			if (!player->askForSkillInvoke(this, QVariant::fromValue(damage))) continue;
 			room->broadcastSkillInvoke(objectName());
 			QList<int> card_ids = room->getNCards(4);
-			room->fillAG(card_ids);
+			room->fillAG(card_ids, nullptr, QList<int>(), player, objectName());
 			QList<int> to_get, to_throw;
 			while (!card_ids.isEmpty()) {
 				int sum = 0;
@@ -4448,7 +4448,7 @@ public:
 			if (move.from->isAlive()&&ids.length()>1&&player->askForSkillInvoke(this,(ServerPlayer*)move.from)) {
 				player->peiyin(this);
 				player->addMark("olguzheng-"+QString::number(move.from->getPhase())+"Clear");
-				room->fillAG(ids,player);
+				room->fillAG(ids, player, QList<int>(), player, objectName());
 				i = room->askForAG(player, ids, false, objectName());
 				room->takeAG(player, i, false ,QList<ServerPlayer *>()<<player);
 				room->obtainCard((ServerPlayer *)move.from,i);
@@ -5744,7 +5744,7 @@ void OLJiaozhaoCard::use(Room *room, ServerPlayer *player, QList<ServerPlayer *>
 	}
 	if(ids.isEmpty()) return;
 	if(x<2) room->setCardTip(getEffectiveId(),"oljiaozhao-Clear");
-	room->fillAG(ids,player);
+	room->fillAG(ids, player, QList<int>(), player, "oljiaozhao");
 	int id = room->askForAG(player,ids,true,"oljiaozhao","oljiaozhao0");
 	room->clearAG(player);
 	if(id<0) id = ids.first();
