@@ -3,6 +3,7 @@
 //#include "card.h"
 #include "engine.h"
 #include "package.h"
+#include "crashhandler.h"
 
 Settings Config;
 
@@ -287,5 +288,64 @@ void Settings::init()
 		exp_skill_map.insert(basara_ban.first(), basara_ban.last().toInt());
     }
     BossExpSkills = exp_skill_map;
+
+    stashGameConfigForCrash();
+}
+
+QByteArray buildGameConfigSummary()
+{
+    auto onOff = [](bool b) { return b ? "开" : "关"; };
+
+    QStringList lines;
+
+    // 游戏模式:中文翻译 +(原始 code),便于核对
+    QString modeCn = Sanguosha->translate(Config.GameMode);
+    if (modeCn.isEmpty() || modeCn == Config.GameMode)
+        lines << QString("游戏模式: %1").arg(Config.GameMode);
+    else
+        lines << QString("游戏模式: %1(%2)").arg(modeCn, Config.GameMode);
+
+    lines << QString("双将模式: %1  暗将模式: %2  国战模式: %3  同将模式: %4")
+        .arg(onOff(Config.Enable2ndGeneral),
+             onOff(Config.EnableBasara),
+             onOff(Config.EnableHegemony),
+             onOff(Config.EnableSame));
+
+    lines << QString("AI 出牌延迟: %1 ms").arg(Config.OriginAIDelay);
+    lines << QString("阵亡后 AI 延迟覆写: %1(%2 ms)")
+        .arg(onOff(Config.AlterAIDelayAD)).arg(Config.AIDelayAD);
+    lines << QString("操作不限时: %1  操作超时: %2 秒")
+        .arg(onOff(Config.OperationNoLimit)).arg(Config.OperationTimeout);
+
+    // 启用扩展包 —— 中文翻译版,翻译缺失退回 objectName
+    QStringList pkgs;
+    foreach (const QString &name, Config.EnabledPackages) {
+        QString cn = Sanguosha->translate(name);
+        if (cn.isEmpty() || cn == name)
+            pkgs << name;            // 翻译缺失:用原名
+        else
+            pkgs << cn;
+    }
+    lines << QString("启用扩展包(%1):").arg(pkgs.size());
+
+    // 软换行:大约 80 列一行,行首两空格缩进
+    QString cur = "  ";
+    foreach (const QString &p, pkgs) {
+        if (cur.length() > 2 && cur.length() + p.length() + 2 > 80) {
+            lines << cur;
+            cur = "  ";
+        }
+        if (cur.length() > 2) cur += ", ";
+        cur += p;
+    }
+    if (cur.length() > 2) lines << cur;
+
+    return lines.join("\r\n").toUtf8();
+}
+
+void stashGameConfigForCrash()
+{
+    QByteArray ba = buildGameConfigSummary();
+    CrashHandler::setGameConfig(ba.constData());
 }
 

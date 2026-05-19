@@ -50,6 +50,19 @@ void setLuaState(void *L);
 // screenName 为屏幕设备名(如 \\.\DISPLAY1),可为 nullptr。内部只存格式化结果。
 void setWindowState(int x, int y, int w, int h, const wchar_t *screenName);
 
+// 由 Qt 侧在「Qt 状态正常」时刻调用(Settings::init() 末尾、ServerDialog
+// 确定 OK 末尾),把已格式化好的 UTF-8 配置摘要塞进固定缓冲区(16 KB)。
+// 崩溃/卡死写摘要时原样吐出 —— 崩溃上下文里只用 Win32 API,不再触碰
+// Engine/Config 避免二次崩溃。utf8 为 nullptr 或空串时清除暂存。
+void setGameConfig(const char *utf8);
+
+// 玩家从「帮助」菜单手动触发卡死上报。生成与崩溃同款的全线程 minidump
+// + 摘要 + config.ini,拉起 crashreporter.exe。与 handleCrash 区别:进
+// 程不退出(卡死处理完毕,玩家自行关窗口),不锁全局 g_handling(后续
+// 真崩溃仍要能正常上报),用本地 once 防本函数重入。可被反复点击,每
+// 次都生成新一份报告。
+void reportHang();
+
 // 触发一次指定类型的崩溃,仅供 -crashtest 验证使用。
 // type: "av"=访问违例 "abort"=abort() "throw"=未捕获异常
 void selfTest(const char *type);

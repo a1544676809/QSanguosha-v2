@@ -73,6 +73,10 @@ char g_version[64] = "unknown";
 char g_windowState[256] = {0};
 int  g_gamePhase = 0; // 见 CrashHandler::GamePhase
 
+// Qt 侧暂存的游戏配置摘要(UTF-8)。16 KB 够装 100+ 个包名的中文翻译。
+// UI 线程写、崩溃读,无锁:撕裂至多得到旧值,与同组诊断信息一致。
+char g_gameConfig[16384] = {0};
+
 // 本局信息:开局时刻(tick)、总人数、已进行轮数。
 // 开局由 setGamePhase / setGameStats 登记,切回大厅时清零。
 // 写线程(对局逻辑线程 / UI 线程)与崩溃读线程无锁,撕裂至多得到一个旧值,可接受。
@@ -620,6 +624,14 @@ void setWindowState(int x, int y, int w, int h, const wchar_t *screenName)
               w, h, x, y, name8[0] ? "  屏幕: " : "", name8);
 }
 
+void setGameConfig(const char *utf8)
+{
+    if (utf8 && utf8[0])
+        lstrcpynA(g_gameConfig, utf8, sizeof(g_gameConfig));
+    else
+        g_gameConfig[0] = 0;
+}
+
 void selfTest(const char *type)
 {
     if (lstrcmpA(type, "av") == 0) {
@@ -645,6 +657,8 @@ void setGamePhase(GamePhase) {}
 void setGameStats(int, int) {}
 void setLuaState(void *) {}
 void setWindowState(int, int, int, int, const wchar_t *) {}
+void setGameConfig(const char *) {}
+void reportHang() {}
 void selfTest(const char *) {}
 }
 

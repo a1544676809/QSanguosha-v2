@@ -108,4 +108,11 @@ private:
 
 extern Settings Config;
 
+// 把当前 Config 状态格式化成 UTF-8 配置摘要,供 CrashHandler::setGameConfig
+// 暂存。包含游戏模式、双将/暗将/国战/同将开关、AI 延迟、操作不限时、
+// 启用扩展包翻译版列表。Settings::init() 末尾、ServerDialog::config()
+// 确定后各调一次 stashGameConfigForCrash(),使崩溃/卡死上报始终带最新配置。
+QByteArray buildGameConfigSummary();
+void stashGameConfigForCrash();
+
 #endif
