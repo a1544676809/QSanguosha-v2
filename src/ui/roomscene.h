@@ -434,6 +434,9 @@ private:
 
     QRectF _m_infoPlane;
     double m_infoColScale; // 右侧信息栏的封顶缩放系数(见 adjustItems)
+    double m_sceneScale;   // 场景缩放比(1/它 = fitInView 放大倍率);右侧文本控件按它过采样渲染
+    QFont m_logBoxBaseFont, m_chatBoxBaseFont, m_chatEditBaseFont; // 三个文本控件的基准字体
+    QString m_scrollBarQssRaw; // qss/scroll.qss 原文,按 colVisMag 缩放 px 后套用到滚动条
 
     bool _m_bgEnabled;
     QString _m_bgMusicPath;

@@ -40,6 +40,7 @@
 #include <QTextDocument>
 #include <QFontMetrics>
 #include <QFontInfo>
+#include <QRegularExpression>
 
 using namespace QSanProtocol;
 
@@ -52,6 +53,36 @@ void RoomScene::resetPiles()
 }
 
 #include "qsanbutton.h"
+
+// 把基准字体按倍率缩放。嵌入式文本控件改为按屏幕分辨率渲染后,控件逻辑尺寸
+// 变大,字号须同步放大,屏幕上文字视觉大小才不变。pointSizeF 优先,否则 pixelSize。
+static QFont scaledFontByMag(const QFont &base, double mag)
+{
+	QFont f = base;
+	if (f.pointSizeF() > 0)
+		f.setPointSizeF(f.pointSizeF() * mag);
+	else if (f.pixelSize() > 0)
+		f.setPixelSize(qMax(1, qRound(f.pixelSize() * mag)));
+	return f;
+}
+
+// 把 qss 文本里所有 "<整数>px" 的数值按倍率缩放。文本控件改为按屏幕分辨率
+// 渲染后,滚动条若仍用固定 px 会显得偏细,等比放大后视觉宽度才与原先一致。
+static QString scaleScrollBarQss(const QString &qss, double mag)
+{
+	QRegularExpression re("(\\d+)px");
+	QString result;
+	int last = 0;
+	QRegularExpressionMatchIterator it = re.globalMatch(qss);
+	while (it.hasNext()) {
+		QRegularExpressionMatch m = it.next();
+		result += qss.mid(last, m.capturedStart() - last);
+		result += QString::number(qMax(1, qRound(m.captured(1).toInt() * mag))) + "px";
+		last = m.capturedEnd();
+	}
+	result += qss.mid(last);
+	return result;
+}
 
 
 RoomScene::RoomScene(QMainWindow*main_window)
@@ -249,6 +280,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	// chat box
 	chat_box = new QTextEdit;
+	m_chatBoxBaseFont = chat_box->font();
 	chat_box->setObjectName("chat_box");
 	chat_box_widget = addWidget(chat_box);
 	chat_box_widget->setObjectName("chat_box_widget");
@@ -267,6 +299,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	// chat edit
 	chat_edit = new QLineEdit;
+	m_chatEditBaseFont = chat_edit->font();
 	chat_edit->setObjectName("chat_edit");
 	chat_edit->setMaxLength(500);
 	chat_edit_widget = addWidget(chat_edit);
@@ -286,6 +319,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	// log box
 	log_box = new ClientLogBox;
+	m_logBoxBaseFont = log_box->font();
 	log_box->setObjectName("log_box");
 	log_box->setTextColor(Config.TextEditColor);
 
@@ -341,6 +375,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	addItem(prompt_box);
 
 	m_infoColScale = 1.0;
+	m_sceneScale = 1.0;
 
 	m_tableBg = new QGraphicsPixmapItem;
 	m_tableBg->setZValue(-1);
@@ -987,7 +1022,13 @@ void RoomScene::adjustItems()
 	// 放大尺寸后再 setScale(colK) 缩回,占位不变,而内容放大倍率被压到 1.5x。
 	const double colMag = 1.0/sceneScale;
 	const double colK = colMag>1.5 ? 1.5/colMag : 1.0;
-	m_infoColScale = colK; // 供 setChatBoxVisible 等处复用同一封顶系数
+	m_infoColScale = colK; // 供 adjustPileInfoWidth 等处复用同一封顶系数
+	m_sceneScale = sceneScale;
+	// 右侧三个文本控件改为按屏幕真实分辨率渲染:proxy setScale 用 sceneScale、
+	// 控件 resize 除以 sceneScale,使控件逻辑像素与屏幕像素 1:1,文字直接在
+	// 最终尺寸光栅化、不再被位图放大出锯齿;字号按 colVisMag(= 原视觉放大
+	// 倍率,= min(colMag,1.5))放大,屏幕上文字视觉大小保持不变。详见设计稿。
+	const double colVisMag = colK * colMag;
 
 	// 经 getPixmapFromFileName 加载,自动取 state@2x.png 并打上 devicePixelRatio。
 	static const QPixmap rolesBoxOrig = G_ROOM_SKIN.getPixmapFromFileName("image/system/state.png");
@@ -1002,15 +1043,32 @@ void RoomScene::adjustItems()
 	const qreal chatWidgetW = chat_widget->boundingRect().width();
 	const qreal chatWidgetH = chat_widget->boundingRect().height();
 
-	log_box_widget->setScale(colK);
+	log_box_widget->setScale(sceneScale);
 	log_box_widget->setPos(_m_infoPlane.topLeft());
-	log_box->resize(_m_infoPlane.width()/colK,_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage/colK);
-	chat_box_widget->setScale(colK);
+	log_box->resize(_m_infoPlane.width()/sceneScale,_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage/sceneScale);
+	log_box->setFont(scaledFontByMag(m_logBoxBaseFont, colVisMag));
+	chat_box_widget->setScale(sceneScale);
 	chat_box_widget->setPos(_m_infoPlane.left(),_m_infoPlane.bottom()-_m_infoPlane.height()*_m_roomLayout->m_chatBoxHeightPercentage);
-	chat_box->resize(_m_infoPlane.width()/colK,(_m_infoPlane.bottom()-chat_box_widget->y())/colK);
-	chat_edit_widget->setScale(colK);
+	chat_box->resize(_m_infoPlane.width()/sceneScale,(_m_infoPlane.bottom()-chat_box_widget->y())/sceneScale);
+	chat_box->setFont(scaledFontByMag(m_chatBoxBaseFont, colVisMag));
+	chat_edit_widget->setScale(sceneScale);
 	chat_edit_widget->setPos(_m_infoPlane.left(),_m_infoPlane.bottom());
-	chat_edit->resize((_m_infoPlane.width()-chatWidgetW*colK)/colK,_m_roomLayout->m_chatTextBoxHeight/colK);
+	chat_edit->resize((_m_infoPlane.width()-chatWidgetW*colK)/sceneScale,_m_roomLayout->m_chatTextBoxHeight/sceneScale);
+	chat_edit->setFont(scaledFontByMag(m_chatEditBaseFont, colVisMag));
+	// 滚动条 qss 的 px 值随之按 colVisMag 放大,使日志/聊天框高分辨率渲染后
+	// 滚动条视觉宽度不致偏细。原文只读一次、缓存。
+	if (m_scrollBarQssRaw.isEmpty()) {
+		QFile scrollQssFile("qss/scroll.qss");
+		if (scrollQssFile.open(QIODevice::ReadOnly)) {
+			QTextStream stream(&scrollQssFile);
+			m_scrollBarQssRaw = stream.readAll();
+		}
+	}
+	if (!m_scrollBarQssRaw.isEmpty()) {
+		const QString scaledBarQss = scaleScrollBarQss(m_scrollBarQssRaw, colVisMag);
+		log_box->verticalScrollBar()->setStyleSheet(scaledBarQss);
+		chat_box->verticalScrollBar()->setStyleSheet(scaledBarQss);
+	}
 	chat_widget->setScale(colK);
 	chat_widget->setPos(_m_infoPlane.right()-chatWidgetW*colK,
 		chat_edit_widget->y()+(_m_roomLayout->m_chatTextBoxHeight-chatWidgetH*colK)/2);
@@ -5514,9 +5572,9 @@ QRect RoomScene::getBubbleChatBoxShowArea(const QString&who) const
 
 void RoomScene::setChatBoxVisible(bool show)
 {
-	// log_box 挂在 setScale(m_infoColScale) 的 proxy 下,resize 尺寸需同步
-	// 除以该系数,实际占位才不变(见 adjustItems 右侧信息栏封顶)。
-	const double k = m_infoColScale;
+	// log_box 挂在 setScale(m_sceneScale) 的 proxy 下,resize 尺寸需同步
+	// 除以该系数,实际占位才不变(见 adjustItems 右侧三控件按屏幕分辨率渲染)。
+	const double k = m_sceneScale;
 	if(show){
 		chat_box_widget->show();
 		chat_edit->show();
