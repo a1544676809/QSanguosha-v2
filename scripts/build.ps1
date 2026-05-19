@@ -264,6 +264,12 @@ function Invoke-StripSymbols {
     & (Join-Path $MingwBin 'strip.exe') --strip-all $Exe
     if ($LASTEXITCODE -ne 0) { throw "strip 失败" }
 
+    # 把剥符号后的 exe 一并打进符号包 —— crash-stackwalk 离线走栈要对应那次构建的
+    # QSanguosha.exe 读 .pdata/.xdata(x64 栈展开信息)。strip --strip-all 只剥符号
+    # 表与 DWARF,不剥 .pdata/.xdata(运行期必需的已分配段),故这个约 20MB 的剥符号
+    # exe 仍可用。.debug 文件被 objcopy 剥成空壳、不含这两段,所以得另带 exe。
+    Compress-Archive -Path $Exe -Update -DestinationPath $zipFile -CompressionLevel Optimal
+
     Set-Content -LiteralPath $marker -Value ((Get-Item $Exe).LastWriteTimeUtc.Ticks)
     $info = Get-Item $Exe
     Write-Host ("符号已剥离 → symbols\QSanguosha-$BuildId.debug.zip;exe 瘦身到 {0:N0} 字节" -f $info.Length) -ForegroundColor Green
