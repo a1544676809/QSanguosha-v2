@@ -32,16 +32,17 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->noIndicatorCheckBox->setChecked(Config.value("NoIndicator").toBool());
     ui->noEquipAnimCheckBox->setChecked(Config.value("NoEquipAnim").toBool());
 
-    // 整体界面缩放:1x = 不做高分屏放大(等同适配前的原始大小),2x = 放大
-    // 铺满窗口(当前默认),中间三档按放大倍率线性插值。改动即时生效。
-    ui->uiScaleComboBox->addItem(QStringLiteral("1x"));
-    ui->uiScaleComboBox->addItem(QStringLiteral("1.25x"));
-    ui->uiScaleComboBox->addItem(QStringLiteral("1.5x"));
-    ui->uiScaleComboBox->addItem(QStringLiteral("1.75x"));
-    ui->uiScaleComboBox->addItem(QStringLiteral("2x"));
+    // 整体界面缩放:1.00x = 不做高分屏放大(等同适配前的原始大小),2.00x = 放大
+    // 铺满窗口。1.00x~2.00x 滑动条,步进 0.05,默认 1.5x。改动即时生效。
+    // 底层 slider 范围 20~40(每格 = 0.05),让鼠标拖动/键盘/点 track 都按 0.05 吸附。
+    connect(ui->uiScaleSlider, &QSlider::valueChanged, this, [this](int v) {
+        ui->uiScaleValueLabel->setText(QString::asprintf("%.2fx", v / 20.0));
+    });
     {
-        double uiScale = qBound(1.0, Config.value("UIScale", 2.0).toDouble(), 2.0);
-        ui->uiScaleComboBox->setCurrentIndex(qBound(0, (int)qRound((uiScale - 1.0) / 0.25), 4));
+        double uiScale = qBound(1.0, Config.value("UIScale", 1.5).toDouble(), 2.0);
+        const int sliderVal = qBound(20, (int)qRound(uiScale * 20), 40);
+        ui->uiScaleSlider->setValue(sliderVal);
+        ui->uiScaleValueLabel->setText(QString::asprintf("%.2fx", sliderVal / 20.0));
     }
 
     ui->bgmVolumeSlider->setValue(Config.BGMVolume*100);
@@ -159,7 +160,7 @@ void ConfigDialog::saveConfig()
     Config.setValue("UseFullSkin", ui->fullSkinCheckBox->isChecked());
     Config.setValue("NoIndicator", ui->noIndicatorCheckBox->isChecked());
     Config.setValue("NoEquipAnim", ui->noEquipAnimCheckBox->isChecked());
-    Config.setValue("UIScale", 1.0 + ui->uiScaleComboBox->currentIndex() * 0.25);
+    Config.setValue("UIScale", ui->uiScaleSlider->value() / 20.0);
 
     Config.NeverNullifyMyTrick = ui->neverNullifyMyTrickCheckBox->isChecked();
     Config.setValue("NeverNullifyMyTrick", Config.NeverNullifyMyTrick);

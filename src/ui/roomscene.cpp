@@ -984,9 +984,9 @@ void RoomScene::adjustItems()
 			scale = qMax(sMin,qMin(1.0,sMax));
 		}
 		// 整体 UI 缩放档位(设置→界面缩放):1x = 不放大(场景=窗口,等同
-		// 高分屏适配前的原始大小),2x = 适配满放大铺满窗口(默认),1~2 之间
-		// 按放大倍率线性插值。仅在确有放大空间(scale<1)时生效。
-		double uiScale = qBound(1.0,Config.value("UIScale",2.0).toDouble(),2.0);
+		// 高分屏适配前的原始大小),2x = 适配满放大铺满窗口,1~2 之间按放大倍率
+		// 线性插值。默认 1.5x。仅在确有放大空间(scale<1)时生效。
+		double uiScale = qBound(1.0,Config.value("UIScale",1.5).toDouble(),2.0);
 		if(uiScale<2.0&&scale<1.0){
 			double magFull = 1.0/scale;
 			double mag = 1.0+(uiScale-1.0)*(magFull-1.0);
