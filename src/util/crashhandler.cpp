@@ -412,12 +412,24 @@ void writeSummary(const wchar_t *prefix, const char *reason,
             WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
         }
     } else {
-        const char *na = "异常码: (无,abort/terminate 类崩溃)\r\n";
-        WriteFile(h, na, lstrlenA(na), &written, nullptr);
+        // 没有异常上下文 —— abort/terminate/SIGABRT 类,或玩家手动上报卡死。
+        // 把 reason 带上,既准确又免去再加分支。
+        char nabuf[256];
+        wsprintfA(nabuf, "异常: 无(%s)\r\n", reason);
+        WriteFile(h, nabuf, lstrlenA(nabuf), &written, nullptr);
     }
 
     WriteFile(h, "\r\n", 2, &written, nullptr);
     WriteFile(h, g_envInfo, lstrlenA(g_envInfo), &written, nullptr);
+
+    // 游戏配置摘要(Qt 侧由 stashGameConfigForCrash 预暂存,见 settings.cpp)。
+    // 不为空才写出标题,极早期崩溃 / 未初始化时段静默跳过、避免出现空标题。
+    if (g_gameConfig[0]) {
+        const char *hdr = "\r\n==== 游戏配置 ====\r\n";
+        WriteFile(h, hdr, lstrlenA(hdr), &written, nullptr);
+        WriteFile(h, g_gameConfig, lstrlenA(g_gameConfig), &written, nullptr);
+        WriteFile(h, "\r\n", 2, &written, nullptr);
+    }
     CloseHandle(h);
 }
 
