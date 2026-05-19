@@ -120,6 +120,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
     const wchar_t *recordPath = argv[3]; // 可能为空串
     // argv[4](若有)为 build id —— 已写进摘要 txt,崩溃报告只打包必要文件、
     // 不再单独搬运符号,故此处不用。
+    const wchar_t *configPath = (argc > 5) ? argv[5] : L""; // config.ini 副本路径,可能为空 / 不存在
 
     // 先判崩溃 vs 卡死 —— 后面会 DeleteFileW(txtPath),必须在删之前读。
     bool hang = isHangReport(txtPath);
@@ -141,8 +142,10 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
         addFile(&zip, txtPath, baseName(txtPath), MZ_BEST_COMPRESSION);
         if (recordPath[0])
             addFile(&zip, recordPath, L"record.txt", MZ_BEST_COMPRESSION);
+        if (configPath[0])
+            addFile(&zip, configPath, L"config.ini", MZ_BEST_COMPRESSION);
 
-        // 崩溃报告只打包必要文件:dmp + 摘要 txt(+ 录像)。符号不进崩溃包 ——
+        // 崩溃报告只打包必要文件:dmp + 摘要 txt(+ 录像 + config)。符号不进崩溃包 ——
         // 它随游戏发行包放在玩家 dmp\ 目录,这里只附一份 readme 说明取用方式。
         mz_zip_writer_add_mem(&zip, "crash-report-readme.txt",
                               kReadme, lstrlenA(kReadme), MZ_BEST_COMPRESSION);
@@ -164,6 +167,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
     DeleteFileW(dmpPath);
     DeleteFileW(txtPath);
     if (recordPath[0]) DeleteFileW(recordPath);
+    if (configPath[0]) DeleteFileW(configPath);
 
     // TaskDialog 告知用户
     wchar_t content[1024];
