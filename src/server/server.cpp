@@ -1501,6 +1501,10 @@ int ServerDialog::config()
 	// 析构不跑,本次所有设置(含扩展包勾选)就丢了。这里强制立即落盘。
 	Config.sync();
 
+	// 玩家刚改完模式/选包/AI 延迟等,把崩溃摘要里的「游戏配置」节
+	// 同步刷新一遍(见 settings.cpp 的 buildGameConfigSummary)。
+	stashGameConfigForCrash();
+
 	return accept_type;
 }
 
