@@ -433,18 +433,31 @@ void writeSummary(const wchar_t *prefix, const char *reason,
     CloseHandle(h);
 }
 
-// 启动 crashreporter.exe,传 dump/txt/录像路径与 buildid。
+// 把当前工作目录的 config.ini 复制到 dmp\<prefix>-config.ini,供 crashreporter
+// 一并打进 zip。失败静默(老用户首次启动 config.ini 可能尚未生成;占用、
+// 权限失败也不影响主流程)。crashhandler 始终在工作目录 = 部署目录运行
+// (见 build.ps1 的 Push-Location),config.ini 即 Settings 实际读写的那份。
+void copyConfigIni(const wchar_t *prefix)
+{
+    wchar_t dst[MAX_PATH];
+    wsprintfW(dst, L"%s-config.ini", prefix);
+    CopyFileW(L"config.ini", dst, FALSE);
+}
+
+// 启动 crashreporter.exe,传 dump/txt/录像路径与 buildid + config.ini 副本。
 void launchReporter(const wchar_t *prefix)
 {
-    wchar_t dmp[MAX_PATH], txt[MAX_PATH];
+    wchar_t dmp[MAX_PATH], txt[MAX_PATH], cfg[MAX_PATH];
     wsprintfW(dmp, L"%s.dmp", prefix);
     wsprintfW(txt, L"%s.txt", prefix);
+    wsprintfW(cfg, L"%s-config.ini", prefix);
 
-    // 命令行:crashreporter.exe "<dmp>" "<txt>" "<record>" "<buildid>"
-    wchar_t cmd[2048];
+    // 命令行:crashreporter.exe "<dmp>" "<txt>" "<record>" "<buildid>" "<config.ini>"
+    // 第 5 个参数:config.ini 副本路径;不存在(copyConfigIni 失败)reporter 跳过。
+    wchar_t cmd[2560];
     wsprintfW(cmd,
-        L"crashreporter.exe \"%s\" \"%s\" \"%s\" \"%S\"",
-        dmp, txt, g_liveRecord, QSG_BUILD_ID);
+        L"crashreporter.exe \"%s\" \"%s\" \"%s\" \"%S\" \"%s\"",
+        dmp, txt, g_liveRecord, QSG_BUILD_ID, cfg);
 
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
@@ -536,6 +549,7 @@ void handleCrash(const char *reason, EXCEPTION_POINTERS *pointers)
 
     writeMiniDump(prefix, pointers);
     writeSummary(prefix, reason, pointers);
+    copyConfigIni(prefix);
     launchReporter(prefix);
 
     // Lua 调用栈最后追加 —— 回查 Lua 调试信息有极小的二次崩溃风险(崩溃可能
