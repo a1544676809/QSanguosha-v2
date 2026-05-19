@@ -186,6 +186,7 @@ public:
     QList<const Card *> getEquips(int index = -1) const;
     QList<int> getEquipsId() const;
     const EquipCard *getEquip(int index) const;
+    QList<const EquipCard *> getEquipCards() const;
 
     bool viewAsEquip(const QString &equip_name) const;
     bool hasWeapon(const QString &weapon_name, bool need_area = true) const;
@@ -339,7 +340,7 @@ private:
 
     Phase phase;
     QList<int> equip_area;
-    QList<const EquipCard *> equips;
+    QList<const Card *> equips;
     //WrappedCard *weapon, *armor, *defensive_horse, *offensive_horse, *treasure;
     bool face_up;
     bool chained;
