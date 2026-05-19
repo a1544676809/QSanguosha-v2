@@ -231,7 +231,8 @@ protected:
     // we can not draw bg directly _m_rightFrame because then it will always be
     // under avatar (since it's avatar's parent).
     //QGraphicsPixmapItem *_m_rightFrameBg;
-    QGraphicsPixmapItem *button_widget;
+    QGraphicsPixmapItem *button_widget;   // 仅承载 确定/取消/结束/托管 按钮,自身不画背景
+    QGraphicsPixmapItem *_m_buttonSetBg;  // 按钮组的平底盘背景图,单独一层、压在低 z
 
     CardItem *selected;
     QList<CardItem *> m_handCards;

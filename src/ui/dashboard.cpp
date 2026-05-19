@@ -96,8 +96,8 @@ void Dashboard::_createLeft()
 
 int Dashboard::getButtonWidgetWidth() const
 {
-    Q_ASSERT(button_widget);
-    return button_widget->boundingRect().width();
+    Q_ASSERT(_m_buttonSetBg);
+    return _m_buttonSetBg->boundingRect().width();
 }
 
 void Dashboard::_createMiddle()
@@ -106,7 +106,21 @@ void Dashboard::_createMiddle()
     _m_middleFrame->setTransformationMode(Qt::SmoothTransformation);
 
     _m_middleFrame->setZValue(-1); // nobody should be under me.
-    button_widget->setParentItem(_m_middleFrame);
+
+    // 底部那排按钮拆成「背景」与「按钮本体」两层,各归各位:
+    //  - _m_buttonSetBg(平底盘背景图)留在 _m_middleFrame 下、低 z —— 跟原来
+    //    一样压在身份/势力图标等之下,不会盖住它们。
+    //  - button_widget(自身不再画背景,只剩 确定/取消/结束/托管 四个按钮)提为
+    //    Dashboard 直属子项、z=21,浮在「托管」半透明遮罩(trusting_item/text,
+    //    z=19/20)之上 —— 托管时「取消托管」点得到;且不在 _m_groupMain 之下,
+    //    阵亡灰色滤镜(见 killPlayer)也不会把这几个按钮一起染灰。
+    _m_buttonSetBg = new QGraphicsPixmapItem(_m_middleFrame);
+    _m_buttonSetBg->setTransformationMode(Qt::SmoothTransformation);
+    _m_buttonSetBg->setPixmap(button_widget->pixmap());
+    button_widget->setPixmap(QPixmap());
+    button_widget->setFlag(ItemHasNoContents);
+    button_widget->setParentItem(this);
+    button_widget->setZValue(21);
 
     trusting_item = new QGraphicsPathItem(this);
     trusting_text = new QGraphicsSimpleTextItem(tr("Trusting ..."), this);
@@ -133,7 +147,8 @@ void Dashboard::_adjustComponentZValues(bool killed)
     _layUnder(_m_rightFrame);
     _layUnder(_m_leftFrame);
     _layUnder(_m_middleFrame);
-    _layBetween(button_widget, _m_middleFrame, _m_roleComboBox);
+    // button_widget 不再随 _m_middleFrame 排序 —— 它在 _createMiddle 里已固定为
+    // Dashboard 直属子项、z=21,需稳定浮在托管遮罩之上,不能被这里重排下去。
     //_layBetween(_m_rightFrameBg, _m_faceTurnedIcon, _m_equipRegions[4]);
 }
 
@@ -144,7 +159,7 @@ int Dashboard::width()
 
 void Dashboard::repaintAll(bool all)
 {
-    button_widget->setPixmap(scaledKeepingDpr(
+    _m_buttonSetBg->setPixmap(scaledKeepingDpr(
         G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG),
         G_DASHBOARD_LAYOUT.m_buttonSetSize));
     RoomSceneInstance->redrawDashboardButtons();
@@ -192,8 +207,12 @@ void Dashboard::_updateFrames()
                           (rect2.height() - Config.BigFont.pixelSize()) / 2);
 
     Q_ASSERT(button_widget);
-    button_widget->setX(rect.width() - getButtonWidgetWidth());
-    button_widget->setY(1);
+    // 背景与按钮本体分属两个坐标系,但要贴在同一处屏幕位置:
+    //  - _m_buttonSetBg 是 _m_middleFrame 的子项,坐标相对 middleFrame;
+    //  - button_widget 现为 Dashboard 直属子项,X 要补上 middleFrame 的偏移 rect.x()。
+    const qreal btnWidth = getButtonWidgetWidth();
+    _m_buttonSetBg->setPos(rect.width() - btnWidth, 1);
+    button_widget->setPos(rect.x() + rect.width() - btnWidth, rect.y() + 1);
 
     /*QRectF btnWidgetRect = button_widget->mapRectToItem(this, button_widget->boundingRect());
     m_btnNoNullification->setPos(btnWidgetRect.left() - m_btnNoNullification->boundingRect().width(),
@@ -285,7 +304,10 @@ void Dashboard::killPlayer()
     QGraphicsColorizeEffect *effect = new QGraphicsColorizeEffect();
     effect->setColor(_m_layout->m_deathEffectColor);
     effect->setStrength(1.0);
-    setGraphicsEffect(effect);
+    // 灰色滤镜只染主视觉层 _m_groupMain,不染整块 Dashboard —— 否则会连带把
+    // 底部按钮(button_widget)一起染灰,导致阵亡询问「是否立即结束」时确定/
+    // 取消按钮变灰看不清。button_widget 已不在 _m_groupMain 之下(见 _createMiddle)。
+    _m_groupMain->setGraphicsEffect(effect);
     refresh(true);
 	_m_deathIcon->show();
     if (ServerInfo.GameMode == "04_1v3" && !m_player->isLord()) {
@@ -297,7 +319,7 @@ void Dashboard::killPlayer()
 void Dashboard::revivePlayer()
 {
     _m_votesGot = 0;
-    setGraphicsEffect(nullptr);
+    _m_groupMain->setGraphicsEffect(nullptr);
 	_m_roleComboBox->setEnabled(true);
     Q_ASSERT(_m_deathIcon);
     _m_deathIcon->hide();
