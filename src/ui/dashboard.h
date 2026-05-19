@@ -176,6 +176,10 @@ protected:
     {
         return _m_rightFrame;
     }
+    inline virtual QGraphicsItem *_getHandCardNumParent()
+    {
+        return _m_handCardNumLayer;
+    }
     inline virtual QGraphicsItem *_getMarkParent()
     {
         return _m_floatingArea;
@@ -228,6 +232,8 @@ protected:
     QSanButton *m_btnShefu;
     QSanButton *m_btnRenPile;
     QGraphicsPixmapItem *_m_leftFrame, *_m_middleFrame, *_m_rightFrame;
+    // 手牌数徽标专用层:Dashboard 直属子项、z 高于手牌,使手牌再多也盖不住徽标
+    QGraphicsPixmapItem *_m_handCardNumLayer;
     // we can not draw bg directly _m_rightFrame because then it will always be
     // under avatar (since it's avatar's parent).
     //QGraphicsPixmapItem *_m_rightFrameBg;

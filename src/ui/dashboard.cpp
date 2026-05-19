@@ -189,6 +189,16 @@ void Dashboard::_createRight()
 
     _m_rightFrame->setZValue(-1); // nobody should be under me.
     _m_skillDock = new QSanInvokeSkillDock(_m_rightFrame);
+
+    // 手牌数徽标(背景 + 数字)单独挂这一层。它原本是 _m_rightFrame 的子项,
+    // 而 _m_rightFrame 整支都在 _m_groupMain(z=0)之下;手牌 CardItem 却是
+    // Dashboard 直属子项、z≈11 —— 子树内部 z 抬不过另一支,于是手牌一多铺到
+    // 徽标位置就盖住它。这一层提为 Dashboard 直属子项、z=15,稳压手牌之上
+    // (仍低于托管遮罩 z=19 与按钮 z=21)。位置在 _updateFrames() 里跟随
+    // _m_rightFrame 同步,徽标自身仍用 m_handCardArea 相对定位、坐标系不变。
+    _m_handCardNumLayer = new QGraphicsPixmapItem(this);
+    _m_handCardNumLayer->setFlag(ItemHasNoContents);
+    _m_handCardNumLayer->setZValue(15);
 }
 
 void Dashboard::_updateFrames()
@@ -221,6 +231,10 @@ void Dashboard::_updateFrames()
     _paintRightFrame();
     _m_rightFrame->setX(_m_width - G_DASHBOARD_LAYOUT.m_rightWidth);
     _m_rightFrame->moveBy(0, m_middleFrameAndRightFrameHeightDiff);
+
+    // 手牌数徽标层贴在 _m_rightFrame 同一处(徽标以 m_handCardArea 相对此处定位)。
+    // _m_groupMain 恒在 (0,0),故 _m_rightFrame 的 pos 在 Dashboard 坐标系下同值。
+    _m_handCardNumLayer->setPos(_m_rightFrame->pos());
 
     QPainterPath kingdomColorMaskPath;
     QRectF kingdomColorMaskRect;
