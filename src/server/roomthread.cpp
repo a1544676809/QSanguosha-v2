@@ -8,6 +8,7 @@
 #include "settings.h"
 #include "standard.h"
 #include "exppattern.h"
+#include "crashhandler.h"
 
 #ifdef QSAN_UI_LIBRARY_AVAILABLE
 #pragma message WARN("UI elements detected in server side!!!")
@@ -533,6 +534,9 @@ void RoomThread::run()
 {
 	qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
 	Sanguosha->registerRoom(room);
+
+	// 登记本线程的 Lua 状态机:崩在对局逻辑线程时,崩溃报告顺带走出 Lua 调用栈
+	CrashHandler::setLuaState(room->getLuaState());
 
 	foreach(const TriggerSkill*triggerSkill, Sanguosha->getGlobalTriggerSkills())
 		addTriggerSkill(triggerSkill);

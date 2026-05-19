@@ -30,7 +30,21 @@ enum GamePhase {
 };
 
 // 由 UI 在游戏阶段变化时调用,登记当前阶段。
+// 进入对局/回放时内部顺带记下开局时刻(用于算本局时长);
+// 切回大厅(PhaseLobby)时把本局时长/人数/轮数一并清零。
 void setGamePhase(GamePhase phase);
+
+// 由 GameRule 在开局 / 每轮开始时调用,登记本局总人数与已进行轮数。
+// 崩溃摘要据此说明"几人局、崩在第几轮"。playerCount<=0 时不更新人数,
+// round<0 时不更新轮数(便于只更新其一)。回大厅时由 setGamePhase 清零。
+void setGameStats(int playerCount, int round);
+
+// 由 RoomThread 在 run() 开头调用,登记本对局逻辑线程的 Lua 状态机
+// (传 void* 避免把 lua_State 类型泄进这个被广泛 include 的头文件)。
+// 崩溃时若正好崩在该线程,会把 Lua 调用栈(.lua 文件名+行号)追加进
+// 崩溃摘要 —— 原生栈回溯只能到 Lua 解释器(luaV_execute)为止,Lua 自己
+// "执行到哪个 .lua 第几行"存在解释器的数据结构里、不在 C 调用栈上。
+void setLuaState(void *L);
 
 // 由主窗口在 resize/move 时调用,登记崩溃那一刻的窗口位置/大小/所在屏幕。
 // screenName 为屏幕设备名(如 \\.\DISPLAY1),可为 nullptr。内部只存格式化结果。

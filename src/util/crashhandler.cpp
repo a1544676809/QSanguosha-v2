@@ -24,6 +24,11 @@
 #include <exception>
 #include <new>
 
+// Lua C API:崩溃时只读地走出 Lua 调用栈(.lua 文件名 + 行号)。
+// QSanguosha 始终带 Lua 构建(QSanguosha.pro 里 CONFIG+=lua 默认开),
+// src/lua 在 INCLUDEPATH 上,故可直接 include。
+#include "lua.hpp"
+
 #ifndef RRF_RT_REG_SZ
 #define RRF_RT_REG_SZ 0x00000002
 #endif
@@ -67,6 +72,19 @@ char g_version[64] = "unknown";
 // 一行乱码,不影响 minidump。
 char g_windowState[256] = {0};
 int  g_gamePhase = 0; // 见 CrashHandler::GamePhase
+
+// 本局信息:开局时刻(tick)、总人数、已进行轮数。
+// 开局由 setGamePhase / setGameStats 登记,切回大厅时清零。
+// 写线程(对局逻辑线程 / UI 线程)与崩溃读线程无锁,撕裂至多得到一个旧值,可接受。
+ULONGLONG g_gameStartTick = 0;
+int g_playerCount = 0;
+int g_gameRound   = 0;
+
+// 对局逻辑线程的 Lua 状态机及其线程 ID,由 setLuaState 在 RoomThread::run() 登记。
+// 仅当崩溃线程 == g_luaThreadId 时才回查 Lua 调用栈 —— 那个线程已冻结、无并发,
+// 只读遍历 Lua 调用信息才安全;崩在别的线程时该状态机可能正被这个线程改写。
+void *g_luaState    = nullptr;
+DWORD g_luaThreadId = 0;
 
 void appendEnv(const char *fmt, ...)
 {
@@ -345,6 +363,19 @@ void writeSummary(const wchar_t *prefix, const char *reason,
         WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
     }
 
+    // 本局信息(开局时刻/人数/轮数,见 setGamePhase / setGameStats)。
+    // g_gameStartTick 非 0 即说明崩溃时正在对局/回放中。
+    if (g_gameStartTick != 0) {
+        unsigned gameSec = (unsigned)((tickCount64() - g_gameStartTick) / 1000);
+        if (g_playerCount > 0)
+            wsprintfA(buf, "本局时长: %u 秒\r\n本局人数: %d 人\r\n"
+                           "已进行轮数: 第 %d 轮\r\n",
+                      gameSec, g_playerCount, g_gameRound);
+        else // 回放等场景拿不到人数/轮数,只给时长
+            wsprintfA(buf, "本局时长: %u 秒\r\n", gameSec);
+        WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
+    }
+
     if (pointers && pointers->ExceptionRecord) {
         void *addr = pointers->ExceptionRecord->ExceptionAddress;
         wsprintfA(buf, "异常码: 0x%08X\r\n崩溃地址: 0x%p\r\n",
@@ -412,6 +443,66 @@ void launchReporter(const wchar_t *prefix)
     }
 }
 
+// 把崩溃线程当前的 Lua 调用栈(.lua 文件名 + 行号)写进已打开的摘要文件 h。
+// 为什么需要它:minidump / 原生栈回溯只能看到 C 调用栈,而所有 Lua 函数都由
+// 解释器 luaV_execute 这一个 C 函数解释执行 —— "执行到哪个 .lua 第几行"存在
+// Lua 自己的调用信息链(lua_State 的 CallInfo)里,不在 C 栈上。这里调 Lua
+// 调试接口把它读出来。lua_getstack / lua_getinfo 只读遍历,不分配、不执行 Lua。
+void writeLuaStack(HANDLE h)
+{
+    lua_State *L = (lua_State *)g_luaState;
+    char buf[600];
+    DWORD written = 0;
+
+    const char *hdr =
+        "\r\n==== Lua 调用栈(崩溃线程)====\r\n"
+        "(原生栈只到 Lua 解释器为止;以下行号系崩溃时回查 Lua 调试信息得到)\r\n";
+    WriteFile(h, hdr, lstrlenA(hdr), &written, nullptr);
+
+    lua_Debug ar;
+    int shown = 0;
+    for (int level = 0; level < 100 && lua_getstack(L, level, &ar); ++level) {
+        if (!lua_getinfo(L, "Sln", &ar))
+            break;
+        // 函数名:Lua 仅在"能从调用处推断名字"时给得出 —— 经 pcall / C API
+        // 调用的函数没有名字,此时退而给出函数定义所在行,照样能定位。
+        if (ar.currentline >= 0) { // Lua 帧:有源文件与行号
+            if (ar.name && ar.name[0])
+                wsprintfA(buf, "  #%d  %s:%d  函数 %s\r\n",
+                          level, ar.short_src, ar.currentline, ar.name);
+            else
+                wsprintfA(buf, "  #%d  %s:%d  (函数定义于第 %d 行)\r\n",
+                          level, ar.short_src, ar.currentline, ar.linedefined);
+        } else {                   // C 帧(SWIG wrapper / Lua 库函数,原生栈里已有)
+            const char *name = (ar.name && ar.name[0]) ? ar.name : "?";
+            wsprintfA(buf, "  #%d  [C]  %s\r\n", level, name);
+        }
+        WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
+        ++shown;
+    }
+    if (shown == 0) {
+        const char *none = "  (空 —— 崩溃时不在 Lua 执行中)\r\n";
+        WriteFile(h, none, lstrlenA(none), &written, nullptr);
+    }
+}
+
+// 把 Lua 调用栈追加到摘要 txt 末尾。仅在崩溃线程就是登记 Lua 状态机的那个
+// 线程时才做(见 g_luaState 注释)。
+void appendLuaStack(const wchar_t *prefix)
+{
+    if (!g_luaState || GetCurrentThreadId() != g_luaThreadId)
+        return;
+
+    wchar_t path[MAX_PATH];
+    wsprintfW(path, L"%s.txt", prefix);
+    HANDLE h = CreateFileW(path, FILE_APPEND_DATA, 0, nullptr,
+                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE)
+        return;
+    writeLuaStack(h);
+    CloseHandle(h);
+}
+
 // 所有捕获路径最终汇入这里。pointers 可能为 nullptr(abort/terminate 等路径)。
 void handleCrash(const char *reason, EXCEPTION_POINTERS *pointers)
 {
@@ -430,6 +521,11 @@ void handleCrash(const char *reason, EXCEPTION_POINTERS *pointers)
     writeMiniDump(prefix, pointers);
     writeSummary(prefix, reason, pointers);
     launchReporter(prefix);
+
+    // Lua 调用栈最后追加 —— 回查 Lua 调试信息有极小的二次崩溃风险(崩溃可能
+    // 已损坏 Lua 内存)。MinGW GCC 无 __try/__except 可包,只能靠顺序兜底:
+    // 放在 minidump、摘要、reporter 都落地之后,万一这步再崩,前面成果不受影响。
+    appendLuaStack(prefix);
 }
 
 LONG WINAPI sehFilter(EXCEPTION_POINTERS *pointers)
@@ -488,6 +584,30 @@ void setLiveRecordPath(const wchar_t *path)
 void setGamePhase(GamePhase phase)
 {
     g_gamePhase = (int)phase;
+    if (phase == PhaseLobby) {
+        // 回大厅:本局信息作废,清零 —— 否则下次崩在大厅会带上一局的残留
+        g_gameStartTick = 0;
+        g_playerCount = 0;
+        g_gameRound = 0;
+    } else if (g_gameStartTick == 0) {
+        // 首次进入对局 / 回放,记下开局时刻,供崩溃时算本局时长
+        g_gameStartTick = tickCount64();
+    }
+}
+
+void setGameStats(int playerCount, int round)
+{
+    if (playerCount > 0)
+        g_playerCount = playerCount;
+    if (round >= 0)
+        g_gameRound = round;
+}
+
+void setLuaState(void *L)
+{
+    g_luaState = L;
+    if (L) // 登记时把当前线程记为"对局逻辑线程",崩在此线程才回查 Lua 栈
+        g_luaThreadId = GetCurrentThreadId();
 }
 
 void setWindowState(int x, int y, int w, int h, const wchar_t *screenName)
@@ -522,6 +642,8 @@ void setVersion(const char *) {}
 void beginShutdown() {}
 void setLiveRecordPath(const wchar_t *) {}
 void setGamePhase(GamePhase) {}
+void setGameStats(int, int) {}
+void setLuaState(void *) {}
 void setWindowState(int, int, int, int, const wchar_t *) {}
 void selfTest(const char *) {}
 }
