@@ -37,7 +37,7 @@ namespace {
             "YJCM2022", "YJCM2023", "YCZH2016", "YCZH2017",
             "strengthen",
             "nostal_wind", "nostal_yjcm", "nostal_yjcm2012", "nostal_yjcm2013",
-            "NewShen", "NewYJCM2012", "NewYJCM2014", "NewYJCM2015"
+            "NewShen", "NewYJCM2012", "SecondYJCM2012", "NewYJCM2014", "NewYJCM2015"
         };
         addGroup(t, offline, sizeof(offline) / sizeof(offline[0]), PackageGroup::Offline);
 

@@ -86,6 +86,7 @@ config = {
 		"NostalgiaYJCM",
 		"NostalgiaYJCM2012",
 		"NewYJCM2012",
+		"SecondYJCM2012",
 		"NostalgiaYJCM2013",
 		"NewYJCM2014",
 		"OLStYJ2015",
