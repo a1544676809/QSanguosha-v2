@@ -1473,29 +1473,27 @@ int ServerDialog::config()
 	Config.endGroup();
 
 	// 选包勾选状态以「启用包白名单」持久化:勾选包入 EnabledPackages 存盘,
-	// 未勾选包仍填运行时 BanPackages 与引擎 ban_package(由白名单反推那套
-	// 见 settings.cpp)。设计见 2026-05-17-enabled-packages-whitelist-design.md。
+	// 未勾选包填运行时 Config.BanPackages —— 这是禁用包唯一的权威清单,
+	// getBanPackages() 即读它,引擎/房间/Lua 据此筛武将与卡牌。每次确定都
+	// 先 clear() 再重建,所以重新勾选启用一个包能即时生效(无需重启)。
+	// 设计见 2026-05-17-enabled-packages-whitelist-design.md。
 	Config.BanPackages.clear();
 	Config.EnabledPackages.clear();
 	foreach (QAbstractButton *checkbox, extension_group->buttons()) {
-		if (checkbox->isChecked()) {
+		if (checkbox->isChecked())
 			Config.EnabledPackages << checkbox->objectName();
-		} else {
-			Sanguosha->addBanPackage(checkbox->objectName());
+		else
 			Config.BanPackages << checkbox->objectName();
-		}
 	}
 
 	// 特殊玩法 / 剧情模式包在选包页没有复选框(见 createPackageTab,启用与否
 	// 由游戏模式决定),普通模式下一律禁掉 —— 否则它们的武将与卡牌会漏进
 	// 选将 / 选卡。特殊模式不受影响:其内容走各自剧本逻辑与模式专属禁将表。
 	foreach (const Package *package, Sanguosha->findChildren<const Package *>()) {
-		if (package->inherits("Scenario")
-				|| packageGroupOf(package->objectName()) == PackageGroup::SpecialPlay) {
-			Sanguosha->addBanPackage(package->objectName());
-			if (!Config.BanPackages.contains(package->objectName()))
-				Config.BanPackages << package->objectName();
-		}
+		if ((package->inherits("Scenario")
+				|| packageGroupOf(package->objectName()) == PackageGroup::SpecialPlay)
+				&& !Config.BanPackages.contains(package->objectName()))
+			Config.BanPackages << package->objectName();
 	}
 	Config.setValue("EnabledPackages", Config.EnabledPackages);
 

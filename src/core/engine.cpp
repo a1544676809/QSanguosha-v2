@@ -599,13 +599,18 @@ void Engine::addPackage(Package*package)
 
 void Engine::addBanPackage(const QString &package_name)
 {
-    ban_package << package_name;
+    if (!Config.BanPackages.contains(package_name))
+        Config.BanPackages << package_name;
 }
 
 QStringList Engine::getBanPackages() const
 {
-    if (qApp->arguments().contains("-server")) return Config.BanPackages;
-    return ban_package;//+Config.BanPackages;
+    // 禁用包只有 Config.BanPackages 一份权威清单:选包对话框每次确定都整个清空
+    // 重建它(server.cpp),Settings::init() 启动时也按白名单算好它。曾经另有一份
+    // 引擎私有的 ban_package,但 addBanPackage 只增不减 —— 在对话框里把某个包从
+    // 禁用改回启用,ban_package 仍留着它,本局照旧禁用。故弃用 ban_package,统一
+    // 走 Config.BanPackages。
+    return Config.BanPackages;
 }
 
 QList<const Package*> Engine::getPackages() const
