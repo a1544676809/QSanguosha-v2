@@ -976,7 +976,8 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, int slot)
                                  + QString::number(correct);
             auto horseFont = _m_layout->m_equipPointFontBlack;   // 点数同款、黑色
             horseFont.m_spacing -= 4;                            // 字间距收紧
-            painter.drawPixmap(rngRect.topLeft(),
+            horseFont.m_fontSize -= QSize(1, 1);                 // 字号较点数小一档
+            painter.drawPixmap(rngRect.topLeft() - QPointF(0, 1),   // 上移 1px 视觉居中
                 horseFont.paintTextToQPixmap(rngRect.size().toSize(),
                                              Qt::AlignVCenter | Qt::AlignLeft, dist));
         } else if (const Weapon *w = qobject_cast<const Weapon *>(equip->getRealCard())) {
