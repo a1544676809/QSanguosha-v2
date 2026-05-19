@@ -2,6 +2,9 @@
 
 > 2026-05-19。本稿讨论如何让崩溃报告能直接给出「带函数名行号的调用栈」,
 > 减少排查时人工扒 minidump 的成本。
+>
+> 2026-05-20 更正:实现时发现 dbghelp 不会从磁盘模块文件自动读 `.pdata`
+> 走栈,据此修正了「走栈数据来源」的相关描述(见下文方案 A 第 2 点)。
 
 ## 背景
 
@@ -40,11 +43,13 @@
 
 ## 关键认识:数据已经齐全,问题全在离线工具
 
-`.dmp` 里**已包含**重建任意线程调用栈所需的一切:每个线程 dump 那一刻的
-寄存器 context、完整栈内存、模块基址表。上次扒 132331 那个 SIGABRT 时,
-崩溃线程的栈里实打实扒出了 117 个代码指针 —— **数据从来不缺,缺的是一个会
-读 x64 unwind 信息、把这堆数据走成干净调用栈的离线工具**。当时那个临时脚本
-只会裸扫地址区间,90% 是 vtable 指针 / 陈旧返回地址的噪声。
+重建任意线程调用栈所需的数据都拿得到:`.dmp` 里有每个线程 dump 那一刻的
+寄存器 context、完整栈内存、模块基址表;x64 走栈还要各模块的 `.pdata`/`.xdata`
+展开信息,这部分在模块文件(那次构建的发行 exe/dll)里 —— 做二开的本机就有。
+上次扒 132331 那个 SIGABRT 时,崩溃线程的栈里实打实扒出了 117 个代码指针 ——
+**数据从来不缺,缺的是一个会读 x64 unwind 信息、把这堆数据走成干净调用栈的
+离线工具**。当时那个临时脚本只会裸扫地址区间,90% 是 vtable 指针 / 陈旧返回
+地址的噪声。
 
 由此得到三条结论:
 
@@ -65,7 +70,7 @@
 
 ### A. 离线走栈工具 + 升级 unpack-crash.ps1 —— 唯一核心工作,对玩家零风险
 
-新增一个独立小工具 `crash-stackwalk`(单文件 C++,约 250 行,只依赖 Win32
+新增一个独立小工具 `crash-stackwalk`(单文件 C++,约 400 行,只依赖 Win32
 与系统自带 `dbghelp.dll`),`unpack-crash.ps1` 调它走栈、再逐帧符号化。
 
 1. **自动定位 addr2line 与 g++。** 除 `PATH` 外,补搜 Qt 的
@@ -74,11 +79,22 @@
 
 2. **crash-stackwalk 离线走栈。** 它:
    - `MiniDumpReadDumpStream` 从 `.dmp` 读模块表、线程表、异常流、内存流。
-   - 对每个模块按文件名在「该次构建的发行目录」找到 exe/dll,`SymLoadModuleEx`
-     从磁盘加载 —— dbghelp 由此读到各模块的 `.pdata`/`.xdata`。
-   - `StackWalk64` 逐线程走栈;读内存的回调由 `.dmp` 的栈内存与内存流喂。
-     x64 unwind 规则全由 dbghelp 负责。
+   - 对每个模块按文件名在「该次构建的发行目录」找到 exe/dll,内存映射、解析
+     其 PE 头(节表、异常目录位置)。
+   - `StackWalk64` 逐线程走栈,但喂给它的**三个回调全部自备**:读内存回调先查
+     `.dmp` 的栈内存/内存流、查不到再回退到映射的模块文件;函数表查询回调从
+     模块文件的 `.pdata` 二分查覆盖该地址的 `RUNTIME_FUNCTION`;模块基址回调
+     按地址定位模块。x64 unwind code 的解码仍由 `StackWalk64` 负责。
    - 输出每线程每帧的「模块名 + 模块内偏移 + 符号化用虚拟地址」。
+
+   > **为何不靠 dbghelp 自动找展开信息**(实现时踩坑、修正记录):本想
+   > `SymLoadModuleEx` 把模块文件交给 dbghelp、由它自动读 `.pdata` 走栈。但
+   > `StackWalk64` 是经「读内存回调」从 dump 内存取 `.pdata`/`.xdata` 的,不会
+   > 去读磁盘上的模块文件;而 `MiniDumpNormal` 只含「写 dump 那一刻在栈上的
+   > 模块」(ntdll 等)的展开信息,**不含游戏自己 `QSanguosha.exe` 的** —— 故
+   > 直接 `SymFunctionTableAccess64` 对它走栈会失败(`ERROR_INVALID_ADDRESS`)。
+   > 所以工具必须自己映射模块文件、把 `.pdata`/`.xdata` 经自备回调喂给
+   > `StackWalk64`。`SymLoadModuleEx` 那条路只能用于符号化,不能用于走栈。
 
 3. **全线程回溯。** 对 `.dmp` 里每个线程都走一遍 —— 跨线程类 bug(如 132331
    那次两个线程并发踩 Lua)一眼可辨。
@@ -90,14 +106,15 @@
 5. **SIGABRT 处理。** 从 `.dmp` 异常流的 `ThreadId` 找到崩溃线程,用它在线程
    列表里的真实 context 起步回溯,并自动跳过开头那几帧 crash handler 代码。
 
-6. **符号包带上 exe。** dbghelp 走栈要对应那次构建的 `QSanguosha.exe` 读
-   `.pdata` —— `.debug` 文件被 `objcopy --only-keep-debug` 剥成空壳、不含
-   `.pdata`,`.dmp`(`MiniDumpNormal`)也只有模块表、没有模块镜像。注意
-   `strip --strip-all` **剥的是符号表与 DWARF 调试段,`.pdata`/`.xdata` 是
-   运行期必需的已分配段、不会被剥** —— 故剥符号后那个约 20MB 的发行
-   `QSanguosha.exe` 仍可直接喂给 dbghelp。`build.ps1` 改为把这个剥符号后的
-   exe 一并打进 `QSanguosha-<id>.debug.zip`;`unpack-crash.ps1` 解符号包时
-   exe 随之就位。
+6. **符号包带上 exe。** crash-stackwalk 走栈要对应那次构建的 `QSanguosha.exe`
+   读 `.pdata`/`.xdata` —— `.debug` 文件被 `objcopy --only-keep-debug` 剥成
+   空壳、不含这两段,`.dmp`(`MiniDumpNormal`)也只有模块表、没有模块镜像。
+   注意 `strip --strip-all` **剥的是符号表与 DWARF 调试段,`.pdata`/`.xdata`
+   是运行期必需的已分配段、不会被剥** —— 故剥符号后那个约 20MB 的发行
+   `QSanguosha.exe` 仍可直接给 crash-stackwalk 读。`build.ps1` 改为把这个
+   剥符号后的 exe 一并打进 `QSanguosha-<id>.debug.zip`;`unpack-crash.ps1`
+   解符号包时 exe 随之就位。玩家只发崩溃包、本机没有对应游戏目录时,就靠
+   符号包里这份 exe 走栈。
 
 7. **工具自动编译。** `crash-stackwalk` 是单个 `.cpp`。`unpack-crash.ps1`
    首次用到时若 `crash-stackwalk.exe` 不在,自动用 MinGW 的 `g++`(与
@@ -105,9 +122,11 @@
 
 ### 实现取舍(已定)
 
-- **选「小 C++ 工具调系统 dbghelp」。** x64 走栈规则的解码由 dbghelp ——
-  系统级、久经考验的实现 —— 负责;工具本身只是装配:读 `.dmp`、装模块、调
-  `StackWalk64`、格式化输出。代码量小、回溯可靠。
+- **选「小 C++ 工具调系统 `StackWalk64`」。** x64 unwind code 的解码(解
+  unwind 序列、处理链式信息与序言/尾声态)由 `StackWalk64` —— 系统级、久经
+  考验的实现 —— 负责;工具本身做装配:读 `.dmp`、映射模块文件、给
+  `StackWalk64` 备好读内存/函数表查询/模块基址三个回调、格式化输出。代码量
+  小、回溯可靠。
 - **未选「纯 Python 自写回溯器」。** 那需把 `.pdata`/`.xdata` 解码、unwind
   code、链式信息、序言/尾声态等几百行回溯规则全部自己实现,边角情况易错、
   维护成本高。
@@ -154,9 +173,10 @@ SWIG / CRT 的 `assert` 失败时那句「表达式 @ 文件:行号」目前丢�
 
 | 项 | 改动 | 代价 / 风险 |
 |----|------|-------------|
-| A 离线走栈 | 新增 `crash-stackwalk.cpp`(约 250 行,调 dbghelp)+ `unpack-crash.ps1` 升级 + `build.ps1` 把 exe 打进符号包 | 纯开发侧工具,**崩溃路径零改动、玩家零风险**;工具首次自动编译 |
+| A 离线走栈 | 新增 `crash-stackwalk.cpp`(约 400 行,调系统 `StackWalk64`)+ `unpack-crash.ps1` 升级 + `build.ps1` 把 exe 打进符号包 | 纯开发侧工具,**崩溃路径零改动、玩家零风险**;工具首次自动编译 |
 | B 断言文字 | `crashhandler.cpp` 挂钩子,约十余行 | 后续可选;唯一动崩溃路径的项,改动极小 |
 
-核心取舍:**调用栈靠离线工具重建,走栈规则交给系统 dbghelp** —— 数据
-`.dmp` 早已齐全,这次排查的痛苦纯粹来自离线工具缺位。把工具补上,不给线上
-崩溃路径引入任何新风险。
+核心取舍:**调用栈靠离线工具重建,unwind code 解码交给系统 `StackWalk64`**
+—— 重建调用栈的数据(`.dmp` 的栈/context + 模块文件的 `.pdata`)早已齐全,
+这次排查的痛苦纯粹来自离线工具缺位。把工具补上,不给线上崩溃路径引入任何
+新风险。
