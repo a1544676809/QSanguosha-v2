@@ -483,6 +483,13 @@ void MainWindow::on_actionNever_nullify_my_trick_toggled(bool checked)
 	}
 }
 
+void MainWindow::on_actionReport_Hang_triggered()
+{
+	// 不弹「你确定要上报吗」—— 玩家既然主动点了就上报,后续 crashreporter
+	// 弹窗本身就是确认环节(显示生成路径、复制按钮、关闭按钮)。
+	CrashHandler::reportHang();
+}
+
 void MainWindow::on_actionAbout_triggered()
 {
 	// Cao Cao's pixmap

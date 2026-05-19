@@ -97,6 +97,8 @@
     <addaction name="actionAcknowledgement_2"/>
     <addaction name="separator"/>
     <addaction name="actionRole_assign_table"/>
+    <addaction name="separator"/>
+    <addaction name="actionReport_Hang"/>
    </widget>
    <widget class="QMenu" name="menuView">
     <property name="title">
@@ -390,6 +392,14 @@
   <action name="actionAbout_GPLv3">
    <property name="text">
     <string>About GPLv3</string>
+   </property>
+  </action>
+  <action name="actionReport_Hang">
+   <property name="text">
+    <string>上报卡死/无响应</string>
+   </property>
+   <property name="toolTip">
+    <string>游戏卡住、界面还能点时,点这里生成诊断包发给开发者</string>
    </property>
   </action>
   <action name="actionNever_nullify_my_trick">

@@ -658,6 +658,33 @@ void setGameConfig(const char *utf8)
         g_gameConfig[0] = 0;
 }
 
+void reportHang()
+{
+    // 玩家手动上报路径,与 handleCrash 同构,但:
+    //   - 不锁全局 g_handling —— 后续真崩溃仍要能正常报告。用本地 once
+    //     标志只防本函数自己被快速点出重入,结束前清掉。
+    //   - 不退出进程 —— 卡死处理完毕,玩家自行关窗口。
+    //   - 没有异常上下文,writeMiniDump 已有 nullptr 合成逻辑。
+    // 设计稿:docs/specs/2026-05-20-hang-report-and-crash-config-design.md
+    static volatile LONG once = 0;
+    if (InterlockedExchange(&once, 1) != 0)
+        return;
+
+    if (!g_shuttingDown) {
+        CreateDirectoryW(L"dmp", nullptr);
+
+        wchar_t prefix[MAX_PATH];
+        buildPrefix(prefix, MAX_PATH);
+
+        writeMiniDump(prefix, nullptr);
+        writeSummary(prefix, "卡死(玩家手动上报)", nullptr);
+        copyConfigIni(prefix);
+        launchReporter(prefix);
+    }
+
+    InterlockedExchange(&once, 0);
+}
+
 void selfTest(const char *type)
 {
     if (lstrcmpA(type, "av") == 0) {
