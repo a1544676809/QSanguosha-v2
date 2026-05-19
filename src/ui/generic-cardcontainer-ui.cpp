@@ -776,6 +776,26 @@ namespace {
         return f;
     }
 
+    // 装备名按可用宽度自适应:名称偏长(如「青龙偃月刀」「雌雄双股剑」5 字)时
+    // 先逐步收紧字间距,仍放不下再略收字形宽度,确保不溢出到点数区。短名不动。
+    QFont equipNameFontFit(int pixelSize, const QString &text, qreal maxWidth)
+    {
+        QFont f = equipRowFont(pixelSize);
+        if (maxWidth <= 0.0 || text.isEmpty())
+            return f;
+        qreal spacing = -1.0;
+        while (QFontMetricsF(f).horizontalAdvance(text) > maxWidth && spacing > -4.0) {
+            spacing -= 0.5;
+            f.setLetterSpacing(QFont::AbsoluteSpacing, spacing);
+        }
+        int stretch = 86;
+        while (QFontMetricsF(f).horizontalAdvance(text) > maxWidth && stretch > 62) {
+            stretch -= 2;
+            f.setStretch(stretch);
+        }
+        return f;
+    }
+
     // 把整数转中文大写数字(武器攻击距离用),范围外回退阿拉伯数字。
     QString chineseNumeral(int n)
     {
@@ -961,7 +981,7 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, int slot)
         QRect pointArea = isHorse ? _m_layout->m_horsePointArea : _m_layout->m_equipPointArea;
 
         // 隶书文字:字号略小于行高,带弱外发光。
-        const int fontPx = qMax(8, qRound(inner.height() * 0.84) - 2);
+        const int fontPx = qMax(8, qRound(inner.height() * 0.84) - 3);
         const QColor textColor(38, 30, 16);
         const QColor glowColor(255, 253, 228, 255);   // 浅黄色柔光(低饱和、亮于米底)
 
@@ -992,9 +1012,10 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, int slot)
         const QRectF nameRect(nameL, inner.top(),
                               qMax<qreal>(8.0, pointArea.x() - 2.0 - nameL),
                               inner.height());
-        painter.setFont(equipRowFont(fontPx));
+        const QString equipName = Sanguosha->translate(equip->objectName());
+        painter.setFont(equipNameFontFit(fontPx, equipName, nameRect.width()));
         drawGlowText(painter, nameRect, Qt::AlignVCenter | Qt::AlignLeft,
-                     Sanguosha->translate(equip->objectName()), textColor, glowColor);
+                     equipName, textColor, glowColor);
 
         // 花色:沿用皮肤位置,略微内缩。
         suitArea.translate(-2, -1);
