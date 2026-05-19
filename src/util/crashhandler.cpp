@@ -124,7 +124,8 @@ void collectEnvInfo()
 
     // OS 版本:RtlGetVersion 不会像 GetVersionEx 那样在 Win8.1+ 撒谎
     typedef LONG (WINAPI *RtlGetVersionPtr)(PRTL_OSVERSIONINFOW);
-    RTL_OSVERSIONINFOW osv = { sizeof(osv) };
+    RTL_OSVERSIONINFOW osv = {};
+    osv.dwOSVersionInfoSize = sizeof(osv);
     HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
     if (ntdll) {
         RtlGetVersionPtr fn = (RtlGetVersionPtr)GetProcAddress(ntdll, "RtlGetVersion");
@@ -147,7 +148,8 @@ void collectEnvInfo()
     appendEnv("CPU 架构: %s,逻辑核心: %d\r\n",
               arch, (int)si.dwNumberOfProcessors);
 
-    MEMORYSTATUSEX mem = { sizeof(mem) };
+    MEMORYSTATUSEX mem = {};
+    mem.dwLength = sizeof(mem);
     if (GlobalMemoryStatusEx(&mem))
         appendEnv("物理内存: %d MB(可用 %d MB)\r\n",
                   (int)(mem.ullTotalPhys / (1024 * 1024)),
