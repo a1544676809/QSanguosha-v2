@@ -1691,6 +1691,41 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent*event)
 	}
 }
 
+// 悬停在武将卡 / 头像 / 技能按钮等图形项上时弹出的提示框,默认由 Qt 按文本长度
+// 估算显示时长(基础约 10 秒),技能描述偏长时常常没读完就自己消失了。这里重写
+// 场景的 helpEvent,改用 QToolTip::showText 的 msecDisplayTime 参数把上限顶到 60
+// 秒,并把提示项在视口里的矩形一并传入 —— 鼠标移出该项 Qt 即收起提示。实际效果是
+// 「悬停期间提示一直在,移开立即消失」,60 秒只是兜底上限,正常读技能根本碰不到。
+void RoomScene::helpEvent(QGraphicsSceneHelpEvent*event)
+{
+	const int tooltipDurationMs = 60*1000;
+
+	// 找鼠标位置下、最上层那个带 tooltip 文本的图形项(items 已按 z 值从高到低排序)。
+	QGraphicsItem*tipItem = nullptr;
+	foreach (QGraphicsItem*item,items(event->scenePos())){
+		if(!item->toolTip().isEmpty()){
+			tipItem = item;
+			break;
+		}
+	}
+
+	if(tipItem==nullptr){
+		QToolTip::hideText();
+		event->setAccepted(false);
+		return;
+	}
+
+	// 提示项在视口坐标系里的矩形;传给 showText 后,鼠标移出该矩形即收起提示。
+	QRect rect;
+	QWidget*viewport = event->widget();
+	QGraphicsView*view = viewport ? qobject_cast<QGraphicsView*>(viewport->parentWidget()) : nullptr;
+	if(view)
+		rect = view->mapFromScene(tipItem->sceneBoundingRect()).boundingRect();
+
+	QToolTip::showText(event->screenPos(),tipItem->toolTip(),viewport,rect,tooltipDurationMs);
+	event->setAccepted(true);
+}
+
 void RoomScene::chooseGeneral(const QStringList&generals)
 {
 	QApplication::alert(main_window);
