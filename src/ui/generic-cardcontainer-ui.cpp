@@ -1022,7 +1022,7 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, int slot)
         QRectF suitRect(suitArea);
         suitRect.adjust(suitRect.width() * 0.005, suitRect.height() * 0.005,
                         -suitRect.width() * 0.005, -suitRect.height() * 0.005);
-        QPixmap suitPm = G_ROOM_SKIN.getCardSuitPixmap(equip->getSuit());
+        QPixmap suitPm = G_ROOM_SKIN.getCardSuitPixmap(realCard->getSuit());
         painter.drawPixmap(suitRect, suitPm, QRectF(suitPm.rect()));
 
         // 点数:改用 image/system/{black|red}/ 数字图片,等比缩放、竖直居中。
@@ -1099,7 +1099,7 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, int slot)
     QRectF suitRect(suitArea);
     suitRect.adjust(suitRect.width() * 0.05, suitRect.height() * 0.05,
                     -suitRect.width() * 0.05, -suitRect.height() * 0.05);
-    QPixmap suitPm = G_ROOM_SKIN.getCardSuitPixmap(equip->getSuit());
+    QPixmap suitPm = G_ROOM_SKIN.getCardSuitPixmap(realCard->getSuit());
     painter.drawPixmap(suitRect, suitPm, QRectF(suitPm.rect()));
 
     // 点数:与己方一致,改用 image/system/{black|red}/ 数字图片。
