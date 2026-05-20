@@ -12,6 +12,7 @@
 //#include "json.h"
 #include "gamerule.h"
 #include "clientstruct.h"
+#include "serverlog.h"
 #include "qtupnpportmapping.h"
 #include "defines.h"
 #include "collapsible-section.h"
@@ -1567,7 +1568,10 @@ void Server::processNewConnection(ClientSocket *socket)
 {
 	QString addr = socket->peerAddress();
 
+	ServerLog::info(QStringLiteral("lobby"), QString("玩家连接: %1").arg(addr));
+
 	if (Config.value("BannedIP").toStringList().contains(addr)) {
+		ServerLog::warn(QStringLiteral("lobby"), QString("拒绝连接(被 ban): %1").arg(addr));
 		socket->disconnectFromHost();
 		emit server_message(tr("Forbid the connection of address %1").arg(addr));
 		return;
@@ -1575,6 +1579,7 @@ void Server::processNewConnection(ClientSocket *socket)
 
 	if (Config.ForbidSIMC) {
 		if (addresses.contains(addr)) {
+			ServerLog::warn(QStringLiteral("lobby"), QString("拒绝连接(同 IP 多开): %1").arg(addr));
 			socket->disconnectFromHost();
 			emit server_message(tr("Forbid the connection of address %1").arg(addr));
 			return;

@@ -1,4 +1,5 @@
 #include "crashhandler.h"
+#include "serverlog.h"
 
 #if defined(QSG_CRASH_HANDLER) && defined(Q_OS_WIN)
 
@@ -444,20 +445,36 @@ void copyConfigIni(const wchar_t *prefix)
     CopyFileW(L"config.ini", dst, FALSE);
 }
 
-// 启动 crashreporter.exe,传 dump/txt/录像路径与 buildid + config.ini 副本。
+// 把当前 server.log 复制一份到 dmp 同目录,文件名前缀 + "-server.log"。
+// ServerLog::currentLogPath() 未启用 / 文件不存在时静默跳过(不影响主流程)。
+// 注意:本函数在崩溃上下文里被调用,只用 Win32 API,避免触碰 Qt 字符串再
+// 度崩溃 —— 但 currentLogPath() 返回 QString 是无奈的 Qt 接口,这里只
+// 拿到字符串就立刻转 utf16 给 Win32,不再做别的 Qt 操作。
+void copyServerLog(const wchar_t *prefix)
+{
+    QString src = ServerLog::currentLogPath();
+    if (src.isEmpty())
+        return;
+    wchar_t dst[MAX_PATH];
+    wsprintfW(dst, L"%s-server.log", prefix);
+    CopyFileW(reinterpret_cast<const wchar_t *>(src.utf16()), dst, FALSE);
+}
+
+// 启动 crashreporter.exe,传 dump/txt/录像路径与 buildid + config.ini + server.log 副本。
 void launchReporter(const wchar_t *prefix)
 {
-    wchar_t dmp[MAX_PATH], txt[MAX_PATH], cfg[MAX_PATH];
+    wchar_t dmp[MAX_PATH], txt[MAX_PATH], cfg[MAX_PATH], log[MAX_PATH];
     wsprintfW(dmp, L"%s.dmp", prefix);
     wsprintfW(txt, L"%s.txt", prefix);
     wsprintfW(cfg, L"%s-config.ini", prefix);
+    wsprintfW(log, L"%s-server.log", prefix);
 
-    // 命令行:crashreporter.exe "<dmp>" "<txt>" "<record>" "<buildid>" "<config.ini>"
-    // 第 5 个参数:config.ini 副本路径;不存在(copyConfigIni 失败)reporter 跳过。
-    wchar_t cmd[2560];
+    // 命令行:crashreporter.exe "<dmp>" "<txt>" "<record>" "<buildid>" "<config.ini>" "<server.log>"
+    // 末尾两参对应副本文件,reporter 不存在则跳过(copy 失败也无副作用)。
+    wchar_t cmd[3200];
     wsprintfW(cmd,
-        L"crashreporter.exe \"%s\" \"%s\" \"%s\" \"%S\" \"%s\"",
-        dmp, txt, g_liveRecord, QSG_BUILD_ID, cfg);
+        L"crashreporter.exe \"%s\" \"%s\" \"%s\" \"%S\" \"%s\" \"%s\"",
+        dmp, txt, g_liveRecord, QSG_BUILD_ID, cfg, log);
 
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
@@ -550,6 +567,7 @@ void handleCrash(const char *reason, EXCEPTION_POINTERS *pointers)
     writeMiniDump(prefix, pointers);
     writeSummary(prefix, reason, pointers);
     copyConfigIni(prefix);
+    copyServerLog(prefix);
     launchReporter(prefix);
 
     // Lua 调用栈最后追加 —— 回查 Lua 调试信息有极小的二次崩溃风险(崩溃可能
@@ -679,10 +697,16 @@ void reportHang()
         writeMiniDump(prefix, nullptr);
         writeSummary(prefix, "卡死(玩家手动上报)", nullptr);
         copyConfigIni(prefix);
+        copyServerLog(prefix);
         launchReporter(prefix);
     }
 
     InterlockedExchange(&once, 0);
+}
+
+const char *buildId()
+{
+    return QSG_BUILD_ID;
 }
 
 void selfTest(const char *type)
@@ -712,6 +736,7 @@ void setLuaState(void *) {}
 void setWindowState(int, int, int, int, const wchar_t *) {}
 void setGameConfig(const char *) {}
 void reportHang() {}
+const char *buildId() { return "unknown"; }
 void selfTest(const char *) {}
 }
 

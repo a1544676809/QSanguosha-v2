@@ -7,6 +7,7 @@
 //#include "serverplayer.h"
 #include "engine.h"
 #include "crashhandler.h"
+#include "serverlog.h"
 
 #ifdef ANDROID
 #include "android_assets.h"
@@ -77,6 +78,10 @@ int main(int argc, char *argv[])
     qApp->setFont(Config.AppFont);
     BanPair::loadBanPairs();
 
+    // Config.init 完成后 buildGameConfigSummary() 可用,在此处启用服务端日志:
+    // banner 段需要 Engine 版本号 + Settings 配置摘要,二者都已就绪。
+    ServerLog::init();
+
     if (qApp->arguments().contains("-server")) {
         Server *server = new Server(qApp);
         printf("Server is starting on port %u\n", Config.ServerPort);
@@ -90,6 +95,7 @@ int main(int argc, char *argv[])
 
         int ret = qApp->exec();
         CrashHandler::beginShutdown(); // 进入正常关闭流程,退出清理阶段的崩溃不再上报
+        ServerLog::shutdown();
         return ret;
     }
 
@@ -125,5 +131,6 @@ int main(int argc, char *argv[])
 
     int ret = qApp->exec();
     CrashHandler::beginShutdown(); // 进入正常关闭流程,退出清理阶段的崩溃不再上报
+    ServerLog::shutdown();
     return ret;
 }

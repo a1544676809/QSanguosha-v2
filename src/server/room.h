@@ -36,6 +36,12 @@ public:
     friend class RoomThreadXMode;
     friend class RoomThread1v1;
 
+    // 返回写 server log 的 context 字符串。形如:
+    //   "room sgs-room-1"             —— 房间未在录像
+    //   "room sgs-room-1 +18m16.1s"   —— 录像中,带「距 record 开始」相对偏移
+    // 偏移可让排查时直接在 replayer 里 seek 到对应时刻,免去时间戳减法。
+    QString logContext() const;
+
     typedef void (Room::*Callback)(ServerPlayer*, const QVariant&);
     typedef bool (Room::*ResponseVerifyFunction)(ServerPlayer*, const QVariant&, void*);
 
@@ -653,6 +659,7 @@ private:
     // Stores the expected client response for each server request, any unmatched client response will be discarded.
 
     QElapsedTimer _m_timeSinceLastSurrenderRequest; // Timer used to ensure that surrender polls are not initiated too frequently
+    QElapsedTimer m_recordStartedAt; // 本房间首位 ServerPlayer 启动 Recorder 的时刻,供 logContext() 算偏移
     bool _m_isFirstSurrenderRequest; // We allow the first surrender poll to go through regardless of the timer.
 
     //helper variables for race request function

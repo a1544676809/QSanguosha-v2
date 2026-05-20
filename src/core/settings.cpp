@@ -211,6 +211,8 @@ void Settings::init()
 
     BubbleChatBoxKeepTime = value("BubbleChatboxKeepTime", 2000).toInt();
 
+    LogFilesToKeep = value("LogFilesToKeep", 10).toInt();
+
 
     //hulao_ban = GetConfigFromLuaState(lua, "hulao_ban").toStringList();
     //xmode_ban = GetConfigFromLuaState(lua, "xmode_ban").toStringList();
@@ -298,31 +300,78 @@ QByteArray buildGameConfigSummary()
 
     QStringList lines;
 
-    // 游戏模式:中文翻译 +(原始 code),便于核对
-    QString modeCn = Sanguosha->translate(Config.GameMode);
-    if (modeCn.isEmpty() || modeCn == Config.GameMode)
-        lines << QString("游戏模式: %1").arg(Config.GameMode);
-    else
-        lines << QString("游戏模式: %1(%2)").arg(modeCn, Config.GameMode);
+    // 不在这里打「游戏模式」:Config.GameMode 是 Settings 启动时的默认值,
+    // 与玩家在 ServerDialog 实际开局选的模式可能不一致,反而误导。
+    // 真正的对局模式打在每个 Room 创建/开局日志的 mode= 段。
 
-    lines << QString("双将模式: %1  暗将模式: %2  国战模式: %3  同将模式: %4")
+    // 服务器基本信息
+    lines << QString("服务器: 名称='%1'  端口=%2  倒计时=%3 秒  无懈倒计时=%4 秒")
+        .arg(Config.ServerName)
+        .arg(Config.ServerPort)
+        .arg(Config.CountDownSeconds)
+        .arg(Config.NullificationCountDown);
+
+    // 核心玩法开关(国战/暗将/双将/同将一行)
+    lines << QString("玩法: 双将=%1  暗将=%2  国战=%3  同将=%4")
         .arg(onOff(Config.Enable2ndGeneral),
              onOff(Config.EnableBasara),
              onOff(Config.EnableHegemony),
              onOff(Config.EnableSame));
 
-    lines << QString("AI 出牌延迟: %1 ms").arg(Config.OriginAIDelay);
-    lines << QString("阵亡后 AI 延迟覆写: %1(%2 ms)")
-        .arg(onOff(Config.AlterAIDelayAD)).arg(Config.AIDelayAD);
-    lines << QString("操作不限时: %1  操作超时: %2 秒")
+    // 选将/座位/作弊一类
+    lines << QString("选将/作弊: 随机座位=%1  自由选将=%2  自分配身份=%3  作弊=%4")
+        .arg(onOff(Config.RandomSeat),
+             onOff(Config.FreeChoose),
+             onOff(Config.FreeAssignSelf),
+             onOff(Config.EnableCheat));
+
+    // 防作弊/对局规则
+    lines << QString("规则: 禁同 IP 多开=%1  禁聊天=%2  防觉醒<3=%3  阵亡前确认投降=%4  欢乐卡=%5")
+        .arg(onOff(Config.ForbidSIMC),
+             onOff(Config.DisableChat),
+             onOff(Config.PreventAwakenBelow3),
+             onOff(Config.SurrenderAtDeath),
+             onOff(Config.EnableLuckCard));
+
+    // 武将池开关
+    lines << QString("武将池: 加神将=%1  同名武将去重=%2")
+        .arg(onOff(Config.AddGodGeneral),
+             onOff(Config.GeneralVersionDedup));
+
+    // AI / Lua
+    lines << QString("AI: 启用=%1  禁 Lua=%2  出牌延迟=%3 ms  阵亡后延迟覆写=%4(%5 ms)")
+        .arg(onOff(Config.EnableAI),
+             onOff(Config.DisableLua),
+             QString::number(Config.OriginAIDelay),
+             onOff(Config.AlterAIDelayAD),
+             QString::number(Config.AIDelayAD));
+
+    // 体力方案
+    lines << QString("体力: 上限方案=%1  方案 0 扣减=%2")
+        .arg(Config.MaxHpScheme).arg(Config.Scheme0Subtraction);
+
+    // 操作时限
+    lines << QString("操作: 不限时=%1  超时=%2 秒")
         .arg(onOff(Config.OperationNoLimit)).arg(Config.OperationTimeout);
 
-    // 启用扩展包 —— 中文翻译版,翻译缺失退回 objectName
-    QStringList pkgs;
+    // 启用扩展包 —— 中文翻译版。翻译缺失退回 objectName;若多个包翻译撞名
+    // (标准版 = StandardPackage 与 StandardCardPackage 都翻成「标准版」),
+    // 撞名的几条后面带上 objectName 区分,避免列表里看到两个一模一样的字。
+    QMap<QString, int> cnCount;     // 翻译 -> 出现次数
+    QList<QPair<QString, QString>> pairs;  // (objectName, 中文翻译或原名)
     foreach (const QString &name, Config.EnabledPackages) {
         QString cn = Sanguosha->translate(name);
         if (cn.isEmpty() || cn == name)
-            pkgs << name;            // 翻译缺失:用原名
+            cn = name;
+        pairs.append(qMakePair(name, cn));
+        ++cnCount[cn];
+    }
+    QStringList pkgs;
+    for (int i = 0; i < pairs.size(); ++i) {
+        const QString &name = pairs[i].first;
+        const QString &cn = pairs[i].second;
+        if (cn != name && cnCount.value(cn) > 1)
+            pkgs << QString("%1(%2)").arg(cn, name);
         else
             pkgs << cn;
     }

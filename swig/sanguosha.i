@@ -1715,7 +1715,10 @@ public:
 	}
 	void writeToConsole(const char*msg) {
 		$self->output(msg);
-		qWarning("%s", msg);
+		// 用 qInfo 而非 qWarning —— Lua 这边 writeToConsole 主要给 AI
+		// banner / debug 输出用,不是真正的告警,在服务端运行日志里别污染
+		// WARN 级别。
+		qInfo("%s", msg);
 	}
 	void throwEvent(const TriggerEvent event) {
 		Q_UNUSED($self);

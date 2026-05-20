@@ -93,6 +93,10 @@ public:
     QString BackgroundImage;
     int BubbleChatBoxKeepTime;
 
+    // 服务端日志保留份数(logs/server-*.log),超出则删最老的几份。
+    // 0 或负值表示不轮转、无限保留。
+    int LogFilesToKeep;
+
     // consts
     static const int S_SURRENDER_REQUEST_MIN_INTERVAL;
     static const int S_PROGRESS_BAR_UPDATE_INTERVAL;

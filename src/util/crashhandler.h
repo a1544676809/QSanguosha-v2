@@ -63,6 +63,10 @@ void setGameConfig(const char *utf8);
 // 次都生成新一份报告。
 void reportHang();
 
+// 取本次构建的 build id 字符串(QSG_BUILD_ID 宏值,或缺失时的 "unknown")。
+// 主要供 serverlog 等模块写诊断 banner 用。返回的 C 字符串生命周期永久。
+const char *buildId();
+
 // 触发一次指定类型的崩溃,仅供 -crashtest 验证使用。
 // type: "av"=访问违例 "abort"=abort() "throw"=未捕获异常
 void selfTest(const char *type);

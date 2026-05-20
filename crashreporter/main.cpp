@@ -60,6 +60,10 @@ static const char *kReadme =
     "  *.dmp        崩溃现场快照(minidump),崩溃排查的核心\r\n"
     "  *.txt        崩溃摘要,纯文本可直接读 —— 游戏版本、build id、出事阶段等\r\n"
     "  record.txt   出事对局的录像(可能没有)\r\n"
+    "  config.ini   玩家本机配置(可能没有)\r\n"
+    "  server.log   本次 server 启动以来的运行日志(可能没有),含房间生命周期\r\n"
+    "               事件、阵亡、对局结束以及所有 qWarning/qCritical。崩溃前\r\n"
+    "               最后几行通常就是直接线索。\r\n"
     "\r\n"
     "== 关于符号文件 debug.zip ==\r\n"
     "要把 dmp 里的崩溃地址翻译成源代码的函数名和行号,需要与该版本\r\n"
@@ -121,6 +125,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
     // argv[4](若有)为 build id —— 已写进摘要 txt,崩溃报告只打包必要文件、
     // 不再单独搬运符号,故此处不用。
     const wchar_t *configPath = (argc > 5) ? argv[5] : L""; // config.ini 副本路径,可能为空 / 不存在
+    const wchar_t *serverLogPath = (argc > 6) ? argv[6] : L""; // server.log 副本路径,可能为空 / 不存在
 
     // 先判崩溃 vs 卡死 —— 后面会 DeleteFileW(txtPath),必须在删之前读。
     bool hang = isHangReport(txtPath);
@@ -144,6 +149,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
             addFile(&zip, recordPath, L"record.txt", MZ_BEST_COMPRESSION);
         if (configPath[0])
             addFile(&zip, configPath, L"config.ini", MZ_BEST_COMPRESSION);
+        if (serverLogPath[0])
+            addFile(&zip, serverLogPath, L"server.log", MZ_BEST_COMPRESSION);
 
         // 崩溃报告只打包必要文件:dmp + 摘要 txt(+ 录像 + config)。符号不进崩溃包 ——
         // 它随游戏发行包放在玩家 dmp\ 目录,这里只附一份 readme 说明取用方式。
@@ -168,6 +175,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
     DeleteFileW(txtPath);
     if (recordPath[0]) DeleteFileW(recordPath);
     if (configPath[0]) DeleteFileW(configPath);
+    if (serverLogPath[0]) DeleteFileW(serverLogPath);
 
     // TaskDialog 告知用户
     wchar_t content[1024];
