@@ -101,6 +101,7 @@ ENGINE_SOURCES = \
 	src/util/detector.cpp \
 	src/util/nativesocket.cpp \
 	src/util/recorder.cpp \
+	src/util/serverlog.cpp \
 	swig/sanguosha_wrap.cxx
 
 ENGINE_HEADERS = \
@@ -204,6 +205,7 @@ ENGINE_HEADERS = \
 	src/util/detector.h \
 	src/util/nativesocket.h \
 	src/util/recorder.h \
+	src/util/serverlog.h \
 	src/util/socket.h
 
 # $$PWD 锚定 engine.pri 自身所在目录(仓库根)。无论被仓库根的

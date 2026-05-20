@@ -92,7 +92,11 @@ SOURCES += \
 	src/ui/timed-progressbar.cpp \
 	src/ui/ui-utils.cpp \
 	src/ui/graphicspixmaphoveritem.cpp \
-	src/ui/EmbeddedQmlLoader.cpp
+	src/ui/EmbeddedQmlLoader.cpp \
+	src/ui/fpsoverlay.cpp \
+	src/ui/heroskincontainer.cpp \
+	src/ui/skinitem.cpp \
+	src/util/fpscounter.cpp
 
 android {# Android-specific sources
 	SOURCES += src/core/android_assets.cpp
@@ -149,6 +153,10 @@ HEADERS += \
 	src/ui/ui-utils.h \
 	src/ui/graphicspixmaphoveritem.h \
 	src/ui/EmbeddedQmlLoader.h \
+	src/ui/fpsoverlay.h \
+	src/ui/heroskincontainer.h \
+	src/ui/skinitem.h \
+	src/util/fpscounter.h \
 	src/pch.h
 
 android {# Android-specific headers
