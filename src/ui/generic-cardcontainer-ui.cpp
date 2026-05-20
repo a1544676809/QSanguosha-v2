@@ -1604,11 +1604,8 @@ void PlayerCardContainer::showHeroSkinListHelper(const General *general,
         RoomSceneInstance->addHeroSkinContainer(m_player, heroSkinContainer);
         RoomSceneInstance->addItem(heroSkinContainer);
 
-        QRectF sceneRect = RoomSceneInstance->sceneRect();
-        QPointF centerPos = sceneRect.center();
-        QRectF containerRect = heroSkinContainer->boundingRect();
         heroSkinContainer->setPos(getHeroSkinContainerPosition());
-        
+
         RoomSceneInstance->bringToFront(heroSkinContainer);
     }
 
