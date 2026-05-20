@@ -3,6 +3,19 @@
 #include "pixmapanimation.h"
 #include "structs.h"
 #include "carditem.h"
+#include "settings.h"
+
+int TablePile::clearanceBucketsForAIDelay()
+{
+    // 公式:目标可见时长 ≈ 3 × AIDelay,与改前默认(AIDelay=1000ms → 3s)一致。
+    // 用 Config.AIDelay(运行期生效值)而不是 OriginAIDelay —— 用户其实设了两个节奏:
+    //   * OriginAIDelay:正常出牌时的延迟(我活着,我要看清每一手)
+    //   * AIDelayAD:阵亡后的延迟(我已经死了,只是旁观,看个大概就行,常调更短)
+    // 玩家阵亡时 Config.AIDelay 会从 OriginAIDelay 自动切到 AIDelayAD,正好两种节奏
+    // 都跟着用户的明确设置走,桌面牌可见时长跟着一起切。
+    // 下限 3 拍(600ms),避免完全 0 延迟时刚出牌就消失看不清。
+    return qMax(3, 3 * Config.AIDelay / S_CLEARANCE_UPDATE_INTERVAL_MSEC);
+}
 
 QList<CardItem *> TablePile::removeCardItems(const QList<int> &card_ids, Player::Place)
 {
@@ -35,13 +48,19 @@ void TablePile::setSize(double width, double height)
 void TablePile::timerEvent(QTimerEvent *)
 {
 	m_currentTime++;
+	const int totalBuckets = clearanceBucketsForAIDelay();
+	// 在真正消失前先置灰提示「这张快没了」。1s/totalBuckets 比例放在 ~1/3 处,
+	// 也就是大约移除前 2/3 时长开始变灰。AIDelay=1000ms → 灰约 2s 后消失;
+	// AIDelay=0 → 灰约 400ms 后消失(基本同时,几乎看不到中间灰阶,也合理)。
+	const int greyAfter = qMax(1, totalBuckets / 3);
 	QList<CardItem *> oldCards;
 	_m_mutex_pileCards.lock();
 	foreach (CardItem *toRemove, m_visibleCards) {
-		if (m_currentTime - toRemove->m_uiHelper.tablePileClearTimeStamp > S_CLEARANCE_DELAY_BUCKETS) {
+		const int age = m_currentTime - toRemove->m_uiHelper.tablePileClearTimeStamp;
+		if (age > totalBuckets) {
 			oldCards.append(toRemove);
 			m_visibleCards.removeOne(toRemove);
-		} else if (m_currentTime > toRemove->m_uiHelper.tablePileClearTimeStamp)
+		} else if (age > greyAfter)
 			toRemove->setEnabled(false); // @todo: this is a dirty trick. Use another property in the future
 	}
 	_fadeOutCardsLocked(oldCards);

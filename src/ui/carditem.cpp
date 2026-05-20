@@ -4,6 +4,7 @@
 //#include "clientplayer.h"
 //#include "settings.h"
 #include "skin-bank.h"
+#include "fpscounter.h"
 
 void CardItem::_initialize()
 {
@@ -257,17 +258,102 @@ void CardItem::hoverLeaveEvent(QGraphicsSceneHoverEvent *)
     emit leave_hover();
 }
 
-void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
+void CardItem::paint(QPainter *outerPainter, const QStyleOptionGraphicsItem *, QWidget *)
 {
-    painter->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+    FpsCounters::paintCardItem.fetch_add(1, std::memory_order_relaxed);
+    FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
+    FpsPaintTimer _fpst(FpsCounters::nsCardItem);
 
-    // 置灰标记:卡牌不可选(被人选走 / 禁用)。蒙版必须画在卡面 pixmap 之后,
-    // 否则被随后绘制的卡面盖掉 —— 旧代码在此处 fillRect 即因此失效、变暗不明显。
+    // 整张卡面 pixmap 缓存:所有「会影响视觉」的状态拼成 key,key 没变就直接 drawPixmap。
+    // 没缓存的话每张牌每次重绘都要跑 5-6 次 drawPixmap + 多次 G_ROOM_SKIN 查表 + 文字处理。
     const bool dimmed = !isEnabled();
-
     const Card *card = Sanguosha->getEngineCard(m_cardId);
     const Card *card_now = Sanguosha->getCard(m_cardId, false);
-	bool zhizhe = card_now && card->objectName().contains("_zhizhe_");
+    const bool zhizhe = card_now && card && card->objectName().contains("_zhizhe_");
+
+    // 预先把 paint 期间会显示的 yingbian / footnote 文字算出来 —— 用来:
+    //   (a) 进缓存 key:文字变了缓存就失效
+    //   (b) 渲染时直接用,不再依赖 setFootnote 在 paint 内部副作用
+    // 还原原代码 yingbian 文字逻辑:zhizhe 分支起手 push skill name,
+    // 然后追加 YingBianEffects / CharTag,join(",")。
+    QString prospYingbian;
+    QString prospFootnote;
+    if (card && !(card_now && card_now->isKindOf("Xumou"))) {
+        QStringList yb;
+        if (zhizhe) yb << Sanguosha->translate(card_now->getSkillName());
+        QString info = card->property("YingBianEffects").toString();
+        if (!info.isEmpty()) yb << Sanguosha->translate(":" + info);
+        foreach (QString tag, card->property("CharTag").toStringList())
+            yb << Sanguosha->translate(":" + tag);
+        prospYingbian = yb.join(",");
+    }
+    // footnote 文字:仅 !_m_showFootnote 且 card_now 存在时才在 paint 内部算
+    if (card && !(card_now && card_now->isKindOf("Xumou")) && !_m_showFootnote && card_now) {
+        QStringList fn;
+        foreach (QString tip, card_now->getTips())
+            fn << Sanguosha->translate(tip);
+        if (!(zhizhe || card_now->getSkillName().isEmpty())) {
+            QString info = Sanguosha->translate(card_now->objectName());
+            info.append(Sanguosha->translate(card_now->getSuitString()));
+            info.append(card_now->getNumberString());
+            fn << info;
+        }
+        prospFootnote = fn.join(",");
+    }
+
+    // 拼缓存 key —— 涵盖所有视觉相关字段 + 预算的 yingbian/footnote 文字。
+    QString cacheKey;
+    cacheKey.reserve(160);
+    cacheKey += _m_isUnknownGeneral ? QStringLiteral("U|") : QStringLiteral("K|");
+    cacheKey += zhizhe ? QStringLiteral("Z") : QStringLiteral("N");
+    cacheKey += QLatin1Char('|');
+    cacheKey += (zhizhe && card_now) ? card_now->objectName() : objectName();
+    cacheKey += QLatin1Char('|');
+    if (card) {
+        cacheKey += QString::number((int)card->getSuit());
+        cacheKey += QLatin1Char(',');
+        cacheKey += QString::number(card->getNumber());
+        cacheKey += QLatin1Char(',');
+        cacheKey += QString::number((int)card->isRed());
+    }
+    cacheKey += QLatin1Char('|');
+    cacheKey += _m_avatarName;
+    cacheKey += QLatin1Char('|');
+    cacheKey += dimmed ? '1' : '0';
+    cacheKey += m_isShiny ? '1' : '0';
+    cacheKey += _m_showFootnote ? '1' : '0';
+    cacheKey += QLatin1Char('|');
+    cacheKey += prospYingbian;
+    cacheKey += QLatin1Char('|');
+    cacheKey += prospFootnote;
+    // _m_showFootnote=true 分支下 footnote 文字由外部 setFootnote 设进 _m_footnoteImage,
+    // 用 _m_lastFootnoteText 反映那次外部设的文字。
+    if (_m_showFootnote) {
+        cacheKey += QLatin1Char('|');
+        cacheKey += _m_lastFootnoteText;
+    }
+
+    const QRectF bRect = boundingRect();
+    const QSize cacheSize = bRect.size().toSize();
+    if (cacheSize.width() <= 0 || cacheSize.height() <= 0) return;
+
+    // 命中缓存:直接 drawPixmap,完事。
+    if (!_m_paintCache.isNull() && _m_paintCacheKey == cacheKey
+        && _m_paintCache.size() == cacheSize) {
+        outerPainter->setRenderHint(QPainter::SmoothPixmapTransform);
+        outerPainter->drawPixmap(bRect.topLeft(), _m_paintCache);
+        return;
+    }
+
+    // 缓存未命中:渲到位图。下面所有 painter 都指向缓存 painter。
+    _m_paintCache = QPixmap(cacheSize);
+    _m_paintCache.fill(Qt::transparent);
+    QPainter _cp(&_m_paintCache);
+    QPainter *painter = &_cp;
+    // 缓存内部本地坐标(0,0)起算;原代码的绘制 rect(m_cardMainArea 等)是
+    // 卡面 boundingRect 内的相对坐标,本来就从 (0,0) 起算,无需平移。
+    painter->setRenderHint(QPainter::SmoothPixmapTransform);
+
     if (_m_isUnknownGeneral)
         painter->drawPixmap(G_COMMON_LAYOUT.m_cardMainArea, G_ROOM_SKIN.getPixmap(QString("generalCardBack"), QString(), true));
     else{
@@ -332,6 +418,13 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
     // 不可选的牌:卡面全部画完后盖一层半透明深色蒙版,明显变暗。
     if (dimmed)
         painter->fillRect(G_COMMON_LAYOUT.m_cardMainArea, QColor(0, 0, 0, 150));
+
+    _cp.end();
+    // 此次渲染由 cacheKey 描述的状态产出。保存 key,下次状态不变就走 drawPixmap。
+    _m_paintCacheKey = cacheKey;
+
+    outerPainter->setRenderHint(QPainter::SmoothPixmapTransform);
+    outerPainter->drawPixmap(bRect.topLeft(), _m_paintCache);
 }
 
 void CardItem::setFootnote(const QString &desc)
@@ -339,6 +432,11 @@ void CardItem::setFootnote(const QString &desc)
     // 文字超采样:_m_footnoteImage 改由 paintTextToQPixmap 产出 s 倍像素的图像;
     // paint() 用 drawImage(目标矩形, image) 绘制,目标矩形显式给定,s 倍像素在终端
     // 设备分辨率采样后保持清晰。
+    // 缓存:paint() 会在 _m_showFootnote=false 时频繁调本函数(每帧每张牌),
+    // 重生位图占 30%+ 帧时间。同文字直接返回,只有变化时才重做。
+    if (desc == _m_lastFootnoteText && !_m_footnoteImage.isNull())
+        return;
+    _m_lastFootnoteText = desc;
     const IQSanComponentSkin::QSanShadowTextFont &font = G_COMMON_LAYOUT.m_cardFootnoteFont;
     QRect rect = G_COMMON_LAYOUT.m_cardFootnoteArea;
     rect.moveTopLeft(QPoint(0, 0));
@@ -348,7 +446,10 @@ void CardItem::setFootnote(const QString &desc)
 
 void CardItem::setYingbiannote(const QString &desc)
 {
-    // 文字超采样:同 setFootnote。
+    // 文字超采样:同 setFootnote。缓存同理。
+    if (desc == _m_lastYingbianText && !_m_yingbiannoteImage.isNull())
+        return;
+    _m_lastYingbianText = desc;
     const IQSanComponentSkin::QSanShadowTextFont &font = G_COMMON_LAYOUT.m_cardFootnoteFont;
     QRect rect = G_COMMON_LAYOUT.m_cardYingbianArea;
     rect.moveTopLeft(QPoint(0, 0));

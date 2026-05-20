@@ -106,10 +106,17 @@ private:
     QFont _labelFont() const;
     QSize _computeSize() const;
     QString _currentLabel() const;
+    // 把当前 state 的整张按钮位图渲到缓存。文字矢量化(QPainterPath::addText)
+    // 是重活,paint() 走纯 drawPixmap,避免每帧重算。
+    void _ensureCache(int state);
+    void _invalidateCache();
+    void _paintInto(QPainter *painter, const QRectF &r, int state);
 
     QString _m_label;
     QString _m_toggledLabel;
     Theme _m_theme;
+    // 每个 state 一张位图;label/size/toggle 状态变化时清零。
+    QPixmap _m_cachePixmap[S_NUM_BUTTON_STATES];
 };
 
 class QSanSkillButton : public QSanButton

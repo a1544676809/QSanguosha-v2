@@ -1,4 +1,5 @@
 #include "rolecombobox.h"
+#include "fpscounter.h"
 //#include "photo.h"
 #include "engine.h"
 #include "clientstruct.h"
@@ -104,6 +105,7 @@ QString RoleComboBoxItem::getRole() const
 void RoleComboBoxItem::setRole(const QString &role)
 {
     m_role = role;
+    m_sealCache = QPixmap();   // 身份变了,成品缓存失效
 
     // 防御:服务端在某些 edge case 下可能 broadcast 空 role —— 例如国战 +
     // 暗将翻面后,BasaraMode::getMappedRole 对非 wei/shu/wu/qun 的 kingdom
@@ -149,15 +151,32 @@ QRectF RoleComboBoxItem::boundingRect() const
                   _m_width + 2 * kSealExpand, _m_height + 2 * kSealExpand);
 }
 
-void RoleComboBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
+void RoleComboBoxItem::paint(QPainter *outerPainter, const QStyleOptionGraphicsItem *option, QWidget *widget)
 {
+    FpsCounters::paintRoleSeal.fetch_add(1, std::memory_order_relaxed);
+    FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
+    FpsPaintTimer _fpst(FpsCounters::nsRoleSeal);
     RoleSealStyle style;
-    const QRectF rect = boundingRect();
+    const QRectF outerRect = boundingRect();
     // m_sealBg 仅普通模式四身份、3v3 两身份非空;国战 / unknown 仍走原图。
-    if (m_sealBg.isNull() || rect.isEmpty() || !roleSealStyle(m_role, m_number, style)) {
-        QSanSelectableItem::paint(painter, option, widget);
+    if (m_sealBg.isNull() || outerRect.isEmpty() || !roleSealStyle(m_role, m_number, style)) {
+        QSanSelectableItem::paint(outerPainter, option, widget);
         return;
     }
+
+    // 命中缓存直接 drawPixmap。柔光的 32 次 drawText 是大头,缓存后 paint 几乎 0 成本。
+    const QSize cacheSize = outerRect.size().toSize();
+    if (!m_sealCache.isNull() && m_sealCache.size() == cacheSize) {
+        outerPainter->drawPixmap(outerRect.topLeft(), m_sealCache);
+        return;
+    }
+
+    // 缓存未命中:把整张印章渲到 m_sealCache,本地坐标(0,0)起算;外层 drawPixmap 平移。
+    m_sealCache = QPixmap(cacheSize);
+    m_sealCache.fill(Qt::transparent);
+    QPainter _cp(&m_sealCache);
+    QPainter *painter = &_cp;
+    const QRectF rect(0, 0, cacheSize.width(), cacheSize.height());
 
     painter->save();
     painter->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing
@@ -218,6 +237,10 @@ void RoleComboBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
     painter->drawText(p1, c1);
 
     painter->restore();
+    _cp.end();
+
+    // 缓存渲完,把成品 blit 到 outerPainter。
+    outerPainter->drawPixmap(outerRect.topLeft(), m_sealCache);
 }
 
 RoleComboBox::RoleComboBox(QGraphicsItem *parent)

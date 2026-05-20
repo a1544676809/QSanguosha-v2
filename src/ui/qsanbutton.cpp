@@ -4,6 +4,9 @@
 #include "engine.h"
 #include "roomscene.h"
 #include "settings.h"
+#include "fpscounter.h"
+
+#include <QApplication>
 
 QSanButton::QSanButton(QGraphicsItem *parent) : QGraphicsObject(parent)
 {
@@ -364,6 +367,9 @@ void QSanInvokeSkillButton::_repaint()
 
 void QSanInvokeSkillButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
+    FpsCounters::paintQSanInvokeSkillButton.fetch_add(1, std::memory_order_relaxed);
+    FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
+    FpsPaintTimer _fpst(FpsCounters::nsQSanInvokeSkillButton);
     painter->drawPixmap(0, 0, _m_bgPixmap[(int)_m_state]);
     if (_m_skillType == S_SKILL_ATTACHEDLORD) {
         int nline = _m_skill->objectName().indexOf("-");
@@ -648,6 +654,7 @@ QString QSanTextButton::_currentLabel() const
 void QSanTextButton::setToggledLabel(const QString &label)
 {
     _m_toggledLabel = label;
+    _invalidateCache();        // 文字内容变了,缓存失效
     setSize(_computeSize());   // 宽度需重新容纳较宽的那种文字
     update();
 }
@@ -667,6 +674,7 @@ void QSanTextButton::setRect(QRect rect)
 void QSanTextButton::setSize(QSize size)
 {
     // 重写基类版本:基类从图片素材的 alpha mask 推命中区,矢量按钮没有素材。
+    if (_m_size != size) _invalidateCache();   // 尺寸变了,缓存失效
     _m_size = size;
     if (size.width() <= 0 || size.height() <= 0) {
         _m_mask = QRegion();
@@ -680,19 +688,49 @@ void QSanTextButton::setSize(QSize size)
 
 void QSanTextButton::redraw()
 {
-    // 矢量按钮无图片素材可重载(换肤回调);重画一次即可。
+    // 矢量按钮无图片素材可重载(换肤回调);清缓存重画一次即可。
+    _invalidateCache();
     update();
+}
+
+void QSanTextButton::_invalidateCache()
+{
+    for (int i = 0; i < (int)S_NUM_BUTTON_STATES; ++i)
+        _m_cachePixmap[i] = QPixmap();
+}
+
+void QSanTextButton::_ensureCache(int state)
+{
+    QRectF r(0, 0, _m_size.width(), _m_size.height());
+    if (r.isEmpty()) return;
+    // 用 devicePixelRatio 让屏幕缩放下也清晰。
+    const qreal dpr = qApp->devicePixelRatio();
+    QPixmap pm(QSize(qRound(r.width() * dpr), qRound(r.height() * dpr)));
+    pm.setDevicePixelRatio(dpr);
+    pm.fill(Qt::transparent);
+    QPainter painter(&pm);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::TextAntialiasing, true);
+    _paintInto(&painter, r, state);
+    _m_cachePixmap[state] = pm;
 }
 
 void QSanTextButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
+    FpsCounters::paintQSanTextButton.fetch_add(1, std::memory_order_relaxed);
+    FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
+    FpsPaintTimer _fpst(FpsCounters::nsQSanTextButton);
     int s = (int)_m_state;   // 0=up 1=hover 2=down 3=disabled
-    painter->setRenderHint(QPainter::Antialiasing, true);
-    painter->setRenderHint(QPainter::TextAntialiasing, true);
-    QRectF r = boundingRect();
-    if (r.isEmpty())
+    if (_m_size.width() <= 0 || _m_size.height() <= 0)
         return;
+    if (_m_cachePixmap[s].isNull())
+        _ensureCache(s);
+    painter->drawPixmap(0, 0, _m_cachePixmap[s]);
+}
 
+// 真正的矢量绘制 —— 写到 cache pixmap 里,paint() 只 drawPixmap。
+void QSanTextButton::_paintInto(QPainter *painter, const QRectF &r, int s)
+{
     if (_m_theme == RoundOrange) {
         // 橙色球体 —— 暗色外环 + 立体光照的橙色球面 + 金色金属隶书字。
         // 球体颜色取自 image/system/button/platter/trust/*.png 逐像素采样。

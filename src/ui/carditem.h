@@ -94,6 +94,17 @@ protected:
     QAbstractAnimation *m_currentAnimation;
     QImage _m_footnoteImage;
     QImage _m_yingbiannoteImage;
+    // 上一次生成 _m_footnoteImage / _m_yingbiannoteImage 用的文字。
+    // 用来跳过相同文字的 paintTextToQPixmap —— 那是 HDPI 文字超采样的重活,
+    // 没缓存的话每张牌每次重绘都会重生位图,7 人桌 AI 0 延迟下能吃掉 300+ ms/s。
+    QString _m_lastFootnoteText;
+    QString _m_lastYingbianText;
+    // 整张卡面的成品缓存。状态(filter/avatar/footnote/yingbian/dimmed/shiny)
+    // 全部 baked 进 pixmap;paint() 命中缓存就只 drawPixmap 一次。
+    // 没缓存时每张牌 paint 要 5-6 次 drawPixmap + 多次 G_ROOM_SKIN 查表 + 文字处理,
+    // 7 人桌 AI 0 延迟下吃掉 500+ ms/s。
+    QPixmap _m_paintCache;
+    QString _m_paintCacheKey;
     bool _m_showFootnote;
     // QGraphicsPixmapItem *_m_footnoteItem;
     QMutex m_animationMutex;
