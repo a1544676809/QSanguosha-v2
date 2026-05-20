@@ -29271,7 +29271,7 @@ public:
 							room->addAttackRange(player,1,false);
 						else
 							room->moveField(player,objectName());
-						if(choices.length()==1){
+						if(player->getMark("ningzhun1-Clear")>0&&player->getMark("ningzhun2-Clear")>0&&player->getMark("ningzhun3-Clear")>0){
 							foreach(QString m,player->getMarkNames()){
 								if(m.startsWith("ningzhun"))
 									player->setMark(m,0);

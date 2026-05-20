@@ -123,11 +123,9 @@ Card::Suit Card::getSuit() const
 	if(m_suit>=0&&m_suit<=5) return m_suit;
 
 	if(isVirtualCard()&&subcards.length()>0){
-		if(subcards.length()==1) return Sanguosha->getCard(subcards.last())->getSuit();
-		Color color = Sanguosha->getCard(subcards.last())->getColor();
-		// 从 i=0 开始:循环必须比对每一张子卡。若从 i=1 起,下标 0 的子卡
-		// 永远不参与判断,混色虚拟牌(如丈八蛇矛一红一黑)会被误判成单色。
-		for (int i = 0; i < subcards.length(); i++) {
+		if(subcards.length()==1) return Sanguosha->getCard(subcards.first())->getSuit();
+		Color color = Sanguosha->getCard(subcards.first())->getColor();
+		for (int i = 1; i < subcards.length(); i++) {
 			if (color!=Sanguosha->getCard(subcards[i])->getColor())
 				return NoSuit;
 		}
