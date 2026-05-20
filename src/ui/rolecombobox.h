@@ -26,9 +26,6 @@ private:
     int m_number;
     QSize m_size;
     QPixmap m_sealBg;   // 预渲染的矢量身份印章底(鸡蛋形 + 渐变 + 羽化);非矢量身份为空
-    // 整张印章(底 + 柔光 + 文字)的成品缓存。柔光每次重绘要 32 次 drawText —— 重活,
-    // 缓存后 paint() 走纯 drawPixmap;m_role / m_sealBg 变化时清缓存重建。
-    QPixmap m_sealCache;
 
 signals:
     void clicked();

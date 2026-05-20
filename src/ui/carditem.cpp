@@ -334,7 +334,23 @@ void CardItem::paint(QPainter *outerPainter, const QStyleOptionGraphicsItem *, Q
     }
 
     const QRectF bRect = boundingRect();
-    const QSize cacheSize = bRect.size().toSize();
+    if (bRect.width() <= 0 || bRect.height() <= 0) return;
+
+    // 视图缩放系数:fitInView 在主视图把场景按 KeepAspectRatio 缩到窗口大小,
+    // worldTransform 的 m11/m22 反映「场景单位 → 设备像素」的实际倍率。
+    // 缓存 pixmap 按 (逻辑尺寸 × scale)物理像素渲、设 devicePixelRatio = scale,
+    // drawPixmap 输出时正好 1:1 落到屏幕像素;否则窗口最大化后被 painter 二次
+    // 放大、变糊。scale 进 key,窗口大小变了缓存自动失效重建。
+    // 量化到 0.1 步长,避免视图细微变化引发持续重建。
+    const QTransform &wt = outerPainter->worldTransform();
+    qreal rawScale = qMax(qAbs(wt.m11()), qAbs(wt.m22()));
+    if (rawScale <= 0) rawScale = 1.0;
+    const qreal scale = qMax(qreal(0.5), qRound(rawScale * 10) / 10.0);
+    cacheKey += QLatin1Char('|');
+    cacheKey += QString::number(scale, 'f', 1);
+
+    const QSize cacheSize(qRound(bRect.width() * scale),
+                          qRound(bRect.height() * scale));
     if (cacheSize.width() <= 0 || cacheSize.height() <= 0) return;
 
     // 命中缓存:直接 drawPixmap,完事。
@@ -347,11 +363,13 @@ void CardItem::paint(QPainter *outerPainter, const QStyleOptionGraphicsItem *, Q
 
     // 缓存未命中:渲到位图。下面所有 painter 都指向缓存 painter。
     _m_paintCache = QPixmap(cacheSize);
+    _m_paintCache.setDevicePixelRatio(scale);   // 让 drawPixmap 按逻辑尺寸输出
     _m_paintCache.fill(Qt::transparent);
     QPainter _cp(&_m_paintCache);
     QPainter *painter = &_cp;
     // 缓存内部本地坐标(0,0)起算;原代码的绘制 rect(m_cardMainArea 等)是
     // 卡面 boundingRect 内的相对坐标,本来就从 (0,0) 起算,无需平移。
+    // dpr 让 QPainter 自动按 scale 放大,无需手动 scale()。
     painter->setRenderHint(QPainter::SmoothPixmapTransform);
 
     if (_m_isUnknownGeneral)
