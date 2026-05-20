@@ -275,7 +275,7 @@ const Card *DevLvedongCard::validate(CardUseStruct &card_use) const
         return nullptr;
     }
 
-    room->fillAG(show_ids, source, disable_ids);
+    room->fillAG(show_ids, source, disable_ids, source, "dev_lvedong");
     int id = room->askForAG(source, enable_ids, true, "dev_lvedong");
     room->clearAG(source);
 
@@ -341,7 +341,7 @@ const Card *DevLvedongCard::validateInResponse(ServerPlayer *source) const
         return nullptr;
     }
 
-    room->fillAG(show_ids, source, disable_ids);
+    room->fillAG(show_ids, source, disable_ids, source, "dev_lvedong");
     int id = room->askForAG(source, enable_ids, true, "dev_lvedong");
     room->clearAG(source);
 
@@ -1183,7 +1183,7 @@ public:
         if (slashs.length() == 1)
             room->obtainCard(player, slashs.first());
         else {
-            room->fillAG(slashs, player);
+            room->fillAG(slashs, player, QList<int>(), player, objectName());
             int id = room->askForAG(player, slashs, false, objectName());
             room->clearAG(player);
             room->obtainCard(player, id);
@@ -1253,7 +1253,7 @@ void DevBanchengCard::onEffect(CardEffectStruct &effect) const
     if (slash > 0 && effect.to->isAlive())
         room->damage(DamageStruct("dev_bancheng", effect.from->isAlive() ? effect.from : nullptr, effect.to, slash));
     if (effect.to->isAlive()) {
-        room->fillAG(cards, effect.to);
+        room->fillAG(cards, effect.to, QList<int>(), effect.to, "dev_bancheng");
         int id = room->askForAG(effect.to, cards, false, "dev_bancheng");
         cards.removeOne(id);
         room->clearAG(effect.to);

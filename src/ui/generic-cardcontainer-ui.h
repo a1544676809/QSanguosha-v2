@@ -151,6 +151,9 @@ protected:
     virtual QGraphicsItem *_getEquipParent() = 0;
     virtual QGraphicsItem *_getDelayedTrickParent() = 0;
     virtual QGraphicsItem *_getAvatarParent() = 0;
+    // 手牌数徽标的父项:默认与头像同父;Dashboard 重写为高 z 的专用层,
+    // 避免手牌铺开后盖住自己的手牌数。
+    virtual QGraphicsItem *_getHandCardNumParent() { return _getAvatarParent(); }
     virtual QGraphicsItem *_getMarkParent() = 0;
     virtual QGraphicsItem *_getPhaseParent() = 0;
     virtual QGraphicsItem *_getRoleComboBoxParent() = 0;
@@ -171,7 +174,7 @@ protected:
     void _clearPixmap(QGraphicsPixmapItem *item);
     QPixmap _getPixmap(const QString &key, bool cache = false);
     QPixmap _getPixmap(const QString &key, const QString &arg, bool cache = false);
-    QPixmap _getEquipPixmap(const Card *equip, const QString &arg = "");
+    QPixmap _getEquipPixmap(const Card *equip, int slot);
     virtual void _adjustComponentZValues(bool killed = false);
     void _updateFloatingArea();
     // We use QList of cards instead of a single card as parameter here, just in case

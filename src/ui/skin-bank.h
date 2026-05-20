@@ -9,6 +9,25 @@
 
 #include "json.h"
 
+#include <QPixmap>
+
+// 把(可能带 devicePixelRatio 的)pixmap 缩放到指定「逻辑尺寸」。
+// @2x 高清素材 dpr=2、物理像素是逻辑尺寸的 2 倍;直接 .scaled(逻辑尺寸) 因为
+// QPixmap::scaled 会保留 dpr,结果逻辑尺寸又减半 —— 素材被画成一半大。
+// 本函数按物理像素(逻辑 × dpr)缩放并保留 dpr,结果逻辑尺寸正好 = logicalSize。
+// dpr=1 的普通素材与直接 scaled 完全等价。
+inline QPixmap scaledKeepingDpr(const QPixmap &src, const QSize &logicalSize)
+{
+    if (src.isNull() || logicalSize.isEmpty())
+        return src;
+    const qreal dpr = src.devicePixelRatio();
+    QPixmap scaled = src.scaled(QSize(qRound(logicalSize.width() * dpr),
+                                      qRound(logicalSize.height() * dpr)),
+                                Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    scaled.setDevicePixelRatio(dpr);
+    return scaled;
+}
+
 class IQSanComponentSkin
 { // interface class
 public:
@@ -27,6 +46,9 @@ public:
         // this function's prototype is confusing. It will CLEAR ALL contents on the
         // QGraphicsPixmapItem passed in and then start drawing.
         void paintText(QGraphicsPixmapItem *item, QRect pos, Qt::Alignment align, const QString &text) const;
+        // 把文字渲染成一张透明、内部 S 倍像素、已标 devicePixelRatio=S 的高清 pixmap。
+        // 逻辑尺寸为入参 size;Part B 各处经 paintText(QPainter*) 的文字超采样统一调它。
+        QPixmap paintTextToQPixmap(QSize size, Qt::Alignment align, const QString &text) const;
 
     protected:
         static QHash<QString, int *> _m_fontBank;
@@ -44,6 +66,7 @@ public:
         // this function's prototype is confusing. It will CLEAR ALL contents on the
         // QGraphicsPixmapItem passed in and then start drawing.
         void paintText(QGraphicsPixmapItem *item, QRect pos, Qt::Alignment align, const QString &text) const;
+        QPixmap paintTextToQPixmap(QSize size, Qt::Alignment align, const QString &text) const;
     };
 
     class AnchoredRect
@@ -423,6 +446,11 @@ protected:
 #define G_ROOM_LAYOUT (G_ROOM_SKIN.getRoomLayout())
 #define G_PHOTO_LAYOUT (G_ROOM_SKIN.getPhotoLayout())
 #define G_COMMON_LAYOUT (G_ROOM_SKIN.getCommonLayout())
+
+// UI 文字超采样系数:文字渲染进 S 倍分辨率的高清缓冲,高分屏整体放大后仍清晰。
+// 启动时按主屏宽度算一次(可由 config.ini 的 UITextSupersample 覆盖),取值 [1,3]。
+// 详见 docs/specs/2026-05-16-highdpi-text-supersampling-design.md
+int getUITextSupersample();
 
 #endif
 

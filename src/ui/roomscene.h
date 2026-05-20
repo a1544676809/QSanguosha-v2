@@ -17,7 +17,7 @@ class Window;
 class Button;
 class CardContainer;
 class GuanxingBox;
-class GuanxingXBox;
+class GuhuoBox;
 class QSanButton;
 class QGroupBox;
 class BubbleChatBox;
@@ -35,6 +35,7 @@ class ChoosePlayerSkill;
 class ClientLogBox;
 class ChatWidget;
 class QSanSelectableItem;
+class QSanFrameItem;
 class EffectAnimation;
 class HeroSkinContainer;
 
@@ -109,16 +110,24 @@ private:
     void fillComboBox(QComboBox *ComboBox);
 };
 
-class KOFOrderBox : public QGraphicsPixmapItem
+// 1v1 对方/本方武将列。原为 1v1/enemy.png、self.png 位图,4K 下糊;现矢量绘制。
+class KOFOrderBox : public QGraphicsObject
 {
+    Q_OBJECT
+
 public:
     KOFOrderBox(bool self, QGraphicsScene *scene);
     void revealGeneral(const QString &name);
     void killPlayer(const QString &general_name);
 
+    virtual QRectF boundingRect() const;
+    virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
+                       QWidget *widget);
+
 private:
     QSanSelectableItem *avatars[3];
     int revealed;
+    bool m_self;
 };
 
 class ReplayerControlBar : public QGraphicsObject
@@ -311,9 +320,8 @@ private:
 
     QList<int> RenPile;
 
-    GuanxingBox *guanxing_box3,*guanxing_box,*guanxing_box7,*guanxing_box9;
-
-    GuanxingXBox *guanxing_x_box;
+    GuanxingBox *guanxing_box;
+    GuhuoBox *guhuo_box;
 
     QList<CardItem *> gongxin_items;
 
@@ -347,7 +355,7 @@ private:
     QSet<HeroSkinContainer *> m_heroSkinContainers;
 
     // for 3v3 & 1v1 mode
-    QSanSelectableItem *selector_box;
+    QSanFrameItem *selector_box;
     QList<CardItem *> general_items, up_generals, down_generals;
     CardItem *to_change;
     QList<QGraphicsRectItem *> arrange_rects;
@@ -425,6 +433,10 @@ private:
     int _m_currentStage;
 
     QRectF _m_infoPlane;
+    double m_infoColScale; // 右侧信息栏的封顶缩放系数(见 adjustItems)
+    double m_sceneScale;   // 场景缩放比(1/它 = fitInView 放大倍率);右侧文本控件按它过采样渲染
+    QFont m_logBoxBaseFont, m_chatBoxBaseFont, m_chatEditBaseFont; // 三个文本控件的基准字体
+    QString m_scrollBarQssRaw; // qss/scroll.qss 原文,按 colVisMag 缩放 px 后套用到滚动条
 
     bool _m_bgEnabled;
     QString _m_bgMusicPath;
@@ -440,7 +452,8 @@ private:
 #endif
 
 private slots:
-    void fillCards(const QList<int> &card_ids, const QList<int> &disabled_ids = QList<int>());
+    void fillCards(const QList<int> &card_ids, const QList<int> &disabled_ids = QList<int>(),
+                   const QString &source = QString(), const QString &reason = QString());
     void updateSkillButtons(bool isPrepare = false);
     void acquireSkill(const ClientPlayer *player, const QString &skill_name);
     void updateSelectedTargets();
@@ -460,6 +473,7 @@ private slots:
     void showOwnerButtons(bool owner);
     void showPlayerCards();
     void updateRolesBox();
+    void adjustPileInfoWidth();
     void updateRoles(const QString &roles);
     void addSkillButton(const Skill *skill);
 
@@ -488,7 +502,8 @@ private slots:
     void detachSkill(const QString &skill_name);
     void updateSkill(const QString &skill_name);
 
-    void doGongxin(const QList<int> &card_ids, bool enable_heart, QList<int> enabled_ids);
+    void doGongxin(const QList<int> &card_ids, bool enable_heart, QList<int> enabled_ids,
+                   const QString &shower = QString(), const QString &reason = QString());
     void hideContainer();
 
     void startAssign();

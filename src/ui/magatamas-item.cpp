@@ -31,8 +31,9 @@ void MagatamasBoxItem::_updateLayout()
     }
 
     for (int i = 0; i < 6; i++) {
-        _icons[i] = G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS).arg(i), QString(), true)
-            .scaled(m_iconSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        _icons[i] = scaledKeepingDpr(
+            G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS).arg(i), QString(), true),
+            m_iconSize);
     }
 
     for (int i = 1; i < 6; i++) {
@@ -44,8 +45,9 @@ void MagatamasBoxItem::_updateLayout()
             bgSize.setWidth((yStep + 1) * i);
             bgSize.setHeight(m_iconSize.width());
         }
-        _bgImages[i] = G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS_BG).arg(i))
-            .scaled(bgSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        _bgImages[i] = scaledKeepingDpr(
+            G_ROOM_SKIN.getPixmap(QString(QSanRoomSkin::S_SKIN_KEY_MAGATAMAS_BG).arg(i)),
+            bgSize);
     }
 }
 
@@ -202,11 +204,12 @@ void MagatamasBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
         rect.translate(m_imageArea.topLeft());
         if (m_orientation == Qt::Horizontal)
             rect.translate(xStep * 0.5, yStep * 0.5);
-        G_COMMON_LAYOUT.m_hpFont[imageIndex].paintText(painter, rect, Qt::AlignCenter, QString::number(m_hp));
+        // 文字超采样:把数字渲成 s 倍 DPR pixmap 再 drawPixmap,场景整体放大后仍清晰。
+        painter->drawPixmap(rect.topLeft(), G_COMMON_LAYOUT.m_hpFont[imageIndex].paintTextToQPixmap(rect.size(), Qt::AlignCenter, QString::number(m_hp)));
         rect.translate(xStep, yStep);
-        G_COMMON_LAYOUT.m_hpFont[imageIndex].paintText(painter, rect, Qt::AlignCenter, "/");
+        painter->drawPixmap(rect.topLeft(), G_COMMON_LAYOUT.m_hpFont[imageIndex].paintTextToQPixmap(rect.size(), Qt::AlignCenter, "/"));
         rect.translate(xStep, yStep);
-        G_COMMON_LAYOUT.m_hpFont[imageIndex].paintText(painter, rect, Qt::AlignCenter, QString::number(m_maxHp));
+        painter->drawPixmap(rect.topLeft(), G_COMMON_LAYOUT.m_hpFont[imageIndex].paintTextToQPixmap(rect.size(), Qt::AlignCenter, QString::number(m_maxHp)));
     }
 }
 

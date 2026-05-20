@@ -7,8 +7,27 @@
 #include "clientstruct.h"
 #include "settings.h"
 //#include "general.h"
+#include <QGuiApplication>
+#include <QScreen>
 
 using namespace JsonUtils;
+
+int getUITextSupersample()
+{
+	static int factor = -1;
+	if (factor < 0) {
+		int configured = Config.value("UITextSupersample", 0).toInt();
+		if (configured > 0) {
+			factor = qBound(1, configured, 3);
+		} else {
+			int screenWidth = 1920;
+			if (QGuiApplication::primaryScreen() != nullptr)
+				screenWidth = QGuiApplication::primaryScreen()->geometry().width();
+			factor = qBound(1, (int)qRound(screenWidth / 1280.0), 3);
+		}
+	}
+	return factor;
+}
 
 const char *IQSanComponentSkin::S_SKIN_KEY_DEFAULT = "default";
 const char *IQSanComponentSkin::S_SKIN_KEY_DEFAULT_SECOND = "default2";
@@ -189,14 +208,31 @@ void IQSanComponentSkin::QSanSimpleTextFont::paintText(QPainter *painter, QRect 
 }
 
 
+QPixmap IQSanComponentSkin::QSanSimpleTextFont::paintTextToQPixmap(QSize size,
+	Qt::Alignment align, const QString &text) const
+{
+	// 文字超采样:渲染进 s 倍分辨率的缓冲再标记 devicePixelRatio,
+	// 图块逻辑尺寸不变,高分屏整体放大后文字依然清晰。
+	const int s = getUITextSupersample();
+	QSanSimpleTextFont big(*this);
+	big.m_fontSize = QSize(m_fontSize.width() * s, m_fontSize.height() * s);
+	big.m_spacing = m_spacing * s;
+
+	QPixmap pixmap(size * s);
+	pixmap.fill(Qt::transparent);
+	QPainter painter(&pixmap);
+	big.paintText(&painter, QRect(0, 0, size.width() * s, size.height() * s), align, text);
+	pixmap.setDevicePixelRatio(s);
+	return pixmap;
+}
+
 void IQSanComponentSkin::QSanSimpleTextFont::paintText(QGraphicsPixmapItem *item, QRect pos,
 	Qt::Alignment align, const QString &text) const
 {
-	QPixmap pixmap(pos.size());
-	pixmap.fill(Qt::transparent);
-	QPainter painter(&pixmap);
-	paintText(&painter, QRect(0, 0, pos.width(), pos.height()), align, text);
-	item->setPixmap(pixmap);
+	item->setPixmap(paintTextToQPixmap(pos.size(), align, text));
+	// QGraphicsPixmapItem 默认 FastTransformation,会覆盖视图的 SmoothPixmapTransform:
+	// 场景被 fitInView 按非整数倍缩放时,超采样文字位图按最近邻采样会出锯齿。
+	item->setTransformationMode(Qt::SmoothTransformation);
 	item->setPos(pos.x(), pos.y());
 }
 
@@ -221,24 +257,42 @@ void IQSanComponentSkin::QSanShadowTextFont::paintText(QPainter *painter, QRect 
 	painter->drawImage(pos.topLeft(), image); //pos, image);
 }
 
+QPixmap IQSanComponentSkin::QSanShadowTextFont::paintTextToQPixmap(QSize size,
+	Qt::Alignment align, const QString &text) const
+{
+	// 文字超采样:见 QSanSimpleTextFont::paintTextToQPixmap。阴影半径同样 ×s。
+	const int s = getUITextSupersample();
+	QSanShadowTextFont big(*this);
+	big.m_fontSize = QSize(m_fontSize.width() * s, m_fontSize.height() * s);
+	big.m_spacing = m_spacing * s;
+	big.m_shadowRadius = m_shadowRadius * s;
+
+	const int w = size.width() * s;
+	const int h = size.height() * s;
+	QImage image(w, h, QImage::Format_ARGB32);
+	image.fill(Qt::transparent);
+	QPainter imagePainter(&image);
+	// @todo: currently, we have not considered _m_shadowOffset yet
+	big.QSanSimpleTextFont::paintText(&imagePainter, QRect(big.m_shadowRadius, big.m_shadowRadius,
+		w - big.m_shadowRadius * 2, h - big.m_shadowRadius * 2),
+		align, text);
+	QImage shadow = QSanUiUtils::produceShadow(image, m_shadowColor, big.m_shadowRadius, m_shadowDecadeFactor);
+	// now, overlay foreground on shadow
+	QPixmap pixmap = QPixmap::fromImage(shadow);
+	QPainter shadowPainter(&pixmap);
+	shadowPainter.drawImage(0, 0, image);
+	pixmap.setDevicePixelRatio(s);
+	return pixmap;
+}
+
 void IQSanComponentSkin::QSanShadowTextFont::paintText(QGraphicsPixmapItem *pixmapItem,
 	QRect pos,
 	Qt::Alignment align,
 	const QString &text) const
 {
-	QImage image(pos.width(), pos.height(), QImage::Format_ARGB32);
-	image.fill(Qt::transparent);
-	QPainter imagePainter(&image);
-	// @todo: currently, we have not considered _m_shadowOffset yet
-	QSanSimpleTextFont::paintText(&imagePainter, QRect(m_shadowRadius, m_shadowRadius,
-		pos.width() - m_shadowRadius * 2, pos.height() - m_shadowRadius * 2),
-		align, text);
-	QImage shadow = QSanUiUtils::produceShadow(image, m_shadowColor, m_shadowRadius, m_shadowDecadeFactor);
-	// now, overlay foreground on shadow
-	QPixmap pixmap = QPixmap::fromImage(shadow);
-	QPainter shadowPainter(&pixmap);
-	shadowPainter.drawImage(0, 0, image);
-	pixmapItem->setPixmap(pixmap);
+	pixmapItem->setPixmap(paintTextToQPixmap(pos.size(), align, text));
+	// 见 QSanSimpleTextFont::paintText:超采样文字位图须平滑缩放,否则 fitInView 出锯齿。
+	pixmapItem->setTransformationMode(Qt::SmoothTransformation);
 	pixmapItem->setPos(pos.x(), pos.y());
 }
 
@@ -654,19 +708,32 @@ QPixmap IQSanComponentSkin::getPixmap(const QString &key, const QString &arg, bo
 
 	QPixmap pixmap = getPixmapFromFileName(fileName, cache);
 	if (clipping) {
-		QRect clipRegion2 = clipRegion;
-		if (clipRegion2.right() > pixmap.width())
-			clipRegion2.setRight(pixmap.width());
-		if (clipRegion2.bottom() > pixmap.height())
-			clipRegion2.setBottom(pixmap.height());
+		// pixmap 可能是 @2x 素材(dpr=2):clipRegion / scaleRegion 来自配置、是逻辑
+		// 坐标,必须换算到物理像素(× dpr)再裁剪缩放,最后把结果标回 dpr —— 逻辑
+		// 尺寸才与 1x 一致,不会只裁出左上角 1/4。dpr=1 时与原行为完全相同。
+		const qreal dpr = pixmap.devicePixelRatio();
+		QRect physClip(qRound(clipRegion.x() * dpr), qRound(clipRegion.y() * dpr),
+			qRound(clipRegion.width() * dpr), qRound(clipRegion.height() * dpr));
+		QRect physClip2 = physClip;
+		if (physClip2.right() > pixmap.width())
+			physClip2.setRight(pixmap.width());
+		if (physClip2.bottom() > pixmap.height())
+			physClip2.setBottom(pixmap.height());
 
-		QPixmap clipped = QPixmap(clipRegion.size());
+		QPixmap clipped(physClip.size());
 		clipped.fill(Qt::transparent);
-		QPainter painter(&clipped);
-		painter.drawPixmap(0, 0, pixmap.copy(clipRegion2));
+		{
+			QPainter painter(&clipped);
+			QPixmap sub = pixmap.copy(physClip2);
+			sub.setDevicePixelRatio(1.0); // 物理子图,按物理像素 1:1 贴入物理画布
+			painter.drawPixmap(0, 0, sub);
+		}
 
 		if (scaled)
-			clipped = clipped.scaled(scaleRegion, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+			clipped = clipped.scaled(QSize(qRound(scaleRegion.width() * dpr),
+				qRound(scaleRegion.height() * dpr)),
+				Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+		clipped.setDevicePixelRatio(dpr);
 		pixmap = clipped;
 	}
 	return pixmap;
@@ -681,19 +748,33 @@ QPixmap IQSanComponentSkin::getPixmapFromFileName(const QString &fileName, bool 
 {
 	if (fileName == "deprecated" || fileName.isEmpty())
 		return QPixmap(1, 1);
-	else {
-		QPixmap pixmap;
-		bool success = true;
-		if (cache) {
-			if (!QPixmapCache::find(fileName, &pixmap)) {
-				success = pixmap.load(fileName);
-				if (success) QPixmapCache::insert(fileName, pixmap);
-			}
-		} else
-			success = pixmap.load(fileName);
-		if (success) return pixmap;
-		else return QPixmap(1, 1); // make Qt happy
+
+	QPixmap pixmap;
+	if (cache && QPixmapCache::find(fileName, &pixmap))
+		return pixmap;
+
+	// @2x 高清素材:同目录下存在 <名>@2x.<扩展> 时优先加载它,并打上
+	// devicePixelRatio=2 —— 绘制接口与 QGraphicsPixmapItem 都会按一半的逻辑尺寸
+	// 渲染,占位、落点与 1x 素材完全一致,只是更清晰。没有 @2x 变体的素材原样
+	// 加载,因此高清化可以一张一张增量替换,未替换的部分不受影响。
+	QString actualFile = fileName;
+	qreal dpr = 1.0;
+	const int dot = fileName.lastIndexOf('.');
+	if (dot > 0) {
+		const QString hd = fileName.left(dot) + "@2x" + fileName.mid(dot);
+		if (QFile::exists(hd)) {
+			actualFile = hd;
+			dpr = 2.0;
+		}
 	}
+
+	if (!pixmap.load(actualFile))
+		return QPixmap(1, 1); // make Qt happy
+	if (dpr != 1.0)
+		pixmap.setDevicePixelRatio(dpr);
+	if (cache)
+		QPixmapCache::insert(fileName, pixmap);
+	return pixmap;
 }
 
 bool QSanRoomSkin::_loadAnimationConfig(const QVariant &)

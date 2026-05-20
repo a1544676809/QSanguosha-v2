@@ -50,6 +50,7 @@ Client::Client(QObject*parent, const QString &filename)
 	m_callbacks[S_COMMAND_CHANGE_TABLE_BG] = &Client::changeTableBg;
 	m_callbacks[S_COMMAND_INVOKE_SKILL] = &Client::skillInvoked;
 	m_callbacks[S_COMMAND_SHOW_ALL_CARDS] = &Client::showAllCards;
+	m_callbacks[S_COMMAND_SHOW_GUHUO] = &Client::showGuhuo;
 	m_callbacks[S_COMMAND_SKILL_GONGXIN] = &Client::askForGongxin;
 	m_callbacks[S_COMMAND_LOG_EVENT] = &Client::handleGameEvent;
 	m_callbacks[S_COMMAND_ADD_HISTORY] = &Client::addHistory;
@@ -1512,11 +1513,14 @@ void Client::onPlayerDiscardCards(const Card*cards)
 void Client::fillAG(const QVariant &cards_str)
 {
 	JsonArray cards = cards_str.value<JsonArray>();
-	if (cards.size() != 2) return;
+	if (cards.size() < 2) return;
 	QList<int> card_ids, disabled_ids;
 	JsonUtils::tryParse(cards[0], card_ids);
 	JsonUtils::tryParse(cards[1], disabled_ids);
-	emit ag_filled(card_ids, disabled_ids);
+	// 第 3、4 个元素(发起者 objectName、名目)可选 —— 旧调用点不带,此时为空。
+	QString source = cards.size() > 2 ? cards[2].toString() : QString();
+	QString reason = cards.size() > 3 ? cards[3].toString() : QString();
+	emit ag_filled(card_ids, disabled_ids, source, reason);
 }
 
 void Client::takeAG(const QVariant &take_var)
@@ -1684,14 +1688,16 @@ void Client::askForGuanxing(const QVariant &arg)
 	QList<int> card_ids;
 	JsonUtils::tryParse(args[0], card_ids);
 
-	emit guanxing(card_ids, args[1].toInt());
+	// 第 3 个元素:技能名,供观星框拼主标题「X 发动观星」;旧消息无此元素时默认观星。
+	QString reason = args.size() > 2 ? args[2].toString() : QString("guanxing");
+	emit guanxing(card_ids, args[1].toInt(), reason);
 	setStatus(AskForGuanxing);
 }
 
 void Client::showAllCards(const QVariant &arg)
 {
 	JsonArray args = arg.value<JsonArray>();
-	if (args.size() != 3/* || !JsonUtils::isString(args[0]) || !JsonUtils::isBool(args[1])*/)
+	if (args.size() < 3)
 		return;
 
 	QList<int> card_ids;
@@ -1700,13 +1706,26 @@ void Client::showAllCards(const QVariant &arg)
 
 	if (who) who->setKnownCards(card_ids);
 
-	emit gongxin(card_ids, false, QList<int>());
+	// 第 4 个元素:触发展示的技能名(可选),供客户端在框顶拼标题。
+	QString reason = args.size() > 3 ? args[3].toString() : QString();
+	emit gongxin(card_ids, false, QList<int>(), args[0].toString(), reason);
+}
+
+// 蛊惑「声明牌」中央 UI:服务端单向通知,转成信号交给 GuhuoBox。
+// 参数 [phase, yuji_objectName, declared_name, real_card_id]。
+void Client::showGuhuo(const QVariant &arg)
+{
+	JsonArray args = arg.value<JsonArray>();
+	if (args.size() < 4)
+		return;
+	emit guhuoBox(args[0].toString(), args[1].toString(),
+	              args[2].toString(), args[3].toInt());
 }
 
 void Client::askForGongxin(const QVariant &args)
 {
 	JsonArray arg = args.value<JsonArray>();
-	if (arg.size() != 4/* || !JsonUtils::isString(arg[0]) || !JsonUtils::isBool(arg[1])*/)
+	if (arg.size() < 4/* || !JsonUtils::isString(arg[0]) || !JsonUtils::isBool(arg[1])*/)
 		return;
 
 	QList<int> card_ids;
@@ -1718,7 +1737,10 @@ void Client::askForGongxin(const QVariant &args)
 
 	who->setKnownCards(card_ids);
 
-	emit gongxin(card_ids, enable_heart, enabled_ids);
+	// 末两个元素(可选):攻心发动者与技能名,供 UI 拼出框顶标题。
+	QString shower = arg.size() > 4 ? arg[4].toString() : QString();
+	QString reason = arg.size() > 5 ? arg[5].toString() : QString();
+	emit gongxin(card_ids, enable_heart, enabled_ids, shower, reason);
 	setStatus(AskForGongxin);
 }
 

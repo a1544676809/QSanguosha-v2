@@ -97,7 +97,7 @@ public:
             room->broadcastSkillInvoke(objectName());
             int num = ZuilunGetNum(player);
 			QList<int>ids = room->getNCards(3);
-			room->fillAG(ids,player);
+			room->fillAG(ids,player,QList<int>(),player,objectName());
 			Card*dc = dummyCard();
 			for (int i = 0; i < num; i++) {
 				int id = room->askForAG(player,ids,false,objectName(),"zuilun0");

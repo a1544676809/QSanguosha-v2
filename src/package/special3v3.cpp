@@ -125,7 +125,7 @@ public:
                     room->sendLog(log, judge->who);
                 }
                 judge->who->tag["HuanshiJudge"] = QVariant::fromValue(judge);
-                room->fillAG(ids + disabled_ids, judge->who, disabled_ids);
+                room->fillAG(ids + disabled_ids, judge->who, disabled_ids, judge->who, objectName());
                 int card_id = room->askForAG(judge->who, ids, false, objectName());
                 room->clearAG(judge->who);
                 judge->who->tag.remove("HuanshiJudge");

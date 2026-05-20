@@ -63,7 +63,7 @@ void JiaozhaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     }
     if (ids.isEmpty()) return;
 
-    room->fillAG(ids, target);
+    room->fillAG(ids, target, QList<int>(), target, "jiaozhao");
     int id = room->askForAG(target, ids, false, "jiaozhao");
     room->clearAG(target);
 
@@ -374,7 +374,7 @@ void DuliangCard::onEffect(CardEffectStruct &effect) const
         newlog.from = effect.to;
         newlog.arg = "2";
 		room->sendLog(newlog, room->getOtherPlayers(effect.to,true));
-        room->fillAG(ids, effect.to);
+        room->fillAG(ids, effect.to, QList<int>(), effect.to, "duliang");
         room->askForAG(effect.to, ids, true, "duliang");
         room->clearAG(effect.to);
         QList<int> to_obtain;
@@ -656,7 +656,7 @@ public:
         }
 
         QList<int> ids = card->getSubcards();
-        room->fillAG(ids, damage.from);
+        room->fillAG(ids, damage.from, QList<int>(), damage.from, "huisheng");
         int candis = 0;
         foreach (const Card *c, damage.from->getCards("he")) {
             if (damage.from->canDiscard(damage.from, c->getEffectiveId()))

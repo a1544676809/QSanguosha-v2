@@ -3283,7 +3283,7 @@ public:
             if (room->askForChoice(to, objectName(), choices.join("+"), QVariant::fromValue(player)) == "damage")
                 room->damage(DamageStruct("mobilerenejian", nullptr, to));
             else {
-                room->showAllCards(to);
+                room->showAllCards(to, nullptr, objectName());
                 DummyCard*dummy = new DummyCard();
                 dummy->deleteLater();
                 foreach (const Card*c, to->getCards("he")) {
@@ -3533,7 +3533,7 @@ public:
 					if (kingdom != yaohu_kingdom) continue;
 					room->sendCompulsoryTriggerLog(p, this);
 		
-					room->fillAG(sheng, player);
+					room->fillAG(sheng, player, QList<int>(), player, objectName());
 					int id = room->askForAG(player, sheng, false, objectName());
 					room->clearAG(player);
 					room->obtainCard(player, id);
@@ -4558,7 +4558,7 @@ public:
         if (!player->canDiscard(player, "he") || !room->askForDiscard(player, objectName(), 1, 1, true, true, "@mobileyandifei-discard"))
             player->drawCards(1, objectName());
         if (player->isDead() || player->isKongcheng()) return;
-        room->showAllCards(player);
+        room->showAllCards(player, nullptr, objectName());
         if (!damage.card || !damage.card->hasSuit() || damage.card->isKindOf("SkillCard")) return;
         Card::Suit suit = damage.card->getSuit();
         foreach (const Card*card, player->getHandcards()) {
@@ -4764,7 +4764,7 @@ public:
             }
             if (ids.isEmpty()) return false;
             room->sendCompulsoryTriggerLog(p, this);
-            room->fillAG(ids, p);
+            room->fillAG(ids, p, QList<int>(), p, objectName());
             int id = room->askForAG(p, ids, false, objectName());
             room->clearAG(p);
             room->obtainCard(p, id);

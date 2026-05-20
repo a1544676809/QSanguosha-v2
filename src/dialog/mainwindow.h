@@ -46,6 +46,9 @@ public:
     ~MainWindow();
     void setBackgroundBrush(bool center_as_origin);
     QGraphicsScene* getScene();
+    // 按当前窗口大小重新触发一次场景布局(等同手动 resize 一下)。
+    // 用于配置项改动后即时重排,例如「界面缩放」。
+    void refitScene();
 
 protected:
     virtual void closeEvent(QCloseEvent *);

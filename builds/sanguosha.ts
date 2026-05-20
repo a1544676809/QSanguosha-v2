@@ -3603,6 +3603,51 @@
     </message>
 </context>
 <context>
+    <name>GuanxingBox</name>
+    <message>
+        <source>Please arrange cards</source>
+        <translation>请拖动排列卡牌</translation>
+    </message>
+    <message>
+        <source>%1 invokes %2</source>
+        <translation>%1 发动%2</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>置于顶部的牌</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>移至底部的牌</translation>
+    </message>
+</context>
+<context>
+    <name>GuhuoBox</name>
+    <message>
+        <source>%1 invokes Guhuo</source>
+        <translation>%1 发动了蛊惑</translation>
+    </message>
+    <message>
+        <source>Declared: %1</source>
+        <translation>声明为【%1】</translation>
+    </message>
+    <message>
+        <source>Peach or Analeptic</source>
+        <translation>桃或酒</translation>
+    </message>
+</context>
+<context>
+    <name>KOFOrderBox</name>
+    <message>
+        <source>Your generals</source>
+        <translation>本方武将</translation>
+    </message>
+    <message>
+        <source>Enemy generals</source>
+        <translation>对方武将</translation>
+    </message>
+</context>
+<context>
     <name>PlayerCardContainer</name>
     <message>
         <source>Handcards: %1 / Max: %2</source>
@@ -3611,6 +3656,30 @@
 </context>
 <context>
     <name>RoomScene</name>
+    <message>
+        <source>Select generals</source>
+        <translation>选择武将</translation>
+    </message>
+    <message>
+        <source>Arrange generals</source>
+        <translation>分配武将</translation>
+    </message>
+    <message>
+        <source>%1&apos;s %2</source>
+        <translation>%1 使用的 %2</translation>
+    </message>
+    <message>
+        <source>%1 invokes %2</source>
+        <translation>%1 发动了%2</translation>
+    </message>
+    <message>
+        <source>%1 reveals all hand cards</source>
+        <translation>%1 展示了所有手牌</translation>
+    </message>
+    <message>
+        <source>%1 reveals all hand cards by %2</source>
+        <translation>%1 因【%2】展示了所有手牌</translation>
+    </message>
     <message>
         <location filename="../src/ui/roomscene.cpp" line="249"/>
         <source>Please enter text to chat ... </source>

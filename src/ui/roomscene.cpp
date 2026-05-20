@@ -10,6 +10,8 @@
 #include "window.h"
 #include "button.h"
 #include "cardcontainer.h"
+#include "guhuo-box.h"
+#include "qsan-frame.h"
 #include "recorder.h"
 #include "indicatoritem.h"
 #include "pixmapanimation.h"
@@ -35,6 +37,11 @@
 
 #include "ui-utils.h"
 
+#include <QTextDocument>
+#include <QFontMetrics>
+#include <QFontInfo>
+#include <QRegularExpression>
+
 using namespace QSanProtocol;
 
 //RoomScene*RoomSceneInstance = nullptr;
@@ -46,6 +53,36 @@ void RoomScene::resetPiles()
 }
 
 #include "qsanbutton.h"
+
+// 把基准字体按倍率缩放。嵌入式文本控件改为按屏幕分辨率渲染后,控件逻辑尺寸
+// 变大,字号须同步放大,屏幕上文字视觉大小才不变。pointSizeF 优先,否则 pixelSize。
+static QFont scaledFontByMag(const QFont &base, double mag)
+{
+	QFont f = base;
+	if (f.pointSizeF() > 0)
+		f.setPointSizeF(f.pointSizeF() * mag);
+	else if (f.pixelSize() > 0)
+		f.setPixelSize(qMax(1, qRound(f.pixelSize() * mag)));
+	return f;
+}
+
+// 把 qss 文本里所有 "<整数>px" 的数值按倍率缩放。文本控件改为按屏幕分辨率
+// 渲染后,滚动条若仍用固定 px 会显得偏细,等比放大后视觉宽度才与原先一致。
+static QString scaleScrollBarQss(const QString &qss, double mag)
+{
+	QRegularExpression re("(\\d+)px");
+	QString result;
+	int last = 0;
+	QRegularExpressionMatchIterator it = re.globalMatch(qss);
+	while (it.hasNext()) {
+		QRegularExpressionMatch m = it.next();
+		result += qss.mid(last, m.capturedStart() - last);
+		result += QString::number(qMax(1, qRound(m.captured(1).toInt() * mag))) + "px";
+		last = m.capturedEnd();
+	}
+	result += qss.mid(last);
+	return result;
+}
 
 
 RoomScene::RoomScene(QMainWindow*main_window)
@@ -154,7 +191,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	connect(ClientInstance,SIGNAL(player_killed(QString)),this,SLOT(killPlayer(QString)));
 	connect(ClientInstance,SIGNAL(player_revived(QString)),this,SLOT(revivePlayer(QString)));
 	connect(ClientInstance,SIGNAL(card_shown(QString,QList<int>)),this,SLOT(showCard(QString,QList<int>)));
-	connect(ClientInstance,SIGNAL(gongxin(QList<int>,bool,QList<int>)),this,SLOT(doGongxin(QList<int>,bool,QList<int>)));
+	connect(ClientInstance,SIGNAL(gongxin(QList<int>,bool,QList<int>,QString,QString)),this,SLOT(doGongxin(QList<int>,bool,QList<int>,QString,QString)));
 	connect(ClientInstance,SIGNAL(focus_moved(QStringList,QSanProtocol::Countdown,int)),this,SLOT(moveFocus(QStringList,QSanProtocol::Countdown,int)));
 	connect(ClientInstance,SIGNAL(emotion_set(QString,QString)),this,SLOT(setEmotion(QString,QString)));
 	connect(ClientInstance,SIGNAL(change_table_bg(QString)),this,SLOT(changeTableBg(QString)));
@@ -179,32 +216,20 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	connect(ClientInstance,&Client::skill_updated,this,&RoomScene::updateSkill);
 
-	guanxing_x_box = new GuanxingXBox;
-	guanxing_x_box->hide();
-	addItem(guanxing_x_box);
-	guanxing_x_box->setZValue(21);
+	guanxing_box = new GuanxingBox;
+	guanxing_box->hide();
+	guanxing_box->setZValue(21);
+	guanxing_box->moveBy(-120,0);
+	addItem(guanxing_box);
 
-	connect(ClientInstance,SIGNAL(guanxing(QList<int>,int)),guanxing_x_box,SLOT(doGuanxing(QList<int>,int)));
-	guanxing_x_box->moveBy(-120,0);
+	connect(ClientInstance,SIGNAL(guanxing(QList<int>,int,QString)),guanxing_box,SLOT(doGuanxing(QList<int>,int,QString)));
 
-	guanxing_box3 = new GuanxingBox("image/system/guanxing-box3.png");
-	guanxing_box3->hide();
-	guanxing_box3->setZValue(21);
-	guanxing_box3->moveBy(-120,0);
-	guanxing_x_box->addBox3(guanxing_box3);
-	addItem(guanxing_box3);
-	guanxing_box7 = new GuanxingBox("image/system/guanxing-box7.png");
-	guanxing_box7->hide();
-	guanxing_box7->setZValue(21);
-	guanxing_box7->moveBy(-120,0);
-	guanxing_x_box->addBox7(guanxing_box7);
-	addItem(guanxing_box7);
-	guanxing_box9 = new GuanxingBox("image/system/guanxing-box9.png");
-	guanxing_box9->hide();
-	guanxing_box9->setZValue(21);
-	guanxing_box9->moveBy(-120,0);
-	guanxing_x_box->addBox9(guanxing_box9);
-	addItem(guanxing_box9);
+	guhuo_box = new GuhuoBox;
+	guhuo_box->hide();
+	guhuo_box->setZValue(21);
+	addItem(guhuo_box);
+
+	connect(ClientInstance,SIGNAL(guhuoBox(QString,QString,QString,int)),guhuo_box,SLOT(doGuhuoBox(QString,QString,QString,int)));
 
 	card_container = new CardContainer();
 	card_container->hide();
@@ -214,7 +239,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	connect(card_container,SIGNAL(item_chosen(int)),ClientInstance,SLOT(onPlayerChooseAG(int)));
 	connect(card_container,SIGNAL(item_gongxined(int)),ClientInstance,SLOT(onPlayerReplyGongxin(int)));
 
-	connect(ClientInstance,SIGNAL(ag_filled(QList<int>,QList<int>)),this,SLOT(fillCards(QList<int>,QList<int>)));
+	connect(ClientInstance,SIGNAL(ag_filled(QList<int>,QList<int>,QString,QString)),this,SLOT(fillCards(QList<int>,QList<int>,QString,QString)));
 	connect(ClientInstance,SIGNAL(ag_taken(ClientPlayer*,int,bool)),this,SLOT(takeAmazingGrace(ClientPlayer*,int,bool)));
 	connect(ClientInstance,SIGNAL(ag_cleared()),card_container,SLOT(clear()));
 
@@ -255,6 +280,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	// chat box
 	chat_box = new QTextEdit;
+	m_chatBoxBaseFont = chat_box->font();
 	chat_box->setObjectName("chat_box");
 	chat_box_widget = addWidget(chat_box);
 	chat_box_widget->setObjectName("chat_box_widget");
@@ -273,6 +299,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	// chat edit
 	chat_edit = new QLineEdit;
+	m_chatEditBaseFont = chat_edit->font();
 	chat_edit->setObjectName("chat_edit");
 	chat_edit->setMaxLength(500);
 	chat_edit_widget = addWidget(chat_edit);
@@ -292,6 +319,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	// log box
 	log_box = new ClientLogBox;
+	m_logBoxBaseFont = log_box->font();
 	log_box->setObjectName("log_box");
 	log_box->setTextColor(Config.TextEditColor);
 
@@ -317,7 +345,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	addItem(prompt_box_widget);
 	prompt_box_widget->setDocument(ClientInstance->getPromptDoc());*/
 
-	prompt_box = new Window("提示",QSize(650,200));
+	prompt_box = new Window("提示",QSize(520,100));
 	prompt_box->setFlag(QGraphicsItem::ItemIsMovable);
 	prompt_box->setOpacity(0);
 	prompt_box->shift();
@@ -326,11 +354,15 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	prompt_box_widget = new QGraphicsTextItem(prompt_box);
 	prompt_box_widget->setParent(prompt_box);
-	prompt_box_widget->setPos(15,30);
+	prompt_box_widget->setPos(10,30);
 	prompt_box_widget->setDefaultTextColor(Qt::yellow);
 
 	QTextDocument*prompt_doc = ClientInstance->getPromptDoc();
-	prompt_doc->setTextWidth(630);//(prompt_box->boundingRect().width());
+	prompt_doc->setTextWidth(500);//(prompt_box->boundingRect().width());
+	// 提示文字在提示框内居中对齐
+	QTextOption prompt_opt = prompt_doc->defaultTextOption();
+	prompt_opt.setAlignment(Qt::AlignHCenter);
+	prompt_doc->setDefaultTextOption(prompt_opt);
 	prompt_box_widget->setDocument(prompt_doc);
 
 	QFont qf = Config.SmallFont;
@@ -342,8 +374,14 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	addItem(prompt_box);
 
+	m_infoColScale = 1.0;
+	m_sceneScale = 1.0;
+
 	m_tableBg = new QGraphicsPixmapItem;
 	m_tableBg->setZValue(-1);
+	// QGraphicsPixmapItem 默认用 FastTransformation,场景被 fitInView 放大时
+	// 桌面背景会按最近邻采样糊成马赛克 —— 显式要求平滑缩放。
+	m_tableBg->setTransformationMode(Qt::SmoothTransformation);
 
 	addItem(m_tableBg);
 
@@ -356,15 +394,26 @@ RoomScene::RoomScene(QMainWindow*main_window)
 
 	m_rolesBoxBackground.load("image/system/state.png");
 	m_rolesBox = new QGraphicsPixmapItem;
+	m_rolesBox->setTransformationMode(Qt::SmoothTransformation);
 	addItem(m_rolesBox);
 	QString roles = Sanguosha->getRoles(ServerInfo.GameMode);
 	m_pileCardNumInfoTextBox = addText("");
 	m_pileCardNumInfoTextBox->setParentItem(m_rolesBox);
 	m_pileCardNumInfoTextBox->setDocument(ClientInstance->getLinesDoc());
 	m_pileCardNumInfoTextBox->setDefaultTextColor(Config.TextEditColor);
+	// 摸牌堆/弃牌堆信息绑的是共享 QTextDocument,显式设一次字体,确保用微软雅黑。
+	m_pileCardNumInfoTextBox->setFont(Config.AppFont);
+	// 摸牌堆信息每次刷新都走 lines_doc->setHtml(updatePileNum),内容变化后重新
+	// 套一遍换行宽度 —— 否则一旦 textWidth 失效,长行不换行会被窗口右缘裁掉。
+	connect(ClientInstance->getLinesDoc(), &QTextDocument::contentsChanged,
+		this, &RoomScene::adjustPileInfoWidth);
 	updateRoles(roles);
 
 	control_panel = addRect(0,0,500,150,Qt::NoPen);
+	// 开局房间里的「添加电脑/开始游戏/返回主菜单」三个按钮挂在 control_panel
+	// 下。让它忽略视图变换:按钮及其间距始终保持固定的屏幕尺寸,不随窗口大小
+	// 缩放——大屏不会撑大、小屏也不会缩得更小。
+	control_panel->setFlag(QGraphicsItem::ItemIgnoresTransformations);
 	//control_panel->hide();
 
 	add_robot = nullptr;
@@ -745,21 +794,26 @@ void RoomScene::handleGameEvent(const QVariant&args)
 
 QGraphicsPixmapItem*RoomScene::createDashboardButtons()
 {
-	QGraphicsPixmapItem*widget = new QGraphicsPixmapItem(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
-		.scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
+	QGraphicsPixmapItem*widget = new QGraphicsPixmapItem(scaledKeepingDpr(
+		G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG),
+		G_DASHBOARD_LAYOUT.m_buttonSetSize));
+	widget->setTransformationMode(Qt::SmoothTransformation);
 
 	ok_button = new QSanButton("platter","confirm",widget);
-	ok_button->setRect(G_DASHBOARD_LAYOUT.m_confirmButtonArea);
+	ok_button->setRect(G_DASHBOARD_LAYOUT.m_confirmButtonArea.translated(1, 0));   // 确定:右移 1px
 	cancel_button = new QSanButton("platter","cancel",widget);
-	cancel_button->setRect(G_DASHBOARD_LAYOUT.m_cancelButtonArea);
+	cancel_button->setRect(G_DASHBOARD_LAYOUT.m_cancelButtonArea.adjusted(1, 0, 1, -3));   // 取消:底部上收 3px、右移 1px
 	discard_button = new QSanButton("platter","discard",widget);
-	discard_button->setRect(G_DASHBOARD_LAYOUT.m_discardButtonArea);
+	discard_button->setRect(G_DASHBOARD_LAYOUT.m_discardButtonArea.adjusted(0, -3, 0, 3));   // 结束:上下各拓 3px
 	connect(ok_button,SIGNAL(clicked()),this,SLOT(doOkButton()));
 	connect(cancel_button,SIGNAL(clicked()),this,SLOT(doCancelButton()));
 	connect(discard_button,SIGNAL(clicked()),this,SLOT(doDiscardButton()));
 
-	trust_button = new QSanButton("platter","trust",widget);
-	trust_button->setStyle(QSanButton::S_STYLE_TOGGLE);
+	QSanTextButton *trust_text_button = new QSanTextButton(tr("托管"), QSanTextButton::RoundOrange, widget);
+	trust_text_button->setStyle(QSanButton::S_STYLE_TOGGLE);
+	// 托管激活后橙球转为按下态,文字换成「取消托管」(2×2 排布的四个小字)。
+	trust_text_button->setToggledLabel(QStringLiteral("取消\n托管"));
+	trust_button = trust_text_button;
 	trust_button->setRect(G_DASHBOARD_LAYOUT.m_trustButtonArea);
 	connect(trust_button,SIGNAL(clicked()),this,SLOT(trust()));
 	connect(Self,SIGNAL(state_changed()),this,SLOT(updateTrustButton()));
@@ -857,6 +911,23 @@ void RoomScene::_getSceneSizes(QSize&minSize,QSize&maxSize)
 	}
 }
 
+// 把背景图等比缩放到目标尺寸后居中裁剪:铺满目标区域且不拉伸变形,
+// 较长的一边多出的部分平均裁掉两端。
+// 把背景图等比放大铺满并居中裁切到「逻辑尺寸」w×h。src 可能是 @2x 素材(dpr=2),
+// 缩放裁切一律按物理像素(w/h × dpr)算,最后把结果标回 dpr —— 逻辑尺寸才等于
+// w×h,既铺满又不丢高清。dpr=1 时与原行为完全一致。
+static QPixmap scaledCroppedBg(const QPixmap &src, int w, int h)
+{
+	if (src.isNull() || w <= 0 || h <= 0) return src;
+	const qreal dpr = src.devicePixelRatio();
+	const int pw = qRound(w * dpr);
+	const int ph = qRound(h * dpr);
+	QPixmap s = src.scaled(pw, ph, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+	QPixmap cropped = s.copy((s.width() - pw) / 2, (s.height() - ph) / 2, pw, ph);
+	cropped.setDevicePixelRatio(dpr);
+	return cropped;
+}
+
 void RoomScene::adjustItems()
 {
 	QRectF displayRegion = sceneRect();
@@ -894,16 +965,40 @@ void RoomScene::adjustItems()
 	// update the sizes since we have reloaded the skin.
 	_getSceneSizes(minSize,maxSize);
 
-	if(displayRegion.left()!=0||displayRegion.top()!=0
-		|| displayRegion.bottom() < minSize.height()
-		|| displayRegion.right() < minSize.width()){
-		displayRegion.setLeft(0);displayRegion.setTop(0);
-		double sy = minSize.height()/displayRegion.height();
-		double sx = minSize.width()/displayRegion.width();
-		double scale = qMax(sx,sy);
-		displayRegion.setBottom(scale*displayRegion.height());
-		displayRegion.setRight(scale*displayRegion.width());
-		setSceneRect(displayRegion);
+	// 把场景的逻辑尺寸限制在 [minSize, maxSize] 内,并保持窗口宽高比:
+	//  - 窗口比 minSize 小 -> 放大场景,FitView 的 fitInView 再等比缩小,
+	//    界面不会糊成马赛克;
+	//  - 窗口比 maxSize 大 -> 缩小场景,fitInView 再等比放大铺满窗口 ——
+	//    高分屏下界面不再小一团、四周留大片空白;
+	//  - 两个约束冲突时(窗口宽高比过于极端)以 minSize 为准,宁可少铺满
+	//    也不挤压布局。
+	// 缩放统一作用于宽高,场景与窗口宽高比一致,故 fitInView 时不产生黑边。
+	// 未填 maximumSceneSize 的皮肤(紧凑皮肤等)maxSize 无效,只保留下限。
+	double sceneScale = 1.0; // 最终场景缩放比,1/它即 fitInView 的放大倍率
+	{
+		double w = displayRegion.width(),h = displayRegion.height();
+		double sMin = qMax(minSize.width()/w,minSize.height()/h);
+		double scale = qMax(sMin,1.0);
+		if(maxSize.isValid()){
+			double sMax = qMin(maxSize.width()/w,maxSize.height()/h);
+			scale = qMax(sMin,qMin(1.0,sMax));
+		}
+		// 整体 UI 缩放档位(设置→界面缩放):1x = 不放大(场景=窗口,等同
+		// 高分屏适配前的原始大小),2x = 适配满放大铺满窗口,1~2 之间按放大倍率
+		// 线性插值。默认 1.5x。仅在确有放大空间(scale<1)时生效。
+		double uiScale = qBound(1.0,Config.value("UIScale",1.5).toDouble(),2.0);
+		if(uiScale<2.0&&scale<1.0){
+			double magFull = 1.0/scale;
+			double mag = 1.0+(uiScale-1.0)*(magFull-1.0);
+			scale = 1.0/mag;
+		}
+		sceneScale = scale;
+		if(scale!=1.0||displayRegion.left()!=0||displayRegion.top()!=0){
+			displayRegion.setLeft(0);displayRegion.setTop(0);
+			displayRegion.setRight(scale*w);
+			displayRegion.setBottom(scale*h);
+			setSceneRect(displayRegion);
+		}
 	}
 
 	int padding = _m_roomLayout->m_scenePadding;
@@ -922,18 +1017,61 @@ void RoomScene::adjustItems()
 	_m_infoPlane.moveRight(displayRegion.right());
 	_m_infoPlane.setTop(displayRegion.top()+_m_roomLayout->m_roleBoxHeight);
 	_m_infoPlane.setBottom(displayRegion.bottom()-dashboard->getAvatarAreaSceneBoundingRect().height()-_m_roomLayout->m_chatTextBoxHeight);
-	m_rolesBoxBackground = m_rolesBoxBackground.scaled(_m_infoPlane.width(),_m_roomLayout->m_roleBoxHeight);
+	// 右侧信息栏(身份框/日志/聊天)缩放封顶:整体界面放大较多时,这一栏
+	// 只放大到 1.5 倍——再大反而难看。colK<1 时,各元素位图/部件按 1/colK
+	// 放大尺寸后再 setScale(colK) 缩回,占位不变,而内容放大倍率被压到 1.5x。
+	const double colMag = 1.0/sceneScale;
+	const double colK = colMag>1.5 ? 1.5/colMag : 1.0;
+	m_infoColScale = colK; // 供 adjustPileInfoWidth 等处复用同一封顶系数
+	m_sceneScale = sceneScale;
+	// 右侧三个文本控件改为按屏幕真实分辨率渲染:proxy setScale 用 sceneScale、
+	// 控件 resize 除以 sceneScale,使控件逻辑像素与屏幕像素 1:1,文字直接在
+	// 最终尺寸光栅化、不再被位图放大出锯齿;字号按 colVisMag(= 原视觉放大
+	// 倍率,= min(colMag,1.5))放大,屏幕上文字视觉大小保持不变。详见设计稿。
+	const double colVisMag = colK * colMag;
+
+	// 经 getPixmapFromFileName 加载,自动取 state@2x.png 并打上 devicePixelRatio。
+	static const QPixmap rolesBoxOrig = G_ROOM_SKIN.getPixmapFromFileName("image/system/state.png");
+	const qreal roleDpr = rolesBoxOrig.devicePixelRatio();
+	const QSize roleLogical(qRound(_m_infoPlane.width()/colK), qRound(_m_roomLayout->m_roleBoxHeight/colK));
+	m_rolesBoxBackground = rolesBoxOrig.scaled(roleLogical * roleDpr, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+	m_rolesBoxBackground.setDevicePixelRatio(roleDpr);
 	m_rolesBox->setPixmap(m_rolesBoxBackground);
+	m_rolesBox->setScale(colK);
 	m_rolesBox->setPos(_m_infoPlane.left(),displayRegion.top());
 
+	const qreal chatWidgetW = chat_widget->boundingRect().width();
+	const qreal chatWidgetH = chat_widget->boundingRect().height();
+
+	log_box_widget->setScale(sceneScale);
 	log_box_widget->setPos(_m_infoPlane.topLeft());
-	log_box->resize(_m_infoPlane.width(),_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage);
+	log_box->resize(_m_infoPlane.width()/sceneScale,_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage/sceneScale);
+	log_box->setFont(scaledFontByMag(m_logBoxBaseFont, colVisMag));
+	chat_box_widget->setScale(sceneScale);
 	chat_box_widget->setPos(_m_infoPlane.left(),_m_infoPlane.bottom()-_m_infoPlane.height()*_m_roomLayout->m_chatBoxHeightPercentage);
-	chat_box->resize(_m_infoPlane.width(),_m_infoPlane.bottom()-chat_box_widget->y());
+	chat_box->resize(_m_infoPlane.width()/sceneScale,(_m_infoPlane.bottom()-chat_box_widget->y())/sceneScale);
+	chat_box->setFont(scaledFontByMag(m_chatBoxBaseFont, colVisMag));
+	chat_edit_widget->setScale(sceneScale);
 	chat_edit_widget->setPos(_m_infoPlane.left(),_m_infoPlane.bottom());
-	chat_edit->resize(_m_infoPlane.width()-chat_widget->boundingRect().width(),_m_roomLayout->m_chatTextBoxHeight);
-	chat_widget->setPos(_m_infoPlane.right()-chat_widget->boundingRect().width(),
-		chat_edit_widget->y()+(_m_roomLayout->m_chatTextBoxHeight-chat_widget->boundingRect().height())/2);
+	chat_edit->resize((_m_infoPlane.width()-chatWidgetW*colK)/sceneScale,_m_roomLayout->m_chatTextBoxHeight/sceneScale);
+	chat_edit->setFont(scaledFontByMag(m_chatEditBaseFont, colVisMag));
+	// 滚动条 qss 的 px 值随之按 colVisMag 放大,使日志/聊天框高分辨率渲染后
+	// 滚动条视觉宽度不致偏细。原文只读一次、缓存。
+	if (m_scrollBarQssRaw.isEmpty()) {
+		QFile scrollQssFile("qss/scroll.qss");
+		if (scrollQssFile.open(QIODevice::ReadOnly)) {
+			QTextStream stream(&scrollQssFile);
+			m_scrollBarQssRaw = stream.readAll();
+		}
+	}
+	if (!m_scrollBarQssRaw.isEmpty()) {
+		const QString scaledBarQss = scaleScrollBarQss(m_scrollBarQssRaw, colVisMag);
+		log_box->verticalScrollBar()->setStyleSheet(scaledBarQss);
+		chat_box->verticalScrollBar()->setStyleSheet(scaledBarQss);
+	}
+	chat_widget->setScale(colK);
+	chat_widget->setPos(_m_infoPlane.right()-chatWidgetW*colK,
+		chat_edit_widget->y()+(_m_roomLayout->m_chatTextBoxHeight-chatWidgetH*colK)/2);
 
 	padding += _m_roomLayout->m_photoRoomPadding;
 	if(self_box)
@@ -950,9 +1088,13 @@ void RoomScene::adjustItems()
 	if(m_tableBgPixmapOrig.width()==1||m_tableBgPixmapOrig.height()==1)
 		m_tableBgPixmapOrig = G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_TABLE_BG);
 
-	m_tableBgPixmap = m_tableBgPixmapOrig.scaled(m_tablew,m_tableh,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+	// 桌面背景略微外扩绘制:fitInView 等比放大整个场景后,位图整数尺寸的
+	// 截断误差、以及平滑缩放/抗锯齿在位图边缘产生的半透明羽化,都会落在这
+	// 圈外扩量内被视图裁掉,游戏画面四周不再露出一道没铺满的细边。
+	const int bgOver = 4;
+	m_tableBgPixmap = scaledCroppedBg(m_tableBgPixmapOrig,m_tablew+bgOver*2,m_tableh+bgOver*2);
 
-	m_tableBg->setPos(0,0);
+	m_tableBg->setPos(-bgOver,-bgOver);
 	m_tableBg->setPixmap(m_tableBgPixmap);
 
 	m_tableh -= _m_roomLayout->m_photoDashboardPadding;
@@ -1112,10 +1254,8 @@ void RoomScene::updateTable()
 		_m_roomLayout->m_discardPileMinWidth),_m_commonLayout->m_cardNormalHeight);
 	m_tablePile->adjustCards();
 	card_container->setPos(m_tableCenterPos);
-	guanxing_x_box->setPos(m_tableCenterPos);
-	guanxing_box3->setPos(m_tableCenterPos);
-	guanxing_box7->setPos(m_tableCenterPos);
-	guanxing_box9->setPos(m_tableCenterPos);
+	guanxing_box->setPos(m_tableCenterPos);
+	guhuo_box->setPos(m_tableCenterPos);
 
 	m_timerLabel->setPos(QPointF(width()*0.77,-1));
 
@@ -2542,7 +2682,7 @@ void RoomScene::useSelectedCard()
 		break;
 	}
 	case Client::AskForGuanxing: {
-		guanxing_x_box->reply();
+		guanxing_box->reply();
 		break;
 	}
 	case Client::AskForGongxin: {
@@ -2714,6 +2854,16 @@ void RoomScene::doTimeout()
 
 void RoomScene::showPromptBox()
 {
+	// 提示框高度随提示文字内容自适应:多行提示(如投降确认、技能发动提示)
+	// 不再溢出框外,单行提示也不会撑出一大块空白。重设尺寸后保持框中心不动。
+	qreal docH = ClientInstance->getPromptDoc()->size().height();
+	QSizeF newSize(520, qMax<qreal>(100, 30 + docH + 20));
+	QPointF center = prompt_box->pos()
+		+ QPointF(prompt_box->boundingRect().width() / 2,
+			prompt_box->boundingRect().height() / 2);
+	prompt_box->resizeContent(newSize);
+	prompt_box->setPos(center - QPointF(newSize.width() / 2, newSize.height() / 2));
+
 	bringToFront(prompt_box);
 	prompt_box->appear();
 }
@@ -2839,7 +2989,7 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 			if(m_choiceDialog!=nullptr&&m_choiceDialog->isVisible())
 				m_choiceDialog->hide();
 		} else if(oldStatus==Client::AskForGuanxing||oldStatus==Client::AskForGongxin){
-			guanxing_x_box->clear();
+			guanxing_box->clear();
 			if(!card_container->retained())
 				card_container->clear();
 		}
@@ -3009,7 +3159,8 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 		cancel_button->setEnabled(ClientInstance->m_isDiscardActionRefusable);
 		discard_button->setEnabled(false);
 
-		showPromptBox();
+		// 提示文字挂到五谷框副标题,不再单独弹 prompt_box。
+		card_container->setSubtitle(ClientInstance->getPromptDoc()->toPlainText());
 
 		card_container->startChoose();
 		break;
@@ -3117,6 +3268,14 @@ void RoomScene::updateTrustButton()
 {
 	if(!ClientInstance->getReplayer()){
 		bool trusting = Self->getState()=="trust";
+		// 把橙球的按下态与真实托管状态对齐 —— F1 快捷键、服务端改状态等
+		// 不经鼠标点击的路径也能让按钮显示「取消托管」激活态。禁用态不动。
+		if (trust_button->getState() != QSanButton::S_STATE_DISABLED) {
+			QSanButton::ButtonState target = trusting ? QSanButton::S_STATE_DOWN
+			                                          : QSanButton::S_STATE_UP;
+			if (trust_button->getState() != target)
+				trust_button->setState(target);
+		}
 		trust_button->update();
 		dashboard->setTrust(trusting);
 	}
@@ -4197,22 +4356,46 @@ void RoomScene::speak()
 	chat_edit->clear();
 }
 
-void RoomScene::fillCards(const QList<int>&card_ids,const QList<int>&disabled_ids)
+void RoomScene::fillCards(const QList<int>&card_ids,const QList<int>&disabled_ids,const QString&source,const QString&reason)
 {
 	bringToFront(card_container);
 	card_container->fillCards(card_ids,disabled_ids);
+	// 带发起者信息时,在 AG 框顶部显示主标题。
+	QString title;
+	if(!source.isEmpty()){
+		QString who = ClientInstance->getPlayerName(source);
+		QString what = Sanguosha->translate(reason);
+		// reason 是技能名(如固政)→「X 发动了 Y」;是卡名(如五谷丰登)→「X 使用的 Y」。
+		if(Sanguosha->getSkill(reason))
+			title = tr("%1 invokes %2").arg(who).arg(what);
+		else
+			title = tr("%1's %2").arg(who).arg(what);
+	}
+	card_container->setMainTitle(title);
 	card_container->show();
 }
 
-void RoomScene::doGongxin(const QList<int>&card_ids,bool enable_heart,QList<int> enabled_ids)
+void RoomScene::doGongxin(const QList<int>&card_ids,bool enable_heart,QList<int> enabled_ids,
+                          const QString&shower,const QString&reason)
 {
 	fillCards(card_ids);
+	// 框顶标题:攻心类(enable_heart,发动者查看他人手牌)显示「X 发动了某技能」;
+	// 展示所有手牌类显示「X 因某技能展示了所有手牌」。shower 为空则不加标题。
+	QString title;
+	if(!shower.isEmpty()){
+		QString who = ClientInstance->getPlayerName(shower);
+		if(enable_heart)
+			title = tr("%1 invokes %2").arg(who).arg(Sanguosha->translate(reason));
+		else if(!reason.isEmpty())
+			title = tr("%1 reveals all hand cards by %2").arg(who).arg(Sanguosha->translate(reason));
+		else
+			title = tr("%1 reveals all hand cards").arg(who);
+	}
+	card_container->setMainTitle(title);
 	if(enable_heart)
 		card_container->startGongxin(enabled_ids);
-	else{
+	else
 		card_container->addCloseButton();
-		//QTimer::singleShot(6666,this,SLOT(hideContainer()));
-	}
 }
 
 void RoomScene::hideContainer()
@@ -4260,21 +4443,36 @@ void RoomScene::showPlayerCards()
 }
 
 KOFOrderBox::KOFOrderBox(bool self,QGraphicsScene*scene)
+	: m_self(self)
 {
-	QString basename = self ? "self" : "enemy";
-	QString path = QString("image/system/1v1/%1.png").arg(basename);
-	setPixmap(QPixmap(path));
+	setFlag(ItemIsMovable);
 	scene->addItem(this);
 
 	for (int i = 0;i < 3;i++){
 		avatars[i] = new QSanSelectableItem;
 		avatars[i]->load("image/system/1v1/unknown.png",QSize(122,50));
 		avatars[i]->setParentItem(this);
-		avatars[i]->setPos(5,23+62*i);
+		avatars[i]->setPos(QSanFrame::kBorder+QSanFrame::kPad,
+			QSanFrame::kBorder+QSanFrame::kTitleH+QSanFrame::kPad+56*i);
 		avatars[i]->setObjectName("unknown");
 	}
 
 	revealed = 0;
+}
+
+QRectF KOFOrderBox::boundingRect() const
+{
+	const int inset = QSanFrame::kBorder + QSanFrame::kPad;
+	const int w = inset * 2 + 122;
+	const int h = QSanFrame::kBorder * 2 + QSanFrame::kTitleH + QSanFrame::kPad * 2
+		+ 50 * 3 + 6 * 2;
+	return QRectF(0,0,w,h);
+}
+
+void KOFOrderBox::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
+{
+	QSanFrame::paintFrame(painter, boundingRect(),
+		m_self ? tr("Your generals") : tr("Enemy generals"));
 }
 
 void KOFOrderBox::revealGeneral(const QString&name)
@@ -4350,7 +4548,9 @@ void RoomScene::onGameStart()
 				// we treat this condition as error and do not use it
 			} else {
 				m_tableBgPixmapOrig = pixmap;
-				m_tableBgPixmap = pixmap.scaled(m_tablew,m_tableh+_m_roomLayout->m_photoDashboardPadding,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+				const int bgOver = 4; // 见 adjustItems:桌面背景外扩,避免画面四周露出细边
+				m_tableBgPixmap = scaledCroppedBg(pixmap,m_tablew+bgOver*2,m_tableh+_m_roomLayout->m_photoDashboardPadding+bgOver*2);
+				m_tableBg->setPos(-bgOver,-bgOver);
 				m_tableBg->setPixmap(m_tableBgPixmap);
 			}
 		}
@@ -4440,7 +4640,9 @@ void RoomScene::changeTableBg(const QString&tableBg)
 		// we treat this condition as error and do not use it
 	} else {
 		m_tableBgPixmapOrig = pixmap;
-		m_tableBgPixmap = pixmap.scaled(m_tablew,m_tableh+_m_roomLayout->m_photoDashboardPadding,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+		const int bgOver = 4; // 见 adjustItems:桌面背景外扩,避免画面四周露出细边
+		m_tableBgPixmap = scaledCroppedBg(pixmap,m_tablew+bgOver*2,m_tableh+_m_roomLayout->m_photoDashboardPadding+bgOver*2);
+		m_tableBg->setPos(-bgOver,-bgOver);
 		m_tableBg->setPixmap(m_tableBgPixmap);
 	}
 }
@@ -4585,8 +4787,14 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
 
         // 使用嵌入式QML加载器
         QString qmlPath = "ui-script/animation.qml";
-        int effectWidth = sceneRect().width();
-        int effectHeight = sceneRect().height();
+        // 特效叠加层是覆在 QGraphicsView 上的 QWidget,尺寸要取「视口实际像素」。
+        // 场景经 fitInView 缩放后显示,sceneRect() 是场景逻辑尺寸、与视口并不相等;
+        // 用 sceneRect() 会让立绘特效缩成一团、偏离屏幕中心(界面缩放档位越高越明显)。
+        QWidget *gview = views().isEmpty() ? nullptr : views().first();
+        int effectWidth = gview ? gview->width() : qRound(sceneRect().width());
+        int effectHeight = gview ? gview->height() : qRound(sceneRect().height());
+        // tableWidth 与 sceneWidth 同坐标系,按同一比例换算到视口像素。
+        double effScale = sceneRect().width() > 0 ? effectWidth / sceneRect().width() : 1.0;
 
         // 准备上下文变量
         QVariantMap params;
@@ -4595,7 +4803,7 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         params.insert("skill",Sanguosha->translate(skill));
         params.insert("sceneWidth",effectWidth);
         params.insert("sceneHeight",effectHeight);
-        params.insert("tableWidth",m_tableCenterPos.x()*2);
+        params.insert("tableWidth",m_tableCenterPos.x()*2*effScale);
 
         // 设置QML参数
 
@@ -4649,9 +4857,11 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         // 使用嵌入式QML加载器（幽灵特效）
         QString qmlPath = "ui-script/animation.qml";
 
-        // 使用游戏场景的实际尺寸
-        int effectWidth = sceneRect().width();
-        int effectHeight = sceneRect().height();
+        // 特效叠加层覆在 QGraphicsView 上,尺寸取视口实际像素(理由见上方 skill= 分支)。
+        QWidget *gview = views().isEmpty() ? nullptr : views().first();
+        int effectWidth = gview ? gview->width() : qRound(sceneRect().width());
+        int effectHeight = gview ? gview->height() : qRound(sceneRect().height());
+        double effScale = sceneRect().width() > 0 ? effectWidth / sceneRect().width() : 1.0;
 
         // 准备上下文变量
         QVariantMap params;
@@ -4660,7 +4870,7 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         params.insert("skill",Sanguosha->translate(skill));
         params.insert("sceneWidth",effectWidth);
         params.insert("sceneHeight",effectHeight);
-        params.insert("tableWidth",m_tableCenterPos.x()*2);
+        params.insert("tableWidth",m_tableCenterPos.x()*2*effScale);
 
         // 设置幽灵特效参数
 
@@ -4841,8 +5051,8 @@ void RoomScene::surrender()
 void RoomScene::fillGenerals1v1(const QStringList&names)
 {
 	int len = names.length()/2;
-	QString path = QString("image/system/1v1/select%1.png").arg(len==5 ? "" : "2");
-	selector_box = new QSanSelectableItem(path,true);
+	QSizeF boxSize = (len==5) ? QSizeF(510,578) : QSizeF(593,578);
+	selector_box = new QSanFrameItem(boxSize,tr("Select generals"));
 	selector_box->setFlag(QGraphicsItem::ItemIsMovable);
 	selector_box->setPos(m_tableCenterPos);
 	addItem(selector_box);
@@ -4889,8 +5099,8 @@ void RoomScene::fillGenerals3v3(const QStringList&names)
 	else
 		temperature = "cool";
 
-	QString path = QString("image/system/3v3/select-%1.png").arg(temperature);
-	selector_box = new QSanSelectableItem(path,true);
+	Q_UNUSED(temperature);
+	selector_box = new QSanFrameItem(QSizeF(800,653),tr("Select generals"));
 	selector_box->setFlag(QGraphicsItem::ItemIsMovable);
 	addItem(selector_box);
 	selector_box->setZValue(10);
@@ -5070,16 +5280,20 @@ void RoomScene::startArrange(const QString&to_arrange)
 			positions << QPointF(130,335) << QPointF(260,335) << QPointF(390,335);
 		else
 			positions << QPointF(173,335) << QPointF(303,335) << QPointF(433,335);
-		QString path = QString("image/system/XMode/arrange%1.png").arg((arrangeList.length()==5) ? 1 : 2);
-		selector_box = new QSanSelectableItem(path,true);
+		QSizeF boxSize = (arrangeList.length()==5) ? QSizeF(510,578) : QSizeF(593,578);
+		selector_box = new QSanFrameItem(boxSize,tr("Arrange generals"));
 		selector_box->setFlag(QGraphicsItem::ItemIsMovable);
 		selector_box->setPos(m_tableCenterPos);
 		addItem(selector_box);
 		selector_box->setZValue(10);
 	} else {
-		QString suffix = (mode=="1v1"&&down_generals.length()==6) ? "2" : "";
-		QString path = QString("image/system/%1/arrange%2.png").arg(mode).arg(suffix);
-		selector_box->load(path);
+		QSizeF boxSize;
+		if(mode=="3v3")
+			boxSize = QSizeF(800,653);
+		else
+			boxSize = (down_generals.length()==6) ? QSizeF(593,578) : QSizeF(510,578);
+		selector_box->resizeFrame(boxSize);
+		selector_box->setFrameTitle(tr("Arrange generals"));
 		selector_box->setPos(m_tableCenterPos);
 	}
 
@@ -5292,8 +5506,37 @@ void RoomScene::updateRolesBox()
 		item->setParentItem(m_rolesBox);
 		item->setPos(21*(i-n/2)+centerX,6);
 	}
-	m_pileCardNumInfoTextBox->setTextWidth(m_rolesBox->boundingRect().width());
+	adjustPileInfoWidth();
 	m_pileCardNumInfoTextBox->setPos(0,35);
+}
+
+void RoomScene::adjustPileInfoWidth()
+{
+	if(!m_pileCardNumInfoTextBox) return;
+	// 摸牌堆信息(m_pileCardNumInfoTextBox)是身份框 m_rolesBox 的子项,身份框
+	// 只有一行文字的高度。textWidth 给足换行宽度,但界面放大档位高时字体被放大,
+	// 整串单行容不下就会换行,第二行落进下方日志框被盖住、看不全。
+	// 取一个可靠的正数:优先用 rolesBox 位图宽,位图未就绪时回退到信息栏宽 /
+	// 封顶系数(= rolesBox 应有的局部宽度)。
+	qreal w = m_rolesBox->boundingRect().width();
+	if(w < 1.0)
+		w = (m_infoColScale > 0.0) ? _m_infoPlane.width()/m_infoColScale : _m_infoPlane.width();
+	if(w < 1.0) return;
+	m_pileCardNumInfoTextBox->setTextWidth(w);
+
+	// 自适应字号:从 AppFont 原始字号起逐档缩小,直到整串能在一行内放下
+	// (下限 6px,避免缩到看不清)。各放大档位下摸牌堆都保持单行、不被裁。
+	const QString plain = m_pileCardNumInfoTextBox->document()->toPlainText();
+	QFont f = Config.AppFont;
+	int px = QFontInfo(f).pixelSize();
+	for(; px > 6; --px){
+		f.setPixelSize(px);
+		if(QFontMetricsF(f).horizontalAdvance(plain) <= w)
+			break;
+	}
+	f.setPixelSize(px);
+	if(m_pileCardNumInfoTextBox->font().pixelSize() != px)
+		m_pileCardNumInfoTextBox->setFont(f);
 }
 
 void RoomScene::appendChatEdit(QString txt)
@@ -5329,20 +5572,23 @@ QRect RoomScene::getBubbleChatBoxShowArea(const QString&who) const
 
 void RoomScene::setChatBoxVisible(bool show)
 {
+	// log_box 挂在 setScale(m_sceneScale) 的 proxy 下,resize 尺寸需同步
+	// 除以该系数,实际占位才不变(见 adjustItems 右侧三控件按屏幕分辨率渲染)。
+	const double k = m_sceneScale;
 	if(show){
 		chat_box_widget->show();
 		chat_edit->show();
 		chat_widget->show();
-		log_box->resize(_m_infoPlane.width(),
-			_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage);
+		log_box->resize(_m_infoPlane.width()/k,
+			_m_infoPlane.height()*_m_roomLayout->m_logBoxHeightPercentage/k);
 	} else {
 		chat_box_widget->hide();
 		chat_edit->hide();
 		chat_widget->hide();
-		log_box->resize(_m_infoPlane.width(),
-			_m_infoPlane.height()*(_m_roomLayout->m_logBoxHeightPercentage
+		log_box->resize(_m_infoPlane.width()/k,
+			(_m_infoPlane.height()*(_m_roomLayout->m_logBoxHeightPercentage
 			+ _m_roomLayout->m_chatBoxHeightPercentage)
-			+ _m_roomLayout->m_chatTextBoxHeight);
+			+ _m_roomLayout->m_chatTextBoxHeight)/k);
 	}
 }
 

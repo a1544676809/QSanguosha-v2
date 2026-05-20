@@ -261,10 +261,9 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
 {
     painter->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
 
-    if (!isEnabled()) {
-        painter->fillRect(G_COMMON_LAYOUT.m_cardMainArea, QColor(100, 100, 100, 255 * opacity()));
-        painter->setOpacity(0.7 * opacity());
-    }
+    // 置灰标记:卡牌不可选(被人选走 / 禁用)。蒙版必须画在卡面 pixmap 之后,
+    // 否则被随后绘制的卡面盖掉 —— 旧代码在此处 fillRect 即因此失效、变暗不明显。
+    const bool dimmed = !isEnabled();
 
     const Card *card = Sanguosha->getEngineCard(m_cardId);
     const Card *card_now = Sanguosha->getCard(m_cardId, false);
@@ -329,28 +328,30 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         painter->setBrush(painter_brush);
         painter->drawRect(G_COMMON_LAYOUT.m_cardMainArea);
     }
+
+    // 不可选的牌:卡面全部画完后盖一层半透明深色蒙版,明显变暗。
+    if (dimmed)
+        painter->fillRect(G_COMMON_LAYOUT.m_cardMainArea, QColor(0, 0, 0, 150));
 }
 
 void CardItem::setFootnote(const QString &desc)
 {
+    // 文字超采样:_m_footnoteImage 改由 paintTextToQPixmap 产出 s 倍像素的图像;
+    // paint() 用 drawImage(目标矩形, image) 绘制,目标矩形显式给定,s 倍像素在终端
+    // 设备分辨率采样后保持清晰。
     const IQSanComponentSkin::QSanShadowTextFont &font = G_COMMON_LAYOUT.m_cardFootnoteFont;
     QRect rect = G_COMMON_LAYOUT.m_cardFootnoteArea;
     rect.moveTopLeft(QPoint(0, 0));
-    _m_footnoteImage = QImage(rect.size(), QImage::Format_ARGB32);
-    _m_footnoteImage.fill(Qt::transparent);
-    QPainter painter(&_m_footnoteImage);
-    font.paintText(&painter, QRect(QPoint(0, 0), rect.size()),
-        (Qt::AlignmentFlag)((int)Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWrapAnywhere), desc);
+    _m_footnoteImage = font.paintTextToQPixmap(rect.size(),
+        (Qt::AlignmentFlag)((int)Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWrapAnywhere), desc).toImage();
 }
 
 void CardItem::setYingbiannote(const QString &desc)
 {
+    // 文字超采样:同 setFootnote。
     const IQSanComponentSkin::QSanShadowTextFont &font = G_COMMON_LAYOUT.m_cardFootnoteFont;
     QRect rect = G_COMMON_LAYOUT.m_cardYingbianArea;
     rect.moveTopLeft(QPoint(0, 0));
-    _m_yingbiannoteImage = QImage(rect.size(), QImage::Format_ARGB32);
-    _m_yingbiannoteImage.fill(Qt::transparent);
-    QPainter painter(&_m_yingbiannoteImage);
-    font.paintText(&painter, QRect(QPoint(0, 0), rect.size()),
-        (Qt::AlignmentFlag)((int)Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWrapAnywhere), desc);
+    _m_yingbiannoteImage = font.paintTextToQPixmap(rect.size(),
+        (Qt::AlignmentFlag)((int)Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWrapAnywhere), desc).toImage();
 }
