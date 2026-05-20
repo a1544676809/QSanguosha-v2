@@ -12,6 +12,7 @@
 //#include "json.h"
 #include "gamerule.h"
 #include "clientstruct.h"
+#include "serverlog.h"
 #include "qtupnpportmapping.h"
 #include "defines.h"
 #include "collapsible-section.h"
@@ -311,7 +312,7 @@ QWidget *ServerDialog::createPackageTab()
 	general_version_dedup = new QCheckBox("同名武将只保留高版本");
 	general_version_dedup->setChecked(Config.GeneralVersionDedup);
 	general_version_dedup->setToolTip("勾选后,同一角色的多个版本只保留版本最高的一个"
-		"(十周年>新版>手杀>OL>怀旧>基础);不勾则随机保留一个。");
+		"(三版>二版>谋攻篇>界·OL>十周年>新版>手杀>OL>翼>怀旧>基础);不勾则随机保留一个。");
 
 	QHBoxLayout *optionRow = new QHBoxLayout;
 	optionRow->addWidget(disable_lua_checkbox);
@@ -1546,35 +1547,37 @@ int ServerDialog::config()
 	Config.endGroup();
 
 	// 选包勾选状态以「启用包白名单」持久化:勾选包入 EnabledPackages 存盘,
-	// 未勾选包仍填运行时 BanPackages 与引擎 ban_package(由白名单反推那套
-	// 见 settings.cpp)。设计见 2026-05-17-enabled-packages-whitelist-design.md。
+	// 未勾选包填运行时 Config.BanPackages —— 这是禁用包唯一的权威清单,
+	// getBanPackages() 即读它,引擎/房间/Lua 据此筛武将与卡牌。每次确定都
+	// 先 clear() 再重建,所以重新勾选启用一个包能即时生效(无需重启)。
+	// 设计见 2026-05-17-enabled-packages-whitelist-design.md。
 	Config.BanPackages.clear();
 	Config.EnabledPackages.clear();
 	foreach (QAbstractButton *checkbox, extension_group->buttons()) {
-		if (checkbox->isChecked()) {
+		if (checkbox->isChecked())
 			Config.EnabledPackages << checkbox->objectName();
-		} else {
-			Sanguosha->addBanPackage(checkbox->objectName());
+		else
 			Config.BanPackages << checkbox->objectName();
-		}
 	}
 
 	// 特殊玩法 / 剧情模式包在选包页没有复选框(见 createPackageTab,启用与否
 	// 由游戏模式决定),普通模式下一律禁掉 —— 否则它们的武将与卡牌会漏进
 	// 选将 / 选卡。特殊模式不受影响:其内容走各自剧本逻辑与模式专属禁将表。
 	foreach (const Package *package, Sanguosha->findChildren<const Package *>()) {
-		if (package->inherits("Scenario")
-				|| packageGroupOf(package->objectName()) == PackageGroup::SpecialPlay) {
-			Sanguosha->addBanPackage(package->objectName());
-			if (!Config.BanPackages.contains(package->objectName()))
-				Config.BanPackages << package->objectName();
-		}
+		if ((package->inherits("Scenario")
+				|| packageGroupOf(package->objectName()) == PackageGroup::SpecialPlay)
+				&& !Config.BanPackages.contains(package->objectName()))
+			Config.BanPackages << package->objectName();
 	}
 	Config.setValue("EnabledPackages", Config.EnabledPackages);
 
 	// QSettings 默认只在析构/sync 时落盘。Debug build 退出时若崩溃,
 	// 析构不跑,本次所有设置(含扩展包勾选)就丢了。这里强制立即落盘。
 	Config.sync();
+
+	// 玩家刚改完模式/选包/AI 延迟等,把崩溃摘要里的「游戏配置」节
+	// 同步刷新一遍(见 settings.cpp 的 buildGameConfigSummary)。
+	stashGameConfigForCrash();
 
 	return accept_type;
 }
@@ -1638,7 +1641,10 @@ void Server::processNewConnection(ClientSocket *socket)
 {
 	QString addr = socket->peerAddress();
 
+	ServerLog::info(QStringLiteral("lobby"), QString("玩家连接: %1").arg(addr));
+
 	if (Config.value("BannedIP").toStringList().contains(addr)) {
+		ServerLog::warn(QStringLiteral("lobby"), QString("拒绝连接(被 ban): %1").arg(addr));
 		socket->disconnectFromHost();
 		emit server_message(tr("Forbid the connection of address %1").arg(addr));
 		return;
@@ -1646,6 +1652,7 @@ void Server::processNewConnection(ClientSocket *socket)
 
 	if (Config.ForbidSIMC) {
 		if (addresses.contains(addr)) {
+			ServerLog::warn(QStringLiteral("lobby"), QString("拒绝连接(同 IP 多开): %1").arg(addr));
 			socket->disconnectFromHost();
 			emit server_message(tr("Forbid the connection of address %1").arg(addr));
 			return;

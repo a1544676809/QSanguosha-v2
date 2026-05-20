@@ -44,6 +44,10 @@ public:
     int MaxHpScheme;
     int Scheme0Subtraction;
     bool PreventAwakenBelow3;
+    // 平均血方案(MaxHpScheme==3,双将/国战常用)下的"半血补偿":
+    // 主+副血量和为奇数时,max_hp 向下取整(丢半血),手牌上限 +1 作为补偿。
+    // 仅方案 3 生效,默认开。
+    bool HalfHpHandCompensation;
     QString Address;
     bool EnableAI;
     int AIDelay;
@@ -93,6 +97,13 @@ public:
     QString BackgroundImage;
     int BubbleChatBoxKeepTime;
 
+    // 是否在主视图右上角显示 FPS 浮窗(配置-游戏开关,默认关)。
+    bool EnableFPSDisplay;
+
+    // 服务端日志保留份数(logs/server-*.log),超出则删最老的几份。
+    // 0 或负值表示不轮转、无限保留。
+    int LogFilesToKeep;
+
     // consts
     static const int S_SURRENDER_REQUEST_MIN_INTERVAL;
     static const int S_PROGRESS_BAR_UPDATE_INTERVAL;
@@ -107,5 +118,12 @@ private:
 };
 
 extern Settings Config;
+
+// 把当前 Config 状态格式化成 UTF-8 配置摘要,供 CrashHandler::setGameConfig
+// 暂存。包含游戏模式、双将/暗将/国战/同将开关、AI 延迟、操作不限时、
+// 启用扩展包翻译版列表。Settings::init() 末尾、ServerDialog::config()
+// 确定后各调一次 stashGameConfigForCrash(),使崩溃/卡死上报始终带最新配置。
+QByteArray buildGameConfigSummary();
+void stashGameConfigForCrash();
 
 #endif

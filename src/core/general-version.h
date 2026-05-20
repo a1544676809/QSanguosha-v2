@@ -6,7 +6,7 @@
 #include <functional>
 
 // 武将版本线优先级:数字越大越优先。
-// 十周年=5 > 新版=4 > 手杀=3 > OL=2 > 怀旧=1 > 基础(裸名)=0。
+// 三版=10 > 二版=9 > 谋攻篇=8 > 界·OL=7 > 十周年=6 > 新版=5 > 手杀=4 > OL=3 > 翼=2 > 怀旧=1 > 基础(裸名)=0。
 // 取 objectName 第一个 '_' 之前的段为前缀;未命中下表的前缀
 // (sp_/heg_/god_ 等)与裸名一样按基础级 0 处理。
 int generalVersionPriority(const QString &objectName);

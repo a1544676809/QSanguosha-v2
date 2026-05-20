@@ -84,3 +84,6 @@ CLAUDE.local.md
 # 实现计划稿:本地工作文档,不入库(设计稿 docs/specs/ 仍入库)
 docs/plans/
 
+# crash-stackwalk 工具的编译产物 —— unpack-crash.ps1 首次用时自动现编
+scripts/crash-stackwalk/crash-stackwalk.exe
+

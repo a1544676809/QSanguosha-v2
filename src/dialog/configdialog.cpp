@@ -47,6 +47,7 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->bubbleChatBoxKeepSpinBox->setValue(Config.BubbleChatBoxKeepTime);
     ui->backgroundChangeCheckBox->setChecked(Config.EnableAutoBackgroundChange);
     ui->backgroundCardDescription->setChecked(Config.EnableCardDescription);
+    ui->fpsDisplayCheckBox->setChecked(Config.EnableFPSDisplay);
 
     connect(ui->checkBoxRecorderAutoSave, SIGNAL(toggled(bool)), ui->checkBoxRecorderNetworkOnly, SLOT(setEnabled(bool)));
     ui->checkBoxRecorderAutoSave->setChecked(Config.value("recorder/autosave", true).toBool());
@@ -170,6 +171,14 @@ void ConfigDialog::saveConfig()
 
     Config.EnableCardDescription = ui->backgroundCardDescription->isChecked();
     Config.setValue("EnableCardDescription", Config.EnableCardDescription);
+
+    // FPS 浮窗:状态变化时通知 MainWindow show/hide;无变化跳过 emit
+    bool newFps = ui->fpsDisplayCheckBox->isChecked();
+    if (newFps != Config.EnableFPSDisplay) {
+        Config.EnableFPSDisplay = newFps;
+        Config.setValue("EnableFPSDisplay", newFps);
+        emit fps_display_toggled(newFps);
+    }
 
     enabled = ui->checkBoxRecorderAutoSave->isChecked();
     Config.setValue("recorder/autosave", enabled);

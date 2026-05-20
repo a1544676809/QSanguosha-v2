@@ -59,6 +59,56 @@ function Find-Addr2line {
     return $null
 }
 
+# 找 g++:先看 PATH,再按各基准目录下 build-config.ini 的 QtRoot 找 MinGW 工具链。
+function Find-Gpp {
+    $cmd = Get-Command g++ -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+
+    foreach ($base in $SearchBases) {
+        $cfg = Join-Path $base 'build-config.ini'
+        if (-not (Test-Path -LiteralPath $cfg)) { continue }
+        $qtRoot = Get-Content -LiteralPath $cfg |
+                  Where-Object { $_ -match '^\s*QtRoot\s*=' } |
+                  ForEach-Object { ($_ -split '=', 2)[1].Trim() } |
+                  Select-Object -First 1
+        if (-not $qtRoot) { continue }
+        foreach ($mw in 'mingw730_64', 'mingw730_32') {
+            $g = Join-Path $qtRoot "Tools\$mw\bin\g++.exe"
+            if (Test-Path -LiteralPath $g) { return $g }
+        }
+    }
+    return $null
+}
+
+# 返回 crash-stackwalk.exe 路径;若没编过,自动用 g++ 现编。失败返回 $null。
+function Get-StackWalkTool {
+    $dir = Join-Path $PSScriptRoot 'crash-stackwalk'
+    $src = Join-Path $dir 'crash-stackwalk.cpp'
+    $exe = Join-Path $dir 'crash-stackwalk.exe'
+    if (-not (Test-Path -LiteralPath $src)) { return $null }
+    # 源文件比 exe 新(或 exe 不存在)就重编。
+    if ((Test-Path -LiteralPath $exe) -and
+        (Get-Item $exe).LastWriteTimeUtc -ge (Get-Item $src).LastWriteTimeUtc) {
+        return $exe
+    }
+    $gpp = Find-Gpp
+    if (-not $gpp) {
+        Write-Host "没找到 g++(MinGW 工具链),无法编译 crash-stackwalk。" -ForegroundColor Yellow
+        return $null
+    }
+    Write-Host "首次使用,正在编译 crash-stackwalk ..." -ForegroundColor DarkGray
+    # g++ 派生的 cc1plus.exe 在 libexec\ 下,它依赖的 libwinpthread-1.dll 在 bin\ 下;
+    # 用绝对路径调 g++ 时 bin\ 不在 PATH 上,cc1plus 会因找不到 DLL 静默失败(退出码
+    # 非 0、无任何报错)。故先把 g++ 所在 bin\ 加进 PATH 再编。
+    $env:Path = (Split-Path $gpp -Parent) + ';' + $env:Path
+    & $gpp -O2 -std=c++11 -static -o $exe $src -ldbghelp
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $exe)) {
+        Write-Host "crash-stackwalk 编译失败。" -ForegroundColor Yellow
+        return $null
+    }
+    return $exe
+}
+
 # 按 build id 找符号 zip QSanguosha-<id>.debug.zip,返回首个命中的绝对路径。
 function Find-SymbolZip {
     param([string]$BuildId, [string]$CrashZip, [string]$UnpackDir)
@@ -126,41 +176,155 @@ if ($txt) {
     if ($raw -match '崩溃模块:\s*(\S+)')               { $crashMod = $Matches[1] }
 }
 
-# ---- 自动符号化崩溃地址 ----
+# ---- 调 crash-stackwalk 走全线程栈,再逐帧符号化 ----
 Write-Host ""
-if (-not $txt) {
-    Write-Host "没有崩溃摘要 txt,跳过自动符号化。" -ForegroundColor Yellow
-} elseif (-not ($buildId -and $symAddr)) {
-    Write-Host "摘要里缺 build id 或符号化地址,跳过自动符号化。" -ForegroundColor DarkGray
-} elseif ($crashMod -and $crashMod -ne 'QSanguosha.exe') {
-    Write-Host "崩溃发生在 $crashMod(非 QSanguosha.exe),无对应符号,跳过自动符号化。" -ForegroundColor Yellow
+$dmpFile = Get-ChildItem -LiteralPath $OutDir -Filter '*.dmp' -File | Select-Object -First 1
+
+if (-not $dmpFile) {
+    Write-Host "zip 里没有 .dmp,无法走栈。" -ForegroundColor Yellow
+} elseif (-not $buildId) {
+    Write-Host "摘要里缺 build id,无法定位符号,跳过走栈。" -ForegroundColor DarkGray
 } else {
+    $tool   = Get-StackWalkTool
     $symZip = Find-SymbolZip -BuildId $buildId -CrashZip $zip -UnpackDir $OutDir
     $a2l    = Find-Addr2line
-    if (-not $symZip) {
-        Write-Host "没找到符号文件 QSanguosha-$buildId.debug.zip,无法自动符号化。" -ForegroundColor Yellow
-        Write-Host "  本机看 build_mingw_x64\symbols\;否则向发包玩家要他游戏目录 dmp\ 里的那份。" -ForegroundColor DarkGray
-    } elseif (-not $a2l) {
-        Write-Host "找到符号文件,但没找到 addr2line(MinGW 工具链),无法自动符号化。" -ForegroundColor Yellow
-        Write-Host "  符号文件:$symZip" -ForegroundColor DarkGray
-    } else {
+
+    # 解出符号包 —— 里面有匹配版本的 QSanguosha.exe(走栈要)和 .debug(符号化要)。
+    $symDir = $null; $debug = $null
+    if ($symZip) {
         $symDir = Join-Path $OutDir 'symbols'
         Expand-Archive -LiteralPath $symZip -DestinationPath $symDir -Force
-        $debug = Get-ChildItem -LiteralPath $symDir -Filter '*.debug' -File | Select-Object -First 1
-        if (-not $debug) {
-            Write-Host "符号包里没有 .debug 文件:$symZip" -ForegroundColor Yellow
-        } else {
-            Write-Host "== 自动符号化(addr2line @ $symAddr)==" -ForegroundColor Cyan
-            Write-Host "  符号文件:$($debug.Name)(取自 $symZip)" -ForegroundColor DarkGray
-            # addr2line -f -C -i:函数名 + 源文件:行号,展开内联帧;每帧两行一组。
-            $lines = @(& $a2l -e $debug.FullName -f -C -i $symAddr 2>&1)
-            for ($i = 0; $i -lt $lines.Count; $i += 2) {
-                $func = $lines[$i]
-                $loc  = if ($i + 1 -lt $lines.Count) { $lines[$i + 1] } else { '' }
-                Write-Host ("  {0}" -f $func) -ForegroundColor Green
-                if ($loc) { Write-Host ("    {0}" -f $loc) -ForegroundColor Gray }
+        $debug = Get-ChildItem -LiteralPath $symDir -Filter '*.debug' -File |
+                 Select-Object -First 1
+    }
+
+    if (-not $tool) {
+        Write-Host "crash-stackwalk 不可用,跳过走栈。" -ForegroundColor Yellow
+    } elseif (-not $symZip) {
+        Write-Host "没找到符号包 QSanguosha-$buildId.debug.zip,无法走栈。" -ForegroundColor Yellow
+        Write-Host "  本机看 build_mingw_x64\symbols\;否则向发包玩家要他游戏目录 dmp\ 里的那份。" -ForegroundColor DarkGray
+    } else {
+        # 搜索目录:symbols\(匹配版本的 exe)优先,再加游戏目录(Qt 等 DLL)。
+        # 游戏目录按惯例推导:崩溃 zip 在 <游戏目录>\dmp\ 下,故其祖父目录即游戏目录。
+        $searchDirs = @($symDir)
+        $gameDir = Split-Path (Split-Path $zip -Parent) -Parent
+        if ($gameDir -and (Test-Path (Join-Path $gameDir 'QSanguosha.exe'))) {
+            $searchDirs += $gameDir
+        }
+
+        Write-Host "== 调用栈(crash-stackwalk + addr2line)==" -ForegroundColor Cyan
+        $walk = @(& $tool $dmpFile.FullName @searchDirs 2>&1)
+
+        # addr2line 单帧:返回 函数名 / 文件:行号(可能多组,内联展开)。
+        function Resolve-Va {
+            param([string]$DebugPath, [string]$Va)
+            if (-not $a2l -or -not $DebugPath) { return @() }
+            # addr2line 对 CRT 等预编译目标会往 stderr 抛 "Dwarf Error" 警告。脚本顶部
+            # 设了 $ErrorActionPreference='Stop',而 Windows PowerShell 下只要原生命令写
+            # stderr 就抛终止性 NativeCommandError —— 连 2>$null / 2>&1 都拦不住,整个
+            # 解包会半途中止。这里把 ErrorActionPreference 降为 Continue,再用 2>$null
+            # 丢掉警告:赋值只作用于本函数作用域,函数返回即自动还原,不影响别处。
+            # 丢掉警告不影响结果 —— 函数名 / 行号(或 ??)仍在 stdout 正常给出。
+            $ErrorActionPreference = 'Continue'
+            $out = @(& $a2l -e $DebugPath -f -C -i $Va 2>$null)
+            $r = @()
+            for ($i = 0; $i -lt $out.Count; $i += 2) {
+                $fn  = $out[$i]
+                $loc = if ($i + 1 -lt $out.Count) { $out[$i + 1] } else { '' }
+                $r += [pscustomobject]@{ Func = $fn; Loc = $loc }
+            }
+            return $r
+        }
+
+        # 栈底/帧里出现这些函数名 → 判定线程角色。
+        $roleMarks = [ordered]@{
+            'RoomThread::run'   = 'RoomThread(对局逻辑线程)'
+            'ServerSocket'      = '网络线程'
+            'qMain'             = '主线程(UI)'
+            'WinMain'           = '主线程(UI)'
+        }
+        # 崩溃线程开头这些帧是 crash handler 自己,SIGABRT/terminate 类崩溃(由 handler
+        # 自身线程写 dump)要跳过它们。列的都是 crashhandler.cpp 里匿名命名空间的自由
+        # 函数名 —— 不要加 'CrashHandler::':该命名空间里只有公开 API,唯一会上崩溃栈的
+        # 是 -crashtest 的 CrashHandler::selfTest,而它正是测试崩溃点,跳掉就丢了现场。
+        $handlerMarks = @('writeMiniDump', 'handleCrash', 'sigabrtHandler',
+                          'terminateHandler', 'sehFilter')
+
+        $curThreadCrashing = $false
+        $curFrames = New-Object System.Collections.Generic.List[object]
+
+        function Flush-Thread {
+            if ($curFrames.Count -eq 0) { return }
+            # 线程角色:扫所有帧找标志函数。
+            $role = '未识别'
+            foreach ($fr in $curFrames) {
+                foreach ($k in $roleMarks.Keys) {
+                    if ($fr.Sym -and $fr.Sym -match [regex]::Escape($k)) {
+                        $role = $roleMarks[$k]; break
+                    }
+                }
+                if ($role -ne '未识别') { break }
+            }
+            $tag = if ($curThreadCrashing) { '【崩溃线程】' } else { '' }
+            Write-Host ""
+            Write-Host ("  线程 $($script:curTid)  $role $tag") -ForegroundColor Yellow
+
+            # 崩溃线程:跳过开头的 crash handler 帧。
+            $skip = 0
+            if ($curThreadCrashing) {
+                for ($i = 0; $i -lt $curFrames.Count; $i++) {
+                    $s = $curFrames[$i].Sym
+                    $isHandler = $false
+                    foreach ($h in $handlerMarks) {
+                        if ($s -and $s -match [regex]::Escape($h)) { $isHandler = $true; break }
+                    }
+                    if ($isHandler) { $skip = $i + 1 } else { break }
+                }
+                if ($skip -gt 0) {
+                    Write-Host "    (跳过开头 $skip 帧 crash handler 自身代码)" -ForegroundColor DarkGray
+                }
+            }
+            for ($i = $skip; $i -lt $curFrames.Count; $i++) {
+                $fr = $curFrames[$i]
+                $n = '#{0,-3}' -f ($i - $skip)
+                Write-Host ("    $n $($fr.Text)") -ForegroundColor Green
+                if ($fr.Loc) { Write-Host ("         $($fr.Loc)") -ForegroundColor Gray }
+            }
+            $curFrames.Clear()
+        }
+
+        foreach ($line in $walk) {
+            $s = [string]$line
+            if ($s -match '^ERROR\s+(.+)$') {
+                Write-Host "  crash-stackwalk: $($Matches[1])" -ForegroundColor Yellow
+            } elseif ($s -match '^THREAD\s+(\d+)\s+(\S+)') {
+                Flush-Thread
+                $script:curTid = $Matches[1]
+                $curThreadCrashing = ($Matches[2] -eq 'crashing')
+            } elseif ($s -match '^FRAME\s+(\S+)\s+\+0x([0-9A-Fa-f]+)\s+va=0x([0-9A-Fa-f]+)') {
+                $mod = $Matches[1]; $off = $Matches[2]; $va = '0x' + $Matches[3]
+                $text = "$mod +0x$off"
+                $sym = ''; $loc = ''
+                if ($mod -eq 'QSanguosha.exe' -and $va -ne '0x0') {
+                    # 必须套 @():Resolve-Va 只返回一帧时会被解包成单个 PSCustomObject,
+                    # 而 Windows PowerShell 下裸 PSCustomObject 没有 .Count,下面的
+                    # $resolved.Count -gt 0 会恒为假、符号化被整个跳过。@() 强制成数组。
+                    $resolved = @(Resolve-Va -DebugPath $debug.FullName -Va $va)
+                    # addr2line 走不出符号时给 ?? —— 那就保留「模块+偏移」,比光一个 ?? 强。
+                    if ($resolved.Count -gt 0 -and $resolved[0].Func -ne '??') {
+                        $text = $resolved[0].Func
+                        $sym  = $resolved[0].Func
+                        $loc  = $resolved[0].Loc
+                        # 内联展开的其余层一并显示
+                        for ($k = 1; $k -lt $resolved.Count; $k++) {
+                            $text += "  ← (内联) " + $resolved[$k].Func
+                        }
+                    }
+                }
+                $curFrames.Add([pscustomobject]@{ Text = $text; Sym = $sym; Loc = $loc })
             }
         }
+        Flush-Thread
     }
 }
 
@@ -178,8 +342,7 @@ $dmp = Get-ChildItem -LiteralPath $OutDir -Filter '*.dmp' -File | Select-Object 
 if ($dmp) {
     Write-Host ""
     Write-Host "minidump:$($dmp.FullName)" -ForegroundColor Cyan
-    Write-Host "  上面只符号化了崩溃指令地址。要完整调用栈,用 WinDbg 打开 dmp," -ForegroundColor DarkGray
-    Write-Host "  对栈里每个「模块+偏移」逐个 addr2line。" -ForegroundColor DarkGray
+    Write-Host "  调用栈已在上方走出;如需更深入,可用 WinDbg 打开此 dmp。" -ForegroundColor DarkGray
 } else {
     Write-Host ""
     Write-Host "警告:zip 里没有 .dmp,可能不是崩溃报告或已损坏。" -ForegroundColor Yellow

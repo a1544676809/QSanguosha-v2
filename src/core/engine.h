@@ -168,7 +168,6 @@ private:
     QHash<QString, QList<int> > audio_type;
 
     QList<Card *> cards;
-    QStringList ban_package;
     QHash<QString, Scenario *> m_scenarios, m_miniScenes;
     Scenario *m_customScene;
 

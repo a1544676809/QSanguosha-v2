@@ -1373,13 +1373,16 @@ void RoomScene::enableTargets(const Card*card)
 		} else if(Config.EnableAutoTarget){
 			if(!card->targetsFeasible(selected_targets,Self)){
 				unselectAllTargets();
+				// 只统计「对手」里能选的数量:对手唯一时即自动选中。
+				// 能否指向自己不计入此数 —— 否则像火攻这种既能打对手、又能打
+				// 自己的牌,会因为「自己」多算一个目标,使「自动选择唯一目标」
+				// 永远不生效。仅当除自己外无目标时,才退而自动选自己。
 				int count = 0;
 				foreach(Photo*photo,photos)
 					if(photo->flags()&QGraphicsItem::ItemIsSelectable)
 						count++;
-				if(dashboard->flags()&QGraphicsItem::ItemIsSelectable)
-					count++;
-				if(count==1)
+				bool selfOnly = count==0 && (dashboard->flags()&QGraphicsItem::ItemIsSelectable);
+				if(count==1 || selfOnly)
 					selectNextTarget(false);
 			}
 		}
@@ -1686,6 +1689,41 @@ void RoomScene::contextMenuEvent(QGraphicsSceneContextMenuEvent*event)
 			change_general_menu->popup(event->screenPos());
 		}
 	}
+}
+
+// 悬停在武将卡 / 头像 / 技能按钮等图形项上时弹出的提示框,默认由 Qt 按文本长度
+// 估算显示时长(基础约 10 秒),技能描述偏长时常常没读完就自己消失了。这里重写
+// 场景的 helpEvent,改用 QToolTip::showText 的 msecDisplayTime 参数把上限顶到 60
+// 秒,并把提示项在视口里的矩形一并传入 —— 鼠标移出该项 Qt 即收起提示。实际效果是
+// 「悬停期间提示一直在,移开立即消失」,60 秒只是兜底上限,正常读技能根本碰不到。
+void RoomScene::helpEvent(QGraphicsSceneHelpEvent*event)
+{
+	const int tooltipDurationMs = 60*1000;
+
+	// 找鼠标位置下、最上层那个带 tooltip 文本的图形项(items 已按 z 值从高到低排序)。
+	QGraphicsItem*tipItem = nullptr;
+	foreach (QGraphicsItem*item,items(event->scenePos())){
+		if(!item->toolTip().isEmpty()){
+			tipItem = item;
+			break;
+		}
+	}
+
+	if(tipItem==nullptr){
+		QToolTip::hideText();
+		event->setAccepted(false);
+		return;
+	}
+
+	// 提示项在视口坐标系里的矩形;传给 showText 后,鼠标移出该矩形即收起提示。
+	QRect rect;
+	QWidget*viewport = event->widget();
+	QGraphicsView*view = viewport ? qobject_cast<QGraphicsView*>(viewport->parentWidget()) : nullptr;
+	if(view)
+		rect = view->mapFromScene(tipItem->sceneBoundingRect()).boundingRect();
+
+	QToolTip::showText(event->screenPos(),tipItem->toolTip(),viewport,rect,tooltipDurationMs);
+	event->setAccepted(true);
 }
 
 void RoomScene::chooseGeneral(const QStringList&generals)

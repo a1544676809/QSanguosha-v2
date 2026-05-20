@@ -8,6 +8,7 @@
 //#include "json.h"
 #include "roomthread.h"
 #include "wrapped-card.h"
+#include "crashhandler.h"
 
 GameRule::GameRule(QObject *)
     : TriggerSkill("game_rule")
@@ -123,6 +124,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
     switch (triggerEvent) {
     case GameReady: {// Handle global events
 		if(player) break;
+		// 登记本局总人数,供崩溃报告写入摘要(轮数稍后随 RoundStart 更新)
+		CrashHandler::setGameStats(room->getPlayers().length(), 0);
 		ServerPlayer *lord = room->getLord();
 		if(room->getMode()=="04_boss") {
 			int difficulty = Config.value("BossModeDifficulty").toInt();
@@ -288,6 +291,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
 				QVariant rsdata = room->getTag("TurnLengthCount").toInt()+1;
 				//if(rsdata.toInt()>999) room->gameOver(".");
 				room->setTag("TurnLengthCount",rsdata);
+				// 更新崩溃报告里的"已进行轮数"
+				CrashHandler::setGameStats(room->getPlayers().length(), rsdata.toInt());
 				room->doBroadcastNotify(QSanProtocol::S_COMMAND_ADD_ROUND,rsdata);
 				foreach (ServerPlayer *p,room->getAllPlayers())
 					room->getThread()->trigger(RoundStart,room,p,rsdata);

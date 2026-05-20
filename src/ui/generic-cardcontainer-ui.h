@@ -144,6 +144,8 @@ protected:
     virtual void mousePressEvent(QGraphicsSceneMouseEvent *event);
     virtual void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event);
     virtual void mouseReleaseEvent(QGraphicsSceneMouseEvent *event);
+    virtual void hoverMoveEvent(QGraphicsSceneHoverEvent *event);
+    virtual void hoverLeaveEvent(QGraphicsSceneHoverEvent *event);
 
     // initialization of _m_layout is compulsory for children classes.
     virtual QGraphicsItem *_getEquipParent() = 0;
@@ -198,6 +200,7 @@ protected:
     QGraphicsPixmapItem *_m_screenNameItem, *_m_circleItem;
     QGraphicsPixmapItem *_m_chainIcon, *_m_faceTurnedIcon;
     QGraphicsPixmapItem *_m_handCardBg, *_m_handCardNumText;
+    bool _m_mouseOverHandcard;     // 鼠标是否正悬停在手牌数徽标上
     QGraphicsPixmapItem *_m_kingdomColorMaskIcon;
     QGraphicsPixmapItem *_m_deathIcon;
     QGraphicsPixmapItem *_m_actionIcon;

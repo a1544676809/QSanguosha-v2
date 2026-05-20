@@ -563,23 +563,23 @@ void Player::setPhaseString(const QString &phase_str)
     setPhase(phase_map.value(phase_str, NotActive));
 }
 
-bool CompareByLocation(const EquipCard *a, const EquipCard *b)
+bool CompareByLocation(const Card *a, const Card *b)
 {
-    return a->location() <= b->location();
+    // a/b 是 equips 里的 WrappedCard;用时解析当前内层 EquipCard 取 location。
+    const EquipCard *ea = qobject_cast<const EquipCard *>(a->getRealCard());
+    const EquipCard *eb = qobject_cast<const EquipCard *>(b->getRealCard());
+    return (ea ? ea->location() : -1) <= (eb ? eb->location() : -1);
 }
 
 void Player::setEquip(const Card *equip)
 {
-    //const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
-    //Q_ASSERT(card != nullptr);
-	equips << qobject_cast<const EquipCard *>(equip->getRealCard());
-	/*switch (card->location()){
-    case EquipCard::WeaponLocation: weapon = equip; break;
-    case EquipCard::ArmorLocation: armor = equip; break;
-    case EquipCard::DefensiveHorseLocation: defensive_horse = equip; break;
-    case EquipCard::OffensiveHorseLocation: offensive_horse = equip; break;
-    case EquipCard::TreasureLocation: treasure = equip; break;
-    }*/
+	// equip 是 WrappedCard(Sanguosha->getCard 返回的),直接存它本身 —— 它由
+	// RoomState/Room 持有,整局生命周期稳定。绝不能存 equip->getRealCard() 的
+	// 内层卡:内层卡会被 FilterSkill(如红颜)经 WrappedCard::copyEverythingFrom
+	// 用 deleteLater 销毁,equips 里就留下悬空指针,下次排序 / 取装备即
+	// use-after-free(crash-20260519-141644)。location 一律用时经 getRealCard 取。
+	if (equip == nullptr) return;
+	equips << equip;
 	if (equips.length()>1)
 		std::stable_sort(equips.begin(), equips.end(), CompareByLocation);
 }
@@ -589,7 +589,7 @@ void Player::removeEquip(const Card *equip)
     //const EquipCard *card = qobject_cast<const EquipCard *>(Sanguosha->getEngineCard(equip->getId()));
     //const EquipCard *card = qobject_cast<const EquipCard *>(equip->getRealCard());
     //Q_ASSERT(card != nullptr);
-    foreach(const EquipCard *e, equips){
+    foreach(const Card *e, equips){
         if (e->getId()==equip->getId())
 			equips.removeOne(e);
     }
@@ -610,7 +610,7 @@ bool Player::hasEquip(const Card *card) const
         ids << card->getSubcards();
     else ids << card->getId();
     if (ids.isEmpty()) return false;
-    foreach(const EquipCard *e, equips){
+    foreach(const EquipCard *e, getEquipCards()){
         if (ids.contains(e->getId()))
             return true;
     }
@@ -624,7 +624,7 @@ bool Player::hasEquip() const
 
 const EquipCard *Player::getWeapon() const
 {
-    foreach(const EquipCard *e, equips){
+    foreach(const EquipCard *e, getEquipCards()){
         if (e->location()==0) return e;
     }
 	return nullptr;//weapon;
@@ -632,7 +632,7 @@ const EquipCard *Player::getWeapon() const
 
 const EquipCard *Player::getArmor() const
 {
-    foreach(const EquipCard *e, equips){
+    foreach(const EquipCard *e, getEquipCards()){
         if (e->location()==1) return e;
     }
 	return nullptr;//armor;
@@ -640,7 +640,7 @@ const EquipCard *Player::getArmor() const
 
 const EquipCard *Player::getDefensiveHorse() const
 {
-    foreach(const EquipCard *e, equips){
+    foreach(const EquipCard *e, getEquipCards()){
         if (e->location()==2) return e;
     }
     return nullptr;//defensive_horse;
@@ -648,7 +648,7 @@ const EquipCard *Player::getDefensiveHorse() const
 
 const EquipCard *Player::getOffensiveHorse() const
 {
-    foreach(const EquipCard *e, equips){
+    foreach(const EquipCard *e, getEquipCards()){
         if (e->location()==3) return e;
     }
     return nullptr;//offensive_horse;
@@ -656,7 +656,7 @@ const EquipCard *Player::getOffensiveHorse() const
 
 const EquipCard *Player::getTreasure() const
 {
-    foreach(const EquipCard *e, equips){
+    foreach(const EquipCard *e, getEquipCards()){
         if (e->location()==4) return e;
     }
     return nullptr;//treasure;
@@ -665,7 +665,7 @@ const EquipCard *Player::getTreasure() const
 QList<const Card *> Player::getEquips(int index) const
 {
     QList<const Card *> _equips;
-    foreach(const EquipCard *e, equips){
+    foreach(const EquipCard *e, getEquipCards()){
         if (index<0||e->location()==index)
 			_equips << e;
     }/*
@@ -685,14 +685,28 @@ QList<const Card *> Player::getEquips(int index) const
 QList<int> Player::getEquipsId() const
 {
     QList<int> _equips;
-    foreach(const EquipCard *e, equips)
+    foreach(const Card *e, equips)
         _equips << e->getId();
     return _equips;
 }
 
+// equips 里存的是 WrappedCard(生命周期稳定);此处按需解析出当前的内层
+// EquipCard。内层卡会被 FilterSkill 改写 / 销毁,故必须每次用时重新解析,
+// 不能把解析结果长期缓存进 equips。
+QList<const EquipCard *> Player::getEquipCards() const
+{
+    QList<const EquipCard *> cards;
+    foreach (const Card *w, equips) {
+        const EquipCard *e = qobject_cast<const EquipCard *>(w->getRealCard());
+        if (e != nullptr)
+            cards << e;
+    }
+    return cards;
+}
+
 const EquipCard *Player::getEquip(int index) const
 {
-    foreach(const EquipCard *e, equips){
+    foreach(const EquipCard *e, getEquipCards()){
         if (e->location()==index) return e;
     }/*
     WrappedCard *equip;
@@ -763,7 +777,7 @@ bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 			w_equips << w->objectName();
 	}
 	if(w_equips.contains(weapon_name)){
-		foreach(const EquipCard*w,equips){
+		foreach(const EquipCard*w,getEquipCards()){
 			if(w->objectName()==weapon_name&&!isEquipsNullified(w))
 				return true;
 		}
@@ -773,7 +787,7 @@ bool Player::hasWeapon(const QString &weapon_name, bool need_area) const
 			return !isEquipsNullified(ec);
 		}
 	}else{
-		foreach(const EquipCard*w,equips){
+		foreach(const EquipCard*w,getEquipCards()){
 			if(w->inherits("Weapon")&&w->inherits(weapon_name.toStdString().c_str()))
 				return !isEquipsNullified(w);
 		}
@@ -791,7 +805,7 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 			a_equips << a->objectName();
 	}
     if (armor_name.isEmpty()){
-		foreach(const EquipCard*a,equips){
+		foreach(const EquipCard*a,getEquipCards()){
 			if(a->inherits("Armor")&&!isEquipsNullified(a))
 				return true;
 		}
@@ -812,7 +826,7 @@ bool Player::hasArmorEffect(const QString &armor_name, bool need_area) const
 			}
 		}
     } else if(a_equips.contains(armor_name)){
-		foreach(const EquipCard*a,equips){
+		foreach(const EquipCard*a,getEquipCards()){
 			if(a->objectName()==armor_name&&!isEquipsNullified(a))
 				return true;
 		}
@@ -834,7 +848,7 @@ bool Player::hasDefensiveHorse(const QString &horse_name, bool need_area) const
 			d_equips << d->objectName();
 	}
 	if(d_equips.contains(horse_name)){
-		foreach(const EquipCard*h,equips){
+		foreach(const EquipCard*h,getEquipCards()){
 			if(h->objectName()==horse_name&&!isEquipsNullified(h))
 				return true;
 		}
@@ -856,7 +870,7 @@ bool Player::hasOffensiveHorse(const QString &horse_name, bool need_area) const
 			o_equips << o->objectName();
 	}
 	if(o_equips.contains(horse_name)){
-		foreach(const EquipCard*h,equips){
+		foreach(const EquipCard*h,getEquipCards()){
 			if(h->objectName()==horse_name&&!isEquipsNullified(h))
 				return true;
 		}
@@ -878,7 +892,7 @@ bool Player::hasTreasure(const QString &treasure_name, bool need_area) const
 			t_equips << t->objectName();
 	}
 	if(t_equips.contains(treasure_name)){
-		foreach(const EquipCard*t,equips){
+		foreach(const EquipCard*t,getEquipCards()){
 			if(t->objectName()==treasure_name&&!isEquipsNullified(t))
 				return true;
 		}
@@ -1135,7 +1149,7 @@ QString Player::getPileName(int card_id) const
         if (h->getId() == card_id)
             return "hand_area";
     }
-    foreach(const EquipCard *e, equips){
+    foreach(const EquipCard *e, getEquipCards()){
         if (e->getId() == card_id)
             return "equip_area";
     }
