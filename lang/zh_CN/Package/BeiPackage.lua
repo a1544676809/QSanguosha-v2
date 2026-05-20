@@ -1,7 +1,7 @@
 -- translation for Bei Package
 
 return {
-	["bei"] = "文德武备·备",
+	["ol_bei"] = "文德武备·备",
 	
 	["jin_zhanghuyuechen"] = "张虎＆乐綝",
 	["&jin_zhanghuyuechen"] = "张虎乐綝",

@@ -8708,11 +8708,12 @@ keheyinlue = sgs.CreateTriggerSkill{
 			local damage = data:toDamage()
 			if (damage.nature == sgs.DamageStruct_Fire) then
 				for _,zgl in sgs.qlist(room:findPlayersBySkillName(self:objectName()))do
-					if zgl:getMark("&keheyinluemp")<1 and zgl:canDiscard(zgl,"he") then
+					if zgl:getMark("keheyinluemp_lun")<1 and zgl:canDiscard(zgl,"he") then
 						local to_data = sgs.QVariant()
 						to_data:setValue(damage.to)
 						zgl:setTag("keheyinlueTo",to_data)
 						if room:askForDiscard(zgl,self:objectName(),1,1,true,true,"keheyinluedishuoyan:"..damage.to:objectName(),".",self:objectName()) then
+							zgl:addMark("keheyinluemp_lun")
 							room:broadcastSkillInvoke(self:objectName())
 							room:setPlayerMark(zgl,"&keheyinluemp",1)
 							return true		
@@ -8721,11 +8722,12 @@ keheyinlue = sgs.CreateTriggerSkill{
 				end
 			elseif (damage.nature == sgs.DamageStruct_Thunder) then
 				for _,zgl in sgs.qlist(room:findPlayersBySkillName(self:objectName()))do
-					if zgl:getMark("&keheyinlueqp")<1 and zgl:canDiscard(zgl,"he") then
+					if zgl:getMark("keheyinlueqp_lun")<1 and zgl:canDiscard(zgl,"he") then
 						local to_data = sgs.QVariant()
 						to_data:setValue(damage.to)
 						zgl:setTag("keheyinlueTo",to_data)
 						if room:askForDiscard(zgl,self:objectName(),1,1,true,true,"keheyinluedisleidian:"..damage.to:objectName(),".",self:objectName()) then
+							zgl:addMark("keheyinlueqp_lun")
 							room:broadcastSkillInvoke(self:objectName())
 							room:setPlayerMark(zgl,"&keheyinlueqp",1)
 							return true
@@ -8733,8 +8735,7 @@ keheyinlue = sgs.CreateTriggerSkill{
 					end
 				end
 			end
-		end
-		if (event == sgs.EventPhaseStart) then
+		elseif (event == sgs.EventPhaseStart) then
 			if (player:getPhase() == sgs.Player_NotActive) then
 				for _,zgl in sgs.qlist(room:getAllPlayers())do
 					if (zgl:getMark("&keheyinluemp") > 0) then
@@ -10771,10 +10772,9 @@ keheyinluepre = sgs.CreateTriggerSkill{
 			local damage = data:toDamage()
 			if (damage.nature == sgs.DamageStruct_Fire) then
 				for _,zgl in sgs.qlist(room:findPlayersBySkillName(self:objectName()))do
-					if (zgl:getMark("&keheyinluemp") == 0) then
-						local to_data = sgs.QVariant()
-						to_data:setValue(damage.to)
-						if room:askForSkillInvoke(zgl,self:objectName(),to_data) then
+					if (zgl:getMark("&keheyinluemp_lun") == 0) then
+						if room:askForSkillInvoke(zgl,self:objectName(),damage.to) then
+							zgl:addMark("keheyinluemp_lun")
 							room:broadcastSkillInvoke(self:objectName())
 							room:setPlayerMark(zgl,"&keheyinluemp",1)
 							return true
@@ -10783,10 +10783,9 @@ keheyinluepre = sgs.CreateTriggerSkill{
 				end
 			elseif (damage.nature == sgs.DamageStruct_Thunder) then
 				for _,zgl in sgs.qlist(room:findPlayersBySkillName(self:objectName()))do
-					if (zgl:getMark("&keheyinlueqp") == 0) then
-						local to_data = sgs.QVariant()
-						to_data:setValue(damage.to)
-						if room:askForSkillInvoke(zgl,self:objectName(),to_data) then
+					if (zgl:getMark("keheyinlueqp_lun")<1) then
+						if room:askForSkillInvoke(zgl,self:objectName(),damage.to) then
+							zgl:addMark("keheyinlueqp_lun")
 							room:broadcastSkillInvoke(self:objectName())
 							room:setPlayerMark(zgl,"&keheyinlueqp",1)
 							return true
@@ -10794,8 +10793,7 @@ keheyinluepre = sgs.CreateTriggerSkill{
 					end
 				end
 			end
-		end
-		if (event == sgs.EventPhaseStart) then
+		elseif (event == sgs.EventPhaseStart) then
 			if (player:getPhase() == sgs.Player_NotActive) then
 				for _,zgl in sgs.qlist(room:getAllPlayers())do
 					if (zgl:getMark("&keheyinluemp") > 0) then
@@ -13524,17 +13522,12 @@ xingqiantun = sgs.CreateTriggerSkill{
 xing_simazhao:addSkill(xingqiantun)
 xingxiezhengvs = sgs.CreateViewAsSkill{
     name = "xingxiezheng",
+	response_pattern = "@@xingxiezheng!",
     view_as = function(self,cards)
 		local dc = sgs.Sanguosha:cloneCard("_ov_binglinchengxia")
 		dc:setSkillName("_"..self:objectName())
         return dc
     end,
-	enabled_at_response = function(self,player,pattern)
-		return pattern == "@@xingxiezheng!"
-	end,
-    enabled_at_play = function(self,player)
-        return false
-    end
 }
 xingxiezheng = sgs.CreateTriggerSkill{
 	name = "xingxiezheng",
@@ -13554,7 +13547,7 @@ xingxiezheng = sgs.CreateTriggerSkill{
 				for _,p in sgs.list(tos)do
 					local dc = room:askForExchange(p,self:objectName(),1,1,false,"xingxiezheng1:")
 					if dc then
-						room:moveCardTo(dc,nil,sgs.Player_DrawPile,false)
+						room:moveCardsInToDrawpile(p,dc,self:objectName(),1)
 					end
 				end
 				player:setFlags("-xingxiezhengDamage")

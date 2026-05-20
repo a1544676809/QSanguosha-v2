@@ -4045,7 +4045,7 @@ kezujianjiCard = sgs.CreateSkillCard{
 		end
 		if targets_list:length() > 0 then
 			local slash = sgs.Sanguosha:cloneCard("slash",sgs.Card_NoSuit,0)
-			slash:setSkillName("kezujianji")
+			slash:setSkillName("_kezujianji")
 			room:removePlayerMark(source,"@kezujianji")
 			room:useCard(sgs.CardUseStruct(slash,source,targets_list))
 		end
@@ -4663,7 +4663,7 @@ zuqieyi = sgs.CreateTriggerSkill{
 					else
 						c = room:askForExchange(player,self:objectName(),1,1,true,"zuqieyi0")
 						if c then
-							room:moveCardTo(c,nil,sgs.Player_DrawPile,false)
+							room:moveCardsInToDrawpile(player,c,self:objectName(),1)
 						end
 					end
 				end
@@ -4848,7 +4848,7 @@ zujiewu = sgs.CreateTriggerSkill{
 								c = sgs.Sanguosha:getCard(id2)
 							end
 							if c then
-								room:moveCardTo(c,nil,sgs.Player_DrawPile,false)
+								room:moveCardsInToDrawpile(player,c,self:objectName(),1)
 							end
 						end
 						room:setCardTip(id,"zujiewu-Clear")
@@ -5212,7 +5212,7 @@ zujiannan = sgs.CreateTriggerSkill{
 						UseCardRecast(has,dc,self:objectName())
 					elseif choice=="zujiannan4" then
 						local sc = room:askForCard(has,"TrickCard","zujiannan4",ToData(player),sgs.Card_MethodNone)
-						if sc then room:moveCardTo(sc,nil,sgs.Player_DrawPile,true)
+						if sc then room:moveCardsInToDrawpile(has,sc,self:objectName(),1)
 						else room:loseHp(has,1,true,player,self:objectName()) end
 					end
 					player:addMark("zujiannanUse-Clear")

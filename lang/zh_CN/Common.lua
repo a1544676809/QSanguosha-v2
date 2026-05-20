@@ -27,6 +27,7 @@ CommonTranslationTable = {
 	["qunskill"] = "群势力技，",
 	["jinskill"] = "晋势力技，",
 	["godskill"] = "神势力技，",
+	["contractskill"] = "契定技，",
 
 	["lunstartskill"] = "每轮开始时，",
 	["zongzuskill"] = "宗族技，",

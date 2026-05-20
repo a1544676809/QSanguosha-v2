@@ -1,7 +1,7 @@
 -- translation for Yue Package
 
 return {
-	["yue"] = "文德武备·约",
+	["ol_yue"] = "文德武备·约",
 	
 	["jin_yangyan"] = "杨艳",
 	["#jin_yangyan"] = "武元皇后",

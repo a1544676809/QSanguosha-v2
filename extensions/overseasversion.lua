@@ -9321,16 +9321,16 @@ ov_tiaojiyanmei = sgs.CreateTrickCard{
 		table.sort(tos,func)
 		for i,to in sgs.list(targets)do
 			if to:getHandcardNum()==tos[1]:getHandcardNum()
-			then to:setFlags(self:toString().."throwCard") end
+			then to:setFlags("throwCard"..self:toString()) end
 			if to:getHandcardNum()==tos[#tos]:getHandcardNum()
-			then to:setFlags(self:toString().."drawCard") end
+			then to:setFlags("drawCard"..self:toString()) end
 			if to:getHandcardNum()>tos[#tos]:getHandcardNum()
-			then to:setFlags(self:toString().."throwCard") end
+			then to:setFlags("throwCard"..self:toString()) end
 			if to:getHandcardNum()<tos[1]:getHandcardNum()
-			then to:setFlags(self:toString().."drawCard") end
+			then to:setFlags("drawCard"..self:toString()) end
 		end
 		tos = {}
-		room:removeTag(self:toString().."throwCard")
+		room:removeTag("throwCard"..self:toString())
 		local use = room:getTag("UseHistory"..self:toString()):toCardUse()
 	   	local log = sgs.LogMessage()
 		log.type = "$ov_tiaojiyanmeiChosen"
@@ -9350,8 +9350,8 @@ ov_tiaojiyanmei = sgs.CreateTrickCard{
 				table.insert(tos,to:getHandcardNum())
 				log.to:append(to)
 			end
-			to:setFlags("-"..self:toString().."throwCard")
-			to:setFlags("-"..self:toString().."drawCard")
+			to:setFlags("-throwCard"..self:toString())
+			to:setFlags("-drawCard"..self:toString())
 		end
 		log.arg = table.concat(tos,",")
 		for _,to1 in sgs.list(targets)do
@@ -9364,7 +9364,7 @@ ov_tiaojiyanmei = sgs.CreateTrickCard{
 		log.arg2 = "HandcardNum="
 		room:sendLog(log)
 		log = dummyCard()
-		for _,id in sgs.list(room:getTag(self:toString().."throwCard"):toIntList())do
+		for _,id in sgs.qlist(room:getTag("throwCard"..self:toString()):toIntList())do
 			if room:getCardPlace(id)==sgs.Player_DiscardPile
 			then log:addSubcard(id) end
 		end
@@ -9378,17 +9378,17 @@ ov_tiaojiyanmei = sgs.CreateTrickCard{
 	end,
 	on_effect = function(self,effect)
 		local from,to,room = effect.from,effect.to,effect.to:getRoom()
-		if effect.to:hasFlag(self:toString().."throwCard") then
+		if effect.to:hasFlag("throwCard"..self:toString()) then
 			local tc = room:askForDiscard(to,"_ov_tiaojiyanmei",1,1,false,true)
 			if tc then
-				local throw = room:getTag(self:toString().."throwCard"):toIntList()
-				for i,id in sgs.list(tc:getSubcards())do
+				local throw = room:getTag("throwCard"..self:toString()):toIntList()
+				for i,id in sgs.qlist(tc:getSubcards())do
 					throw:append(id)
 				end
-				room:setTag(self:toString().."throwCard",ToData(throw))
+				room:setTag("throwCard"..self:toString(),ToData(throw))
 			end
 		end
-		if effect.to:hasFlag(self:toString().."drawCard") then
+		if effect.to:hasFlag("drawCard"..self:toString()) then
 			effect.to:drawCardsList(1,self:objectName())
 		end
 		return false
@@ -9401,20 +9401,17 @@ end
 ov_qiaogong = sgs.General(extensionShiji,"ov_qiaogong","wu",3)
 ov_yizhu = sgs.CreateTriggerSkill{
 	name = "ov_yizhu",
-	events = {sgs.EventPhaseProceeding},
+	events = {sgs.EventPhaseStart},
 	on_trigger = function(self,event,player,data,room)
-		if event==sgs.EventPhaseProceeding
-	   	then
-			if player:getPhase()==sgs.Player_Finish
-			then
+		if event==sgs.EventPhaseStart then
+			if player:getPhase()==sgs.Player_Finish then
 				Skill_msg(self,player,math.random(1,2))
 				player:drawCardsList(2,self:objectName())
 				local x = player:aliveCount()*2
 				local dc = room:askForExchange(player,"ov_yizhu",2,2,true,"ov_yizhu0:"..x)
 				dc = dc:getSubcards()
-				for i,id in sgs.list(dc)do
-					i = math.random(1,x)
-					room:moveCardsInToDrawpile(player,id,"ov_yizhu",i)
+				for _,id in sgs.qlist(dc)do
+					room:moveCardsInToDrawpile(player,id,"ov_yizhu",math.random(1,x))
 				end
 				player:setTag("ov_yizhu_ids",ToData(dc))
 			end
@@ -13367,7 +13364,7 @@ ov_fuzhu = sgs.CreateTriggerSkill{
 						if dc then
 							p:addMark("ov_fuzhuUse-Clear")
 							p:skillInvoked(self,-1)
-							room:moveCardTo(dc,nil,sgs.Player_DrawPile)
+							room:moveCardsInToDrawpile(player,dc,self:objectName(),1)
 							local ids = room:showDrawPile(p,4,self:objectName())
 							while player:isAlive() and ids:length()>0 do
 								room:notifyMoveToPile(player,ids,"ov_fuzhu")
@@ -14574,8 +14571,8 @@ ov_guihanCard = sgs.CreateSkillCard{
 		for i,p in sgs.list(targets)do
 			local dc = room:askForCard(p,c:getType(),"ov_guihan0:"..c:getType(),ToData(source),sgs.Card_MethodNone)
 			if dc then
-				room:moveCardTo(dc,nil,sgs.Player_DrawPile,true)
 				n = n+1
+				room:moveCardsInToDrawpile(p,dc,"ov_guihan",1,true)
 			else
 				room:loseHp(p,1,true,source,"ov_guihan")
 			end

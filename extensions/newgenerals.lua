@@ -2240,8 +2240,9 @@ keoltongdu = sgs.CreateTriggerSkill{
 		and player:hasFlag("keoltongdu") then
 			local id = player:getMark("keoltongdu")
 			local cp = room:getCardOwner(id)
-			local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_TRANSFER,player:objectName(),"keoltongdu","")
-			if cp==player or cp==nil then room:moveCardTo(sgs.Sanguosha:getCard(id),nil,sgs.Player_DrawPile,reason,true) end
+			if cp==player or cp==nil then
+				room:moveCardsInToDrawpile(player,id,self:objectName(),1)
+			end
 		end
 	end,
 }
@@ -2886,7 +2887,7 @@ keolshandaoCard = sgs.CreateSkillCard{
 		for _,target in pairs(targets)do
 			if target:isNude() then continue end
 			local id = room:askForCardChosen(player,target,"he","keolshandao")
-			room:moveCardTo(sgs.Sanguosha:getCard(id),player,sgs.Player_DrawPile)
+			room:moveCardsInToDrawpile(player,id,"keolshandao",1)
 			tos1:append(target)
 			tos2:removeOne(target)
 		end
@@ -4837,7 +4838,7 @@ on_trigger = function(self,event,player,data,room)
 	if player:isDead() or player:isNude() then return false end
 	local card = room:askForCard(player,"..","@zhiming-put",data,sgs.Card_MethodNone)
 	if not card then return false end
-	room:moveCardTo(card,nil,sgs.Player_DrawPile,sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_PUT,player:objectName(),"zhiming",""))
+	room:moveCardsInToDrawpile(player,card,self:objectName(),1)
 	return false
 end
 }
@@ -6287,8 +6288,7 @@ keolgongxinCard = sgs.CreateSkillCard{
 			room:throwCard(sgs.Sanguosha:getCard(card_id),reason,effect.to,effect.from)
 		else
 			effect.from:setFlags("Global_GongxinOperator")
-			local reason = sgs.CardMoveReason(sgs.CardMoveReason_S_REASON_PUT,effect.from:objectName(),nil,"keolgongxin",nil)
-			room:moveCardTo(sgs.Sanguosha:getCard(card_id),effect.to,nil,sgs.Player_DrawPile,reason,true)
+			room:moveCardsInToDrawpile(effect.from,card_id,"keolgongxin",1)
 			effect.from:setFlags("-Global_GongxinOperator")
 		end
 	end
@@ -6458,7 +6458,7 @@ sgs.LoadTranslationTable {
 sgs.Sanguosha:setPackage(OLStStandard)
 
 
-local yue = sgs.Sanguosha:getPackage("yue")
+local yue = sgs.Sanguosha:getPackage("ol_yue")
 
 --杨芷
 nos_jin_yangzhi = sgs.General(yue,"nos_jin_yangzhi","jin",3,false)

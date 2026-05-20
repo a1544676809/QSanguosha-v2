@@ -10324,6 +10324,19 @@ sgs.ai_skill_playerchosen.manzhi = function(self,players)
 	end
 end
 
+sgs.ai_skill_use["@@manzhi"] = function(self,prompt)
+	local dc = dummyCard(nil,"_manzhi")
+	local d = self:aiUseCard(dc)
+	if d.card then
+		local tps = {}
+		for _,p in sgs.qlist(d.to)do
+			table.insert(tps,p:objectName())
+		end
+		return d.card:toString().."->"..table.concat(tps,"+")
+	end
+end
+
+
 sgs.ai_skill_invoke.quanshou = function(self,data)
 	return true
 end

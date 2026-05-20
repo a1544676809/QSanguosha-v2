@@ -1,7 +1,7 @@
 -- translation for Jie Package
 
 return {
-	["jie_package"] = "文德武备·戒",
+	["ol_jie"] = "文德武备·戒",
 	
 	["jin_zhongyan"] = "钟琰",
 	["#jin_zhongyan"] = "聪慧弘雅",
