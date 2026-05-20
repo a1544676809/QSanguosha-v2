@@ -621,6 +621,16 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QCheckBox" name="fpsDisplayCheckBox">
+        <property name="toolTip">
+         <string>右上角显示 FPS:实时(0.5s) / 5s 平均 / 历史平均</string>
+        </property>
+        <property name="text">
+         <string>显示 FPS 浮窗(右上角)</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
     <widget class="QGroupBox" name="groupBoxRecorder">

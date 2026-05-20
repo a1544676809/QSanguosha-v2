@@ -8,6 +8,7 @@ namespace Ui {
 }
 
 class FitView;
+class FpsOverlay;
 class QGraphicsScene;
 class QSystemTrayIcon;
 class Server;
@@ -59,8 +60,10 @@ private:
     ConfigDialog *config_dialog;
     QSystemTrayIcon *systray;
     Server *server;
+    FpsOverlay *fps_overlay;
 
     void restoreFromConfig();
+    void toggleFpsOverlay(bool on);
 
 public slots:
     void startConnection();

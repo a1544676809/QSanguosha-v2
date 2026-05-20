@@ -160,6 +160,7 @@ void Settings::init()
     MaxHpScheme = value("MaxHpScheme", 0).toInt();
     Scheme0Subtraction = value("Scheme0Subtraction", 3).toInt();
     PreventAwakenBelow3 = value("PreventAwakenBelow3", false).toBool();
+    HalfHpHandCompensation = value("HalfHpHandCompensation", true).toBool();
     Address = value("Address", "").toString();
     EnableAI = value("EnableAI", true).toBool();
     OriginAIDelay = value("OriginAIDelay", 1000).toInt();
@@ -212,6 +213,7 @@ void Settings::init()
     BubbleChatBoxKeepTime = value("BubbleChatboxKeepTime", 2000).toInt();
 
     LogFilesToKeep = value("LogFilesToKeep", 10).toInt();
+    EnableFPSDisplay = value("EnableFPSDisplay", false).toBool();
 
 
     //hulao_ban = GetConfigFromLuaState(lua, "hulao_ban").toStringList();
@@ -318,6 +320,22 @@ QByteArray buildGameConfigSummary()
              onOff(Config.EnableHegemony),
              onOff(Config.EnableSame));
 
+    // 双将体力上限方案(仅双将/国战相关):紧跟在玩法一行,便于核对
+    if (Config.Enable2ndGeneral) {
+        QString schemeDesc;
+        switch (Config.MaxHpScheme) {
+        case 0: schemeDesc = QString("总和-%1 [0]").arg(Config.Scheme0Subtraction); break;
+        case 1: schemeDesc = "取较小 [1]"; break;
+        case 2: schemeDesc = "取较大 [2]"; break;
+        case 3:
+            schemeDesc = QString("平均向下取整 [3]  半血补偿=%1")
+                .arg(onOff(Config.HalfHpHandCompensation));
+            break;
+        default: schemeDesc = QString("未知 [%1]").arg(Config.MaxHpScheme);
+        }
+        lines << QString("双将体力上限: %1").arg(schemeDesc);
+    }
+
     // 选将/座位/作弊一类
     lines << QString("选将/作弊: 随机座位=%1  自由选将=%2  自分配身份=%3  作弊=%4")
         .arg(onOff(Config.RandomSeat),
@@ -345,10 +363,6 @@ QByteArray buildGameConfigSummary()
              QString::number(Config.OriginAIDelay),
              onOff(Config.AlterAIDelayAD),
              QString::number(Config.AIDelayAD));
-
-    // 体力方案
-    lines << QString("体力: 上限方案=%1  方案 0 扣减=%2")
-        .arg(Config.MaxHpScheme).arg(Config.Scheme0Subtraction);
 
     // 操作时限
     lines << QString("操作: 不限时=%1  超时=%2 秒")

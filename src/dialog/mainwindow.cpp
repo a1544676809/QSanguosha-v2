@@ -21,6 +21,8 @@
 #include "settings.h"
 #include "button.h"
 #include "crashhandler.h"
+#include "fpscounter.h"
+#include "fpsoverlay.h"
 
 #include <QScreen>
 
@@ -31,6 +33,16 @@ public:
 	{
 		setSceneRect(Config.Rect);
 		setRenderHints(QPainter::TextAntialiasing | QPainter::Antialiasing);
+	}
+
+	// FPS 计数 hook:主视图每次重绘调一次 tick;开关关闭时仍 tick 但
+	// FpsCounter 内部成本只是入队一个 qint64,与不开几乎无差。要彻底为零
+	// 开销可在此判 Config.EnableFPSDisplay,这里不做 —— 让计数始终活,
+	// 切换到「开」时立刻有数,不必等积累。
+	virtual void paintEvent(QPaintEvent *event) override
+	{
+		QGraphicsView::paintEvent(event);
+		FpsCounter::instance()->tick();
 	}
 
 	virtual void resizeEvent(QResizeEvent *event)
@@ -79,6 +91,8 @@ MainWindow::MainWindow(QWidget *parent)
 	config_dialog = new ConfigDialog(this);
 	connect(ui->actionConfigure, SIGNAL(triggered()), config_dialog, SLOT(show()));
 	connect(config_dialog, SIGNAL(bg_changed()), this, SLOT(changeBackground()));
+	connect(config_dialog, &ConfigDialog::fps_display_toggled,
+		this, &MainWindow::toggleFpsOverlay);
 
 	connect(ui->actionAbout_Qt, SIGNAL(triggered()), qApp, SLOT(aboutQt()));
 	connect(ui->actionAcknowledgement_2, SIGNAL(triggered()), this, SLOT(on_actionAcknowledgement_triggered()));
@@ -98,6 +112,11 @@ MainWindow::MainWindow(QWidget *parent)
 
 	setCentralWidget(view);
 	restoreFromConfig();
+
+	// FPS 浮窗:挂在 view 上,启动时按 Config 决定是否显示
+	fps_overlay = new FpsOverlay(view);
+	if (Config.EnableFPSDisplay)
+		fps_overlay->setActive(true);
 
 	//BackLoader::preload();
 	gotoScene(start_scene);
@@ -155,6 +174,12 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
 	QMainWindow::resizeEvent(event);
 	reportWindowState(this);
+	if (fps_overlay) fps_overlay->reposition();
+}
+
+void MainWindow::toggleFpsOverlay(bool on)
+{
+	if (fps_overlay) fps_overlay->setActive(on);
 }
 
 void MainWindow::moveEvent(QMoveEvent *event)

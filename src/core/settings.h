@@ -44,6 +44,10 @@ public:
     int MaxHpScheme;
     int Scheme0Subtraction;
     bool PreventAwakenBelow3;
+    // 平均血方案(MaxHpScheme==3,双将/国战常用)下的"半血补偿":
+    // 主+副血量和为奇数时,max_hp 向下取整(丢半血),手牌上限 +1 作为补偿。
+    // 仅方案 3 生效,默认开。
+    bool HalfHpHandCompensation;
     QString Address;
     bool EnableAI;
     int AIDelay;
@@ -92,6 +96,9 @@ public:
 
     QString BackgroundImage;
     int BubbleChatBoxKeepTime;
+
+    // 是否在主视图右上角显示 FPS 浮窗(配置-游戏开关,默认关)。
+    bool EnableFPSDisplay;
 
     // 服务端日志保留份数(logs/server-*.log),超出则删最老的几份。
     // 0 或负值表示不轮转、无限保留。

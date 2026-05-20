@@ -121,6 +121,8 @@ SOURCES += \
 	src/util/nativesocket.cpp \
 	src/util/recorder.cpp \
 	src/util/serverlog.cpp \
+	src/util/fpscounter.cpp \
+	src/ui/fpsoverlay.cpp \
 	src/core/record-analysis.cpp \
 	src/package/hegemony.cpp \
 	src/scenario/fancheng-scenario.cpp \
@@ -269,6 +271,8 @@ HEADERS += \
 	src/util/nativesocket.h \
 	src/util/recorder.h \
 	src/util/serverlog.h \
+	src/util/fpscounter.h \
+	src/ui/fpsoverlay.h \
 	src/util/socket.h \
 	src/core/record-analysis.h \
 	src/package/hegemony.h \
