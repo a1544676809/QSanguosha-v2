@@ -78,7 +78,7 @@ public:
                 int ai_delay = Config.AIDelay;
                 Config.AIDelay = 0;
 				DummyCard *dummy = new DummyCard();
-				room->fillAG(card_ids, caozhi);
+				room->fillAG(card_ids, caozhi, QList<int>(), caozhi, objectName());
                 while (card_ids.length() > 0) {
                     int id = room->askForAG(caozhi, card_ids, dummy->subcardsLength()>0, objectName(), "@luoying_get");
                     if (id == -1) break;
@@ -991,7 +991,7 @@ void XinzhanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &)
     if (!hearts.isEmpty()) {
         DummyCard *dummy = new DummyCard;
         do {
-            room->fillAG(left, source, non_hearts);
+            room->fillAG(left, source, non_hearts, source, "xinzhan");
             int card_id = room->askForAG(source, hearts, true, "xinzhan");
             if (card_id == -1) {
                 room->clearAG(source);

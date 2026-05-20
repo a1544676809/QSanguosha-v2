@@ -69,12 +69,14 @@ void Photo::refresh(bool killed)
 			_m_onlineStatusItem->hide();
 	}else{
 		QRect rect = G_PHOTO_LAYOUT.m_onlineStatusArea;
-        QImage image(rect.size(), QImage::Format_ARGB32);
-        image.fill(Qt::transparent);
-        QPainter painter(&image);
+        // 文字超采样:在 s 倍 DPR 缓冲上画底色与文字,逻辑尺寸 = rect.size() 不变。
+        const int s = getUITextSupersample();
+        QPixmap pixmap(rect.size() * s);
+        pixmap.fill(Qt::transparent);
+        pixmap.setDevicePixelRatio(s);
+        QPainter painter(&pixmap);
         painter.fillRect(QRect(0, 0, rect.width(), rect.height()), G_PHOTO_LAYOUT.m_onlineStatusBgColor);
-        G_PHOTO_LAYOUT.m_onlineStatusFont.paintText(&painter, QRect(QPoint(0, 0), rect.size()), Qt::AlignCenter, Sanguosha->translate(m_player->getState()));
-        QPixmap pixmap = QPixmap::fromImage(image);
+        painter.drawPixmap(QPoint(0, 0), G_PHOTO_LAYOUT.m_onlineStatusFont.paintTextToQPixmap(rect.size(), Qt::AlignCenter, Sanguosha->translate(m_player->getState())));
         _paintPixmap(_m_onlineStatusItem, rect, pixmap, _m_groupMain);
         _layBetween(_m_onlineStatusItem, _m_mainFrame, _m_chainIcon);
         if (!_m_onlineStatusItem->isVisible()) _m_onlineStatusItem->show();

@@ -22,7 +22,7 @@ public:
     {
         S_STYLE_PUSH, S_STYLE_TOGGLE
     };
-    void setSize(QSize size);
+    virtual void setSize(QSize size);
     void setStyle(ButtonStyle style);
     void setState(ButtonState state);
     inline void setButtonName(QString buttonName)
@@ -41,13 +41,13 @@ public:
     {
         return _m_style;
     }
-    void setRect(QRect rect);
+    virtual void setRect(QRect rect);
     virtual QRectF boundingRect() const;
     bool insideButton(QPointF pos) const;
     void setEnabled(bool enabled);
     bool isDown();
     bool isMouseInside() const;
-    void redraw();
+    virtual void redraw();
 public slots:
     void click();
 
@@ -78,6 +78,38 @@ private:
 signals:
     void clicked();
     void enable_changed();
+};
+
+// 矢量绘制的文字按钮 —— 圆角矩形或圆形 + 文字,全程 QPainter 画,
+// 不依赖图片素材,经场景缩放后保持清晰。替代手牌区/出牌区的图片文字按钮。
+class QSanTextButton : public QSanButton
+{
+public:
+    enum Theme
+    {
+        DarkPlate,     // 深色底板 + 金色金属字(反选 / 整理手牌 / 设伏 / 忍堆)
+        DarkPlateRed,  // 深色底板 + 红色金属字(询问无懈可击)
+        RoundOrange    // 橙色球体 + 暗红字(托管按钮)
+    };
+
+    QSanTextButton(const QString &label, Theme theme, QGraphicsItem *parent = nullptr);
+    // 切换式按钮(S_STYLE_TOGGLE)激活后显示的替代文字;空串则始终显示原文字。
+    void setToggledLabel(const QString &label);
+    virtual void setRect(QRect rect);
+
+protected:
+    virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget);
+    virtual void setSize(QSize size);
+    virtual void redraw();
+
+private:
+    QFont _labelFont() const;
+    QSize _computeSize() const;
+    QString _currentLabel() const;
+
+    QString _m_label;
+    QString _m_toggledLabel;
+    Theme _m_theme;
 };
 
 class QSanSkillButton : public QSanButton

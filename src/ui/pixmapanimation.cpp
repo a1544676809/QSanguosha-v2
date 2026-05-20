@@ -38,7 +38,11 @@ void PixmapAnimation::paint(QPainter *painter, const QStyleOptionGraphicsItem *,
 
 QRectF PixmapAnimation::boundingRect() const
 {
-    return frames.at(current).rect();
+    // @2x 帧素材 dpr=2,.rect() 是物理像素;paint 用 drawPixmap 按逻辑尺寸绘制,
+    // boundingRect 必须同样返回逻辑尺寸,否则居中定位(对勾 ✓、闪 等特效动画)
+    // 会偏掉半个尺寸。dpr=1 时与原行为完全一致。
+    const QPixmap &f = frames.at(current);
+    return QRectF(QPointF(0, 0), QSizeF(f.size()) / f.devicePixelRatio());
 }
 
 bool PixmapAnimation::valid()
@@ -121,6 +125,11 @@ int PixmapAnimation::GetFrameCount(const QString &emotion)
     QString path = QString("image/system/emotion/%1/").arg(emotion);
     QDir dir(path);
     dir.setNameFilters(QStringList("*.png"));
-    return dir.entryList(QDir::Files | QDir::NoDotAndDotDot).count();
+    int count = 0;
+    foreach (const QString &name, dir.entryList(QDir::Files | QDir::NoDotAndDotDot)) {
+        if (!name.contains("@2x"))   // @2x 高清变体与 1x 同名成对,不重复计入帧数
+            ++count;
+    }
+    return count;
 }
 

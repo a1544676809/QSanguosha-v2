@@ -486,7 +486,7 @@ public:
             log.from = player;
             log.card_str = ListI2S(ids).join("+");
             room->sendLog(log);
-            room->fillAG(ids);
+            room->fillAG(ids, nullptr, QList<int>(), player, objectName());
             int id = room->askForAG(player, ids, false, objectName());
             room->clearAG();
             room->returnToTopDrawPile(ids);
@@ -3713,7 +3713,7 @@ bool MobileBingyiCard::targetFilter(const QList<const Player *> &targets, const 
 
 void MobileBingyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    room->showAllCards(source);
+    room->showAllCards(source, nullptr, "mobilebingyi");
     foreach(ServerPlayer *p, targets)
         room->drawCards(p, 1, "mobilebingyi");
 }
@@ -3798,7 +3798,7 @@ public:
                     cards << id;
                 }
                 if (cards.isEmpty() || p->isDead()) return false;
-                room->fillAG(cards, p);
+                room->fillAG(cards, p, QList<int>(), p, objectName());
                 int id = room->askForAG(p, cards, false, objectName());
                 room->clearAG(p);
                 room->obtainCard(p, id, false);

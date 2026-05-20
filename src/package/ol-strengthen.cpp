@@ -651,6 +651,7 @@ bool OLGuhuoCard::olguhuo(ServerPlayer *yuji) const
 {
 	Room *room = yuji->getRoom();
 	room->setTag("OLGuhuoType", user_string);
+	room->showGuhuoBox("declare", yuji, user_string, -1);
 
 	QList<ServerPlayer *> questioned,aps = room->getOtherPlayers(yuji);
 	foreach (ServerPlayer *player, aps) {
@@ -677,6 +678,10 @@ bool OLGuhuoCard::olguhuo(ServerPlayer *yuji) const
 	log.from = yuji;
 	log.card_str = QString::number(subcards.first());
 	room->sendLog(log);
+
+	room->showGuhuoBox("reveal", yuji, user_string, subcards.first());
+	room->getThread()->delay(2000);
+	room->showGuhuoBox("clear", yuji, QString(), -1);
 
 	QList<CardsMoveStruct> moves;
 	bool success = false;
@@ -4100,7 +4105,7 @@ public:
 			if (!player->askForSkillInvoke(this, QVariant::fromValue(damage))) continue;
 			room->broadcastSkillInvoke(objectName());
 			QList<int> card_ids = room->getNCards(4);
-			room->fillAG(card_ids);
+			room->fillAG(card_ids, nullptr, QList<int>(), player, objectName());
 			QList<int> to_get, to_throw;
 			while (!card_ids.isEmpty()) {
 				int sum = 0;
@@ -4443,7 +4448,7 @@ public:
 			if (move.from->isAlive()&&ids.length()>1&&player->askForSkillInvoke(this,(ServerPlayer*)move.from)) {
 				player->peiyin(this);
 				player->addMark("olguzheng-"+QString::number(move.from->getPhase())+"Clear");
-				room->fillAG(ids,player);
+				room->fillAG(ids, player, QList<int>(), player, objectName());
 				i = room->askForAG(player, ids, false, objectName());
 				room->takeAG(player, i, false ,QList<ServerPlayer *>()<<player);
 				room->obtainCard((ServerPlayer *)move.from,i);
@@ -5739,7 +5744,7 @@ void OLJiaozhaoCard::use(Room *room, ServerPlayer *player, QList<ServerPlayer *>
 	}
 	if(ids.isEmpty()) return;
 	if(x<2) room->setCardTip(getEffectiveId(),"oljiaozhao-Clear");
-	room->fillAG(ids,player);
+	room->fillAG(ids, player, QList<int>(), player, "oljiaozhao");
 	int id = room->askForAG(player,ids,true,"oljiaozhao","oljiaozhao0");
 	room->clearAG(player);
 	if(id<0) id = ids.first();

@@ -658,7 +658,8 @@ public:
 
             room->setEmotion(player, "weapon/kylin_bow");
 
-            room->fillAG(horses, player);
+            // 补发动者与名目,AG 框顶部显示标题(麒麟弓的弃马选择)。
+            room->fillAG(horses, player, QList<int>(), player, objectName());
             int horse = room->askForAG(player, horses, false, objectName(), "@kylin_bow_horse");
             room->clearAG(player);
 
@@ -756,7 +757,8 @@ void AmazingGrace::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
     if (targets.isEmpty()) return;
     QList<int> card_ids = ListV2I(room->getTag("AmazingGrace"+toString()).toList());
 	if(card_ids.isEmpty()) card_ids = room->getNCards(targets.length());
-    room->fillAG(card_ids);
+    // 带上使用者 source 与卡名,客户端据此在五谷框上显示「X 使用的五谷丰登」。
+    room->fillAG(card_ids, nullptr, QList<int>(), source, objectName());
     room->setTag("AmazingGrace"+toString(), ListI2V(card_ids));
     try {
         GlobalEffect::use(room, source, targets);

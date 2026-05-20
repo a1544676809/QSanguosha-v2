@@ -98,8 +98,11 @@ void GraphicsPixmapHoverItem::paint(QPainter *painter,
         return;
     }
 
-    //´Ë´¦²»ÄÜÊ¹ÓÃstaticÀ´¶¨ÒåtempPix£¬ÒòÎªÆÕÍ¨½çÃæºÍÈ«·ù½çÃæÊ¹ÓÃµÄÍ¼Æ¬³ß´ç²»Ò»Ñù
+    //ï¿½Ë´ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½staticï¿½ï¿½ï¿½ï¿½ï¿½ï¿½tempPixï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½È«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½Ãµï¿½Í¼Æ¬ï¿½ß´ç²»Ò»ï¿½ï¿½
     QPixmap tempPix(pixmap().size());
+    // tempPix å¿…é¡»ä¸Ž pixmap() åŒ devicePixelRatio:å¦åˆ™ @2x(dpr=2)å¤´åƒä¼šè¢«å½“æˆ
+    // dpr=1 çš„åŒå€å°ºå¯¸å›¾è´´å‡º â€”â€” å¤´åƒæ”¾å¤§ä¸€å€ã€æ’‘çˆ†è¾¹æ¡†ã€å’Œé‚»åº§ç…§ç‰‡é‡å ã€‚
+    tempPix.setDevicePixelRatio(pixmap().devicePixelRatio());
     tempPix.fill(Qt::transparent);
 
     QPainter tempPainter(&tempPix);
@@ -120,8 +123,8 @@ void GraphicsPixmapHoverItem::paint(QPainter *painter,
         tempPainter.drawPixmap(rect.left() - 9, rect.bottom() - 25,
             m_skinChangingFrames[m_currentSkinChangingFrameIndex]);
 
-        //ÓÉÓÚ¿ÉÄÜÐèÒªÔÚÍâ²¿¶îÍâ´¦ÀítempPix£¬Òò´Ë±ØÐëµ÷ÓÃtempPainter.end()
-        //À´ÊÍ·ÅtempPainter¶ÔtempPixµÄ¿ØÖÆÈ¨£¬·ñÔò»á³öÏÖÒì³£
+        //ï¿½ï¿½ï¿½Ú¿ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½â²¿ï¿½ï¿½ï¿½â´¦ï¿½ï¿½tempPixï¿½ï¿½ï¿½ï¿½Ë±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½tempPainter.end()
+        //ï¿½ï¿½ï¿½Í·ï¿½tempPainterï¿½ï¿½tempPixï¿½Ä¿ï¿½ï¿½ï¿½È¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ì³£
         tempPainter.end();
         if (isSecondaryAvartarItem()) {
             tempPix = m_playerCardContainer->paintByMask(tempPix);

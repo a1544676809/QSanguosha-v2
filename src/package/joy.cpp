@@ -154,7 +154,7 @@ void Deluge::takeEffect(ServerPlayer *target) const
 
 	QList<ServerPlayer *> players = room->getOtherPlayers(target);
 	players << target;
-	room->fillAG(card_ids);
+	room->fillAG(card_ids, nullptr, QList<int>(), nullptr, "deluge");
 	foreach (ServerPlayer *p, players) {
 		if (p->isAlive()) {
 			room->getThread()->delay();

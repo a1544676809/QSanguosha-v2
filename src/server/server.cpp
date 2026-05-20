@@ -62,9 +62,9 @@ ServerDialog::ServerDialog(QWidget *parent)
     } else {
         setMinimumWidth(300);
     }
-#else
-    setMinimumWidth(300);
 #endif
+    // 桌面端的最小宽度在下方按布局算出后再锁定(见 setLayout 之后),
+    // 此处不写死 —— 否则 QLayout 的 SetDefaultConstraint 会失灵。
 
 	QTabWidget *tab_widget = new QTabWidget;
 	tab_widget->addTab(createBasicTab(), tr("Basic"));
@@ -88,6 +88,15 @@ ServerDialog::ServerDialog(QWidget *parent)
 #endif
 
     setLayout(layout);
+
+#ifndef ANDROID
+    // 选包页(5 列武将网格 + 分区标题栏的全选/全不选/反选按钮)是四个标签页里
+    // 最宽的。不在构造早期 setMinimumWidth 写死一个小值 —— 那会让 QLayout 的
+    // SetDefaultConstraint 失灵(widget 一旦「已有最小宽度」,布局就不再把自己
+    // 算出的最小宽度套上去),对话框于是能被拖窄到选包页冒出横向滚动条。改在
+    // 布局就绪后按布局算出的最小宽度锁定,正好等于选包页需要的宽度。
+    setMinimumWidth(layout->minimumSize().width());
+#endif
 }
 
 QWidget *ServerDialog::createBasicTab()

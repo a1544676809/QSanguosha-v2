@@ -5872,7 +5872,7 @@ ServerPlayer*Room::getLord() const
 	return nullptr;
 }
 
-QList<int> Room::askForGuanxing(ServerPlayer*zhuge, const QList<int>&cards, GuanxingType guanxing_type, bool sendLod)
+QList<int> Room::askForGuanxing(ServerPlayer*zhuge, const QList<int>&cards, GuanxingType guanxing_type, bool sendLod, const QString &reason)
 {
 	if (cards.isEmpty()) return cards;
 
@@ -5893,7 +5893,8 @@ QList<int> Room::askForGuanxing(ServerPlayer*zhuge, const QList<int>&cards, Guan
 				thread->delay(Config.AIDelay-timer.elapsed());
 		} else {
 			JsonArray guanxingArgs;
-			guanxingArgs << JsonUtils::toJsonArray(cards) << guanxing_type;
+			// 第 3 个元素:技能名,供客户端观星框显示主标题「X 发动观星」。
+			guanxingArgs << JsonUtils::toJsonArray(cards) << guanxing_type << reason;
 			if(doRequest(zhuge, S_COMMAND_SKILL_GUANXING, guanxingArgs, true)){
 				guanxingArgs = zhuge->getClientReply().value<JsonArray>();
 				if (guanxingArgs.size() > 1){
@@ -6021,7 +6022,9 @@ int Room::doGongxin(ServerPlayer*shenlvmeng, ServerPlayer*target, QList<int> ena
 			//else notifyResetCard(shenlvmeng, cardId);
 		}*/
 		JsonArray args;
-		args << target->objectName() << true << JsonUtils::toJsonArray(hand) << JsonUtils::toJsonArray(enabled_ids);
+		// 末两个元素:发动者与技能名,供客户端在攻心框顶显示「X 发动了攻心」。
+		args << target->objectName() << true << JsonUtils::toJsonArray(hand) << JsonUtils::toJsonArray(enabled_ids)
+			<< shenlvmeng->objectName() << skill_name;
 		if(doRequest(shenlvmeng, S_COMMAND_SKILL_GONGXIN, args, true)){
 			const QVariant&clientReply = shenlvmeng->getClientReply();
 			if(JsonUtils::isNumber(clientReply))
@@ -6468,10 +6471,13 @@ void Room::makeReviving(const QString&name)
 	broadcastProperty(player, "hp");
 }
 
-void Room::fillAG(const QList<int>&card_ids, ServerPlayer*who, const QList<int>&disabled_ids)
+void Room::fillAG(const QList<int>&card_ids, ServerPlayer*who, const QList<int>&disabled_ids, ServerPlayer*source, const QString &reason)
 {
 	m_fillAGarg.clear();
-	m_fillAGarg << JsonUtils::toJsonArray(card_ids) << JsonUtils::toJsonArray(disabled_ids);
+	// 第 3、4 个元素:发起者 objectName 与名目(卡名/技能名),供客户端拼出
+	// 五谷框主标题「X 使用的五谷丰登」。不传则为空,客户端不显示主标题。
+	m_fillAGarg << JsonUtils::toJsonArray(card_ids) << JsonUtils::toJsonArray(disabled_ids)
+		<< (source ? QVariant(source->objectName()) : QVariant()) << reason;
 	if (who) doNotify(who, S_COMMAND_FILL_AMAZING_GRACE, m_fillAGarg);
 	else doBroadcastNotify(S_COMMAND_FILL_AMAZING_GRACE, m_fillAGarg);
 }
@@ -6680,12 +6686,12 @@ void Room::showCard(ServerPlayer*player, QList<int> card_ids, QList<ServerPlayer
 		thread->trigger(ChoiceMade, this, p, data);
 }
 
-void Room::showAllCards(ServerPlayer*player, ServerPlayer*to)
+void Room::showAllCards(ServerPlayer*player, ServerPlayer*to, const QString &reason)
 {
-	showAllCards(player,QList<ServerPlayer*>()<<to);
+	showAllCards(player, to ? (QList<ServerPlayer*>() << to) : QList<ServerPlayer*>(), reason);
 }
 
-void Room::showAllCards(ServerPlayer*player, QList<ServerPlayer*> players)
+void Room::showAllCards(ServerPlayer*player, QList<ServerPlayer*> players, const QString &reason)
 {
 	QList<int> has_ids = player->handCards();
 	if (has_ids.isEmpty()) return;
@@ -6702,7 +6708,8 @@ void Room::showAllCards(ServerPlayer*player, QList<ServerPlayer*> players)
 		}
 	}*/
 	JsonArray gongxinArgs;
-	gongxinArgs << player->objectName() << false << JsonUtils::toJsonArray(has_ids);
+	// 第 4 个元素:触发展示的技能/卡名,供客户端在框顶拼出「X 因【某技能】展示了所有手牌」。
+	gongxinArgs << player->objectName() << false << JsonUtils::toJsonArray(has_ids) << reason;
 
 	LogMessage log;
 	log.card_str = ListI2S(has_ids).join("+");
@@ -6749,6 +6756,16 @@ void Room::showAllCards(ServerPlayer*player, QList<ServerPlayer*> players)
 		QVariant data = log.card_str;//ListI2V(has_ids);
 		thread->trigger(ShowCards, this, player, data);
 	}*/
+}
+
+void Room::showGuhuoBox(const QString &phase, ServerPlayer *yuji, const QString &declared, int real_id)
+{
+	JsonArray arg;
+	arg << phase;
+	arg << (yuji ? yuji->objectName() : QString());
+	arg << declared;
+	arg << real_id;
+	doBroadcastNotify(S_COMMAND_SHOW_GUHUO, arg);
 }
 
 void Room::retrial(const Card*card, ServerPlayer*player, JudgeStruct*judge, const QString&skill_name, bool exchange)

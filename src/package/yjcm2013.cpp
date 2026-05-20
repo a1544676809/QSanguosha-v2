@@ -24,7 +24,7 @@ void Chengxiang::onDamaged(ServerPlayer *target, const DamageStruct &damage) con
     room->broadcastSkillInvoke("chengxiang");
 
     QList<int> card_ids = room->getNCards(4);
-    room->fillAG(card_ids);
+    room->fillAG(card_ids, nullptr, QList<int>(), target, objectName());
 
     QList<int> to_get, to_throw;
     while (true) {

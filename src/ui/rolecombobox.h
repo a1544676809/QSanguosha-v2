@@ -15,14 +15,17 @@ public:
     RoleComboBoxItem(const QString &role, int number, QSize size);
     QString getRole() const;
     void setRole(const QString &role);
+    virtual QRectF boundingRect() const;
 
 protected:
     virtual void mousePressEvent(QGraphicsSceneMouseEvent *event);
+    virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget);
 
 private:
     QString m_role;
     int m_number;
     QSize m_size;
+    QPixmap m_sealBg;   // 预渲染的矢量身份印章底(鸡蛋形 + 渐变 + 羽化);非矢量身份为空
 
 signals:
     void clicked();
@@ -35,7 +38,7 @@ class RoleComboBox : public QGraphicsObject
 public:
     RoleComboBox(QGraphicsItem *photo);
     static const int S_ROLE_COMBO_BOX_WIDTH = 25;
-    static const int S_ROLE_COMBO_BOX_HEIGHT = 26;
+    static const int S_ROLE_COMBO_BOX_HEIGHT = 30;
     static const int S_ROLE_COMBO_BOX_GAP = 5;
     QRectF boundingRect() const;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget);

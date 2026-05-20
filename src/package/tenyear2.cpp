@@ -3085,7 +3085,7 @@ KanjiCard::KanjiCard()
 void KanjiCard::use(Room*room,ServerPlayer*source,QList<ServerPlayer*>&) const
 {
 	if(source->isKongcheng())return;
-	room->showAllCards(source);
+	room->showAllCards(source,nullptr,"kanji");
 	QList<Card::Suit> suits;
 	foreach(const Card*c,source->getHandcards()){
 		Card::Suit suit = c->getSuit();
@@ -3214,7 +3214,7 @@ const Card*TenyearGueCard::validate(CardUseStruct&cardUse) const
 		str = room->askForChoice(cardUse.from,"tenyeargue_slash",slashs.join("+"));
 	}
 
-	room->showAllCards(cardUse.from);
+	room->showAllCards(cardUse.from,nullptr,"tenyeargue");
 	int num = 0;
 	foreach(const Card*c,cardUse.from->getHandcards()){
 		if(c->isKindOf("Slash")|| c->isKindOf("Jink")){
@@ -3248,7 +3248,7 @@ const Card*TenyearGueCard::validateInResponse(ServerPlayer*user) const
 	} else if(user_string.contains("Jink")|| user_string.contains("jink"))
 		str = "jink";
 
-	room->showAllCards(user);
+	room->showAllCards(user,nullptr,"tenyeargue");
 	int num = 0;
 	foreach(const Card*c,user->getHandcards()){
 		if(c->isKindOf("Slash")|| c->isKindOf("Jink")){
@@ -5121,7 +5121,7 @@ void LieyiCard::onEffect(CardEffectStruct&effect) const
 			}
 			if(uses.isEmpty())break;
 
-			room->fillAG(uses,from);
+			room->fillAG(uses,from,QList<int>(),from,"lieyi");
 			int id = room->askForAG(from,uses,false,"lieyi","@lieyi-use:" + to->objectName());
 			room->clearAG(from);
 			lis.removeOne(id);
@@ -7648,7 +7648,7 @@ public:
 			int n = getTypeNum(player);
 			if(!player->askForSkillInvoke("guowu","guowu:" + QString::number(n)))return false;
 			room->broadcastSkillInvoke("guowu");
-			room->showAllCards(player);
+			room->showAllCards(player,nullptr,objectName());
 			n = getTypeNum(player);
 			LogMessage log;
 			log.type = "#GuoWuType";
@@ -7871,7 +7871,7 @@ void ZhuningCard::onEffect(CardEffectStruct&effect) const
 	}
 	if(cards.isEmpty())return;
 
-	room->fillAG(cards,from);
+	room->fillAG(cards,from,QList<int>(),from,"zhuning");
 	int id = room->askForAG(from,cards,true,"zhuning");
 	room->clearAG(from);
 	if(id < 0)return;
@@ -9869,7 +9869,7 @@ public:
 			player->drawCards(2,objectName());
 		} else {
 			if(from->isKongcheng())return;
-			room->showAllCards(from);
+			room->showAllCards(from,nullptr,objectName());
 			QStringList suits;
 			foreach(const Card*c,from->getHandcards()){
 				QString suit = c->getSuitString();
@@ -11611,7 +11611,7 @@ public:
 			if(use.card->getTypeId()<1)return false;
 		}
 		player->setMark("thzhenguiTarget",0);
-		room->showAllCards(player);
+		room->showAllCards(player,nullptr,objectName());
 		int n = 0;
 		foreach(const Card*h,player->getHandcards()){
 			if(h->hasTip("thzhengui")){
@@ -13437,7 +13437,7 @@ public:
 							ids.removeOne(id);
 					}
 					if(ids.isEmpty())return false;
-					room->fillAG(ids,player);
+					room->fillAG(ids,player,QList<int>(),player,objectName());
 					int id = room->askForAG(player,ids,true,objectName(),"zhanyu1");
 					room->clearAG(player);
 					if(id>=0)room->obtainCard(player,id);
@@ -14497,7 +14497,7 @@ public:
 				enabled << id;
 		}
 
-		room->fillAG(views,player,disabled);
+		room->fillAG(views,player,disabled,player,objectName());
 		int id = room->askForAG(player,enabled,enabled.length()<2,objectName());
 		room->clearAG(player);
 		room->returnToTopDrawPile(views);
@@ -14819,7 +14819,7 @@ public:
 			if(cards.isEmpty())continue;
 
 			room->showCard(player,cards,p,false);
-			room->fillAG(cards,p);
+			room->fillAG(cards,p,QList<int>(),p,objectName());
 			int id = room->askForAG(p,cards,false,objectName());
 			room->clearAG(p);
 
@@ -16100,7 +16100,7 @@ void TenyearBingjiCard::use(Room*room,ServerPlayer*source,QList<ServerPlayer*>&)
 	QString suit = source->getHandcards().first()->getSuitString();
 	QString _char = suit + "_char";
 
-	room->showAllCards(source);
+	room->showAllCards(source,nullptr,"tenyearbingji");
 	room->addPlayerMark(source,QString("tenyearbingji_%1-PlayClear").arg(suit));
 
 	QStringList suits;
@@ -17543,7 +17543,7 @@ public:
 					tricks << id;
 			}
 			if(tricks.isEmpty())return false;
-			room->fillAG(tricks,player);
+			room->fillAG(tricks,player,QList<int>(),player,"difa");
 			int trick = room->askForAG(player,tricks,false,"difa");
 			room->clearAG(player);
 			room->obtainCard(player,trick,true);
@@ -17586,7 +17586,7 @@ void HeqiaCard::onEffect(CardEffectStruct&effect) const
 	if(!geter || geter->isDead()|| geter->isKongcheng()|| num <= 0)return;
 
 	QList<int> cards = room->getAvailableCardList(geter,"basic","heqia");
-	room->fillAG(cards,geter);
+	room->fillAG(cards,geter,QList<int>(),geter,"heqia");
 	int id = room->askForAG(geter,cards,true,"heqia");
 	room->clearAG(geter);
 	if(id < 0)return;
@@ -18861,7 +18861,7 @@ public:
 	log.type = "#ViewDrawPile";
 	room->sendLog(log,room->getOtherPlayers(player,true));
 
-	room->fillAG(ids,player);
+	room->fillAG(ids,player,QList<int>(),player,objectName());
 	room->askForAG(player,ids,true,objectName());
 	room->clearAG(player);
 	room->returnToTopDrawPile(ids);
@@ -18888,7 +18888,7 @@ void BusuanCard::onEffect(CardEffectStruct&effect) const
 		ids << id;
 	}
 	if(ids.isEmpty())return;
-	room->fillAG(ids,effect.from);
+	room->fillAG(ids,effect.from,QList<int>(),effect.from,"busuan");
 	int id = -1,id2 = -1;
 	id = room->askForAG(effect.from,ids,false,"busuan");
 	room->clearAG(effect.from);
@@ -18903,7 +18903,7 @@ void BusuanCard::onEffect(CardEffectStruct&effect) const
 	}
 
 	if(!ids.isEmpty()){
-		room->fillAG(ids,effect.from);
+		room->fillAG(ids,effect.from,QList<int>(),effect.from,"busuan");
 		id2 = room->askForAG(effect.from,ids,false,"busuan");
 		room->clearAG(effect.from);
 	}
@@ -20012,7 +20012,7 @@ public:
 		foreach(ServerPlayer*p,room->getOtherPlayers(player)){
 			if(pile.isEmpty())break;
 			if(p->isDead())continue;
-			room->fillAG(pile,p);
+			room->fillAG(pile,p,QList<int>(),p,objectName());
 			p->tag["FozongTarget"] = QVariant::fromValue(player);
 			int id = room->askForAG(p,pile,true,objectName(),"@fozong-ag:" + player->objectName());
 			p->tag.remove("FozongTarget");
@@ -20184,7 +20184,7 @@ void DaoshuCard::onEffect(CardEffectStruct&effect) const
 				cards << c;
 		}
 		if(cards.isEmpty())
-			room->showAllCards(effect.from);
+			room->showAllCards(effect.from,nullptr,"daoshu");
 		else {
 			QStringList data;
 			data << effect.to->objectName()<< card->getSuitString();
@@ -21393,7 +21393,7 @@ public:
 			log.arg = QString::number(watch_cards.length());
 			room->sendLog(log,room->getOtherPlayers(player,true));
 
-			room->fillAG(watch_cards,player);
+			room->fillAG(watch_cards,player,QList<int>(),player,objectName());
 			int id = room->askForAG(player,watch_cards,false,objectName());
 			room->takeAG(player,id,false,QList<ServerPlayer*>()<<player);
 			watch_cards.removeOne(id);
@@ -21463,7 +21463,7 @@ void AnzhiCard::use(Room*room,ServerPlayer*source,QList<ServerPlayer*>&) const
 		DummyCard*dummy = new DummyCard();
 		for(int i = 0; i < 2; i++){
 			if(ids.isEmpty()|| source->isDead())break;
-			room->fillAG(ids,source);
+			room->fillAG(ids,source,QList<int>(),source,"anzhi");
 			int id = room->askForAG(source,ids,false,"anzhi",QString("@anzhi-get:%1:%2").arg(t->objectName()).arg(i + 1));
 			room->clearAG(source);
 			ids.removeOne(id);
@@ -24790,7 +24790,7 @@ public:
 			arg << "." << false << JsonUtils::toJsonArray(ids);
 			room->doNotify(player,QSanProtocol::S_COMMAND_SHOW_ALL_CARDS,arg);
 		} else {
-			room->fillAG(ids,player,disabled);
+			room->fillAG(ids,player,disabled,player,"tenyearaocai");
 			int id = room->askForAG(player,enabled,true,"tenyearaocai");
 			if(id > -1){
 				index = ids.indexOf(id);
@@ -27117,7 +27117,7 @@ public:
 					}
 				}
 				if(ids.length()>0&&ids2.length()>0&&player->askForSkillInvoke(this,data,false)){
-					room->fillAG(ids2,player);
+					room->fillAG(ids2,player,QList<int>(),player,objectName());
 					int id2 = room->askForAG(player,ids2,ids2.length()<2,objectName(),"yuanrong1");
 					if(id2<0)id2 = ids2.last();
 					room->clearAG(player);
@@ -27134,7 +27134,7 @@ public:
 					}
 					ids2 = room->getAvailableCardList(player,"basic",objectName());
 					if(player->isDead()||ids.isEmpty()||ids2.isEmpty())return false;
-					room->fillAG(ids2,player);
+					room->fillAG(ids2,player,QList<int>(),player,objectName());
 					id2 = room->askForAG(player,ids2,ids2.length()<2,objectName(),"yuanrong1");
 					if(id2<0)id2 = ids2.last();
 					room->clearAG(player);
@@ -27411,7 +27411,7 @@ void ThMuzhenCard::use(Room*room,ServerPlayer*source,QList<ServerPlayer*>&target
 		if(choice=="1"){
 			const Card*dc = room->askForDiscard(p,"thmuzhen",n,n,false,"","^"+c->getType());
 			if(!dc||dc->subcardsLength()<n)
-				room->showAllCards(p);
+				room->showAllCards(p,nullptr,"thmuzhen");
 		}
 		if(choice=="2"){
 			Card*dc = dummyCard(p->getCards("ej"));
@@ -27500,7 +27500,7 @@ void GengduCard::onUse(Room*room,CardUseStruct&use) const
 		}
 	}
 	if(ids.length()>0){
-		room->fillAG(ids,use.from);
+		room->fillAG(ids,use.from,QList<int>(),use.from,"gengdu");
 		int id = room->askForAG(use.from,ids,false,"gengdu","gengdu1");
 		room->clearAG(use.from);
 		if(id>-1){
@@ -27567,7 +27567,7 @@ public:
 			if(player->getPhase()==Player::Play&&player->hasSkill(objectName())&&player->askForSkillInvoke(this)){
 				player->peiyin(this);
 				QList<int>ids = room->showDrawPile(player,4,objectName());
-				room->fillAG(ids,player);
+				room->fillAG(ids,player,QList<int>(),player,objectName());
 				int cid = room->askForAG(player,ids,false,objectName(),"gengdu0");
 				Card*dc = dummyCard();
 				const Card*c = Sanguosha->getCard(cid);
@@ -27636,7 +27636,7 @@ public:
 		if(player->getMark("gumaiUse_lun")<1&&player->getHandcardNum()>0&&player->askForSkillInvoke(this,data)){
 			player->addMark("gumaiUse_lun");
 			player->peiyin(this);
-			room->showAllCards(player);
+			room->showAllCards(player,nullptr,objectName());
 			DamageStruct damage = data.value<DamageStruct>();
 			bool has = false;
 			if(room->askForChoice(player,objectName(),"1+2",data)=="1"){
@@ -29546,7 +29546,7 @@ public:
 							ids << id;
 						}
 					}
-					room->fillAG(ids,player);
+					room->fillAG(ids,player,QList<int>(),player,objectName());
 					QList<ServerPlayer*>tps;
 					tps << player;
 					for(int i = 0; i < n; i++){
@@ -30339,7 +30339,7 @@ void HuozhongCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 	QString t = Sanguosha->getEngineCard(getEffectiveId())->getType();
 	foreach(ServerPlayer*tp,room->getOtherPlayers(source)){
 		if(tp->getHandcardNum()>=n){
-			room->showAllCards(tp);
+			room->showAllCards(tp,nullptr,"huozhong");
 			Card*dc = dummyCard();
 			foreach(const Card*h,tp->getHandcards()){
 				if(h->getType()==t) dc->addSubcard(h);

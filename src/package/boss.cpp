@@ -1259,7 +1259,7 @@ public:
                 else
                     other_list << jcard->getEffectiveId();
             }
-            room->fillAG(avail_list + other_list, target, other_list);
+            room->fillAG(avail_list + other_list, target, other_list, target, objectName());
             int id = room->askForAG(target, avail_list, false, objectName());
             room->clearAG(target);
             room->throwCard(id, objectName(),nullptr);
@@ -1311,7 +1311,7 @@ public:
                 else
                     other_list << jcard->getEffectiveId();
             }
-            room->fillAG(avail_list + other_list, target, other_list);
+            room->fillAG(avail_list + other_list, target, other_list, target, objectName());
             int id = room->askForAG(target, avail_list, false, objectName());
             room->clearAG(target);
             room->throwCard(id, objectName(),nullptr);

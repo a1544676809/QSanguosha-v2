@@ -96,8 +96,8 @@ void Dashboard::_createLeft()
 
 int Dashboard::getButtonWidgetWidth() const
 {
-    Q_ASSERT(button_widget);
-    return button_widget->boundingRect().width();
+    Q_ASSERT(_m_buttonSetBg);
+    return _m_buttonSetBg->boundingRect().width();
 }
 
 void Dashboard::_createMiddle()
@@ -106,7 +106,21 @@ void Dashboard::_createMiddle()
     _m_middleFrame->setTransformationMode(Qt::SmoothTransformation);
 
     _m_middleFrame->setZValue(-1); // nobody should be under me.
-    button_widget->setParentItem(_m_middleFrame);
+
+    // 底部那排按钮拆成「背景」与「按钮本体」两层,各归各位:
+    //  - _m_buttonSetBg(平底盘背景图)留在 _m_middleFrame 下、低 z —— 跟原来
+    //    一样压在身份/势力图标等之下,不会盖住它们。
+    //  - button_widget(自身不再画背景,只剩 确定/取消/结束/托管 四个按钮)提为
+    //    Dashboard 直属子项、z=21,浮在「托管」半透明遮罩(trusting_item/text,
+    //    z=19/20)之上 —— 托管时「取消托管」点得到;且不在 _m_groupMain 之下,
+    //    阵亡灰色滤镜(见 killPlayer)也不会把这几个按钮一起染灰。
+    _m_buttonSetBg = new QGraphicsPixmapItem(_m_middleFrame);
+    _m_buttonSetBg->setTransformationMode(Qt::SmoothTransformation);
+    _m_buttonSetBg->setPixmap(button_widget->pixmap());
+    button_widget->setPixmap(QPixmap());
+    button_widget->setFlag(ItemHasNoContents);
+    button_widget->setParentItem(this);
+    button_widget->setZValue(21);
 
     trusting_item = new QGraphicsPathItem(this);
     trusting_text = new QGraphicsSimpleTextItem(tr("Trusting ..."), this);
@@ -133,7 +147,8 @@ void Dashboard::_adjustComponentZValues(bool killed)
     _layUnder(_m_rightFrame);
     _layUnder(_m_leftFrame);
     _layUnder(_m_middleFrame);
-    _layBetween(button_widget, _m_middleFrame, _m_roleComboBox);
+    // button_widget 不再随 _m_middleFrame 排序 —— 它在 _createMiddle 里已固定为
+    // Dashboard 直属子项、z=21,需稳定浮在托管遮罩之上,不能被这里重排下去。
     //_layBetween(_m_rightFrameBg, _m_faceTurnedIcon, _m_equipRegions[4]);
 }
 
@@ -144,8 +159,9 @@ int Dashboard::width()
 
 void Dashboard::repaintAll(bool all)
 {
-    button_widget->setPixmap(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG)
-							.scaled(G_DASHBOARD_LAYOUT.m_buttonSetSize));
+    _m_buttonSetBg->setPixmap(scaledKeepingDpr(
+        G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG),
+        G_DASHBOARD_LAYOUT.m_buttonSetSize));
     RoomSceneInstance->redrawDashboardButtons();
 
     _paintLeftFrame();
@@ -173,6 +189,16 @@ void Dashboard::_createRight()
 
     _m_rightFrame->setZValue(-1); // nobody should be under me.
     _m_skillDock = new QSanInvokeSkillDock(_m_rightFrame);
+
+    // 手牌数徽标(背景 + 数字)单独挂这一层。它原本是 _m_rightFrame 的子项,
+    // 而 _m_rightFrame 整支都在 _m_groupMain(z=0)之下;手牌 CardItem 却是
+    // Dashboard 直属子项、z≈11 —— 子树内部 z 抬不过另一支,于是手牌一多铺到
+    // 徽标位置就盖住它。这一层提为 Dashboard 直属子项、z=15,稳压手牌之上
+    // (仍低于托管遮罩 z=19 与按钮 z=21)。位置在 _updateFrames() 里跟随
+    // _m_rightFrame 同步,徽标自身仍用 m_handCardArea 相对定位、坐标系不变。
+    _m_handCardNumLayer = new QGraphicsPixmapItem(this);
+    _m_handCardNumLayer->setFlag(ItemHasNoContents);
+    _m_handCardNumLayer->setZValue(15);
 }
 
 void Dashboard::_updateFrames()
@@ -191,8 +217,12 @@ void Dashboard::_updateFrames()
                           (rect2.height() - Config.BigFont.pixelSize()) / 2);
 
     Q_ASSERT(button_widget);
-    button_widget->setX(rect.width() - getButtonWidgetWidth());
-    button_widget->setY(1);
+    // 背景与按钮本体分属两个坐标系,但要贴在同一处屏幕位置:
+    //  - _m_buttonSetBg 是 _m_middleFrame 的子项,坐标相对 middleFrame;
+    //  - button_widget 现为 Dashboard 直属子项,X 要补上 middleFrame 的偏移 rect.x()。
+    const qreal btnWidth = getButtonWidgetWidth();
+    _m_buttonSetBg->setPos(rect.width() - btnWidth, 1);
+    button_widget->setPos(rect.x() + rect.width() - btnWidth, rect.y() + 1);
 
     /*QRectF btnWidgetRect = button_widget->mapRectToItem(this, button_widget->boundingRect());
     m_btnNoNullification->setPos(btnWidgetRect.left() - m_btnNoNullification->boundingRect().width(),
@@ -201,6 +231,10 @@ void Dashboard::_updateFrames()
     _paintRightFrame();
     _m_rightFrame->setX(_m_width - G_DASHBOARD_LAYOUT.m_rightWidth);
     _m_rightFrame->moveBy(0, m_middleFrameAndRightFrameHeightDiff);
+
+    // 手牌数徽标层贴在 _m_rightFrame 同一处(徽标以 m_handCardArea 相对此处定位)。
+    // _m_groupMain 恒在 (0,0),故 _m_rightFrame 的 pos 在 Dashboard 坐标系下同值。
+    _m_handCardNumLayer->setPos(_m_rightFrame->pos());
 
     QPainterPath kingdomColorMaskPath;
     QRectF kingdomColorMaskRect;
@@ -240,7 +274,9 @@ void Dashboard::_paintRightFrame()
 {
     QPixmap rightFramePixmap = _getPixmap(QSanRoomSkin::S_SKIN_KEY_RIGHTFRAME);
     int middleFrameHeight = G_DASHBOARD_LAYOUT.m_normalHeight;
-    int rightFrameHeight = rightFramePixmap.height();
+    // rightFramePixmap 可能是 @2x 素材(dpr=2):.height() 是物理像素,布局须用逻辑高度,
+    // 否则右侧框(及其下方技能区)会被画成 2 倍高。
+    int rightFrameHeight = qRound(rightFramePixmap.height() / rightFramePixmap.devicePixelRatio());
     m_middleFrameAndRightFrameHeightDiff = middleFrameHeight - rightFrameHeight;
 
     int rightFrameWidth = G_DASHBOARD_LAYOUT.m_rightWidth;
@@ -282,7 +318,10 @@ void Dashboard::killPlayer()
     QGraphicsColorizeEffect *effect = new QGraphicsColorizeEffect();
     effect->setColor(_m_layout->m_deathEffectColor);
     effect->setStrength(1.0);
-    setGraphicsEffect(effect);
+    // 灰色滤镜只染主视觉层 _m_groupMain,不染整块 Dashboard —— 否则会连带把
+    // 底部按钮(button_widget)一起染灰,导致阵亡询问「是否立即结束」时确定/
+    // 取消按钮变灰看不清。button_widget 已不在 _m_groupMain 之下(见 _createMiddle)。
+    _m_groupMain->setGraphicsEffect(effect);
     refresh(true);
 	_m_deathIcon->show();
     if (ServerInfo.GameMode == "04_1v3" && !m_player->isLord()) {
@@ -294,7 +333,7 @@ void Dashboard::killPlayer()
 void Dashboard::revivePlayer()
 {
     _m_votesGot = 0;
-    setGraphicsEffect(nullptr);
+    _m_groupMain->setGraphicsEffect(nullptr);
 	_m_roleComboBox->setEnabled(true);
     Q_ASSERT(_m_deathIcon);
     _m_deathIcon->hide();
@@ -557,12 +596,15 @@ void Dashboard::highlightEquip(QString skillName, bool highlight)
 
 void Dashboard::_createExtraButtons()
 {
-    m_btnReverseSelection = new QSanButton("handcard", "reverse-selection", this);
-    m_btnSortHandcard = new QSanButton("handcard", "sort", this);
-    m_btnNoNullification = new QSanButton("handcard", "nullification", this);
-    m_btnNoNullification->setStyle(QSanButton::S_STYLE_TOGGLE);
-    m_btnShefu = new QSanButton("handcard", "shefu", this);
-    m_btnRenPile = new QSanButton("handcard", "ren_pile", this);
+    m_btnReverseSelection = new QSanTextButton(tr("反选"), QSanTextButton::DarkPlate, this);
+    m_btnSortHandcard = new QSanTextButton(tr("整理手牌"), QSanTextButton::DarkPlate, this);
+    // 局部用 QSanTextButton* 持有以调用子类方法;成员仍是基类指针。
+    QSanTextButton *btnNoNulli = new QSanTextButton(tr("询问无懈可击"), QSanTextButton::DarkPlateRed, this);
+    btnNoNulli->setStyle(QSanButton::S_STYLE_TOGGLE);
+    btnNoNulli->setToggledLabel(tr("不询问无懈可击"));
+    m_btnNoNullification = btnNoNulli;
+    m_btnShefu = new QSanTextButton(tr("设伏"), QSanTextButton::DarkPlate, this);
+    m_btnRenPile = new QSanTextButton(tr("忍堆"), QSanTextButton::DarkPlate, this);
     // @todo: auto hide.
     qreal pos = G_DASHBOARD_LAYOUT.m_leftWidth, height=-m_btnReverseSelection->boundingRect().height();
     m_btnReverseSelection->setPos(pos, height);

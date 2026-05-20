@@ -444,7 +444,7 @@ bool JGYingjiCard::targetFilter(const QList<const Player *> &targets, const Play
 
 void JGYingjiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-	room->showAllCards(source);
+	room->showAllCards(source, nullptr, "jgyingji");
 	QStringList ts;
 	foreach (const Card*h, source->getHandcards()) {
 		if(ts.contains(h->getType())) continue;
@@ -616,7 +616,7 @@ void JGHanjunCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 		}
 	}
 	if(ids.isEmpty()||!source->isAlive()) return;
-	room->fillAG(ids,source);
+	room->fillAG(ids,source,QList<int>(),source,"jghanjun");
 	int id = room->askForAG(source,ids,true,"jghanjun");
 	room->clearAG(source);
 	if(id<0) return;

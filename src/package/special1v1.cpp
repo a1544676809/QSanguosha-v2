@@ -480,7 +480,7 @@ public:
                 int ai_delay = Config.AIDelay;
                 Config.AIDelay = 0;
 				DummyCard *dummy = new DummyCard();
-				room->fillAG(card_ids, sunshangxiang);
+				room->fillAG(card_ids, sunshangxiang, QList<int>(), sunshangxiang, objectName());
                 while (!card_ids.isEmpty()) {
                     int id = room->askForAG(sunshangxiang, card_ids, dummy->subcardsLength()>0, objectName());
                     if (id<0) break;

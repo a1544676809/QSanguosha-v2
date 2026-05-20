@@ -175,7 +175,7 @@ public:
         }
         if (toGainList.isEmpty()) return;
 
-        room->fillAG(toGainList, sp_pangtong);
+        room->fillAG(toGainList, sp_pangtong, QList<int>(), sp_pangtong, objectName());
         int id = room->askForAG(sp_pangtong, toGainList, true, objectName());
         room->clearAG(sp_pangtong);
         if (id > -1)
@@ -249,7 +249,7 @@ public:
                 toGainList << id;
         }
         if (toGainList.isEmpty()) return;
-        room->fillAG(toGainList, sp_pangtong);
+        room->fillAG(toGainList, sp_pangtong, QList<int>(), sp_pangtong, objectName());
         int id = room->askForAG(sp_pangtong, toGainList, true, objectName());
         room->clearAG(sp_pangtong);
         if (id > -1){
@@ -598,7 +598,7 @@ void DaheCard::use(Room *room, ServerPlayer *zhangfei, QList<ServerPlayer *> &ta
 		to_give->obtainCard(pd->to_card);
 	}else{
 		if (!zhangfei->isKongcheng()) {
-			room->showAllCards(zhangfei);
+			room->showAllCards(zhangfei, nullptr, "dahe");
 			room->askForDiscard(zhangfei, "dahe", 1, 1, false, false);
 		}
 	}
@@ -1973,7 +1973,7 @@ bool ZhaoxinCard::targetFilter(const QList<const Player *> &targets, const Playe
 
 void ZhaoxinCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    room->showAllCards(source);
+    room->showAllCards(source, nullptr, "zhaoxin");
 
     Slash *slash = new Slash(Card::NoSuit, 0);
     slash->setSkillName("_zhaoxin");
@@ -2096,7 +2096,7 @@ public:
                             other << card_id;
                     }
                     if (langgu_discard.isEmpty()) {
-                        room->showAllCards(damage.from, simazhao);
+                        room->showAllCards(damage.from, simazhao, objectName());
                         return false;
                     }
 
@@ -2108,7 +2108,7 @@ public:
                     room->sendLog(log, simazhao);
 
                     while (!langgu_discard.isEmpty()) {
-                        room->fillAG(langgu_discard + other, simazhao, other);
+                        room->fillAG(langgu_discard + other, simazhao, other, simazhao, objectName());
                         int id = room->askForAG(simazhao, langgu_discard, true, objectName());
                         if (id == -1) {
                             room->clearAG(simazhao);
@@ -2197,7 +2197,7 @@ public:
                     room->sendLog(log, simazhao);
 
                     while (!langgu_discard.isEmpty()||ids.isEmpty()) {
-                        room->fillAG(langgu_discard+other, simazhao, other);
+                        room->fillAG(langgu_discard+other, simazhao, other, simazhao, objectName());
                         int id = room->askForAG(simazhao, langgu_discard, true, objectName());
 						room->clearAG(simazhao);
                         if (id == -1) break;
@@ -2541,7 +2541,7 @@ public:
         room->sendLog(log);
         room->notifySkillInvoked(liuxie, "hantong");
 
-        room->fillAG(edict, liuxie);
+        room->fillAG(edict, liuxie, QList<int>(), liuxie, "hantong");
         int card_id = room->askForAG(liuxie, edict, false, "hantong");
         room->clearAG(liuxie);
 
@@ -2638,7 +2638,7 @@ public:
         room->sendLog(log);
         room->notifySkillInvoked(liuxie, "hantong");
 
-        room->fillAG(edict, liuxie);
+        room->fillAG(edict, liuxie, QList<int>(), liuxie, "hantong");
         int card_id = room->askForAG(liuxie, edict, false, "hantong");
         room->clearAG(liuxie);
 

@@ -527,7 +527,7 @@ void MixinCard::onEffect(CardEffectStruct &effect) const
     } else {
         room->broadcastSkillInvoke("mixin", 3);
         QList<int> card_ids = target->handCards();
-        room->fillAG(card_ids, target2);
+        room->fillAG(card_ids, target2, QList<int>(), target2, objectName());
         int cdid = room->askForAG(target2, card_ids, false, objectName());
         room->obtainCard(target2, cdid, false);
         room->clearAG(target2);

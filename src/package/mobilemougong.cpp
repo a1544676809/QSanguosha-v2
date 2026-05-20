@@ -2787,7 +2787,7 @@ public:
 				QList<int>hids = player->handCards();
 				hids << ids;
 				player->tag["mobilemouhuanshiJudge"] = data;
-				room->fillAG(hids,player);
+				room->fillAG(hids, player, QList<int>(), player, objectName());
 				int id = room->askForAG(player,hids,false,objectName(),"mobilemouhuanshi0");
 				player->tag.remove("mobilemouhuanshiJudge");
 				JudgeStruct *judge = data.value<JudgeStruct *>();

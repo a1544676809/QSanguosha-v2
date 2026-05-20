@@ -283,7 +283,7 @@ public:
                 log.from = player;
                 log.to << p;
                 room->sendLog(log, room->getOtherPlayers(player, true));
-                room->showAllCards(p, player);
+                room->showAllCards(p, player, objectName());
             } else
                 room->setPlayerChained(p);
         }

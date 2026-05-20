@@ -922,7 +922,7 @@ void YHHuntianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> 
 			return;
 		}
 
-		room->fillAG(card_ids);
+		room->fillAG(card_ids, nullptr, QList<int>(), source, "yhhuntian");
 
 		QList<int> to_get, to_throw;
 		while (!card_ids.isEmpty()) {
@@ -1275,7 +1275,7 @@ void YHJuxianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &
 
 	QList<ServerPlayer *> targets = room->getOtherPlayers(source);
 	ServerPlayer *geter = nullptr;
-	room->fillAG(ids, source);
+	room->fillAG(ids, source, QList<int>(), source, "yhjuxian");
 
 	if (targets.length() == 1) {
 		room->askForAG(source, ids, true, "yhjuxian");
@@ -1508,7 +1508,7 @@ const Card *YHBuqueCard::validate(CardUseStruct &card_use) const
 		return nullptr;
 	}
 
-	room->fillAG(ids, source, disable_ids);
+	room->fillAG(ids, source, disable_ids, source, "yhbuque");
 	int id = room->askForAG(source, enable_ids, false, "yhbuque");
 	room->clearAG();
 
@@ -1566,7 +1566,7 @@ const Card *YHBuqueCard::validateInResponse(ServerPlayer *source) const
 		return nullptr;
 	}
 
-	room->fillAG(ids, nullptr, disable_ids);
+	room->fillAG(ids, nullptr, disable_ids, source, "yhbuque");
 	int id = room->askForAG(source, enable_ids, true, "yhbuque");
 	room->clearAG();
 
@@ -1716,7 +1716,7 @@ public:
 				room->clearAG(p);
 				if (!invoke) continue;
 				room->broadcastSkillInvoke("yhbuque");
-				room->fillAG(ids, p);
+				room->fillAG(ids, p, QList<int>(), p, "yhbuque");
 				int id = room->askForAG(p, ids, false, "yhbuque");
 				room->clearAG(p);
 				pindian->from_card = Sanguosha->getCard(id);
@@ -1727,7 +1727,7 @@ public:
 				room->clearAG(p);
 				if (!invoke) continue;
 				room->broadcastSkillInvoke("yhbuque");
-				room->fillAG(ids, p);
+				room->fillAG(ids, p, QList<int>(), p, "yhbuque");
 				int id = room->askForAG(p, ids, false, "yhbuque");
 				room->clearAG(p);
 				pindian->to_card = Sanguosha->getCard(id);
@@ -2689,7 +2689,7 @@ void YHPodiCard::onEffect(CardEffectStruct &effect) const
 	if (choice == "cancel") return;
 
 	if (choice.startsWith("1")) {
-		room->fillAG(hands, from);
+		room->fillAG(hands, from, QList<int>(), from, "yhpodi");
 		int id = room->askForAG(from, hands, false, "yhpodi", "@yhpodi-show");
 		room->clearAG(from);
 		room->showCard(to, id);
@@ -2705,7 +2705,7 @@ void YHPodiCard::onEffect(CardEffectStruct &effect) const
 		}
 		if (able.isEmpty()) return;
 
-		room->fillAG(hands, from, disable);
+		room->fillAG(hands, from, disable, from, "yhpodi");
 		int id = room->askForAG(from, able, false, "yhpodi", "@yhpodi-discard");
 		room->clearAG(from);
 		room->throwCard(id, to, from);
@@ -4817,7 +4817,7 @@ public:
 		if (shows.isEmpty()) return false;
 
 		try {
-			room->fillAG(shows);
+			room->fillAG(shows, nullptr, QList<int>(), player, objectName());
 			QList<ServerPlayer *> players = room->getAllPlayers();
 			players.removeOne(player);
 			players.prepend(player);

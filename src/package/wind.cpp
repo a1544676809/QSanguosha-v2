@@ -922,6 +922,7 @@ bool GuhuoCard::guhuo(ServerPlayer *yuji) const
     Room *room = yuji->getRoom();
 
     room->setTag("GuhuoType", user_string);
+    room->showGuhuoBox("declare", yuji, user_string, -1);
 
     ServerPlayer *questioned = nullptr;
     foreach (ServerPlayer *player, room->getOtherPlayers(yuji)) {
@@ -952,6 +953,10 @@ bool GuhuoCard::guhuo(ServerPlayer *yuji) const
     room->addPlayerMark(yuji, "guhuoUsed-Clear");
 	foreach(ServerPlayer *player, room->getAlivePlayers())
 		room->setEmotion(player, ".");
+
+    room->showGuhuoBox("reveal", yuji, user_string, subcards.first());
+    room->getThread()->delay(2000);
+    room->showGuhuoBox("clear", yuji, QString(), -1);
 
     bool success = false;
     if (!questioned) {
@@ -1473,7 +1478,7 @@ public:
             QList<int> ids;
 			need = nosbuqu.length() - need;
             for (int i = 0; i < need; i++) {
-				room->fillAG(nosbuqu,zhoutai);
+				room->fillAG(nosbuqu,zhoutai,QList<int>(),zhoutai,"nosbuqu");
                 int card_id = room->askForAG(zhoutai, nosbuqu, false, "nosbuqu");
                 nosbuqu.removeOne(card_id);
                 room->clearAG(zhoutai);
@@ -1585,6 +1590,7 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
     QList<ServerPlayer *> questioned;
 
     room->setTag("NosGuhuoType", user_string);
+    room->showGuhuoBox("declare", yuji, user_string, -1);
 
     foreach (ServerPlayer *player, room->getOtherPlayers(yuji)) {
         QString choice = "question+noquestion";
@@ -1618,6 +1624,10 @@ bool NosGuhuoCard::nosguhuo(ServerPlayer *yuji) const
     room->sendLog(log);
 	foreach(ServerPlayer *player, room->getAlivePlayers())
 		room->setEmotion(player, ".");
+
+    room->showGuhuoBox("reveal", yuji, user_string, subcards.first());
+    room->getThread()->delay(2000);
+    room->showGuhuoBox("clear", yuji, QString(), -1);
 
     bool success = questioned.isEmpty();
     if (!success) {
@@ -2129,7 +2139,8 @@ public:
 
         QList<int> card_ids = room->getNCards(5);
         std::sort(card_ids.begin(), card_ids.end(), CompareBySuit);
-        room->fillAG(card_ids);
+        // 涉猎广播给全场,补发动者与名目供 AG 框显示标题。
+        room->fillAG(card_ids, nullptr, QList<int>(), shenlvmeng, objectName());
 
         QList<int> to_get, to_throw;
         while (!card_ids.isEmpty()) {

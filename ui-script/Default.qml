@@ -1,4 +1,4 @@
-﻿import QtQuick 2.4
+import QtQuick 2.4
 
 Item {
     id: root
@@ -25,69 +25,45 @@ Item {
 			root.closeEffect();
 		}
 	}
-	// 方式2：点击关闭（示例，可以启用）
-	/*
-	MouseArea {
-		anchors.fill: parent
-		onClicked: {
-			console.log("Default.qml 点击关闭");
-			root.closeEffect();
-		}
-	}
-	*/
-	// 方式3：动画完成后关闭（示例）
-	/*
-	SequentialAnimation {
-		id: effectAnimation
-		running: true
-
-		// 这里可以放各种动画
-		PauseAnimation { duration: 3000 }
-
-		onFinished: {
-			console.log("Default.qml 动画完成关闭");
-			root.closeEffect();
-		}
-	}
-	*/
+	// 技能名背后的深色横条
 	Rectangle {
 		id: mask
 		x: 0
 		width: parent.width
-		height: 180
-		y: parent.height * 0.5
+		height: parent.height * 0.22
+		y: parent.height * 0.42
 		color: "black"
 		opacity: 0
 		z: 0
 	}
-	Image {
-		id: heroPic
-        x: sceneWidth
-        y: sceneHeight/3
-        fillMode: Image.PreserveAspectFit
-        source: "../"+hero
-        opacity: 0.6
-		scale: 0.8
-		z: 1
-	}
-	Rectangle {
+	// 嵌进描金相框的立绘 —— 立绘填进相框镂空区,相框压在上层。
+	// 整体尺寸、内部立绘都按 parent(特效视口)比例算,任意分辨率下不再错位。
+	Item {
 		id: heroPicBg
-		color: "transparent"
-		x: parent.width * 0.27
-		y: parent.height * 0.24
+		// 相框整体高度取视口高度的 0.50,宽度按 broadcast.png 原始比例 485:454
+		height: parent.height * 0.50
+		width: height * 485 / 454
+		// 居中偏左、垂直略偏下:避开顶部一排武将头像,技能名留在右侧
+		x: parent.width * 0.32 - width / 2
+		y: parent.height * 0.52 - height / 2
 		opacity: 0
 		z: 2
+		// 立绘:嵌入 broadcast.png 的镂空区。下面四个比例由扫描 broadcast.png
+		// 像素得出(镂空区 x=120 y=75 251x293,相对 485x454 画布)。
 		Image {
-			y: heroPicBg.y / 3
-			fillMode: Image.PreserveAspectFit
-			source: "../"+hero
-			scale: 1.4
+			x: parent.width * 0.2474
+			y: parent.height * 0.1652
+			width: parent.width * 0.5175
+			height: parent.height * 0.6454
+			fillMode: Image.PreserveAspectCrop
+			clip: true
+			source: "../" + hero
 		}
+		// 描金相框压在立绘之上
 		Image {
-			x: heroPicBg.x * -0.23
-			fillMode: Image.PreserveAspectFit
+			anchors.fill: parent
+			fillMode: Image.Stretch
 			source: "../image/fullskin/generals/broadcast.png"
-			scale: 1.35
 		}
 	}
 	Text {
@@ -100,64 +76,26 @@ Item {
         }
 		styleColor: "black"  // 添加轮廓颜色
 		opacity: 0
-		x: parent.width * 0.45
-		y: parent.height * 0.54
+		x: parent.width * 0.52
+		y: parent.height * 0.45
 		z: 3
 	}
-/*
-	Text {
-		id: d_text
-		color: "white"
-		text: skill
-		font {
-			family: "隶书"
-			pixelSize: 900
-		}
-		style: Text.Outline
-		styleColor: "black"
-		opacity: 0
-		x: parent.width * 0.45
-		y: parent.height * 0.54 - 20
-		z: 3
-		// 直接在父Text内添加子文本
-		Text {
-			id: subText
-			color: "white"
-			text: heroName  // 或绑定新变量如subSkill
-			font {
-				family: "隶书"
-				pixelSize: 600  // 更小的字号
-			}
-			style: Text.Outline
-			styleColor: "black"
-			opacity: 0
-			anchors.top: parent.bottom  // 自动继承父级位置
-			anchors.topMargin: 20  // 间距控制
-		}
-	}
-*/
+	// 横条淡入
 	ParallelAnimation {
 		id: step1
 		running: false
-		PropertyAnimation {
-			target: heroPic
-			property: "x"
-			to: sceneWidth/4
-			duration: 800
-			easing.type: Easing.OutQuad
-			easing.amplitude: 3  // 改为标准属性名
-		}
 		PropertyAnimation {
 			target: mask
 			property: "opacity"
 			to: 0.6
 			duration: 600
 		}
-		onStopped:  step2.start()  // 改为标准信号名
+		onStopped: step2.start()
 	}
+	// 相框立绘 + 技能名淡入
 	SequentialAnimation {
 		id: step2
-		onStopped: root.closeEffect()  // 使用统一的关闭方法
+		onStopped: root.closeEffect()
 		ParallelAnimation {
 			PropertyAnimation {
 				target: heroPicBg
@@ -178,20 +116,7 @@ Item {
 				property: "font.pixelSize"
 				to: sceneWidth/14
 				duration: 800
-			}/*
-			PropertyAnimation {
-				target: subText
-				property: "opacity"
-				to: 1.0
-				duration: 800
 			}
-			PropertyAnimation {
-				target: subText
-				property: "font.pixelSize"
-				from: 200  // 可选缩放效果
-				to: 60
-				duration: 800
-			}*/
 		}
 		PauseAnimation { duration: 2500 }
 	}

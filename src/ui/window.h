@@ -17,11 +17,16 @@ public:
     void shift(int pos_x = 0, int pos_y = 0);
     void keepWhenDisappear();
     void setTitle(const QString &title);
+    // 重新设定窗口尺寸并重建九宫格背景,供内容自适应的窗口(如提示框)使用。
+    void resizeContent(const QSizeF &newSize);
 
     virtual QRectF boundingRect() const;
 
 protected:
     virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget);
+
+private:
+    void buildBackground();
 
 public slots:
     void appear();

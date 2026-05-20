@@ -227,7 +227,7 @@ void TenyearRendeCard::onEffect(CardEffectStruct &effect) const
 	if (old_value < 2 && new_value >= 2) {
 		QList<int> list = room->getAvailableCardList(effect.from, "basic", "tenyearrende");
 		if (list.isEmpty()) return;
-		room->fillAG(list, effect.from);
+		room->fillAG(list, effect.from, QList<int>(), effect.from, "tenyearrende");
 		int id = room->askForAG(effect.from, list, true, "tenyearrende", "@tenyearrende-basic");
 		room->clearAG(effect.from);
 		if (id < 0) return;
@@ -1467,7 +1467,7 @@ public:
 			log.type = "#TenyearjushouShow";
 			log.from = player;
 			room->sendLog(log);
-			room->showAllCards(player);
+			room->showAllCards(player, nullptr, objectName());
 			return false;
 		}
 
@@ -2879,7 +2879,7 @@ public:
 						}
 
 						if (!equips.isEmpty()) {
-							room->fillAG(equips, player);
+							room->fillAG(equips, player, QList<int>(), player, objectName());
 							int id = room->askForAG(player, equips, false, objectName());
 							room->clearAG(player);
 							room->throwCard(id, t, player);
@@ -4573,7 +4573,7 @@ TenyearHuaiyiCard::TenyearHuaiyiCard()
 void TenyearHuaiyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
 	if (source->isKongcheng()) return;
-	room->showAllCards(source);
+	room->showAllCards(source, nullptr, "tenyearhuaiyi");
 
 	QList<int> blacks;
 	QList<int> reds;
@@ -5330,7 +5330,7 @@ bool TenyearBingyiCard::targetFilter(const QList<const Player *> &targets, const
 
 void TenyearBingyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-	room->showAllCards(source);
+	room->showAllCards(source, nullptr, "tenyearbingyi");
 
 	bool same_number = true;
 	QList<const Card *>cards = source->getHandcards();
@@ -5463,7 +5463,7 @@ public:
 					room->broadcastSkillInvoke(objectName());
 					pattern = pattern + "!";
 
-					room->fillAG(trick_card, geter);  //偷懒用AG
+					room->fillAG(trick_card, geter, QList<int>(), geter, objectName());  //偷懒用AG
 					int id = room->askForAG(geter, trick_card, false, objectName());
 					zongxuan_card.removeOne(id);
 					room->clearAG(geter);
@@ -5830,7 +5830,7 @@ void TenyearJiaozhaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlay
 	if (ids.isEmpty()) return;
 	room->broadcastSkillInvoke(getSkillName(),1);
 
-	room->fillAG(ids, target);
+	room->fillAG(ids, target, QList<int>(), target, "tenyearjiaozhao");
 	int id = room->askForAG(target, ids, false, "tenyearjiaozhao");
 	room->clearAG(target);
 
@@ -7381,7 +7381,7 @@ public:
 				player->peiyin(this);
 	
 				if (!player->isKongcheng())
-					room->showAllCards(player);
+					room->showAllCards(player, nullptr, objectName());
 
 				const Card *card = nullptr;
 				DamageStruct damage = data.value<DamageStruct>();

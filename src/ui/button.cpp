@@ -2,13 +2,18 @@
 //#include "audio.h"
 #include "engine.h"
 #include "settings.h"
+#include "skin-bank.h"
 
 static QRectF ButtonRect(0, 0, 189, 46);
 
 Button::Button(const QString &label, qreal scale)
     : label(label), size(ButtonRect.size() * scale), mute(true), font(Config.SmallFont)
 {
-    title = QPixmap(size.toSize());
+    // 文字超采样:title 位图建为 s 倍分辨率并标 devicePixelRatio,
+    // 逻辑尺寸不变,场景被 fitInView 缩放后按钮文字依然清晰。
+    const int s = getUITextSupersample();
+    title = QPixmap(size.toSize() * s);
+    title.setDevicePixelRatio(s);
     outimg = QImage(size.toSize(), QImage::Format_ARGB32);
     init();
 }
@@ -16,7 +21,11 @@ Button::Button(const QString &label, qreal scale)
 Button::Button(const QString &label, const QSizeF &size)
     : label(label), size(size), mute(true), font(Config.SmallFont)
 {
-    title = QPixmap(size.toSize());
+    // 文字超采样:title 位图建为 s 倍分辨率并标 devicePixelRatio,
+    // 逻辑尺寸不变,场景被 fitInView 缩放后按钮文字依然清晰。
+    const int s = getUITextSupersample();
+    title = QPixmap(size.toSize() * s);
+    title.setDevicePixelRatio(s);
     outimg = QImage(size.toSize(), QImage::Format_ARGB32);
     init();
 }
@@ -37,6 +46,8 @@ void Button::init()
 
     title_item = new QGraphicsPixmapItem(this);
     title_item->setPixmap(title);
+    // 超采样文字位图须平滑缩放,否则 fitInView 时发糊/锯齿。
+    title_item->setTransformationMode(Qt::SmoothTransformation);
     title_item->show();
 
     de = new QGraphicsDropShadowEffect;

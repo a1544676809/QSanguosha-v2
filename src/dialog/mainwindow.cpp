@@ -32,7 +32,17 @@ public:
 	FitView(QGraphicsScene *scene) : QGraphicsView(scene)
 	{
 		setSceneRect(Config.Rect);
-		setRenderHints(QPainter::TextAntialiasing | QPainter::Antialiasing);
+		// SmoothPixmapTransform 不可少:本视图会用 fitInView 等比缩放整个场景
+		// (高分屏适配),少了它位图按最近邻采样放大,会糊成马赛克方块。
+		setRenderHints(QPainter::TextAntialiasing | QPainter::Antialiasing
+			| QPainter::SmoothPixmapTransform);
+		// QGraphicsView(QAbstractScrollArea)默认带一圈 StyledPanel 凹陷边框,
+		// 会在游戏画面四周留下一道 1~2px 没铺满的细缝,且占掉视口空间使
+		// fitInView 无法严丝合缝铺满窗口。去掉边框、关掉滚动条,视口即等于
+		// 整个窗口。
+		setFrameShape(QFrame::NoFrame);
+		setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 	}
 
 	// FPS 计数 hook:主视图每次重绘调一次 tick;开关关闭时仍 tick 但
@@ -69,6 +79,11 @@ public:
 			setSceneRect(start_scene->sceneRect());
 			if (newSceneRect != start_scene->sceneRect())
 				fitInView(start_scene->sceneRect(), Qt::KeepAspectRatio);
+			else
+				// 开始场景的场景矩形恒等于窗口大小,本应 1:1 显示。少了这个
+				// 分支,从对局返回主菜单时会残留对局场景 fitInView 留下的放大
+				// 变换,导致主菜单被放大、内容显示不全。
+				resetTransform();
 		}
 		if (main_window)
 			main_window->setBackgroundBrush(true);
@@ -205,6 +220,13 @@ void MainWindow::gotoScene(QGraphicsScene *scene)
 	QResizeEvent e(QSize(view->size().width(), view->size().height()), view->size());
 	view->resizeEvent(&e);
 	changeBackground();
+}
+
+void MainWindow::refitScene()
+{
+	if (!view) return;
+	QResizeEvent e(view->size(), view->size());
+	view->resizeEvent(&e);
 }
 
 void MainWindow::on_actionExit_triggered()
@@ -566,11 +588,29 @@ void MainWindow::on_actionAbout_triggered()
 void MainWindow::setBackgroundBrush(bool centerAsOrigin)
 {
 	if (scene) {
+		QString bgFile = Config.BackgroundImage;
+#ifndef ANDROID
+		// PC / Linux / Mac:同目录存在 <名>@2x.<扩展> 高清背景时优先加载它。
+		// 下方缩放比直接由位图实际尺寸算出,2x 图天然铺满同一窗口、只是更清晰。
+		// Android 屏幕小、显存吃紧,不走高清,沿用原图。
+		const int dot = bgFile.lastIndexOf('.');
+		if (dot > 0) {
+			const QString hd = bgFile.left(dot) + "@2x" + bgFile.mid(dot);
+			if (QFile::exists(hd))
+				bgFile = hd;
+		}
+#endif
+		QPixmap pixmap(bgFile);
+		if (pixmap.isNull()) return;
+		// 背景图等比缩放铺满窗口(不再按窗口宽高比独立拉伸而变形):取
+		// 宽高两个方向所需缩放比的较大者,多出的部分居中,被窗口裁掉。
+		qreal pw = pixmap.width(), ph = pixmap.height();
+		qreal s = qMax((qreal)width()/pw, (qreal)height()/ph);
 		QTransform transform;
 		if (centerAsOrigin)
 			transform.translate(-(qreal)width()/2, -(qreal)height()/2);
-		QPixmap pixmap(Config.BackgroundImage);
-		transform.scale((qreal)width()/qreal(pixmap.width()), (qreal)height()/qreal(pixmap.height()));
+		transform.translate(((qreal)width()-pw*s)/2, ((qreal)height()-ph*s)/2);
+		transform.scale(s, s);
 		QBrush brush(pixmap);
 		brush.setTransform(transform);
 		scene->setBackgroundBrush(brush);

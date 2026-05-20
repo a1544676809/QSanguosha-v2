@@ -1122,7 +1122,7 @@ public:
 					}
 				}
 				if(ids.isEmpty()) return false;
-				room->fillAG(ids,player);
+				room->fillAG(ids,player,QList<int>(),player,objectName());
 				int id = room->askForAG(player,ids,ids.length()<2,objectName(),"faqi0");
 				room->clearAG(player);
 				if(id<0) return false;
@@ -1173,7 +1173,7 @@ public:
 				}
 			}
 			if(ids.isEmpty()) return false;
-			room->fillAG(ids,player);
+			room->fillAG(ids,player,QList<int>(),player,objectName());
 			int id = room->askForAG(player,ids,ids.length()<2,objectName(),"faqi0");
 			room->clearAG(player);
 			if(id<0) return false;
@@ -1439,7 +1439,7 @@ void LisaoCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &tar
 		}
 	}
 	foreach (ServerPlayer *p, tps) {
-		room->showAllCards(p);
+		room->showAllCards(p, nullptr, "lisao");
 	}
 	foreach (ServerPlayer *p, targets) {
 		if(tps.contains(p)) continue;
@@ -2115,7 +2115,7 @@ public:
 					if(c->isDamageCard()&&!room->getCardOwner(id)&&player->canUse(c,tp)) ids << id;
 				}
 				if(ids.length()>0){
-					room->fillAG(ids,player);
+					room->fillAG(ids,player,QList<int>(),player,objectName());
 					if(player->askForSkillInvoke(objectName()+"$-1",tp)){
 						int id = room->askForAG(player,ids,false,objectName());
 						room->clearAG(player);
@@ -2225,7 +2225,7 @@ public:
 				}
 			}
 			if(ids.length()>0&&player->askForSkillInvoke(objectName()+"$-1","huiwan0:"+QString::number(draw.num))){
-				room->fillAG(ids,player);
+				room->fillAG(ids,player,QList<int>(),player,objectName());
 				Card*dc = new DummyCard();
 				int n = draw.num;
 				for (int i = 0; i < n; i++) {
@@ -2665,7 +2665,7 @@ public:
 				ids << room->getNCards(n);
 				room->setPlayerMark(player,"&ddzchengxiang",0);
 				QList<int> to_get, to_throw;
-				room->fillAG(ids);
+				room->fillAG(ids, nullptr, QList<int>(), player, objectName());
 				while (!ids.isEmpty()) {
 					n = 0;
 					foreach(int id, to_get)

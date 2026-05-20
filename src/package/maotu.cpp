@@ -767,7 +767,7 @@ public:
         log.arg = "2";
         room->sendLog(log, room->getOtherPlayers(player, true));
 
-        room->fillAG(two, player);
+        room->fillAG(two, player, QList<int>(), player, objectName());
         int id = room->askForAG(player, two, true, objectName(), red ? "@mtguanda-get" : "@mtguanda-see");
         room->clearAG(player);
 
@@ -984,7 +984,7 @@ void MTRenyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
     QList<int> subcards = this->subcards;
 
     try {
-        room->fillAG(subcards);
+        room->fillAG(subcards, nullptr, QList<int>(), source, "mtrenyi");
         foreach (ServerPlayer *p, targets) {
             if (subcards.isEmpty()) break;
             if (p->isDead()) continue;
@@ -1006,7 +1006,7 @@ void MTRenyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &t
     QList<int> list = room->getAvailableCardList(source, "basic", "mtrenyi");
     if (list.isEmpty()) return;
 
-    room->fillAG(list, source);
+    room->fillAG(list, source, QList<int>(), source, "mtrenyi");
     int id = room->askForAG(source, list, true, "mtrenyi", "@mtrenyi-use");
     room->clearAG(source);
     if (id < 0) return;
@@ -2432,7 +2432,7 @@ public:
                 if (choice.startsWith("get")) {
                     QList<int> ye = p->getPile("yhjyye");
                     if (!ye.isEmpty()) {
-                        room->fillAG(ye, from);
+                        room->fillAG(ye, from, QList<int>(), from, objectName());
                         int id = room->askForAG(from, ye, false, objectName(), "@mtwenqi-get");
                         room->clearAG(from);
 
@@ -3767,7 +3767,7 @@ public:
 
         QList<int> list = room->getAvailableCardList(player, "basic", objectName());
         if (list.isEmpty()) return false;
-        room->fillAG(list, player);
+        room->fillAG(list, player, QList<int>(), player, objectName());
         int id = room->askForAG(player, list, true, objectName(), "@mtwanghe-basic");
         room->clearAG(player);
         if (id < 0) return false;
@@ -3863,7 +3863,7 @@ public:
             dummy->deleteLater();
             for (int i = 0; i < num; i++) {
                 if (used_ids.isEmpty() || player->isDead()) break;
-                room->fillAG(used_ids, player);
+                room->fillAG(used_ids, player, QList<int>(), player, objectName());
                 int id = room->askForAG(player, used_ids, false, objectName(), "@mtchunzu");
                 room->clearAG(player);
                 used_ids.removeAll(id);

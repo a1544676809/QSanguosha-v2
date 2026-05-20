@@ -746,7 +746,7 @@ bool BingyiCard::targetFilter(const QList<const Player *> &targets, const Player
 
 void BingyiCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const
 {
-    room->showAllCards(source);
+    room->showAllCards(source, nullptr, "bingyi");
     foreach(ServerPlayer *p, targets)
         room->drawCards(p, 1, "bingyi");
 }
