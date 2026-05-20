@@ -60,6 +60,10 @@ static const char *kReadme =
     "  *.dmp        崩溃现场快照(minidump),崩溃排查的核心\r\n"
     "  *.txt        崩溃摘要,纯文本可直接读 —— 游戏版本、build id、出事阶段等\r\n"
     "  record.txt   出事对局的录像(可能没有)\r\n"
+    "  config.ini   玩家本机配置(可能没有)\r\n"
+    "  server.log   本次 server 启动以来的运行日志(可能没有),含房间生命周期\r\n"
+    "               事件、阵亡、对局结束以及所有 qWarning/qCritical。崩溃前\r\n"
+    "               最后几行通常就是直接线索。\r\n"
     "\r\n"
     "== 关于符号文件 debug.zip ==\r\n"
     "要把 dmp 里的崩溃地址翻译成源代码的函数名和行号,需要与该版本\r\n"
@@ -79,6 +83,34 @@ static const char *kReadme =
     "符号文件与某一次构建严格一一对应,一旦丢失,只能重新构建出同 build id\r\n"
     "的版本,或向持有它的人索取。排查这个版本的所有崩溃都依赖它,务必留存。\r\n";
 
+// 读 .txt 摘要前若干行,看「崩溃类型:」是否含「卡死」。是 → 玩家手动上报
+// 卡死,弹窗文案改成「无响应诊断」一类;否 → 按崩溃处理。读不到文件、
+// 找不到该行一律按崩溃处理(保守默认)。
+static bool isHangReport(const wchar_t *txtPath)
+{
+    HANDLE h = CreateFileW(txtPath, GENERIC_READ, FILE_SHARE_READ, nullptr,
+                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return false;
+
+    char buf[2048] = {0};
+    DWORD read = 0;
+    ReadFile(h, buf, sizeof(buf) - 1, &read, nullptr);
+    CloseHandle(h);
+    buf[read] = 0;
+
+    // 摘要 UTF-8,「崩溃类型」/「卡死」走原始字节序,strstr 直接匹配。
+    // "崩溃类型:" = E5 B4 A9 E6 BA 83 E7 B1 BB E5 9E 8B 3A
+    char *line = strstr(buf, "\xE5\xB4\xA9\xE6\xBA\x83\xE7\xB1\xBB\xE5\x9E\x8B:");
+    if (!line) return false;
+    // 只在该行内搜「卡死」(E5 8D A1 E6 AD BB):把行尾 \n 暂时截断成 \0
+    char *eol = strchr(line, '\n');
+    char saved = 0;
+    if (eol) { saved = *eol; *eol = 0; }
+    bool hang = strstr(line, "\xE5\x8D\xA1\xE6\xAD\xBB") != nullptr;
+    if (eol) *eol = saved;
+    return hang;
+}
+
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
 {
     int argc = 0;
@@ -92,6 +124,11 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
     const wchar_t *recordPath = argv[3]; // 可能为空串
     // argv[4](若有)为 build id —— 已写进摘要 txt,崩溃报告只打包必要文件、
     // 不再单独搬运符号,故此处不用。
+    const wchar_t *configPath = (argc > 5) ? argv[5] : L""; // config.ini 副本路径,可能为空 / 不存在
+    const wchar_t *serverLogPath = (argc > 6) ? argv[6] : L""; // server.log 副本路径,可能为空 / 不存在
+
+    // 先判崩溃 vs 卡死 —— 后面会 DeleteFileW(txtPath),必须在删之前读。
+    bool hang = isHangReport(txtPath);
 
     // ZIP 路径:与 dmp 同目录,crash-<...>.zip(取 dmp 文件名去扩展名)
     wchar_t zipPath[MAX_PATH];
@@ -110,8 +147,12 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
         addFile(&zip, txtPath, baseName(txtPath), MZ_BEST_COMPRESSION);
         if (recordPath[0])
             addFile(&zip, recordPath, L"record.txt", MZ_BEST_COMPRESSION);
+        if (configPath[0])
+            addFile(&zip, configPath, L"config.ini", MZ_BEST_COMPRESSION);
+        if (serverLogPath[0])
+            addFile(&zip, serverLogPath, L"server.log", MZ_BEST_COMPRESSION);
 
-        // 崩溃报告只打包必要文件:dmp + 摘要 txt(+ 录像)。符号不进崩溃包 ——
+        // 崩溃报告只打包必要文件:dmp + 摘要 txt(+ 录像 + config)。符号不进崩溃包 ——
         // 它随游戏发行包放在玩家 dmp\ 目录,这里只附一份 readme 说明取用方式。
         mz_zip_writer_add_mem(&zip, "crash-report-readme.txt",
                               kReadme, lstrlenA(kReadme), MZ_BEST_COMPRESSION);
@@ -133,13 +174,18 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
     DeleteFileW(dmpPath);
     DeleteFileW(txtPath);
     if (recordPath[0]) DeleteFileW(recordPath);
+    if (configPath[0]) DeleteFileW(configPath);
+    if (serverLogPath[0]) DeleteFileW(serverLogPath);
 
     // TaskDialog 告知用户
     wchar_t content[1024];
     wsprintfW(content,
-        L"已生成崩溃报告:\n%s\n\n"
-        L"如果方便,请把这个文件发到\nQQ 群 817559487,\n"
-        L"帮助群里的大佬们定位并修复问题。",
+        hang ? L"已生成无响应诊断包:\n%s\n\n"
+               L"如果方便,请把这个文件发到\nQQ 群 817559487,\n"
+               L"帮助群里的大佬们排查这次卡死。"
+             : L"已生成崩溃报告:\n%s\n\n"
+               L"如果方便,请把这个文件发到\nQQ 群 817559487,\n"
+               L"帮助群里的大佬们定位并修复问题。",
         baseName(zipPath));
 
     TASKDIALOG_BUTTON buttons[1];
@@ -151,9 +197,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
     cfg.cbSize = sizeof(cfg);
     cfg.dwFlags = TDF_USE_COMMAND_LINKS;
     cfg.dwCommonButtons = TDCBF_CLOSE_BUTTON;
-    cfg.pszWindowTitle = L"QSanguosha 崩溃报告";
-    cfg.pszMainIcon = TD_WARNING_ICON;
-    cfg.pszMainInstruction = L"游戏意外崩溃了,非常抱歉。";
+    cfg.pszWindowTitle = hang ? L"QSanguosha 无响应诊断" : L"QSanguosha 崩溃报告";
+    cfg.pszMainIcon = hang ? TD_INFORMATION_ICON : TD_WARNING_ICON;   // 卡死不是错误,降到 info icon
+    cfg.pszMainInstruction = hang ? L"游戏卡住了,诊断信息已生成。" : L"游戏意外崩溃了,非常抱歉。";
     cfg.pszContent = content;
     cfg.pButtons = buttons;
     cfg.cButtons = 1;

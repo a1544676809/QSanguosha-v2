@@ -3603,6 +3603,13 @@
     </message>
 </context>
 <context>
+    <name>PlayerCardContainer</name>
+    <message>
+        <source>Handcards: %1 / Max: %2</source>
+        <translation>手牌数:%1 / 上限:%2</translation>
+    </message>
+</context>
+<context>
     <name>RoomScene</name>
     <message>
         <location filename="../src/ui/roomscene.cpp" line="249"/>

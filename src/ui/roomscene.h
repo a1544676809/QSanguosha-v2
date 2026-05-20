@@ -257,6 +257,8 @@ protected:
     virtual void keyReleaseEvent(QKeyEvent *event);
     //this method causes crashes
     virtual void contextMenuEvent(QGraphicsSceneContextMenuEvent *event);
+    //悬停提示:重写以延长武将/技能 tooltip 显示时长(实现处有详细注释)
+    virtual void helpEvent(QGraphicsSceneHelpEvent *event);
     QMutex m_roomMutex;
     QMutex m_zValueMutex;
 

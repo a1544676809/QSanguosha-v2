@@ -8,6 +8,7 @@
 #include "settings.h"
 #include "standard.h"
 #include "exppattern.h"
+#include "crashhandler.h"
 
 #ifdef QSAN_UI_LIBRARY_AVAILABLE
 #pragma message WARN("UI elements detected in server side!!!")
@@ -534,6 +535,9 @@ void RoomThread::run()
 	qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
 	Sanguosha->registerRoom(room);
 
+	// 登记本线程的 Lua 状态机:崩在对局逻辑线程时,崩溃报告顺带走出 Lua 调用栈
+	CrashHandler::setLuaState(room->getLuaState());
+
 	foreach(const TriggerSkill*triggerSkill, Sanguosha->getGlobalTriggerSkills())
 		addTriggerSkill(triggerSkill);
 
@@ -682,13 +686,23 @@ bool RoomThread::trigger(TriggerEvent triggerEvent, Room*room, ServerPlayer*targ
 		}
 		std::stable_sort(skill_table[triggerEvent].begin(), skill_table[triggerEvent].end(), CompareByPriority);
 	}
-		/*foreach(ServerPlayer*p, room->getAlivePlayers()){
-			p->setProperty("handMax",p->getMaxCards());
-			foreach (ServerPlayer*q, room->getPlayers()){
-				if (q->isOffline()) continue;
-				room->notifyProperty(q,p,"handMax");
+		// 把各玩家手牌上限算好推给客户端,缓存为 handMax 属性供 UI 显示。
+		// getMaxCards() 会跑 Lua,只能在 RoomThread 上算 —— 客户端绝不能直接调,
+		// 否则 UI 线程与本线程并发踩同一个 lua_State,虚拟机必崩。
+		// 限定「开局 / 阶段切换 / 体力变化」三类事件,且只在数值真变了才下发,
+		// 避免旧实现那样每个触发事件都全员重算重推、拖垮性能。
+		if (triggerEvent == GameStart || triggerEvent == EventPhaseChanging
+			|| triggerEvent == HpChanged) {
+			foreach (ServerPlayer *p, room->getAlivePlayers()) {
+				int handMax = p->getMaxCards();
+				if (p->property("handMax").toInt() == handMax) continue;
+				p->setProperty("handMax", handMax);
+				foreach (ServerPlayer *q, room->getPlayers()) {
+					if (q->isOffline()) continue;
+					room->notifyProperty(q, p, "handMax");
+				}
 			}
-		}*/
+		}
 	try {
 		QList<TriggerSkill*>triggered;
 		for (int i = 0; i < skill_table[triggerEvent].length(); i++) {

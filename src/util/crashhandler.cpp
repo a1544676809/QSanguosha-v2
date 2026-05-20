@@ -1,4 +1,5 @@
 #include "crashhandler.h"
+#include "serverlog.h"
 
 #if defined(QSG_CRASH_HANDLER) && defined(Q_OS_WIN)
 
@@ -23,6 +24,11 @@
 #include <cstdarg>
 #include <exception>
 #include <new>
+
+// Lua C API:崩溃时只读地走出 Lua 调用栈(.lua 文件名 + 行号)。
+// QSanguosha 始终带 Lua 构建(QSanguosha.pro 里 CONFIG+=lua 默认开),
+// src/lua 在 INCLUDEPATH 上,故可直接 include。
+#include "lua.hpp"
 
 #ifndef RRF_RT_REG_SZ
 #define RRF_RT_REG_SZ 0x00000002
@@ -67,6 +73,23 @@ char g_version[64] = "unknown";
 // 一行乱码,不影响 minidump。
 char g_windowState[256] = {0};
 int  g_gamePhase = 0; // 见 CrashHandler::GamePhase
+
+// Qt 侧暂存的游戏配置摘要(UTF-8)。16 KB 够装 100+ 个包名的中文翻译。
+// UI 线程写、崩溃读,无锁:撕裂至多得到旧值,与同组诊断信息一致。
+char g_gameConfig[16384] = {0};
+
+// 本局信息:开局时刻(tick)、总人数、已进行轮数。
+// 开局由 setGamePhase / setGameStats 登记,切回大厅时清零。
+// 写线程(对局逻辑线程 / UI 线程)与崩溃读线程无锁,撕裂至多得到一个旧值,可接受。
+ULONGLONG g_gameStartTick = 0;
+int g_playerCount = 0;
+int g_gameRound   = 0;
+
+// 对局逻辑线程的 Lua 状态机及其线程 ID,由 setLuaState 在 RoomThread::run() 登记。
+// 仅当崩溃线程 == g_luaThreadId 时才回查 Lua 调用栈 —— 那个线程已冻结、无并发,
+// 只读遍历 Lua 调用信息才安全;崩在别的线程时该状态机可能正被这个线程改写。
+void *g_luaState    = nullptr;
+DWORD g_luaThreadId = 0;
 
 void appendEnv(const char *fmt, ...)
 {
@@ -124,7 +147,8 @@ void collectEnvInfo()
 
     // OS 版本:RtlGetVersion 不会像 GetVersionEx 那样在 Win8.1+ 撒谎
     typedef LONG (WINAPI *RtlGetVersionPtr)(PRTL_OSVERSIONINFOW);
-    RTL_OSVERSIONINFOW osv = { sizeof(osv) };
+    RTL_OSVERSIONINFOW osv = {};
+    osv.dwOSVersionInfoSize = sizeof(osv);
     HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
     if (ntdll) {
         RtlGetVersionPtr fn = (RtlGetVersionPtr)GetProcAddress(ntdll, "RtlGetVersion");
@@ -147,7 +171,8 @@ void collectEnvInfo()
     appendEnv("CPU 架构: %s,逻辑核心: %d\r\n",
               arch, (int)si.dwNumberOfProcessors);
 
-    MEMORYSTATUSEX mem = { sizeof(mem) };
+    MEMORYSTATUSEX mem = {};
+    mem.dwLength = sizeof(mem);
     if (GlobalMemoryStatusEx(&mem))
         appendEnv("物理内存: %d MB(可用 %d MB)\r\n",
                   (int)(mem.ullTotalPhys / (1024 * 1024)),
@@ -343,6 +368,19 @@ void writeSummary(const wchar_t *prefix, const char *reason,
         WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
     }
 
+    // 本局信息(开局时刻/人数/轮数,见 setGamePhase / setGameStats)。
+    // g_gameStartTick 非 0 即说明崩溃时正在对局/回放中。
+    if (g_gameStartTick != 0) {
+        unsigned gameSec = (unsigned)((tickCount64() - g_gameStartTick) / 1000);
+        if (g_playerCount > 0)
+            wsprintfA(buf, "本局时长: %u 秒\r\n本局人数: %d 人\r\n"
+                           "已进行轮数: 第 %d 轮\r\n",
+                      gameSec, g_playerCount, g_gameRound);
+        else // 回放等场景拿不到人数/轮数,只给时长
+            wsprintfA(buf, "本局时长: %u 秒\r\n", gameSec);
+        WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
+    }
+
     if (pointers && pointers->ExceptionRecord) {
         void *addr = pointers->ExceptionRecord->ExceptionAddress;
         wsprintfA(buf, "异常码: 0x%08X\r\n崩溃地址: 0x%p\r\n",
@@ -375,27 +413,68 @@ void writeSummary(const wchar_t *prefix, const char *reason,
             WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
         }
     } else {
-        const char *na = "异常码: (无,abort/terminate 类崩溃)\r\n";
-        WriteFile(h, na, lstrlenA(na), &written, nullptr);
+        // 没有异常上下文 —— abort/terminate/SIGABRT 类,或玩家手动上报卡死。
+        // 把 reason 带上,既准确又免去再加分支。
+        char nabuf[256];
+        wsprintfA(nabuf, "异常: 无(%s)\r\n", reason);
+        WriteFile(h, nabuf, lstrlenA(nabuf), &written, nullptr);
     }
 
     WriteFile(h, "\r\n", 2, &written, nullptr);
     WriteFile(h, g_envInfo, lstrlenA(g_envInfo), &written, nullptr);
+
+    // 游戏配置摘要(Qt 侧由 stashGameConfigForCrash 预暂存,见 settings.cpp)。
+    // 不为空才写出标题,极早期崩溃 / 未初始化时段静默跳过、避免出现空标题。
+    if (g_gameConfig[0]) {
+        const char *hdr = "\r\n==== 游戏配置 ====\r\n";
+        WriteFile(h, hdr, lstrlenA(hdr), &written, nullptr);
+        WriteFile(h, g_gameConfig, lstrlenA(g_gameConfig), &written, nullptr);
+        WriteFile(h, "\r\n", 2, &written, nullptr);
+    }
     CloseHandle(h);
 }
 
-// 启动 crashreporter.exe,传 dump/txt/录像路径与 buildid。
+// 把当前工作目录的 config.ini 复制到 dmp\<prefix>-config.ini,供 crashreporter
+// 一并打进 zip。失败静默(老用户首次启动 config.ini 可能尚未生成;占用、
+// 权限失败也不影响主流程)。crashhandler 始终在工作目录 = 部署目录运行
+// (见 build.ps1 的 Push-Location),config.ini 即 Settings 实际读写的那份。
+void copyConfigIni(const wchar_t *prefix)
+{
+    wchar_t dst[MAX_PATH];
+    wsprintfW(dst, L"%s-config.ini", prefix);
+    CopyFileW(L"config.ini", dst, FALSE);
+}
+
+// 把当前 server.log 复制一份到 dmp 同目录,文件名前缀 + "-server.log"。
+// ServerLog::currentLogPath() 未启用 / 文件不存在时静默跳过(不影响主流程)。
+// 注意:本函数在崩溃上下文里被调用,只用 Win32 API,避免触碰 Qt 字符串再
+// 度崩溃 —— 但 currentLogPath() 返回 QString 是无奈的 Qt 接口,这里只
+// 拿到字符串就立刻转 utf16 给 Win32,不再做别的 Qt 操作。
+void copyServerLog(const wchar_t *prefix)
+{
+    QString src = ServerLog::currentLogPath();
+    if (src.isEmpty())
+        return;
+    wchar_t dst[MAX_PATH];
+    wsprintfW(dst, L"%s-server.log", prefix);
+    CopyFileW(reinterpret_cast<const wchar_t *>(src.utf16()), dst, FALSE);
+}
+
+// 启动 crashreporter.exe,传 dump/txt/录像路径与 buildid + config.ini + server.log 副本。
 void launchReporter(const wchar_t *prefix)
 {
-    wchar_t dmp[MAX_PATH], txt[MAX_PATH];
+    wchar_t dmp[MAX_PATH], txt[MAX_PATH], cfg[MAX_PATH], log[MAX_PATH];
     wsprintfW(dmp, L"%s.dmp", prefix);
     wsprintfW(txt, L"%s.txt", prefix);
+    wsprintfW(cfg, L"%s-config.ini", prefix);
+    wsprintfW(log, L"%s-server.log", prefix);
 
-    // 命令行:crashreporter.exe "<dmp>" "<txt>" "<record>" "<buildid>"
-    wchar_t cmd[2048];
+    // 命令行:crashreporter.exe "<dmp>" "<txt>" "<record>" "<buildid>" "<config.ini>" "<server.log>"
+    // 末尾两参对应副本文件,reporter 不存在则跳过(copy 失败也无副作用)。
+    wchar_t cmd[3200];
     wsprintfW(cmd,
-        L"crashreporter.exe \"%s\" \"%s\" \"%s\" \"%S\"",
-        dmp, txt, g_liveRecord, QSG_BUILD_ID);
+        L"crashreporter.exe \"%s\" \"%s\" \"%s\" \"%S\" \"%s\" \"%s\"",
+        dmp, txt, g_liveRecord, QSG_BUILD_ID, cfg, log);
 
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
@@ -408,6 +487,66 @@ void launchReporter(const wchar_t *prefix)
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
     }
+}
+
+// 把崩溃线程当前的 Lua 调用栈(.lua 文件名 + 行号)写进已打开的摘要文件 h。
+// 为什么需要它:minidump / 原生栈回溯只能看到 C 调用栈,而所有 Lua 函数都由
+// 解释器 luaV_execute 这一个 C 函数解释执行 —— "执行到哪个 .lua 第几行"存在
+// Lua 自己的调用信息链(lua_State 的 CallInfo)里,不在 C 栈上。这里调 Lua
+// 调试接口把它读出来。lua_getstack / lua_getinfo 只读遍历,不分配、不执行 Lua。
+void writeLuaStack(HANDLE h)
+{
+    lua_State *L = (lua_State *)g_luaState;
+    char buf[600];
+    DWORD written = 0;
+
+    const char *hdr =
+        "\r\n==== Lua 调用栈(崩溃线程)====\r\n"
+        "(原生栈只到 Lua 解释器为止;以下行号系崩溃时回查 Lua 调试信息得到)\r\n";
+    WriteFile(h, hdr, lstrlenA(hdr), &written, nullptr);
+
+    lua_Debug ar;
+    int shown = 0;
+    for (int level = 0; level < 100 && lua_getstack(L, level, &ar); ++level) {
+        if (!lua_getinfo(L, "Sln", &ar))
+            break;
+        // 函数名:Lua 仅在"能从调用处推断名字"时给得出 —— 经 pcall / C API
+        // 调用的函数没有名字,此时退而给出函数定义所在行,照样能定位。
+        if (ar.currentline >= 0) { // Lua 帧:有源文件与行号
+            if (ar.name && ar.name[0])
+                wsprintfA(buf, "  #%d  %s:%d  函数 %s\r\n",
+                          level, ar.short_src, ar.currentline, ar.name);
+            else
+                wsprintfA(buf, "  #%d  %s:%d  (函数定义于第 %d 行)\r\n",
+                          level, ar.short_src, ar.currentline, ar.linedefined);
+        } else {                   // C 帧(SWIG wrapper / Lua 库函数,原生栈里已有)
+            const char *name = (ar.name && ar.name[0]) ? ar.name : "?";
+            wsprintfA(buf, "  #%d  [C]  %s\r\n", level, name);
+        }
+        WriteFile(h, buf, lstrlenA(buf), &written, nullptr);
+        ++shown;
+    }
+    if (shown == 0) {
+        const char *none = "  (空 —— 崩溃时不在 Lua 执行中)\r\n";
+        WriteFile(h, none, lstrlenA(none), &written, nullptr);
+    }
+}
+
+// 把 Lua 调用栈追加到摘要 txt 末尾。仅在崩溃线程就是登记 Lua 状态机的那个
+// 线程时才做(见 g_luaState 注释)。
+void appendLuaStack(const wchar_t *prefix)
+{
+    if (!g_luaState || GetCurrentThreadId() != g_luaThreadId)
+        return;
+
+    wchar_t path[MAX_PATH];
+    wsprintfW(path, L"%s.txt", prefix);
+    HANDLE h = CreateFileW(path, FILE_APPEND_DATA, 0, nullptr,
+                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE)
+        return;
+    writeLuaStack(h);
+    CloseHandle(h);
 }
 
 // 所有捕获路径最终汇入这里。pointers 可能为 nullptr(abort/terminate 等路径)。
@@ -427,7 +566,14 @@ void handleCrash(const char *reason, EXCEPTION_POINTERS *pointers)
 
     writeMiniDump(prefix, pointers);
     writeSummary(prefix, reason, pointers);
+    copyConfigIni(prefix);
+    copyServerLog(prefix);
     launchReporter(prefix);
+
+    // Lua 调用栈最后追加 —— 回查 Lua 调试信息有极小的二次崩溃风险(崩溃可能
+    // 已损坏 Lua 内存)。MinGW GCC 无 __try/__except 可包,只能靠顺序兜底:
+    // 放在 minidump、摘要、reporter 都落地之后,万一这步再崩,前面成果不受影响。
+    appendLuaStack(prefix);
 }
 
 LONG WINAPI sehFilter(EXCEPTION_POINTERS *pointers)
@@ -486,6 +632,30 @@ void setLiveRecordPath(const wchar_t *path)
 void setGamePhase(GamePhase phase)
 {
     g_gamePhase = (int)phase;
+    if (phase == PhaseLobby) {
+        // 回大厅:本局信息作废,清零 —— 否则下次崩在大厅会带上一局的残留
+        g_gameStartTick = 0;
+        g_playerCount = 0;
+        g_gameRound = 0;
+    } else if (g_gameStartTick == 0) {
+        // 首次进入对局 / 回放,记下开局时刻,供崩溃时算本局时长
+        g_gameStartTick = tickCount64();
+    }
+}
+
+void setGameStats(int playerCount, int round)
+{
+    if (playerCount > 0)
+        g_playerCount = playerCount;
+    if (round >= 0)
+        g_gameRound = round;
+}
+
+void setLuaState(void *L)
+{
+    g_luaState = L;
+    if (L) // 登记时把当前线程记为"对局逻辑线程",崩在此线程才回查 Lua 栈
+        g_luaThreadId = GetCurrentThreadId();
 }
 
 void setWindowState(int x, int y, int w, int h, const wchar_t *screenName)
@@ -496,6 +666,47 @@ void setWindowState(int x, int y, int w, int h, const wchar_t *screenName)
                             nullptr, nullptr);
     wsprintfA(g_windowState, "%d x %d @ (%d,%d)%s%s",
               w, h, x, y, name8[0] ? "  屏幕: " : "", name8);
+}
+
+void setGameConfig(const char *utf8)
+{
+    if (utf8 && utf8[0])
+        lstrcpynA(g_gameConfig, utf8, sizeof(g_gameConfig));
+    else
+        g_gameConfig[0] = 0;
+}
+
+void reportHang()
+{
+    // 玩家手动上报路径,与 handleCrash 同构,但:
+    //   - 不锁全局 g_handling —— 后续真崩溃仍要能正常报告。用本地 once
+    //     标志只防本函数自己被快速点出重入,结束前清掉。
+    //   - 不退出进程 —— 卡死处理完毕,玩家自行关窗口。
+    //   - 没有异常上下文,writeMiniDump 已有 nullptr 合成逻辑。
+    // 设计稿:docs/specs/2026-05-20-hang-report-and-crash-config-design.md
+    static volatile LONG once = 0;
+    if (InterlockedExchange(&once, 1) != 0)
+        return;
+
+    if (!g_shuttingDown) {
+        CreateDirectoryW(L"dmp", nullptr);
+
+        wchar_t prefix[MAX_PATH];
+        buildPrefix(prefix, MAX_PATH);
+
+        writeMiniDump(prefix, nullptr);
+        writeSummary(prefix, "卡死(玩家手动上报)", nullptr);
+        copyConfigIni(prefix);
+        copyServerLog(prefix);
+        launchReporter(prefix);
+    }
+
+    InterlockedExchange(&once, 0);
+}
+
+const char *buildId()
+{
+    return QSG_BUILD_ID;
 }
 
 void selfTest(const char *type)
@@ -520,7 +731,12 @@ void setVersion(const char *) {}
 void beginShutdown() {}
 void setLiveRecordPath(const wchar_t *) {}
 void setGamePhase(GamePhase) {}
+void setGameStats(int, int) {}
+void setLuaState(void *) {}
 void setWindowState(int, int, int, int, const wchar_t *) {}
+void setGameConfig(const char *) {}
+void reportHang() {}
+const char *buildId() { return "unknown"; }
 void selfTest(const char *) {}
 }
 

@@ -1696,10 +1696,6 @@ YJCM2012Package::YJCM2012Package()
     wangyi->addSkill(new Zhenlie);
     wangyi->addSkill(new Miji);
 
-    General *second_wangyi = new General(this, "second_wangyi", "wei", 3, false);
-    second_wangyi->addSkill("zhenlie");
-    second_wangyi->addSkill(new SecondMiji);
-
     General *xunyou = new General(this, "xunyou", "wei", 3); // YJ 111
     xunyou->addSkill(new Qice);
     xunyou->addSkill(new Zhiyu);
@@ -1747,6 +1743,15 @@ NewYJCM2012Package::NewYJCM2012Package()
     related_skills.insertMulti("newzishou", "#newzishou");
 }
 ADD_PACKAGE(NewYJCM2012)
+
+SecondYJCM2012Package::SecondYJCM2012Package()
+    : Package("SecondYJCM2012")
+{
+    General *second_wangyi = new General(this, "second_wangyi", "wei", 3, false);
+    second_wangyi->addSkill("zhenlie");
+    second_wangyi->addSkill(new SecondMiji);
+}
+ADD_PACKAGE(SecondYJCM2012)
 
 void MigrateToOLStYJ2012(Package *pkg)
 {

@@ -8,6 +8,7 @@ namespace Ui {
 }
 
 class FitView;
+class FpsOverlay;
 class QGraphicsScene;
 class QSystemTrayIcon;
 class Server;
@@ -59,8 +60,10 @@ private:
     ConfigDialog *config_dialog;
     QSystemTrayIcon *systray;
     Server *server;
+    FpsOverlay *fps_overlay;
 
     void restoreFromConfig();
+    void toggleFpsOverlay(bool on);
 
 public slots:
     void startConnection();
@@ -80,6 +83,7 @@ private slots:
     void on_actionFullscreen_triggered();
     void on_actionReplay_triggered();
     void on_actionAbout_triggered();
+    void on_actionReport_Hang_triggered();
     void on_actionEnable_Hotkey_toggled(bool);
     void on_actionNever_nullify_my_trick_toggled(bool);
     void on_actionCard_Overview_triggered();

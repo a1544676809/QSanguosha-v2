@@ -29,6 +29,7 @@ private slots:
 
 signals:
     void bg_changed();
+    void fps_display_toggled(bool on);  // FPS 浮窗开关变化,由 MainWindow 接管 show/hide
 };
 
 #endif

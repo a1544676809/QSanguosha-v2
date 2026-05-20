@@ -19,6 +19,7 @@
 #include "wrapped-card.h"
 #include "roomthread.h"
 #include "clientstruct.h"
+#include "serverlog.h"
 
 #ifdef QSAN_UI_LIBRARY_AVAILABLE
 #pragma message WARN("UI elements detected in server side!!!")
@@ -46,10 +47,27 @@ Room::Room(QObject*parent, const QString&mode)
 	}
 
 	connect(this,SIGNAL(signalSetProperty(ServerPlayer*,const char*,QVariant)),this, SLOT(slotSetProperty(ServerPlayer*,const char*,QVariant)),Qt::QueuedConnection);
+
+	ServerLog::info(QString("room %1").arg(_m_Id),
+		QString("房间创建 (mode=%1, player_count=%2)").arg(mode).arg(player_count));
+}
+
+QString Room::logContext() const
+{
+	QString ctx = QString("room %1").arg(_m_Id);
+	if (m_recordStartedAt.isValid()) {
+		qint64 ms = m_recordStartedAt.elapsed();
+		ctx += QString(" +%1m%2.%3s")
+			.arg(ms / 60000)
+			.arg((ms / 1000) % 60, 2, 10, QLatin1Char('0'))
+			.arg((ms / 100) % 10);
+	}
+	return ctx;
 }
 
 Room::~Room()
 {
+	ServerLog::info(QString("room %1").arg(_m_Id), QStringLiteral("房间销毁"));
 	foreach(ServerPlayer*player, m_players)
 		delete player;
 	if (thread!=nullptr)
@@ -335,6 +353,29 @@ void Room::updateStateItem()
 
 void Room::killPlayer(ServerPlayer*victim, DamageStruct*reason, HpLostStruct*hplost)
 {
+	ServerLog::info(logContext(),
+		QString("阵亡: %1 (kingdom=%2, role=%3, general=%4%5)")
+			.arg(victim->objectName())
+			.arg(victim->getKingdom())
+			.arg(victim->getRole().isEmpty() ? QStringLiteral("<空>") : victim->getRole())
+			.arg(victim->getGeneralName())
+			.arg(victim->getGeneral2Name().isEmpty()
+				? QString()
+				: QString("/%1").arg(victim->getGeneral2Name())));
+
+	// 国战 sanity:对局中 victim role 为空时,客户端 RoleComboBox 会去拼
+	// "image/system/roles/-N.png" 这种非法路径触发 QPixmap 加载警告弹窗。
+	// 触发时把 victim 完整状态写入 server log,排查时根因当场锁定。
+	if (Config.EnableHegemony && victim->getRole().isEmpty()) {
+		ServerLog::warn(logContext(),
+			QString("[hegemony-sanity] victim %1 role 为空 —— 客户端 RoleComboBox 可能撞 -N.png 错框. "
+					"kingdom=%2, general=%3, general2=%4")
+				.arg(victim->objectName())
+				.arg(victim->getKingdom())
+				.arg(victim->getGeneralName())
+				.arg(victim->getGeneral2Name()));
+	}
+
 	victim->setAlive(false);
 
 	m_alivePlayers.removeOne(victim);
@@ -483,6 +524,9 @@ QStringList Room::aliveRoles(ServerPlayer*except) const
 
 void Room::gameOver(const QString&winner)
 {
+	ServerLog::info(logContext(), QString("对局结束: 胜方=%1").arg(winner));
+	ServerLog::noteGameEnded();
+
 	QVariant data = winner;
 	thread->trigger(GameOver, this, m_alivePlayers.first(), data);
 
@@ -3130,6 +3174,17 @@ void Room::run()
 	qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
 	AIHumanized = Config.value("AIHumanized", true).toBool();
 	Config.AIDelay = Config.OriginAIDelay;
+
+	// 房间逻辑线程启动 = 录像起点(客户端在收到 START_IN_X / 第一条广播后开始
+	// 录制,以本时刻为基准的偏移与录像内时间轴近似对齐,排查可用)。
+	m_recordStartedAt.start();
+	QStringList playerDescs;
+	foreach (ServerPlayer *p, m_players) {
+		playerDescs << QString("%1(%2)").arg(p->objectName()).arg(p->getGeneralName());
+	}
+	ServerLog::info(logContext(),
+		QString("开局: mode=%1, 玩家 %2 人: %3")
+			.arg(mode).arg(m_players.size()).arg(playerDescs.join(", ")));
 
 	foreach(ServerPlayer*player, m_players){
 		//Ensure that the game starts with all player's mutex locked

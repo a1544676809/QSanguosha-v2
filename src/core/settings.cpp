@@ -3,6 +3,7 @@
 //#include "card.h"
 #include "engine.h"
 #include "package.h"
+#include "crashhandler.h"
 
 Settings Config;
 
@@ -159,6 +160,7 @@ void Settings::init()
     MaxHpScheme = value("MaxHpScheme", 0).toInt();
     Scheme0Subtraction = value("Scheme0Subtraction", 3).toInt();
     PreventAwakenBelow3 = value("PreventAwakenBelow3", false).toBool();
+    HalfHpHandCompensation = value("HalfHpHandCompensation", true).toBool();
     Address = value("Address", "").toString();
     EnableAI = value("EnableAI", true).toBool();
     OriginAIDelay = value("OriginAIDelay", 1000).toInt();
@@ -209,6 +211,9 @@ void Settings::init()
     BackgroundImage = value("BackgroundImage", "image/system/backdrop/new-version.jpg").toString();
 
     BubbleChatBoxKeepTime = value("BubbleChatboxKeepTime", 2000).toInt();
+
+    LogFilesToKeep = value("LogFilesToKeep", 10).toInt();
+    EnableFPSDisplay = value("EnableFPSDisplay", false).toBool();
 
 
     //hulao_ban = GetConfigFromLuaState(lua, "hulao_ban").toStringList();
@@ -287,5 +292,123 @@ void Settings::init()
 		exp_skill_map.insert(basara_ban.first(), basara_ban.last().toInt());
     }
     BossExpSkills = exp_skill_map;
+
+    stashGameConfigForCrash();
+}
+
+QByteArray buildGameConfigSummary()
+{
+    auto onOff = [](bool b) { return b ? "开" : "关"; };
+
+    QStringList lines;
+
+    // 不在这里打「游戏模式」:Config.GameMode 是 Settings 启动时的默认值,
+    // 与玩家在 ServerDialog 实际开局选的模式可能不一致,反而误导。
+    // 真正的对局模式打在每个 Room 创建/开局日志的 mode= 段。
+
+    // 服务器基本信息
+    lines << QString("服务器: 名称='%1'  端口=%2  倒计时=%3 秒  无懈倒计时=%4 秒")
+        .arg(Config.ServerName)
+        .arg(Config.ServerPort)
+        .arg(Config.CountDownSeconds)
+        .arg(Config.NullificationCountDown);
+
+    // 核心玩法开关(国战/暗将/双将/同将一行)
+    lines << QString("玩法: 双将=%1  暗将=%2  国战=%3  同将=%4")
+        .arg(onOff(Config.Enable2ndGeneral),
+             onOff(Config.EnableBasara),
+             onOff(Config.EnableHegemony),
+             onOff(Config.EnableSame));
+
+    // 双将体力上限方案(仅双将/国战相关):紧跟在玩法一行,便于核对
+    if (Config.Enable2ndGeneral) {
+        QString schemeDesc;
+        switch (Config.MaxHpScheme) {
+        case 0: schemeDesc = QString("总和-%1 [0]").arg(Config.Scheme0Subtraction); break;
+        case 1: schemeDesc = "取较小 [1]"; break;
+        case 2: schemeDesc = "取较大 [2]"; break;
+        case 3:
+            schemeDesc = QString("平均向下取整 [3]  半血补偿=%1")
+                .arg(onOff(Config.HalfHpHandCompensation));
+            break;
+        default: schemeDesc = QString("未知 [%1]").arg(Config.MaxHpScheme);
+        }
+        lines << QString("双将体力上限: %1").arg(schemeDesc);
+    }
+
+    // 选将/座位/作弊一类
+    lines << QString("选将/作弊: 随机座位=%1  自由选将=%2  自分配身份=%3  作弊=%4")
+        .arg(onOff(Config.RandomSeat),
+             onOff(Config.FreeChoose),
+             onOff(Config.FreeAssignSelf),
+             onOff(Config.EnableCheat));
+
+    // 防作弊/对局规则
+    lines << QString("规则: 禁同 IP 多开=%1  禁聊天=%2  防觉醒<3=%3  阵亡前确认投降=%4  欢乐卡=%5")
+        .arg(onOff(Config.ForbidSIMC),
+             onOff(Config.DisableChat),
+             onOff(Config.PreventAwakenBelow3),
+             onOff(Config.SurrenderAtDeath),
+             onOff(Config.EnableLuckCard));
+
+    // 武将池开关
+    lines << QString("武将池: 加神将=%1  同名武将去重=%2")
+        .arg(onOff(Config.AddGodGeneral),
+             onOff(Config.GeneralVersionDedup));
+
+    // AI / Lua
+    lines << QString("AI: 启用=%1  禁 Lua=%2  出牌延迟=%3 ms  阵亡后延迟覆写=%4(%5 ms)")
+        .arg(onOff(Config.EnableAI),
+             onOff(Config.DisableLua),
+             QString::number(Config.OriginAIDelay),
+             onOff(Config.AlterAIDelayAD),
+             QString::number(Config.AIDelayAD));
+
+    // 操作时限
+    lines << QString("操作: 不限时=%1  超时=%2 秒")
+        .arg(onOff(Config.OperationNoLimit)).arg(Config.OperationTimeout);
+
+    // 启用扩展包 —— 中文翻译版。翻译缺失退回 objectName;若多个包翻译撞名
+    // (标准版 = StandardPackage 与 StandardCardPackage 都翻成「标准版」),
+    // 撞名的几条后面带上 objectName 区分,避免列表里看到两个一模一样的字。
+    QMap<QString, int> cnCount;     // 翻译 -> 出现次数
+    QList<QPair<QString, QString>> pairs;  // (objectName, 中文翻译或原名)
+    foreach (const QString &name, Config.EnabledPackages) {
+        QString cn = Sanguosha->translate(name);
+        if (cn.isEmpty() || cn == name)
+            cn = name;
+        pairs.append(qMakePair(name, cn));
+        ++cnCount[cn];
+    }
+    QStringList pkgs;
+    for (int i = 0; i < pairs.size(); ++i) {
+        const QString &name = pairs[i].first;
+        const QString &cn = pairs[i].second;
+        if (cn != name && cnCount.value(cn) > 1)
+            pkgs << QString("%1(%2)").arg(cn, name);
+        else
+            pkgs << cn;
+    }
+    lines << QString("启用扩展包(%1):").arg(pkgs.size());
+
+    // 软换行:大约 80 列一行,行首两空格缩进
+    QString cur = "  ";
+    foreach (const QString &p, pkgs) {
+        if (cur.length() > 2 && cur.length() + p.length() + 2 > 80) {
+            lines << cur;
+            cur = "  ";
+        }
+        if (cur.length() > 2) cur += ", ";
+        cur += p;
+    }
+    if (cur.length() > 2) lines << cur;
+
+    return lines.join("\r\n").toUtf8();
+}
+
+void stashGameConfigForCrash()
+{
+    QByteArray ba = buildGameConfigSummary();
+    CrashHandler::setGameConfig(ba.constData());
 }
 
