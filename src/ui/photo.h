@@ -95,6 +95,7 @@ protected:
     {
         return QSanRoomSkin::S_SKIN_KEY_PHOTO;
     }
+    virtual QPointF getHeroSkinContainerPosition() const;
     virtual void _adjustComponentZValues(bool killed = false);
     bool _addCardItems(QList<CardItem *> &card_items, const CardsMoveStruct &moveInfo);
 

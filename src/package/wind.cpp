@@ -2198,7 +2198,7 @@ void GongxinCard::onEffect(CardEffectStruct &effect) const
             room->throwCard(Sanguosha->getCard(card_id), reason, effect.to, effect.from);
         } else {
             effect.from->setFlags("Global_GongxinOperator");
-            CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), "", "gongxin", "");
+            CardMoveReason reason(CardMoveReason::S_REASON_PUT, effect.from->objectName(), effect.to->objectName(), "gongxin", "");
             room->moveCardTo(Sanguosha->getCard(card_id), effect.to, nullptr, Player::DrawPile, reason, true);
             effect.from->setFlags("-Global_GongxinOperator");
         }

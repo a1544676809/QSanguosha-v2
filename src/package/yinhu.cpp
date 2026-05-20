@@ -793,7 +793,7 @@ void YHBianzhanCard::onEffect(CardEffectStruct &effect) const
 	room->sendLog(log);
 
 	CardMoveReason reason(CardMoveReason::S_REASON_PUT, from->objectName(), "yhbianzhan", "");
-	room->moveCardTo(pindian->from_card, nullptr, Player::DrawPile, reason, true);
+	room->moveCardTo(pindian->from_card, nullptr, Player::DrawPile, reason, false);
 }
 
 class YHBianzhan : public ZeroCardViewAsSkill
@@ -909,7 +909,7 @@ YHHuntianCard::YHHuntianCard()
 void YHHuntianCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
 	CardMoveReason reason(CardMoveReason::S_REASON_PUT, source->objectName(), "yhhuntian", "");
-	room->moveCardTo(this, nullptr, Player::DrawPile, reason, false, true);
+	room->moveCardTo(this, nullptr, Player::DrawPile, reason, false);
 
 	if (source->isAlive() && source->askForSkillInvoke("yhhuntian", "yhhuntian", false)) {
 		QList<int> card_ids = room->showDrawPile(source, 4, "yhhuntian");

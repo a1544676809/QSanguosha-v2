@@ -3,7 +3,6 @@
 
 #include <QGraphicsObject>
 
-class SanShadowTextFont;
 class SkinItem;
 class QScrollBar;
 
@@ -42,7 +41,6 @@ private:
     void swapWithSkinItemUsed(int skinIndex);
 
     static QStringList getHeroSkinFiles(const QString &generalName);
-    static const SanShadowTextFont &getAvatarNameFont();
 
 private:
     const QString m_generalName;
@@ -51,8 +49,8 @@ private:
     QList<SkinItem *> m_skins;
     QMap<int, SkinItem *> m_skinIndexToItem;
 
-    //±¾Àà¶ÔZValueµÄ´¦Àí£¬ÊÇÎªÁË±£Ö¤´°¿ÚÔÚ±»Ñ¡ÖĞ»òÒÆ¶¯¹ı³ÌÖĞ£¬
-    //Ê¼ÖÕ±£³ÖÔÚ×îÉÏ²ã£¬²»±»ÆäËûQGraphicsItem¶ÔÏóÕÚÑÚ
+    //æœ¬ç±»å¯¹ZValueçš„å¤„ç†ï¼Œæ˜¯ä¸ºäº†ä¿è¯çª—å£åœ¨è¢«é€‰ä¸­æˆ–ç§»åŠ¨è¿‡ç¨‹ä¸­ï¼Œ
+    //å§‹ç»ˆä¿æŒåœ¨æœ€ä¸Šå±‚ï¼Œä¸è¢«å…¶ä»–QGraphicsItemå¯¹è±¡é®æ©
     qreal m_originalZValue;
 
     QScrollBar *m_vScrollBar;

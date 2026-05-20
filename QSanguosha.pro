@@ -136,6 +136,8 @@ SOURCES += \
 	src/ui/graphicspixmaphoveritem.cpp \
 	src/core/filehandler.cpp \
 	src/ui/EmbeddedQmlLoader.cpp \
+	src/ui/heroskincontainer.cpp \
+	src/ui/skinitem.cpp \
 	src/package/assassins.cpp \
 	src/package/bgm.cpp \
 	src/package/boss.cpp \
@@ -315,6 +317,8 @@ HEADERS += \
 	src/ui/graphicspixmaphoveritem.h \
 	src/core/filehandler.h \
 	src/ui/EmbeddedQmlLoader.h \
+	src/ui/heroskincontainer.h \
+	src/ui/skinitem.h \
 	src/package/thicket.h \
 	src/package/wind.h \
 	src/dialog/banipdialog.h \
@@ -634,16 +638,3 @@ android {# Android-specific optimizations and settings
 	DEPENDPATH += $$_PRO_FILE_PWD_/include/freetype
 }
 
-# Note: The following lines were corrupted in the original file
-# If heroskincontainer files exist, uncomment and fix the paths:
-# SOURCES += src/ui/heroskincontainer.cpp
-# HEADERS += src/ui/heroskincontainer.h
-
-DISTFILES += \
-    resource/android/AndroidManifest.xml \
-    resource/android/build.gradle \
-    resource/android/gradle/wrapper/gradle-wrapper.jar \
-    resource/android/gradle/wrapper/gradle-wrapper.properties \
-    resource/android/gradlew \
-    resource/android/gradlew.bat \
-    resource/android/res/values/libs.xml

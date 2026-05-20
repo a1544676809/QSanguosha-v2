@@ -36,6 +36,7 @@ class ClientLogBox;
 class ChatWidget;
 class QSanSelectableItem;
 class EffectAnimation;
+class HeroSkinContainer;
 
 #ifndef Q_OS_WINRT
 #include <QQmlEngine>
@@ -189,6 +190,7 @@ public:
     {
         guhuo_log = log;
     }
+    const QRectF &getTableRect() const { return m_tableRect; }
 
     bool m_skillButtonSank;
     ShefuAskState m_ShefuAskState;
@@ -230,6 +232,10 @@ public slots:
     void makeReviving();
     void doScript();
     void viewGenerals(const QString &reason, const QStringList &names);
+
+    // Hero skin container methods
+    void addHeroSkinContainer(ClientPlayer *player, HeroSkinContainer *heroSkinContainer);
+    HeroSkinContainer *findHeroSkinContainer(const QString &generalName) const;
 
     void handleGameEvent(const QVariant &arg);
 
@@ -335,6 +341,9 @@ private:
     //QMap<QString, QGraphicsProxyWidget *> _m_privatePiles;
     QGraphicsProxyWidget *ren_widget;
 
+    // Hero skin containers
+    QSet<HeroSkinContainer *> m_heroSkinContainers;
+
     // for 3v3 & 1v1 mode
     QSanSelectableItem *selector_box;
     QList<CardItem *> general_items, up_generals, down_generals;
@@ -417,6 +426,7 @@ private:
 
     bool _m_bgEnabled;
     QString _m_bgMusicPath;
+    QRectF m_tableRect;
 
     void recorderAutoSave();
 

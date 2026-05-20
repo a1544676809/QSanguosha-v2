@@ -5492,12 +5492,12 @@ public:
 					room->notifyMoveToPile(player, subcards, objectName(), false);
 
 					CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "tenyearzongxuan", "");
-					room->moveCardTo(c, nullptr, Player::DrawPile, reason, true, true);
+					room->moveCardTo(c, nullptr, Player::DrawPile, reason, false, true);
 				} else {
 					if (pattern.endsWith("!")) {
 						int id = zongxuan_card.at(qrand() % zongxuan_card.length());
 						CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "tenyearzongxuan", "");
-						room->moveCardTo(Sanguosha->getCard(id), nullptr, Player::DrawPile, reason, true);
+						room->moveCardTo(Sanguosha->getCard(id), nullptr, Player::DrawPile, reason, false);
 					}
 				}
 			}

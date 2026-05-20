@@ -7,10 +7,11 @@
 //#include "client.h"
 //#include "playercarddialog.h"
 #include "rolecombobox.h"
-//#include "skin-bank.h"
+#include "roomscene.h"
 #include "sprite.h"
 
 #include "pixmapanimation.h"
+#include "heroskincontainer.h"
 
 using namespace QSanProtocol;
 
@@ -260,5 +261,71 @@ void Photo::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *
 QGraphicsItem *Photo::getMouseClickReceiver()
 {
     return this;
+}
+
+QPointF Photo::getHeroSkinContainerPosition() const
+{
+    QRectF tableRect = RoomSceneInstance->getTableRect();
+
+    QRectF photoRect = sceneBoundingRect();
+    int photoWidth = photoRect.width();
+    int photoHeight = photoRect.height();
+
+    QRectF heroSkinContainerRect = (m_primaryHeroSkinContainer != NULL)
+        ? m_primaryHeroSkinContainer->boundingRect()
+        : m_secondaryHeroSkinContainer->boundingRect();
+    int heroSkinContainerWidth = heroSkinContainerRect.width();
+    int heroSkinContainerHeight = heroSkinContainerRect.height();
+
+    const int tablePadding = 5;
+
+    //左边区域
+    if (photoRect.right() <= tableRect.left()) {
+        QPointF result(photoRect.right() + 10, photoRect.top()
+            - ((heroSkinContainerHeight - photoHeight) / 2));
+
+        int yBottomDiff = (result.y() + heroSkinContainerHeight)
+            - (tableRect.bottom() + tablePadding);
+        if (yBottomDiff > 0) {
+            result.setY(result.y() - yBottomDiff);
+        }
+        else if (result.y() < tableRect.top() - tablePadding) {
+            result.setY(tableRect.top() - tablePadding);
+        }
+
+        return result;
+    }
+    //上边区域
+    else if (photoRect.bottom() <= tableRect.top()) {
+        QPointF result(photoRect.left()
+            - ((heroSkinContainerWidth - photoWidth) / 2), photoRect.bottom() + 10);
+
+        int xRightDiff = (result.x() + heroSkinContainerWidth)
+            - (tableRect.right() + tablePadding);
+        if (xRightDiff > 0) {
+            result.setX(result.x() - xRightDiff);
+        }
+        else if (result.x() < tableRect.left() - tablePadding) {
+            result.setX(tableRect.left() - tablePadding);
+        }
+
+        return result;
+    }
+    //右边区域
+    else {
+        QPointF result(photoRect.left() - heroSkinContainerWidth - 10, photoRect.top()
+            - ((heroSkinContainerHeight - photoHeight) / 2));
+
+        int yBottomDiff = (result.y() + heroSkinContainerHeight)
+            - (tableRect.bottom() + tablePadding);
+        if (yBottomDiff > 0) {
+            result.setY(result.y() - yBottomDiff);
+        }
+        else if (result.y() < tableRect.top() - tablePadding) {
+            result.setY(tableRect.top() - tablePadding);
+        }
+
+        return result;
+    }
 }
 

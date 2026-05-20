@@ -764,7 +764,7 @@ ZongxuanCard::ZongxuanCard()
 void ZongxuanCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const
 {
 	CardMoveReason reason(CardMoveReason::S_REASON_PUT, source->objectName(), "zongxuan", "");
-	room->moveCardTo(this, source, nullptr, Player::DrawPile, reason, true);
+	room->moveCardTo(this, source, nullptr, Player::DrawPile, reason, false);
 }
 
 class ZongxuanViewAsSkill : public ViewAsSkill

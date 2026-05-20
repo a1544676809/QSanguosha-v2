@@ -30,6 +30,8 @@
 #include "sprite.h"
 #include "EmbeddedQmlLoader.h"
 #include "crashhandler.h"
+#include "graphicspixmaphoveritem.h"
+#include "heroskincontainer.h"
 
 #include "ui-utils.h"
 
@@ -1096,17 +1098,17 @@ void RoomScene::updateTable()
 		Qt::Vertical,
 		Qt::Horizontal
 	};
+    m_tableRect = QRectF(col1, row1, col2 - col1, row2 - row1);
 
-	QRectF tableRect(col1,row1,col2-col1,row2-row1);
+    QRect tableBottomBar(0, 0, log_box_widget->x() - col1, G_DASHBOARD_LAYOUT.m_floatingAreaHeight);
+    tableBottomBar.moveBottomLeft(QPoint((int)m_tableRect.left(), 0));
+    dashboard->setFloatingArea(tableBottomBar);
 
-	QRect tableBottomBar(0,0,log_box_widget->x()-col1,G_DASHBOARD_LAYOUT.m_floatingAreaHeight);
-	tableBottomBar.moveBottomLeft(QPoint((int)tableRect.left(),0));
-	dashboard->setFloatingArea(tableBottomBar);
+    m_tableCenterPos = m_tableRect.center();
 
-	m_tableCenterPos = tableRect.center();
 	control_panel->setPos(m_tableCenterPos);
 	m_tablePile->setPos(m_tableCenterPos);
-	m_tablePile->setSize(qMax((int)tableRect.width()-_m_roomLayout->m_discardPilePadding*2,
+	m_tablePile->setSize(qMax((int)m_tableRect.width()-_m_roomLayout->m_discardPilePadding*2,
 		_m_roomLayout->m_discardPileMinWidth),_m_commonLayout->m_cardNormalHeight);
 	m_tablePile->adjustCards();
 	card_container->setPos(m_tableCenterPos);
@@ -5456,4 +5458,52 @@ void PromptInfoItem::paint(QPainter*painter,const QStyleOptionGraphicsItem*,QWid
 		}
 	}
 }*/
+
+HeroSkinContainer *RoomScene::findHeroSkinContainer(const QString &generalName) const
+{
+    foreach (HeroSkinContainer *heroSkinContainer, m_heroSkinContainers) {
+        if (heroSkinContainer->getGeneralName() == generalName) {
+            return heroSkinContainer;
+        }
+    }
+
+    return NULL;
+}
+
+void RoomScene::addHeroSkinContainer(ClientPlayer *player,
+    HeroSkinContainer *heroSkinContainer)
+{
+    m_heroSkinContainers.insert(heroSkinContainer);
+
+    // 同名武将的皮肤要能够同时替换
+    QList<PlayerCardContainer *> playerCardContainers;
+    foreach (Photo *photo, photos) {
+        if (photo->getPlayer() == player) {
+            continue;
+        }
+        playerCardContainers.append(photo);
+    }
+    if (dashboard->getPlayer() != player) {
+        playerCardContainers.append(dashboard);
+    }
+
+    foreach (PlayerCardContainer *playerCardContainer, playerCardContainers) {
+        const ClientPlayer *player = playerCardContainer->getPlayer();
+        const QString &heroSkinGeneralName = heroSkinContainer->getGeneralName();
+
+        if (heroSkinGeneralName == player->getGeneralName()) {
+            connect(heroSkinContainer, &HeroSkinContainer::skin_changed,
+                playerCardContainer->getAvartarItem(),
+                &GraphicsPixmapHoverItem::startChangeHeroSkinAnimation);
+        }
+
+        if (heroSkinGeneralName == player->getGeneral2Name()) {
+            connect(heroSkinContainer, &HeroSkinContainer::skin_changed,
+                playerCardContainer->getSmallAvartarItem(),
+                &GraphicsPixmapHoverItem::startChangeHeroSkinAnimation);
+        }
+    }
+}
+
+
 

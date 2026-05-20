@@ -50,7 +50,7 @@
     </size>
    </property>
    <property name="currentIndex">
-    <number>0</number>
+    <number>1</number>
    </property>
    <widget class="QWidget" name="envTab">
     <attribute name="title">
@@ -650,16 +650,6 @@
        <widget class="QCheckBox" name="checkBoxRecorderNetworkOnly">
         <property name="text">
          <string>仅保存联机录像</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QCheckBox" name="checkBoxRecorderEventSave">
-        <property name="toolTip">
-         <string>用于记录闪退的录像，会在相同文件夹下生成debug.txt；因为是即时记录，会占用部分性能，可能导致游戏卡顿或缓慢。</string>
-        </property>
-        <property name="text">
-         <string>即时保存</string>
         </property>
        </widget>
       </item>

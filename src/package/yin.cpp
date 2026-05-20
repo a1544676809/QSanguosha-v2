@@ -912,7 +912,7 @@ public:
             room->sendLog(log);
         }
         CardMoveReason reason(CardMoveReason::S_REASON_PUT, player->objectName(), "yinshicai", "");
-        room->moveCardTo(use.card, nullptr, Player::DrawPile, reason, true, true);
+        room->moveCardTo(use.card, nullptr, Player::DrawPile, reason, false);
         player->drawCards(1, objectName());
         return false;
     }

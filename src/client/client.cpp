@@ -14,7 +14,6 @@ using namespace std;
 using namespace QSanProtocol;
 
 Client*ClientInstance = nullptr;
-bool recorder_eventsave = false;
 
 Client::Client(QObject*parent, const QString &filename)
 	: QObject(parent), m_isDiscardActionRefusable(true), m_bossLevel(0),
@@ -128,7 +127,6 @@ Client::Client(QObject*parent, const QString &filename)
 	m_noNullificationThisTime = false;
 	m_respondingUseFixedTarget = nullptr;
 
-	recorder_eventsave = Config.value("recorder/eventsave").toBool();
 	QString path = QDir::currentPath()+"/record";
 	if(!QDir(path).exists()) QDir().mkpath(path);
 
@@ -236,8 +234,6 @@ void Client::replyToServer(CommandType command, const QVariant &arg)
 
 void Client::handleGameEvent(const QVariant &arg)
 {
-	if(recorder_eventsave)
-		save(QDir::currentPath()+"/record/debug.txt");
 	emit event_received(arg);
 }
 
@@ -435,8 +431,6 @@ void Client::getCards(const QVariant &arg)
 		}
 	}
 	updatePileNum();
-	if(recorder_eventsave)
-		save(QDir::currentPath()+"/record/debug.txt");
 	emit move_cards_got(args[0].toInt(), moves);
 }
 
@@ -711,8 +705,6 @@ void Client::setStatus(Status status)
 		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_RESPONSE_USE);
 	else
 		_m_roomState.setCurrentCardUseReason(CardUseStruct::CARD_USE_REASON_UNKNOWN);
-	if(recorder_eventsave)
-		save(QDir::currentPath()+"/record/debug.txt");
 	emit status_changed(old_status, status);
 }
 
@@ -1855,8 +1847,6 @@ void Client::onPlayerReplyGuanxing(const QList<int> &up_cards, const QList<int> 
 void Client::log(const QVariant &log_str)
 {
 	QStringList log;
-	if(recorder_eventsave)
-		save(QDir::currentPath()+"/record/debug.txt");
 	if (JsonUtils::tryParse(log_str,log)&&log.size()>8) {
 		if (log.first().contains("#BasaraReveal"))
 			Sanguosha->playSystemAudioEffect("choose-item");

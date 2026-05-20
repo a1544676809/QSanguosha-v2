@@ -14,6 +14,7 @@
 #include "carditem.h"
 #include "aux-skills.h"
 #include "sprite.h"
+#include "heroskincontainer.h"
 
 using namespace QSanProtocol;
 
@@ -1403,5 +1404,15 @@ const ViewAsSkill *Dashboard::currentSkill() const
 const Card *Dashboard::pendingCard() const
 {
     return pending_card;
+}
+
+QPointF Dashboard::getHeroSkinContainerPosition() const
+{
+    QRectF avatarParentRect = _m_rightFrame->sceneBoundingRect();
+    QRectF heroSkinContainerRect = (m_primaryHeroSkinContainer != NULL)
+        ? m_primaryHeroSkinContainer->boundingRect()
+        : m_secondaryHeroSkinContainer->boundingRect();;
+    return QPointF(avatarParentRect.left() - heroSkinContainerRect.width() - 120,
+        avatarParentRect.bottom() - heroSkinContainerRect.height() - 5);
 }
 

@@ -532,23 +532,23 @@ bool ServerPlayer::hasNullification() const
 	return false;
 }
 
-bool ServerPlayer::pindian(ServerPlayer *target, const QString &reason, const Card *card1)
+bool ServerPlayer::pindian(ServerPlayer *target, const QString &reason, const Card *from_card)
 {
-	PindianStruct *pindian_struct = PinDian(target, reason, card1);
+	PindianStruct *pindian_struct = PinDian(target, reason, from_card);
 	if (pindian_struct) return pindian_struct->success;
 	return false;
 }
 
-int ServerPlayer::pindianInt(ServerPlayer *target, const QString &reason, const Card *card1)
+int ServerPlayer::pindianInt(ServerPlayer *target, const QString &reason, const Card *from_card)
 {
-	PindianStruct *pindian_struct = PinDian(target, reason, card1);
+	PindianStruct *pindian_struct = PinDian(target, reason, from_card);
 	if (pindian_struct->success) return 1;
 	else if (pindian_struct->from_number == pindian_struct->to_number) return 0;
 	else if (pindian_struct->from_number < pindian_struct->to_number) return -1;
 	return -2;
 }
 
-PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason, const Card *card1)
+PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason, const Card *from_card)
 {
 	//Q_ASSERT(canPindian(target, false));
 
@@ -561,7 +561,7 @@ PindianStruct *ServerPlayer::PinDian(ServerPlayer *target, const QString &reason
 	PindianStruct *pindian_struct = new PindianStruct;
 	pindian_struct->from = this;
 	pindian_struct->to = target;
-	pindian_struct->from_card = card1;
+	pindian_struct->from_card = from_card;
 	pindian_struct->to_card = nullptr;
 	pindian_struct->reason = reason;
 

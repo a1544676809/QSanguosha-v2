@@ -20203,18 +20203,15 @@ void olYichengCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) 
 	room->notifyMoveToPile(source,ids,"olyicheng",false);
 	if(dc&&source->isAlive()){
 		QList<CardsMoveStruct> moves;
-		CardMoveReason reason(CardMoveReason::S_REASON_OVERRIDE, source->objectName());
-		reason.m_skillName = "olyicheng";
+		CardMoveReason reason(CardMoveReason::S_REASON_OVERRIDE, source->objectName(),"olyicheng","");
 		QList<int>ids2 = ids;
 		foreach(int id, dc->getSubcards()){
 			if(ids.contains(id)){
 				ids2.removeOne(id);
-				CardsMoveStruct move(id, source, Player::PlaceHand, reason);
-				moves << move;
+				moves << CardsMoveStruct(id, source, Player::PlaceHand, reason);
 			}else{
 				ids2 << id;
-				CardsMoveStruct move(id, nullptr, Player::PlaceTable, reason);
-				moves << move;
+				moves << CardsMoveStruct(id, nullptr, Player::PlaceTable, reason);
 			}
 		}
 		room->moveCardsAtomic(moves, true);
@@ -20227,10 +20224,8 @@ void olYichengCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) 
 		}
 		if(n>0&&source->isAlive()&&source->askForSkillInvoke("olyicheng","olyicheng1",false)){
 			moves.clear();
-			CardsMoveStruct move1(source->handCards(), nullptr, Player::DrawPile, reason);
-			moves << move1;
-			CardsMoveStruct move2(ids2, source, Player::PlaceHand, reason);
-			moves << move2;
+			moves << CardsMoveStruct(source->handCards(), nullptr, Player::DrawPile, reason);
+			moves << CardsMoveStruct(ids2, source, Player::PlaceHand, reason);
 			room->moveCardsAtomic(moves, false, true);
 		}else{
 			room->returnToTopDrawPile(ids2);
@@ -20240,7 +20235,7 @@ void olYichengCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) 
 		if(room->getCardPlace(id)!=Player::PlaceTable)
 			ids.removeOne(id);
 	}
-	room->throwCard(ids,"",nullptr);
+	room->throwCard(ids,"olyicheng",nullptr);
 }
 
 olYicheng2Card::olYicheng2Card()
@@ -25271,9 +25266,9 @@ public:
 						QString cn;
 						foreach(QString m, p->getMarkNames()){
 							if(m.contains("lucun_guhuo_remove_")&&p->getMark(m)>0)
-								cn = m;
+								cn = m.split("_")[3];
 						}
-						if(Sanguosha->getCard(id)->sameNameWith(cn))
+						if(Sanguosha->getEngineCard(id)->sameNameWith(cn))
 							id = 2;
 						else
 							id = 1;

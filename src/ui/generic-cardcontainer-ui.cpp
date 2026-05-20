@@ -10,6 +10,7 @@
 #include "clientstruct.h"
 #include "carditem.h"
 #include "generaloverview.h"
+#include "heroskincontainer.h"
 
 using namespace QSanProtocol;
 
@@ -146,13 +147,15 @@ QPixmap PlayerCardContainer::_getPixmap(const QString &key, bool cache)
 void PlayerCardContainer::_paintPixmap(QGraphicsPixmapItem *&item, const QRect &rect,
     const QPixmap &pixmap, QGraphicsItem *parent)
 {
-    if (item == nullptr) {
+    if (item == NULL) {
         item = new QGraphicsPixmapItem(parent);
         item->setTransformationMode(Qt::SmoothTransformation);
     }
     item->setPos(rect.x(), rect.y());
-    if (pixmap.size() == rect.size()) item->setPixmap(pixmap);
-    else item->setPixmap(pixmap.scaled(rect.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+    if (pixmap.size() == rect.size())
+        item->setPixmap(pixmap);
+    else
+        item->setPixmap(pixmap.scaled(rect.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
     item->setParentItem(parent);
 }
 
@@ -1238,44 +1241,37 @@ void PlayerCardContainer::showHeroSkinList()
 }
 
 void PlayerCardContainer::showHeroSkinListHelper(const General *general,
-    GraphicsPixmapHoverItem */*avatarIcon*/,
-    HeroSkinContainer *&/*heroSkinContainer*/)
+    GraphicsPixmapHoverItem *avatarIcon,
+    HeroSkinContainer *&heroSkinContainer)
 {
     if (!general) return;
-
-	int skin_index = Config.value("HeroSkin/"+general->objectName(), 0).toInt();
-	skin_index++;
-	Config.beginGroup("HeroSkin");
-	Config.setValue(general->objectName(), skin_index);
-	Config.endGroup();
-	QPixmap pixmap = G_ROOM_SKIN.getCardMainPixmap(general->objectName());
-	if(pixmap.width()<=1 && pixmap.height()<=1){
-		Config.beginGroup("HeroSkin");
-		Config.remove(general->objectName());
-		Config.endGroup();
-	}
-	updateSmallAvatar();
-    /*
-	if (heroSkinContainer==nullptr) {
-        heroSkinContainer = RoomSceneInstance->findHeroSkinContainer(general->objectName());
+    QString generalName = general->objectName();
+    if (!heroSkinContainer) {
+        heroSkinContainer = RoomSceneInstance->findHeroSkinContainer(generalName);
     }
 
-    if (heroSkinContainer==nullptr) {
-        heroSkinContainer = new HeroSkinContainer(general->objectName(), general->getKingdom());
+    if (!heroSkinContainer) {
+        heroSkinContainer = new HeroSkinContainer(generalName, general->getKingdom());
 
-        connect(heroSkinContainer, SIGNAL(skin_changed(const QString &)),
-            avatarIcon, SLOT(startChangeHeroSkinAnimation(const QString &)));
+        connect(heroSkinContainer, &HeroSkinContainer::skin_changed,
+            avatarIcon, &GraphicsPixmapHoverItem::startChangeHeroSkinAnimation);
 
         RoomSceneInstance->addHeroSkinContainer(m_player, heroSkinContainer);
         RoomSceneInstance->addItem(heroSkinContainer);
 
+        QRectF sceneRect = RoomSceneInstance->sceneRect();
+        QPointF centerPos = sceneRect.center();
+        QRectF containerRect = heroSkinContainer->boundingRect();
         heroSkinContainer->setPos(getHeroSkinContainerPosition());
+        
         RoomSceneInstance->bringToFront(heroSkinContainer);
     }
 
-    heroSkinContainer->show();
+    if (!heroSkinContainer->isVisible()) {
+        heroSkinContainer->show();
+    }
 
-    heroSkinContainer->bringToTopMost();*/
+    heroSkinContainer->bringToTopMost();
 }
 
 void PlayerCardContainer::heroSkinBtnMouseOutsideClicked()

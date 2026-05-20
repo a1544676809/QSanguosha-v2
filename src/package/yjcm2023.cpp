@@ -272,7 +272,7 @@ void BeiyuCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) c
 			ids << h->getId();
 	}
 	//qShuffle(ids);
-	room->moveCardsToEndOfDrawpile(source,ids,"beiyu");
+	room->moveCardsToEndOfDrawpile(source,ids,"beiyu",true);
 }
 
 class Beiyu : public ZeroCardViewAsSkill

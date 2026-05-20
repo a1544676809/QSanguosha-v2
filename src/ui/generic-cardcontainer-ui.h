@@ -75,7 +75,7 @@ public:
     virtual void showProgressBar(QSanProtocol::Countdown countdown);
     void hideProgressBar();
     void hideAvatars();
-    const ClientPlayer *getPlayer() const;
+    const ClientPlayer *getPlayer() const { return m_player; }
     void setPlayer(ClientPlayer *player);
     inline int getVotes()
     {
@@ -157,6 +157,7 @@ protected:
     virtual QGraphicsItem *_getProgressBarParent() = 0;
     virtual QGraphicsItem *_getDeathIconParent() = 0;
     virtual QString getResourceKeyName() = 0;
+    virtual QPointF getHeroSkinContainerPosition() const = 0;
 
     void _createRoleComboBox();
     void _updateProgressBar(); // a dirty function used by the class itself only.

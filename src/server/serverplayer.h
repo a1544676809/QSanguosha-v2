@@ -57,10 +57,10 @@ public:
     QList<const Card *> getCards(const QString &flags) const;
     DummyCard *wholeHandCards() const;
     bool hasNullification() const;
-    bool pindian(ServerPlayer *target, const QString &reason, const Card *card1 = nullptr);
-    int pindianInt(ServerPlayer *target, const QString &reason, const Card *card1 = nullptr);
-    PindianStruct *PinDian(ServerPlayer *target, const QString &reason, const Card *card1 = nullptr);
-    //PindianStruct *PinDians(QList<ServerPlayer *>targets, const QString &reason, const Card *card1 = nullptr);
+    bool pindian(ServerPlayer *target, const QString &reason, const Card *from_card = nullptr);
+    int pindianInt(ServerPlayer *target, const QString &reason, const Card *from_card = nullptr);
+    PindianStruct *PinDian(ServerPlayer *target, const QString &reason, const Card *from_card = nullptr);
+    //PindianStruct *PinDians(QList<ServerPlayer *>targets, const QString &reason, const Card *from_card = nullptr);
     void turnOver();
     void play(QList<Player::Phase> set_phases = QList<Player::Phase>());
     bool changePhase(Player::Phase from, Player::Phase to);

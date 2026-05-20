@@ -8,8 +8,12 @@
 #include <QPainter>
 #include <QCursor>
 #include <QDir>
+#include <QFile>
+#include <QTextStream>
 #include <QScrollBar>
 #include <QGraphicsSceneWheelEvent>
+#include <QGraphicsTextItem>
+#include <algorithm>
 
 const char *HEROSKIN_PIXMAP_PATH = "image/heroskin/fullskin/generals/full";
 const char *KINGDOM_COLORMASK_PIXMAP_PATH = "image/fullskin/kingdom/frame/dashboard/%1.png";
@@ -22,9 +26,9 @@ const int Y_START_POS = 32;
 const int SKIN_ITEM_WIDTH = SKIN_ITEM_AREA.width();
 const int SKIN_ITEM_HEIGHT = SKIN_ITEM_AREA.height();
 
-const QRegExp SKIN_FILE_NAME_PATTERN = QRegExp("(?:[A-Za-z_]+)(\\d+).png");
+const QRegExp SKIN_FILE_NAME_PATTERN = QRegExp(".*_(\\d+)\\.(png|jpg)$");
 
-HeroSkinContainer *HeroSkinContainer::m_currentTopMostContainer = NULL;
+HeroSkinContainer *HeroSkinContainer::m_currentTopMostContainer = nullptr;
 QMap<QString, QStringList> HeroSkinContainer::m_generalToSkinFiles;
 QMap<QString, bool> HeroSkinContainer::m_generalToHasSkin;
 
@@ -32,30 +36,17 @@ HeroSkinContainer::HeroSkinContainer(const QString &generalName,
     const QString &kingdom, QGraphicsItem *parent/* = 0*/)
     : QGraphicsObject(parent), m_generalName(generalName),
     m_backgroundPixmap("image/system/heroskin-container.png"),
-    m_vScrollBar(NULL), m_oldScrollValue(0)
+    m_vScrollBar(nullptr), m_oldScrollValue(0)
 {
     setFlag(ItemIsMovable);
     setCursor(Qt::ArrowCursor);
 
+    // 只保留关闭按钮，位置需要根据新的容器大小调整
     QSanButton *closeButton = new QSanButton("card_container", "close", this);
     closeButton->setPos(387, 5);
     connect(closeButton, SIGNAL(clicked()), this, SLOT(close()));
 
-    QGraphicsPixmapItem *kingdomColorMaskIcon = NULL;
-    PlayerCardContainer::_paintPixmap(kingdomColorMaskIcon, QRect(11, 6, 87, 21),
-        G_ROOM_SKIN.getPixmapFromFileName(QString(KINGDOM_COLORMASK_PIXMAP_PATH).arg(kingdom)), this);
-
-    QGraphicsPixmapItem *kingdomIcon = NULL;
-    PlayerCardContainer::_paintPixmap(kingdomIcon, QRect(9, 2, 28, 25),
-        G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom), this);
-
-    QString name = Sanguosha->translate("&" + m_generalName);
-    if (name.startsWith("&")) {
-        name = Sanguosha->translate(m_generalName);
-    }
-    QGraphicsPixmapItem *avatarNameItem = new QGraphicsPixmapItem(this);
-    getAvatarNameFont().paintText(avatarNameItem, QRect(34, -8, 60, 40),
-        Qt::AlignLeft | Qt::AlignJustify, name);
+    // 删除了势力图标和武将名称的显示
 
     initSkins();
     fillSkins();
@@ -112,17 +103,31 @@ bool caseInsensitiveLessThan(const QString &s1, const QString &s2)
 
 QStringList HeroSkinContainer::getHeroSkinFiles(const QString &generalName)
 {
-    if (!m_generalToSkinFiles.contains(generalName)) {
+    // 获取实际使用的武将名（考虑setImage功能）
+    QString actualGeneralName = generalName;
+    const General *general = Sanguosha->getGeneral(generalName);
+    if (general && !general->getImage().isEmpty()) {
+        actualGeneralName = general->getImage();
+    }
+    
+    // 使用实际武将名作为缓存key
+    QString cacheKey = generalName + "_" + actualGeneralName;
+    
+    if (!m_generalToSkinFiles.contains(cacheKey)) {
         QDir dir(HEROSKIN_PIXMAP_PATH);
-        dir.setNameFilters(QStringList(QString("%1_*.png").arg(generalName)));
+        // 同时扫描 png 和 jpg 文件，使用实际武将名
+        QStringList nameFilters;
+        nameFilters << QString("%1_*.png").arg(actualGeneralName) 
+                    << QString("%1_*.jpg").arg(actualGeneralName);
+        dir.setNameFilters(nameFilters);
         QStringList heroSkinFiles = dir.entryList(QDir::Files | QDir::NoDotAndDotDot);
         if (!heroSkinFiles.isEmpty()) {
             std::sort(heroSkinFiles.begin(), heroSkinFiles.end(), caseInsensitiveLessThan);
-            m_generalToSkinFiles[generalName] = heroSkinFiles;
+            m_generalToSkinFiles[cacheKey] = heroSkinFiles;
         }
     }
 
-    return m_generalToSkinFiles[generalName];
+    return m_generalToSkinFiles[cacheKey];
 }
 
 void HeroSkinContainer::initSkins()
@@ -154,11 +159,36 @@ void HeroSkinContainer::initSkins()
 
 void HeroSkinContainer::createSkinItem(int skinIndex, QGraphicsItem *parent, bool used/* = false*/)
 {
+    // 获取实际使用的武将名（考虑setImage功能）
+    QString actualGeneralName = m_generalName;
+    const General *general = Sanguosha->getGeneral(m_generalName);
+    if (general && !general->getImage().isEmpty()) {
+        actualGeneralName = general->getImage();
+    }
+    
+    // 构建皮肤图片路径
     QString generalIconPath;
-    QRect clipRegion;
-    G_ROOM_SKIN.getHeroSkinContainerGeneralIconPathAndClipRegion(m_generalName,
-        skinIndex, generalIconPath, clipRegion);
+    if (skinIndex == 0) {
+        // 默认皮肤 - 尝试 jpg 和 png，使用实际武将名
+        generalIconPath = QString("image/fullskin/generals/full/%1.jpg").arg(actualGeneralName);
+        if (!QFile::exists(generalIconPath)) {
+            generalIconPath = QString("image/fullskin/generals/full/%1.png").arg(actualGeneralName);
+        }
+    } else {
+        // 其他皮肤 - 尝试 png 和 jpg，使用实际武将名
+        generalIconPath = QString("image/heroskin/fullskin/generals/full/%1_%2.png")
+            .arg(actualGeneralName).arg(skinIndex);
+        if (!QFile::exists(generalIconPath)) {
+            generalIconPath = QString("image/heroskin/fullskin/generals/full/%1_%2.jpg")
+                .arg(actualGeneralName).arg(skinIndex);
+        }
+    }
+    
+    // 检查文件是否存在
     if (QFile::exists(generalIconPath)) {
+        // 使用固定的裁剪区域
+        QRect clipRegion(0, 0, 200, 290);
+        
         SkinItem *skinItem = new SkinItem(generalIconPath, clipRegion,
             skinIndex, used, parent);
         connect(skinItem, SIGNAL(clicked(int)),
@@ -184,7 +214,15 @@ void HeroSkinContainer::fillSkins()
     if (skinCount > 3) {
         m_vScrollBar = new QScrollBar(Qt::Vertical);
         m_vScrollBar->setObjectName("sgsVSB");
-        m_vScrollBar->setStyleSheet(Settings::getQSSFileContent());
+        
+        // 读取滚动条样式
+        QFile file("qss/scroll.qss");
+        if (file.open(QIODevice::ReadOnly)) {
+            QTextStream stream(&file);
+            m_vScrollBar->setStyleSheet(stream.readAll());
+            file.close();
+        }
+        
         m_vScrollBar->setFocusPolicy(Qt::StrongFocus);
         connect(m_vScrollBar, SIGNAL(valueChanged(int)),
             this, SLOT(scrollBarValueChanged(int)));
@@ -228,7 +266,15 @@ QRectF HeroSkinContainer::boundingRect() const
 
 void HeroSkinContainer::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
-    painter->drawPixmap(0, 0, m_backgroundPixmap);
+    // 绘制背景，如果背景图片尺寸不匹配，则缩放
+    QRectF rect = boundingRect();
+    if (m_backgroundPixmap.size() != rect.size().toSize()) {
+        // 缩放背景图片以适应新尺寸
+        painter->drawPixmap(rect.toRect(), m_backgroundPixmap.scaled(rect.size().toSize(), 
+            Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+    } else {
+        painter->drawPixmap(0, 0, m_backgroundPixmap);
+    }
 }
 
 void HeroSkinContainer::close()
@@ -247,7 +293,7 @@ void HeroSkinContainer::skinSelected(int skinIndex)
 
     swapWithSkinItemUsed(skinIndex);
 
-    if (NULL != m_vScrollBar) {
+    if (nullptr != m_vScrollBar) {
         m_vScrollBar->setValue(0);
     }
 
@@ -269,13 +315,6 @@ void HeroSkinContainer::swapWithSkinItemUsed(int skinIndex)
     m_skins.swap(0, m_skins.indexOf(newSkinItemUsed));
 }
 
-const SanShadowTextFont &HeroSkinContainer::getAvatarNameFont()
-{
-    static const SanShadowTextFont avatarNameFont("SimLi", QSize(18, 18),
-        1, 10, QColor(50, 50, 50, 200));
-    return avatarNameFont;
-}
-
 void HeroSkinContainer::mousePressEvent(QGraphicsSceneMouseEvent *)
 {
     bringToTopMost();
@@ -283,7 +322,7 @@ void HeroSkinContainer::mousePressEvent(QGraphicsSceneMouseEvent *)
 
 void HeroSkinContainer::bringToTopMost()
 {
-    if (NULL != m_currentTopMostContainer) {
+    if (nullptr != m_currentTopMostContainer) {
         if (this == m_currentTopMostContainer) {
             return;
         }
@@ -298,7 +337,7 @@ void HeroSkinContainer::bringToTopMost()
 
 void HeroSkinContainer::wheelEvent(QGraphicsSceneWheelEvent *event)
 {
-    if (NULL != m_vScrollBar) {
+    if (nullptr != m_vScrollBar) {
         int deltaValue = event->delta();
         int scrollBarValue = m_vScrollBar->value();
         scrollBarValue += (-deltaValue / 120) * m_vScrollBar->pageStep();

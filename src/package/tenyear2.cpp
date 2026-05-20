@@ -3746,61 +3746,52 @@ public:
 					if(!player->askForSkillInvoke(this))return false;
 					player->peiyin(this);
 
-					int ex = -1;
 					QList<int> ids;
 					foreach(int id,room->getDrawPile()){
 						if(Sanguosha->getCard(id)->isKindOf("ExNihilo"))
 							ids << id;
 					}
-					if(!ids.isEmpty())
-						ex = ids.at(qrand()% ids.length());
 
-					if(ex > 0){
-						int n = 1;
-						foreach(int id,room->getDrawPile()){
-							if(id==ex)break;
-							n++;
-						}
-						QList<int> ncards,exs;
-						if(n > 1)ncards = room->getNCards(n - 1,false);
-						exs = room->getNCards(1,false);
-						if(!ncards.isEmpty())
-							room->returnToTopDrawPile(ncards);
-						room->returnToTopDrawPile(exs);
+					LogMessage log;
+					log.type = "$YinshicaiPut";
+					log.from = player;
+					if(ids.length() > 0){
+						qShuffle(ids);
+						QList<int> &dids = room->getDrawPile();
+						dids.removeAll(ids.last());
+						dids.prepend(ids.last());/*
+						QList<CardsMoveStruct> moves;
+						moves << CardsMoveStruct(ids.last(), nullptr, Player::PlaceTable, CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), objectName(), ""));
+						room->notifyMoveCards(true, moves, true);
+						room->notifyMoveCards(false, moves, true);
+						moves.clear();
+						moves << CardsMoveStruct(ids.last(), nullptr, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_TURNOVER, player->objectName(), objectName(), ""));
+						room->notifyMoveCards(true, moves, true);
+						room->notifyMoveCards(false, moves, true);*/
 
-						LogMessage log;
-						log.type = "$YinshicaiPut";
-						log.from = player;
-						log.card_str = QString::number(ex);
+						log.card_str = QString::number(ids.last());
 						room->sendLog(log);
+						room->setCardFlag(ids.last(),"visible");
 						return false;
 					}
 
-					ids.clear();
 					foreach(int id,room->getDiscardPile()){
 						if(Sanguosha->getCard(id)->isKindOf("ExNihilo"))
 							ids << id;
 					}
-					if(!ids.isEmpty())
-						ex = ids.at(qrand()% ids.length());
-					else {
-						LogMessage log;
+					if(ids.isEmpty()){
 						log.type = "#ZhubiNoExNihilo";
 						log.arg = "ex_nihilo";
 						room->sendLog(log);
 						return false;
 					}
+					qShuffle(ids);
 
-					if(ex > 0){
-						LogMessage log;
-						log.type = "$YinshicaiPut";
-						log.from = player;
-						log.card_str = QString::number(ex);
-						room->sendLog(log);
+					log.card_str = QString::number(ids.last());
+					room->sendLog(log);
 
-						CardMoveReason reason(CardMoveReason::S_REASON_PUT,player->objectName(),objectName(),"");
-						room->moveCardTo(Sanguosha->getCard(ex),nullptr,Player::DrawPile,reason,true);
-					}
+					CardMoveReason reason(CardMoveReason::S_REASON_PUT,player->objectName(),objectName(),"");
+					room->moveCardTo(Sanguosha->getCard(ids.last()),nullptr,Player::DrawPile,reason,true);
 					return false;
 				}
 			}
@@ -22457,8 +22448,7 @@ public:
 				if(!p->askForSkillInvoke(this,current))continue;
 				p->peiyin(this);
 				CardMoveReason reason(CardMoveReason::S_REASON_PUT,current->objectName(),objectName(),"");
-				DummyCard*handcards = current->wholeHandCards();
-				room->moveCardTo(handcards,nullptr,Player::DrawPile,reason);
+				room->moveCardTo(current->wholeHandCards(),nullptr,Player::DrawPile,reason,false);
 
 				if(p->isDead())continue;
 
@@ -28052,7 +28042,7 @@ public:
 				foreach(const Card*h,player->getHandcards()){
 					if(h->isDamageCard())ids << h->getId();
 				}
-				room->moveCardsToEndOfDrawpile(player,ids,objectName());
+				room->moveCardsToEndOfDrawpile(player,ids,objectName(),true);
 			}
 		}
 		return false;
@@ -30632,7 +30622,7 @@ public:
 						const Card*c = room->askForCard(p,ids.join(","),QString("weidang0:%1").arg(n),data,Card::MethodNone);
 						if(c){
 							p->skillInvoked(objectName());
-							room->moveCardsToEndOfDrawpile(p,c->getSubcards(),objectName());
+							room->moveCardsToEndOfDrawpile(p,c->getSubcards(),objectName(),true);
 							QList<int>dids = room->getDrawPile();
 							qShuffle(dids);
 							foreach(int id,dids){

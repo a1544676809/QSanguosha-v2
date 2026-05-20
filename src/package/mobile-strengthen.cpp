@@ -4070,9 +4070,8 @@ void MobileXingxueCard::use(Room *room, ServerPlayer *source, QList<ServerPlayer
 
             if (choice == "put") {
                 const Card *c = room->askForExchange(t, "mobilexingxue", 1, 1, true, "@xingxue-put");
-                int id = c->getSubcards().first();
 
-                CardsMoveStruct m(id, nullptr, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_PUT, t->objectName()));
+                CardsMoveStruct m(c->getSubcards(), nullptr, Player::DrawPile, CardMoveReason(CardMoveReason::S_REASON_PUT, t->objectName()));
                 room->setPlayerFlag(t, "Global_GongxinOperator");
                 room->moveCardsAtomic(m, false);
                 room->setPlayerFlag(t, "-Global_GongxinOperator");

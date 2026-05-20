@@ -43,6 +43,10 @@ public:
     };
     Gender getGender() const;
     void setGender(Gender gender);
+    // 复现于20230711版本被删掉的LUA接口 //
+    void setImage(const QString &general_name);
+    QString getImage() const;
+    //
 
     void addSkill(Skill *skill);
     void addSkill(const QString &skill_name);
@@ -84,6 +88,7 @@ private:
     int start_hp;
     int start_hujia;
     QString sub_package;
+    QString image;
 };
 
 #endif

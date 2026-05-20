@@ -68,6 +68,18 @@ void General::setGender(Gender gender)
     this->gender = gender;
 }
 
+// 复现于20230711版本被删掉的LUA接口 //
+void General::setImage(const QString &general_name)
+{
+    this->image = general_name;
+}
+
+QString General::getImage() const
+{
+    return image;
+}
+//
+
 General::Gender General::getGender() const
 {
     return gender;

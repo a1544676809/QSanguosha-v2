@@ -1889,7 +1889,7 @@ public:
 				if(dc){
 					player->addMark("mobile_manjuan_lun");
 					player->skillInvoked(this);
-					room->moveCardTo(dc,nullptr,Player::DrawPile,false);
+					room->moveCardsInToDrawpile(player,dc,objectName(),1);
 					if(player->isDead()) return false;
 					QList<int>dps = room->getDiscardPile();
 					qShuffle(dps);
@@ -16474,7 +16474,7 @@ public:
 					}
 					if(has>0&&p->isAlive()&&player->getCards("ej").length()>0){
 						has = room->askForCardChosen(p,player,"ej",objectName());
-						if(has>=0) room->moveCardTo(Sanguosha->getCard(has),nullptr,Player::DrawPile,false);
+						if(has>=0) room->moveCardsInToDrawpile(player,has,objectName(),1);
 					}
 				}
 			}
@@ -18552,7 +18552,7 @@ public:
 					room->setPlayerMark(player,"xiezhengMode",n);
 					foreach (ServerPlayer *p, tps){
 						n = p->getRandomHandCardId();
-						if(n>-1) room->moveCardTo(Sanguosha->getCard(n),nullptr,Player::DrawPile,false);
+						if(n>-1) room->moveCardsInToDrawpile(p,n,objectName(),1);
 					}
 					if(player->isAlive()){
 						room->askForUseCard(player,"@@xiezheng","xiezheng1");

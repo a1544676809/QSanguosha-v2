@@ -1831,7 +1831,7 @@ bool TousuiCard::targetFilter(const QList<const Player *> &targets, const Player
 const Card *TousuiCard::validate(CardUseStruct &use) const
 {
 	Room *room = use.from->getRoom();
-	room->moveCardsToEndOfDrawpile(use.from,subcards,getSkillName(),false);
+	room->moveCardsToEndOfDrawpile(use.from,subcards,"tousui",false);
 
 	Card *use_card = Sanguosha->cloneCard("slash");
 	use_card->setSkillName("tousui");
