@@ -1,4 +1,5 @@
 #include "qsan-frame.h"
+#include "fpscounter.h"
 
 #include <QPainter>
 #include <QPolygonF>
@@ -31,6 +32,9 @@ namespace {
 void QSanFrame::paintFrame(QPainter *p, const QRectF &outer, const QString &title,
                            const QString &subtitle)
 {
+    FpsCounters::paintQSanFrame.fetch_add(1, std::memory_order_relaxed);
+    FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
+    FpsPaintTimer _fpst(FpsCounters::nsQSanFrame);
     using namespace QSanFrame;
     p->save();
     p->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);

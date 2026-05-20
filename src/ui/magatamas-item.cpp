@@ -1,6 +1,7 @@
 #include "magatamas-item.h"
 #include "skin-bank.h"
 #include "sprite.h"
+#include "fpscounter.h"
 
 MagatamasBoxItem::MagatamasBoxItem()
     : QGraphicsObject(nullptr)
@@ -162,6 +163,9 @@ void MagatamasBoxItem::_doHpChangeAnimation(int newHp)
 
 void MagatamasBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
+    FpsCounters::paintMagatamas.fetch_add(1, std::memory_order_relaxed);
+    FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
+    FpsPaintTimer _fpst(FpsCounters::nsMagatamas);
     if (m_maxHp <= 0) return;
     int imageIndex = qBound(0, m_hp, 5);
     if (m_hp == m_maxHp) imageIndex = 5;

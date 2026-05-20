@@ -25,6 +25,7 @@
 #include "fpsoverlay.h"
 
 #include <QScreen>
+#include <QElapsedTimer>
 
 class FitView : public QGraphicsView
 {
@@ -49,9 +50,14 @@ public:
 	// FpsCounter 内部成本只是入队一个 qint64,与不开几乎无差。要彻底为零
 	// 开销可在此判 Config.EnableFPSDisplay,这里不做 —— 让计数始终活,
 	// 切换到「开」时立刻有数,不必等积累。
+	// 同时夹一个 QElapsedTimer 量 view 单次完整 paint 耗时,累加到
+	// FpsCounters::nsViewPaintTotal —— FpsOverlay 据此显示「paint 占帧比」。
 	virtual void paintEvent(QPaintEvent *event) override
 	{
+		QElapsedTimer pt; pt.start();
 		QGraphicsView::paintEvent(event);
+		FpsCounters::nsViewPaintTotal.fetch_add(pt.nsecsElapsed(),
+			std::memory_order_relaxed);
 		FpsCounter::instance()->tick();
 	}
 

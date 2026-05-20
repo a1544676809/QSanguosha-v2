@@ -2,6 +2,26 @@
 
 #include <QMutexLocker>
 
+namespace FpsCounters {
+    std::atomic<int> paintQSanTextButton{0};
+    std::atomic<int> paintQSanInvokeSkillButton{0};
+    std::atomic<int> paintQSanFrame{0};
+    std::atomic<int> paintPhaseBanner{0};
+    std::atomic<int> paintMagatamas{0};
+    std::atomic<int> paintCardItem{0};
+    std::atomic<int> paintRoleSeal{0};
+    std::atomic<int> paintTotalInstrumented{0};
+
+    std::atomic<qint64> nsQSanTextButton{0};
+    std::atomic<qint64> nsQSanInvokeSkillButton{0};
+    std::atomic<qint64> nsQSanFrame{0};
+    std::atomic<qint64> nsPhaseBanner{0};
+    std::atomic<qint64> nsMagatamas{0};
+    std::atomic<qint64> nsCardItem{0};
+    std::atomic<qint64> nsRoleSeal{0};
+    std::atomic<qint64> nsViewPaintTotal{0};
+}
+
 namespace {
     const qint64 WINDOW_MS = 5000;       // 5s 滑窗上限
     const qint64 REALTIME_MS = 500;      // 0.5s 实时窗口
