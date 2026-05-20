@@ -6,12 +6,12 @@
 //#include "skill.h"
 #include "wind.h"
 
-class LiPackage : public Package
+class OLLiPackage : public Package
 {
     Q_OBJECT
 
 public:
-    LiPackage();
+    OLLiPackage();
 };
 
 class JinYingshiCard : public SkillCard
@@ -72,12 +72,12 @@ public:
 };
 
 
-class BeiPackage : public Package
+class OLBeiPackage : public Package
 {
     Q_OBJECT
 
 public:
-    BeiPackage();
+    OLBeiPackage();
 };
 
 class JinYishiCard : public SkillCard
@@ -110,12 +110,12 @@ public:
 };
 
 
-class GuoPackage : public Package
+class OLGuoPackage : public Package
 {
     Q_OBJECT
 
 public:
-    GuoPackage();
+    OLGuoPackage();
 };
 
 class JinChoufaCard : public SkillCard
@@ -149,12 +149,12 @@ public:
 };
 
 
-class JiePackage : public Package
+class OLJiePackage : public Package
 {
     Q_OBJECT
 
 public:
-    JiePackage();
+    OLJiePackage();
 };
 
 class JinBolanSkillCard : public SkillCard
@@ -191,12 +191,12 @@ public:
     const Card *validate(CardUseStruct &use) const;
 };
 
-class YuePackage : public Package
+class OLYuePackage : public Package
 {
     Q_OBJECT
 
 public:
-    YuePackage();
+    OLYuePackage();
 };
 
 class JinXuanbeiCard : public SkillCard

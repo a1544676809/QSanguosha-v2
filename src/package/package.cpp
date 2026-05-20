@@ -48,7 +48,7 @@ namespace {
             "OLStYJ2011", "OLStYJ2012", "OLStYJ2013", "OLStYJ2014", "OLStYJ2015",
             "OLStYC2016", "OLStYC2017",
             "ol_god", "ol_qifu", "ol_sp", "ol_ccxh", "ol_demon", "ol_mou",
-            "li", "bei", "guo", "jie_package", "yue"
+            "ol_li", "ol_bei", "ol_guo", "ol_jie", "ol_yue"
         };
         addGroup(t, ol, sizeof(ol) / sizeof(ol[0]), PackageGroup::OL);
 

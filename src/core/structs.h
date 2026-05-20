@@ -129,7 +129,7 @@ public:
     QString m_skillName = ""; // skill that triggers movement of the cards, such as "longdang", "dimeng"
     QString m_eventName = ""; // additional arg such as "lebusishu" on top of "S_REASON_JUDGE"
     QVariant m_extraData; // additional data and will not be parsed to clients
-    CardUseStruct m_useStruct;
+    CardUseStruct m_useStruct = CardUseStruct();
 
     inline CardMoveReason(int moveReason = S_REASON_UNKNOWN, QString playerId = "")
     {
@@ -235,7 +235,7 @@ struct CardsMoveOneTimeStruct {
     QList<int> card_ids;
     QList<Player::Place> from_places;
     Player::Place to_place = Player::PlaceUnknown;
-    CardMoveReason reason;
+    CardMoveReason reason = CardMoveReason();
     Player*from = nullptr, *to = nullptr;
     QStringList from_pile_names;
     QString to_pile_name = "";
@@ -331,7 +331,7 @@ struct CardsMoveStruct {
     QString to_pile_name = "";
     Player*from = nullptr;
     Player*to = nullptr;
-    CardMoveReason reason;
+    CardMoveReason reason = CardMoveReason();
     bool open = false; // helper to prevent sending card_id to unrelevant clients
     bool is_last_handcard = false;
     bool tryParse(const QVariant&arg);

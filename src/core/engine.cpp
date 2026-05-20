@@ -54,7 +54,7 @@ void Engine::_loadModScenarios()
 
 void Engine::addPackage(const QString &name)
 {
-    Package*pack = PackageAdder::packages()[name];
+	Package*pack = PackageAdder::packages()[name];
     if (pack) addPackage(pack);
     else qWarning("Package %s cannot be loaded!", qPrintable(name));
 }
@@ -203,6 +203,11 @@ Engine::Engine(bool isManualMode)
 
     foreach (QString name, GetConfigFromLuaState(lua, "package_names").toStringList())
         addPackage(name);
+    /*QMap<QString, QStringList> package_map = getPackageMap();
+	foreach (QStringList ps, package_map.values()) {
+		foreach (QString name, ps)
+			addPackage(name);
+	}*/
 
     _loadMiniScenarios();
     _loadModScenarios();
@@ -1139,6 +1144,20 @@ QMap<QString, QColor> Engine::getSkillTypeColorMap() const
         //Q_ASSERT(!color_map.isEmpty());
     }
     return color_map;
+}
+
+QMap<QString, QStringList> Engine::getPackageMap() const
+{
+    static QMap<QString, QStringList> package_map;
+    if (package_map.isEmpty()) {
+        QVariantMap map = GetValueFromLuaState(lua, "config", "package_names").toMap();
+        QMapIterator<QString, QVariant> itor(map);
+        while (itor.hasNext()) {
+            itor.next();
+            package_map[itor.key()] = itor.value().toString().split(",");
+        }
+    }
+    return package_map;
 }
 
 QStringList Engine::getChattingEasyTexts() const

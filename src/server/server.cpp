@@ -121,6 +121,37 @@ QWidget *ServerDialog::createBasicTab()
 	return widget;
 }
 
+QCheckBox *setCheckBox(const Package*package){
+	QCheckBox *checkbox = new QCheckBox;
+	checkbox->setObjectName(package->objectName());
+	checkbox->setText(Sanguosha->translate(package->objectName()));
+	checkbox->setChecked(!Config.BanPackages.contains(package->objectName()) && !package->isForbid());
+	checkbox->setEnabled(!package->isForbid());
+	
+	// tooltip:列出包内武将与卡牌(沿用原武将框分支的逻辑,对所有类型通用)。
+	QString cardNames;
+	foreach (const General *general, package->findChildren<const General *>()) {
+		if (general->isTotallyHidden()) continue;
+		QString trn = general->getBriefName();
+		if (cardNames.contains(trn)) continue;
+		if (cardNames.isEmpty()) cardNames.append("<b>武将</b>：");
+		else cardNames.append("，");
+		cardNames.append(trn);
+	}
+	if (cardNames.length() > 0) cardNames += "<br/><br/>";
+	foreach (const Card *card, package->findChildren<const Card *>()) {
+		QString trn = Sanguosha->translate(card->objectName());
+		if (cardNames.contains(trn)) continue;
+		if (cardNames.contains("<b>卡牌</b>："))
+			cardNames.append("，");
+		else
+			cardNames.append("<b>卡牌</b>：");
+		cardNames.append(trn);
+	}
+	checkbox->setToolTip(cardNames);
+	return checkbox;
+}
+
 QWidget *ServerDialog::createPackageTab()
 {
 	disable_lua_checkbox = new QCheckBox(tr("Disable Lua"));
@@ -129,6 +160,48 @@ QWidget *ServerDialog::createPackageTab()
 
 	extension_group = new QButtonGroup;
 	extension_group->setExclusive(false);
+
+	QVBoxLayout *sectionsLayout = new QVBoxLayout;
+
+    /*QMap<QString, QStringList> package_map = Sanguosha->getPackageMap();
+	foreach (QString package_type, package_map.keys()) {
+		if(package_type=="special_play") continue;
+		CollapsibleSection *section = new CollapsibleSection(Sanguosha->translate(package_type));
+		foreach (QString pn, package_map[package_type]) {
+			const Package*package = PackageAdder::packages()[pn];
+			QCheckBox *checkbox = setCheckBox(package);
+			extension_group->addButton(checkbox);
+			section->addPackageCheckbox(checkbox);
+		}
+		if (section->isEmpty()) {
+			delete section;
+		}else
+			sectionsLayout->addWidget(section);
+	}
+	static QStringList LuaPackages = Config.value("LuaPackages").toString().split("+");
+	CollapsibleSection *lua_package = new CollapsibleSection(Sanguosha->translate("lua_package"));
+	CollapsibleSection *lua_card = new CollapsibleSection(Sanguosha->translate("lua_card"));
+	foreach (QString pn, LuaPackages) {
+		const Package *package = Sanguosha->findChild<const Package*>(pn);
+		if(package==nullptr) continue;
+		if(package->getType()==Package::GeneralPack){
+			QCheckBox *checkbox = setCheckBox(package);
+			extension_group->addButton(checkbox);
+			lua_package->addPackageCheckbox(checkbox);
+		}else if(package->getType()==Package::CardPack){
+			QCheckBox *checkbox = setCheckBox(package);
+			extension_group->addButton(checkbox);
+			lua_card->addPackageCheckbox(checkbox);
+		}
+	}
+	if(lua_package->isEmpty())
+		delete lua_package;
+	else
+		sectionsLayout->addWidget(lua_package);
+	if(lua_card->isEmpty())
+		delete lua_card;
+	else
+		sectionsLayout->addWidget(lua_card);*/
 
 	// 分区在选包页的显示顺序。通用卡牌置顶,方便先调卡牌包。
 	static const PackageGroup groupOrder[] = {
@@ -154,7 +227,8 @@ QWidget *ServerDialog::createPackageTab()
 	// checkbox 先按分区收进 pending,稍后排序再投入网格 —— 引擎注册顺序
 	// 杂乱,直接按它排会把「怀旧」「新版」等同线扩展打散。
 	QList<QCheckBox *> pending[10];
-	QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
+	
+	static QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
 	foreach (const Package *package, packages) {
 		if (package->inherits("Scenario")
 				|| packageGroupOf(package->objectName()) == PackageGroup::SpecialPlay)
@@ -208,7 +282,6 @@ QWidget *ServerDialog::createPackageTab()
 	}
 
 	// 非空分区按顺序竖排;空分区销毁、不显示。
-	QVBoxLayout *sectionsLayout = new QVBoxLayout;
 	for (int i = 0; i < groupCount; i++) {
 		CollapsibleSection *sec = sections[static_cast<int>(groupOrder[i])];
 		if (sec->isEmpty()) {

@@ -1003,8 +1003,8 @@ public:
 	}
 };
 
-LiPackage::LiPackage()
-	: Package("li")
+OLLiPackage::OLLiPackage()
+	: Package("ol_li")
 {
 	new General(this, "yinni_hide", "jin", 1, true, true, true);
 
@@ -1062,7 +1062,7 @@ LiPackage::LiPackage()
 	addMetaObject<ChexuanCard>();
 	addMetaObject<CaozhaoCard>();
 }
-ADD_PACKAGE(Li)
+ADD_PACKAGE(OLLi)
 
 
 class JinXijue : public TriggerSkill
@@ -2009,8 +2009,8 @@ public:
 	}
 };
 
-BeiPackage::BeiPackage()
-	: Package("bei")
+OLBeiPackage::OLBeiPackage()
+	: Package("ol_bei")
 {
 	General *jin_zhanghuyuechen = new General(this, "jin_zhanghuyuechen", "jin", 4);
 	jin_zhanghuyuechen->addSkill(new JinXijue);
@@ -2052,7 +2052,7 @@ BeiPackage::BeiPackage()
 
 	skills << new JinRuilveGive;
 }
-ADD_PACKAGE(Bei)
+ADD_PACKAGE(OLBei)
 
 
 class JinTuishi : public TriggerSkill
@@ -2816,8 +2816,8 @@ public:
 	}
 };
 
-GuoPackage::GuoPackage()
-	: Package("guo")
+OLGuoPackage::OLGuoPackage()
+	: Package("ol_guo")
 {
 
 	General *jin_simazhao = new General(this, "jin_simazhao$", "jin", 3);
@@ -2856,7 +2856,7 @@ GuoPackage::GuoPackage()
 
 	skills << new JinPozhu;
 }
-ADD_PACKAGE(Guo)
+ADD_PACKAGE(OLGuo)
 
 
 class JinBolan : public TriggerSkill
@@ -3478,8 +3478,8 @@ public:
 	}
 };
 
-JiePackage::JiePackage()
-	: Package("jie_package")
+OLJiePackage::OLJiePackage()
+	: Package("ol_jie")
 {
 	General *jin_zhongyan = new General(this, "jin_zhongyan", "jin", 3, false);
 	jin_zhongyan->addSkill(new JinBolan);
@@ -3507,7 +3507,7 @@ JiePackage::JiePackage()
 
 	skills << new JinBolanSkill;
 }
-ADD_PACKAGE(Jie)
+ADD_PACKAGE(OLJie)
 
 JinXuanbeiCard::JinXuanbeiCard()
 {
@@ -3883,8 +3883,8 @@ public:
 	}
 };
 
-YuePackage::YuePackage()
-	: Package("yue")
+OLYuePackage::OLYuePackage()
+	: Package("ol_yue")
 {
 	General *jin_yangyan = new General(this, "jin_yangyan", "jin", 3, false);
 	jin_yangyan->addSkill(new JinXuanbei);
@@ -3899,4 +3899,4 @@ YuePackage::YuePackage()
 	addMetaObject<JinXuanbeiCard>();
 	addMetaObject<JinXianwanCard>();
 }
-ADD_PACKAGE(Yue)
+ADD_PACKAGE(OLYue)

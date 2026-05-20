@@ -45,6 +45,7 @@ public:
     QStringList getKingdoms() const;
     QColor getKingdomColor(const QString &kingdom) const;
     QMap<QString, QColor> getSkillTypeColorMap() const;
+    QMap<QString, QStringList> getPackageMap() const;
     QStringList getChattingEasyTexts() const;
     QString getSetupString() const;
 
