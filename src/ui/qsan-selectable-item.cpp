@@ -1,13 +1,15 @@
 #include "qsan-selectable-item.h"
 #include "ui-utils.h"
 
+#include <QFile>
+
 QSanSelectableItem::QSanSelectableItem(const QString &filename, bool center_as_origin)
 {
-    load(filename, center_as_origin);
     markable = false;
     marked = false;
-    _m_width = _m_mainPixmap.width();
-    _m_height = _m_mainPixmap.height();
+    // _load 已按 dpr 算好 _m_width/_m_height,不要再覆盖 —— @2x 素材 pixmap.width()
+    // 是物理像素,直接赋值会把逻辑尺寸放大一倍。
+    load(filename, center_as_origin);
 }
 
 bool QSanSelectableItem::load(const QString &filename, bool center_as_origin)
@@ -22,15 +24,28 @@ bool QSanSelectableItem::load(const QString &filename, QSize size, bool center_a
 
 bool QSanSelectableItem::_load(const QString &filename, QSize size, bool useNewSize, bool center_as_origin)
 {
-    bool success = _m_mainPixmap.load(filename);
+    // 优先 @2x:存在 <名>@2x.<扩展> 时加载它并打 dpr=2,逻辑尺寸不变只是更清晰。
+    QString actualFile = filename;
+    qreal dpr = 1.0;
+    const int dot = filename.lastIndexOf('.');
+    if (dot > 0) {
+        const QString hd = filename.left(dot) + "@2x" + filename.mid(dot);
+        if (QFile::exists(hd)) {
+            actualFile = hd;
+            dpr = 2.0;
+        }
+    }
+    bool success = _m_mainPixmap.load(actualFile);
+    if (success && dpr != 1.0)
+        _m_mainPixmap.setDevicePixelRatio(dpr);
 
     if (success) {
         if (useNewSize) {
             _m_width = size.width();
             _m_height = size.height();
         } else {
-            _m_width = _m_mainPixmap.width();
-            _m_height = _m_mainPixmap.height();
+            _m_width = _m_mainPixmap.width() / dpr;
+            _m_height = _m_mainPixmap.height() / dpr;
         }
         if (center_as_origin) {
             resetTransform();

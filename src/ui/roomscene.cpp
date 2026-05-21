@@ -12,6 +12,7 @@
 #include "cardcontainer.h"
 #include "guhuo-box.h"
 #include "qsan-frame.h"
+#include "qsan-selectable-item.h"
 #include "recorder.h"
 #include "indicatoritem.h"
 #include "pixmapanimation.h"
@@ -4443,36 +4444,21 @@ void RoomScene::showPlayerCards()
 }
 
 KOFOrderBox::KOFOrderBox(bool self,QGraphicsScene*scene)
-	: m_self(self)
 {
-	setFlag(ItemIsMovable);
+	QString basename = self ? "self" : "enemy";
+	QString path = QString("image/system/1v1/%1.png").arg(basename);
+	setPixmap(G_ROOM_SKIN.getPixmapFromFileName(path));
 	scene->addItem(this);
 
 	for (int i = 0;i < 3;i++){
 		avatars[i] = new QSanSelectableItem;
 		avatars[i]->load("image/system/1v1/unknown.png",QSize(122,50));
 		avatars[i]->setParentItem(this);
-		avatars[i]->setPos(QSanFrame::kBorder+QSanFrame::kPad,
-			QSanFrame::kBorder+QSanFrame::kTitleH+QSanFrame::kPad+56*i);
+		avatars[i]->setPos(5,23+62*i);
 		avatars[i]->setObjectName("unknown");
 	}
 
 	revealed = 0;
-}
-
-QRectF KOFOrderBox::boundingRect() const
-{
-	const int inset = QSanFrame::kBorder + QSanFrame::kPad;
-	const int w = inset * 2 + 122;
-	const int h = QSanFrame::kBorder * 2 + QSanFrame::kTitleH + QSanFrame::kPad * 2
-		+ 50 * 3 + 6 * 2;
-	return QRectF(0,0,w,h);
-}
-
-void KOFOrderBox::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
-{
-	QSanFrame::paintFrame(painter, boundingRect(),
-		m_self ? tr("Your generals") : tr("Enemy generals"));
 }
 
 void KOFOrderBox::revealGeneral(const QString&name)
@@ -5051,16 +5037,16 @@ void RoomScene::surrender()
 void RoomScene::fillGenerals1v1(const QStringList&names)
 {
 	int len = names.length()/2;
-	QSizeF boxSize = (len==5) ? QSizeF(510,578) : QSizeF(593,578);
-	selector_box = new QSanFrameItem(boxSize,tr("Select generals"));
+	QString path = QString("image/system/1v1/%1.png").arg(len==5 ? "select" : "select2");
+	selector_box = new QSanSelectableItem(path,true);
 	selector_box->setFlag(QGraphicsItem::ItemIsMovable);
 	selector_box->setPos(m_tableCenterPos);
 	addItem(selector_box);
 	selector_box->setZValue(10);
 
-	const static int start_x = 42+G_COMMON_LAYOUT.m_cardNormalWidth/2;
+	const static int start_x = 45+G_COMMON_LAYOUT.m_cardNormalWidth/2;
 	const static int width = 86;
-	const static int start_y = 59+G_COMMON_LAYOUT.m_cardNormalHeight/2;
+	const static int start_y = 63+G_COMMON_LAYOUT.m_cardNormalHeight/2;
 	const static int height=121;
 
 	foreach (QString name,names){
@@ -5099,16 +5085,16 @@ void RoomScene::fillGenerals3v3(const QStringList&names)
 	else
 		temperature = "cool";
 
-	Q_UNUSED(temperature);
-	selector_box = new QSanFrameItem(QSizeF(800,653),tr("Select generals"));
+	QString path = QString("image/system/3v3/select-%1.png").arg(temperature);
+	selector_box = new QSanSelectableItem(path,true);
 	selector_box->setFlag(QGraphicsItem::ItemIsMovable);
 	addItem(selector_box);
 	selector_box->setZValue(10);
 	selector_box->setPos(m_tableCenterPos);
 
-	const static int start_x = 109;
+	const static int start_x = 112;
 	const static int width = 86;
-	const static int row_y[4] = { 150,271,394,516 };
+	const static int row_y[4] = { 154,275,398,520 };
 
 	int n = names.length();
 	double scaleRatio = 116.0/G_COMMON_LAYOUT.m_cardNormalHeight;
@@ -5183,11 +5169,11 @@ void RoomScene::takeGeneral(const QString&who,const QString&name,const QString&r
 
 	int x,y;
 	if(ServerInfo.GameMode=="06_3v3"){
-		x = 63+(to_add->length()-1)*(148-62);
-		y = self_taken ? 452 : 85;
+		x = 66+(to_add->length()-1)*(148-62);
+		y = self_taken ? 456 : 89;
 	} else {
-		x = 43+(to_add->length()-1)*86;
-		y = self_taken ? 60+120*3 : 60;
+		x = 46+(to_add->length()-1)*86;
+		y = self_taken ? 64+120*3 : 64;
 	}
 	x = x+G_COMMON_LAYOUT.m_cardNormalWidth/2;
 	y = y+G_COMMON_LAYOUT.m_cardNormalHeight/2;
@@ -5265,13 +5251,13 @@ void RoomScene::startArrange(const QString&to_arrange)
 	QList<QPointF> positions;
 	if(ServerInfo.GameMode=="06_3v3"){
 		mode = "3v3";
-		positions << QPointF(279,356) << QPointF(407,356) << QPointF(535,356);
+		positions << QPointF(282,362) << QPointF(410,362) << QPointF(538,362);
 	} else if(ServerInfo.GameMode=="02_1v1"){
 		mode = "1v1";
 		if(down_generals.length()==5)
-			positions << QPointF(130,335) << QPointF(260,335) << QPointF(390,335);
+			positions << QPointF(133,339) << QPointF(263,339) << QPointF(393,339);
 		else
-			positions << QPointF(173,335) << QPointF(303,335) << QPointF(433,335);
+			positions << QPointF(176,339) << QPointF(306,339) << QPointF(436,339);
 	}
 
 	if(ServerInfo.GameMode=="06_XMode"){
@@ -5287,13 +5273,9 @@ void RoomScene::startArrange(const QString&to_arrange)
 		addItem(selector_box);
 		selector_box->setZValue(10);
 	} else {
-		QSizeF boxSize;
-		if(mode=="3v3")
-			boxSize = QSizeF(800,653);
-		else
-			boxSize = (down_generals.length()==6) ? QSizeF(593,578) : QSizeF(510,578);
-		selector_box->resizeFrame(boxSize);
-		selector_box->setFrameTitle(tr("Arrange generals"));
+		QString suffix = (mode=="1v1"&&down_generals.length()==6) ? "2" : "";
+		QString path = QString("image/system/%1/arrange%2.png").arg(mode).arg(suffix);
+		selector_box->load(path);
 		selector_box->setPos(m_tableCenterPos);
 	}
 
@@ -5314,6 +5296,17 @@ void RoomScene::startArrange(const QString&to_arrange)
 			down_generals << item;
 		}
 	}
+	// 3v3:arrange.png 底行槽位 y 与 select-warm.png 不一致,重排 down_generals(沿用顶行 x 间距 86)
+	if(mode=="3v3"){
+		for(int i=0;i<down_generals.length();i++){
+			CardItem*item = down_generals.at(i);
+			int x = 66+i*86 + G_COMMON_LAYOUT.m_cardNormalWidth/2;
+			int y = 456 + G_COMMON_LAYOUT.m_cardNormalHeight/2;
+			item->setHomePos(QPointF(x,y));
+			item->goBack(false);
+		}
+	}
+
 	foreach (CardItem*item,down_generals){
 		item->setFlag(QGraphicsItem::ItemIsFocusable);
 		item->setAutoBack(false);
@@ -5376,12 +5369,13 @@ void RoomScene::toggleArrange()
 
 	for (int i = 0;i < down_generals.length();i++){
 		QPointF pos;
+		// 与 takeGeneral / startArrange 的 +3/+4 微调保持一致,否则布阵后剩余武将会上漂 4px
 		if(ServerInfo.GameMode=="06_3v3")
-			pos = QPointF(65+G_COMMON_LAYOUT.m_cardNormalWidth/2+i*86,
-			452+G_COMMON_LAYOUT.m_cardNormalHeight/2);
+			pos = QPointF(66+G_COMMON_LAYOUT.m_cardNormalWidth/2+i*86,
+			456+G_COMMON_LAYOUT.m_cardNormalHeight/2);
 		else
-			pos = QPointF(43+G_COMMON_LAYOUT.m_cardNormalWidth/2+i*86,
-			60+G_COMMON_LAYOUT.m_cardNormalHeight/2+3*120);
+			pos = QPointF(46+G_COMMON_LAYOUT.m_cardNormalWidth/2+i*86,
+			64+G_COMMON_LAYOUT.m_cardNormalHeight/2+3*120);
 		CardItem*item = down_generals.at(i);
 		item->setHomePos(pos);
 		item->goBack(true);
