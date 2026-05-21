@@ -319,7 +319,7 @@ void GeneralOverview::fillGenerals(const QList<const General *> &generals, bool 
     ui->tableWidget->setIconSize(QSize(20, 20));
     static QIcon lord_icon("image/system/roles/lord.png");
 
-	static QStringList LuaPackages = Config.value("LuaPackages").toString().split("+");
+	QStringList LuaPackages = Config.value("LuaPackages").toString().split("+");
 
     for (int i = 0; i < copy_generals.length(); i++) {
 

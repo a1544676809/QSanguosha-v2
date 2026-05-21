@@ -29081,13 +29081,13 @@ public:
 	}
 };
 
-YishiCard::YishiCard()
+OLYishiCard::OLYishiCard()
 {
 	will_throw = false;
 	target_fixed = true;
 }
 
-void YishiCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) const
+void OLYishiCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) const
 {
 	room->showCard(source,subcards);
 	QList<int>ids;
@@ -29095,18 +29095,18 @@ void YishiCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) cons
 		if(subcards.contains(id)) continue;
 		if(source->canDiscard(id)) ids << id;
 	}
-	room->throwCard(ids,"yishi",source);
+	room->throwCard(ids,"olyishi",source);
 	if(room->canMoveField()){
-		int id = room->moveField(source,"yishi",false);
+		int id = room->moveField(source,"olyishi",false);
 		if(id>-1&&ids.isEmpty())
-			room->setPlayerMark(source,"&yishi+"+Sanguosha->getEngineCard(id)->getSuitString()+"_char",1);
+			room->setPlayerMark(source,"&olyishi+"+Sanguosha->getEngineCard(id)->getSuitString()+"_char",1);
 	}
 }
 
-class YishiVs : public ViewAsSkill
+class OLYishiVs : public ViewAsSkill
 {
 public:
-	YishiVs() : ViewAsSkill("yishi")
+	OLYishiVs() : ViewAsSkill("olyishi")
 	{
 	}
 
@@ -29130,24 +29130,24 @@ public:
 			if(has)
 				return nullptr;
 		}
-		Card*dc = new YishiCard;
+		Card*dc = new OLYishiCard;
 		dc->addSubcards(cards);
 		return dc;
 	}
 
 	bool isEnabledAtPlay(const Player*player) const
 	{
-		return player->usedTimes("YishiCard")<1&&player->getHandcardNum()>0;
+		return player->usedTimes("OLYishiCard")<1&&player->getHandcardNum()>0;
 	}
 };
 
-class Yishi : public TriggerSkill
+class OLYishi : public TriggerSkill
 {
 public:
-	Yishi() : TriggerSkill("yishi")
+	OLYishi() : TriggerSkill("olyishi")
 	{
 		events << EventPhaseChanging << CardsMoveOneTime;
-		view_as_skill = new YishiVs;
+		view_as_skill = new OLYishiVs;
 	}
 	bool triggerable(const ServerPlayer*target) const
 	{
@@ -29159,7 +29159,7 @@ public:
 			PhaseChangeStruct change = data.value<PhaseChangeStruct>();
 			if(change.from==Player::NotActive){
 				foreach(QString m, player->getMarkNames()){
-					if(m.contains("&yishi+"))
+					if(m.contains("&olyishi+"))
 						room->setPlayerMark(player,m,0);
 				}
 			}
@@ -29170,7 +29170,7 @@ public:
 				foreach(int id, move.card_ids){
 					if(move.from_places.at(n)<=1){
 						const Card*c = Sanguosha->getEngineCard(id);
-						if(player->getMark("&yishi+"+c->getSuitString()+"_char")>0){
+						if(player->getMark("&olyishi+"+c->getSuitString()+"_char")>0){
 							player->drawCards(1,objectName());
 							break;
 						}
@@ -30847,8 +30847,8 @@ OLMouPackage::OLMouPackage()
 
 	General*olmou_dongzhao = new General(this, "olmou_dongzhao", "wei", 3);
 	olmou_dongzhao->addSkill(new Shunji);
-	olmou_dongzhao->addSkill(new Yishi);
-	addMetaObject<YishiCard>();
+	olmou_dongzhao->addSkill(new OLYishi);
+	addMetaObject<OLYishiCard>();
 
 	General*olmou_chengyu = new General(this, "olmou_chengyu", "wei", 3);
 	olmou_chengyu->addSkill(new Liduan);

@@ -165,20 +165,21 @@ QCheckBox *setCheckBox(const Package*package){
 QWidget *ServerDialog::createPackageTab()
 {
 	disable_lua_checkbox = new QCheckBox(tr("Disable Lua"));
-	disable_lua_checkbox->setChecked(Config.DisableLua);
 	disable_lua_checkbox->setToolTip(tr("The setting takes effect after reboot"));
+	disable_lua_checkbox->setChecked(Config.DisableLua);
 
 	extension_group = new QButtonGroup;
 	extension_group->setExclusive(false);
 
 	QVBoxLayout *sectionsLayout = new QVBoxLayout;
 
-    /*QMap<QString, QStringList> package_map = Sanguosha->getPackageMap();
+    QMap<QString, QStringList> package_map = Sanguosha->getPackageMap();
 	foreach (QString package_type, package_map.keys()) {
-		if(package_type=="special_play") continue;
+		if(package_type=="g_special_play") continue;
 		CollapsibleSection *section = new CollapsibleSection(Sanguosha->translate(package_type));
 		foreach (QString pn, package_map[package_type]) {
 			const Package*package = PackageAdder::packages()[pn];
+			if(package==nullptr) continue;
 			QCheckBox *checkbox = setCheckBox(package);
 			extension_group->addButton(checkbox);
 			section->addPackageCheckbox(checkbox);
@@ -188,10 +189,9 @@ QWidget *ServerDialog::createPackageTab()
 		}else
 			sectionsLayout->addWidget(section);
 	}
-	static QStringList LuaPackages = Config.value("LuaPackages").toString().split("+");
 	CollapsibleSection *lua_package = new CollapsibleSection(Sanguosha->translate("lua_package"));
 	CollapsibleSection *lua_card = new CollapsibleSection(Sanguosha->translate("lua_card"));
-	foreach (QString pn, LuaPackages) {
+	foreach (QString pn, Config.value("LuaPackages").toString().split("+")) {
 		const Package *package = Sanguosha->findChild<const Package*>(pn);
 		if(package==nullptr) continue;
 		if(package->getType()==Package::GeneralPack){
@@ -211,10 +211,10 @@ QWidget *ServerDialog::createPackageTab()
 	if(lua_card->isEmpty())
 		delete lua_card;
 	else
-		sectionsLayout->addWidget(lua_card);*/
+		sectionsLayout->addWidget(lua_card);
 
 	// 分区在选包页的显示顺序。通用卡牌置顶,方便先调卡牌包。
-	static const PackageGroup groupOrder[] = {
+	/*static const PackageGroup groupOrder[] = {
 		PackageGroup::CommonCard,
 		PackageGroup::Offline, PackageGroup::OL, PackageGroup::Tenyear,
 		PackageGroup::Mobile, PackageGroup::Taiwan, PackageGroup::Hegemony,
@@ -299,7 +299,7 @@ QWidget *ServerDialog::createPackageTab()
 			continue;
 		}
 		sectionsLayout->addWidget(sec);
-	}
+	}*/
 	sectionsLayout->addStretch();
 
 	QWidget *sectionsContainer = new QWidget;

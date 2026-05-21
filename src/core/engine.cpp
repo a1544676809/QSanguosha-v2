@@ -201,13 +201,13 @@ Engine::Engine(bool isManualMode)
     extra_default_lords = GetConfigFromLuaState(lua, "extra_default_lords").toStringList();
     removed_default_lords = GetConfigFromLuaState(lua, "removed_default_lords").toStringList();
 
-    foreach (QString name, GetConfigFromLuaState(lua, "package_names").toStringList())
-        addPackage(name);
-    /*QMap<QString, QStringList> package_map = getPackageMap();
+    /*foreach (QString name, GetConfigFromLuaState(lua, "package_names").toStringList())
+        addPackage(name);*/
+    QMap<QString, QStringList> package_map = getPackageMap();
 	foreach (QStringList ps, package_map.values()) {
 		foreach (QString name, ps)
 			addPackage(name);
-	}*/
+	}
 
     _loadMiniScenarios();
     _loadModScenarios();

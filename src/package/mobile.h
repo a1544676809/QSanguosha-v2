@@ -4,12 +4,12 @@
 #include "package.h"
 #include "standard-cards.h"
 
-class mobilePackage : public Package
+class MobilePackage : public Package
 {
     Q_OBJECT
 
 public:
-    mobilePackage();
+    MobilePackage();
 };
 
 class ShanjiaCard : public SkillCard
@@ -62,12 +62,12 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class mobileStarPackage : public Package
+class MobileStarPackage : public Package
 {
     Q_OBJECT
 
 public:
-    mobileStarPackage();
+    MobileStarPackage();
 };
 
 class XingZhilveCard : public SkillCard
@@ -109,12 +109,12 @@ public:
     void use(Room *, ServerPlayer *source, QList<ServerPlayer *> &) const;
 };
 
-class mobileSpPackage : public Package
+class MobileSpPackage : public Package
 {
     Q_OBJECT
 
 public:
-    mobileSpPackage();
+    MobileSpPackage();
 };
 
 class ZhoufuCard : public SkillCard
@@ -590,12 +590,12 @@ public:
     void onUse(Room *room, CardUseStruct &use) const;
 };
 
-class mobileXhPackage : public Package
+class MobileXhPackage : public Package
 {
     Q_OBJECT
 
 public:
-    mobileXhPackage();
+    MobileXhPackage();
 };
 
 class CsPicaiCard : public SkillCard
@@ -763,36 +763,36 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
-class mobileBsQiPackage : public Package
+class MobileBsQiPackage : public Package
 {
     Q_OBJECT
 
 public:
-    mobileBsQiPackage();
+    MobileBsQiPackage();
 };
 
-class mobileBsZhengPackage : public Package
+class MobileBsZhengPackage : public Package
 {
     Q_OBJECT
 
 public:
-    mobileBsZhengPackage();
+    MobileBsZhengPackage();
 };
 
-class mobileBsShiPackage : public Package
+class MobileBsShiPackage : public Package
 {
     Q_OBJECT
 
 public:
-    mobileBsShiPackage();
+    MobileBsShiPackage();
 };
 
-class mobileBsJiePackage : public Package
+class MobileBsJiePackage : public Package
 {
     Q_OBJECT
 
 public:
-    mobileBsJiePackage();
+    MobileBsJiePackage();
 };
 
 class BsHanzhanCard : public SkillCard

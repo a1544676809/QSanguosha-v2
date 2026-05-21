@@ -331,6 +331,17 @@ CommonTranslationTable = {
 	["hulaopass_shenlvbu:bnzs"] = "暴怒战神",
 	["hulaopass_shenlvbu:sgwq"] = "神鬼无前",
 
+	["a_common_card"] = "通用卡牌",
+	["b_foundation_package"] = "基础将包",
+	["c_ol"] = "Online",
+	["d_tenyear"] = "十周年",
+	["e_mobile"] = "移动版",
+	["f_hegemony"] = "国战",
+	["g_special_play"] = "特殊玩法",
+	["h_other"] = "其他",
+	["lua_package"] = "lua将包",
+	["lua_card"] = "lua卡牌",
+
 	["@waked"] = "觉醒",
 
 	["CAPITAL(1)"] = "一",
