@@ -6130,7 +6130,7 @@ QList<const Card*> Room::askForPindianRace(ServerPlayer*from, ServerPlayer*to, c
 }
 
 ServerPlayer*Room::askForPlayerChosen(ServerPlayer*player, const QList<ServerPlayer*>&targets, const QString&skillName,
-	const QString&prompt, bool optional, bool notify_skill)
+	const QString&prompt, bool optional, bool notify_skill, bool force_show)
 {
 	tryPause();
 	notifyMoveFocus(player, S_COMMAND_CHOOSE_PLAYER);
@@ -6140,7 +6140,8 @@ ServerPlayer*Room::askForPlayerChosen(ServerPlayer*player, const QList<ServerPla
 	log.arg = skillName;
 	if(skillName.contains("$"))
 		log.arg = skillName.split("$").first();
-	if(targets.length()>1||optional){
+	// force_show:即使只剩一个目标也弹窗让玩家手动确认(3v3 主帅选出牌顺序场景)
+	if(targets.length()>1||optional||force_show){
 		AI*ai = player->getAI();
 		if (ai){
 			QElapsedTimer timer;

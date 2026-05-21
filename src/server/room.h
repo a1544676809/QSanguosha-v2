@@ -433,7 +433,7 @@ public:
     const Card*askForPindian(ServerPlayer*player, ServerPlayer*from, const QString&reason);
     QList<const Card*> askForPindianRace(ServerPlayer*from, ServerPlayer*to, const QString&reason);
     ServerPlayer*askForPlayerChosen(ServerPlayer*player, const QList<ServerPlayer*>&targets, const QString&reason,
-        const QString&prompt = "", bool optional = false, bool notify_skill = false);
+        const QString&prompt = "", bool optional = false, bool notify_skill = false, bool force_show = false);
     QList<ServerPlayer*> askForPlayersChosen(ServerPlayer*player, const QList<ServerPlayer*>&targets,
         const QString&reason, int min_num = 0, int max_num = 2, const QString&prompt = "",
         bool notify_skill = false, bool sort_ActionOrder = true);

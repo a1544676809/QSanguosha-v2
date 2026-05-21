@@ -306,7 +306,7 @@ ServerPlayer*RoomThread::find3v3Next(QList<ServerPlayer*> &first, QList<ServerPl
 			if (p->isAlive())
 				first_alive << p;
 		}
-		return room->askForPlayerChosen(first.first(), first_alive, "3v3-action", "@3v3-action");
+		return room->askForPlayerChosen(first.first(), first_alive, "3v3-action", "@3v3-action", false, false, true);
 	}
 
 	ServerPlayer*current = room->getCurrent();
@@ -330,7 +330,7 @@ ServerPlayer*RoomThread::find3v3Next(QList<ServerPlayer*> &first, QList<ServerPl
 		}
 	} while (targets.isEmpty());
 
-	return room->askForPlayerChosen(first.first(), targets, "3v3-action", "@3v3-action");
+	return room->askForPlayerChosen(first.first(), targets, "3v3-action", "@3v3-action", false, false, true);
 }
 
 void RoomThread::run3v3(QList<ServerPlayer*> &first, QList<ServerPlayer*> &second, GameRule*game_rule, ServerPlayer*current)
