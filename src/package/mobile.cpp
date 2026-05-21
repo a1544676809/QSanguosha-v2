@@ -3755,7 +3755,7 @@ public:
 
 
 
-mobilePackage::mobilePackage()
+MobilePackage::MobilePackage()
 	: Package("mobile")
 {
 
@@ -3921,7 +3921,7 @@ mobilePackage::mobilePackage()
 
 
 }
-ADD_PACKAGE(mobile)
+ADD_PACKAGE(Mobile)
 
 class XingWeifeng : public TriggerSkill
 {
@@ -4971,7 +4971,7 @@ public:
 
 
 
-mobileStarPackage::mobileStarPackage()
+MobileStarPackage::MobileStarPackage()
 	: Package("mobile_star")
 {
 	General *xing_zhangliao = new General(this, "xing_zhangliao", "qun", 4);
@@ -5032,7 +5032,7 @@ mobileStarPackage::mobileStarPackage()
 
 
 }
-ADD_PACKAGE(mobileStar)
+ADD_PACKAGE(MobileStar)
 
 class Gongao : public TriggerSkill
 {
@@ -17750,7 +17750,7 @@ public:
 
 
 
-mobileSpPackage::mobileSpPackage()
+MobileSpPackage::MobileSpPackage()
 	: Package("mobile_sp")
 {
 	General *mobile_huangzhu = new General(this, "mobile_huangzhu", "qun", 4);
@@ -18224,7 +18224,7 @@ mobileSpPackage::mobileSpPackage()
 
 
 }
-ADD_PACKAGE(mobileSp)
+ADD_PACKAGE(MobileSp)
 
 
 class Beiming : public TriggerSkill
@@ -18855,7 +18855,7 @@ public:
 
 
 
-mobileXhPackage::mobileXhPackage()
+MobileXhPackage::MobileXhPackage()
 	: Package("mobile_xh")
 {
 
@@ -18916,7 +18916,7 @@ mobileXhPackage::mobileXhPackage()
 
 
 }
-ADD_PACKAGE(mobileXh)
+ADD_PACKAGE(MobileXh)
 
 
 
@@ -21276,7 +21276,7 @@ public:
 
 
 
-mobileBsQiPackage::mobileBsQiPackage()
+MobileBsQiPackage::MobileBsQiPackage()
 	: Package("mobilebs_qi")
 {
 	General *mobilebs_yuji = new General(this, "mobilebs_yuji", "qun", 3);
@@ -21315,9 +21315,9 @@ mobileBsQiPackage::mobileBsQiPackage()
 
 
 }
-ADD_PACKAGE(mobileBsQi)
+ADD_PACKAGE(MobileBsQi)
 
-mobileBsZhengPackage::mobileBsZhengPackage()
+MobileBsZhengPackage::MobileBsZhengPackage()
 	: Package("mobilebs_zheng")
 {
 	General *mobilebs_taishici = new General(this, "mobilebs_taishici", "wu", 4);
@@ -21351,9 +21351,9 @@ mobileBsZhengPackage::mobileBsZhengPackage()
 
 
 }
-ADD_PACKAGE(mobileBsZheng)
+ADD_PACKAGE(MobileBsZheng)
 
-mobileBsShiPackage::mobileBsShiPackage()
+MobileBsShiPackage::MobileBsShiPackage()
 	: Package("mobilebs_shi")
 {
 	General *mobilebs_zhangyan = new General(this, "mobilebs_zhangyan", "qun", 4);
@@ -21384,9 +21384,9 @@ mobileBsShiPackage::mobileBsShiPackage()
 
 
 }
-ADD_PACKAGE(mobileBsShi)
+ADD_PACKAGE(MobileBsShi)
 
-mobileBsJiePackage::mobileBsJiePackage()
+MobileBsJiePackage::MobileBsJiePackage()
 	: Package("mobilebs_jie")
 {
 	General *mobilebs_lusu = new General(this, "mobilebs_lusu", "wu", 3);
@@ -21411,4 +21411,4 @@ mobileBsJiePackage::mobileBsJiePackage()
 	addMetaObject<ZhengshuoCard>();
 
 }
-ADD_PACKAGE(mobileBsJie)
+ADD_PACKAGE(MobileBsJie)

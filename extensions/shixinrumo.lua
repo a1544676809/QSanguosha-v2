@@ -1953,7 +1953,6 @@ sgs.LoadTranslationTable {
 
 local shixinrumo_chen = sgs.Package("shixinrumo_chen",sgs.Package_GeneralPack)
 chen_zhouyu = sgs.General(shixinrumo_chen,"chen_zhouyu","demon",4)
-
 chenjiehuo = sgs.CreateTriggerSkill{
 	name = "chenjiehuo",
 	shiming_skill = true,
@@ -2051,7 +2050,7 @@ chenmieguo = sgs.CreateTriggerSkill{
 		if event==sgs.EventPhaseStart then
 			if player:getPhase()==sgs.Player_NotActive then
 				if player:getTag("Global_ExtraTurn"):toBool() then
-					for i,p in sgs.list(room:getAlivePlayers())do
+					for i,p in sgs.qlist(room:getAlivePlayers())do
 						room:setPlayerMark(p,"&chenmieguo_ban+#"..player:objectName(),0)
 					end
 					if player:getMark("chenmieguoBf")>0 then
@@ -2064,7 +2063,7 @@ chenmieguo = sgs.CreateTriggerSkill{
 				else
 					if player:getMark("chenmieguo")<1 and player:hasSkill(self) then
 						local tps = sgs.SPlayerList()
-						for i,p in sgs.list(room:getOtherPlayers(player))do
+						for i,p in sgs.qlist(room:getOtherPlayers(player))do
 							if p:getCardCount()>0 then tps:append(p) end
 						end
 						local tp = room:askForPlayerChosen(player,tps,self:objectName(),"chenmieguo0",true,true)
@@ -2080,7 +2079,7 @@ chenmieguo = sgs.CreateTriggerSkill{
 							player:obtainCard(dc,false)
 							local x = dc:subcardsLength()
 							local tps = room:askForPlayersChosen(tp,room:getAlivePlayers(),self:objectName(),x,x,"chenmieguo1:"..x)
-							for i,p in sgs.list(tps)do
+							for i,p in sgs.qlist(tps)do
 								room:doAnimate(1,tp:objectName(),p:objectName())
 								room:setPlayerMark(p,"&chenmieguo_ban+#"..player:objectName(),1)
 							end
@@ -2178,7 +2177,7 @@ chenfanxin = sgs.CreateTriggerSkill{
 	on_trigger = function(self,event,player,data,room)
 		if event==sgs.EventPhaseStart then
 			if player:getPhase()==sgs.Player_RoundStart and player:getMark("&wrath")>0 then
-				for i,p in sgs.list(room:getOtherPlayers(player))do
+				for i,p in sgs.qlist(room:getOtherPlayers(player))do
 					if player:getMark("&chenfanxin+#"..p:objectName())>0 and p:askForSkillInvoke(self,player) then
 						local choices = {}
 						for i=1,math.min(5,player:getMark("&wrath")) do
@@ -2387,9 +2386,10 @@ chenqishi = sgs.CreateTriggerSkill{
 			end
 		elseif event==sgs.EventPhaseChanging then
 	     	local change = data:toPhaseChange()
-			if change.to==sgs.Player_Discard and player:getMark("&chenqishi+#bf")>0 then
+			if change.to==sgs.Player_Draw and player:getMark("&chenqishi+#bf")>0 then
+				room:setPlayerMark(player,"&chenqishi+#bf",0)
 				room:sendCompulsoryTriggerLog(player,self:objectName())
-				player:skip(sgs.Player_Discard)
+				player:skip(sgs.Player_Draw)
 			end
 		else
 	     	local move = data:toMoveOneTime()
@@ -3060,7 +3060,7 @@ sgs.LoadTranslationTable {
 	[":chenxiezhong"] = "准备阶段，你可以令X名角色选择一项（X为角色数的一半，向上取整）：摸两张牌，失去1点体力；将两张牌当做【杀】使用。然后你可以令另一名角色执行两次选择次数最多的一项。",
 	["chenqishi"] = "乞施",
 	[":chenqishi"] = "契定技，结束阶段，你可以从本回合置入弃牌堆的牌中获得至多5张其他角色置入的牌，然后跳过你的下一个弃牌阶段。",
-	[":chenqishi1"] = "锁定技，结束阶段，你从本回合置入弃牌堆的牌中获得至多5张其他角色置入的牌，然后跳过你的下一个弃牌阶段。",
+	[":chenqishi1"] = "锁定技，结束阶段，你从本回合置入弃牌堆的牌中获得至多5张其他角色置入的牌，然后跳过你的下一个摸牌阶段。",
 	["chenxiezhong0"] = "你可以发动“挟众”选择半数角色",
 	["chenxiezhong1"] = "挟众：你可以将两张牌当【杀】使用，或者摸两张牌并失去1点体力",
 	["xz_draw"] = "令另一名角色摸两张牌并失去1点体力",

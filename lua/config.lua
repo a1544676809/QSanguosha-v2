@@ -48,60 +48,47 @@ config = {
 		rhythmskill = "#04B4AE",
 		contractskill = "#4b4bee",
 	},
-	--[[package_names = {
-		common_card = "StandardCard,StandardExCard,Maneuvering,LimitationBroken,"..
+	package_names = {
+		a_common_card = "StandardCard,StandardExCard,Maneuvering,LimitationBroken,"..
 			"SPCard,Yingbian,"..
-			"ExclusiveCards,Disaster,"..
+			"ExclusiveCards,Disaster,YitianCard,"..
 			--"Joy,"..
 			"JoyEquip",
-		foundation_package = "Standard,"..
+		b_foundation_package = "Standard,"..
 			"Wind,Fire,Thicket,Mountain,Yin,Lei,"..
 			"YJCM,YJCM2012,YJCM2013,YJCM2014,YJCM2015,"..
 			"YCZH2016,YCZH2017,"..
-			"Strengthe,"..
+			"Strengthen,"..
 			"NostalWind,NostalYjcm,NostalYjcm2012,NostalYjcm2013,"..
 			"NewShen,NewYJCM2012,NewYJCM2014,NewYJCM2015,"..
 			"SP",
-		ol = {
-            "OLStStandard", "OLStWind", "OLStThicket", "OLStFire", "OLStMountain",
-            "OLStYin", "OLStLei",
-            "OLStYJ2011", "OLStYJ2012", "OLStYJ2013", "OLStYJ2014", "OLStYJ2015",
-            "OLStYC2016", "OLStYC2017",
-            "OLGod", "OLQifu", "OLSp", "OLCcxh", "OLDemon", "OLMou",
-            "OLLi", "OLBei", "OLGuo", "OLJie", "OLYue"
-		},
-		tenyear = {
-            "TenyearStStandard", "TenyearStWind", "TenyearStFire", "TenyearStThicket",
-            "TenyearStYJ2011", "TenyearStYJ2012", "TenyearStYJ2013",
-            "TenyearStYJ2014", "TenyearStYJ2015",
-			"YJCM2022", "YJCM2023", 
-            "TenyearXd", "TenyearXh", "TenyearMou", "TenyearWei", "TenyearHc"
-		},
-		mobile = {
-            "Mobile", "MobileStar", "MobileSp", "MobileXh",
-            "MobilebsQi", "MobilebsZheng", "MobilebsShi", "MobilebsJie",
-            "MobileStStandard", "MobileStWind", "MobileStThicket", "MobileStFire",
-            "MobileStMountain", "MobileStLei",
-            "MobileStYJ2011", "MobileStYJ2012", "MobileStYJ2013",
-            "MobileStYJ2014", "MobileStYJ2015", "MobileStYC2017",
-            "MobileZhi", "MobileXin", "mobileRen", "MobileYong", "MobileYan",
-            "MobileMouzhi", "MobileMoushi", "MobileMouyu", "MobileMouneng", "mobileMouTong"
-		},
-		hegemony = {
-            "Hegemony", "HFormation", "HMomentum", "HegemonySp"
-		},
-		special_play = {--隐藏
-			"New3v3Card",
-			"New3v3_2013Card",
-			"New1v1Card"
-		},
-		other = {
-            "Miscellaneous", "Assassins", "Wisdom", "Ling", "Yinhu", "Maotu",
-            "BGM", "BGMDIY", "QsDream"
-		}
-	},]]
+		c_ol = "OLStStandard,OLStWind,OLStThicket,OLStFire,OLStMountain,"..
+            "OLStYin,OLStLei,"..
+            "OLStYJ2011,OLStYJ2012,OLStYJ2013,OLStYJ2014,OLStYJ2015,"..
+            "OLStYC2016,OLStYC2017,"..
+            "OLGod,OLQifu,OLSp,OLCcxh,OLDemon,OLMou,"..
+            "OLLi,OLBei,OLGuo,OLJie,OLYue,God",
+		d_tenyear = "TenyearStStandard,TenyearStWind,TenyearStFire,TenyearStThicket,"..
+            "TenyearStYJ2011,TenyearStYJ2012,TenyearStYJ2013,"..
+            "TenyearStYJ2014,TenyearStYJ2015,"..
+			"YJCM2022,YJCM2023,"..
+            "TenyearXd,TenyearXh,TenyearMou,TenyearWei,TenyearHc",
+		e_mobile = "Mobile,MobileStar,MobileSp,MobileXh,"..
+            "MobilebsQi,MobilebsZheng,MobilebsShi,MobilebsJie,"..
+            "MobileStStandard,MobileStWind,MobileStThicket,MobileStFire,MobileStMountain,MobileStLei,"..
+            "MobileStYJ2011,MobileStYJ2012,MobileStYJ2013,MobileStYJ2014,MobileStYJ2015,MobileStYC2017,"..
+            "MobileZhi,MobileXin,MobileRen,MobileYong,MobileYan,"..
+            "MobileMouZhi,MobileMouShi,MobileMouYu,MobileMouNeng,MobileMouTong,"..
+			"MobileBsQi,MobileBsZheng,MobileBsShi,MobileBsJie",
+		f_hegemony = "Hegemony,HFormation,HMomentum,HegemonySp",
+		g_special_play = "New3v3Card,New3v3_2013Card,New1v1Card,"..
+			"Special1v1,Special1v1Ext,Special3v3,"..
+			"Happy2v2,JianGeDefense,HulaoPass,BossMode,Godlailailai",--隐藏
+		h_other = "Miscellaneous,Doudizhu,Assassins,TaiwanSP,TaiwanYJCM,Wisdom,Ling,Yitian,Yinhu,Maotu,"..
+            "BGM,BGMDIY,Dream,Test",
+	},
 
-	package_names = {
+	--[[package_names = {
 		"StandardCard", "StandardExCard", "Maneuvering",
 		"LimitationBroken",
 		"Yingbian",
@@ -162,7 +149,7 @@ config = {
 		"BossMode",
 		"Godlailailai",
 		"Test"
-	},
+	},]]
 
 	hulao_generals = {
 		--"package:nostal_standard",

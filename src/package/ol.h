@@ -1467,12 +1467,12 @@ public:
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
 };
 
-class YishiCard : public SkillCard
+class OLYishiCard : public SkillCard
 {
     Q_OBJECT
 
 public:
-    Q_INVOKABLE YishiCard();
+    Q_INVOKABLE OLYishiCard();
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 

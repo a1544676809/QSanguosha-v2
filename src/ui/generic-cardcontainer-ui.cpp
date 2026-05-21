@@ -991,7 +991,7 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, int slot)
         if (isHorse) {
             int correct = 0;
             if (const Horse *h = qobject_cast<const Horse *>(equip->getRealCard()))
-                correct = h->getCorrect();
+                correct = h->getCorrect(m_player);
             const QString dist = (correct > 0 ? QStringLiteral("+") : QString())
                                  + QString::number(correct);
             auto horseFont = _m_layout->m_equipPointFontBlack;   // 点数同款、黑色
@@ -1003,7 +1003,7 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, int slot)
         } else if (const Weapon *w = qobject_cast<const Weapon *>(equip->getRealCard())) {
             painter.setFont(equipRowFont(fontPx));
             drawGlowText(painter, rngRect, Qt::AlignVCenter | Qt::AlignLeft,
-                         chineseNumeral(w->getRange()), textColor, glowColor);
+                         chineseNumeral(w->getRange(m_player)), textColor, glowColor);
         }
         // 防具 / 宝物:距离区留空(位置预留,名称仍与武器对齐)
 
