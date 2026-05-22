@@ -568,6 +568,9 @@ function SmartAI:useCardFireAttack(fire_attack,use)
 	and self:getOverflow()<=(self.player:hasSkills("jizhi|nosjizhi") and -2 or 0)
 	then return end
 	for _,enemy in sgs.list(self.enemies)do
+		-- 第一次火攻已失败过的目标,下回他大概率亮的还是那张牌,继续烧也是白烧;
+		-- 换别人或者留到下一轮再用
+		if self.player:hasFlag("FireAttackFailed_"..enemy:objectName()) then continue end
 		if not table.contains(targets,enemy)
 		then table.insert(targets,enemy) end
 	end
