@@ -7,7 +7,7 @@
 //#include "standard.h"
 //#include "scenario.h"
 #include "clientplayer.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 //#include "util.h"
 #include "exppattern.h"
 
@@ -277,9 +277,15 @@ QStringList Skill::getSources() const
     return sources;
 }
 
-QDialog *Skill::getDialog() const
+const SkillDialogInfo &Skill::dialogInfo() const
 {
-    return nullptr;
+    return m_dialogInfo;
+}
+
+void Skill::setDialogInfo(const QString &type, const QString &param)
+{
+    m_dialogInfo.type = type;
+    m_dialogInfo.param = param;
 }
 
 ViewAsSkill::ViewAsSkill(const QString &name)

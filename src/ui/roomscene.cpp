@@ -19,11 +19,11 @@
 #include "audio.h"
 //#include "skin-bank.h"
 #include "record-analysis.h"
-#include "mountain.h"
+#include "skilldialogs.h"
 #include "bubblechatbox.h"
-#include "mountain.h"
 //#include "clientplayer.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
+#include "serverinfowidget.h"
 #include "photo.h"
 #include "dashboard.h"
 #include "table-pile.h"
@@ -35,6 +35,7 @@
 #include "crashhandler.h"
 #include "graphicspixmaphoveritem.h"
 #include "heroskincontainer.h"
+#include "skilldialogregistry.h"
 
 #include "ui-utils.h"
 
@@ -136,6 +137,8 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	//connect(dashboard,SIGNAL(remove_equip_skill(QString)),this,SLOT(detachSkill(QString)));
 
 	connect(Self,SIGNAL(pile_changed(QString)),dashboard,SLOT(updatePile(QString)));
+
+	connect(Self,SIGNAL(phase_changed()),this,SLOT(onSelfPhaseAlert()));
 
 	// add role ComboBox
 	connect(Self,SIGNAL(role_changed(QString)),dashboard,SLOT(updateRole(QString)));
@@ -2574,7 +2577,7 @@ void RoomScene::addSkillButton(const Skill*skill)
 			connect(btn,SIGNAL(skill_deactivated()),this,SLOT(onSkillDeactivated()));
 		}
 
-		QDialog*dialog = skill->getDialog();
+		QDialog*dialog = SkillDialogRegistry::dialogFor(skill);
 		if(dialog){
 			dialog->setParent(main_window,Qt::Dialog);
 			connect(btn,SIGNAL(skill_activated()),dialog,SLOT(popup()));
@@ -2959,7 +2962,7 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 			CardUseStruct::CardUseReason reason = CardUseStruct::CARD_USE_REASON_UNKNOWN;
 			if(newStatus==Client::Playing){
 				reason = CardUseStruct::CARD_USE_REASON_PLAY;
-				QDialog*dialog = button->getSkill()->getDialog();
+				QDialog*dialog = SkillDialogRegistry::dialogFor(button->getSkill());
 				if(dialog&&dialog->parent()!=main_window){
 					dialog->setParent(main_window,Qt::Dialog);
 					connect(button,SIGNAL(skill_activated()),dialog,SLOT(popup()));
@@ -3038,7 +3041,7 @@ void RoomScene::updateStatus(Client::Status oldStatus,Client::Status newStatus)
 					if(button->getViewAsSkill()!=skill) continue;
 					if(skill->isAvailable(Self,reason,pattern)){
 						button->click();
-						QDialog*dialog = button->getSkill()->getDialog();
+						QDialog*dialog = SkillDialogRegistry::dialogFor(button->getSkill());
 						if(dialog&&dialog->parent()!=main_window){
 							dialog->setParent(main_window,Qt::Dialog);
 							connect(button,SIGNAL(skill_activated()),dialog,SLOT(popup()));
@@ -3261,7 +3264,7 @@ void RoomScene::onSkillActivated()
 				}
 			}
 			useSelectedCard();
-		} else if(skill->inherits("OneCardViewAsSkill")&&Config.EnableIntellectualSelection&&!skill->getDialog())
+		} else if(skill->inherits("OneCardViewAsSkill")&&Config.EnableIntellectualSelection&&!SkillDialogRegistry::dialogFor(skill))
 			dashboard->selectOnlyCard(ClientInstance->getStatus()==Client::Playing);
 	}
 }
@@ -5236,6 +5239,12 @@ void RoomScene::revealGeneral(bool self,const QString&general)
 		self_box->revealGeneral(general);
 	else
 		enemy_box->revealGeneral(general);
+}
+
+void RoomScene::onSelfPhaseAlert()
+{
+	if (Self->getPhase() == Player::Play)
+		QApplication::alert(QApplication::focusWidget());
 }
 
 void RoomScene::trust()

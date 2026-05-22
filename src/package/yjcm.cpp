@@ -1285,12 +1285,8 @@ class OLSanyao : public OneCardViewAsSkill
 public:
     OLSanyao() : OneCardViewAsSkill("olsanyao")
     {
+        setDialogInfo("tiansuan", "");
         filter_pattern = ".!";
-    }
-
-    QDialog *getDialog() const
-    {
-        return TiansuanDialog::getInstance("olsanyao");
     }
 
     bool isEnabledAtPlay(const Player *player) const

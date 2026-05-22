@@ -6030,13 +6030,9 @@ class TenyearJiaozhao : public TriggerSkill
 public:
 	TenyearJiaozhao() : TriggerSkill("tenyearjiaozhao")
 	{
+		setDialogInfo("tiansuan", "");
 		events << EventPhaseChanging;
 		view_as_skill = new TenyearJiaozhaoVS;
-	}
-
-	QDialog *getDialog() const
-	{
-		return TiansuanDialog::getInstance("tenyearjiaozhao");
 	}
 
 	bool triggerable(const ServerPlayer *target) const

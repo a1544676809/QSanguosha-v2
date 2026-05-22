@@ -9,7 +9,7 @@
 //#include "protocol.h"
 #include "lua-wrapper.h"
 //#include "room-state.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "exppattern.h"
 #include "wrapped-card.h"
 #include "room.h"
@@ -390,11 +390,11 @@ void Engine::addSkills(QList<const Skill*> all_skills)
     foreach (const Skill*skill, all_skills) {
         if (skill) {
 			if (skills.contains(skill->objectName()))
-				QMessageBox::warning(nullptr, "", tr("Duplicated skill : %1").arg(skill->objectName()));
+				qWarning("%s", qPrintable(tr("Duplicated skill : %1").arg(skill->objectName())));
 			//const_cast<Skill*>(skill)->setParent(this);
 			skills.insert(skill->objectName(), skill);
         }else
-            QMessageBox::warning(nullptr, "", tr("The engine tries to add an invalid skill"));
+            qWarning("%s", qPrintable(tr("The engine tries to add an invalid skill")));
     }
 }
 
@@ -1862,7 +1862,7 @@ void Engine::godLottery(QStringList &list) const
 		return;
 	qDebug("godLottery");
 
-	qsrand(QDateTime::currentMSecsSinceEpoch());
+	qsrand(qsanRandomSeed());
 	Config.beginGroup("godlottery");
 	foreach (const General*general, generals) {
 		if(general->getKingdom()=="god"&&general->objectName().contains("shen")){

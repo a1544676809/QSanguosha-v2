@@ -936,13 +936,9 @@ class CsTaoluan : public TriggerSkill
 public:
 	CsTaoluan() : TriggerSkill("cstaoluan")
 	{
+		setDialogInfo("guhuo", "lr");
 		events << PreCardUsed;
 		view_as_skill = new CsTaoluanVs;
-	}
-
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, true);
 	}
 
 	bool triggerable(const ServerPlayer *target) const
@@ -2858,13 +2854,10 @@ class Weizhuang : public TriggerSkill
 public:
 	Weizhuang() : TriggerSkill("weizhuang&")
 	{
+		setDialogInfo("juguan", "slash,jink,peach,analeptic");
 		events << CardFinished << EventPhaseStart << TargetSpecified
 		<< EventForDiy << DrawNCards << ConfirmDamage << HpRecover;
 		view_as_skill = new Weizhuangvs;
-	}
-	QDialog *getDialog() const
-	{
-		return JuguanDialog::getInstance(objectName(), "slash,jink,peach,analeptic");
 	}
 	int getEffectIndex(const ServerPlayer *, const Card *) const
 	{
@@ -8426,116 +8419,6 @@ public:
 	}
 };
 
-static QHash<QString,TiansuanDialog*> TiansuanDialogs;
-
-TiansuanDialog *TiansuanDialog::getInstance(const QString &name, const QString &choices)
-{
-	if (TiansuanDialogs[name] == nullptr)
-		TiansuanDialogs[name] = new TiansuanDialog(name, choices);
-
-	return TiansuanDialogs[name];
-}
-
-TiansuanDialog::TiansuanDialog(const QString &name, const QString &choices)
-	: tiansuan_choices(choices.split(","))
-{
-	setObjectName(name);
-	setWindowTitle(Sanguosha->translate(name));
-	group = new QButtonGroup(this);
-
-	button_layout = new QVBoxLayout;
-	setLayout(button_layout);
-	connect(group, SIGNAL(buttonClicked(QAbstractButton *)), this, SLOT(selectChoice(QAbstractButton *)));
-}
-
-bool TiansuanDialog::MarkJudge(const QString &choice)
-{
-	QString mark = objectName() + "_tiansuan_remove_" + choice;
-	foreach (QString m, Self->getMarkNames()) {
-		if (m.startsWith(mark) && Self->getMark(m) > 0)
-			return false;
-	}
-	return true;
-}
-
-void TiansuanDialog::popup()
-{
-	Self->tag.remove(objectName());
-	foreach (QAbstractButton *button, group->buttons()) {
-		button_layout->removeWidget(button);
-		group->removeButton(button);
-		delete button;
-	}
-	QStringList choices;
-
-	if (objectName() == "tenyearjiaozhao") {
-		int basic = Self->getMark("tenyearjiaozhao_basic-Clear") - 1;
-		int trick = Self->getMark("tenyearjiaozhao_trick-Clear") - 1;
-
-		if (Self->property("tenyearjiaozhao_level").toInt() < 2) {
-			if (!Self->hasUsed("TenyearJiaozhaoCard") && Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY)
-				choices << "show";
-			if (basic >= 0)
-				choices << "use=" + Self->property("tenyearjiaozhao_basic_name").toString();
-			else if (trick >= 0)
-				choices << "use=" + Self->property("tenyearjiaozhao_trick_name").toString();
-		} else {
-			if ((basic < 0 || trick < 0)&&Sanguosha->getCurrentCardUseReason() == CardUseStruct::CARD_USE_REASON_PLAY)
-				choices << "show";
-			if (basic >= 0)
-				choices << "basic=" + Self->property("tenyearjiaozhao_basic_name").toString();
-			if (trick >= 0)
-				choices << "trick=" + Self->property("tenyearjiaozhao_trick_name").toString();
-		}
-	} else if (objectName() == "mtjieli") {
-		foreach (const Card *c, Self->getHandcards()) {
-			if (c->isRed()){
-				if(choices.contains("red")) continue;
-				choices << "red";
-			}else if (c->isBlack()){
-				if(choices.contains("black")) continue;
-				choices << "black";
-			}
-			if (choices.length() >= 2)
-				break;
-		}
-	} else {
-		foreach (QString choice, tiansuan_choices) {
-			if (MarkJudge(choice)) choices << choice;
-		}
-	}
-	if (choices.isEmpty()) return;
-	foreach (QString choice, choices) {
-		QAbstractButton *button = createChoiceButton(choice);
-		button_layout->addWidget(button);
-		button->setEnabled(true);
-	}
-	exec();
-}
-
-void TiansuanDialog::selectChoice(QAbstractButton *button)
-{
-	Self->tag[objectName()] = button->objectName();
-	emit onButtonClick();
-	accept();
-}
-
-QAbstractButton *TiansuanDialog::createChoiceButton(const QString &choice)
-{
-	QStringList choices = choice.split("=");
-	QString _choice = objectName() + ":" + choices.first();
-	QString translate = Sanguosha->translate(_choice);
-	translate.replace("%src", Sanguosha->translate(choices.last()));
-
-	QCommandLinkButton *button = new QCommandLinkButton(translate);
-	button->setObjectName(choice);
-
-	translate = Sanguosha->translate(_choice + ":effect");
-	if (!translate.endsWith(":effect")) button->setToolTip(translate);
-
-	group->addButton(button);
-	return button;
-}
 
 TiansuanCard::TiansuanCard()
 {
@@ -8631,6 +8514,7 @@ class Tiansuan : public TriggerSkill
 public:
 	Tiansuan() : TriggerSkill("tiansuan")
 	{
+		setDialogInfo("tiansuan", "0,1,2,3,4");
 		events << Death << EventPhaseStart;
 		view_as_skill = new TiansuanVS;
 	}
@@ -8653,11 +8537,6 @@ public:
 		}
 		if (!limit)
 			room->removePlayerCardLimitation(player, "use", "Peach,Analeptic");
-	}
-
-	QDialog *getDialog() const
-	{
-		return TiansuanDialog::getInstance(objectName(),"0,1,2,3,4");
 	}
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -10502,13 +10381,9 @@ class Yizan : public TriggerSkill
 public:
 	Yizan() : TriggerSkill("yizan")
 	{
+		setDialogInfo("guhuo", "l");
 		events << PreCardResponded << PreCardUsed;
 		view_as_skill = new YizanVS;
-	}
-
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, false);
 	}
 
 	int getPriority(TriggerEvent) const
@@ -11700,6 +11575,7 @@ class SecondZhanyi : public TriggerSkill
 public:
 	SecondZhanyi() : TriggerSkill("secondzhanyi")
 	{
+		setDialogInfo("guhuo", "l");
 		events << PreHpRecover << ConfirmDamage << PreCardUsed << EventPhaseChanging
 			<< PreCardResponded << TrickCardCanceling << TargetSpecified;
 		view_as_skill = new SecondZhanyiVS;
@@ -11708,11 +11584,6 @@ public:
 	bool triggerable(const ServerPlayer *target) const
 	{
 		return target != nullptr;
-	}
-
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance("secondzhanyi", true, false);
 	}
 
 	bool trigger(TriggerEvent event, Room *room, ServerPlayer *player, QVariant &data) const
@@ -12696,11 +12567,7 @@ class jiaohua : public ZeroCardViewAsSkill
 public:
 	jiaohua() : ZeroCardViewAsSkill("jiaohua")
 	{
-	}
-
-	QDialog *getDialog() const
-	{
-		return TiansuanDialog::getInstance("jiaohua", "basic,trick,equip");
+		setDialogInfo("tiansuan", "basic,trick,equip");
 	}
 
 	bool isEnabledAtPlay(const Player *player) const
@@ -19324,12 +19191,9 @@ class Daozhuan : public TriggerSkill
 public:
 	Daozhuan() : TriggerSkill("daozhuan")
 	{
+		setDialogInfo("guhuo", "l");
 		events << PreCardUsed;
 		view_as_skill = new DaozhuanVs;
-	}
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, false);
 	}
 
 	bool triggerable(const ServerPlayer *target) const

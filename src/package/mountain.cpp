@@ -1083,6 +1083,7 @@ class Huashen : public GameStartSkill
 public:
     Huashen() : GameStartSkill("huashen")
     {
+        setDialogInfo("huashen", "");
     }
 
     static void playAudioEffect(ServerPlayer *zuoci, const QString &skill_name)
@@ -1254,32 +1255,7 @@ public:
         AcquireGenerals(zuoci, 2);
         SelectSkill(zuoci);
     }
-
-    QDialog *getDialog() const
-    {
-        static HuashenDialog *dialog;
-
-        if (dialog == nullptr)
-            dialog = new HuashenDialog;
-
-        return dialog;
-    }
 };
-
-HuashenDialog::HuashenDialog()
-{
-    setWindowTitle(Sanguosha->translate("huashen"));
-}
-
-void HuashenDialog::popup()
-{
-    QList<const General *> huashens;
-    foreach(QString huashen, Self->property("Huashens").toString().split("+"))
-        huashens << Sanguosha->getGeneral(huashen);
-
-    fillGenerals(huashens);
-    show();
-}
 
 class HuashenSelect : public PhaseChangeSkill
 {

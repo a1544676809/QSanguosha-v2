@@ -10,7 +10,7 @@
 #include "pixmapanimation.h"
 #include "timed-progressbar.h"
 #include "rolecombobox.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "carditem.h"
 #include "aux-skills.h"
 #include "sprite.h"

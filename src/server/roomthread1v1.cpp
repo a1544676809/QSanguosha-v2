@@ -5,7 +5,7 @@
 #include "generalselector.h"
 //#include "json.h"
 //#include "package.h"
-//#include "util.h"
+#include "util.h"
 #include "roomthread.h"
 
 using namespace QSanProtocol;
@@ -19,7 +19,10 @@ RoomThread1v1::RoomThread1v1(Room *room)
 void RoomThread1v1::run()
 {
 	// initialize the random seed for this thread
-	qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
+	qsrand(qsanRandomSeed());
+	// 基准模式:逐局重播 Lua math.random(Lua 状态全进程共享,见标准 RoomThread::run)。
+	if (BenchmarkSeed != 0 && room->getLuaState() != nullptr)
+		SeedLuaRandom(room->getLuaState(), BenchmarkSeed);
 	QString rule = Config.value("1v1/Rule", "2013").toString();
 	int total_num = rule != "Classical" ? 12 : 10;
 

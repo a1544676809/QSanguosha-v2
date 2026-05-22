@@ -9,7 +9,7 @@
 //#include "ai.h"
 //#include "settings.h"
 #include "clientplayer.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 //#include "util.h"
 #include "wrapped-card.h"
 #include "roomthread.h"
@@ -191,13 +191,9 @@ class WuxinghelingshanSkill : public WeaponSkill
 public:
     WuxinghelingshanSkill() : WeaponSkill("wuxinghelingshan")
     {
+        setDialogInfo("guhuo", "l");
         events << ChangeSlash;
         view_as_skill = new WuxinghelingshanVSSkill;
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("wuxinghelingshan", true, false);
     }
 
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const

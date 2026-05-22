@@ -116,12 +116,83 @@ greaterThan(QT_MAJOR_VERSION,5)|greaterThan(QT_MINOR_VERSION,13): QT += qmlmodel
 
 想换成自己的资源(如改过的 `image/`):删掉那个 junction、把自己的真实目录拷进去即可 —— 部署目录里已存在的资源目录,后续部署一律不覆盖、不重新链接。
 
+### 训练器(qsanguosha-trainer)
+
+`trainer/` 是独立的 NN 训练器子项目(sibling exe),玩家不需要,仅 contributor 构建。引擎层源文件清单由仓库根 `engine.pri` 共享,主 `QSanguosha.pro` 与 `trainer/trainer.pro` 各自 `include`。trainer 走 headless 构建:`QT = core gui network sql`,不链 QtWidgets/Qml/Quick;`trainer.pro` 定义 `QSAN_TRAINER_BUILD`,使 `src/pch.h` 走 QtGui 而非 QtWidgets 分支。
+
+构建训练器:
+```powershell
+cd trainer
+qmake trainer.pro -spec win32-g++ "CONFIG+=debug"
+mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Debug
+```
+
+产物固定在 `trainer/build/qsanguosha-trainer.exe`。设计见 `docs/specs/2026-05-15-trainer-design.md`。
+
+### 测试
+
+测试体系分两块,见 `docs/specs/2026-05-17-test-infrastructure-design.md`。
+
+**单元测试**:`tests/` 是独立 QtTest 子工程(headless,不链 QtWidgets),护住技能对话框
+描述符(`Skill::dialogInfo()` 的 type)。和 `trainer/` 同构,构建:
+
+```powershell
+cd tests
+qmake tests.pro -spec win32-g++ "CONFIG+=release"
+mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
+```
+
+产物 `tests/build/qsanguosha-tests.exe`,在仓库根运行(用仓库自带 `lua/`)。
+退出码可靠:0 = 全过,非 0 = 失败数。注意本机 Qt 5.14.2 MinGW 构建下 QtTest
+报告经 Windows `OutputDebugString` 输出,管道/重定向运行时看不到 —— 要看完整
+报告用 `-o` 落地到文件:
+
+```powershell
+.\tests\build\qsanguosha-tests.exe -o report.txt,txt
+```
+
+**自对战测试**:`scripts/run-selfplay-test.ps1` 以子进程拉起已部署的
+`QSanguosha.exe -selftest`,跑 5 人局 3 场全 AI 对局,断言退出码 0。需先
+`build.ps1 -Deploy` 部署(自对战真跑 AI,须用带 modded 资源的部署目录,
+仓库 `lua/` 会 GC 崩溃)。
+
+```powershell
+.\scripts\run-selfplay-test.ps1
+```
+
+**性能基准**:`scripts/bench-selfplay.ps1` 用同一固定种子重复拉起 K 个进程、
+每进程跑 1 局,采集每局纯对局耗时,汇总 avg/min/max/stddev。固定种子下 K 局
+对局逐一 bit-exact 相同(赢家、流程全一致),工作负载零方差 —— 改代码前后各
+跑一次、比 avg,即可判断优化是否有效,不被对局长短的随机方差淹没。
+
+```powershell
+.\scripts\bench-selfplay.ps1 -Runs 10            # 种子 12345,08p,跑 10 次
+```
+
+确定性由 `-selftest [局数] [模式] [种子]` 的第四参数触发:给非 0 种子即进基准
+模式 —— 所有 `qsrand` 走固定种子、`QHash` 与嵌入式 Lua 字符串哈希种子固定、
+Lua `math.random` 逐局重播、`os.time` 冻结。**一局一进程**是硬要求:单进程连跑
+多局会撞 Room 不释放导致的堆损坏(见 `src/selftest.cpp` 注释)。
+
+**并行吞吐**:`scripts/selfplay-parallel.ps1` 同时拉起 `-Jobs` 个子进程、各跑
+1 局,跑完即补,直到累计 `-Games` 局,汇总吞吐(局/分)。这是训练器海量自对战
+数据生成的工具 —— 实测 i7-13700K(16 核 / 24 线程)上满核并行约 10-14× 加速。
+`-Seed` 非 0 时所有进程跑同一固定局(零长短方差,精确测并行效率);默认每进程
+种子=局序号(各局不同,贴近真实数据生成)。个别种子会撞上长达数分钟的超长
+对局,`-TimeoutSec`(默认 300s)会把超时的子进程强杀。
+
+```powershell
+.\scripts\selfplay-parallel.ps1                                 # 满核,Games=核数*2
+.\scripts\selfplay-parallel.ps1 -Games 48 -Jobs 24 -Seed 12345  # 固定种子,精确测加速比
+```
+
 ## 运行
 
 可执行体接受的 CLI 参数(见 `src/main.cpp`):
 - 无参数:启动客户端 GUI(`QApplication`)。
 - `-server`:服务端模式(仅 `QCoreApplication`)。
 - `-manual`:构造一次 `Engine(true)` 后退出,用于离线/手动初始化。
+- `-selftest [局数] [模式] [种子]`:无头全 AI 自对战,用于冒烟测试与性能基准,详见上文「测试」。
 
 运行时工作目录需包含 `lua/`、`lang/`、`skins/`、`resource/`、`qss/` 等资源;Linux 下 `main.cpp` 按 `lua/config.lua` 是否存在自适应当前目录。
 

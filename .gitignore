@@ -4,6 +4,8 @@ object_script*
 *.pro.user
 sanguosha.qm
 config.ini
+# AI 跨局统计文件 —— smart-ai 每局重写,属运行时数据,不入库
+lua/ai/data/AiData
 swig/sanguosha_wrap.cxx
 records/*
 users.db
@@ -71,6 +73,12 @@ tests/release/
 # Local build & tooling
 build_mingw*/
 tools/
+trainer/debug/
+trainer/release/
+trainer/build/
+tests/debug/
+tests/release/
+tests/build/
 aqtinstall.log
 hb_dump.txt
 build-config.ini

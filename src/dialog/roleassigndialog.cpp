@@ -7,7 +7,7 @@
 #include "roomscene.h"
 #include "settings.h"
 //#include "clientplayer.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 
 using namespace QSanProtocol;
 

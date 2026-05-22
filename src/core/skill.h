@@ -1,10 +1,16 @@
 #ifndef _SKILL_H
 #define _SKILL_H
 
-class QDialog;
-
 #include "structs.h"
 #include "scenario.h"
+
+// 纯数据,无任何 Qt GUI 依赖。引擎技能携带它描述「需要哪种对话框」,
+// UI 层的 SkillDialogRegistry 据此造真正的对话框。
+struct SkillDialogInfo
+{
+    QString type;   // "" = 无对话框;"guhuo"/"juguan"/"tiansuan" 等(见 registry)
+    QString param;  // guhuo: flag 字符串;juguan/tiansuan: 逗号分隔列表;其余: 空
+};
 
 class Skill : public QObject
 {
@@ -36,7 +42,7 @@ public:
     bool isVisible() const;
 
     virtual int getEffectIndex(const ServerPlayer *player, const Card *card) const;
-    virtual QDialog *getDialog() const;
+    const SkillDialogInfo &dialogInfo() const;
 
     void initMediaSource();
     void playAudioEffect(int index = -1, bool superpose = true) const;
@@ -46,6 +52,8 @@ public:
     QStringList getSources() const;
 
 protected:
+    void setDialogInfo(const QString &type, const QString &param = QString());
+
     Frequency frequency = NotFrequent;
     QString limit_mark;
     bool attached_lord_skill = false;
@@ -54,6 +62,7 @@ protected:
     bool hide_skill = false;
     bool shiming_skill = false;
     QString waked_skills;
+    SkillDialogInfo m_dialogInfo;
 
 private:
     bool lord_skill = false;

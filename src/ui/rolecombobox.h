@@ -2,7 +2,7 @@
 #define _ROLE_COMBO_BOX_H
 
 #include "qsan-selectable-item.h"
-//#include "clientstruct.h"
+//#include "serverinfostruct.h"
 //#include "player.h"
 
 class Photo;

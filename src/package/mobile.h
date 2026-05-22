@@ -284,30 +284,6 @@ public:
     void onEffect(CardEffectStruct &effect) const;
 };
 
-class TiansuanDialog : public QDialog
-{
-    Q_OBJECT
-
-public:
-    static TiansuanDialog *getInstance(const QString &name, const QString &choices = "");
-
-public slots:
-    void popup();
-    void selectChoice(QAbstractButton *button);
-
-private:
-    explicit TiansuanDialog(const QString &name, const QString &choices = "");
-
-    QAbstractButton *createChoiceButton(const QString &choice);
-    bool MarkJudge(const QString &choice);
-    QButtonGroup *group;
-    QVBoxLayout *button_layout;
-    QStringList tiansuan_choices;
-
-signals:
-    void onButtonClick();
-};
-
 class TiansuanCard : public SkillCard
 {
     Q_OBJECT

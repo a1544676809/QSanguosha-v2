@@ -686,13 +686,11 @@ bool LuaScenarioRule::trigger(TriggerEvent event, Room *room, ServerPlayer *play
 	return result;
 }
 
-//#include <QMessageBox>
-
 static void Error(lua_State *L)
 {
 	const QString &error_string = lua_tostring(L, -1);
 	lua_pop(L, 1);
-	QMessageBox::warning(nullptr, "Lua script error!", error_string);
+	qWarning("Lua script error! %s", qPrintable(error_string));
 }
 
 Skill::Frequency LuaTriggerSkill::getFrequency(const Player *target) const

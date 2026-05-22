@@ -1,12 +1,11 @@
 #include "client.h"
 #include "settings.h"
 #include "engine.h"
-#include "choosegeneraldialog.h"
 #include "nativesocket.h"
 #include "recorder.h"
 #include "json.h"
 #include "clientplayer.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 //#include "util.h"
 #include "wrapped-card.h"
 
@@ -134,7 +133,6 @@ Client::Client(QObject*parent, const QString &filename)
 	Self = new ClientPlayer(this);
 	Self->setScreenName(Config.UserName);
 	Self->setProperty("avatar", Config.UserAvatar);
-	connect(Self, SIGNAL(phase_changed()), this, SLOT(alertFocus()));
 	connect(Self, SIGNAL(role_changed(QString)), this, SLOT(notifyRoleChange(QString)));
 
 	m_players << Self;
@@ -285,7 +283,7 @@ void Client::setup(const QVariant &setup_json)
 		emit server_connected();
 		notifyServer(S_COMMAND_TOGGLE_READY);
 	} else {
-		QMessageBox::warning(nullptr, tr("Warning"), tr("Setup string can not be parsed: %1").arg(setup_str));
+		qWarning("%s", qPrintable(tr("Setup string can not be parsed: %1").arg(setup_str)));
 	}
 }
 
@@ -845,7 +843,7 @@ void Client::commandFormatWarning(const QString &str, const QRegExp &rx, const c
 {
 	QString text = tr("The argument (%1) of command %2 does not conform the format %3")
 		.arg(str).arg(command).arg(rx.pattern());
-	QMessageBox::warning(nullptr, tr("Command format warning"), text);
+	qWarning("%s", qPrintable(text));
 }
 
 QString Client::_processCardPattern(const QString &pattern)
@@ -1369,7 +1367,7 @@ void Client::warn(const QVariant &reason_var)
 		msg = tr("Unknown warning: %1").arg(reason);
 
 	disconnectFromHost();
-	QMessageBox::warning(nullptr, tr("Warning"), msg);
+	qWarning("%s", qPrintable(msg));
 }
 
 void Client::askForGeneral(const QVariant &arg)
@@ -1627,12 +1625,6 @@ void Client::onPlayerChooseAG(int card_id)
 QList<const ClientPlayer*> Client::getPlayers() const
 {
 	return m_players;
-}
-
-void Client::alertFocus()
-{
-	if (Self->getPhase() == Player::Play)
-		QApplication::alert(QApplication::focusWidget());
 }
 
 void Client::showCard(const QVariant &show_str)
@@ -2090,16 +2082,13 @@ void Client::revealGeneral(const QVariant &reveal)
 
 void Client::onPlayerChooseOrder()
 {
-	OptionButton*button = qobject_cast<OptionButton*>(sender());
-	QString order = "cool";
-	if (button) {
-		order = button->objectName();
-	} else {
-		if (qrand() % 2 == 0)
-			order = "warm";
-	}
-	int req = (int)S_CAMP_COOL;
-	if (order == "warm") req = (int)S_CAMP_WARM;
+	// sender() 是 roomscene 的选序按钮(objectName "warm"/"cool")或被取消的
+	// 对话框(objectName 为空)。非按钮来源时随机选边,等价于原先对 OptionButton
+	// 的 qobject_cast 判空——如此 client 层无需引入 choosegeneraldialog.h。
+	QString order = sender() ? sender()->objectName() : QString();
+	if (order != "warm" && order != "cool")
+		order = (qrand() % 2 == 0) ? "warm" : "cool";
+	int req = (order == "warm") ? (int)S_CAMP_WARM : (int)S_CAMP_COOL;
 	replyToServer(S_COMMAND_CHOOSE_ORDER, req);
 	setStatus(NotActive);
 }

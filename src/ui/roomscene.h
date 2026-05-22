@@ -444,6 +444,7 @@ private:
 #endif
 
 private slots:
+    void onSelfPhaseAlert();
     void fillCards(const QList<int> &card_ids, const QList<int> &disabled_ids = QList<int>(),
                    const QString &source = QString(), const QString &reason = QString());
     void updateSkillButtons(bool isPrepare = false);

@@ -257,86 +257,12 @@ public:
     }
 };
 
-WeidiDialog *WeidiDialog::getInstance()
-{
-    static WeidiDialog *instance;
-    if (instance == nullptr)
-        instance = new WeidiDialog();
-
-    return instance;
-}
-
-WeidiDialog::WeidiDialog()
-{
-    setObjectName("weidi");
-    setWindowTitle(Sanguosha->translate("weidi"));
-    group = new QButtonGroup(this);
-
-    button_layout = new QVBoxLayout;
-    setLayout(button_layout);
-    connect(group, SIGNAL(buttonClicked(QAbstractButton *)), this, SLOT(selectSkill(QAbstractButton *)));
-}
-
-void WeidiDialog::popup()
-{
-    Self->tag.remove(objectName());
-    foreach (QAbstractButton *button, group->buttons()) {
-        button_layout->removeWidget(button);
-        group->removeButton(button);
-        delete button;
-    }
-
-    QList<const ViewAsSkill *> vs_skills = WeidiViewAsSkill::getLordViewAsSkills(Self);
-    int count = 0;
-    QString name;
-    foreach (const ViewAsSkill *skill, vs_skills) {
-        QAbstractButton *button = createSkillButton(skill->objectName());
-        button->setEnabled(skill->isAvailable(Self, Sanguosha->currentRoomState()->getCurrentCardUseReason(),
-            Sanguosha->currentRoomState()->getCurrentCardUsePattern()));
-        if (button->isEnabled()) {
-            count++;
-            name = skill->objectName();
-        }
-        button_layout->addWidget(button);
-    }
-
-    if (count == 0) {
-        emit onButtonClick();
-        return;
-    } else if (count == 1) {
-        Self->tag[objectName()] = name;
-        emit onButtonClick();
-        return;
-    }
-
-    exec();
-}
-
-void WeidiDialog::selectSkill(QAbstractButton *button)
-{
-    Self->tag[objectName()] = button->objectName();
-    emit onButtonClick();
-    accept();
-}
-
-QAbstractButton *WeidiDialog::createSkillButton(const QString &skill_name)
-{
-    const Skill *skill = Sanguosha->getSkill(skill_name);
-    if (!skill) return nullptr;
-
-    QCommandLinkButton *button = new QCommandLinkButton(Sanguosha->translate(skill_name));
-    button->setObjectName(skill_name);
-    button->setToolTip(skill->getDescription(Self));
-
-    group->addButton(button);
-    return button;
-}
-
 class Weidi : public GameStartSkill
 {
 public:
     Weidi() : GameStartSkill("weidi")
     {
+        setDialogInfo("weidi", "");
         frequency = Compulsory;
         view_as_skill = new WeidiViewAsSkill;
     }
@@ -344,11 +270,6 @@ public:
     void onGameStart(ServerPlayer *) const
     {
         return;
-    }
-
-    QDialog *getDialog() const
-    {
-        return WeidiDialog::getInstance();
     }
 };
 
@@ -1857,7 +1778,7 @@ class Zhanyi : public OneCardViewAsSkill
 public:
     Zhanyi() : OneCardViewAsSkill("zhanyi")
     {
-
+        setDialogInfo("guhuo", "l");
     }
 
     bool isResponseOrUse() const
@@ -1886,11 +1807,6 @@ public:
             if (ch.isUpper() || ch.isDigit()) return false; // This is an extremely dirty hack!! For we need to prevent patterns like 'BasicCard'
         }
         return !(pattern == "nullification");
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("zhanyi", true, false);
     }
 
     bool viewFilter(const Card *to_select) const

@@ -966,27 +966,6 @@ public:
     }
 };
 
-TaoluanDialog *TaoluanDialog::getInstance(const QString &object)
-{
-    static TaoluanDialog *instance;
-    if (instance == nullptr || instance->objectName() != object)
-        instance = new TaoluanDialog(object);
-
-    return instance;
-}
-
-TaoluanDialog::TaoluanDialog(const QString &object)
-    : GuhuoDialog(object)
-{
-}
-
-bool TaoluanDialog::isButtonEnabled(const QString &button_name) const
-{
-    const Card *card = map[button_name];
-    return Self->getMark(objectName() + "_" + button_name) <= 0 && button_name != "normal_slash"
-            && !Self->isCardLimited(card, Card::MethodUse) && card->isAvailable(Self);
-}
-
 TaoluanCard::TaoluanCard(QString this_skill_name) : this_skill_name(this_skill_name)
 {
     mute = true;
@@ -1177,6 +1156,7 @@ class Taoluan : public TriggerSkill
 public:
     Taoluan() : TriggerSkill("taoluan")
     {
+        setDialogInfo("taoluan", "");
         view_as_skill = new TaoluanVS;
         events << CardFinished << PostCardResponded;
     }
@@ -1184,11 +1164,6 @@ public:
     bool triggerable(const ServerPlayer *target) const
     {
         return target != nullptr && target->isAlive();
-    }
-
-    QDialog *getDialog() const
-    {
-        return TaoluanDialog::getInstance("taoluan");
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *zhangrang, QVariant &data) const
@@ -1294,6 +1269,7 @@ class TenyearTaoluan : public TriggerSkill
 public:
     TenyearTaoluan() : TriggerSkill("tenyeartaoluan")
     {
+        setDialogInfo("taoluan", "");
         view_as_skill = new TenyearTaoluanVS;
         events << CardFinished << PostCardResponded << EventPhaseChanging;
     }
@@ -1301,11 +1277,6 @@ public:
     bool triggerable(const ServerPlayer *target) const
     {
         return target != nullptr && target->isAlive();
-    }
-
-    QDialog *getDialog() const
-    {
-        return TaoluanDialog::getInstance("tenyeartaoluan");
     }
 
     bool trigger(TriggerEvent event, Room *room, ServerPlayer *zhangrang, QVariant &data) const

@@ -312,18 +312,6 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
-class MobileJianyingDialog : public GuhuoDialog
-{
-    Q_OBJECT
-
-public:
-    static MobileJianyingDialog *getInstance(const QString &object);
-
-protected:
-    explicit MobileJianyingDialog(const QString &object);
-    bool isButtonEnabled(const QString &button_name) const;
-};
-
 class MobileJianyingCard : public SkillCard
 {
     Q_OBJECT

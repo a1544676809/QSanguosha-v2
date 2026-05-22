@@ -4,7 +4,7 @@
 //#include "standard.h"
 #include "yjcm2013.h"
 #include "clientplayer.h"
-//#include "clientstruct.h"
+//#include "serverinfostruct.h"
 #include "engine.h"
 #include "maneuvering.h"
 #include "wrapped-card.h"
@@ -5119,12 +5119,8 @@ class Saying : public OneCardViewAsSkill
 public:
 	Saying() : OneCardViewAsSkill("saying")
 	{
+		setDialogInfo("juguan", "slash,peach,analeptic");
 		response_or_use = true;
-	}
-
-	QDialog *getDialog() const
-	{
-		return JuguanDialog::getInstance("saying", "slash,peach,analeptic");
 	}
 
 	bool viewFilter(const Card *to_select) const
@@ -8747,12 +8743,9 @@ class Zhenyu : public TriggerSkill
 public:
 	Zhenyu() : TriggerSkill("zhenyu")
 	{
+		setDialogInfo("guhuo", "l");
 		events << CardUsed;
 		view_as_skill = new Zhenyuvs;
-	}
-	QDialog*getDialog()const
-	{
-		return GuhuoDialog::getInstance(objectName(),true,false);
 	}
 	bool triggerable(const ServerPlayer *target) const
 	{
@@ -9484,12 +9477,9 @@ class Lingshu : public TriggerSkill
 public:
 	Lingshu() : TriggerSkill("lingshu")
 	{
+		setDialogInfo("guhuo", "l");
 		events << DamageDone << Damage << Damaged << CardsMoveOneTime;
 		view_as_skill = new Lingshuvs;
-	}
-	QDialog*getDialog()const
-	{
-		return GuhuoDialog::getInstance(objectName(),true,false);
 	}
 	bool triggerable(const ServerPlayer *target) const
 	{
@@ -10269,12 +10259,9 @@ class Liexiang : public TriggerSkill
 public:
 	Liexiang() : TriggerSkill("liexiang")
 	{
+		setDialogInfo("tiansuan", "1,2,3,4,5");
 		events << CardUsed;
 		view_as_skill = new Liexiangvs;
-	}
-	QDialog *getDialog() const
-	{
-		return TiansuanDialog::getInstance(objectName(),"1,2,3,4,5");
 	}
 	bool triggerable(const ServerPlayer *target) const
 	{

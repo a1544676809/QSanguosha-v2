@@ -9,6 +9,7 @@
 #include "standard.h"
 #include "exppattern.h"
 #include "crashhandler.h"
+#include "util.h"
 
 #ifdef QSAN_UI_LIBRARY_AVAILABLE
 #pragma message WARN("UI elements detected in server side!!!")
@@ -532,7 +533,12 @@ void RoomThread::_handleTurnBrokenNormal(GameRule*game_rule)
 
 void RoomThread::run()
 {
-	qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
+	qsrand(qsanRandomSeed());
+	// 基准模式:每局开局重播 Lua 的 math.random。Lua 状态全进程共享(见 room.cpp
+	// 的 m_lua = Sanguosha->getLuaState()),smart-ai.lua 只 load 一次、其 RNG 流
+	// 跨局连续;不在此逐局重播,N 局对局的 AI 决策就无法逐一复现。
+	if (BenchmarkSeed != 0 && room->getLuaState() != nullptr)
+		SeedLuaRandom(room->getLuaState(), BenchmarkSeed);
 	Sanguosha->registerRoom(room);
 
 	// 登记本线程的 Lua 状态机:崩在对局逻辑线程时,崩溃报告顺带走出 Lua 调用栈

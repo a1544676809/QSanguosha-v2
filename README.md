@@ -129,6 +129,70 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
 
 32 位把 `mingw73_64` / `mingw730_64` 换成 `mingw73_32` / `mingw730_32`,构建目录改 `build_mingw_x86`。`.pro` 会按 `QT_ARCH` 自动从 `lib/win/MinGW`(32 位)或 `lib/win/MinGW64`(64 位)链接 FMOD/freetype import lib。
 
+测试
+----------
+
+测试分两块:**单元测试**护住核心数据(如技能对话框描述符),**自对战测试**用全 AI 无头对局做端到端冒烟与性能基准。设计详见 `docs/specs/2026-05-17-test-infrastructure-design.md`。
+
+### 单元测试(tests/)
+
+`tests/` 是独立 QtTest 子工程,headless(不链 QtWidgets),与 `trainer/` 同构。
+
+```powershell
+cd tests
+qmake tests.pro -spec win32-g++ "CONFIG+=release"
+mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
+# 产物在 tests\build\qsanguosha-tests.exe,在仓库根运行(用仓库自带 lua/)
+.\tests\build\qsanguosha-tests.exe
+```
+
+退出码 0 = 全过,非 0 = 失败数。Qt 5.14.2 MinGW 下 QtTest 报告经 Windows `OutputDebugString` 输出,管道/重定向看不到 —— 要看完整报告用 `-o` 落到文件:
+
+```powershell
+.\tests\build\qsanguosha-tests.exe -o report.txt,txt
+```
+
+### 自对战(`-selftest`)
+
+`QSanguosha.exe -selftest [局数] [模式] [种子]` 在同一进程里以无头全 AI 跑指定局数,跳过所有 `AIDelay` 睡眠按 CPU 全速对局。每局打印 `winner=` 与 `rounds=`。需先 `build.ps1 -Deploy` 部署(自对战真跑 AI,须用带完整资源的部署目录)。
+
+```powershell
+# 在部署目录里跑:5 人局,1 局
+.\QSanguosha.exe -selftest 1 05p
+```
+
+第四个参数(种子)非 0 时进**确定性基准模式**:`qsrand` / `QHash` / Lua `math.random` 全部固定种子,`os.time` 冻结 —— 同种子下 K 局 bit-exact 相同,工作负载零方差,适合改前改后比平均耗时判断优化是否真有效。
+
+> **一局一进程是硬要求**:单进程连跑多局会撞 Room 不释放导致的堆损坏(见 `src/selftest.cpp` 注释)。下面的脚本都是「每进程跑 1 局」。
+
+### 自对战冒烟测试
+
+`scripts\run-selfplay-test.ps1` 以子进程拉起部署好的 exe,5 人局跑 3 场,断言每场退出码 0:
+
+```powershell
+.\scripts\run-selfplay-test.ps1
+```
+
+### 自对战性能基准
+
+`scripts\bench-selfplay.ps1` 用同一固定种子重复拉起 K 个进程、各跑 1 局,汇总 avg / min / max / stddev。固定种子下 K 局完全相同,差异即测量噪声:
+
+```powershell
+.\scripts\bench-selfplay.ps1 -Runs 10                 # 默认 seed=12345,8 人局
+.\scripts\bench-selfplay.ps1 -Runs 20 -Mode 05p -Seed 999
+```
+
+### 自对战并行吞吐
+
+`scripts\selfplay-parallel.ps1` 同时拉起 `-Jobs` 个子进程、各跑 1 局,跑完即补到累计 `-Games` 局,汇总吞吐(局/分)。训练器海量自对战数据生成的工具,i7-13700K(16 核 / 24 线程)满核约 10–14× 加速:
+
+```powershell
+.\scripts\selfplay-parallel.ps1                                  # 满核,默认 Games=核数*2
+.\scripts\selfplay-parallel.ps1 -Games 48 -Jobs 24 -Seed 12345   # 固定种子精确测加速比
+```
+
+`-Seed` 默认 0,每个子进程种子=局序号(各局不同,贴近真实数据生成);非 0 时所有进程跑同一固定局(零长短方差)。个别种子会撞上数分钟超长对局,`-TimeoutSec`(默认 300s)会强杀。
+
 ### 发布:剥离调试符号(避免 exe 膨胀)
 
 Release 构建**特意保留**精简调试信息(`-g1`,且移除链接期的 `-Wl,-s`),供崩溃报告事后符号化 —— 链接出的原始 exe 因此有 **70 MB 以上**。

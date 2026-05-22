@@ -18,7 +18,7 @@
 //#include "util.h"
 #include "wrapped-card.h"
 #include "roomthread.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "serverlog.h"
 
 #ifdef QSAN_UI_LIBRARY_AVAILABLE
@@ -41,7 +41,7 @@ Room::Room(QObject*parent, const QString&mode)
 	initCallbacks();
 
 	if (_m_Id<1&&!DoLuaScript(m_lua, "lua/ai/smart-ai.lua")){
-		QMessageBox::warning(nullptr, "", "LuaAI加载失败，程序将无法进行AI操作");
+		qWarning("%s", "LuaAI加载失败，程序将无法进行AI操作");
 		m_lua = nullptr;
 	}
 
@@ -2041,6 +2041,8 @@ bool Room::isFinished() const
 
 bool Room::canPause(ServerPlayer*player) const
 {
+	if (!player)
+		return false;
 	if (player->isOwner()&&isFull()){
 		foreach(ServerPlayer*p, m_alivePlayers){
 			if (p!=player&&p->getState()!="robot")
@@ -3170,7 +3172,7 @@ bool Room::changeBGM(const QString&bgm_name, bool reset, QList<ServerPlayer*> to
 void Room::run()
 {
 	// initialize random seed for later use
-	qsrand(QTime(0, 0, 0).secsTo(QTime::currentTime()));
+	qsrand(qsanRandomSeed());
 	AIHumanized = Config.value("AIHumanized", true).toBool();
 	Config.AIDelay = Config.OriginAIDelay;
 

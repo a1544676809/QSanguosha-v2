@@ -333,18 +333,6 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
-class ShefuDialog : public GuhuoDialog
-{
-    Q_OBJECT
-
-public:
-    static ShefuDialog *getInstance(const QString &object);
-
-protected:
-    explicit ShefuDialog(const QString &object);
-    bool isButtonEnabled(const QString &button_name) const;
-};
-
 class BifaCard : public SkillCard
 {
     Q_OBJECT
@@ -377,30 +365,6 @@ public:
 
 
 
-class JuguanDialog : public QDialog
-{
-    Q_OBJECT
-
-public:
-    static JuguanDialog *getInstance(const QString &object, const QString &card_names);
-
-public slots:
-    void popup();
-    void selectCard(QAbstractButton *button);
-
-private:
-    explicit JuguanDialog(const QString &object, const QString &card_names);
-
-    virtual bool isButtonEnabled(const QString &button_name) const;
-    QAbstractButton *createButton(const Card *card);
-    QHash<QString, const Card *> map;
-    QButtonGroup *group;
-    QVBoxLayout *button_layout;
-    QString cards;
-
-signals:
-    void onButtonClick();
-};
 
 class JuguanCard : public SkillCard
 {
@@ -710,18 +674,6 @@ public:
     bool targetsFeasible(const QList<const Player *> &targets, const Player *Self) const;
     const Card *validate(CardUseStruct &card_use) const;
     const Card *validateInResponse(ServerPlayer *source) const;
-};
-
-class YoulongDialog : public GuhuoDialog
-{
-    Q_OBJECT
-
-public:
-    static YoulongDialog *getInstance(const QString &object);
-
-protected:
-    explicit YoulongDialog(const QString &object);
-    bool isButtonEnabled(const QString &button_name) const;
 };
 
 class JinzhiCard : public SkillCard

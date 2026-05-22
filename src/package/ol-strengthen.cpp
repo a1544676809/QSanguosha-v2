@@ -19,7 +19,7 @@
 //#include "mountain.h"
 //#include "ai.h"
 #include "exppattern.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 
 class OLHujia : public Hujia
 {
@@ -956,6 +956,7 @@ class OLGuhuo : public OneCardViewAsSkill
 public:
 	OLGuhuo() : OneCardViewAsSkill("olguhuo")
 	{
+		setDialogInfo("guhuo", "lr");
 		filter_pattern = ".|.|.|hand";
 		response_or_use = true;
 	}
@@ -1018,11 +1019,6 @@ public:
 			return card;
 		}
 		return nullptr;
-	}
-
-	QDialog *getDialog() const
-	{
-		return GuhuoDialog::getInstance("olguhuo");
 	}
 
 	bool isEnabledAtNullification(const ServerPlayer *player) const
@@ -2366,6 +2362,7 @@ class OLHuashen : public GameStartSkill
 public:
 	OLHuashen() : GameStartSkill("olhuashen")
 	{
+		setDialogInfo("huashen", "");
 	}
 
 	static void AcquireGenerals(ServerPlayer *zuoci, int n, QStringList remove_list)
@@ -2523,16 +2520,6 @@ public:
 		zuoci->getRoom()->sendCompulsoryTriggerLog(zuoci, objectName());
 		AcquireGenerals(zuoci, 3, QStringList());
 		SelectSkill(zuoci);
-	}
-
-	QDialog *getDialog() const
-	{
-		static HuashenDialog *dialog;
-
-		if (dialog == nullptr)
-			dialog = new HuashenDialog;
-
-		return dialog;
 	}
 };
 

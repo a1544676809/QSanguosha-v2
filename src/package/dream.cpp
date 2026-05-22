@@ -486,16 +486,13 @@ class IfYinglve : public TriggerSkill
 public:
 	IfYinglve() : TriggerSkill("ifyinglve")
 	{
+		setDialogInfo("juguan", "fire_slash,fire_attack");
 		events << TargetConfirmed << CardFinished;
 		view_as_skill = new IfYinglvevs;
 	}
 	bool triggerable(const ServerPlayer *target) const
 	{
 		return target&&target->isAlive();
-	}
-	QDialog*getDialog() const
-	{
-		return JuguanDialog::getInstance(objectName(),"fire_slash,fire_attack");
 	}
 
 	bool trigger(TriggerEvent event,Room*room,ServerPlayer*player,QVariant&data) const

@@ -11,7 +11,7 @@
 #include "wrapped-card.h"
 #include "room.h"
 #include "roomthread.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 
 TunanCard::TunanCard()
 {
@@ -1456,29 +1456,6 @@ public:
 	}
 };
 
-YoulongDialog*YoulongDialog::getInstance(const QString &object)
-{
-	static YoulongDialog*instance;
-	if (instance == nullptr || instance->objectName() != object)
-		instance = new YoulongDialog(object);
-
-	return instance;
-}
-
-YoulongDialog::YoulongDialog(const QString &object)
-	: GuhuoDialog(object)
-{
-}
-
-bool YoulongDialog::isButtonEnabled(const QString &button_name) const
-{
-	const Card*card = map[button_name];
-	if (Self->getChangeSkillState("youlong") == 1 && !card->isNDTrick()) return false;
-	if (Self->getChangeSkillState("youlong") == 2 && !card->isKindOf("BasicCard")) return false;
-	return Self->getMark(objectName() + "_" + button_name) <= 0 && button_name != "normal_slash"
-			&& !Self->isCardLimited(card, Card::MethodUse) && card->isAvailable(Self);
-}
-
 YoulongCard::YoulongCard()
 {
 	mute = true;
@@ -1622,6 +1599,7 @@ class Youlong : public ZeroCardViewAsSkill
 public:
 	Youlong() : ZeroCardViewAsSkill("youlong")
 	{
+		setDialogInfo("youlong", "");
 		change_skill = true;
 	}
 
@@ -1694,11 +1672,6 @@ public:
 			return card;
 		}
 		return nullptr;
-	}
-
-	QDialog*getDialog() const
-	{
-		return YoulongDialog::getInstance("youlong");
 	}
 };
 
@@ -1946,6 +1919,7 @@ class Jinzhi : public ViewAsSkill
 public:
 	Jinzhi(const QString &skill_name) : ViewAsSkill(skill_name), skill_name(skill_name)
 	{
+		setDialogInfo("guhuo", "l");
 	}
 
 	bool isEnabledAtPlay(const Player*player) const
@@ -2023,11 +1997,6 @@ public:
 			return card;
 		}
 		return nullptr;
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(skill_name, true, false);
 	}
 
 private:
@@ -10912,24 +10881,6 @@ void ShefuCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) cons
 	room->sendLog(log, source);
 }
 
-ShefuDialog*ShefuDialog::getInstance(const QString &object)
-{
-	static ShefuDialog*instance;
-	if (instance == nullptr || instance->objectName() != object)
-		instance = new ShefuDialog(object);
-	return instance;
-}
-
-ShefuDialog::ShefuDialog(const QString &object)
-	: GuhuoDialog(object, true, true, false, true, true)
-{
-}
-
-bool ShefuDialog::isButtonEnabled(const QString &button_name) const
-{
-	return Self->getMark("Shefu_" + button_name)<1;
-}
-
 class ShefuViewAsSkill : public OneCardViewAsSkill
 {
 public:
@@ -10964,6 +10915,7 @@ class Shefu : public TriggerSkill
 public:
 	Shefu() : TriggerSkill("shefu")
 	{
+		setDialogInfo("shefu", "");
 		events << CardUsed << EventPhaseStart;
 		view_as_skill = new ShefuViewAsSkill;
 	}
@@ -11010,11 +10962,6 @@ public:
 			room->askForUseCard(player, "@@shefu", "@shefu-prompt", -1, Card::MethodNone);
 		}
 		return false;
-	}
-
-	QDialog*getDialog() const
-	{
-		return ShefuDialog::getInstance(objectName());
 	}
 
 	int getEffectIndex(const ServerPlayer*, const Card*) const
@@ -11848,109 +11795,6 @@ public:
 	}
 };
 
-static QHash<QString,JuguanDialog*>JuguanDialogs;
-
-JuguanDialog*JuguanDialog::getInstance(const QString &object, const QString &card_names)
-{
-	if (JuguanDialogs[object] == nullptr)
-		JuguanDialogs[object] = new JuguanDialog(object, card_names);
-
-	return JuguanDialogs[object];
-}
-
-JuguanDialog::JuguanDialog(const QString &object, const QString &card_names)
-	: cards(card_names)
-{
-	setObjectName(object);
-	setWindowTitle(Sanguosha->translate(object));
-	group = new QButtonGroup(this);
-
-	button_layout = new QVBoxLayout;
-	setLayout(button_layout);
-	connect(group, SIGNAL(buttonClicked(QAbstractButton*)), this, SLOT(selectCard(QAbstractButton*)));
-}
-
-bool JuguanDialog::isButtonEnabled(const QString &button_name) const
-{
-	QString mark = objectName() + "_juguan_remove_" + button_name;
-	foreach(QString m, Self->getMarkNames()){
-		if (m.startsWith(mark) && Self->getMark(m) > 0)
-			return false;
-	}
-	if(Self->isLocked(map[button_name])) return false;
-	return cards.startsWith("$")||Sanguosha->getCurrentCardUseReason()!=CardUseStruct::CARD_USE_REASON_PLAY||map[button_name]->isAvailable(Self);
-}
-
-void JuguanDialog::popup()
-{
-	Self->tag.remove(objectName());
-
-	if (cards.isEmpty()||(!cards.endsWith("!")&&Sanguosha->getCurrentCardUseReason()!=CardUseStruct::CARD_USE_REASON_PLAY)){
-		emit onButtonClick();
-		return;
-	}
-	foreach(QAbstractButton*button, group->buttons()){
-		button_layout->removeWidget(button);
-		delete map[button->objectName()];
-		map.remove(button->objectName());
-		group->removeButton(button);
-		delete button;
-	}
-
-	QString cards2 = cards;
-	cards2.remove("!");
-	cards2.remove("$");
-	foreach(QString name, cards2.split(",")){
-		if(name=="all_slashs"){
-			foreach(QString name, Sanguosha->getSlashNames()){
-				Card*card = Sanguosha->cloneCard(name);
-				if (card) {
-					card->setParent(this);
-					card->setSkillName(objectName());
-					button_layout->addWidget(createButton(card));
-				}
-			}
-			continue;
-		}
-		Card*card = Sanguosha->cloneCard(name);
-		if (card) {
-			card->setParent(this);
-			card->setSkillName(objectName());
-			button_layout->addWidget(createButton(card));
-		}
-	}
-
-	bool has_enabled_button = false;
-	foreach(QAbstractButton*button, group->buttons()){
-		bool enabled = isButtonEnabled(button->objectName());
-		if (enabled) has_enabled_button = true;
-		button->setEnabled(enabled);
-	}
-	if (!has_enabled_button){
-		emit onButtonClick();
-		return;
-	}
-	exec();
-}
-
-void JuguanDialog::selectCard(QAbstractButton*button)
-{
-	Self->tag[objectName()] = QVariant::fromValue(map[button->objectName()]);
-	emit onButtonClick();
-	accept();
-}
-
-QAbstractButton*JuguanDialog::createButton(const Card*card)
-{
-	QCommandLinkButton*button = new QCommandLinkButton(Sanguosha->translate(card->objectName()));
-	button->setObjectName(card->objectName());
-	button->setToolTip(card->getDescription());
-
-	map.insert(card->objectName(), card);
-	group->addButton(button);
-	return button;
-}
-
 JuguanCard::JuguanCard()
 {
 	mute = true;
@@ -12027,6 +11871,7 @@ class Juguan : public TriggerSkill
 public:
 	Juguan() : TriggerSkill("juguan")
 	{
+		setDialogInfo("juguan", "slash,duel");
 		events << DamageDone << EventPhaseChanging << DrawNCards;
 		view_as_skill = new JuguanVS;
 	}
@@ -12034,11 +11879,6 @@ public:
 	bool triggerable(const ServerPlayer*target) const
 	{
 		return target != nullptr;
-	}
-
-	QDialog*getDialog() const
-	{
-		return JuguanDialog::getInstance(objectName(), "slash,duel");
 	}
 
 	bool trigger(TriggerEvent event, Room*room, ServerPlayer*player, QVariant &data) const
@@ -21486,12 +21326,9 @@ class Leiluan : public TriggerSkill
 public:
 	Leiluan() : TriggerSkill("leiluan")
 	{
+		setDialogInfo("guhuo", "l");
 		events << RoundEnd << PreCardUsed << CardsMoveOneTime;
 		view_as_skill = new LeiluanVs;
-	}
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, false);
 	}
 	bool triggerable(const ServerPlayer*target) const
 	{
@@ -23835,12 +23672,9 @@ class Jueya : public TriggerSkill
 public:
 	Jueya() : TriggerSkill("jueya")
 	{
+		setDialogInfo("guhuo", "l");
 		events << PreCardUsed;
 		view_as_skill = new Jueyavs;
-	}
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, false);
 	}
 	bool triggerable(const ServerPlayer*target) const
 	{
@@ -25238,12 +25072,9 @@ class Lucun : public TriggerSkill
 public:
 	Lucun() : TriggerSkill("lucun")
 	{
+		setDialogInfo("guhuo", "lr");
 		events << EventPhaseChanging << CardFinished;
 		view_as_skill = new LucunVs;
-	}
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, true);
 	}
 	bool triggerable(const ServerPlayer*target) const
 	{
@@ -27861,6 +27692,7 @@ class Huanpei : public ZeroCardViewAsSkill
 public:
 	Huanpei() : ZeroCardViewAsSkill("huanpei")
 	{
+		setDialogInfo("guhuo", "l");
 	}
 
 	const Card*viewAs() const
@@ -27901,11 +27733,6 @@ public:
 				return true;
 		}
 		return false;
-	}
-
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), true, false);
 	}
 };
 
@@ -28069,6 +27896,7 @@ class Fuzhai : public TriggerSkill
 public:
 	Fuzhai() : TriggerSkill("fuzhai")
 	{
+		setDialogInfo("juguan", "collateral,ex_nihilo");
 		view_as_skill = new Fuzhaivs;
 		waked_skills = "#FuzhaiBf";
 		events << HpChanged << MaxHpChanged << CardsMoveOneTime;
@@ -28077,10 +27905,6 @@ public:
 	int getEffectIndex(const ServerPlayer*, const Card*) const
 	{
 		return qrand()%3+1;
-	}
-	QDialog*getDialog() const
-	{
-		return JuguanDialog::getInstance(objectName(), "collateral,ex_nihilo");
 	}
 	bool trigger(TriggerEvent, Room*room, ServerPlayer*player, QVariant &) const
 	{
@@ -28580,12 +28404,9 @@ class OLJinjin : public TriggerSkill
 public:
 	OLJinjin() : TriggerSkill("oljinjin")
 	{
+		setDialogInfo("guhuo", "r");
 		events << CardsMoveOneTime << EventPhaseChanging << DamageDone;
 		view_as_skill = new OLJinjinvs;
-	}
-	QDialog*getDialog() const
-	{
-		return GuhuoDialog::getInstance(objectName(), false, true);
 	}
 	bool triggerable(const ServerPlayer*target) const
 	{

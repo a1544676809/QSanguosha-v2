@@ -2,7 +2,7 @@
 #include "ui_cardoverview.h"
 #include "engine.h"
 #include "settings.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "client.h"
 #include "skin-bank.h"
 

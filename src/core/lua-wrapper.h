@@ -32,22 +32,20 @@ public:
     }
     inline void setGuhuoDialog(const QString &type)
     {
-        this->guhuo_type = type;
+        setDialogInfo("guhuo", type);
     }
     inline void setJuguanDialog(const QString &type)
     {
-        this->juguan_type = type;
+        setDialogInfo("juguan", type);
     }
     inline void setTiansuanDialog(const QString &type)
     {
-        this->tiansuan_type = type;
+        setDialogInfo("tiansuan", type);
     }
     inline void setWakedSkills(const QString &waked_skills)
     {
         this->waked_skills = waked_skills;
     }
-
-    QDialog *getDialog() const;
 
     Frequency getFrequency(const Player *target) const;
     int getPriority(TriggerEvent triggerEvent) const;
@@ -64,9 +62,6 @@ public:
     int priority;
 
 protected:
-    QString guhuo_type;
-    QString juguan_type;
-    QString tiansuan_type;
     QMap<TriggerEvent, int> priority_table;
 };
 
@@ -143,15 +138,15 @@ public:
 
     inline void setGuhuoDialog(const QString &type)
     {
-        this->guhuo_type = type;
+        setDialogInfo("guhuo", type);
     }
     inline void setJuguanDialog(const QString &type)
     {
-        this->juguan_type = type;
+        setDialogInfo("juguan", type);
     }
     inline void setTiansuanDialog(const QString &type)
     {
-        this->tiansuan_type = type;
+        setDialogInfo("tiansuan", type);
     }
     inline void setWakedSkills(const QString &waked_skills)
     {
@@ -170,11 +165,6 @@ public:
     bool isEnabledAtPlay(const Player *player) const;
     bool isEnabledAtResponse(const Player *player, const QString &pattern) const;
     bool isEnabledAtNullification(const ServerPlayer *player) const;
-    QDialog *getDialog() const;
-private:
-    QString guhuo_type;
-    QString juguan_type;
-    QString tiansuan_type;
 };
 
 class LuaFilterSkill : public FilterSkill

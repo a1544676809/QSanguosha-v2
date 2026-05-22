@@ -143,10 +143,12 @@ engine.pri                  ── 两边 include 的共享源文件清单
 
 ### 3.3 与 Engine 的耦合面
 
-trainer 需要拦截 `Room::askFor*` 取得 (state, action) pair。**唯一对原仓的侵入**:
+trainer 需要拦截 `Room::askFor*` 取得 (state, action) pair。本节描述的 Room signals 注入:
 
 - `src/server/room.h` 加几个 `signals:` 声明
 - `src/server/room.cpp` 在关键 askFor 函数体内加对应 `emit` 调用
+
+> **补充(2026-05-15)**:本 spec 初稿曾称 Room signals 是"唯一对原仓的侵入"。实际 P1 build-system 阶段发现引擎层弥散依赖 QtWidgets,trainer 无法不链 widgets 构建,衍生出独立的"引擎 GUI 解耦"子项目——见 [`engine-gui-decouple-design`](2026-05-15-engine-gui-decouple-design.md)。该解耦是比 signals 注入大得多的改动,但属纯改善、上游友好,先于本节的 signals 注入完成。
 
 需要的信号(草拟,实施 plan 阶段细化):
 ```cpp

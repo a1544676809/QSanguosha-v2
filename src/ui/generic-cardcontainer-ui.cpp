@@ -7,7 +7,7 @@
 #include "timed-progressbar.h"
 #include "magatamas-item.h"
 #include "rolecombobox.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "carditem.h"
 #include "generaloverview.h"
 #include "heroskincontainer.h"

@@ -1,7 +1,6 @@
 #ifndef _MOUNTAIN_H
 #define _MOUNTAIN_H
 
-#include "generaloverview.h"
 #include "skill.h"
 
 class QiaobianCard : public SkillCard
@@ -69,17 +68,6 @@ public:
 
     bool targetFilter(const QList<const Player *> &targets, const Player *to_select, const Player *Self) const;
     void onEffect(CardEffectStruct &effect) const;
-};
-
-class HuashenDialog : public GeneralOverview
-{
-    Q_OBJECT
-
-public:
-    HuashenDialog();
-
-public slots:
-    void popup();
 };
 
 class MountainPackage : public Package

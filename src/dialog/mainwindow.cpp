@@ -2,6 +2,7 @@
 #include "startscene.h"
 #include "roomscene.h"
 #include "server.h"
+#include "serverdialogs.h"
 //#include "client.h"
 #include "generaloverview.h"
 #include "cardoverview.h"
@@ -17,7 +18,7 @@
 #include "engine.h"
 #include "connectiondialog.h"
 #include "configdialog.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "settings.h"
 #include "button.h"
 #include "crashhandler.h"
@@ -26,6 +27,7 @@
 
 #include <QScreen>
 #include <QElapsedTimer>
+#include <QTimer>
 
 class FitView : public QGraphicsView
 {
@@ -44,6 +46,16 @@ public:
 		setFrameShape(QFrame::NoFrame);
 		setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 		setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+		// resize 重排节流:拖动过程每个像素都跑 RoomScene::adjustItems() 会卡 ——
+		// 它要把 dashboard / photos / log / chat 等几十个 item 全部重新布局。
+		// 拖动中只让 fitInView 把整画面等比缩放(便宜、视觉跟手),真正的
+		// adjustItems 推迟到 timer 停下来再跑一次。timeout 越短越跟手、CPU 越忙。
+		m_resizeThrottle.setSingleShot(true);
+		m_resizeThrottle.setInterval(60);
+		QObject::connect(&m_resizeThrottle, &QTimer::timeout, this, [this] {
+			doFullResize(viewport()->size());
+		});
 	}
 
 	// FPS 计数 hook:主视图每次重绘调一次 tick;开关关闭时仍 tick 但
@@ -64,10 +76,25 @@ public:
 	virtual void resizeEvent(QResizeEvent *event)
 	{
 		QGraphicsView::resizeEvent(event);
+		// 拖动中只跑 fitInView(整画面按当前 sceneRect 等比缩放,O(1)、便宜)。
+		// 真正会触底重排几十个 item 的 adjustItems / setSceneRect 推迟到 timer,
+		// 拖动一停下来才跑一次。
+		if (!scene()) return;
+		if (scene()->inherits("RoomScene"))
+			fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
+		else if (scene()->inherits("StartScene"))
+			fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
+		m_resizeThrottle.start();
+	}
+
+	// 真正的重排:节流 timer 触发,或外部直接调一次(例如开新场景)。
+	void doFullResize(const QSize &size)
+	{
+		if (!scene()) return;
 		MainWindow *main_window = qobject_cast<MainWindow *>(parentWidget());
 		if (scene()->inherits("RoomScene")) {
 			RoomScene *room_scene = qobject_cast<RoomScene *>(scene());
-			QRectF newSceneRect(0, 0, event->size().width(), event->size().height());
+			QRectF newSceneRect(0, 0, size.width(), size.height());
 			room_scene->setSceneRect(newSceneRect);
 			room_scene->adjustItems();
 			setSceneRect(room_scene->sceneRect());
@@ -75,12 +102,12 @@ public:
 				fitInView(room_scene->sceneRect(), Qt::KeepAspectRatio);
 			else
 				resetTransform();
-			main_window->setBackgroundBrush(false);
+			if (main_window) main_window->setBackgroundBrush(false);
 			return;
 		} else if (scene()->inherits("StartScene")) {
 			StartScene *start_scene = qobject_cast<StartScene *>(scene());
-			QRectF newSceneRect(-event->size().width() / 2, -event->size().height() / 2,
-				event->size().width(), event->size().height());
+			QRectF newSceneRect(-size.width() / 2.0, -size.height() / 2.0,
+				size.width(), size.height());
 			start_scene->setSceneRect(newSceneRect);
 			setSceneRect(start_scene->sceneRect());
 			if (newSceneRect != start_scene->sceneRect())
@@ -94,6 +121,9 @@ public:
 		if (main_window)
 			main_window->setBackgroundBrush(true);
 	}
+
+private:
+	QTimer m_resizeThrottle;
 };
 
 MainWindow::MainWindow(QWidget *parent)
@@ -223,16 +253,15 @@ void MainWindow::gotoScene(QGraphicsScene *scene)
 		this->scene->deleteLater();
 	this->scene = scene;
 	view->setScene(scene);
-	QResizeEvent e(QSize(view->size().width(), view->size().height()), view->size());
-	view->resizeEvent(&e);
+	// 场景切换需要立刻完成完整布局,绕开 resize 节流。
+	view->doFullResize(view->viewport()->size());
 	changeBackground();
 }
 
 void MainWindow::refitScene()
 {
 	if (!view) return;
-	QResizeEvent e(view->size(), view->size());
-	view->resizeEvent(&e);
+	view->doFullResize(view->viewport()->size());
 }
 
 void MainWindow::on_actionExit_triggered()

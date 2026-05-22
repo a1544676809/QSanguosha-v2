@@ -7,7 +7,7 @@
 //#include "standard.h"
 #include "engine.h"
 #include "clientplayer.h"
-//#include "clientstruct.h"
+//#include "serverinfostruct.h"
 #include "settings.h"
 #include "wrapped-card.h"
 #include "roomthread.h"
@@ -844,13 +844,9 @@ class Zhenshan : public TriggerSkill
 public:
     Zhenshan() : TriggerSkill("zhenshan")
     {
+        setDialogInfo("guhuo", "l");
         view_as_skill = new ZhenshanVS;
         events << CardAsked;
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("zhenshan", true, false);
     }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -1247,33 +1243,6 @@ public:
     }
 };
 
-HuomoDialog::HuomoDialog() : GuhuoDialog("huomo", true, false)
-{
-}
-
-HuomoDialog *HuomoDialog::getInstance()
-{
-    static HuomoDialog *instance;
-    if (instance == nullptr || instance->objectName() != "huomo")
-        instance = new HuomoDialog;
-
-    return instance;
-}
-
-bool HuomoDialog::isButtonEnabled(const QString &button_name) const
-{
-    const Card *c = map[button_name];
-    QString classname = c->getClassName();
-    if (c->isKindOf("Slash"))
-        classname = "Slash";
-
-    bool r = Self->getMark("Huomo_" + classname) == 0;
-    if (!r)
-        return false;
-
-    return GuhuoDialog::isButtonEnabled(button_name);
-}
-
 HuomoCard::HuomoCard()
 {
     will_throw = false;
@@ -1540,13 +1509,9 @@ class Huomo : public TriggerSkill
 public:
     Huomo() : TriggerSkill("huomo")
     {
+        setDialogInfo("huomo", "");
         view_as_skill = new HuomoVS;
         events << EventPhaseChanging;
-    }
-
-    QDialog *getDialog() const
-    {
-        return HuomoDialog::getInstance();
     }
 
     bool triggerable(const ServerPlayer *target) const

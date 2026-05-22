@@ -137,11 +137,7 @@ class Qice : public ViewAsSkill
 public:
     Qice() : ViewAsSkill("qice")
     {
-    }
-
-    QDialog *getDialog() const
-    {
-        return GuhuoDialog::getInstance("qice", false);
+        setDialogInfo("guhuo", "r");
     }
 
     bool viewFilter(const QList<const Card *> &, const Card *) const

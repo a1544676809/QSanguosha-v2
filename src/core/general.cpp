@@ -3,7 +3,7 @@
 //#include "skill.h"
 //#include "package.h"
 //#include "client.h"
-#include "clientstruct.h"
+#include "serverinfostruct.h"
 #include "settings.h"
 
 General::General(Package *package, const QString &name, const QString &kingdom,
@@ -129,7 +129,7 @@ void General::addSkill(Skill *skill)
 		if(skill->getWakedSkills().isEmpty()) return;
 		related_skills << skill->getWakedSkills().split(",");
     }else
-        QMessageBox::warning(nullptr, "", tr("Invalid skill added to general %1").arg(objectName()));
+        qWarning("%s", qPrintable(tr("Invalid skill added to general %1").arg(objectName())));
 }
 
 void General::addSkill(const QString &skill_name)

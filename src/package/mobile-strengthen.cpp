@@ -3808,27 +3808,6 @@ public:
     }
 };
 
-MobileJianyingDialog *MobileJianyingDialog::getInstance(const QString &object)
-{
-    static MobileJianyingDialog *instance;
-    if (instance == nullptr || instance->objectName() != object)
-        instance = new MobileJianyingDialog(object);
-
-    return instance;
-}
-
-MobileJianyingDialog::MobileJianyingDialog(const QString &object)
-    : GuhuoDialog(object, true, false)
-{
-}
-
-bool MobileJianyingDialog::isButtonEnabled(const QString &button_name) const
-{
-    const Card *c = map[button_name];
-    c->setFlags(objectName());
-    return button_name != "normal_slash" && !Self->isCardLimited(c, Card::MethodUse) && c->isAvailable(Self);
-}
-
 MobileJianyingCard::MobileJianyingCard()
 {
     mute = true;
@@ -3956,15 +3935,11 @@ class MobileJianying : public Jianying
 public:
     MobileJianying() : Jianying()
     {
+        setDialogInfo("mobilejianying", "");
         setObjectName("mobilejianying");
         jianying = "MobileJianying";
         view_as_skill = new MobileJianyingVS;
         frequency = NotFrequent;
-    }
-
-    QDialog *getDialog() const
-    {
-        return MobileJianyingDialog::getInstance("mobilejianying");
     }
 };
 
