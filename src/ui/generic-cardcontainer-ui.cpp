@@ -537,6 +537,29 @@ void PlayerCardContainer::updateMarks()
         _m_markItem->setPos(newRect.left(), newRect.top() + newRect.height() / 2);
 }
 
+// 与皮肤底图边框对齐的装备槽落位:皮肤定义的 m_equipAreas 与 modded photo 底图槽
+// 略有错位,这里做统一修正。
+// - 仪表盘:x 统一对到槽 0(modded 资源里槽 4 单独偏左,强行拉齐),y 在槽 0 与槽 4
+//   之间线性等距插值,避免槽间距忽宽忽窄。
+// - 敌方头像:-1 马(OffensiveHorse,默认 correct=-1,对应 OffensiveHorseLocation)
+//   保留原位,其余 4 个槽向右挪一点 —— 否则 -1 马的花色/点数会蹭出 photo 边框。
+//   注意命名反直觉:OffensiveHorse 显示为「-1」,DefensiveHorse 显示为「+1」。
+QPoint PlayerCardContainer::_equipSlotPos(int slot) const
+{
+	const bool isDashboard = (_m_layout != &G_PHOTO_LAYOUT);
+	if(isDashboard){
+		const int N = S_EQUIP_AREA_LENGTH;
+		const int topY = _m_layout->m_equipAreas[0].y() - 2;
+		const int botY = _m_layout->m_equipAreas[N - 1].y() + 2;
+		const int x    = _m_layout->m_equipAreas[0].x() - 4;
+		const int y    = topY + ((botY - topY) * slot + (N - 1) / 2) / (N - 1);
+		return QPoint(x, y);
+	}
+	QPoint base = _m_layout->m_equipAreas[slot].topLeft();
+	if(slot != EquipCard::OffensiveHorseLocation) base += QPoint(1, 0);
+	return base;
+}
+
 void PlayerCardContainer::_updateEquips()
 {
     if(!m_player) return;
@@ -545,7 +568,7 @@ void PlayerCardContainer::_updateEquips()
 			if(_m_equipCards[i]){
 				const Card *card = _m_equipCards[i]->getCard();
 				_m_equipLabel[i]->setPixmap(_getEquipPixmap(card, i));
-				_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+				_m_equipRegions[i]->setPos(_equipSlotPos(i));
 				_m_equipRegions[i]->setToolTip(card->getDescription());
 			}else
 				_m_equipRegions[i]->setOpacity(0);
@@ -553,7 +576,7 @@ void PlayerCardContainer::_updateEquips()
 			//_m_equipLabel[i]->setEnabled(true);
 		}else if(_m_equipCards[i]==nullptr){
 			_m_equipLabel[i]->setPixmap(_getEquipPixmap(nullptr, i));
-			_m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
+			_m_equipRegions[i]->setPos(_equipSlotPos(i));
 			_m_equipRegions[i]->setToolTip("");
 			_m_equipRegions[i]->setOpacity(1);
 			_m_equipRegions[i]->show();
@@ -1161,11 +1184,11 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         _m_equipAnim[index]->clear();
 		
         QPropertyAnimation *anim = new QPropertyAnimation(_m_equipRegions[index], "pos");
-        anim->setEndValue(_m_layout->m_equipAreas[index].topLeft());
+        anim->setEndValue(_equipSlotPos(index));
         anim->setDuration(200);
         _m_equipAnim[index]->addAnimation(anim);
         connect(anim, SIGNAL(finished()), anim, SLOT(deleteLater()));
-		
+
         anim = new QPropertyAnimation(_m_equipRegions[index], "opacity");
         anim->setEndValue(255);
         anim->setDuration(200);

@@ -175,6 +175,9 @@ protected:
     QPixmap _getPixmap(const QString &key, bool cache = false);
     QPixmap _getPixmap(const QString &key, const QString &arg, bool cache = false);
     QPixmap _getEquipPixmap(const Card *equip, int slot);
+    // 装备槽落位坐标(含与皮肤底图对齐的微调);addEquips 动画终点也走这里,
+    // 不然装上后停在 layout 原始 topLeft、与其他已装备的卡牌位置错开。
+    QPoint _equipSlotPos(int slot) const;
     virtual void _adjustComponentZValues(bool killed = false);
     void _updateFloatingArea();
     // We use QList of cards instead of a single card as parameter here, just in case

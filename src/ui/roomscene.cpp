@@ -795,17 +795,18 @@ void RoomScene::handleGameEvent(const QVariant&args)
 
 QGraphicsPixmapItem*RoomScene::createDashboardButtons()
 {
+	// 底盘尺寸与 Dashboard::repaintAll 里 _m_buttonSetBg 保持一致(同一组按钮微调要同步)
 	QGraphicsPixmapItem*widget = new QGraphicsPixmapItem(scaledKeepingDpr(
 		G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG),
-		G_DASHBOARD_LAYOUT.m_buttonSetSize));
+		G_DASHBOARD_LAYOUT.m_buttonSetSize + QSize(2, 2)));
 	widget->setTransformationMode(Qt::SmoothTransformation);
 
 	ok_button = new QSanButton("platter","confirm",widget);
-	ok_button->setRect(G_DASHBOARD_LAYOUT.m_confirmButtonArea.translated(1, 0));   // 确定:右移 1px
+	ok_button->setRect(G_DASHBOARD_LAYOUT.m_confirmButtonArea.translated(2, 0));
 	cancel_button = new QSanButton("platter","cancel",widget);
-	cancel_button->setRect(G_DASHBOARD_LAYOUT.m_cancelButtonArea.adjusted(1, 0, 1, -3));   // 取消:底部上收 3px、右移 1px
+	cancel_button->setRect(G_DASHBOARD_LAYOUT.m_cancelButtonArea.adjusted(2, 0, 2, -3));
 	discard_button = new QSanButton("platter","discard",widget);
-	discard_button->setRect(G_DASHBOARD_LAYOUT.m_discardButtonArea.adjusted(0, -3, 0, 3));   // 结束:上下各拓 3px
+	discard_button->setRect(G_DASHBOARD_LAYOUT.m_discardButtonArea.adjusted(0, -3, 0, 3));
 	connect(ok_button,SIGNAL(clicked()),this,SLOT(doOkButton()));
 	connect(cancel_button,SIGNAL(clicked()),this,SLOT(doCancelButton()));
 	connect(discard_button,SIGNAL(clicked()),this,SLOT(doDiscardButton()));
@@ -815,7 +816,7 @@ QGraphicsPixmapItem*RoomScene::createDashboardButtons()
 	// 托管激活后橙球转为按下态,文字换成「取消托管」(2×2 排布的四个小字)。
 	trust_text_button->setToggledLabel(QStringLiteral("取消\n托管"));
 	trust_button = trust_text_button;
-	trust_button->setRect(G_DASHBOARD_LAYOUT.m_trustButtonArea);
+	trust_button->setRect(G_DASHBOARD_LAYOUT.m_trustButtonArea.translated(1, 1));
 	connect(trust_button,SIGNAL(clicked()),this,SLOT(trust()));
 	connect(Self,SIGNAL(state_changed()),this,SLOT(updateTrustButton()));
 
@@ -5664,17 +5665,19 @@ void RoomScene::updateVolumeConfig()
 
 void RoomScene::redrawDashboardButtons()
 {
+	// 被 Dashboard::repaintAll 调用,会重设 rect;必须与 createDashboardButtons 里的
+	// 微调保持一致,否则换肤/缩放后按钮位置会回到 layout 原值
 	ok_button->redraw();
-	ok_button->setRect(G_DASHBOARD_LAYOUT.m_confirmButtonArea);
+	ok_button->setRect(G_DASHBOARD_LAYOUT.m_confirmButtonArea.translated(2, 0));
 
 	cancel_button->redraw();
-	cancel_button->setRect(G_DASHBOARD_LAYOUT.m_cancelButtonArea);
+	cancel_button->setRect(G_DASHBOARD_LAYOUT.m_cancelButtonArea.adjusted(2, 0, 2, -3));
 
 	discard_button->redraw();
-	discard_button->setRect(G_DASHBOARD_LAYOUT.m_discardButtonArea);
+	discard_button->setRect(G_DASHBOARD_LAYOUT.m_discardButtonArea.adjusted(0, -3, 0, 3));
 
 	trust_button->redraw();
-	trust_button->setRect(G_DASHBOARD_LAYOUT.m_trustButtonArea);
+	trust_button->setRect(G_DASHBOARD_LAYOUT.m_trustButtonArea.translated(1, 1));
 }
 
 void RoomScene::recorderAutoSave()

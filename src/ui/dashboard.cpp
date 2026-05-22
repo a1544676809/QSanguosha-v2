@@ -159,9 +159,11 @@ int Dashboard::width()
 
 void Dashboard::repaintAll(bool all)
 {
+    // 底盘比 m_buttonSetSize 拓出几 px 贴合 modded 底图;尺寸要与 roomscene.cpp
+    // createDashboardButtons 里的 widget 保持一致。
     _m_buttonSetBg->setPixmap(scaledKeepingDpr(
         G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_DASHBOARD_BUTTON_SET_BG),
-        G_DASHBOARD_LAYOUT.m_buttonSetSize));
+        G_DASHBOARD_LAYOUT.m_buttonSetSize + QSize(2, 2)));
     RoomSceneInstance->redrawDashboardButtons();
 
     _paintLeftFrame();
@@ -232,9 +234,10 @@ void Dashboard::_updateFrames()
     _m_rightFrame->setX(_m_width - G_DASHBOARD_LAYOUT.m_rightWidth);
     _m_rightFrame->moveBy(0, m_middleFrameAndRightFrameHeightDiff);
 
-    // 手牌数徽标层贴在 _m_rightFrame 同一处(徽标以 m_handCardArea 相对此处定位)。
+    // 手牌数徽标层贴在 _m_rightFrame 同一处(徽标以 m_handCardArea 相对此处定位),
+    // 再叠一个常量偏移贴合 modded 底图上的手牌数槽。
     // _m_groupMain 恒在 (0,0),故 _m_rightFrame 的 pos 在 Dashboard 坐标系下同值。
-    _m_handCardNumLayer->setPos(_m_rightFrame->pos());
+    _m_handCardNumLayer->setPos(_m_rightFrame->pos() + QPointF(4, 2));
 
     QPainterPath kingdomColorMaskPath;
     QRectF kingdomColorMaskRect;
@@ -764,7 +767,8 @@ void Dashboard::_createEquipBorderAnimations()
             _m_equipBorders[i] = nullptr;
             continue;
         }
-        _m_equipBorders[i]->setPos(_dlayout->m_equipBorderPos + _dlayout->m_equipSelectedOffset + _dlayout->m_equipAreas[i].topLeft());
+        // 边框位置必须跟着 _equipSlotPos 走,否则选中态不贴合卡牌实际落点
+        _m_equipBorders[i]->setPos(_dlayout->m_equipBorderPos + _dlayout->m_equipSelectedOffset + _equipSlotPos(i));
         _m_equipBorders[i]->hide();
     }
 }
@@ -777,7 +781,8 @@ void Dashboard::_setEquipBorderAnimation(int index, bool turnOn)
         return;
     }
 
-    QPoint newPos = _dlayout->m_equipAreas[index].topLeft();
+    // 终点必须用 _equipSlotPos:不然一激活就漂回 layout 原始 topLeft,取消也回不到对齐位
+    QPoint newPos = _equipSlotPos(index);
     if (turnOn) newPos = _dlayout->m_equipSelectedOffset + newPos;
 
     _m_equipAnim[index]->stop();
@@ -841,7 +846,8 @@ void Dashboard::_adjustCards()
     int cardHeight = G_COMMON_LAYOUT.m_cardNormalHeight;
     QSanRoomSkin::DashboardLayout *layout = (QSanRoomSkin::DashboardLayout *)_m_layout;
     int middleWidth = _m_width - layout->m_leftWidth - layout->m_rightWidth - getButtonWidgetWidth();
-    QRect rowRect = QRect(layout->m_leftWidth, layout->m_normalHeight - cardHeight - 3, middleWidth, cardHeight);
+    // 常量偏移把手牌槽贴到 modded 底图画好的卡槽位置
+    QRect rowRect = QRect(layout->m_leftWidth + 4, layout->m_normalHeight - cardHeight + 3, middleWidth, cardHeight);
     for (int i = 0; i < maxCards; i++)
         row.push_back(m_handCards[i]);
 
