@@ -85,6 +85,8 @@ void TestSkillDialogDescriptor::nonDialogSkillHasEmptyType()
 
 // 定义于 tst_general_version.cpp —— 武将版本线去重的纯逻辑测试。
 int runGeneralVersionTests(int argc, char *argv[]);
+// 定义于 tst_spear_mixed_suit.cpp —— 丈八蛇矛混色 → 杀颜色应为 Colorless。
+int runSpearMixedSuitTests(int argc, char *argv[]);
 
 int main(int argc, char *argv[])
 {
@@ -100,6 +102,7 @@ int main(int argc, char *argv[])
     TestSkillDialogDescriptor tc;
     failed += QTest::qExec(&tc, argc, argv);
     failed += runGeneralVersionTests(argc, argv);
+    failed += runSpearMixedSuitTests(argc, argv);
     return failed;
 }
 

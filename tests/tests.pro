@@ -47,6 +47,8 @@ win32-g++{
 SOURCES += $$PWD/test_skill_dialog_descriptor.cpp
 # 武将版本线去重纯逻辑测试(general-version.cpp 已由 engine.pri 编入)。
 SOURCES += $$PWD/tst_general_version.cpp
+# 丈八蛇矛混色 → 杀颜色应为 Colorless(仁王盾不挡)的回归测试。
+SOURCES += $$PWD/tst_spear_mixed_suit.cpp
 
 DESTDIR     = $$PWD/build
 OBJECTS_DIR = $$PWD/build/obj
