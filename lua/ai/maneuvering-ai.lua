@@ -132,6 +132,9 @@ function SmartAI:useCardAnaleptic(card,use)
 				or to:hasSkills("zhenlie|mobilejxtpjinjiu")
 				then return end
 				if d.card:hasFlag("Qinggang") and to:hasArmorEffect("SilverLion") then
+				elseif to:hasArmorEffect("SilverLion") then
+					-- 白银狮子封顶 1 点,酒杀多出的 1 点纯浪费;铁锁传导的也是封顶后的 1 点,救不回来
+					return
 				else
 					local da = self:ajustDamage(self.player,to,2,d.card)
 					if da==0 or da==1 then return end
@@ -166,6 +169,9 @@ function SmartAI:searchForAnaleptic(slash,enemy)
 	or self.player:hasFlag("canshi") and self.player:getHandcardNum()<3
 	then return end
 	if enemy:hasArmorEffect("SilverLion") and self.player:hasWeapon("QinggangSword") then
+	elseif enemy:hasArmorEffect("SilverLion") then
+		-- 白银狮子封顶 1 点,酒杀+铁锁传导出去也是 1 点,白搭一张酒
+		return
 	else
 		local d = self:ajustDamage(self.player,enemy,2,slash)
 		if d==0 or d==1 then return end
