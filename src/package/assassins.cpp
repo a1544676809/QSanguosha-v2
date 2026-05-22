@@ -675,13 +675,13 @@ public:
             player->turnOver();
             return false;
         } else if (triggerEvent == CardsMoveOneTime && !player->faceUp()) {
-            if (!player->hasFlag("CurrentPlayer"))
+            if (player->hasFlag("CurrentPlayer"))
                 return false;
 
-            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
             ServerPlayer *target = room->getCurrent();
             if (target->isDead())
                 return false;
+            CardsMoveOneTimeStruct move = data.value<CardsMoveOneTimeStruct>();
 
             if (move.from == player && move.to != player) {
                 bool invoke = false;

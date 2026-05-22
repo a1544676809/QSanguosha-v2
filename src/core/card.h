@@ -214,19 +214,19 @@ public:
 
 protected:
     QList<int> subcards;
-    bool target_fixed;
-    bool mute;
-    bool will_throw;
-    bool has_preact;
-    bool can_recast;
-    Suit m_suit;
-    int m_number;
-    int m_id;
+    bool target_fixed = false;
+    bool mute = false;
+    bool will_throw = true;
+    bool has_preact = false;
+    bool can_recast = false;
+    Suit m_suit = SuitToBeDecided;
+    int m_number = -1;
+    int m_id = -1;
     QString m_skillName;
-    bool is_gift;
-    bool damage_card;
-    bool single_target;
-    Card::HandlingMethod handling_method;
+    bool is_gift = false;
+    bool damage_card = false;
+    bool single_target = false;
+    HandlingMethod handling_method = MethodUse;
 
     mutable QStringList flags;
 };

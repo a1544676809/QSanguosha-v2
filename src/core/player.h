@@ -330,27 +330,27 @@ protected:
 
 private:
     QString screen_name;
-    bool owner;
-    const General *general, *general2;
-    General::Gender m_gender;
-    int hp, max_hp;
-    QString kingdom, role, state;
-    int seat, player_seat;
-    bool alive;
+    bool owner = false;
+    const General *general = nullptr, *general2 = nullptr;
+    General::Gender m_gender = General::Sexless;
+    int hp = -1, max_hp = -1;
+    QString kingdom, role = "unknown", state = "online";
+    int seat = 0, player_seat = 0;
+    bool alive = true;
 
-    Phase phase;
+    Phase phase = NotActive;
     QList<int> equip_area;
     QList<const Card *> equips;
     //WrappedCard *weapon, *armor, *defensive_horse, *offensive_horse, *treasure;
-    bool face_up;
-    bool chained;
+    bool face_up = true;
+    bool chained = false;
     bool weapon_area;
     bool armor_area;
     bool defensive_horse_area;
     bool offensive_horse_area;
     bool treasure_area;
-    bool hasjudgearea;
-    bool role_shown;
+    bool hasjudgearea = true;
+    bool role_shown = false;
     QMap<QString, QStringList> pile_open;
     QList<const Card *> handcards, judging_area;
 

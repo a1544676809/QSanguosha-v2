@@ -9,15 +9,11 @@
 #include "wrapped-card.h"
 
 Player::Player(QObject *parent)
-    : QObject(parent), owner(false), general(nullptr), general2(nullptr),
-    m_gender(General::Sexless), hp(-1), max_hp(-1), role("unknown"), state("online"),
-	seat(0), player_seat(0), alive(true), phase(NotActive),
+    : QObject(parent)
 	//equip_area(QList<int>()), equips(QList<const EquipCard *>()),
     //weapon(nullptr), armor(nullptr), defensive_horse(nullptr), offensive_horse(nullptr), treasure(nullptr),
-    face_up(true), chained(false),
     //hasweaponarea(true), hasarmorarea(true), hasdefensivehorsearea(true), hasoffensivehorsearea(true), hastreasurearea(true),
-    hasjudgearea(true),
-    role_shown(false)//, pile_open(QMap<QString, QStringList>())
+    //, pile_open(QMap<QString, QStringList>())
 {
 	equip_area << 0 << 1 << 2 << 3 << 4;
 	static QList<const char*> areas;

@@ -46,17 +46,17 @@ public:
     QStringList getSources() const;
 
 protected:
-    Frequency frequency;
+    Frequency frequency = NotFrequent;
     QString limit_mark;
-    bool attached_lord_skill;
-    bool change_skill;
-    bool limited_skill;
-    bool hide_skill;
-    bool shiming_skill;
+    bool attached_lord_skill = false;
+    bool change_skill = false;
+    bool limited_skill = false;
+    bool hide_skill = false;
+    bool shiming_skill = false;
     QString waked_skills;
 
 private:
-    bool lord_skill;
+    bool lord_skill = false;
     QStringList sources;
 };
 
@@ -87,7 +87,7 @@ public:
 
 protected:
     QString response_pattern;
-    bool response_or_use;
+    bool response_or_use = false;
     QString expand_pile;
 };
 
@@ -162,12 +162,12 @@ public:
     }
 
 protected:
-    const ViewAsSkill *view_as_skill;
+    const ViewAsSkill *view_as_skill = nullptr;
     QList<TriggerEvent> events;
-    bool global;
+    bool global = false;
 
 private:
-    mutable double dynamic_priority;
+    mutable double dynamic_priority = 0.0;
 };
 
 class ScenarioRule : public TriggerSkill
@@ -215,7 +215,7 @@ public:
     virtual int getDrawNum(ServerPlayer *player, int n) const = 0;
 
 protected:
-    bool is_initial;
+    bool is_initial = false;
 };
 
 class GameStartSkill : public TriggerSkill
@@ -240,7 +240,7 @@ public:
     virtual const Card *onRetrial(ServerPlayer *player, JudgeStruct *judge) const = 0;
 
 private:
-    bool exchange;
+    bool exchange = false;
 };
 
 class SPConvertSkill : public GameStartSkill
@@ -438,7 +438,7 @@ public:
 
 private:
     QString mark_name;
-    int n;
+    int n = 1;
 };
 
 #endif

@@ -12,8 +12,8 @@
 #include "exppattern.h"
 
 Skill::Skill(const QString &name, Frequency frequency)
-    : frequency(frequency), attached_lord_skill(name.endsWith("&")), change_skill(false),
-	hide_skill(false), shiming_skill(false), lord_skill(name.endsWith("$"))
+    : frequency(frequency), attached_lord_skill(name.endsWith("&")),
+	lord_skill(name.endsWith("$"))
 {
     limited_skill = frequency == Limited;
     QString copy = name;
@@ -283,7 +283,7 @@ QDialog *Skill::getDialog() const
 }
 
 ViewAsSkill::ViewAsSkill(const QString &name)
-    : Skill(name), response_or_use(false)
+    : Skill(name)
 {
 }
 
@@ -394,7 +394,7 @@ FilterSkill::FilterSkill(const QString &name)
 }
 
 TriggerSkill::TriggerSkill(const QString &name)
-    : Skill(name), view_as_skill(nullptr), global(false), dynamic_priority(0.0)
+    : Skill(name)
 {
 }
 
@@ -531,10 +531,9 @@ bool GameStartSkill::trigger(TriggerEvent, Room *, ServerPlayer *player, QVarian
 }
 
 RetrialSkill::RetrialSkill(const QString &name, bool exchange)
-    : TriggerSkill(name)
+    : TriggerSkill(name), exchange(exchange)
 {
     events << AskForRetrial;
-    this->exchange = exchange;
 }
 
 bool RetrialSkill::trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
@@ -624,7 +623,7 @@ int DistanceSkill::getFixed(const Player *, const Player *) const
 }
 
 MaxCardsSkill::MaxCardsSkill(const QString &name)
-    : Skill(name, Skill::Compulsory)
+    : Skill(name, Compulsory)
 {
 }
 
@@ -639,7 +638,7 @@ int MaxCardsSkill::getFixed(const Player *) const
 }
 
 TargetModSkill::TargetModSkill(const QString &name)
-    : Skill(name, Skill::Compulsory)
+    : Skill(name, Compulsory)
 {
     pattern = "Slash";
 }

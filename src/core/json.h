@@ -70,7 +70,7 @@ public:
 
 protected:
     QVariant value;
-    bool valid;
+    bool valid = true;
     QString error;
 };
 

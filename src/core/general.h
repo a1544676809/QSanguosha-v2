@@ -78,15 +78,15 @@ public slots:
 
 private:
     QString kingdom;
-    int max_hp;
-    Gender gender;
-    bool lord;
+    int max_hp = 4;
+    Gender gender = Male;
+    bool lord = false;
     QSet<QString> extra_set;
     QStringList skillname_list, related_skills;
-    bool hidden;
-    bool never_shown;
-    int start_hp;
-    int start_hujia;
+    bool hidden = false;
+    bool never_shown = false;
+    int start_hp = pow(2, 31) - 1;
+    int start_hujia = 0;
     QString sub_package;
     QString image;
 };

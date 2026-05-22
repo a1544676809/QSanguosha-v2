@@ -26,17 +26,17 @@ JsonDocument::JsonDocument()
 }
 
 JsonDocument::JsonDocument(const QVariant &var)
-    : value(var), valid(true)
+    : value(var)
 {
 }
 
 JsonDocument::JsonDocument(const JsonArray &array)
-    : value(array), valid(true)
+    : value(array)
 {
 }
 
 JsonDocument::JsonDocument(const JsonObject &object)
-    : value(object), valid(true)
+    : value(object)
 {
 }
 

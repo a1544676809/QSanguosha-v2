@@ -28,12 +28,11 @@
 using namespace QSanProtocol;
 
 Room::Room(QObject*parent, const QString&mode)
-	: QThread(parent), mode(mode), player_count(Sanguosha->getPlayerCount(mode)), current(nullptr),
+	: QThread(parent), mode(mode), player_count(Sanguosha->getPlayerCount(mode)),
 	pile1(Sanguosha->getRandomCards(true)), m_drawPile(&pile1), m_discardPile(&pile2),
-	game_state(0), game_paused(false), m_lua(Sanguosha->getLuaState()),
-	thread(nullptr),//game_started(false), game_finished(false),
-	thread_3v3(nullptr), thread_xmode(nullptr), thread_1v1(nullptr), _m_semRaceRequest(0), _m_semRoomMutex(1),
-	_m_raceStarted(false), scenario(Sanguosha->getScenario(mode)), m_surrenderRequestReceived(false), _virtual(false), _m_roomState(false)
+	m_lua(Sanguosha->getLuaState()),
+	_m_semRaceRequest(0), _m_semRoomMutex(1),
+	scenario(Sanguosha->getScenario(mode))
 {
 	static int s_global_room_id = 0;
 	_m_Id = s_global_room_id++;

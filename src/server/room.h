@@ -523,7 +523,7 @@ public:
 
 protected:
     virtual void run();
-    int _m_Id;
+    int _m_Id = 0;
 
 private:
 
@@ -636,22 +636,22 @@ private:
     QString mode;
     QList<ServerPlayer*> m_players, m_alivePlayers;
     int player_count;
-    ServerPlayer*current;
+    ServerPlayer*current = nullptr;
     QList<int> pile1, pile2, table_cards;
     QList<int>*m_drawPile,*m_discardPile;
     QStack<DamageStruct> m_damageStack;
-    int game_state;
-    //bool game_started;
-    //bool game_finished;
-    bool game_paused;
+    int game_state = 0;
+    //bool game_started = false;
+    //bool game_finished = false;
+    bool game_paused = false;
     lua_State*m_lua;
     QList<AI*> ais;
 	bool AIHumanized;
 
-    RoomThread*thread;
-    RoomThread3v3*thread_3v3;
-    RoomThreadXMode*thread_xmode;
-    RoomThread1v1*thread_1v1;
+    RoomThread*thread = nullptr;
+    RoomThread3v3*thread_3v3 = nullptr;
+    RoomThreadXMode*thread_xmode = nullptr;
+    RoomThread1v1*thread_1v1 = nullptr;
     QSemaphore _m_semRaceRequest; // When race starts, server waits on his semaphore for the first replier
     QSemaphore _m_semRoomMutex; // Provide per-room  (rather than per-player) level protection of any shared variables
 
@@ -665,7 +665,7 @@ private:
     bool _m_isFirstSurrenderRequest; // We allow the first surrender poll to go through regardless of the timer.
 
     //helper variables for race request function
-    bool _m_raceStarted;
+    bool _m_raceStarted = false;
     ServerPlayer*_m_raceWinner;
 
     QMap<int, Player::Place> place_map;
@@ -674,9 +674,9 @@ private:
     QVariantMap tag;
     const Scenario*scenario;
 
-    bool m_surrenderRequestReceived;
-    bool _virtual;
-    RoomState _m_roomState;
+    bool m_surrenderRequestReceived = false;
+    bool _virtual = false;
+    RoomState _m_roomState = false;
 
     JsonArray m_fillAGarg;
     QList<JsonArray> m_takeAGargs;
