@@ -110,24 +110,16 @@ private:
     void fillComboBox(QComboBox *ComboBox);
 };
 
-// 1v1 对方/本方武将列。原为 1v1/enemy.png、self.png 位图,4K 下糊;现矢量绘制。
-class KOFOrderBox : public QGraphicsObject
+class KOFOrderBox : public QGraphicsPixmapItem
 {
-    Q_OBJECT
-
 public:
     KOFOrderBox(bool self, QGraphicsScene *scene);
     void revealGeneral(const QString &name);
     void killPlayer(const QString &general_name);
 
-    virtual QRectF boundingRect() const;
-    virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
-                       QWidget *widget);
-
 private:
     QSanSelectableItem *avatars[3];
     int revealed;
-    bool m_self;
 };
 
 class ReplayerControlBar : public QGraphicsObject
@@ -354,8 +346,8 @@ private:
     // Hero skin containers
     QSet<HeroSkinContainer *> m_heroSkinContainers;
 
-    // for 3v3 & 1v1 mode
-    QSanFrameItem *selector_box;
+    // for 3v3 & 1v1 mode (XMode 用 QSanFrameItem 子类,赋给基类指针)
+    QSanSelectableItem *selector_box;
     QList<CardItem *> general_items, up_generals, down_generals;
     CardItem *to_change;
     QList<QGraphicsRectItem *> arrange_rects;

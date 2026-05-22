@@ -4352,7 +4352,8 @@ void Room::drawCards(QList<ServerPlayer*> players, QList<int> n_list, const QStr
 		if(thread->trigger(DrawNCards, this, draw.who, data))
 			continue;
 		draw = data.value<DrawStruct>();
-		if (draw.num<1||!draw.who->isAlive()) continue;
+		// 虎牢关 reform 阶段允许死人摸牌(hp+手牌满 6 复活),否则 4344 给的口子在这里又被堵掉
+		if (draw.num<1||(!draw.who->isAlive()&&reason!="reform")) continue;
 		
 		CardsMoveStruct move;
 		move.card_ids = getNCards(draw.num, false, draw.top);
@@ -6130,7 +6131,7 @@ QList<const Card*> Room::askForPindianRace(ServerPlayer*from, ServerPlayer*to, c
 }
 
 ServerPlayer*Room::askForPlayerChosen(ServerPlayer*player, const QList<ServerPlayer*>&targets, const QString&skillName,
-	const QString&prompt, bool optional, bool notify_skill)
+	const QString&prompt, bool optional, bool notify_skill, bool force_show)
 {
 	tryPause();
 	notifyMoveFocus(player, S_COMMAND_CHOOSE_PLAYER);
@@ -6140,7 +6141,8 @@ ServerPlayer*Room::askForPlayerChosen(ServerPlayer*player, const QList<ServerPla
 	log.arg = skillName;
 	if(skillName.contains("$"))
 		log.arg = skillName.split("$").first();
-	if(targets.length()>1||optional){
+	// force_show:即使只剩一个目标也弹窗让玩家手动确认(3v3 主帅选出牌顺序场景)
+	if(targets.length()>1||optional||force_show){
 		AI*ai = player->getAI();
 		if (ai){
 			QElapsedTimer timer;

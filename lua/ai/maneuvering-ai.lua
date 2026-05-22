@@ -132,6 +132,9 @@ function SmartAI:useCardAnaleptic(card,use)
 				or to:hasSkills("zhenlie|mobilejxtpjinjiu")
 				then return end
 				if d.card:hasFlag("Qinggang") and to:hasArmorEffect("SilverLion") then
+				elseif to:hasArmorEffect("SilverLion") then
+					-- 白银狮子封顶 1 点,酒杀多出的 1 点纯浪费;铁锁传导的也是封顶后的 1 点,救不回来
+					return
 				else
 					local da = self:ajustDamage(self.player,to,2,d.card)
 					if da==0 or da==1 then return end
@@ -166,6 +169,9 @@ function SmartAI:searchForAnaleptic(slash,enemy)
 	or self.player:hasFlag("canshi") and self.player:getHandcardNum()<3
 	then return end
 	if enemy:hasArmorEffect("SilverLion") and self.player:hasWeapon("QinggangSword") then
+	elseif enemy:hasArmorEffect("SilverLion") then
+		-- 白银狮子封顶 1 点,酒杀+铁锁传导出去也是 1 点,白搭一张酒
+		return
 	else
 		local d = self:ajustDamage(self.player,enemy,2,slash)
 		if d==0 or d==1 then return end
@@ -562,6 +568,9 @@ function SmartAI:useCardFireAttack(fire_attack,use)
 	and self:getOverflow()<=(self.player:hasSkills("jizhi|nosjizhi") and -2 or 0)
 	then return end
 	for _,enemy in sgs.list(self.enemies)do
+		-- 第一次火攻已失败过的目标,下回他大概率亮的还是那张牌,继续烧也是白烧;
+		-- 换别人或者留到下一轮再用
+		if self.player:hasFlag("FireAttackFailed_"..enemy:objectName()) then continue end
 		if not table.contains(targets,enemy)
 		then table.insert(targets,enemy) end
 	end

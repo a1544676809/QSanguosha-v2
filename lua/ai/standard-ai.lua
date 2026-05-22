@@ -4783,7 +4783,11 @@ sgs.ai_skill_cardask["@multi-jink-start"] = function(self,data,pattern,target,ta
 	if self.player:hasSkill("kongcheng") then
 		if self.player:getHandcardNum()==1 and self:getCardsNum("Jink")==1 and target:hasWeapon("guding_blade") then return "." end
 	else
-		if self:getCardsNum("Jink")<rest_num and self:hasLoseHandcardEffective() then return "." end
+		-- 无双等需要多张闪:手里闪不够数,即便全出也照样吃 1 杀,白搭一张牌。
+		-- 例外:有八卦阵/八阵等判定型闪替代时,还能赌判定红色补差,值得一试。
+		-- (倾国/龙胆等 view-as 类替代已经计入 getCardsNum("Jink"),无需再判断。)
+		if self:getCardsNum("Jink")<rest_num
+		and not self.player:hasArmorEffect("EightDiagram") then return "." end
 	end
 	return sgs.ai_skill_cardask["slash-jink"](self,data,pattern,target)
 end

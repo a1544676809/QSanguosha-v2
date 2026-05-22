@@ -4,6 +4,7 @@
 #include "engine.h"
 #include "roomscene.h"
 #include "settings.h"
+#include "fpscounter.h"
 
 QSanButton::QSanButton(QGraphicsItem *parent) : QGraphicsObject(parent)
 {
@@ -364,6 +365,9 @@ void QSanInvokeSkillButton::_repaint()
 
 void QSanInvokeSkillButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
+    FpsCounters::paintQSanInvokeSkillButton.fetch_add(1, std::memory_order_relaxed);
+    FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
+    FpsPaintTimer _fpst(FpsCounters::nsQSanInvokeSkillButton);
     painter->drawPixmap(0, 0, _m_bgPixmap[(int)_m_state]);
     if (_m_skillType == S_SKILL_ATTACHEDLORD) {
         int nline = _m_skill->objectName().indexOf("-");
@@ -605,6 +609,12 @@ QSanTextButton::QSanTextButton(const QString &label, Theme theme, QGraphicsItem 
 {
     // _m_label / _m_theme 必须在 setSize 之前赋值 —— _computeSize() 会用到它们。
     setSize(_computeSize());
+    // 让 Qt 在设备像素分辨率自动缓存矢量绘制结果:paint() 仍走原矢量逻辑,
+    // 但 Qt 把第一次的输出 blit 缓存,后续 paint 直接复用;视图缩放(窗口
+    // 最大化等)时 Qt 自动按新分辨率重建,不糊;状态/文字变化时调 update()
+    // 自动失效。比手撸 QPixmap 缓存稳:精度跟设备一致,QPainterPath::addText
+    // 那 1.7ms/次 的代价只在内容变化时付。
+    setCacheMode(QGraphicsItem::DeviceCoordinateCache);
 }
 
 QFont QSanTextButton::_labelFont() const
@@ -686,6 +696,9 @@ void QSanTextButton::redraw()
 
 void QSanTextButton::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
+    FpsCounters::paintQSanTextButton.fetch_add(1, std::memory_order_relaxed);
+    FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
+    FpsPaintTimer _fpst(FpsCounters::nsQSanTextButton);
     int s = (int)_m_state;   // 0=up 1=hover 2=down 3=disabled
     painter->setRenderHint(QPainter::Antialiasing, true);
     painter->setRenderHint(QPainter::TextAntialiasing, true);

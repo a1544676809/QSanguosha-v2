@@ -38,6 +38,7 @@ HeroSkinContainer::HeroSkinContainer(const QString &generalName,
     m_backgroundPixmap("image/system/heroskin-container.png"),
     m_vScrollBar(nullptr), m_oldScrollValue(0)
 {
+    Q_UNUSED(kingdom);   // 保留参数以兼容调用方;当前没用上
     setFlag(ItemIsMovable);
     setCursor(Qt::ArrowCursor);
 
@@ -312,7 +313,7 @@ void HeroSkinContainer::swapWithSkinItemUsed(int skinIndex)
     oldSkinItemUsed->setPos(newSkinItemUsedPos);
     newSkinItemUsed->setPos(oldSkinItemUsedPos);
 
-    m_skins.swap(0, m_skins.indexOf(newSkinItemUsed));
+    m_skins.swapItemsAt(0, m_skins.indexOf(newSkinItemUsed));
 }
 
 void HeroSkinContainer::mousePressEvent(QGraphicsSceneMouseEvent *)

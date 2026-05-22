@@ -1,4 +1,5 @@
 #include "phase-banner.h"
+#include "fpscounter.h"
 #include <QColor>
 #include <QFont>
 #include <QLinearGradient>
@@ -8,6 +9,9 @@
 
 void paintPhaseBanner(QPainter *painter, const QRectF &rect, int phase)
 {
+    FpsCounters::paintPhaseBanner.fetch_add(1, std::memory_order_relaxed);
+    FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
+    FpsPaintTimer _fpst(FpsCounters::nsPhaseBanner);
     if (phase < 0 || phase > 6 || rect.isEmpty())
         return;
 

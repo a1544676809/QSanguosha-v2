@@ -46,8 +46,15 @@ public slots:
 protected:
     // This function must be called with mutex_pileCards locked.
     void _fadeOutCardsLocked(const QList<CardItem *> &cards);
-    static const int S_CLEARANCE_UPDATE_INTERVAL_MSEC = 1000;
-    static const int S_CLEARANCE_DELAY_BUCKETS = 3;
+    // Timer 拍子。原本 1000ms,但 AI 0 延迟下太粗 —— 标记到真消失要等满 1 整拍。
+    // 200ms 粒度足够细,5 次/秒的 wakeup 开销可忽略。
+    static const int S_CLEARANCE_UPDATE_INTERVAL_MSEC = 200;
+    // 桌面牌的可见时长由 Config.AIDelay 决定,不再写死。
+    // 默认 AIDelay=1000ms → 3s(与改前相同);AIDelay=0(全 AI 托管)→ 600ms 快消;
+    // AIDelay=2000ms(慢回放)→ 6s 留时间看。
+    // 返回的是 timer 拍数(每拍 S_CLEARANCE_UPDATE_INTERVAL_MSEC ms),
+    // 实际可见时长 = 返回值 × 200ms。
+    static int clearanceBucketsForAIDelay();
     virtual void timerEvent(QTimerEvent *);
     virtual bool _addCardItems(QList<CardItem *> &card_items, const CardsMoveStruct &moveInfo);
     void _markClearance(CardItem *item);

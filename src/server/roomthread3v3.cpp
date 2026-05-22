@@ -28,18 +28,26 @@ QStringList RoomThread3v3::getGeneralsWithoutExtension() const
         << "nos_huatuo" << "nos_lvbu" << "nos_diaochan"
         << "nos_caoren" << "xiahouyuan" << "weiyan" << "huangzhong"
         << "xiaoqiao" << "nos_zhoutai" << "nos_zhangjiao";
-    foreach(QString general_name, list_name)
-        generals << Sanguosha->getGeneral(general_name);
+    foreach(QString general_name, list_name) {
+        const General *g = Sanguosha->getGeneral(general_name);
+        if (g) generals << g;
+        else qWarning("3v3: 武将 '%s' 未加载,已跳过", qPrintable(general_name));
+    }
 
     QString rule = Config.value("3v3/OfficialRule", "2013").toString();
     if (rule == "2012") {
         QStringList list_remove, list_add;
         list_remove << "nos_zhangjiao" << "nos_caoren" << "nos_lvmeng" << "nos_xiahoudun" << "weiyan";
         list_add << "sunjian" << "menghuo" << "xuhuang" << "pangde" << "zhugejin";
-        foreach(QString general_name, list_remove)
-            generals.removeOne(Sanguosha->getGeneral(general_name));
-        foreach(QString general_name, list_add)
-            generals << Sanguosha->getGeneral(general_name);
+        foreach(QString general_name, list_remove) {
+            const General *g = Sanguosha->getGeneral(general_name);
+            if (g) generals.removeOne(g);
+        }
+        foreach(QString general_name, list_add) {
+            const General *g = Sanguosha->getGeneral(general_name);
+            if (g) generals << g;
+            else qWarning("3v3: 武将 '%s' 未加载,已跳过", qPrintable(general_name));
+        }
     } else if (rule == "2013") {
         QStringList list_remove, list_add;
         list_remove << "nos_zhangjiao" << "nos_caoren" << "nos_lvmeng" << "nos_xiahoudun" << "weiyan"
@@ -48,15 +56,21 @@ QStringList RoomThread3v3::getGeneralsWithoutExtension() const
         list_add << "sunjian" << "xuhuang" << "pangde" << "jiaxu" << "sunce"
             << "jiangwei" << "zhugejin" << "vs_nos_xiahoudun" << "vs_nos_guanyu" << "vs_nos_zhaoyun"
             << "vs_nos_lvbu" << "wenpin" << "diaochan";
-        foreach(QString general_name, list_remove)
-            generals.removeOne(Sanguosha->getGeneral(general_name));
-        foreach(QString general_name, list_add)
-            generals << Sanguosha->getGeneral(general_name);
+        foreach(QString general_name, list_remove) {
+            const General *g = Sanguosha->getGeneral(general_name);
+            if (g) generals.removeOne(g);
+        }
+        foreach(QString general_name, list_add) {
+            const General *g = Sanguosha->getGeneral(general_name);
+            if (g) generals << g;
+            else qWarning("3v3: 武将 '%s' 未加载,已跳过", qPrintable(general_name));
+        }
     }
 
     QStringList general_names;
-    foreach(const General *general, generals)
-        general_names << general->objectName();
+    foreach(const General *general, generals) {
+        if (general) general_names << general->objectName();
+    }
 
     return general_names;
 }

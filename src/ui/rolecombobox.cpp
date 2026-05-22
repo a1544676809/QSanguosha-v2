@@ -1,4 +1,5 @@
 #include "rolecombobox.h"
+#include "fpscounter.h"
 //#include "photo.h"
 #include "engine.h"
 #include "clientstruct.h"
@@ -94,6 +95,9 @@ RoleComboBoxItem::RoleComboBoxItem(const QString &role, int number, QSize size)
 {
     setRole(role);
     this->setFlag(QGraphicsItem::ItemIgnoresParentOpacity);
+    // 设备像素分辨率自动缓存:柔光的 32 次 drawText 是大头,缓存后 paint 几乎 0 成本;
+    // 视图缩放时 Qt 按新分辨率重建,setRole 通过 update() 自动失效。
+    setCacheMode(QGraphicsItem::DeviceCoordinateCache);
 }
 
 QString RoleComboBoxItem::getRole() const
@@ -132,6 +136,8 @@ void RoleComboBoxItem::setRole(const QString &role)
         else
             load(QString("image/system/roles/%1.png").arg(m_role), m_size, false);
     }
+    // 触发 DeviceCoordinateCache 失效 —— 身份 / 印章底刚变,缓存里还是旧的画面。
+    update();
 }
 
 void RoleComboBoxItem::mousePressEvent(QGraphicsSceneMouseEvent *)
@@ -151,6 +157,9 @@ QRectF RoleComboBoxItem::boundingRect() const
 
 void RoleComboBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
 {
+    FpsCounters::paintRoleSeal.fetch_add(1, std::memory_order_relaxed);
+    FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
+    FpsPaintTimer _fpst(FpsCounters::nsRoleSeal);
     RoleSealStyle style;
     const QRectF rect = boundingRect();
     // m_sealBg 仅普通模式四身份、3v3 两身份非空;国战 / unknown 仍走原图。
