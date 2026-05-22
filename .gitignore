@@ -79,6 +79,8 @@ trainer/build/
 tests/debug/
 tests/release/
 tests/build/
+# 跑 qsanguosha-tests.exe -o test-report.txt,txt 出的临时报告
+test-report.txt
 aqtinstall.log
 hb_dump.txt
 build-config.ini
