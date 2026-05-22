@@ -32,7 +32,9 @@ static bool runOneGame(const QString &mode, int timeoutMs)
     QEventLoop loop;
     bool finished = false;
     QObject::connect(room, &Room::game_over, &loop, [&](const QString &winner) {
-        fprintf(stdout, "[selftest] game over, winner=%s\n", qPrintable(winner));
+        int rounds = room->getTag("TurnLengthCount").toInt();
+        fprintf(stdout, "[selftest] game over, winner=%s rounds=%d\n",
+            qPrintable(winner), rounds);
         finished = true;
         loop.quit();
     });
