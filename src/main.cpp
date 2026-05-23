@@ -8,6 +8,7 @@
 #include "server.h"
 //#include "serverplayer.h"
 #include "engine.h"
+#include "package.h"
 #include "crashhandler.h"
 #include "serverlog.h"
 #include "selftest.h"
@@ -63,6 +64,21 @@ int main(int argc, char *argv[])
         }
         Sanguosha = new Engine;
         Config.init();
+        // -allpackages:压测/兼容性排查用,临时启用全部非 Scenario / 非 SpecialPlay
+        // 包,不写回 QSettings(不污染用户配置)。
+        if (qApp->arguments().contains("-allpackages")) {
+            Config.EnabledPackages.clear();
+            Config.BanPackages.clear();
+            foreach (const Package *pkg, Sanguosha->getPackages()) {
+                const QString name = pkg->objectName();
+                if (pkg->inherits("Scenario") || packageGroupOf(name) == PackageGroup::SpecialPlay)
+                    Config.BanPackages << name;
+                else
+                    Config.EnabledPackages << name;
+            }
+            printf("[selftest] -allpackages: %d 包启用, %d 包仍禁(Scenario/SpecialPlay)\n",
+                Config.EnabledPackages.count(), Config.BanPackages.count());
+        }
         return runSelfTest(games, mode);
     } else if (argc > 1 && strcmp(argv[1], "-dialogcheck") == 0) {
         // QDialog 是 QWidget,构造前必须有 QApplication(不能用 QCoreApplication)

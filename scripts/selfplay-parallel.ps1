@@ -16,26 +16,43 @@
 #                测并行加速比就该用这个,straggler 噪声被彻底消除。
 #
 # 用法:
-#   .\scripts\selfplay-parallel.ps1                      # Games=逻辑核数*2,Jobs=逻辑核数
+#   .\scripts\selfplay-parallel.ps1                      # Games=物理核数*2,Jobs=物理核数
 #   .\scripts\selfplay-parallel.ps1 -Games 32 -Jobs 1    # 串行基线
 #   .\scripts\selfplay-parallel.ps1 -Games 48 -Jobs 24 -Seed 12345  # 固定种子,精确测并行
 #   .\scripts\selfplay-parallel.ps1 -TimeoutSec 480      # 放宽单局强杀阈值到 480s
 #     (默认 300s。合法对局可能跑几分钟,阈值宜宽;真正卡死的有 selftest 自带
 #      600s 上限兜底。后续采样到实际局长分布再收紧。)
+#   .\scripts\selfplay-parallel.ps1 -AllPackages         # 临时启用所有 C++/Lua 拓展包,跑完恢复
 #   .\scripts\selfplay-parallel.ps1 -GameDir <路径>      # 显式指定游戏运行目录
+#
+# 默认 Jobs = CPU 物理核数(不含超线程):AI 是 100% 单线程纯计算密集,HT 同核两
+# 线程争 ALU 收益边际(13700K 实测,100 局 -AllPackages: 16 路 52.7s/局 12.3
+# 局/分,24 路 57.7s/局 13.1 局/分 —— 总吞吐 +6%、单局延迟 +9%)。物理核默认
+# 适合「单局延迟敏感」场景(训练 rollout、调试),要榨最大吞吐请显式 -Jobs N。
 param(
     [int]$Games = 0,
     [int]$Jobs = 0,
     [string]$Mode = "08p",
     [int]$Seed = 0,
     [int]$TimeoutSec = 300,
+    [switch]$AllPackages,
     [string]$GameDir
 )
 $ErrorActionPreference = "Stop"
 
-$cores = [int]$env:NUMBER_OF_PROCESSORS
-if ($Jobs -le 0)  { $Jobs = $cores }
-if ($Games -le 0) { $Games = $cores * 2 }
+# 物理核数(不含超线程):CIM Win32_Processor.NumberOfCores 是每 socket 物理核数,多
+# socket 服务器要累加;桌面机一律单 socket。查询失败回退到逻辑核数。
+$logicalCores = [int]$env:NUMBER_OF_PROCESSORS
+$physicalCores = $logicalCores
+try {
+    $sum = (Get-CimInstance -ClassName Win32_Processor -ErrorAction Stop |
+        Measure-Object -Property NumberOfCores -Sum).Sum
+    if ($sum -gt 0) { $physicalCores = [int]$sum }
+} catch {
+    Write-Warning "查询物理核数失败,回退到逻辑核数 ${logicalCores}:$($_.Exception.Message)"
+}
+if ($Jobs -le 0)  { $Jobs = $physicalCores }
+if ($Games -le 0) { $Games = $physicalCores * 2 }
 
 # --- 定位游戏运行目录(须含 modded lua 资源:真跑 AI,仓库 lua 会 GC 崩溃)---
 if (-not $GameDir) {
@@ -68,8 +85,17 @@ if (-not (Test-Path (Join-Path $GameDir "lua"))) {
 }
 
 $seedDesc = if ($Seed -ne 0) { "固定种子 $Seed" } else { "种子=局序号(各局不同)" }
-Write-Host "[parallel] $exe -selftest 1 $Mode <seed>  共 $Games 局,$Jobs 路并行  (核数=$cores)"
+Write-Host "[parallel] $exe -selftest 1 $Mode <seed>  共 $Games 局,$Jobs 路并行  (物理核=$physicalCores,逻辑核=$logicalCores)"
 Write-Host "[parallel] $seedDesc   cwd=$GameDir"
+
+# -AllPackages 走 exe 自带的 -allpackages 运行时开关:不写回 config.ini,不污染
+# 用户配置。引擎在 Config.init() 后清掉 EnabledPackages/BanPackages,改成把所有
+# 非 Scenario / 非 SpecialPlay 包都启用(实现见 src/main.cpp 的 -selftest 分支)。
+$extraArgs = @()
+if ($AllPackages) {
+    $extraArgs += '-allpackages'
+    Write-Host "[parallel] -AllPackages: 给子进程加 -allpackages 标志(运行时启用全部非 Scenario/SpecialPlay 包)"
+}
 
 $running = @()       # 进行中的子进程池,每项 @{ Proc; Index; Out; Start }
 $launched = 0
@@ -85,8 +111,9 @@ while ($completed -lt $Games) {
         $launched++
         $seedArg = if ($Seed -ne 0) { $Seed } else { $launched }
         $out = [System.IO.Path]::GetTempFileName()
+        $argList = @("-selftest", 1, $Mode, $seedArg) + $extraArgs
         $p = Start-Process -FilePath $exe `
-                -ArgumentList "-selftest", 1, $Mode, $seedArg `
+                -ArgumentList $argList `
                 -WorkingDirectory $GameDir -NoNewWindow -PassThru `
                 -RedirectStandardOutput $out
         $running += [pscustomobject]@{ Proc = $p; Index = $launched; Out = $out; Start = Get-Date }
@@ -135,7 +162,7 @@ Write-Host "[parallel] === Games=$Games Jobs=$Jobs Mode=$Mode ==="
 Write-Host ("[parallel] 墙钟 {0:N1}s   吞吐 {1:N1} 局/分   单局自报均值 {2:N0} ms" -f `
     $wallSec, $throughput, $avgGame)
 if ($failed -gt 0) {
-    Write-Error ("[parallel] {0}/{1} 局失败(其中超时 {2})" -f $failed, $Games, $timedout)
+    Write-Warning ("[parallel] {0}/{1} 局失败(其中超时 {2})" -f $failed, $Games, $timedout)
     exit 1
 }
 Write-Host "[parallel] 全部 $Games 局正常结束"
