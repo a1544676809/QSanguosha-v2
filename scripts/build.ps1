@@ -16,15 +16,17 @@
 #   .\scripts\build.ps1 -Gdb              # 用 gdb 启动
 #   .\scripts\build.ps1 -Reconfigure      # 重跑首次配置向导
 #   .\scripts\build.ps1 -DeployTag foo    # 覆盖 worktree 自动派生的部署标签
-#   .\scripts\build.ps1 -Qt6 -Deploy -Run # 用 Qt6 工具链构建并部署运行(见下)
+#   .\scripts\build.ps1 -Qt5 -Deploy -Run # 回退到 Qt5 工具链构建(见下)
 #
-# -Qt6:改用 Qt6 工具链构建(x64 only —— Qt6 无 32 位 MinGW)。Qt6 的 bin /
+# **默认走 Qt6 工具链**(x64 only —— Qt6 无 32 位 MinGW)。Qt6 的 bin /
 # MinGW bin 路径走 build-config.ini 的 Qt6Bin / Qt6MingwBin 两行(缺则首次询问)。
 # 构建目录 build_qt6_x64\,部署目录 <DeployDir>-qt6[__tag]\。Qt6 部署不复用
 # ResourceDir 里的 Qt5 运行时(DLL / 平台插件 / qml),改由 windeployqt6 铺;
 # 仅 junction modded 资源目录,FMOD/freetype 等第三方 DLL 另拷。Qt6 模式
 # 剥符号、构建 crashreporter 均与 Qt5 一致(crashreporter 是纯 Win32 helper,
 # CONFIG -= qt,不依赖 Qt,用 Qt6 配套的 MinGW 工具链构建即可)。
+#
+# -Qt5:回退到旧 Qt5 工具链(QtRoot 下的 5.14.2)。x86 构建只能走 Qt5。
 #
 # 默认 Release、默认不部署。Release 构建特意保留 -g1 调试信息供崩溃事后符号化,
 # 原始 exe 70MB+;故每次 Release 构建后**立即剥符号**:objcopy 把符号拆进
@@ -51,8 +53,13 @@ param(
     [switch]$NoStrip,
     [string]$DeployTag = '',
     [switch]$Reconfigure,
-    [switch]$Qt6
+    [switch]$Qt5
 )
+
+# Qt6 现在是默认;-Qt5 切回旧工具链。下游所有判断仍按 $Qt6 走。
+$Qt6 = -not $Qt5
+# x86 必须走 Qt5(Qt6 无 32 位 MinGW)。
+if ($Arch -eq 'x86' -or $Arch -eq 'Both') { $Qt6 = $false }
 
 $ErrorActionPreference = 'Stop'
 
