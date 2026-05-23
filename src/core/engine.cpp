@@ -261,11 +261,7 @@ Engine::Engine(bool isManualMode)
             QFile file(QString("manual/Chapter%1.lua").arg(upper));
             if (file.open(QFile::WriteOnly | QFile::Truncate)) {
                 QTextStream stream(&file);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
                 stream.setEncoding(QStringConverter::Utf8);
-#else
-                stream.setCodec(QTextCodec::codecForName("UTF-8"));
-#endif
 
                 ManualSkillList list;
                 while (iter != allSkills.end()) {

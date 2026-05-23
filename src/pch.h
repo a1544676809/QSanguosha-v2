@@ -30,7 +30,6 @@
 // 拿到;trainer 走 QtGui 分支拿不到,故这里显式引入,两个构建一致。
 #include <QtNetwork>
 
-// Qt 5.14 compatibility: Include algorithm for std::sort and std::stable_sort
 #include <algorithm>
 
 #ifndef Q_OS_WINRT
@@ -39,20 +38,18 @@
 #endif
 #endif
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-// Qt6:QRegExp / QTextCodec / QLinkedList 迁到 core5compat 模块,且不再由
-// <QtCore>/<QtWidgets> 伞头自动带入,需显式包含。集中放这里,各处零改动。
+// QRegExp / QTextCodec / QLinkedList 在 Qt6 迁到 core5compat,不再由 <QtCore>/
+// <QtWidgets> 伞头自动带入,集中放这里供各处零改动使用。
 #include <QRegExp>
 #include <QTextCodec>
 #include <QLinkedList>
 
-// Qt6 移除了 qrand()/qsrand()。项目里有数百处调用,这里集中补一个等价实现,
-// 让所有调用点零改动。底层换成 QRandomGenerator(线程安全、自带种子)。
+// qrand()/qsrand() 在 Qt6 删了,项目里数百处调用,集中补等价实现 ——
+// 底层换 QRandomGenerator(线程安全、自带种子)。
 #include <QRandomGenerator>
 #include <cstdlib> // RAND_MAX
 inline int qrand() { return int(QRandomGenerator::global()->bounded(uint(RAND_MAX) + 1u)); }
 inline void qsrand(uint) {} // QRandomGenerator 自播种,qsrand 成空操作
-#endif
 
 #ifdef AUDIO_SUPPORT
 #include <fmod.hpp>

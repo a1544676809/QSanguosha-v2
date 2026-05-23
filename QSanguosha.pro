@@ -1,19 +1,14 @@
 # -------------------------------------------------
 # Project created by QtCreator 2010-06-13T04:26:52
-# Updated for Qt 5.14 compatibility
+# Qt 6.11+ MinGW x64 only (Qt5 与 32 位支持已下线)
 # -------------------------------------------------
 TARGET = QSanguosha
 
-# Qt 5.14 compatible modules
 QT += widgets quickwidgets sql network core gui qml quick
-
-#QT += multimedia multimediawidgets
-
-# Add required Qt 5.14 modules (保留用于技能特效)
 QT += qmlmodels
 
-# Qt6:QRegExp / QTextCodec / QLinkedList 等迁出到 core5compat 兼容模块
-greaterThan(QT_MAJOR_VERSION, 5): QT += core5compat
+# QRegExp / QTextCodec / QLinkedList 用 core5compat 兼容模块
+QT += core5compat
 
 # Android-specific modules
 android {
@@ -38,7 +33,6 @@ CONFIG += precompile_header
 PRECOMPILED_HEADER = src/pch.h
 DEFINES += USING_PCH
 
-# Qt 5.14 compatibility defines
 DEFINES += QT_DEPRECATED_WARNINGS
 DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x050400
 
@@ -194,14 +188,8 @@ macx{
 
 LIBS += -L.
 win32-msvc*{
-	DEFINES += _CRT_SECURE_NO_WARNINGS
-	contains(QMAKE_HOST.arch, x86_64) {
-		DEFINES += WIN64
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/x64"
-	} else {
-		DEFINES += WIN32
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/x86"
-	}
+	DEFINES += _CRT_SECURE_NO_WARNINGS WIN64
+	LIBS += -L"$$_PRO_FILE_PWD_/lib/win/x64"
 	CONFIG(debug, debug|release) {
 		!winrt:INCLUDEPATH += include/vld
 	} else {
@@ -235,11 +223,7 @@ win32-g++{
 		LIBS += -ldbghelp -lgdi32
 	}
 
-	contains(QT_ARCH, x86_64) {
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW64"
-	} else {
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW"
-	}
+	LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW64"
 }
 winrt{
 	DEFINES += _CRT_SECURE_NO_WARNINGS

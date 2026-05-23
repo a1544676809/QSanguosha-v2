@@ -27,11 +27,7 @@ DEFINES += USING_PCH
 
 win32: LIBS += -lwinhttp
 win32-g++{
-	contains(QT_ARCH, x86_64) {
-		LIBS += -L"$$PWD/../lib/win/MinGW64"
-	} else {
-		LIBS += -L"$$PWD/../lib/win/MinGW"
-	}
+	LIBS += -L"$$PWD/../lib/win/MinGW64"
 	# crash handler:引擎层 recorder.cpp 引用其符号,必须编入。
 	# crashhandler.cpp 编译期需要 build id(git short hash);
 	# 与 QSanguosha.pro / trainer.pro 的 QSG_BUILD_ID 注入保持一致。

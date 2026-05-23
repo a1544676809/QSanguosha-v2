@@ -42,11 +42,7 @@ void ScenarioOverview::loadContent(int row)
     QFile file(filename);
     if (file.open(QIODevice::ReadOnly)) {
         QTextStream stream(&file);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
         stream.setEncoding(QStringConverter::Utf8);
-#else
-        stream.setCodec("UTF-8");
-#endif
         QString content = stream.readAll();
         content_box->setHtml(content);
     }
