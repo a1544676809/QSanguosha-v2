@@ -179,8 +179,11 @@ static Node *mainpositionTV (const Table *t, const TValue *key) {
       return hashpointer(t, f);
     }
     default: {
+      /* GCObject key(含 SWIG 包装的 fulluserdata、Table、long string 等):
+         原版 hashpointer 按指针地址 hash,跨进程发散。改用 qsan_id —— GC 对象
+         出生序号(见 lgc.c::luaC_newobjdt),跨进程稳定。 */
       GCObject *o = gcvalue(key);
-      return hashpointer(t, o);
+      return hashmod(t, o->qsan_id);
     }
   }
 }

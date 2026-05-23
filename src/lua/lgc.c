@@ -255,6 +255,11 @@ void luaC_fix (lua_State *L, GCObject *o) {
 ** create a new collectable object (with given type, size, and offset)
 ** and link it to 'allgc' list.
 */
+/* qsan_id 全局递增 counter:同进程内分配序列固定,跨进程同序得同 id ——
+   ltable 用它替代 GCObject 指针地址 hash,让 pairs() 桶序跨进程稳定。
+   sanguosha 全局只有一个 lua_State 且 RoomThread 串行操作,线程不安全可接受。 */
+static unsigned int qsan_id_counter = 0;
+
 GCObject *luaC_newobjdt (lua_State *L, int tt, size_t sz, size_t offset) {
   global_State *g = G(L);
   char *p = cast_charp(luaM_newobject(L, novariant(tt), sz));
@@ -262,6 +267,7 @@ GCObject *luaC_newobjdt (lua_State *L, int tt, size_t sz, size_t offset) {
   o->marked = luaC_white(g);
   o->tt = tt;
   o->next = g->allgc;
+  o->qsan_id = ++qsan_id_counter;
   g->allgc = o;
   return o;
 }
