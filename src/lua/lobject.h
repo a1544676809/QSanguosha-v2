@@ -285,10 +285,7 @@ typedef union {
 ** Common Header for all collectable objects (in macro form, to be
 ** included in other objects)
 */
-/* qsan_id:GC 对象出生序号,跨进程稳定。ltable 的 hashpointer 对 GCObject key
-   (含 SWIG fulluserdata)用它取代地址 hash,让 pairs() 桶序跨进程可复现 ——
-   AI 用 player/skill userdata 作 lua table key 的场景才能 deterministic。 */
-#define CommonHeader	struct GCObject *next; lu_byte tt; lu_byte marked; unsigned int qsan_id
+#define CommonHeader	struct GCObject *next; lu_byte tt; lu_byte marked
 
 
 /* Common type for all collectable objects */

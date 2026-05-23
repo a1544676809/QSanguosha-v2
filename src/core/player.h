@@ -370,26 +370,4 @@ signals:
     void owner_changed(bool owner);
 };
 
-// QHash<Player *, X> / QHash<ServerPlayer *, X> 默认走 qHash(void*),即按指针地址
-// 哈希。每进程独立堆布局 → 指针不同 → 桶位不同 → AI 遍历顺序逐进程发散,基准
-// 模式下同种子并行跑 24 路出 24 个不同对局。改成按 objectName("sgs1".."sgsN",
-// 由 Room::generatePlayerName 分配,跨进程稳定)哈希,iteration order 即可复现。
-//
-// 必须用 SFINAE 模板而非 `qHash(const Player*, ...)` 非模板重载:
-// Qt6 内置 `template <typename T> qHash(const T*, size_t)` 对 ServerPlayer* 等
-// 派生类指针完美匹配(无转换),非模板版本要 derived→base 转换。重载决议下
-// 完美匹配模板赢,我的非模板对派生类指针根本不被选中(实测 QSet<TriggerSkill*>
-// iter order 跨进程仍发散即为此因)。SFINAE 让我的模板对 Player 子类比 Qt
-// 模板更专(partial ordering 赢),覆盖所有 Player 派生类。
-// C++20 concepts:concepts 参与 partial ordering,我的约束模板比 Qt 内置
-// `qHash(const T*, ...)` 模板更专 —— 后者无约束、可匹配任意指针,前者只匹配
-// Player 派生类。重载决议下 partial ordering 选我的。
-// (SFINAE enable_if 不参与 partial ordering,会撞 ambiguous;C++20 concepts 才能区分。)
-template <typename T>
-    requires std::is_base_of_v<Player, T>
-inline size_t qHash(const T *p, size_t seed = 0) noexcept
-{
-    return p ? qHash(p->objectName(), seed) : seed;
-}
-
 #endif
