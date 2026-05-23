@@ -1656,13 +1656,13 @@ YJCM2012Package::YJCM2012Package()
     General *caozhang = new General(this, "caozhang", "wei"); // YJ 102
     caozhang->addSkill(new Jiangchi);
     caozhang->addSkill(new JiangchiTargetMod);
-    related_skills.insertMulti("jiangchi", "#jiangchi-target");
+    related_skills.insert("jiangchi", "#jiangchi-target");
 
     General *chengpu = new General(this, "chengpu", "wu"); // YJ 103
     chengpu->addSkill(new Lihuo);
     chengpu->addSkill(new LihuoTargetMod);
     chengpu->addSkill(new Chunlao);
-    related_skills.insertMulti("lihuo", "#lihuo-target");
+    related_skills.insert("lihuo", "#lihuo-target");
 
     General *guanxingzhangbao = new General(this, "guanxingzhangbao", "shu"); // YJ 104
     guanxingzhangbao->addSkill(new Fuhun);
@@ -1686,7 +1686,7 @@ YJCM2012Package::YJCM2012Package()
     madai->addSkill("mashu");
     madai->addSkill(new Qianxi);
     madai->addSkill(new QianxiClear);
-    related_skills.insertMulti("qianxi", "#qianxi-clear");
+    related_skills.insert("qianxi", "#qianxi-clear");
 
     General *wangyi = new General(this, "wangyi", "wei", 3, false); // YJ 110
     wangyi->addSkill(new Zhenlie);
@@ -1716,7 +1716,7 @@ NostalgiaYJCM2012Package::NostalgiaYJCM2012Package()
     nos_handang->addSkill(new NosGongqi);
     nos_handang->addSkill(new NosGongqiTargetMod);
     nos_handang->addSkill(new NosJiefan);
-    related_skills.insertMulti("nosgongqi", "#nosgongqi-target");
+    related_skills.insert("nosgongqi", "#nosgongqi-target");
     addMetaObject<NosJiefanCard>();
 
     General *nos_madai = new General(this, "nos_madai", "shu");
@@ -1736,7 +1736,7 @@ NewYJCM2012Package::NewYJCM2012Package()
     new_liubiao->addSkill(new NewZishou);
     new_liubiao->addSkill(new NewZishouProhibit);
     new_liubiao->addSkill("zongshi");
-    related_skills.insertMulti("newzishou", "#newzishou");
+    related_skills.insert("newzishou", "#newzishou");
 }
 ADD_PACKAGE(NewYJCM2012)
 

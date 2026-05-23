@@ -43,7 +43,8 @@ JsonDocument::JsonDocument(const JsonObject &object)
 JsonDocument JsonDocument::fromFilePath(const QString &path, bool allowComment)
 {
     QFile file(path);
-    file.open(QFile::ReadOnly);
+    if (!file.open(QFile::ReadOnly))
+        return JsonDocument();
     return fromJson(file.readAll(), allowComment);
 }
 

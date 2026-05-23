@@ -76,7 +76,7 @@ struct ManualSkill
         QTextCodec*codec = QTextCodec::codecForName("GBK");
         translatedBytes = codec->fromUnicode(Sanguosha->translate(skill->objectName()));
 
-        printf("%s:%d", skill->objectName().toLocal8Bit().constData(), translatedBytes.length());
+        printf("%s:%lld", skill->objectName().toLocal8Bit().constData(), (long long)translatedBytes.length());
     }
     const Skill*skill;
     QString baseName;
@@ -193,7 +193,7 @@ Engine::Engine(bool isManualMode)
     /*foreach (QString cv_pair, GetConfigFromLuaState(lua, "convert_pairs").toStringList()) {
         QStringList pairs = cv_pair.split("->");
         foreach (QString to, pairs[1].split("|"))
-            sp_convert_pairs.insertMulti(pairs[0], to);
+            sp_convert_pairs.insert(pairs[0], to);
     }*/
 
     extra_hidden_generals = GetConfigFromLuaState(lua, "extra_hidden_generals").toStringList();
@@ -590,7 +590,7 @@ void Engine::addPackage(Package*package)
 		if(skill->getWakedSkills().isEmpty()) continue;
         foreach (QString sk_name, skill->getWakedSkills().split(",")) {
             if (sk_name.startsWith("#"))
-				related_skills.insertMulti(skill->objectName(), sk_name);
+				related_skills.insert(skill->objectName(), sk_name);
         }
     }
 	addSkills(sks);
@@ -695,7 +695,7 @@ void Engine::setPackage(Package*package)
 		if(skill->getWakedSkills().isEmpty()) continue;
         foreach (QString sk_name, skill->getWakedSkills().split(",")) {
             if (sk_name.startsWith("#"))
-				related_skills.insertMulti(skill->objectName(), sk_name);
+				related_skills.insert(skill->objectName(), sk_name);
         }
     }
 
@@ -1516,9 +1516,9 @@ QStringList Engine::getRandomGenerals(int count, const QSet<QString> &ban_set, c
 {
     QStringList general_list, all_generals = getLimitedGeneralNames(kingdom);
     if (all_generals.count() <= count) {
-        qWarning("getRandomGenerals: requested %d but only %d available (kingdom='%s'), clamping",
-                 count, all_generals.count(), qPrintable(kingdom));
-        count = qMax(0, all_generals.count() - 1);
+        qWarning("getRandomGenerals: requested %d but only %lld available (kingdom='%s'), clamping",
+                 count, (long long)all_generals.count(), qPrintable(kingdom));
+        count = qMax(0, int(all_generals.count() - 1));
     }
 
     godLottery(all_generals);

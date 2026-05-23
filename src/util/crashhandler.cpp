@@ -151,7 +151,7 @@ void collectEnvInfo()
     osv.dwOSVersionInfoSize = sizeof(osv);
     HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
     if (ntdll) {
-        RtlGetVersionPtr fn = (RtlGetVersionPtr)GetProcAddress(ntdll, "RtlGetVersion");
+        RtlGetVersionPtr fn = (RtlGetVersionPtr)(void(*)())GetProcAddress(ntdll, "RtlGetVersion");
         if (fn && fn(&osv) == 0)
             appendEnv("Windows: %d.%d build %d\r\n",
                       (int)osv.dwMajorVersion, (int)osv.dwMinorVersion,
@@ -197,7 +197,7 @@ void collectEnvInfo()
     // Reg* / EnumDisplayDevices 运行时取地址,避免显式链接 advapi32/user32。
     HMODULE advapi = LoadLibraryW(L"advapi32.dll");
     RegGetValueWFn regGet = advapi
-        ? (RegGetValueWFn)GetProcAddress(advapi, "RegGetValueW") : nullptr;
+        ? (RegGetValueWFn)(void(*)())GetProcAddress(advapi, "RegGetValueW") : nullptr;
     if (regGet) {
         char cpu[256] = {0};
         readRegStr(regGet, L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
@@ -217,7 +217,7 @@ void collectEnvInfo()
     typedef BOOL (WINAPI *EnumDisplayDevicesWFn)(LPCWSTR, DWORD,
                                                  PDISPLAY_DEVICEW, DWORD);
     EnumDisplayDevicesWFn enumDD = user32
-        ? (EnumDisplayDevicesWFn)GetProcAddress(user32, "EnumDisplayDevicesW")
+        ? (EnumDisplayDevicesWFn)(void(*)())GetProcAddress(user32, "EnumDisplayDevicesW")
         : nullptr;
     if (enumDD) {
         DISPLAY_DEVICEW dd;
@@ -366,7 +366,7 @@ void writeSummary(const wchar_t *prefix, const char *reason,
 
     // 崩溃时进程内存占用(K32GetProcessMemoryInfo 运行时取地址,免链接 psapi)
     typedef BOOL (WINAPI *GetProcMemFn)(HANDLE, PROCESS_MEMORY_COUNTERS *, DWORD);
-    GetProcMemFn memFn = (GetProcMemFn)GetProcAddress(
+    GetProcMemFn memFn = (GetProcMemFn)(void(*)())GetProcAddress(
         GetModuleHandleW(L"kernel32.dll"), "K32GetProcessMemoryInfo");
     if (memFn) {
         PROCESS_MEMORY_COUNTERS_EX pmc;
