@@ -23,7 +23,7 @@ Bash 工具跑的是 POSIX shell,**不是 PowerShell**。给 `git commit` 传多
 
 ## 项目概览
 
-QSanguosha-v2(太阳神三国杀)是一个开源三国杀网络游戏的 C++/Qt 克隆。Qt 5.x(5.12 / 5.14 均可构建,见下文),FMOD 音频引擎,Lua 作 AI 与扩展脚本语言,SWIG 把 C++ 引擎暴露给 Lua。
+QSanguosha-v2(太阳神三国杀)是一个开源三国杀网络游戏的 C++/Qt 克隆。Qt 6.11 + MinGW x64,FMOD 音频引擎,Lua 5.4 作 AI 与扩展脚本语言,SWIG 把 C++ 引擎暴露给 Lua。Qt5 / 32 位支持已下线(历史 commit 仍可用)。
 
 ## 目录结构
 
@@ -72,22 +72,19 @@ QSanguosha-v2(太阳神三国杀)是一个开源三国杀网络游戏的 C++/Qt 
 
 ### 依赖
 
-- **Qt 5.12+ MinGW**(同时支持 5.12 i686 32 位 和 5.14 mingw73_64 64 位;新版 Qt 同款 mingw 配置应该也行)
-- **MinGW GCC 7.3+**(随 Qt 一起装即可)
+- **Qt 6.11 MinGW x64**(配套 MinGW 13.x;新版 Qt6 同款 mingw 配置应该也行)
 - **SWIG**:Linux/macOS 用包管理装(`apt install swig` / `brew install swig`,`.pro` 会从 PATH 找 `swig`);**Windows 需手动下** swigwin(<https://www.swig.org/download.html>),解压把内容放到 `tools/swig/`,使 `tools/swig/swig.exe` 可用。`tools/` 不进 git。
-- **FMOD Ex**:64 位 `fmodex64.dll`,32 位 `fmodex.dll`。仓库 `lib/win/MinGW*/` 下提供对应 import lib;运行时 DLL 需另行获取(FMOD 官方旧版或 dll-files.com)。
-- **(Windows 32 位旧版本可选)freetype + 传递依赖**:`libfreetype-6.dll` 及 `libpng / harfbuzz / brotli / zlib / glib2 / gettext / pcre2 / libiconv / graphite2 / bzip2`。可从 MSYS2 mingw32/mingw64 包抽出,部署到 exe 同目录。
+- **FMOD Ex**:`fmodex64.dll`。仓库 `lib/win/MinGW64/` 下提供 import lib;运行时 DLL 需另行获取(FMOD 官方旧版或 dll-files.com)。
+- **freetype + 传递依赖**:`libfreetype-6.dll` 及 `libpng / harfbuzz / brotli / zlib / glib2 / gettext / pcre2 / libiconv / graphite2 / bzip2`。可从 MSYS2 mingw64 包抽出,部署到 exe 同目录。
 
 ### Windows(MinGW)
 
 ```powershell
-$env:Path = "<QT_DIR>\<VER>\<MINGW>\bin;<QT_DIR>\Tools\<MINGW>\bin;" + $env:Path
-mkdir build_mingw; cd build_mingw
+$env:Path = "F:\Qt\6.11.1\mingw_64\bin;F:\Qt\Tools\mingw1310_64\bin;" + $env:Path
+mkdir build_qt6_x64; cd build_qt6_x64
 qmake ..\QSanguosha.pro -spec win32-g++ "CONFIG+=debug"
 mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Debug
 ```
-
-把 `<QT_DIR>` 替成本地 Qt 安装,`<VER>` 与 `<MINGW>` 按所用版本(如 `5.14.2\mingw73_64`)。
 
 构建期间 `.pro` 的 `!build_pass` 块会自动:
 1. `lrelease builds/sanguosha.ts -qm sanguosha.qm` 生成翻译。
@@ -97,16 +94,7 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Debug
 
 可选 `CONFIG` 开关:`audio`(FMOD 音频,Debug/Release 默认都开)、`lua`(Lua AI/扩展,默认开)、`buildbot`(构建机版本号)、`no_audio`(关闭音频)。
 
-预编译头:`src/pch.h`。改 define 或 `CONFIG` 后必须删 `build_mingw/{debug,release}/pch.h.gch` 才能重编。
-
-### 32 位 vs 64 位
-
-`QSanguosha.pro` 中 `win32-g++` 块按 `QT_ARCH` 选 import lib 目录:`lib/win/MinGW64/`(x86_64)或 `lib/win/MinGW32/`(i386)。两套 import lib 都在仓库里(`libfmodex.a`、`libfmodexL.a`)。
-
-注意:Qt 5.14+ 把 `qmlmodels` 拆成独立模块,`.pro` 已做条件:
-```
-greaterThan(QT_MAJOR_VERSION,5)|greaterThan(QT_MINOR_VERSION,13): QT += qmlmodels
-```
+预编译头:`src/pch.h`。改 define 或 `CONFIG` 后必须删 `build_qt6_x64/{debug,release}/pch.h.gch` 才能重编。
 
 ### 部署目录里的 junction —— 删除有坑
 
@@ -143,9 +131,9 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
 ```
 
 产物 `tests/build/qsanguosha-tests.exe`,在仓库根运行(用仓库自带 `lua/`)。
-退出码可靠:0 = 全过,非 0 = 失败数。注意本机 Qt 5.14.2 MinGW 构建下 QtTest
-报告经 Windows `OutputDebugString` 输出,管道/重定向运行时看不到 —— 要看完整
-报告用 `-o` 落地到文件:
+退出码可靠:0 = 全过,非 0 = 失败数。注意 Qt MinGW 构建下 QtTest 报告经
+Windows `OutputDebugString` 输出,管道/重定向运行时看不到 —— 要看完整报告用
+`-o` 落地到文件:
 
 ```powershell
 .\tests\build\qsanguosha-tests.exe -o report.txt,txt
