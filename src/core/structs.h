@@ -250,9 +250,12 @@ struct CardsMoveOneTimeStruct {
             int index = card_ids.indexOf(id);
             if (index > -1) {
                 card_ids.removeAt(index);
-                from_places.removeAt(index);
-                from_pile_names.removeAt(index);
-                open.removeAt(index);
+                // 五个并行列表理论应等长,但实测某些扩展(如 newgenerals 的 keolzenrun)
+                // 在 BeforeCardsMove 链中拿到长度不一致的 move,无守卫的 removeAt
+                // 会越界写后台线程 SEH。逐个守一下。
+                if (index < from_places.size()) from_places.removeAt(index);
+                if (index < from_pile_names.size()) from_pile_names.removeAt(index);
+                if (index < open.size()) open.removeAt(index);
             }
         }
     }
