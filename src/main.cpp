@@ -61,6 +61,12 @@ int main(int argc, char *argv[])
             // 否则 pairs() 遍历顺序逐进程变化,AI 决策无法复现。须在 Engine
             // 构造前置好(引擎构造期即建 Lua 状态)。
             qputenv("QSAN_LUA_DETSEED", "1");
+            // qsanRng() 单例首次构造用系统熵。若不在 Engine 构造前立即
+            // qsrand 到 BenchmarkSeed,Engine 构造与 modded extension 初始化期
+            // 大量 qrand 调用会消耗系统熵序列,污染 Engine 内部状态(注册序
+            // 等),让 getRandomGenerals 等后续 RNG 也跨进程发散 —— 实测两次
+            // 同 seed 跑选将就已经不同。这里必须 seed 一次。
+            qsrand(uint(seed));
         }
         Sanguosha = new Engine;
         Config.init();
