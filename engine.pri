@@ -233,6 +233,7 @@ CONFIG(lua){
 	LUA_SOURCES = \
 		src/lua/lzio.c \
 		src/lua/lvm.c \
+		src/lua/lutf8lib.c \
 		src/lua/lundump.c \
 		src/lua/ltm.c \
 		src/lua/ltablib.c \
@@ -259,7 +260,6 @@ CONFIG(lua){
 		src/lua/lctype.c \
 		src/lua/lcorolib.c \
 		src/lua/lcode.c \
-		src/lua/lbitlib.c \
 		src/lua/lbaselib.c \
 		src/lua/lauxlib.c \
 		src/lua/lapi.c
@@ -276,11 +276,14 @@ CONFIG(lua){
 		src/lua/lstring.h \
 		src/lua/lstate.h \
 		src/lua/lparser.h \
+		src/lua/lprefix.h \
+		src/lua/lopnames.h \
 		src/lua/lopcodes.h \
 		src/lua/lobject.h \
 		src/lua/lmem.h \
 		src/lua/llimits.h \
 		src/lua/llex.h \
+		src/lua/ljumptab.h \
 		src/lua/lgc.h \
 		src/lua/lfunc.h \
 		src/lua/ldo.h \

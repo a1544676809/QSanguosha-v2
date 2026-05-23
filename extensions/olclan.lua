@@ -2489,7 +2489,7 @@ zuxunyingxiang = sgs.CreateTriggerSkill{
 				for i,id in sgs.qlist(move.card_ids)do
 					local c = sgs.Sanguosha:getCard(id)
 					if c:hasFlag("zuxunyingxiangBf"..player:objectName()) then
-						if bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_USE then
+						if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_USE then
 							room:sendCompulsoryTriggerLog(player,self)
 							local aps = sgs.SPlayerList()
 							for _,p in sgs.qlist(room:getAllPlayers())do
@@ -4737,9 +4737,9 @@ zuquhuo = sgs.CreateTriggerSkill{
 			local move = data:toMoveOneTime()
 			if move.from_places:contains(sgs.Player_PlaceHand) and player:isAlive()
 			and move.from:objectName()==player:objectName() and player:getMark("zuquhuoUse-Clear")<1 then
-				if bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE
+				if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE
 				or move.reason.m_reason==sgs.CardMoveReason_S_REASON_RESPONSE
-				or bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
+				or (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
 				then return false end
 				for i,id in sgs.qlist(move.card_ids)do
 					if move.from_places:at(i)==sgs.Player_PlaceHand then
@@ -5435,7 +5435,7 @@ zuzelie = sgs.CreateTriggerSkill{
 		local room = player:getRoom()
 		if (event == sgs.CardsMoveOneTime) then
 			local move = data:toMoveOneTime()
-			if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
+			if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
 				if move.from and move.from:getMark("&zuzelie2Bf-Clear")>0 then
 					local from = BeMan(room,move.from)
 					room:setPlayerMark(from,"&zuzelie2Bf-Clear",0)

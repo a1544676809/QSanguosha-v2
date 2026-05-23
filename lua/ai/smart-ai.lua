@@ -1819,7 +1819,7 @@ function SmartAI:filterEvent(event,player,data)
 				end
 			end
 			if mf==nil then continue end
-			if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
+			if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
 				if move.reason.m_playerId~=player:objectName() then
 					if mf==player then
 						local m_player = BeMan(self.room,move.reason.m_playerId)

@@ -686,7 +686,7 @@ ov_dingfa = sgs.CreateTriggerSkill{
 						if move.to and move.to:objectName()~=player:objectName()
 						then n = n+1
 						elseif move.to_place~=sgs.Player_PlaceEquip or not move.to then
-							if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_USE
+							if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_USE
 							and sgs.Sanguosha:getCard(move.card_ids:at(fp)):isKindOf("EquipCard") then continue end
 							n = n+1
 						end
@@ -2258,7 +2258,7 @@ ov_congji = sgs.CreateTriggerSkill{
 	    	local move = data:toMoveOneTime()
 			if move.from and move.card_ids:length()>0 and move.to_place==sgs.Player_DiscardPile
 			and not player:hasFlag("CurrentPlayer") and move.from:objectName()==player:objectName()
-			and bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
+			and (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
 				local d = dummyCard()
 				for i,id in sgs.list(move.card_ids)do
 					if move.from_places:at(i)==sgs.Player_PlaceHand
@@ -5456,8 +5456,8 @@ ov_kujian = sgs.CreateTriggerSkill{
 			local from = BeMan(room,move.from)
 			if from and player:hasSkill(self)
 			and move.from_places:contains(sgs.Player_PlaceHand)
-			and bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)~=sgs.CardMoveReason_S_REASON_USE
-			and bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)~=sgs.CardMoveReason_S_REASON_RESPONSE then
+			and (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)~=sgs.CardMoveReason_S_REASON_USE
+			and (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)~=sgs.CardMoveReason_S_REASON_RESPONSE then
 				for _,id in sgs.list(move.card_ids)do
 					local ids = from:getTag("ov_kujian_"..player:objectName()):toIntList()
 					if ids:contains(id) then
@@ -5536,7 +5536,7 @@ ov_ruilianbf = sgs.CreateTriggerSkill{
 		if event==sgs.CardsMoveOneTime then
 	     	local move = data:toMoveOneTime()
 			if move.from and player:getPhase()~=sgs.Player_NotActive and move.from:objectName()==player:objectName()
-			and bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
+			and (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
 				local ids = player:getTag("ov_ruilian"):toIntList()
 				for i,id in sgs.list(move.card_ids)do
 					ids:append(id)
@@ -5787,8 +5787,8 @@ ov_qongji = sgs.CreateTriggerSkill{
 			if move.from and player:getMark("ov_qongji-Clear")<1
 			and move.from:objectName()==player:objectName() and player:hasTurn()
 			and move.from_places:contains(sgs.Player_PlaceSpecial) then
-				if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)~=sgs.CardMoveReason_S_REASON_USE
-				and bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)~=sgs.CardMoveReason_S_REASON_RESPONSE
+				if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)~=sgs.CardMoveReason_S_REASON_USE
+				and (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)~=sgs.CardMoveReason_S_REASON_RESPONSE
 				then return end
 				for i,pn in sgs.list(move.from_pile_names)do
 					if pn=="&ov_wei" then
@@ -6525,7 +6525,7 @@ ov_lijian = sgs.CreateTriggerSkill{
 					room:setPlayerMark(player,"&ov_lijian+-+angyang",0)
 				end
 			end
-			if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
+			if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
 			and player:getPhase()==sgs.Player_Discard then
 				local ids = room:getTag("ov_lijian"):toIntList()
 				InsertList(ids,move.card_ids)
@@ -6629,7 +6629,7 @@ ov_quanqian = sgs.CreateTriggerSkill{
 	on_trigger = function(self,event,player,data,room)
 		if event==sgs.CardsMoveOneTime then
 			local move = data:toMoveOneTime()
-			if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_DISCARD
+			if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_DISCARD
 			and move.from and player:objectName()==move.from:objectName() and player:getMark("ov_quanqianUse")>0 then
 				local n = 0
 				for _,p in sgs.list(move.from_places)do
@@ -7140,7 +7140,7 @@ ov_jieqiu = sgs.CreateTriggerSkill{
 			if player:getPhase()~=sgs.Player_Discard then return end
 	    	local move = data:toMoveOneTime()
 			if move.from and move.from:objectName()==player:objectName() and move.to_place==sgs.Player_DiscardPile
-			and bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
+			and (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
 			then player:addMark("ov_jieqiuNum-Clear",move.card_ids:length()) end
 		else
 			for _,p in sgs.list(room:getOtherPlayers(player))do
@@ -9234,7 +9234,7 @@ ov_kuanji = sgs.CreateTriggerSkill{
 	     	local move = data:toMoveOneTime()
 			if move.from and player:getMark("ov_kuanji-Clear")<1 and player:hasTurn()
 			and move.to_place==sgs.Player_DiscardPile and move.from:objectName()==player:objectName()
-			and bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)~=sgs.CardMoveReason_S_REASON_USE then
+			and (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)~=sgs.CardMoveReason_S_REASON_USE then
 				local ids = sgs.IntList()
 				for i,id in sgs.qlist(move.card_ids)do
 					if (move.from_places:at(i)==sgs.Player_PlaceHand or move.from_places:at(i)==sgs.Player_PlaceEquip)
@@ -15374,13 +15374,13 @@ ov_miyong = sgs.CreateTriggerSkill{
 			and player:getMark("ov_miyongId")>0 then
 				local id = player:getMark("ov_miyongId")-1
 				if move.card_ids:contains(id) then
-					if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
+					if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
 						player:addMark("ov_miyongREASON-Clear")
 						if player:getMark("ov_miyongREASON-Clear")>1 then id = -1 end
 					elseif move.reason.m_reason==sgs.CardMoveReason_S_REASON_RESPONSE then
 						player:addMark("ov_miyongRESPONSE-Clear")
 						if player:getMark("ov_miyongRESPONSE-Clear")<2 then id = -1 end
-					elseif bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE then
+					elseif (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE then
 						player:addMark("ov_miyongUSE-Clear")
 						if player:getMark("ov_miyongUSE-Clear")<2 then id = -1 end
 					end

@@ -1797,7 +1797,7 @@ yl_shiyou = sgs.CreateTriggerSkill{
 		local move = data:toMoveOneTime()
 		if move.to_place==sgs.Player_DiscardPile and move.from
 		and move.from:objectName()~=player:objectName() and move.from:getPhase()==sgs.Player_Discard
-		and bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
+		and (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
 		and player:askForSkillInvoke(self,data) then
 			local ids = sgs.IntList()
 			for _,id in sgs.qlist(move.card_ids)do
@@ -2093,7 +2093,7 @@ YanluoOnTrigger = sgs.CreateTriggerSkill{
 	on_trigger = function(self,event,player,data,room)
 		if event==sgs.CardsMoveOneTime then
 			local move = data:toMoveOneTime()
-            if move.to_place==sgs.Player_DiscardPile and bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE then
+            if move.to_place==sgs.Player_DiscardPile and (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE then
 				for _,id in sgs.qlist(move.card_ids)do
 					if sgs.Sanguosha:getCard(id):isKindOf("Huihun") and room:getCardPlace(id)==move.to_place then
 						room:breakCard(id)

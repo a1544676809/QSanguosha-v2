@@ -561,8 +561,8 @@ sgs.ai_skill_cardask["@xingwu"] = function(self,data)
 
 	local red_avail,black_avail
 	local n = self.player:getMark("xingwu")
-	if bit32.band(n,2)==0 then red_avail = true end
-	if bit32.band(n,1)==0 then black_avail = true end
+	if (n & 2)==0 then red_avail = true end
+	if (n & 1)==0 then black_avail = true end
 
 	self:sortByKeepValue(cards)
 	local xwcard = nil
@@ -685,8 +685,8 @@ sgs.ai_skill_cardask["@olxingwu-card"] = function(self,data)
 
 	local red_avail,black_avail
 	local n = self.player:getMark("xingwu")
-	if bit32.band(n,2)==0 then red_avail = true end
-	if bit32.band(n,1)==0 then black_avail = true end
+	if (n & 2)==0 then red_avail = true end
+	if (n & 1)==0 then black_avail = true end
 
 	self:sortByKeepValue(cards)
 	local xwcard = nil
