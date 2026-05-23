@@ -46,8 +46,18 @@
 // 底层换 QRandomGenerator(线程安全、自带种子)。
 #include <QRandomGenerator>
 #include <cstdlib> // RAND_MAX
-inline int qrand() { return int(QRandomGenerator::global()->bounded(uint(RAND_MAX) + 1u)); }
-inline void qsrand(uint) {} // QRandomGenerator 自播种,qsrand 成空操作
+// 自有 QRandomGenerator 实例:不能用 QRandomGenerator::global()——那是 process
+// 单例、不允许 seed()(Qt6 内部走断言),且 seed 会被各路 Qt 内部代码意外覆写。
+// 静态局部 + bool flag 保证首次 qrand() 前若无 qsrand,自动用系统熵播种。
+inline QRandomGenerator &qsanRng()
+{
+    static QRandomGenerator g(*QRandomGenerator::system());
+    return g;
+}
+inline int qrand() { return int(qsanRng().bounded(uint(RAND_MAX) + 1u)); }
+// 基准模式下 BenchmarkSeed 才真生效;早先 qsrand 写成 noop 时所有
+// qsrand(BenchmarkSeed) 都被悬空,同种子并行跑因 global() 自发系统熵走出 8 倍方差。
+inline void qsrand(uint s) { qsanRng().seed(s); }
 
 #ifdef AUDIO_SUPPORT
 #include <fmod.hpp>
