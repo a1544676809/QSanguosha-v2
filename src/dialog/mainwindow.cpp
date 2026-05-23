@@ -134,6 +134,7 @@ MainWindow::MainWindow(QWidget *parent)
 	setWindowTitle(tr("Sanguosha")+" 谷雨 "+Sanguosha->getVersionNumber());
 
 	scene = nullptr;
+	bg_item = nullptr;
 
 	connection_dialog = new ConnectionDialog(this);
 	connect(ui->actionStart_Game, SIGNAL(triggered()), connection_dialog, SLOT(exec()));
@@ -252,6 +253,7 @@ void MainWindow::gotoScene(QGraphicsScene *scene)
 	if (this->scene)
 		this->scene->deleteLater();
 	this->scene = scene;
+	bg_item = nullptr; // 旧 item 随旧 scene 一起被销毁
 	view->setScene(scene);
 	// 场景切换需要立刻完成完整布局,绕开 resize 节流。
 	view->doFullResize(view->viewport()->size());
@@ -622,34 +624,56 @@ void MainWindow::on_actionAbout_triggered()
 
 void MainWindow::setBackgroundBrush(bool centerAsOrigin)
 {
-	if (scene) {
-		QString bgFile = Config.BackgroundImage;
+	Q_UNUSED(centerAsOrigin);
+	if (!scene) return;
+
+	QString bgFile = Config.BackgroundImage;
 #ifndef ANDROID
-		// PC / Linux / Mac:同目录存在 <名>@2x.<扩展> 高清背景时优先加载它。
-		// 下方缩放比直接由位图实际尺寸算出,2x 图天然铺满同一窗口、只是更清晰。
-		// Android 屏幕小、显存吃紧,不走高清,沿用原图。
-		const int dot = bgFile.lastIndexOf('.');
-		if (dot > 0) {
-			const QString hd = bgFile.left(dot) + "@2x" + bgFile.mid(dot);
-			if (QFile::exists(hd))
-				bgFile = hd;
-		}
-#endif
-		QPixmap pixmap(bgFile);
-		if (pixmap.isNull()) return;
-		// 背景图等比缩放铺满窗口(不再按窗口宽高比独立拉伸而变形):取
-		// 宽高两个方向所需缩放比的较大者,多出的部分居中,被窗口裁掉。
-		qreal pw = pixmap.width(), ph = pixmap.height();
-		qreal s = qMax((qreal)width()/pw, (qreal)height()/ph);
-		QTransform transform;
-		if (centerAsOrigin)
-			transform.translate(-(qreal)width()/2, -(qreal)height()/2);
-		transform.translate(((qreal)width()-pw*s)/2, ((qreal)height()-ph*s)/2);
-		transform.scale(s, s);
-		QBrush brush(pixmap);
-		brush.setTransform(transform);
-		scene->setBackgroundBrush(brush);
+	// PC / Linux / Mac:同目录存在 <名>@2x.<扩展> 高清背景时优先加载它。
+	// Android 屏幕小、显存吃紧,不走高清,沿用原图。
+	const int dot = bgFile.lastIndexOf('.');
+	if (dot > 0) {
+		const QString hd = bgFile.left(dot) + "@2x" + bgFile.mid(dot);
+		if (QFile::exists(hd))
+			bgFile = hd;
 	}
+#endif
+	QPixmap pixmap(bgFile);
+	if (pixmap.isNull()) return;
+	// Qt6 的 QImageReader 会从 JPG/PNG 的 DPI 元数据推断 devicePixelRatio,
+	// 后续 .scaled() 会保留这个 DPR,使位图「逻辑尺寸 = 像素尺寸 / DPR」 ——
+	// 画上去只能覆盖目标的左上一小块,其余露底色。强制把源图 DPR 置 1。
+	pixmap.setDevicePixelRatio(1.0);
+
+	// 等比放大到至少覆盖 sceneRect,再居中裁剪到 sceneRect 大小,
+	// 作为最底层的 QGraphicsPixmapItem 注入场景。
+	// (Qt5 旧实现走 QGraphicsScene::setBackgroundBrush + 带 transform 的
+	// QBrush,Qt6 下不再可靠:brush.translate 即使指到 sceneRect 左上,
+	// scene 仍只在视口一小块上铺贴图,其余露黑。)
+	const QRectF sr = scene->sceneRect();
+	const qreal dpr = devicePixelRatioF();
+	const QSize sceneSize(int(sr.width()), int(sr.height()));
+	if (sceneSize.isEmpty()) return;
+	const QSize bitmapSize = sceneSize * dpr;
+	QPixmap scaled = pixmap.scaled(bitmapSize, Qt::KeepAspectRatioByExpanding,
+		Qt::SmoothTransformation);
+	QPixmap cropped(bitmapSize);
+	cropped.fill(Qt::black);
+	{
+		QPainter p(&cropped);
+		p.drawPixmap((bitmapSize.width()  - scaled.width())  / 2,
+		             (bitmapSize.height() - scaled.height()) / 2, scaled);
+	}
+	cropped.setDevicePixelRatio(dpr);
+
+	if (!bg_item || bg_item->scene() != scene) {
+		bg_item = new QGraphicsPixmapItem;
+		bg_item->setZValue(-1e9);
+		bg_item->setTransformationMode(Qt::SmoothTransformation);
+		scene->addItem(bg_item);
+	}
+	bg_item->setOffset(sr.topLeft());
+	bg_item->setPixmap(cropped);
 }
 
 void MainWindow::changeBackground()
