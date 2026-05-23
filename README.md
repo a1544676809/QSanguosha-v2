@@ -68,7 +68,12 @@
 
 ### 依赖
 
-- **Qt 5.14.2 MinGW**:`win32_mingw73`(32 位)和/或 `win64_mingw73`(64 位)。Qt 5.14.2 是历史上最后一个提供 MinGW 32 位预编译包的版本;5.15 起仅 64 位。可用 [`aqtinstall`](https://github.com/miurahr/aqtinstall) 装:
+- **Qt 6.11 MinGW(默认)**:Qt 6 自带 windeployqt6 铺运行时,无须手动收 Qt DLL。x64 only —— Qt 6 不再发布 32 位 MinGW 预编译包。可用 [`aqtinstall`](https://github.com/miurahr/aqtinstall) 装:
+  ```
+  python -m aqt install-qt windows desktop 6.11.1 win64_mingw -O <QtRoot>
+  python -m aqt install-tool windows desktop tools_mingw1310 qt.tools.win64_mingw1310
+  ```
+- **Qt 5.14.2 MinGW(可选,仅 32 位/旧分支需要)**:`win32_mingw73`(32 位)和/或 `win64_mingw73`(64 位)。Qt 5.14.2 是历史上最后一个提供 MinGW 32 位预编译包的版本;5.15 起仅 64 位。
   ```
   python -m aqt install-qt windows desktop 5.14.2 win32_mingw73 -O <QtRoot>
   python -m aqt install-qt windows desktop 5.14.2 win64_mingw73 -O <QtRoot>
@@ -76,7 +81,7 @@
   python -m aqt install-tool windows desktop tools_mingw qt.tools.win64_mingw730
   ```
 - **SWIG**:从 <https://www.swig.org/download.html> 下载 swigwin,解压后将内容放到仓库根的 `tools\swig\`,使 `tools\swig\swig.exe` 可用(`tools/` 不进 git)。
-- **运行时 DLL**:`fmodex.dll` / `fmodex64.dll`(FMOD Ex)、`libfreetype-6.dll` 及其传递依赖(libpng / harfbuzz / brotli / zlib / 等),不在仓库内,部署时与 exe 一起放到运行目录。`libfreetype-6.dll` 可从 MSYS2 mingw32 / mingw64 包抽出。
+- **运行时 DLL**:`fmodex.dll` / `fmodex64.dll`(FMOD Ex)、`libfreetype-6.dll` 及其传递依赖(libpng / harfbuzz / brotli / zlib / 等),不在仓库内,部署时与 exe 一起放到运行目录。`libfreetype-6.dll` 可从 MSYS2 mingw32 / mingw64 包抽出。Qt6 构建走 windeployqt6,这些第三方 DLL 也由它一并铺好。
 - **游戏资源**(image / audio / font 等)不在仓库,需从老 release 提取。
 
 ### 构建
@@ -91,7 +96,7 @@
 - **部署目录** —— 游戏的运行目录(不存在会帮你创建)。
 
 ```powershell
-# 默认编 64 位 Release(不部署)
+# 默认编 64 位 Release(Qt6 工具链,不部署)
 .\scripts\build.ps1
 
 # 编完部署:从资源目录把资源链接进部署目录;Release 还会剥离符号、构建崩溃报告器
@@ -100,7 +105,10 @@
 # 编完部署并启动
 .\scripts\build.ps1 -Deploy -Run
 
-# 只编 32 位 / 同时编 32 + 64 位
+# 切回 Qt5 工具链(老路径,目前仅 x86 必须用)
+.\scripts\build.ps1 -Qt5 -Deploy
+
+# 只编 32 位 / 同时编 32 + 64 位(自动落回 Qt5,Qt6 无 32 位 MinGW)
 .\scripts\build.ps1 -Arch x86
 .\scripts\build.ps1 -Arch Both
 
@@ -115,8 +123,10 @@
 .\scripts\build.ps1 -Reconfigure
 ```
 
-构建产物分别在 `build_mingw_x86\` 与 `build_mingw_x64\`。默认不部署,加 `-Deploy`
-才部署;`linked worktree` 会自动部署到 `<部署目录>__<worktree名>`,互不干扰。
+构建产物:Qt6 在 `build_qt6_x64\`,Qt5 在 `build_mingw_x86\` / `build_mingw_x64\`,
+互不干扰。Qt6 部署目录是 `<部署目录>-qt6\`(与 Qt5 目录分开,运行时 DLL 不兼容)。
+默认不部署,加 `-Deploy` 才部署;`linked worktree` 会自动部署到
+`<部署目录>__<worktree名>`,与主部署互不干扰。
 
 ### 手工命令(不用脚本)
 
@@ -128,6 +138,86 @@ mingw32-make -j$env:NUMBER_OF_PROCESSORS -f Makefile.Release
 ```
 
 32 位把 `mingw73_64` / `mingw730_64` 换成 `mingw73_32` / `mingw730_32`,构建目录改 `build_mingw_x86`。`.pro` 会按 `QT_ARCH` 自动从 `lib/win/MinGW`(32 位)或 `lib/win/MinGW64`(64 位)链接 FMOD/freetype import lib。
+
+Qt6 与 Lua 5.4 升级须知
+----------
+
+项目同时兼容 **Qt 5.14 / 6.11** 和 **Lua 5.4.8**(原 Lua 5.2 已替换为 vanilla
+5.4.8 + 自带 `continue` 关键字 patch)。日常开发与运行无须特别留意,这里列
+**写新代码或诊断老 bug** 时容易踩到的差异。
+
+### Qt 5 → 6 API 改动
+
+代码里已用 `QT_VERSION` 守卫做了兼容,新增/迁移代码请沿用同样的写法:
+
+- **信号槽**:`QSignalMapper::mapped()` → `mappedString()`、`QAbstractSocket::error()` →
+  `errorOccurred()`。**旧式 `SIGNAL()/SLOT()` 字符串连接静默失败、不报错**,
+  Qt6 下用新式 `&Class::signal` 函数指针连接才能编译期发现错位。
+- **`QMultiMap::insertMulti(k, v)`** 在 Qt6 删了 ——`insert` 现在就是 multi
+  语义。仓库内 ~48 处全部已切。
+- **`QFile::open()`** 在 Qt6 标了 `[[nodiscard]]`,要么用返回值要么显式
+  `(void)` 掩耳。
+- **`qsizetype`** 在 Qt6 是 `qint64`(64 位下),`%d` 打印会编译警告/截断,
+  用 `%lld` 并 cast。
+- **`QJsonValue` 整数判型**:Qt6 整型 JSON 值进 `QJsonValue::Type::LongLong`,
+  Qt5 没这个分支。`isNumber()` 等判断须同时覆盖两边,否则启动崩。
+- **`QString::SkipEmptyParts`** → **`Qt::SkipEmptyParts`**(命名空间挪了)。
+
+### Qt6 渲染陷阱(写 UI/自定义场景前必看)
+
+- **`QGraphicsScene::setBackgroundBrush` + 带 transform 的 `QBrush` 在 Qt6
+  不再可靠 cover**:即便 brush 已 `translate` 到 `sceneRect` 左上,scene
+  也只在视口一小块上铺贴图,其余露底色。背景图请改用最底层的
+  `QGraphicsPixmapItem`(z 极小值),绕开 brush 平铺机制(参见
+  `src/dialog/mainwindow.cpp:setBackgroundBrush`)。
+- **`QImageReader` 会从 JPG/PNG 的 DPI 元数据推断 `devicePixelRatio`**,
+  `QPixmap::scaled` 保留这个 DPR,使「逻辑尺寸 = 像素尺寸 / DPR」 ——
+  画到目标 pixmap 时只覆盖左上一小块。**加载位图后立刻 `setDevicePixelRatio(1.0)` 归零**。
+
+### Qt6 调试
+
+- **Qt6 默认吞 stderr**,`qWarning` / `qCritical` 在 Windows GUI 子进程下
+  发不到管道。诊断时先设两个环境变量:
+  ```
+  QT_FORCE_STDERR_LOGGING=1
+  QT_ASSUME_STDERR_HAS_CONSOLE=1
+  ```
+- GUI 自绘流程的关键节点诊断,日志直接 `fopen("foo.log", "a")` 写文件
+  (cwd 就是 exe 所在目录),比走 Qt 日志通道省心。
+- 部署目录与 Qt5 不互通:`<部署目录>-qt6\`,运行时 DLL 不兼容。
+
+### SWIG 绑定写法
+
+GCC 14 + Qt6 的警告级别下,有两类 SWIG 写法会触发警告,新写绑定请避开:
+
+- **按值传枚举参数不要写顶层 `const`**(如 `void f(const Card::HandlingMethod m)`)——
+  SWIG 生成的 `(EnumType const)(int)lua_tonumber(...)` cast 触发
+  `-Wignored-qualifiers`。去掉 `const` 即可。
+- **`QVariant::type()` 已弃用**,改 `userType()`(返回 `QMetaType` id,
+  Qt5/Qt6 都能用)。
+
+### Lua 5.2 → 5.4 语义变化
+
+5.3 起 Lua 引入了整数/浮点子类型,且 `bit32` 库被原生位运算符替换,影响业务代码:
+
+- **`bit32.band/bor/bxor/bnot/lshift/rshift`** 全部下线,改用原生 `& | ~ << >>`
+  运算符。仓库内 13 文件 54 处已全替换 —— 写新扩展请直接用原生运算符。
+- **`math.random` 严格要求整数入参**:`math.random(0.3, 0.5)` 在 5.4 报错。
+  `lua/sanguosha.lua` 顶部已经装了隐式 `floor` shim 来兼容 modded AI 的浮点
+  入参,但新代码请传 int。
+- **整数/浮点的 `tostring` 行为差异**:5.4 在 `tostring(float)` 时,如果浮
+  点值等于整数,会显式追加 `.0`(`1.0` 而非 `1`)。**仓库已经 patch 掉这个
+  追加**(见 `src/lua/lobject.c` 注释)—— 否则 SWIG 用 `lua_pushnumber` 把
+  C++ `int` 推成 Lua float 后,`"...:"..id..":"` 拼出的字符串会带 `.0`,导
+  致 `Card::Parse` 等所有按字符串解析 id 的逻辑挂掉。新写 SWIG 绑定时若
+  能改成 `lua_pushinteger` 更稳。
+- **`luaL_checkint`** 在 5.4 被移除(是 5.1 compat 宏),用 `(int)luaL_checkinteger`。
+- **数字字面量解析严格化**:`if x>0then` 这种紧贴写法 5.4 不识别,要加空格 `if x>0 then`。
+
+### 32 位与 Lua 5.4
+
+32 位构建仍走 Qt5(`build.ps1 -Arch x86` 自动落回),Lua 5.4 同时兼容
+32/64 位 —— 32 位维护无障碍。
 
 测试
 ----------
