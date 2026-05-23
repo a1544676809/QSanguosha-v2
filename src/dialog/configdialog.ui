@@ -27,88 +27,47 @@
      </property>
      <widget class="QWidget" name="envTab">
       <attribute name="title">
-       <string>Environment</string>
+       <string>显示</string>
       </attribute>
       <layout class="QVBoxLayout" name="envLayout">
        <item>
         <widget class="QGroupBox" name="bgGroupBox">
          <property name="title">
-          <string>Background</string>
+          <string>界面</string>
          </property>
          <layout class="QVBoxLayout" name="bgLayout">
           <item>
-           <widget class="QLabel" name="backgrounSetupLabel">
-            <property name="text">
-             <string>Setup background</string>
-            </property>
-            <property name="buddy">
-             <cstring>bgPathLineEdit</cstring>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLineEdit" name="bgPathLineEdit">
-            <property name="readOnly">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="bgButtonsLayout">
+           <layout class="QHBoxLayout" name="themeLayout">
             <item>
-             <spacer name="bgButtonsSpacer">
-              <property name="orientation">
-               <enum>Qt::Horizontal</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
-               <size>
-                <width>40</width>
-                <height>20</height>
-               </size>
-              </property>
-             </spacer>
-            </item>
-            <item>
-             <widget class="QPushButton" name="browseBgButton">
+             <widget class="QLabel" name="themeLabel">
               <property name="text">
-               <string>Browse ...</string>
+               <string>主题</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="resetBgButton">
+             <widget class="QRadioButton" name="themeSystemRadio">
               <property name="text">
-               <string>Reset</string>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="skinOptionsLayout">
-            <item>
-             <widget class="QCheckBox" name="fullSkinCheckBox">
-              <property name="text">
-               <string>Use full skin</string>
+               <string>跟随系统</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QCheckBox" name="noIndicatorCheckBox">
+             <widget class="QRadioButton" name="themeLightRadio">
               <property name="text">
-               <string>No indicator</string>
+               <string>亮色</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QCheckBox" name="noEquipAnimCheckBox">
+             <widget class="QRadioButton" name="themeDarkRadio">
               <property name="text">
-               <string>No equip anim</string>
+               <string>暗色</string>
               </property>
              </widget>
             </item>
             <item>
-             <spacer name="skinOptionsSpacer">
+             <spacer name="themeSpacer">
               <property name="orientation">
                <enum>Qt::Horizontal</enum>
               </property>
@@ -190,9 +149,195 @@
             </item>
            </layout>
           </item>
+          <item>
+           <layout class="QHBoxLayout" name="skinOptionsLayout">
+            <item>
+             <widget class="QCheckBox" name="fullSkinCheckBox">
+              <property name="text">
+               <string>Use full skin</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="noIndicatorCheckBox">
+              <property name="text">
+               <string>No indicator</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="noEquipAnimCheckBox">
+              <property name="text">
+               <string>No equip anim</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="skinOptionsSpacer">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
          </layout>
         </widget>
        </item>
+       <item>
+        <widget class="QGroupBox" name="bgImageGroupBox">
+         <property name="title">
+          <string>背景</string>
+         </property>
+         <layout class="QVBoxLayout" name="bgImageLayout">
+          <item>
+           <widget class="QLabel" name="backgrounSetupLabel">
+            <property name="text">
+             <string>Setup background</string>
+            </property>
+            <property name="buddy">
+             <cstring>bgPathLineEdit</cstring>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="bgPathLineEdit">
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="bgButtonsLayout">
+            <item>
+             <spacer name="bgButtonsSpacer">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+            <item>
+             <widget class="QPushButton" name="browseBgButton">
+              <property name="text">
+               <string>Browse ...</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="resetBgButton">
+              <property name="text">
+               <string>Reset</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="backgroundChangeCheckBox">
+            <property name="text">
+             <string>Enable auto background change according to Lord</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="fontSetupGroupBox">
+         <property name="title">
+          <string>Font setup</string>
+         </property>
+         <layout class="QGridLayout" name="fontGrid">
+          <item row="0" column="0">
+           <widget class="QLabel" name="appFontLabel">
+            <property name="text">
+             <string>Application font</string>
+            </property>
+            <property name="buddy">
+             <cstring>appFontLineEdit</cstring>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QLineEdit" name="appFontLineEdit">
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="2" colspan="2">
+           <widget class="QPushButton" name="changeAppFontButton">
+            <property name="text">
+             <string>Set application font</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="textEditFontLabel">
+            <property name="text">
+             <string>Text edit font</string>
+            </property>
+            <property name="buddy">
+             <cstring>textEditFontLineEdit</cstring>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QLineEdit" name="textEditFontLineEdit">
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="2">
+           <widget class="QPushButton" name="setTextEditFontButton">
+            <property name="text">
+             <string>Font ...</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="3">
+           <widget class="QPushButton" name="setTextEditColorButton">
+            <property name="text">
+             <string>Color ...</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <spacer name="envSpacer">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="audioTab">
+      <attribute name="title">
+       <string>Audio</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="audioTabLayout">
        <item>
         <widget class="QGroupBox" name="audioGroupBox">
          <property name="title">
@@ -358,71 +503,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QGroupBox" name="fontSetupGroupBox">
-         <property name="title">
-          <string>Font setup</string>
-         </property>
-         <layout class="QGridLayout" name="fontGrid">
-          <item row="0" column="0">
-           <widget class="QLabel" name="appFontLabel">
-            <property name="text">
-             <string>Application font</string>
-            </property>
-            <property name="buddy">
-             <cstring>appFontLineEdit</cstring>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="1">
-           <widget class="QLineEdit" name="appFontLineEdit">
-            <property name="readOnly">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="2" colspan="2">
-           <widget class="QPushButton" name="changeAppFontButton">
-            <property name="text">
-             <string>Set application font</string>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="0">
-           <widget class="QLabel" name="textEditFontLabel">
-            <property name="text">
-             <string>Text edit font</string>
-            </property>
-            <property name="buddy">
-             <cstring>textEditFontLineEdit</cstring>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="1">
-           <widget class="QLineEdit" name="textEditFontLineEdit">
-            <property name="readOnly">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="2">
-           <widget class="QPushButton" name="setTextEditFontButton">
-            <property name="text">
-             <string>Font ...</string>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="3">
-           <widget class="QPushButton" name="setTextEditColorButton">
-            <property name="text">
-             <string>Color ...</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <spacer name="envSpacer">
+        <spacer name="audioTabSpacer">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
          </property>
@@ -473,13 +554,6 @@
         <widget class="QCheckBox" name="superDragCheckBox">
          <property name="text">
           <string>Enable super-drag</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QCheckBox" name="backgroundChangeCheckBox">
-         <property name="text">
-          <string>Enable auto background change according to Lord</string>
          </property>
         </widget>
        </item>

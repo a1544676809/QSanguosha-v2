@@ -9,6 +9,26 @@
 
 Settings Config;
 
+void applyColorScheme(int scheme)
+{
+    int s = qBound(0, scheme, 2);
+    QGuiApplication::styleHints()->setColorScheme(static_cast<Qt::ColorScheme>(s));
+    qApp->setStyle(QStyleFactory::create("Fusion"));
+    if (s == 2) {
+        QPalette pal = qApp->style()->standardPalette();
+        const QColor softText(0xcf, 0xcf, 0xcf);
+        const QColor softDisabled(0x80, 0x80, 0x80);
+        pal.setColor(QPalette::WindowText, softText);
+        pal.setColor(QPalette::Text, softText);
+        pal.setColor(QPalette::ButtonText, softText);
+        pal.setColor(QPalette::ToolTipText, softText);
+        pal.setColor(QPalette::Disabled, QPalette::WindowText, softDisabled);
+        pal.setColor(QPalette::Disabled, QPalette::Text, softDisabled);
+        pal.setColor(QPalette::Disabled, QPalette::ButtonText, softDisabled);
+        qApp->setPalette(pal);
+    }
+}
+
 int BenchmarkSeed = 0;
 
 uint qsanRandomSeed()
@@ -236,6 +256,7 @@ void Settings::init()
 
     LogFilesToKeep = value("LogFilesToKeep", 10).toInt();
     EnableFPSDisplay = value("EnableFPSDisplay", false).toBool();
+    ColorScheme = value("ColorScheme", 0).toInt();
 
 
     //hulao_ban = GetConfigFromLuaState(lua, "hulao_ban").toStringList();

@@ -108,6 +108,7 @@ int main(int argc, char *argv[])
     CrashHandler::setVersion(Sanguosha->getVersionNumber().toUtf8().constData());
 
     Config.init();
+    applyColorScheme(Config.ColorScheme);
     qApp->setFont(Config.AppFont);
     BanPair::loadBanPairs();
 
