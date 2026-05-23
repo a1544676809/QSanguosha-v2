@@ -16,6 +16,10 @@ TEMPLATE = app
 CONFIG += audio
 CONFIG += lua
 CONFIG -= flat
+# C++20:需要 concepts (requires) 让 qHash 自定义重载在 Player/Skill 派生类指针
+# 上比 Qt 内置 qHash(const T*) 模板更专,通过 partial ordering 胜出。
+# 详见 src/core/player.h 末尾的 qHash 模板注释。
+CONFIG += c++20
 
 # debug 版本默认不再附带控制台窗口:引擎初始化会刷大量警告,同步写控制台会拖慢游戏。
 # 需要看 qDebug/qWarning 输出时,用 build-and-deploy.ps1 -Gdb 在调试器里跑,或取消下面这行注释。

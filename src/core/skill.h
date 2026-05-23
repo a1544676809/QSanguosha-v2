@@ -450,11 +450,14 @@ private:
     int n = 1;
 };
 
-// 同 player.h 的 qHash(Player*) 重载:QHash<const Skill*, X> 等容器默认按指针
-// 地址哈希,跨进程 iteration order 发散。技能 objectName 在 Engine 注册即定型、
-// 跨进程稳定,改走 name hash。各派生类(TriggerSkill/ViewAsSkill/...)经 ADL
-// 自动命中。
-inline size_t qHash(const Skill *s, size_t seed = 0) noexcept
+// 同 player.h 的 qHash(Player*) SFINAE 模板:QHash/QSet<const Skill*> 系列
+// 容器默认按指针地址哈希,跨进程 iter order 发散。技能 objectName 在 Engine
+// 注册即定型、跨进程稳定,改走 name hash。SFINAE 模板覆盖所有 Skill 派生类
+// (TriggerSkill/ViewAsSkill/MasochismSkill/PhaseChangeSkill/...),非模板版本
+// 对派生类指针 ADL 选不中(Qt 内置模板完美匹配赢,见 player.h 注释)。
+template <typename T>
+    requires std::is_base_of_v<Skill, T>
+inline size_t qHash(const T *s, size_t seed = 0) noexcept
 {
     return s ? qHash(s->objectName(), seed) : seed;
 }
