@@ -450,4 +450,13 @@ private:
     int n = 1;
 };
 
+// 同 player.h 的 qHash(Player*) 重载:QHash<const Skill*, X> 等容器默认按指针
+// 地址哈希,跨进程 iteration order 发散。技能 objectName 在 Engine 注册即定型、
+// 跨进程稳定,改走 name hash。各派生类(TriggerSkill/ViewAsSkill/...)经 ADL
+// 自动命中。
+inline size_t qHash(const Skill *s, size_t seed = 0) noexcept
+{
+    return s ? qHash(s->objectName(), seed) : seed;
+}
+
 #endif

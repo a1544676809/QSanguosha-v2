@@ -370,4 +370,14 @@ signals:
     void owner_changed(bool owner);
 };
 
+// QHash<Player *, X> / QHash<ServerPlayer *, X> 默认走 qHash(void*),即按指针地址
+// 哈希。每进程独立堆布局 → 指针不同 → 桶位不同 → AI 遍历顺序逐进程发散,基准
+// 模式下同种子并行跑 24 路出 24 个不同对局。改成按 objectName("sgs1".."sgsN",
+// 由 Room::generatePlayerName 分配,跨进程稳定)哈希,iteration order 即可复现。
+// ADL 让派生类指针(ServerPlayer*/ClientPlayer*)自动走这里,无需逐处改调用。
+inline size_t qHash(const Player *p, size_t seed = 0) noexcept
+{
+    return p ? qHash(p->objectName(), seed) : seed;
+}
+
 #endif

@@ -58,17 +58,23 @@ typedef struct LG {
 #if !defined(luai_makeseed)
 
 #include <time.h>
+#include <stdlib.h>  /* getenv —— 基准模式锁定 string-hash seed */
 
 /*
-** Compute an initial seed with some level of randomness.
+** Compute an initial seed when a state is created.
 ** Rely on Address Space Layout Randomization (if present) and
-** current time.
+** current time —— 但若环境变量 QSAN_LUA_DETSEED 非空,返回固定 seed,
+** 让基准/自对战模式跨进程逐进程可复现 pairs() 遍历顺序。否则纯随机,
+** 抵抗 DoS-by-hash-collision。
 */
 #define addbuff(b,p,e) \
   { size_t t = cast_sizet(e); \
     memcpy(b + p, &t, sizeof(t)); p += sizeof(t); }
 
 static unsigned int luai_makeseed (lua_State *L) {
+  const char *det = getenv("QSAN_LUA_DETSEED");
+  if (det != NULL && det[0] != '\0')
+    return 0x5A6F1234u;  /* 任意常数,只要跨进程一致 */
   char buff[3 * sizeof(size_t)];
   unsigned int h = cast_uint(time(NULL));
   int p = 0;
