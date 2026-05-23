@@ -32,10 +32,8 @@
 
 #include <algorithm>
 
-#ifndef Q_OS_WINRT
 #ifndef QSAN_TRAINER_BUILD
 #include <QtQml>
-#endif
 #endif
 
 // QRegExp / QTextCodec / QLinkedList 在 Qt6 迁到 core5compat,不再由 <QtCore>/

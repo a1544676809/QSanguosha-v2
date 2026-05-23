@@ -10,10 +10,7 @@ QT += qmlmodels
 # QRegExp / QTextCodec / QLinkedList 用 core5compat 兼容模块
 QT += core5compat
 
-# Android-specific modules
-android {
-	QT += androidextras
-}
+# Android:Qt6 把 QtAndroidExtras 合并进 QtCore(QJniObject 等),无需再 QT += androidextras。
 
 TEMPLATE = app
 CONFIG += audio
@@ -191,7 +188,7 @@ win32-msvc*{
 	DEFINES += _CRT_SECURE_NO_WARNINGS WIN64
 	LIBS += -L"$$_PRO_FILE_PWD_/lib/win/x64"
 	CONFIG(debug, debug|release) {
-		!winrt:INCLUDEPATH += include/vld
+		INCLUDEPATH += include/vld
 	} else {
 		QMAKE_LFLAGS_RELEASE = $$QMAKE_LFLAGS_RELEASE_WITH_DEBUGINFO
 	}
@@ -224,17 +221,6 @@ win32-g++{
 	}
 
 	LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW64"
-}
-winrt{
-	DEFINES += _CRT_SECURE_NO_WARNINGS
-	DEFINES += WINRT
-	winphone {
-		DEFINES += WINPHONE
-		contains($$QMAKESPEC, arm): LIBS += -L"$$_PRO_FILE_PWD_/lib/winphone/arm"
-		else : LIBS += -L"$$_PRO_FILE_PWD_/lib/winphone/x86"
-	} else {
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/winrt/x64"
-	}
 }
 macx{
 	DEFINES += MAC
