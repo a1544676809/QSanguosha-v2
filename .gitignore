@@ -72,7 +72,16 @@ tests/release/
 
 # Local build & tooling
 build_mingw*/
+build_qt6*/
 tools/
+# aqtinstall(Qt 自动安装器)运行时配置,本地下载/缓存策略不入库
+aqt-settings.ini
+# -manual 模式输出的章节/技能转储目录
+manual/
+# 临时跑 -selftest 时手动重定向的输出
+_st_err.txt
+_st_out.txt
+_testreport.txt
 trainer/debug/
 trainer/release/
 trainer/build/
