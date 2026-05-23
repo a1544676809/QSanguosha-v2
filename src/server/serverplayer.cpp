@@ -426,8 +426,13 @@ void ServerPlayer::removeCard(int id, Place place)
 void ServerPlayer::addCard(int id, Place place)
 {
 	Player::addCard(id, place);
-	if(place==PlaceEquip)
-		qobject_cast<const EquipCard *>(Sanguosha->getCard(id)->getRealCard())->onInstall(this);
+	if (place == PlaceEquip) {
+		// 全拓展包压测下踩到:某扩展塞了非法/未注册的 id,getCard / getRealCard / cast
+		// 三个里有一个返回 null,后续 ->onInstall 解引用必崩。逐级守卫。
+		const Card *c = Sanguosha->getCard(id);
+		const EquipCard *eq = c ? qobject_cast<const EquipCard *>(c->getRealCard()) : NULL;
+		if (eq) eq->onInstall(this);
+	}
 	/*switch (place) {
 	case PlaceHand: {
 		handcards << card;

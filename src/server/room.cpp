@@ -6992,6 +6992,9 @@ QList<int> Room::getAvailableCardList(ServerPlayer*player, const QString&flags, 
 QList<ServerPlayer*> Room::getCardTargets(ServerPlayer*from, const Card*card, QList<ServerPlayer*> except_players)
 {
 	QList<ServerPlayer*> targets;
+	// 全拓展包压测下踩到:十周年某 AI 把已释放/未初始化的 Card* 喂进来,后续
+	// targetFilter 解引用野指针。card 为空直接返回空目标列表。
+	if (!card) return targets;
 	//if (!card->isAvailable(from)) return targets;  //【杀】、【酒】就不能获取目标了
 	//这个函数获得的是所有可以成为目标的角色，所以【无中生有】、【桃】、【酒】、装备牌等不会只return自己
 	foreach(ServerPlayer*p, m_alivePlayers){
