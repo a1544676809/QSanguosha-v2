@@ -820,9 +820,14 @@ end
 local lexue_skill={name="lexue"}
 table.insert(sgs.ai_skills,lexue_skill)
 lexue_skill.getTurnUseCard = function(self)
+	-- 防止与 sgs.ai_cardsview.lexue 互相递归调用 getUseValue → cardsView → cardsview.lexue
+	-- → 又造新 lexuec → 又 getUseValue,反复 dummyCard 制造一堆临时 slash 把回合卡死。
+	if self._lexue_evaluating then return end
 	if self.player:hasFlag("lexue")
 	then
 		local lexuesrc = sgs.Sanguosha:getCard(self.player:getMark("lexue"))
+		self._lexue_evaluating = true
+		local picked
 		for _,hcard in ipairs(self:sortByUseValue(self.player:getHandcards(),true))do
 			if hcard:getSuit()==lexuesrc:getSuit()
 			then
@@ -830,9 +835,11 @@ lexue_skill.getTurnUseCard = function(self)
 				lexuec:setSkillName("lexue")
 				lexuec:addSubcard(hcard)
 				if self:getUseValue(lexuec)>self:getUseValue(hcard)
-				then return lexuec end
+				then picked = lexuec; break end
 			end
 		end
+		self._lexue_evaluating = nil
+		if picked then return picked end
 	end
 	return self.player:usedTimes("LexueCard")<1 and sgs.Card_Parse("@LexueCard=.")
 end
@@ -860,17 +867,23 @@ sgs.ai_skill_use_func.LexueCard = function(card,use,self)
 end
 
 function sgs.ai_cardsview.lexue(self,class_name,player)
+	-- 见 lexue_skill.getTurnUseCard 注释:防 getUseValue ↔ cardsview.lexue 互相递归。
+	if self._lexue_evaluating then return end
 	local lexuesrc = sgs.Sanguosha:getCard(player:getMark("lexue"))
 	if lexuesrc:isKindOf(class_name) then else return end
+	self._lexue_evaluating = true
+	local result
 	for _,hcard in ipairs(self:sortByKeepValue(player:getHandcards()))do
 		if hcard:getSuit()==lexuesrc:getSuit() then
 			local lexuec = dummyCard(lexuesrc:objectName())
 			lexuec:setSkillName("lexue")
 			lexuec:addSubcard(hcard)
 			if self:getUseValue(lexuec)>self:getUseValue(hcard)
-			then return lexuec:toString() end
+			then result = lexuec:toString(); break end
 		end
 	end
+	self._lexue_evaluating = nil
+	return result
 end
 
 sgs.ai_use_priority.LexueCard = 10
