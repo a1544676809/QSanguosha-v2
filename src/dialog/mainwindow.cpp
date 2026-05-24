@@ -28,6 +28,7 @@
 #include <QScreen>
 #include <QElapsedTimer>
 #include <QTimer>
+#include <QQuickWidget>
 
 class FitView : public QGraphicsView
 {
@@ -179,6 +180,22 @@ MainWindow::MainWindow(QWidget *parent)
 
 	addAction(ui->actionShow_Hide_Menu);
 	addAction(ui->actionFullscreen);
+
+	// QQuickWidget 预热:觉醒/技能特效用 EmbeddedQmlLoader 加载 QML overlay,
+	// 内部就是 QQuickWidget。Qt6 下首次在某个 QWidget 上挂子 QQuickWidget 时,
+	// 该 QWidget 会被升级到「能容纳非顶层 native 子窗口」的容器,HWND 重建,
+	// 视觉上闪一下(像最小化又还原 / 短暂黑屏)。
+	//
+	// 实际特效 overlay 的父是 RoomScene 的 view(QGraphicsView),所以预热必须
+	// **挂在 view 上**,挂在 MainWindow 上不能让 view 完成升级(实测 view 的
+	// winId 在觉醒首次触发时仍会变,造成游戏画面闪一下)。
+	{
+		QQuickWidget *warmup = new QQuickWidget(view);
+		warmup->setAttribute(Qt::WA_DontShowOnScreen);
+		warmup->resize(1, 1);
+		warmup->winId();
+		warmup->deleteLater();
+	}
 
 	connect(ui->actionRestart_Game, SIGNAL(triggered()), this, SLOT(startConnection()));
 	connect(ui->actionReturn_to_Main_Menu, SIGNAL(triggered()), this, SLOT(gotoStartScene()));
