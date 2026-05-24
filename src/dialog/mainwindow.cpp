@@ -76,15 +76,19 @@ public:
 	virtual void resizeEvent(QResizeEvent *event)
 	{
 		QGraphicsView::resizeEvent(event);
-		// 拖动中只跑 fitInView(整画面按当前 sceneRect 等比缩放,O(1)、便宜)。
-		// 真正会触底重排几十个 item 的 adjustItems / setSceneRect 推迟到 timer,
-		// 拖动一停下来才跑一次。
 		if (!scene()) return;
-		if (scene()->inherits("RoomScene"))
+		if (scene()->inherits("RoomScene")) {
+			// 拖动中只跑 fitInView(整画面按当前 sceneRect 等比缩放,O(1)、便宜)。
+			// 真正会触底重排几十个 item 的 adjustItems / setSceneRect 推迟到 timer,
+			// 拖动一停下来才跑一次。
 			fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
-		else if (scene()->inherits("StartScene"))
-			fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
-		m_resizeThrottle.start();
+			m_resizeThrottle.start();
+		} else {
+			// StartScene 之类轻量场景:doFullResize 只是 setSceneRect,便宜,直接跑。
+			// 节流的话启动时会先把 ctor 时设的小 sceneRect 用 fitInView 放大到撑满
+			// 窗口 → 主菜单"超大号瞬间闪一下"再缩回正常。
+			doFullResize(viewport()->size());
+		}
 	}
 
 	// 真正的重排:节流 timer 触发,或外部直接调一次(例如开新场景)。
