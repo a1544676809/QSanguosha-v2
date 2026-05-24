@@ -21,9 +21,19 @@ int getUITextSupersample()
 			factor = qBound(1, configured, 3);
 		} else {
 			int screenWidth = 1920;
-			if (QGuiApplication::primaryScreen() != nullptr)
+			qreal osDpr = 1.0;
+			if (QGuiApplication::primaryScreen() != nullptr) {
 				screenWidth = QGuiApplication::primaryScreen()->geometry().width();
-			factor = qBound(1, (int)qRound(screenWidth / 1280.0), 3);
+				osDpr = QGuiApplication::primaryScreen()->devicePixelRatio();
+			}
+			// Qt6 把 OS DPR(Windows 显示缩放 150% 等)与 worldTransform 分离 ——
+			// screenWidth.geometry() 拿到的是逻辑像素,1080p+150% 屏只有 720 逻辑宽,
+			// 旧公式算出 1 倍超采样,装备/photo 上的位图按逻辑像素渲后再被 OS 拉伸 1.5x
+			// → 糊。物理像素 = 逻辑像素 × dpr,按物理像素估超采样才与终端设备对齐。
+			// 并保底 ceil(dpr),即使物理宽不大也要够覆盖 OS 缩放。
+			const qreal physWidth = screenWidth * osDpr;
+			const int byPhys = (int)qRound(physWidth / 1280.0);
+			factor = qBound(1, qMax((int)qCeil(osDpr), byPhys), 3);
 		}
 	}
 	return factor;

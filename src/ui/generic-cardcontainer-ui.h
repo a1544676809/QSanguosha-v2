@@ -27,6 +27,24 @@ class MagatamasBoxItem;
 class RoleComboBox;
 class QSanCommandProgressBar;
 
+// 装备槽渲染:Qt6 下 QGraphicsProxyWidget 的 backing surface dpr=1,不跟随 OS DPR,
+// 把 supersample pixmap 给 QLabel 再经 proxy 显示 → 物理像素被压回 1x 再由 view 拉伸
+// → 糊。改用纯 QGraphicsObject 持有 pixmap 自绘,painter 走 view 的 worldTransform +
+// viewport dpr 直接拉到设备像素,supersample 才真发挥作用。
+// 仅持 setPixmap/boundingRect/paint 三件套;setPos/setOpacity/show/hide/setToolTip/
+// QPropertyAnimation 全走 QGraphicsObject 基类。
+class EquipPixmapItem : public QGraphicsObject
+{
+    Q_OBJECT
+public:
+    explicit EquipPixmapItem(QGraphicsItem *parent = nullptr);
+    void setPixmap(const QPixmap &p);
+    QRectF boundingRect() const override;
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
+private:
+    QPixmap m_pixmap;
+};
+
 class GenericCardContainer : public QGraphicsObject
 {
     Q_OBJECT
@@ -229,9 +247,8 @@ protected:
     QList<QGraphicsPixmapItem *> _m_judgeIcons;
     QList<CardItem *> _m_judgeCards;
 
-    QGraphicsProxyWidget *_m_equipRegions[S_EQUIP_AREA_LENGTH];
+    EquipPixmapItem *_m_equipRegions[S_EQUIP_AREA_LENGTH];
     CardItem *_m_equipCards[S_EQUIP_AREA_LENGTH];
-    QLabel *_m_equipLabel[S_EQUIP_AREA_LENGTH];
     QParallelAnimationGroup *_m_equipAnim[S_EQUIP_AREA_LENGTH];
     QMutex _mutexEquipAnim;
 

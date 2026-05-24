@@ -258,7 +258,7 @@ void CardItem::hoverLeaveEvent(QGraphicsSceneHoverEvent *)
     emit leave_hover();
 }
 
-void CardItem::paint(QPainter *outerPainter, const QStyleOptionGraphicsItem *, QWidget *)
+void CardItem::paint(QPainter *outerPainter, const QStyleOptionGraphicsItem *, QWidget *widget)
 {
     FpsCounters::paintCardItem.fetch_add(1, std::memory_order_relaxed);
     FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
@@ -342,8 +342,15 @@ void CardItem::paint(QPainter *outerPainter, const QStyleOptionGraphicsItem *, Q
     // drawPixmap 输出时正好 1:1 落到屏幕像素;否则窗口最大化后被 painter 二次
     // 放大、变糊。scale 进 key,窗口大小变了缓存自动失效重建。
     // 量化到 0.1 步长,避免视图细微变化引发持续重建。
+    // Qt6 把 OS DPR(Windows 显示缩放 150% 等)与 worldTransform 分离 —— DPR 走
+    // viewport widget,worldTransform 只反映 view 的 fitInView。两者相乘才是真实
+    // "场景 → 设备像素"倍率;少乘 osDpr 时,150% 屏的卡牌会按逻辑像素渲再被 OS 拉伸
+    // → 模糊。Qt5 路径下 OS 缩放已经在 transform 里、dpr=1,两条路径乘出来等价。
     const QTransform &wt = outerPainter->worldTransform();
     qreal rawScale = qMax(qAbs(wt.m11()), qAbs(wt.m22()));
+    qreal osDpr = widget ? widget->devicePixelRatioF() : 1.0;
+    if (osDpr < 1.0) osDpr = 1.0;
+    rawScale *= osDpr;
     if (rawScale <= 0) rawScale = 1.0;
     const qreal scale = qMax(qreal(0.5), qRound(rawScale * 10) / 10.0);
     cacheKey += QLatin1Char('|');

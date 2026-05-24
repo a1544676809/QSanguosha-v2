@@ -20,6 +20,34 @@
 
 using namespace QSanProtocol;
 
+EquipPixmapItem::EquipPixmapItem(QGraphicsItem *parent)
+    : QGraphicsObject(parent)
+{
+}
+
+void EquipPixmapItem::setPixmap(const QPixmap &p)
+{
+    prepareGeometryChange();
+    m_pixmap = p;
+    update();
+}
+
+QRectF EquipPixmapItem::boundingRect() const
+{
+    // 用 device-independent(逻辑)尺寸 —— pixmap 物理像素 / dpr。supersample
+    // 后 pixmap 物理是 slot × s,dpr=s,deviceIndependentSize 还原到 slot 逻辑尺寸。
+    return QRectF(QPointF(0, 0), m_pixmap.deviceIndependentSize());
+}
+
+void EquipPixmapItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
+{
+    if (m_pixmap.isNull()) return;
+    painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+    // drawPixmap(QPointF, QPixmap) 按 pixmap 自身 dpr 渲到逻辑坐标 —— view
+    // worldTransform + viewport dpr 共同决定最终设备像素采样率,高分 pixmap 直接发挥。
+    painter->drawPixmap(QPointF(0, 0), m_pixmap);
+}
+
 QList<CardItem *> GenericCardContainer::cloneCardItems(QList<int> card_ids)
 {
     return _createCards(card_ids);
@@ -567,21 +595,17 @@ void PlayerCardContainer::_updateEquips()
 		if(m_player->hasEquipArea(i)){
 			if(_m_equipCards[i]){
 				const Card *card = _m_equipCards[i]->getCard();
-				_m_equipLabel[i]->setPixmap(_getEquipPixmap(card, i));
+				_m_equipRegions[i]->setPixmap(_getEquipPixmap(card, i));
 				_m_equipRegions[i]->setPos(_equipSlotPos(i));
 				_m_equipRegions[i]->setToolTip(card->getDescription());
 			}else
 				_m_equipRegions[i]->setOpacity(0);
-			//_m_equipRegions[i]->setEnabled(true);
-			//_m_equipLabel[i]->setEnabled(true);
 		}else if(_m_equipCards[i]==nullptr){
-			_m_equipLabel[i]->setPixmap(_getEquipPixmap(nullptr, i));
+			_m_equipRegions[i]->setPixmap(_getEquipPixmap(nullptr, i));
 			_m_equipRegions[i]->setPos(_equipSlotPos(i));
 			_m_equipRegions[i]->setToolTip("");
 			_m_equipRegions[i]->setOpacity(1);
 			_m_equipRegions[i]->show();
-			//_m_equipRegions[i]->setEnabled(false);
-			//_m_equipLabel[i]->setEnabled(false);
 		}
     }
 }
@@ -656,7 +680,7 @@ void PlayerCardContainer::repaintAll(bool all)
 				delete _m_equipCards[i];
 			}
 			_m_equipCards[i] = nullptr;
-			_m_equipLabel[i]->setPixmap(QPixmap(_m_layout->m_equipAreas[i].size()));
+			_m_equipRegions[i]->setPixmap(QPixmap());
 			_m_equipRegions[i]->setOpacity(0);
 			_m_equipRegions[i]->hide();
 		}
@@ -795,6 +819,10 @@ namespace {
         f.setPixelSize(qMax(8, pixelSize));
         f.setBold(true);
         f.setLetterSpacing(QFont::AbsoluteSpacing, -1.0);   // 字间距收紧
+        // 小字号 + 强 hint 在 1.5x dpr 下会把字形对齐到整像素,边缘棱角化(看起来"锐利");
+        // PreferAntialias + NoHinting 让字形保留亚像素位置,边缘平滑得多。
+        f.setStyleStrategy(QFont::PreferAntialias);
+        f.setHintingPreference(QFont::PreferNoHinting);
         f.setStretch(86);                                   // 字形收窄,不显拉宽
         return f;
     }
@@ -978,6 +1006,7 @@ QPixmap PlayerCardContainer::_getEquipPixmap(const Card *equip, int slot)
     QPainter painter(&equipIcon);
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
     painter.setRenderHint(QPainter::TextAntialiasing);
+    painter.setRenderHint(QPainter::Antialiasing);   // 描边/底色形状走 AA,边缘不锯齿
 
     const Card *realCard = Sanguosha->getEngineCard(equip->getEffectiveId());
     if (realCard->objectName().contains("_zhizhe_")) realCard = equip;
@@ -1172,9 +1201,7 @@ void PlayerCardContainer::addEquips(QList<CardItem *> &equips)
         _m_equipCards[index] = equip;
         //_m_equipRegions[index]->setToolTip(card->getDescription());
 		
-        QPixmap pixmap = _getEquipPixmap(card, index);
-        _m_equipLabel[index]->setPixmap(pixmap);
-        _m_equipLabel[index]->setFixedSize(pixmap.size() / getUITextSupersample());
+        _m_equipRegions[index]->setPixmap(_getEquipPixmap(card, index));
 		
         _mutexEquipAnim.lock();
         _m_equipRegions[index]->setPos(_m_layout->m_equipAreas[index].topLeft()+QPoint(_m_layout->m_equipAreas[index].width()/2,0));
@@ -1405,7 +1432,6 @@ PlayerCardContainer::PlayerCardContainer()
         _m_equipCards[i] = nullptr;
         _m_equipRegions[i] = nullptr;
         _m_equipAnim[i] = nullptr;
-        _m_equipLabel[i] = nullptr;
     }
     _m_huashenItem = nullptr;
     _m_huashenAnimation = nullptr;
@@ -1564,13 +1590,8 @@ void PlayerCardContainer::_createControls()
     _updateProgressBar();
 
     for (int i = 0; i < S_EQUIP_AREA_LENGTH; i++) {
-        _m_equipLabel[i] = new QLabel;
-        _m_equipLabel[i]->setStyleSheet("QLabel { background-color: transparent; }");
-        _m_equipLabel[i]->setPixmap(QPixmap(_m_layout->m_equipAreas[i].size()));
-        _m_equipRegions[i] = new QGraphicsProxyWidget();
-        _m_equipRegions[i]->setWidget(_m_equipLabel[i]);
+        _m_equipRegions[i] = new EquipPixmapItem(_getEquipParent());
         _m_equipRegions[i]->setPos(_m_layout->m_equipAreas[i].topLeft());
-        _m_equipRegions[i]->setParentItem(_getEquipParent());
         _m_equipRegions[i]->hide();
         _m_equipAnim[i] = new QParallelAnimationGroup(this);
     }
