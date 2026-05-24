@@ -132,42 +132,17 @@ QWidget *ServerDialog::createPackageTab()
 	extension_group = new QButtonGroup;
 	extension_group->setExclusive(false);
 
-	// 分区在选包页的显示顺序。通用卡牌置顶,方便先调卡牌包。
-	static const PackageGroup groupOrder[] = {
-		PackageGroup::CommonCard,
-		PackageGroup::Offline, PackageGroup::OL, PackageGroup::Tenyear,
-		PackageGroup::Mobile, PackageGroup::Taiwan, PackageGroup::Hegemony,
-		PackageGroup::SpOther,
-		PackageGroup::Ungrouped
-	};
-	const int groupCount = sizeof(groupOrder) / sizeof(groupOrder[0]);
-
-	// sections 按 PackageGroup 的枚举值索引,便于直接用 packageGroupOf() 的结果取分区。
-	CollapsibleSection *sections[10] = {};
-	for (int i = 0; i < groupCount; i++) {
-		PackageGroup g = groupOrder[i];
-		sections[static_cast<int>(g)] = new CollapsibleSection(packageGroupName(g));
-	}
-
-	// 遍历全部包,为每个包建 checkbox 并按分区暂存。模式专属包不显示:
-	// Scenario 类(官渡 / 樊城等剧情模式),以及归在「特殊玩法」分区的包
-	// (1v1 / 3v3 / 斗地主 / 虎牢关 / Boss 等)。这类包是否启用完全由游戏
-	// 模式决定,选包页勾选无效,故一律跳过。
-	// checkbox 先按分区收进 pending,稍后排序再投入网格 —— 引擎注册顺序
-	// 杂乱,直接按它排会把「怀旧」「新版」等同线扩展打散。
-	QList<QCheckBox *> pending[10];
-	QList<const Package *> packages = Sanguosha->findChildren<const Package *>();
-	foreach (const Package *package, packages) {
-		if (package->inherits("Scenario")
-				|| packageGroupOf(package->objectName()) == PackageGroup::SpecialPlay)
-			continue;
+	// 选包页分区改读 lua 端 `config.package_names`(见 lua/config.lua),恢复天行健 2026-05-22
+	// bcd86aa4 的实现 —— 此前曾因 refactor(9d33e9bd 把对话框搬出 server.cpp)与他同期对
+	// createPackageTab 的并发修改在 rebase 时静默丢失。注:C++ 端 PackageGroup 枚举仍在,
+	// 只服务 applyConfig() 里「自动 ban SpecialPlay / Scenario」那段逻辑,不再驱动 UI。
+	auto makeCheckbox = [](const Package *package) {
 		QCheckBox *checkbox = new QCheckBox;
 		checkbox->setObjectName(package->objectName());
 		checkbox->setText(Sanguosha->translate(package->objectName()));
 		checkbox->setChecked(!Config.BanPackages.contains(package->objectName()) && !package->isForbid());
 		checkbox->setEnabled(!package->isForbid());
 
-		// tooltip:列出包内武将与卡牌(沿用原武将框分支的逻辑,对所有类型通用)。
 		QString cardNames;
 		foreach (const General *general, package->findChildren<const General *>()) {
 			if (general->isTotallyHidden()) continue;
@@ -188,37 +163,49 @@ QWidget *ServerDialog::createPackageTab()
 			cardNames.append(trn);
 		}
 		checkbox->setToolTip(cardNames);
+		return checkbox;
+	};
 
-		// 存盘逻辑(applyConfig)遍历 extension_group,故每个 checkbox 必须加入它。
-		extension_group->addButton(checkbox);
-
-		PackageGroup g = packageGroupOf(package->objectName());
-		pending[static_cast<int>(g)].append(checkbox);
-	}
-
-	// 每个分区内,checkbox 按 package.cpp 分类表里的顺序排进网格(同线扩展
-	// 相邻);表外的包排序键相同,stable_sort 让它们保持原遍历顺序。
-	for (int i = 0; i < groupCount; i++) {
-		int gi = static_cast<int>(groupOrder[i]);
-		QList<QCheckBox *> &boxes = pending[gi];
-		std::stable_sort(boxes.begin(), boxes.end(),
-			[](QCheckBox *a, QCheckBox *b) {
-				return packageSortKey(a->objectName()) < packageSortKey(b->objectName());
-			});
-		foreach (QCheckBox *checkbox, boxes)
-			sections[gi]->addPackageCheckbox(checkbox);
-	}
-
-	// 非空分区按顺序竖排;空分区销毁、不显示。
 	QVBoxLayout *sectionsLayout = new QVBoxLayout;
-	for (int i = 0; i < groupCount; i++) {
-		CollapsibleSection *sec = sections[static_cast<int>(groupOrder[i])];
-		if (sec->isEmpty()) {
-			delete sec;
-			continue;
+
+	QMap<QString, QStringList> package_map = Sanguosha->getPackageMap();
+	foreach (QString package_type, package_map.keys()) {
+		if (package_type == "g_special_play") continue;
+		CollapsibleSection *section = new CollapsibleSection(Sanguosha->translate(package_type));
+		foreach (QString pn, package_map[package_type]) {
+			const Package *package = PackageAdder::packages()[pn];
+			if (package == nullptr) continue;
+			QCheckBox *checkbox = makeCheckbox(package);
+			extension_group->addButton(checkbox);
+			section->addPackageCheckbox(checkbox);
 		}
-		sectionsLayout->addWidget(sec);
+		if (section->isEmpty())
+			delete section;
+		else
+			sectionsLayout->addWidget(section);
 	}
+
+	// LuaPackages config 里运行时注册的 lua 包,分「lua 将包 / lua 卡牌」两区单列。
+	CollapsibleSection *lua_package = new CollapsibleSection(Sanguosha->translate("lua_package"));
+	CollapsibleSection *lua_card = new CollapsibleSection(Sanguosha->translate("lua_card"));
+	foreach (QString pn, Config.value("LuaPackages").toString().split("+")) {
+		const Package *package = Sanguosha->findChild<const Package *>(pn);
+		if (package == nullptr) continue;
+		if (package->getType() == Package::GeneralPack) {
+			QCheckBox *checkbox = makeCheckbox(package);
+			extension_group->addButton(checkbox);
+			lua_package->addPackageCheckbox(checkbox);
+		} else if (package->getType() == Package::CardPack) {
+			QCheckBox *checkbox = makeCheckbox(package);
+			extension_group->addButton(checkbox);
+			lua_card->addPackageCheckbox(checkbox);
+		}
+	}
+	if (lua_package->isEmpty()) delete lua_package;
+	else sectionsLayout->addWidget(lua_package);
+	if (lua_card->isEmpty()) delete lua_card;
+	else sectionsLayout->addWidget(lua_card);
+
 	sectionsLayout->addStretch();
 
 	QWidget *sectionsContainer = new QWidget;
