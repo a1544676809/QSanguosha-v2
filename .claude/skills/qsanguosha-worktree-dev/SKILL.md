@@ -30,8 +30,8 @@ gitignore 文件不会带过去 —— 少了它们,要么构建直接失败,要
 
 **用**:新建 worktree 做某功能、并行开发、worktree 首次构建失败、清理用完的 worktree。
 
-**不用**:在主仓库(`F:\Projects\QSanguosha-v2`)直接开发 —— 主 worktree 部署到配置的
-部署目录本身,行为照旧,不需要本技能。
+**不用**:在主仓库(主 worktree)直接开发 —— 主 worktree 部署到配置的部署目录本身,
+行为照旧,不需要本技能。
 
 ## 工作流总览
 
@@ -44,11 +44,11 @@ gitignore 文件不会带过去 —— 少了它们,要么构建直接失败,要
 
 ## 1. 创建 worktree
 
-worktree 统一建在 `F:\Projects\QSanguosha-v2\.claude\worktrees\` 下(`.claude\worktrees\`
-已 gitignore,把 worktree 放这儿不会污染主仓库的 git 状态):
+worktree 统一建在仓库根的 `.claude\worktrees\` 下(`.claude\worktrees\` 已 gitignore,
+把 worktree 放这儿不会污染主仓库的 git 状态):
 
 ```powershell
-cd F:\Projects\QSanguosha-v2
+# 先 cd 到主仓库根(包含 QSanguosha.pro 的目录),再:
 git worktree add .claude\worktrees\<名> -b <分支>
 ```
 
@@ -61,7 +61,8 @@ worktree 的**文件夹名**会被 `build.ps1` 直接拿去拼部署目录 `<部
 
 - 用**短的、纯 ASCII、文件系统安全**的名字(脚本会把非法字符替换成 `_`,但干净的名字更好认)。
 - 跟功能挂钩,例如功能"结算界面重做" → 文件夹 `victory-redesign`,部署目录就是
-  `QSanguosha-local__victory-redesign`,一眼能对上。
+  `<DeployDir>__victory-redesign`(其中 `<DeployDir>` 是 `build-config.ini` 配的部署
+  目录),一眼能对上。
 - 现有 worktree 的分支命名惯例是 `worktree-<名>`(如文件夹 `game-record-p1` 配分支
   `worktree-game-record-p1`),沿用即可,但分支名不影响部署目录,松一点也行。
 
@@ -74,10 +75,10 @@ worktree 的**文件夹名**会被 `build.ps1` 直接拿去拼部署目录 `<部
 | `tools\swig\` | 构建报错 `No rule to make target 'swig/sanguosha_wrap.cxx'` —— swig 跑不了,wrapper 生成不出来 |
 | `CLAUDE.local.md` | Claude 在该 worktree 的会话里缺本机路径/构建/modded 等上下文 |
 
-建完 worktree 立刻补齐(`<名>` 换成上一步的文件夹名):
+建完 worktree 立刻补齐(`<名>` 换成上一步的文件夹名;在主仓库根下执行):
 
 ```powershell
-$main = 'F:\Projects\QSanguosha-v2'
+$main = (git rev-parse --show-toplevel) -replace '/', '\'
 $wt   = "$main\.claude\worktrees\<名>"
 Copy-Item "$main\tools\swig" "$wt\tools\swig" -Recurse
 Copy-Item "$main\CLAUDE.local.md" $wt\
@@ -95,7 +96,7 @@ Copy-Item "$main\CLAUDE.local.md" $wt\
 并生成 swig wrapper);要部署测试就加 `-Deploy`(`build.ps1` 默认**不部署**):
 
 ```powershell
-cd F:\Projects\QSanguosha-v2\.claude\worktrees\<名>
+cd .claude\worktrees\<名>     # 从主仓库根进 worktree
 .\scripts\build.ps1 -Qmake -Deploy        # 首次:全量构建 + 首次初始化部署目录 + 部署
 ```
 
@@ -108,7 +109,7 @@ cd F:\Projects\QSanguosha-v2\.claude\worktrees\<名>
 
 脚本会自动:
 
-- 打印 `部署: ...QSanguosha-local__<名>`,确认部署去向。
+- 打印 `部署: <DeployDir>__<名>`,确认部署去向。
 - 首次:把资源目录的内容铺进 worktree 部署目录 —— 资源子目录 junction 共享、
   config.ini 真实复制、`dmp/record` 等运行时目录新建空的,exe 真实复制。junction
   不占额外空间。
@@ -124,13 +125,18 @@ cd F:\Projects\QSanguosha-v2\.claude\worktrees\<名>
 worktree 用完(功能合并/废弃)后要清三样,否则部署目录一直堆:
 
 ```powershell
-cd F:\Projects\QSanguosha-v2
+# 在主仓库根执行;<DeployDir> 是 build-config.ini 配的部署目录。
+$cfg = @{}; Get-Content build-config.ini | ForEach-Object {
+    if($_ -match '^\s*(\w+)\s*=\s*(.+?)\s*$'){ $cfg[$matches[1]] = $matches[2] }
+}
+$deploy = "$($cfg['DeployDir'])__<名>"
+
 # 先确保该 worktree 的游戏没在跑
 Get-Process QSanguosha -ErrorAction SilentlyContinue |
-    Where-Object { $_.Path -like 'e:\games\QSanguosha-local__<名>\*' } | Stop-Process -Force
+    Where-Object { $_.Path -like "$deploy\*" } | Stop-Process -Force
 git worktree remove .claude\worktrees\<名>          # 删 worktree(有改动加 --force)
 git branch -d <分支>                                 # 删分支(没合并的用 -D)
-Remove-Item e:\games\QSanguosha-local__<名> -Recurse -Force   # 删独立部署目录
+Remove-Item $deploy -Recurse -Force                  # 删独立部署目录
 ```
 
 部署目录里的资源是 junction、DLL 是 hardlink,删它**不会**动到资源目录的真实文件,放心删。
@@ -141,3 +147,60 @@ Remove-Item e:\games\QSanguosha-local__<名> -Recurse -Force   # 删独立部署
 还没有的新 DLL,worktree 部署目录里的游戏会启动失败。处理:往**资源目录**跑一次
 `windeployqt` 补全新 DLL —— 资源目录多出新 DLL 后,下次任意 worktree 跑
 `build.ps1 -Deploy` 时,部署目录初始化的「缺啥补啥」会自动把新 DLL 链接进去。
+
+## 边角:Qt 插件 ABI 不匹配(modded 资源目录的祖传坑)
+
+**症状**:首次在一台新机器/新克隆上,跑 `build.ps1 -Deploy -Run` 后游戏出弹窗
+`This application failed to start because no Qt platform plugin could be initialized`,
+或者主菜单背景图(JPG)/工具栏图标(SVG)不显示。
+
+**根因**:`build-config.ini` 里 `ResourceDir` 指的部署目录通常是从 modded build
+拷来的,里头 `platforms\` `imageformats\` `iconengines\` 等子目录的 Qt 插件 DLL
+是**modded build 自带的版本** —— 跟 `QtRoot` 指的官方 Qt 安装是同版本号、不同
+build key。modded 自家 exe 配套自家插件能跑;一旦 `build.ps1` 用 `QtRoot` 的 Qt
+编出来的 exe 覆盖 modded exe,Qt5Core(官方 Qt 的)+ 插件(modded 的)→ ABI 不
+匹配,平台插件起不来、JPG 解不开、SVG 图标缺。
+
+**修法**(一次性,做完整机受益):从仓库根的 `build-config.ini` 读 `QtRoot` /
+`ResourceDir`,把官方 Qt plugins 里的三类插件覆盖到部署目录:
+
+```powershell
+# 解析 build-config.ini(在仓库根)
+$cfg = @{}; Get-Content build-config.ini | ForEach-Object {
+    if($_ -match '^\s*(\w+)\s*=\s*(.+?)\s*$'){ $cfg[$matches[1]] = $matches[2] }
+}
+$main = $cfg['ResourceDir']
+# 自动找到 Qt plugins 目录(QtRoot 下结构通常是 <ver>\<mingw>\plugins)
+$pluginsCandidates = Get-ChildItem "$($cfg['QtRoot'])\*\*\plugins" -Directory -EA 0
+$src = $pluginsCandidates[0].FullName
+
+foreach($d in 'platforms','imageformats','iconengines'){
+    if(-not (Test-Path "$main\$d.bak")){ Copy-Item "$main\$d" "$main\$d.bak" -Recurse }
+    Copy-Item "$src\$d\*.dll" "$main\$d\" -Force
+}
+```
+
+**对所有 worktree 部署的影响**:这三个目录本来就是 worktree 部署目录 junction
+共享主 deploy 的,所以**所有 worktree 自动跟着修好**,不需要逐个补。
+
+**验证插件都对齐了**(MD5 对比 deploy vs 官方 Qt):
+
+```powershell
+# 沿用上一段解析出来的 $main / $src
+foreach($d in 'bearer','iconengines','sqldrivers','styles','platforms','imageformats','sceneparsers','geometryloaders','renderplugins','gamepads'){
+    $diff = 0
+    foreach($f in Get-ChildItem "$main\$d" -File -Filter *.dll -EA 0){
+        $qf = "$src\$d\$($f.Name)"
+        if(Test-Path $qf){
+            if((Get-FileHash $f.FullName -Algorithm MD5).Hash -ne (Get-FileHash $qf -Algorithm MD5).Hash){ $diff++ }
+        }
+    }
+    "{0,-20} {1} 个不匹配" -f $d, $diff
+}
+```
+
+正常情况下应全 `0 个不匹配`。如果某个目录还有 `>0`,继续把 `$src\<目录>\*.dll` 覆
+盖到 `$main\<目录>\` 即可。
+
+> 切换 Qt 版本时(比如未来 Qt6 升级落地)这个坑会重新出现:新 Qt 的插件 build key
+> 又跟当前主 deploy 的不同,需要再做一次同款全量替换。
