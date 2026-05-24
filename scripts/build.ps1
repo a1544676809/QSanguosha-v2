@@ -38,6 +38,7 @@ param(
     [switch]$Qmake,
     [switch]$Run,
     [switch]$Gdb,
+    [switch]$Tail,
     [switch]$NoStrip,
     [string]$DeployTag = '',
     [switch]$Reconfigure
@@ -616,6 +617,32 @@ if ($Run -or $Gdb) {
         $env:QML2_IMPORT_PATH = $deployDir
         $env:QT_PLUGIN_PATH   = $deployDir
         Write-Host "== 原地运行(未部署)exe=$runExe ==" -ForegroundColor Cyan
+    }
+
+    # -Tail:游戏起来后,在新 PowerShell 窗口实时跟最新的 record/debug-*.log。
+    # 埋点用 sgs.dbg / QSG_DBG。详见 .claude/skills/qsanguosha-debug-log。
+    if ($Tail) {
+        $logDir = Join-Path $deployDir 'record'
+        New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+        # 用 launch 时间戳过滤,只跟游戏起来后新建的 debug 日志。
+        $launchTimeIso = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss.fff')
+        $tailCmd = @"
+`$logDir = '$logDir'
+`$cutoff = [datetime]::Parse('$launchTimeIso')
+Write-Host ('等待 debug-*.log (创建时间 > ' + `$cutoff.ToString('HH:mm:ss.fff') + ')...') -ForegroundColor Cyan
+Write-Host '(无超时,等到出现为止;关闭窗口即停止跟踪)' -ForegroundColor DarkGray
+`$logFile = `$null
+while (-not `$logFile) {
+    Start-Sleep -Milliseconds 300
+    `$logFile = Get-ChildItem -Path `$logDir -Filter 'debug-*.log' -ErrorAction SilentlyContinue |
+        Where-Object { `$_.LastWriteTime -gt `$cutoff } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+}
+Write-Host ('跟踪:' + `$logFile.FullName) -ForegroundColor Green
+Get-Content -LiteralPath `$logFile.FullName -Wait -Tail 0
+"@
+        $tailWindow = Start-Process powershell -ArgumentList '-NoExit','-NoProfile','-Command',$tailCmd -PassThru
+        Write-Host "== 已在新窗口启动 tail (PID $($tailWindow.Id)) ==" -ForegroundColor Cyan
     }
 
     Push-Location $deployDir

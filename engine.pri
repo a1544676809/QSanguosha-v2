@@ -98,6 +98,7 @@ ENGINE_SOURCES = \
 	src/server/server.cpp \
 	src/server/serverplayer.cpp \
 	src/server/qtupnpportmapping.cpp \
+	src/util/dbg.cpp \
 	src/util/detector.cpp \
 	src/util/nativesocket.cpp \
 	src/util/recorder.cpp \
@@ -202,6 +203,7 @@ ENGINE_HEADERS = \
 	src/server/server.h \
 	src/server/serverplayer.h \
 	src/server/qtupnpportmapping.h \
+	src/util/dbg.h \
 	src/util/detector.h \
 	src/util/nativesocket.h \
 	src/util/recorder.h \

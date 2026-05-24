@@ -20,6 +20,7 @@ end
 
 dofile "lua/utilities.lua"
 dofile "lua/sgs_ex.lua"
+dofile "lua/lib/dbg.lua"  -- sgs.dbg 调试埋点;详见 .claude/skills/qsanguosha-debug-log
 
 local package_names = {}
 for _, script in ipairs(sgs.GetFileNames("extensions")) do
