@@ -439,7 +439,11 @@ function Deploy-QtRuntime {
     if (-not (Test-Path $windeploy)) { throw "找不到 windeployqt:$QtBin" }
 
     Write-Host "-- windeployqt6 --" -ForegroundColor Yellow
-    & $windeploy --release --compiler-runtime --no-translations (Join-Path $DeployDir 'QSanguosha.exe') | Out-Null
+    # windeployqt 在 Qt6.11 会试图找 dxcompiler.dll/dxil.dll(D3D12 编译器),
+    # Qt 安装常不带 —— 跟我们无关(没用 D3D12),过滤掉这条无害的 stderr 警告。
+    & $windeploy --release --compiler-runtime --no-translations (Join-Path $DeployDir 'QSanguosha.exe') 2>&1 |
+        Where-Object { $_ -notmatch 'dxcompiler\.dll' -and $_ -notmatch 'dxil\.dll' } |
+        Out-Null
     if ($LASTEXITCODE -ne 0) { throw "windeployqt6 失败" }
 
     # FMOD / freetype 及其传递依赖 —— 与 Qt 版本无关,直接取 ResourceDir 里的。

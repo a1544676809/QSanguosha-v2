@@ -1446,7 +1446,7 @@ static void breakstat (LexState *ls) {
 /*
 ** Continue statement. Jumps to a per-loop continue-list patched at the
 ** end of the loop body (before the loop test). Modded extension to vanilla
-** Lua to keep extensions/*.lua compatible with their existing `continue`
+** Lua to keep extensions/ *.lua compatible with their existing `continue`
 ** keyword usage (which was patched into the original 5.2 vendored copy).
 */
 static void continuestat (LexState *ls) {

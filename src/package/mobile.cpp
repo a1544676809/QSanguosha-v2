@@ -5487,7 +5487,7 @@ void MobileShanxiCard::onEffect(CardEffectStruct &effect) const
 		effect.to->addToPile("mobileshanxi", &dummy, false);
 
 		// for record
-		if (!effect.to->tag.contains("mobileshanxi") || !effect.to->tag.value("mobileshanxi").canConvert(QVariant::Map))
+		if (!effect.to->tag.contains("mobileshanxi") || !effect.to->tag.value("mobileshanxi").canConvert<QVariantMap>())
 			effect.to->tag["mobileshanxi"] = QVariantMap();
 
 		QVariantMap vm = effect.to->tag["mobileshanxi"].toMap();

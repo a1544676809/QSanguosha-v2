@@ -489,7 +489,7 @@ public:
         return ncard;
     }
 
-    bool isEnabledAtResponse(const ServerPlayer *player, const QString &pattern) const
+    bool isEnabledAtResponse(const Player *player, const QString &pattern) const
     {
         return !player->hasFlag("CurrentPlayer")
 		&& pattern.split("+").contains("nullification")

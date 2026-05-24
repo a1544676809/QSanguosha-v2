@@ -31,9 +31,8 @@ int main(int argc, char *argv[])
         return 0; // 正常情况下不会执行到这里
     }
 
-    // 4K/高分辨率屏幕适配
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-    QGuiApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    // Qt6 默认开启高 DPI 缩放与高 DPI pixmap,AA_EnableHighDpiScaling /
+    // AA_UseHighDpiPixmaps 已废弃,无需再 setAttribute。
 
     if (argc > 1 && strcmp(argv[1], "-server") == 0)
         new QCoreApplication(argc, argv);
@@ -56,7 +55,7 @@ int main(int argc, char *argv[])
         int seed = (argc > 4) ? QString(argv[4]).toInt() : 0;
         if (seed != 0) {
             BenchmarkSeed = seed;
-            qSetGlobalQHashSeed(0);
+            QHashSeed::setDeterministicGlobalSeed();
             // 让嵌入式 Lua 固定字符串哈希种子(makeseed 读此环境变量),
             // 否则 pairs() 遍历顺序逐进程变化,AI 决策无法复现。须在 Engine
             // 构造前置好(引擎构造期即建 Lua 状态)。
@@ -82,8 +81,9 @@ int main(int argc, char *argv[])
                 else
                     Config.EnabledPackages << name;
             }
-            printf("[selftest] -allpackages: %d 包启用, %d 包仍禁(Scenario/SpecialPlay)\n",
-                Config.EnabledPackages.count(), Config.BanPackages.count());
+            printf("[selftest] -allpackages: %lld 包启用, %lld 包仍禁(Scenario/SpecialPlay)\n",
+                (long long)Config.EnabledPackages.count(),
+                (long long)Config.BanPackages.count());
         }
         return runSelfTest(games, mode);
     } else if (argc > 1 && strcmp(argv[1], "-dialogcheck") == 0) {
@@ -115,8 +115,10 @@ int main(int argc, char *argv[])
     qsrand(qsanRandomSeed());
 
     QTranslator qt_translator, translator;
-    qt_translator.load("qt_zh_CN.qm");
-    translator.load("sanguosha.qm");
+    // 翻译文件缺失不致命:Qt 内置文案与 hard-coded 中文都能正常显示,只是
+    // 缺少本地化覆盖。这里显式 (void) 让 nodiscard 警告闭嘴,语义不变。
+    (void)qt_translator.load("qt_zh_CN.qm");
+    (void)translator.load("sanguosha.qm");
 
     qApp->installTranslator(&qt_translator);
     qApp->installTranslator(&translator);

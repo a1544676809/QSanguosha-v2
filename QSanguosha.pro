@@ -211,6 +211,11 @@ win32-g++{
 		QMAKE_LFLAGS_RELEASE -= -Wl,-s
 	}
 
+	# Qt6.11 的 QtCore5Compat/qlinkedlist.h 在 -O2 下触发 -Wfree-nonheap-object
+	# (它对内部 shared_null 静态实例做 delete 时被 GCC 14+ 误判),改不了上游,
+	# 关掉这条警告。其他警告不受影响。
+	QMAKE_CXXFLAGS_WARN_ON += -Wno-free-nonheap-object
+
 	# crash handler:模块本身始终编入(Debug 走空实现),
 	# 仅 Release 启用真实逻辑并链接 dbghelp
 	SOURCES += src/util/crashhandler.cpp

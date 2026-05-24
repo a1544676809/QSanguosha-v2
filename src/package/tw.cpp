@@ -103,7 +103,7 @@ public:
                 if (!TriggerSkill::triggerable(zumao) || use.from == zumao || !use.from->inMyAttackRange(zumao))
                     return false;
 
-                if (!use.from->tag.value("tijin").canConvert(QVariant::Map))
+                if (!use.from->tag.value("tijin").canConvert<QVariantMap>())
                     use.from->tag["tijin"] = QVariantMap();
 
                 QVariantMap tijin_map = use.from->tag.value("tijin").toMap();
@@ -166,7 +166,7 @@ public:
                 if (!TriggerSkill::triggerable(caoang) || use.to.first() == caoang)
                     return false;
 
-                if (!caoang->tag.value("xiaolian").canConvert(QVariant::Map))
+                if (!caoang->tag.value("xiaolian").canConvert<QVariantMap>())
                     caoang->tag["xiaolian"] = QVariantMap();
 
                 QVariantMap xiaolian_map = caoang->tag.value("xiaolian").toMap();
@@ -191,7 +191,7 @@ public:
         } else {
             DamageStruct damage = data.value<DamageStruct>();
             if (damage.card != nullptr) {
-                if (!player->tag.value("xiaolian").canConvert(QVariant::Map))
+                if (!player->tag.value("xiaolian").canConvert<QVariantMap>())
                     return false;
 
                 QVariantMap xiaolian_map = player->tag.value("xiaolian").toMap();

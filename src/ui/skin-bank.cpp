@@ -96,8 +96,15 @@ QSanSkinFactory *QSanSkinFactory::_sm_singleton = nullptr;
 QHash<QString, int *> IQSanComponentSkin::QSanSimpleTextFont::_m_fontBank;
 
 IQSanComponentSkin::QSanSimpleTextFont::QSanSimpleTextFont()
+	: m_fontFace(nullptr)
+	, m_fontSize(0, 0)
+	, m_spacing(0)
+	, m_weight(0)
+	, m_color(0, 0, 0, 0)
+	, m_vertical(false)
 {
-	memset(this, 0, sizeof(*this));
+	// 与旧 memset(this, 0) 等价但合法:QSize/QColor 是非平凡类型,memset
+	// 会强制清零它们的内部状态(GCC -Wclass-memaccess 警告 UB)。
 }
 
 bool IQSanComponentSkin::QSanSimpleTextFont::tryParse(const QVariant &args)
