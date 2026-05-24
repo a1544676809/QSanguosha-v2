@@ -378,6 +378,8 @@ void Dashboard::_addHandCard(CardItem *card_item, bool prepend, const QString &f
 	//card_item->setEnabled(ClientInstance->getStatus()==Client::Playing&&card_item->getCard()->isAvailable(m_player));
 	card_item->setEnabled(false);
 
+    // 卡可能从 TablePile(1.25 倍)被回收到手牌,scale 需复位,否则手牌也变大。
+    card_item->setVisualScale(1.0);
     card_item->setHomeOpacity(1.0);
     card_item->setRotation(0.0);
     card_item->setFlag(ItemIsFocusable);

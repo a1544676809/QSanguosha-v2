@@ -44,6 +44,20 @@ QRectF CardItem::boundingRect() const
     return G_COMMON_LAYOUT.m_cardFrameArea;
 }
 
+void CardItem::setVisualScale(qreal scale)
+{
+    if (qFuzzyCompare(scale, m_visualScale)) return;
+    m_visualScale = scale;
+    // 重建 transform:_initialize 里设的是 translate(-w/2,-h/2) 把原点挪到牌中心;
+    // 现在再叠 scale。注意 scale 必须先 set,translate 后施加(QTransform 矩阵右乘),
+    // 不然 translate 距离会被 scale 一起放大,定位整体偏移。
+    prepareGeometryChange();
+    QTransform t;
+    t.scale(scale, scale);
+    t.translate(-_m_width / 2.0, -_m_height / 2.0);
+    setTransform(t);
+}
+
 void CardItem::setCard(const Card *card)
 {
     if (!card) return;

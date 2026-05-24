@@ -89,7 +89,11 @@ void GenericCardContainer::_disperseCards(QList<CardItem *> &cards, QRectF fillR
     if (numCards<1) return;
     if (!keepOrder&&numCards>1)
 		std::sort(cards.begin(), cards.end(), _horizontalPosLessThan);
-    double w = G_COMMON_LAYOUT.m_cardNormalWidth, step = qMin(w, (fillRegion.width() - w) / (numCards - 1));
+    // 步长按 cardNormalWidth × visualScale —— 默认 scale=1 与原行为一致;
+    // TablePile 等放大的容器 visualScale=1.25,卡间距跟着自动放大,不重叠。
+    const qreal vs = cards.first()->visualScale();
+    double w = G_COMMON_LAYOUT.m_cardNormalWidth * vs;
+    double step = qMin(w, (fillRegion.width() - w) / (numCards - 1));
     align &= Qt::AlignHorizontal_Mask;
     for (int i = 0; i < numCards; i++) {
         if (align == Qt::AlignHCenter)
