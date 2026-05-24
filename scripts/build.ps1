@@ -292,7 +292,7 @@ function Build-CrashReporter {
         Remove-Item .qmake.stash -ErrorAction SilentlyContinue
         & qmake crashreporter.pro -spec win32-g++
         if ($LASTEXITCODE -ne 0) { throw "crashreporter qmake 失败" }
-        & mingw32-make -f Makefile.Release
+        & mingw32-make -s -f Makefile.Release
         if ($LASTEXITCODE -ne 0) { throw "crashreporter make 失败" }
     } finally {
         Pop-Location
@@ -532,7 +532,8 @@ try {
         if (Test-Path $pch) { Remove-Item -Recurse -Force $pch; Write-Host "已清 PCH" -ForegroundColor Yellow }
     }
     Write-Host "-- make -j$env:NUMBER_OF_PROCESSORS -f $makefile --" -ForegroundColor Yellow
-    & mingw32-make "-j$env:NUMBER_OF_PROCESSORS" -f $makefile
+    # -s 静默模式:只在出 warning/error 时回显,正常编译命令(几百行 g++ -c ...)不再刷屏。
+    & mingw32-make -s "-j$env:NUMBER_OF_PROCESSORS" -f $makefile
     if ($LASTEXITCODE -ne 0) { throw "make 失败(退出码 $LASTEXITCODE)" }
 } finally {
     Pop-Location
