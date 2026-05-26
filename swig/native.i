@@ -55,7 +55,7 @@ static int GetConfig(lua_State *lua)
 	int type = lua_type(lua, 2);
 	switch (type) {
 	case LUA_TNUMBER: {
-		int n = luaL_checkint(lua, 2);
+		int n = (int)luaL_checkinteger(lua, 2);
 		lua_pushinteger(lua, Config.value(key, n).toInt());
 		break;
 	}
@@ -84,7 +84,7 @@ static int SetConfig(lua_State *lua)
 
 	switch (type) {
 	case LUA_TNUMBER: {
-		int n = luaL_checkint(lua, 2);
+		int n = (int)luaL_checkinteger(lua, 2);
 		Config.setValue(key, n);
 
 		break;
@@ -124,7 +124,8 @@ static int GetProperty(lua_State *lua)
 	const char *property_name = luaL_checkstring(lua, 2);
 	QVariant value = obj->property(property_name);
 
-	switch (value.type()) {
+	// userType() 在 Qt5/Qt6 都返回 QMetaType id;Qt6 里 type() 被弃用,统一改 userType()。
+	switch (value.userType()) {
 	case QMetaType::Int: {
 		lua_pushinteger(lua, value.toInt());
 		break;

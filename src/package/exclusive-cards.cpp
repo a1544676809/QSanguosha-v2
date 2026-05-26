@@ -1487,6 +1487,6 @@ ExclusiveCardsPackage::ExclusiveCardsPackage()
 
     skills << new ExclusiveEquipSkill;
 
-    related_skills.insertMulti("_liecuidao", "#_liecuidao-target");
+    related_skills.insert("_liecuidao", "#_liecuidao-target");
 }
 ADD_PACKAGE(ExclusiveCards)

@@ -58,6 +58,10 @@ protected:
 private:
     FitView *view;
     QGraphicsScene *scene;
+    // 背景图作为最底层的 QGraphicsPixmapItem 注入场景。
+    // Qt6 下 QGraphicsScene::setBackgroundBrush + 带 transform 的 QBrush 不再可靠
+    // (设了 translate 也只覆盖部分视口),改走 item 路径。
+    class QGraphicsPixmapItem *bg_item;
     Ui::MainWindow *ui;
     ConnectionDialog *connection_dialog;
     ConfigDialog *config_dialog;

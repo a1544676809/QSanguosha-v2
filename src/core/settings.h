@@ -100,6 +100,9 @@ public:
     // 是否在主视图右上角显示 FPS 浮窗(配置-游戏开关,默认关)。
     bool EnableFPSDisplay;
 
+    // 主题:0=跟随系统,1=亮色,2=暗色。值即 Qt::ColorScheme 枚举值。
+    int ColorScheme;
+
     // 服务端日志保留份数(logs/server-*.log),超出则删最老的几份。
     // 0 或负值表示不轮转、无限保留。
     int LogFilesToKeep;
@@ -118,6 +121,13 @@ private:
 };
 
 extern Settings Config;
+
+// 切换/初始化应用主题:
+//   1) 调 styleHints->setColorScheme(scheme)
+//   2) 重设 Fusion style 触发全局 unpolish/polish,所有 widget 用新方案重画
+//   3) 暗色下把文字色从纯白柔化到中灰,避免高对比刺眼;其它方案不动 palette
+// scheme: 0=跟随系统,1=亮色,2=暗色 (同 Qt::ColorScheme 枚举值)
+void applyColorScheme(int scheme);
 
 // 把当前 Config 状态格式化成 UTF-8 配置摘要,供 CrashHandler::setGameConfig
 // 暂存。包含游戏模式、双将/暗将/国战/同将开关、AI 延迟、操作不限时、

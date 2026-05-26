@@ -49,6 +49,13 @@ public:
     void showAvatar(const QString &general_name);
     void hideAvatar();
     void setAutoBack(bool auto_back);
+
+    // 视觉缩放:让某些场景(如 TablePile 中央展示区/弃牌堆)的卡牌比手牌更大。
+    // 走 QGraphicsItem::setTransform 的 scale,paint 时 worldTransform 自动含进
+    // 这一倍率,cache 物理像素跟着增大,放大后不糊。布局算步长走 sceneBoundingRect
+    // 的话也会自动跟随。
+    void setVisualScale(qreal scale);
+    inline qreal visualScale() const { return m_visualScale; }
     void changeGeneral(const QString &general_name);
     void setFootnote(const QString &desc);
     void setYingbiannote(const QString &desc);
@@ -128,6 +135,7 @@ private:
     QPointF _m_lastMousePressScenePos;
     bool auto_back, frozen;
     bool m_isShiny;
+    qreal m_visualScale = 1.0;
 
 signals:
     void toggle_discards();

@@ -561,7 +561,7 @@ void Room::gameOver(const QString&winner)
 		removeTag("NextGameMode");
 	}
 	data = getTag("NextGameSecondGeneral");
-	if (data.canConvert(QVariant::Bool)){
+	if (data.canConvert<bool>()){
 		Config.Enable2ndGeneral = data.toBool();
 		Config.setValue("Enable2ndGeneral", data);
 		removeTag("NextGameSecondGeneral");
@@ -1069,7 +1069,7 @@ bool Room::askForSkillInvoke(ServerPlayer*player, const QString&skill_name, cons
 	} else {
 		JsonArray skillCommand;
 		skillCommand << skillName;
-		if (data.type() == QVariant::String)
+		if (data.typeId() == QMetaType::QString)
 			skillCommand << data.toString();
 		else {
 			if (tp) skillCommand << "playerdata:"+tp->objectName();
@@ -1077,7 +1077,7 @@ bool Room::askForSkillInvoke(ServerPlayer*player, const QString&skill_name, cons
 		}
 		if (doRequest(player, S_COMMAND_INVOKE_SKILL, skillCommand, true)){
 			skill_data = player->getClientReply();
-			if (skill_data.canConvert(QVariant::Bool))
+			if (skill_data.canConvert<bool>())
 				invoked = skill_data.toBool();
 		}else{
 			ai = player->getAI();
@@ -1119,7 +1119,7 @@ QString Room::askForChoice(ServerPlayer*player, const QString&skill_name, const 
 			answer = "cancel";
 			if (doRequest(player, S_COMMAND_MULTIPLE_CHOICE, JsonArray() << skill_name << choices << except_choices << tip, true)){
 				QVariant clientReply = player->getClientReply();
-				if (clientReply.canConvert(QVariant::String))
+				if (clientReply.canConvert<QString>())
 					answer = clientReply.toString();
 			}else{
 				ai = player->getAI();
@@ -2600,7 +2600,7 @@ void Room::processRequestCheat(ServerPlayer*player, const QVariant&arg)
 {
 	player->m_cheatArgs = QVariant();
 	if (!Config.EnableCheat) return;
-	if (!arg.canConvert<JsonArray>() || !arg.value<JsonArray>().value(0).canConvert(QVariant::Int))
+	if (!arg.canConvert<JsonArray>() || !arg.value<JsonArray>().value(0).canConvert<int>())
 		return;
 	//@todo: synchronize this
 	player->m_cheatArgs = arg;
@@ -2635,7 +2635,7 @@ bool Room::makeSurrender(ServerPlayer*initiator)
 	// collect polls
 	foreach(ServerPlayer*player, playersAlive){
 		bool result = false;
-		if (!player->m_isClientResponseReady || !player->getClientReply().canConvert(QVariant::Bool))
+		if (!player->m_isClientResponseReady || !player->getClientReply().canConvert<bool>())
 			result = !player->isOnline();
 		else
 			result = player->getClientReply().toBool();
@@ -6992,6 +6992,9 @@ QList<int> Room::getAvailableCardList(ServerPlayer*player, const QString&flags, 
 QList<ServerPlayer*> Room::getCardTargets(ServerPlayer*from, const Card*card, QList<ServerPlayer*> except_players)
 {
 	QList<ServerPlayer*> targets;
+	// 全拓展包压测下踩到:十周年某 AI 把已释放/未初始化的 Card* 喂进来,后续
+	// targetFilter 解引用野指针。card 为空直接返回空目标列表。
+	if (!card) return targets;
 	//if (!card->isAvailable(from)) return targets;  //【杀】、【酒】就不能获取目标了
 	//这个函数获得的是所有可以成为目标的角色，所以【无中生有】、【桃】、【酒】、装备牌等不会只return自己
 	foreach(ServerPlayer*p, m_alivePlayers){

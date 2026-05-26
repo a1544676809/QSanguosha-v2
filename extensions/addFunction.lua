@@ -1265,7 +1265,7 @@ OnSkillTrigger = sgs.CreateTriggerSkill{
 		if event==sgs.CardsMoveOneTime then
 	    	local move = data:toMoveOneTime()
 			if player:getPhase()==sgs.Player_Discard and move.to_place==sgs.Player_DiscardPile and player:getTag("zhengsu3"):toBool()
-			and bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
+			and (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD then
 				local suits = player:getTag("zhengsu-3"):toIntList()
 				for _,id in sgs.qlist(move.card_ids)do
 					suits:append(sgs.Sanguosha:getEngineCard(id):getSuit())

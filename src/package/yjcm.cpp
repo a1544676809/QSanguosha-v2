@@ -2229,15 +2229,15 @@ YJCMPackage::YJCMPackage()
     caozhi->addSkill(new Luoying);
     caozhi->addSkill(new Jiushi);
     caozhi->addSkill(new JiushiFlip);
-    related_skills.insertMulti("jiushi", "#jiushi-flip");
+    related_skills.insert("jiushi", "#jiushi-flip");
 
     General *chengong = new General(this, "chengong", "qun", 3); // YJ 002
     chengong->addSkill(new Zhichi);
     chengong->addSkill(new ZhichiProtect);
     chengong->addSkill(new ZhichiClear);
     chengong->addSkill(new Mingce);
-    related_skills.insertMulti("zhichi", "#zhichi-protect");
-    related_skills.insertMulti("zhichi", "#zhichi-clear");
+    related_skills.insert("zhichi", "#zhichi-protect");
+    related_skills.insert("zhichi", "#zhichi-clear");
 
     General *fazheng = new General(this, "fazheng", "shu", 3); // YJ 003
     fazheng->addSkill(new Enyuan);
@@ -2247,7 +2247,7 @@ YJCMPackage::YJCMPackage()
     gaoshun->addSkill(new Xianzhen);
     gaoshun->addSkill(new Jinjiu);
     gaoshun->addSkill(new XianzhenTargetMod);
-    related_skills.insertMulti("xianzhen", "#xianzhen_target");
+    related_skills.insert("xianzhen", "#xianzhen_target");
 
     General *lingtong = new General(this, "lingtong", "wu"); // YJ 005
     lingtong->addSkill(new Xuanfeng);
@@ -2279,7 +2279,7 @@ YJCMPackage::YJCMPackage()
     zhonghui->addSkill(new QuanjiKeep);
     zhonghui->addSkill(new Zili);
     zhonghui->addRelateSkill("paiyi");
-    related_skills.insertMulti("quanji", "#quanji");
+    related_skills.insert("quanji", "#quanji");
 
     addMetaObject<MingceCard>();
     addMetaObject<GanluCard>();
@@ -2303,7 +2303,7 @@ NostalgiaYJCMPackage::NostalgiaYJCMPackage()
     General *nos_lingtong = new General(this, "nos_lingtong", "wu");
     nos_lingtong->addSkill(new NosXuanfeng);
     nos_lingtong->addSkill(new SlashNoDistanceLimitSkill("nosxuanfeng"));
-    related_skills.insertMulti("nosxuanfeng", "#nosxuanfeng-slash-ndl");
+    related_skills.insert("nosxuanfeng", "#nosxuanfeng-slash-ndl");
 
     General *nos_xushu = new General(this, "nos_xushu", "shu", 3);
     nos_xushu->addSkill(new NosWuyan);

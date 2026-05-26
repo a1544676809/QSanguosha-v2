@@ -4105,6 +4105,9 @@ sgs.ai_skill_discard.keolsaogu = function(self,x,n)
 end
 
 sgs.ai_fill_skill.olxiaofan = function(self)
+	-- 本回合最多 3 次嚣翻,防 SmartAI:activate 反复调用 fillSkillCards
+	-- 时,这里的「看底牌找可用就触发」分支死循环把整回合卡死(seed=80 撞)。
+	if self.player:usedTimes("#olxiaofan0Card") >= 3 then return end
 	local n = 1
 	for _,m in sgs.list(self.player:getMarkNames())do
 		if m:startsWith("&olxiaofan+:+") and self.player:getMark(m)>0 then

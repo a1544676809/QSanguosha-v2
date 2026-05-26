@@ -9,6 +9,41 @@
 
 Settings Config;
 
+void applyColorScheme(int scheme)
+{
+    int s = qBound(0, scheme, 2);
+    QGuiApplication::styleHints()->setColorScheme(static_cast<Qt::ColorScheme>(s));
+    // 每次都新建 Fusion 实例,确保 standardPalette() 用的是当前 colorScheme 下的色:
+    // 直接用旧 style 调 standardPalette 在切色阶时会拿到上一轮缓存。
+    QStyle *fusion = QStyleFactory::create("Fusion");
+    qApp->setStyle(fusion);
+    QPalette pal = fusion->standardPalette();
+    if (s == 2) {
+        const QColor softText(0xcf, 0xcf, 0xcf);
+        const QColor softDisabled(0x80, 0x80, 0x80);
+        pal.setColor(QPalette::WindowText, softText);
+        pal.setColor(QPalette::Text, softText);
+        pal.setColor(QPalette::ButtonText, softText);
+        pal.setColor(QPalette::ToolTipText, softText);
+        pal.setColor(QPalette::Disabled, QPalette::WindowText, softDisabled);
+        pal.setColor(QPalette::Disabled, QPalette::Text, softDisabled);
+        pal.setColor(QPalette::Disabled, QPalette::ButtonText, softDisabled);
+        // Qt6 在 Windows 上把系统强调色(常为蓝)写进 Accent;Fusion 的 indicator 在
+        // Dark 下会拿 Accent 作为 unchecked 背景 —— 看起来跟选中一样。压回暗灰即可。
+        pal.setColor(QPalette::Accent, QColor(0x35, 0x35, 0x35));
+    }
+    // 不论哪条分支都 setPalette,否则暗→亮切回时旧覆盖留着、palette 不更新。
+    qApp->setPalette(pal);
+    // sanguosha.qss 里 palette(base)/palette(window) 等是 setStyleSheet 那刻一次性解析的,
+    // 之后改 palette 不会让 stylesheet 重算 —— 不重设一次的话 tab 内容/分组框/按钮等
+    // 走 stylesheet 上色的子 widget 看起来"主题没变",得重启才生效。
+    QString ss = qApp->styleSheet();
+    if (!ss.isEmpty()) {
+        qApp->setStyleSheet(QString());
+        qApp->setStyleSheet(ss);
+    }
+}
+
 int BenchmarkSeed = 0;
 
 uint qsanRandomSeed()
@@ -236,6 +271,7 @@ void Settings::init()
 
     LogFilesToKeep = value("LogFilesToKeep", 10).toInt();
     EnableFPSDisplay = value("EnableFPSDisplay", false).toBool();
+    ColorScheme = value("ColorScheme", 0).toInt();
 
 
     //hulao_ban = GetConfigFromLuaState(lua, "hulao_ban").toStringList();

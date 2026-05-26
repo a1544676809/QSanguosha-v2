@@ -1553,7 +1553,7 @@ tychonglong = sgs.CreateTriggerSkill{
 			end
 		elseif event==sgs.CardsMoveOneTime then
 			local move = data:toMoveOneTime()
-			if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
+			if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
 			and move.from and move.from:objectName()==player:objectName() then
 				player:addMark("tychonglongDis-Clear",move.card_ids:length())
 			end
@@ -2165,7 +2165,7 @@ tysiji = sgs.CreateTriggerSkill{
 			or move.from_places:contains(sgs.Player_PlaceHand) then
 				if move.from:objectName()~=player:objectName()
 				or move.reason.m_reason==sgs.CardMoveReason_S_REASON_RESPONSE
-				or bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE then return end
+				or (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE then return end
 				player:addMark("tysiji-Clear")
 			end
 		else

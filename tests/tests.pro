@@ -7,6 +7,8 @@ TEMPLATE = app
 
 # 控制台测试程序:引入 QtTest(testlib),不链 QtWidgets / qml / quick。
 QT = core gui network sql testlib
+# Qt6:引擎层用到的 QRegExp / QTextCodec 等迁到 core5compat 兼容模块
+greaterThan(QT_MAJOR_VERSION, 5): QT += core5compat
 CONFIG += console c++11
 CONFIG -= app_bundle
 CONFIG += lua          # 引擎层需要内嵌 Lua(AI 桥接)
@@ -25,11 +27,7 @@ DEFINES += USING_PCH
 
 win32: LIBS += -lwinhttp
 win32-g++{
-	contains(QT_ARCH, x86_64) {
-		LIBS += -L"$$PWD/../lib/win/MinGW64"
-	} else {
-		LIBS += -L"$$PWD/../lib/win/MinGW"
-	}
+	LIBS += -L"$$PWD/../lib/win/MinGW64"
 	# crash handler:引擎层 recorder.cpp 引用其符号,必须编入。
 	# crashhandler.cpp 编译期需要 build id(git short hash);
 	# 与 QSanguosha.pro / trainer.pro 的 QSG_BUILD_ID 注入保持一致。
@@ -47,6 +45,8 @@ win32-g++{
 SOURCES += $$PWD/test_skill_dialog_descriptor.cpp
 # 武将版本线去重纯逻辑测试(general-version.cpp 已由 engine.pri 编入)。
 SOURCES += $$PWD/tst_general_version.cpp
+# 丈八蛇矛混色 → 杀颜色应为 Colorless(仁王盾不挡)的回归测试。
+SOURCES += $$PWD/tst_spear_mixed_suit.cpp
 
 DESTDIR     = $$PWD/build
 OBJECTS_DIR = $$PWD/build/obj

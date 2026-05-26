@@ -44,9 +44,27 @@ static bool runOneGame(const QString &mode, int timeoutMs)
     elapsed.start();
     QTimer heartbeat;
     QObject::connect(&heartbeat, &QTimer::timeout, &loop, [&]() {
-        fprintf(stdout, "[selftest] heartbeat: %ds\n", int(elapsed.elapsed() / 1000));
+        // 跨线程读 RoomThread 的状态:严格意义上数据竞争,但仅 read-only
+        // 取 tag/计数,做诊断够用,不影响对局。
+        int rounds = room->getTag("TurnLengthCount").toInt();
+        int alive = room->getAlivePlayers().count();
+        ServerPlayer *cur = room->getCurrent();
+        QString curInfo;
+        if (cur) {
+            curInfo = QString("cur=%1(%2/%3hp)").arg(cur->objectName(),
+                cur->getGeneralName()).arg(cur->getHp());
+        }
+        QString players;
+        foreach (ServerPlayer *p, room->getAllPlayers()) {
+            players += QString(" %1=%2/%3hp/h%4")
+                .arg(p->objectName(), p->getGeneralName())
+                .arg(p->getHp()).arg(p->getHandcardNum());
+        }
+        fprintf(stdout, "[selftest] heartbeat: %ds  round=%d  alive=%d  %s\n  players:%s\n",
+            int(elapsed.elapsed() / 1000), rounds, alive, qPrintable(curInfo),
+            qPrintable(players));
     });
-    heartbeat.start(30000);
+    heartbeat.start(5000);
 
     QTimer timeout;
     timeout.setSingleShot(true);

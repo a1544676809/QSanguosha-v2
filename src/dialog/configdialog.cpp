@@ -16,6 +16,13 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     if (!bg_path.startsWith(":"))
         ui->bgPathLineEdit->setText(bg_path);
 
+    // 主题:0/1/2 直对 Qt::ColorScheme {Unknown(跟随系统), Light, Dark}
+    switch (qBound(0, Config.ColorScheme, 2)) {
+    case 1: ui->themeLightRadio->setChecked(true); break;
+    case 2: ui->themeDarkRadio->setChecked(true); break;
+    default: ui->themeSystemRadio->setChecked(true); break;
+    }
+
     ui->bgMusicPathLineEdit->setText(Config.value("BackgroundMusic", "audio/system/background.ogg").toString());
 
     ui->enableEffectCheckBox->setChecked(Config.EnableEffects);
@@ -161,6 +168,14 @@ void ConfigDialog::saveConfig()
     Config.setValue("NoIndicator", ui->noIndicatorCheckBox->isChecked());
     Config.setValue("NoEquipAnim", ui->noEquipAnimCheckBox->isChecked());
     Config.setValue("UIScale", ui->uiScaleSlider->value() / 20.0);
+
+    int newScheme = ui->themeLightRadio->isChecked() ? 1
+                  : ui->themeDarkRadio->isChecked()  ? 2 : 0;
+    if (newScheme != Config.ColorScheme) {
+        Config.ColorScheme = newScheme;
+        Config.setValue("ColorScheme", newScheme);
+        applyColorScheme(newScheme);
+    }
 
     Config.NeverNullifyMyTrick = ui->neverNullifyMyTrickCheckBox->isChecked();
     Config.setValue("NeverNullifyMyTrick", Config.NeverNullifyMyTrick);

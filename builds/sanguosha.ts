@@ -858,11 +858,6 @@
         <translation>你可以选择至多 %1 名角色</translation>
     </message>
     <message>
-        <location filename="../src/client/client.cpp" line="1831"/>
-        <source>Please choose a player</source>
-        <translation>你可以选择一名角色</translation>
-    </message>
-    <message>
         <location filename="../src/client/client.cpp" line="1855"/>
         <source>&lt;font color=&apos;%1&apos;&gt;[%2] said: %3 &lt;/font&gt;</source>
         <translation>&lt;font color=&apos;%1&apos;&gt;%2：%3&lt;/font&gt;</translation>

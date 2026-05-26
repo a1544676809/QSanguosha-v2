@@ -1078,7 +1078,7 @@ Special1v1Package::Special1v1Package()
     kof_nos_huangyueying->addSkill("nosjizhi");
     kof_nos_huangyueying->addSkill(new Cangji);
     kof_nos_huangyueying->addSkill(new CangjiInstall);
-    related_skills.insertMulti("cangji", "#cangji-install");
+    related_skills.insert("cangji", "#cangji-install");
 
     General *kof_huangzhong = new General(this, "kof_huangzhong", "shu");
     kof_huangzhong->addSkill(new KOFLiegong);
@@ -1101,7 +1101,7 @@ Special1v1Package::Special1v1Package()
     kof_nos_lvmeng->addSkill(new Shenju);
     kof_nos_lvmeng->addSkill(new Botu);
     kof_nos_lvmeng->addSkill(new BotuCount);
-    related_skills.insertMulti("botu", "#botu-count");
+    related_skills.insert("botu", "#botu-count");
 
     General *kof_nos_daqiao = new General(this, "kof_nos_daqiao", "wu", 3, false);
     kof_nos_daqiao->addSkill("nosguose");
@@ -1141,7 +1141,7 @@ Special1v1ExtPackage::Special1v1ExtPackage()
     hansui->addSkill("mashu");
     hansui->addSkill(new Niluan);
     hansui->addSkill(new NiluanRecord);
-    related_skills.insertMulti("niluan", "#niluan-record");
+    related_skills.insert("niluan", "#niluan-record");
 
     addMetaObject<MouzhuCard>();
 }

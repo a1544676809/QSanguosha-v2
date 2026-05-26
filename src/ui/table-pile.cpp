@@ -5,6 +5,10 @@
 #include "carditem.h"
 #include "settings.h"
 
+// 桌面卡(出牌大卡 / 弃牌堆 / 判定结果展示)按手牌 1.15 倍渲染,信息密度高时
+// 看清楚出了哪几张关键牌。dashboard 手牌仍按 layout 原尺寸,不打乱手感。
+static constexpr qreal kTablePileVisualScale = 1.15;
+
 int TablePile::clearanceBucketsForAIDelay()
 {
     // 公式:目标可见时长 ≈ 3 × AIDelay,与改前默认(AIDelay=1000ms → 3s)一致。
@@ -20,6 +24,7 @@ int TablePile::clearanceBucketsForAIDelay()
 QList<CardItem *> TablePile::removeCardItems(const QList<int> &card_ids, Player::Place)
 {
 	QList<CardItem *> result = _createCards(card_ids);
+	foreach (CardItem *card, result) card->setVisualScale(kTablePileVisualScale);
 	_disperseCards(result, m_cardsDisplayRegion, Qt::AlignCenter, false, true);
 	foreach (CardItem *card, m_visibleCards) {
 		for (int i = 0; i < result.size(); i++) {
@@ -40,7 +45,8 @@ QRectF TablePile::boundingRect() const
 void TablePile::setSize(double width, double height)
 {
 	m_cardsDisplayRegion = QRect(0, 0, width, height);
-	m_numCardsVisible = width / G_COMMON_LAYOUT.m_cardNormalHeight + 1;
+	// 按放大后的卡牌高度估能容纳多少张,小一点就走 fade 而不是堆叠重叠。
+	m_numCardsVisible = width / (G_COMMON_LAYOUT.m_cardNormalHeight * kTablePileVisualScale) + 1;
 	resetTransform();
 	setTransform(QTransform::fromTranslate(-width / 2, -height / 2), true);
 }
@@ -118,8 +124,10 @@ void TablePile::showJudgeResult(int cardId, bool takeEffect)
 			break;
 		}
 	}
-	if (judgeCard == nullptr)
+	if (judgeCard == nullptr) {
 		judgeCard = _createCard(cardId);
+		judgeCard->setVisualScale(kTablePileVisualScale);
+	}
 	_fadeOutCardsLocked(m_visibleCards);
 	m_visibleCards.clear();
 	m_visibleCards.append(judgeCard);
@@ -140,10 +148,11 @@ bool TablePile::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
 		return false;
 	}*/
 
+	const qreal stepX = G_COMMON_LAYOUT.m_cardNormalWidth * kTablePileVisualScale;
 	QPointF rightMostPos = m_cardsDisplayRegion.center();
 	if (m_visibleCards.length() > 0) {
 		rightMostPos = m_visibleCards.last()->homePos();
-		rightMostPos += QPointF(G_COMMON_LAYOUT.m_cardNormalWidth, 0);
+		rightMostPos += QPointF(stepX, 0);
 	}
 
 	_m_mutex_pileCards.lock();
@@ -153,6 +162,7 @@ bool TablePile::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
 		_markClearance(m_visibleCards[i]);
 
 	foreach (CardItem *card_item, card_items) {
+		card_item->setVisualScale(kTablePileVisualScale);
 		card_item->setHomeOpacity(1.0);
 		card_item->showFootnote();
 		if (moveInfo.from_place == Player::DrawPile
@@ -160,7 +170,7 @@ bool TablePile::_addCardItems(QList<CardItem *> &card_items, const CardsMoveStru
 			|| moveInfo.from_place == Player::PlaceTable) {
 			card_item->setOpacity(0.0);
 			card_item->setPos(rightMostPos);
-			rightMostPos += QPointF(G_COMMON_LAYOUT.m_cardNormalWidth, 0);
+			rightMostPos += QPointF(stepX, 0);
 		}/*else if(moveInfo.from_place == Player::PlaceDelayedTrick// && moveInfo.from->getPhase()==Player::Judge
 			&& moveInfo.reason.m_reason == CardMoveReason::S_MASK_BASIC_REASON){
 			PixmapAnimation::GetPixmapAnimation(card_item, "question");

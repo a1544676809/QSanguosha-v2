@@ -1,14 +1,12 @@
-# 太阳神三国杀 一体化构建工具(Windows / MinGW)
+# 太阳神三国杀 一体化构建工具(Windows / MinGW / Qt6 x64)
 #
 # 构建 → 剥离调试符号 → 部署 → 启动,一条命令搞定。首次运行交互式生成
-# 本机配置 build-config.ini(已 gitignore,存 Qt 安装根 / 资源目录 / 部署目录)。
+# 本机配置 build-config.ini(已 gitignore,存 Qt6 路径 / 资源目录 / 部署目录)。
 #
 # 用法:
-#   .\scripts\build.ps1                   # 编 x64 Release(默认即剥符号),不部署
+#   .\scripts\build.ps1                   # 编 Release(默认即剥符号),不部署
 #   .\scripts\build.ps1 -Deploy           # 编 Release + 部署 + 崩溃报告器
 #   .\scripts\build.ps1 -Config Debug     # 编 Debug(不剥符号)
-#   .\scripts\build.ps1 -Arch x86 -Deploy # 编 32 位并部署
-#   .\scripts\build.ps1 -Arch Both        # 同时编 32 + 64 位
 #   .\scripts\build.ps1 -Deploy -Run      # 部署后启动游戏
 #   .\scripts\build.ps1 -Run              # 不部署,原地启动(exe 取自构建目录,资源取自部署目录)
 #   .\scripts\build.ps1 -Clean            # 清 PCH 后重编(改 .pro/define 后)
@@ -16,6 +14,9 @@
 #   .\scripts\build.ps1 -Gdb              # 用 gdb 启动
 #   .\scripts\build.ps1 -Reconfigure      # 重跑首次配置向导
 #   .\scripts\build.ps1 -DeployTag foo    # 覆盖 worktree 自动派生的部署标签
+#
+# 构建目录 build_qt6_x64\,部署目录 <DeployDir>[__tag]\。windeployqt6 铺 Qt6 运行时,
+# 模 改资源(image / audio / font / diy)从 ResourceDir 走目录 junction 共享。
 #
 # 默认 Release、默认不部署。Release 构建特意保留 -g1 调试信息供崩溃事后符号化,
 # 原始 exe 70MB+;故每次 Release 构建后**立即剥符号**:objcopy 把符号拆进
@@ -26,19 +27,18 @@
 # 配置文件 build-config.ini 始终落在主 worktree 根 —— 一份配置服务所有 worktree。
 #
 # 想自己改某个资源目录(如 image):删掉它的 junction、换上自己的真实目录即可 ——
-# 部署目录里已存在的资源目录,后续部署一律不覆盖、不重新链接(见 Initialize-DeployDir)。
+# 部署目录里已存在的资源目录,后续部署一律不覆盖、不重新链接。
 
 [CmdletBinding()]
 param(
     [ValidateSet('Release','Debug')]
     [string]$Config = 'Release',
-    [ValidateSet('x64','x86','Both')]
-    [string]$Arch = 'x64',
     [switch]$Deploy,
     [switch]$Clean,
     [switch]$Qmake,
     [switch]$Run,
     [switch]$Gdb,
+    [switch]$Tail,
     [switch]$NoStrip,
     [string]$DeployTag = '',
     [switch]$Reconfigure
@@ -70,7 +70,7 @@ $ConfigPath = Join-Path $MainRoot 'build-config.ini'
 
 function Read-BuildConfig {
     param([string]$Path)
-    $cfg = @{ QtRoot = ''; ResourceDir = ''; DeployDir = '' }
+    $cfg = @{ QtBin = ''; QtMingwBin = ''; ResourceDir = ''; DeployDir = '' }
     if (Test-Path -LiteralPath $Path) {
         foreach ($line in Get-Content -LiteralPath $Path) {
             $t = $line.Trim()
@@ -79,6 +79,9 @@ function Read-BuildConfig {
             if ($eq -lt 1) { continue }
             $k = $t.Substring(0, $eq).Trim()
             $v = $t.Substring($eq + 1).Trim()
+            # 兼容老字段名 Qt6Bin / Qt6MingwBin。
+            if ($k -eq 'Qt6Bin')      { $k = 'QtBin' }
+            if ($k -eq 'Qt6MingwBin') { $k = 'QtMingwBin' }
             if ($cfg.ContainsKey($k)) { $cfg[$k] = $v }
         }
     }
@@ -92,7 +95,8 @@ function Write-BuildConfig {
         '# 本文件已被 .gitignore 忽略;写死本机路径,不入库。',
         '# 改路径可直接编辑此文件,或跑 build.ps1 -Reconfigure 重走向导。',
         '',
-        "QtRoot=$($Cfg.QtRoot)",
+        "QtBin=$($Cfg.QtBin)",
+        "QtMingwBin=$($Cfg.QtMingwBin)",
         "ResourceDir=$($Cfg.ResourceDir)",
         "DeployDir=$($Cfg.DeployDir)"
     )
@@ -108,47 +112,35 @@ function Invoke-ConfigWizard {
     Write-Host "将生成 $ConfigPath(已 gitignore,不入库)。回车可接受方括号内默认值。" -ForegroundColor DarkGray
     Write-Host ""
 
-    # ---- Qt 安装根 ----
-    $defQt = if ($Cfg.QtRoot) { $Cfg.QtRoot } elseif ($env:QT_ROOT) { $env:QT_ROOT } else { '' }
-    while ($true) {
-        $p = "Qt 安装根目录(其下应有 5.14.2\mingw73_64\bin\qmake.exe)"
-        if ($defQt) { $p += " [$defQt]" }
-        $v = (Read-Host $p).Trim('"', ' ')
-        if (-not $v -and $defQt) { $v = $defQt }
-        if (-not $v) { Write-Host "  不能为空。" -ForegroundColor Yellow; continue }
-        if (-not (Test-Path -LiteralPath $v)) { Write-Host "  目录不存在:$v" -ForegroundColor Yellow; continue }
-        $q64 = Join-Path $v '5.14.2\mingw73_64\bin\qmake.exe'
-        $q32 = Join-Path $v '5.14.2\mingw73_32\bin\qmake.exe'
-        if (-not (Test-Path $q64) -and -not (Test-Path $q32)) {
-            Write-Host "  没找到 qmake(5.14.2\mingw73_{64,32}\bin\qmake.exe)。" -ForegroundColor Yellow
-            continue
+    function Read-PathPrompt {
+        param([string]$Prompt, [string]$Default, [string]$Probe = '')
+        while ($true) {
+            $p = $Prompt
+            if ($Default) { $p += " [$Default]" }
+            $v = (Read-Host $p).Trim('"', ' ')
+            if (-not $v -and $Default) { $v = $Default }
+            if (-not $v) { Write-Host "  不能为空。" -ForegroundColor Yellow; continue }
+            if (-not (Test-Path -LiteralPath $v)) { Write-Host "  目录不存在:$v" -ForegroundColor Yellow; continue }
+            if ($Probe -and -not (Test-Path -LiteralPath (Join-Path $v $Probe))) {
+                Write-Host "  目录里没找到 ${Probe}:$v" -ForegroundColor Yellow; continue
+            }
+            return (Resolve-Path -LiteralPath $v).Path
         }
-        $Cfg.QtRoot = $v; break
     }
 
-    # ---- 资源目录 ----
+    Write-Host "需要 Qt6 bin 目录(含 qmake.exe / windeployqt6.exe)与配套 MinGW bin 目录。" -ForegroundColor DarkGray
+    $Cfg.QtBin      = Read-PathPrompt 'Qt6 bin 目录(如 F:\Qt\6.11.1\mingw_64\bin)' $Cfg.QtBin 'qmake.exe'
+    $Cfg.QtMingwBin = Read-PathPrompt 'Qt6 配套 MinGW bin 目录(如 F:\Qt\Tools\mingw1310_64\bin)' $Cfg.QtMingwBin 'g++.exe'
+
     Write-Host ""
-    Write-Host "资源目录:存放运行时游戏资源与运行时 DLL(lua/skins/image/audio/平台插件/Qt 与 FMOD DLL 等)。" -ForegroundColor DarkGray
+    Write-Host "资源目录:存放运行时游戏资源(lua/skins/image/audio 等)与第三方 DLL(FMOD/freetype 等)。" -ForegroundColor DarkGray
     Write-Host "部署时它会被 junction(目录)/ 复制(文件)进部署目录,exe 由本脚本另行写入。" -ForegroundColor DarkGray
-    $defRes = $Cfg.ResourceDir
-    while ($true) {
-        $p = "资源目录"
-        if ($defRes) { $p += " [$defRes]" }
-        $v = (Read-Host $p).Trim('"', ' ')
-        if (-not $v -and $defRes) { $v = $defRes }
-        if (-not $v) { Write-Host "  不能为空。" -ForegroundColor Yellow; continue }
-        if (-not (Test-Path -LiteralPath $v)) {
-            Write-Host "  目录不存在:$v(资源目录需事先备好资源,不会自动创建)。" -ForegroundColor Yellow
-            continue
-        }
-        $Cfg.ResourceDir = (Resolve-Path -LiteralPath $v).Path; break
-    }
+    $Cfg.ResourceDir = Read-PathPrompt '资源目录' $Cfg.ResourceDir
 
-    # ---- 部署目录 ----
     Write-Host ""
     Write-Host "部署目录:游戏的运行目录(exe + 指向资源的链接 + 运行时可写文件)。不存在会帮你创建。" -ForegroundColor DarkGray
-    $defDep = $Cfg.DeployDir
     while ($true) {
+        $defDep = $Cfg.DeployDir
         $p = "部署目录"
         if ($defDep) { $p += " [$defDep]" }
         $v = (Read-Host $p).Trim('"', ' ')
@@ -171,13 +163,15 @@ function Invoke-ConfigWizard {
 
 # 读配置;缺失 / -Reconfigure / 缺关键键时走向导。
 $cfg = Read-BuildConfig -Path $ConfigPath
-$needWizard = $Reconfigure -or (-not (Test-Path -LiteralPath $ConfigPath)) -or (-not $cfg.QtRoot)
+$needWizard = $Reconfigure -or (-not (Test-Path -LiteralPath $ConfigPath)) -or
+              (-not $cfg.QtBin) -or (-not $cfg.QtMingwBin)
 if ($Deploy -and (-not $cfg.ResourceDir -or -not $cfg.DeployDir)) { $needWizard = $true }
 if ($needWizard) { $cfg = Invoke-ConfigWizard -Cfg $cfg }
 
-$QtRoot = $cfg.QtRoot
-if (-not (Test-Path -LiteralPath $QtRoot)) {
-    throw "Qt 安装根不存在:$QtRoot(编辑 $ConfigPath 或跑 build.ps1 -Reconfigure)"
+foreach ($d in @($cfg.QtBin, $cfg.QtMingwBin)) {
+    if (-not (Test-Path -LiteralPath $d)) {
+        throw "Qt 路径不存在:$d(编辑 $ConfigPath 或跑 build.ps1 -Reconfigure)"
+    }
 }
 
 # ============================ 部署目录派生 ============================
@@ -195,12 +189,9 @@ if ($DeployTag) {
 }
 $tag = $tag -replace '[^\w.-]', '_'
 
-# 部署目录 = <配置的 DeployDir>[-x86][__<tag>]。x86 与 x64 互不干扰;
-# linked worktree 再加 __tag 后缀。
+# 部署目录 = <配置的 DeployDir>[__<tag>]。linked worktree 加 __tag 后缀。
 function Resolve-DeployDir {
-    param([string]$ArchName)
     $d = $cfg.DeployDir
-    if ($ArchName -eq 'x86') { $d = "$d-x86" }
     if ($tag) { $d = "${d}__${tag}" }
     return $d
 }
@@ -287,7 +278,7 @@ function Invoke-StripSymbols {
 }
 
 # 构建崩溃报告器 crashreporter.exe(纯 Win32 helper),拷进部署目录。
-# 工具链跟随调用方已设好的 $env:Path(与游戏 exe 同架构)。
+# 工具链跟随调用方已设好的 $env:Path。
 function Build-CrashReporter {
     param([string]$DeployDir)
 
@@ -302,7 +293,7 @@ function Build-CrashReporter {
         Remove-Item .qmake.stash -ErrorAction SilentlyContinue
         & qmake crashreporter.pro -spec win32-g++
         if ($LASTEXITCODE -ne 0) { throw "crashreporter qmake 失败" }
-        & mingw32-make -f Makefile.Release
+        & mingw32-make -s -f Makefile.Release
         if ($LASTEXITCODE -ne 0) { throw "crashreporter make 失败" }
     } finally {
         Pop-Location
@@ -322,16 +313,14 @@ $ScriptDirs = @('lua', 'extensions', 'extension-doc', 'scenarios',
                 'ui-script', 'lang', 'qss', 'skins', 'etc', 'doc')
 
 # 用资源目录把部署目录的「二进制资源 + 运行时骨架」铺好(已存在的条目不动 —— 幂等):
-#   大体积资源目录 → junction(image/audio/font/diy/Qt 运行时,只读且各 worktree 相同,
+#   大体积资源目录 → junction(image/audio/font/diy,只读且各 worktree 相同,
 #                   目录符号链接共享,免管理员权限、不占额外空间)
 #   运行时子目录   → 部署目录内真实建空目录(dmp/record 等游戏会往里写)
 #   config.ini     → 真实复制(每个部署目录各自一份设置,绝不能 hardlink 共享)
-#   其余文件       → hardlink(失败回退复制)—— DLL 等只读文件
+#   其余文件       → hardlink(失败回退复制)—— FMOD/freetype 等第三方 DLL
+# Qt 运行时 DLL / 平台插件 / qml 由 windeployqt6 单独铺,不走 ResourceDir。
 # 脚本/数据目录($ScriptDirs)在这里跳过 —— 它们由 Sync-RepoScriptDirs 从 git 仓库部署。
 # exe / crashreporter.exe / symbols / sanguosha.qm 由构建产物另行写入,这里跳过。
-# sanguosha.qm 是 lrelease 从 builds/sanguosha.ts 编出的产物,改由 Sync-RepoTranslation
-# 部署 —— 绝不能从 ResourceDir hardlink,否则译文一改就写穿污染共享源、且各 worktree
-# 的 .ts 可能不同。
 function Initialize-DeployDir {
     param([string]$ResourceDir, [string]$DeployDir)
 
@@ -342,24 +331,33 @@ function Initialize-DeployDir {
     $runtimeDirs  = @('dmp', 'record', 'listserver')
     $runtimeFiles = @('config.ini')
     $skip         = @('QSanguosha.exe', 'crashreporter.exe', 'symbols', 'sanguosha.qm')
+    # ResourceDir 里可能残留的 Qt 运行时目录(老部署留下的)—— windeployqt6 会铺自己的。
+    $qtRuntimeDirs = @('Qt', 'QtGraphicalEffects', 'QtQml', 'QtQuick', 'QtQuick.2',
+        'bearer', 'gamepads', 'geometryloaders', 'iconengines', 'imageformats',
+        'platforminputcontexts', 'platforms', 'qmltooling', 'renderplugins',
+        'sceneparsers', 'sqldrivers', 'styles', 'translations', 'virtualkeyboard')
 
     foreach ($item in (Get-ChildItem -LiteralPath $ResourceDir -Force)) {
         $name = $item.Name
         if ($skip -contains $name) { continue }
-        if ($ScriptDirs -contains $name) { continue }   # 脚本目录改由 git 仓库部署,跳过
+        if ($ScriptDirs -contains $name) { continue }   # 脚本目录改由 git 仓库部署
         $dst = Join-Path $DeployDir $name
         # 已存在就不动:无论是上次部署的 junction,还是你删掉 junction 后换上的
         # 自己的真实目录(改过的 image 等),后续部署一律不覆盖、不重新链接。
         if (Test-Path -LiteralPath $dst) { continue }
 
         if ($item.PSIsContainer) {
+            if ($qtRuntimeDirs -contains $name) { continue }   # Qt 运行时,windeployqt6 来铺
             if ($runtimeDirs -contains $name) {
                 New-Item -ItemType Directory -Path $dst | Out-Null
             } else {
-                # 大体积二进制资源(image/audio/font/diy/Qt 运行时)—— junction 共享。
+                # 大体积二进制资源(image/audio/font/diy)—— junction 共享。
                 New-Item -ItemType Junction -Path $dst -Target $item.FullName | Out-Null
             }
         } else {
+            # DLL 一律跳过 —— Qt6 DLL 由 windeployqt6 铺,FMOD/freetype 等由 Deploy-QtRuntime
+            # 真实复制(避免 hardlink 撞到 ResourceDir 那边别的进程持有同一 inode 锁)。
+            if ($item.Extension -eq '.dll') { continue }
             if ($runtimeFiles -contains $name) {
                 Copy-Item -LiteralPath $item.FullName -Destination $dst -Force
             } else {
@@ -429,6 +427,49 @@ function Sync-RepoTranslation {
     Write-Host "已部署 -> sanguosha.qm(翻译)" -ForegroundColor Green
 }
 
+# 给部署目录铺 Qt6 运行时:windeployqt6 拷 Qt6 DLL / 插件 / qml,
+# 再从 ResourceDir 拷 FMOD / freetype 等与 Qt 版本无关的第三方 DLL。
+# windeployqt6 幂等,每次部署都跑一遍 —— .pro 新增 Qt 模块也能自动跟上。
+function Deploy-QtRuntime {
+    param([string]$ResourceDir, [string]$DeployDir, [string]$QtBin)
+
+    $windeploy = Join-Path $QtBin 'windeployqt6.exe'
+    if (-not (Test-Path $windeploy)) {
+        $windeploy = Join-Path $QtBin 'windeployqt.exe'
+    }
+    if (-not (Test-Path $windeploy)) { throw "找不到 windeployqt:$QtBin" }
+
+    Write-Host "-- windeployqt6 --" -ForegroundColor Yellow
+    # windeployqt 在 Qt6.11 会试图找 dxcompiler.dll/dxil.dll(D3D12 编译器),
+    # Qt 安装常不带 —— 跟我们无关(没用 D3D12),过滤掉这条无害的 stderr 警告。
+    & $windeploy --release --compiler-runtime --no-translations (Join-Path $DeployDir 'QSanguosha.exe') 2>&1 |
+        Where-Object { $_ -notmatch 'dxcompiler\.dll' -and $_ -notmatch 'dxil\.dll' } |
+        Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "windeployqt6 失败" }
+
+    # FMOD / freetype 及其传递依赖 —— 与 Qt 版本无关,直接取 ResourceDir 里的。
+    # 放在 windeployqt 之后拷,GCC 运行时以 ResourceDir 的版本为准(向后兼容)。
+    $thirdParty = @('fmodex64.dll', 'libfreetype-6.dll', 'libpng16-16.dll',
+        'libharfbuzz-0.dll', 'libbrotlicommon.dll', 'libbrotlidec.dll', 'libbz2-1.dll',
+        'libgraphite2.dll', 'zlib1.dll', 'libglib-2.0-0.dll', 'libgio-2.0-0.dll',
+        'libgmodule-2.0-0.dll', 'libgobject-2.0-0.dll', 'libintl-8.dll', 'libiconv-2.dll',
+        'libcharset-1.dll', 'libpcre2-8-0.dll', 'libgcc_s_seh-1.dll', 'libstdc++-6.dll',
+        'libwinpthread-1.dll', 'libatomic-1.dll', 'libgomp-1.dll', 'libquadmath-0.dll')
+    $copied = 0
+    foreach ($d in $thirdParty) {
+        $src = Join-Path $ResourceDir $d
+        if (Test-Path -LiteralPath $src) {
+            $dst = Join-Path $DeployDir $d
+            # 部署目录可能残留旧版本 hardlink 到 ResourceDir 同一 inode —— 直接 Copy -Force
+            # 会写穿 hardlink 锁住源文件(若被别处进程持有)。先 unlink 再写普通文件。
+            if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
+            Copy-Item -LiteralPath $src -Destination $dst -Force
+            $copied++
+        }
+    }
+    Write-Host "已部署 Qt6 运行时 + $copied 个第三方 DLL" -ForegroundColor Green
+}
+
 # 杀掉指定部署目录下正在运行的游戏 / 调试器(用带尾分隔符的前缀比较,
 # 避免 QSanguosha-local 误杀 QSanguosha-local__xxx)。
 function Stop-DeployProcesses {
@@ -455,146 +496,116 @@ function Stop-DeployProcesses {
     }
 }
 
-# ============================ 单架构构建 + 部署 ============================
+# ============================ 构建 + 部署 ============================
 
 $basePath    = $env:Path
 $lowerConfig = $Config.ToLower()
 $makefile    = "Makefile.$Config"
-
-# 构建并(可选)部署一个架构。返回构建产物 exe 的路径。
-function Invoke-BuildArch {
-    param([string]$ArchName)
-
-    if ($ArchName -eq 'x64') {
-        $qtBin    = Join-Path $QtRoot '5.14.2\mingw73_64\bin'
-        $mingwBin = Join-Path $QtRoot 'Tools\mingw730_64\bin'
-        $buildDir = Join-Path $RepoRoot 'build_mingw_x64'
-    } else {
-        $qtBin    = Join-Path $QtRoot '5.14.2\mingw73_32\bin'
-        $mingwBin = Join-Path $QtRoot 'Tools\mingw730_32\bin'
-        $buildDir = Join-Path $RepoRoot 'build_mingw_x86'
-    }
-    if (-not (Test-Path $qtBin))    { throw "[$ArchName] Qt bin 不存在:$qtBin" }
-    if (-not (Test-Path $mingwBin)) { throw "[$ArchName] MinGW bin 不存在:$mingwBin" }
-
-    $deployDir   = Resolve-DeployDir $ArchName
-    $srcExe      = Join-Path $buildDir "$lowerConfig\QSanguosha.exe"
-    $forceQmake  = $Qmake -or (-not (Test-Path $buildDir))
-
-    Write-Host ""
-    Write-Host "========== $ArchName / $Config ==========" -ForegroundColor Cyan
-    Write-Host "Qt:     $qtBin"
-    Write-Host "构建:   $buildDir"
-    if ($Deploy) { Write-Host "部署:   $deployDir" }
-
-    if (-not (Test-Path $buildDir)) { New-Item -ItemType Directory -Path $buildDir | Out-Null }
-    $env:Path = "$qtBin;$mingwBin;$basePath"
-
-    # ---- 构建 ----
-    Push-Location $buildDir
-    try {
-        if ($forceQmake -or -not (Test-Path (Join-Path $buildDir $makefile))) {
-            Write-Host "-- qmake --" -ForegroundColor Yellow
-            & qmake (Join-Path $RepoRoot 'QSanguosha.pro') -spec win32-g++ "CONFIG+=$lowerConfig"
-            if ($LASTEXITCODE -ne 0) { throw "[$ArchName] qmake 失败" }
-        }
-        if ($Clean) {
-            $pch = Join-Path $buildDir "$lowerConfig\pch.h.gch"
-            if (Test-Path $pch) { Remove-Item -Recurse -Force $pch; Write-Host "已清 PCH" -ForegroundColor Yellow }
-        }
-        Write-Host "-- make -j$env:NUMBER_OF_PROCESSORS -f $makefile --" -ForegroundColor Yellow
-        & mingw32-make "-j$env:NUMBER_OF_PROCESSORS" -f $makefile
-        if ($LASTEXITCODE -ne 0) { throw "[$ArchName] make 失败(退出码 $LASTEXITCODE)" }
-    } finally {
-        Pop-Location
-    }
-    if (-not (Test-Path $srcExe)) { throw "[$ArchName] 构建产物缺失:$srcExe" }
-    $info = Get-Item $srcExe
-    Write-Host ("[$ArchName] 构建完成:{0:N0} 字节  {1}" -f $info.Length, $info.LastWriteTime) -ForegroundColor Green
-
-    # ---- 剥符号(Release 默认行为,与是否部署无关)----
-    # -NoStrip 保留 -g1 调试信息于 exe 内,供采样剖析器(Very Sleepy 等)按函数名归类。
-    if ($Config -eq 'Release' -and -not $NoStrip) {
-        Invoke-StripSymbols -BuildDir $buildDir -Exe $srcExe -MingwBin $mingwBin -BuildId $BuildId
-    }
-
-    # ---- 部署 ----
-    if ($Deploy) {
-        if (-not (Test-Path -LiteralPath $cfg.ResourceDir)) {
-            throw "资源目录不存在:$($cfg.ResourceDir)(编辑 $ConfigPath 或 build.ps1 -Reconfigure)"
-        }
-        Stop-DeployProcesses -DeployDir $deployDir
-        Initialize-DeployDir -ResourceDir $cfg.ResourceDir -DeployDir $deployDir
-        Sync-RepoScriptDirs -RepoRoot $RepoRoot -DeployDir $deployDir
-        Sync-RepoTranslation -RepoRoot $RepoRoot -DeployDir $deployDir
-
-        Write-Host "提示:image/audio/font 等资源以目录 junction 接入。要换成自己改的资源," -ForegroundColor DarkYellow
-        Write-Host "      删掉对应 junction 再拷自己的进去即可(部署目录已存在的资源目录不会被覆盖)。" -ForegroundColor DarkYellow
-        Write-Host "      删 junction 务必用 'cmd /c rmdir <路径>',勿用 Remove-Item -Recurse —— 后者会" -ForegroundColor DarkYellow
-        Write-Host "      顺着链接删掉共享源目录的内容,连累所有 worktree。" -ForegroundColor DarkYellow
-
-        $dstExe = Join-Path $deployDir 'QSanguosha.exe'
-        if (Test-Path $dstExe) {
-            try {
-                Copy-Item $srcExe $dstExe -Force -ErrorAction Stop
-            } catch {
-                # 旧 exe 被占用(如 gdb 仍持句柄):改名让路再拷。
-                $stale = Join-Path $deployDir "QSanguosha.exe.busy.$(Get-Random)"
-                Rename-Item $dstExe $stale -Force
-                Write-Host "旧 exe 被占用,已改名为 $(Split-Path $stale -Leaf)" -ForegroundColor Yellow
-                Copy-Item $srcExe $dstExe -Force
-            }
-        } else {
-            Copy-Item $srcExe $dstExe -Force
-        }
-        Write-Host "已部署 -> $dstExe" -ForegroundColor Green
-
-        # Release:构建并部署崩溃报告器,并把符号 zip 随发行包放进 dmp\ ——
-        # 它供开发者事后符号化,也供玩家在开发者本地符号丢失时回传(crash 包不带符号)。
-        if ($Config -eq 'Release') {
-            Build-CrashReporter -DeployDir $deployDir
-
-            $symZip = Join-Path $buildDir "symbols\QSanguosha-$BuildId.debug.zip"
-            if (Test-Path $symZip) {
-                # dmp\ 只保留当前这一版的符号包 —— 部署目录代表当前能跑的游戏,
-                # 历史版本的符号包堆在这里没意义,先清旧的再拷。
-                $dmpDir = Join-Path $deployDir 'dmp'
-                Get-ChildItem -LiteralPath $dmpDir -Filter 'QSanguosha-*.debug.zip' -ErrorAction SilentlyContinue |
-                    ForEach-Object { Remove-Item $_.FullName -Force }
-                Copy-Item $symZip $dmpDir -Force
-                Write-Host "已部署 -> dmp\$(Split-Path $symZip -Leaf)" -ForegroundColor Green
-            } else {
-                Write-Host "警告:符号 zip 不存在,未随发行包部署:$symZip" -ForegroundColor Yellow
-            }
-        }
-    }
-
-    return $srcExe
-}
-
-# ============================ 主流程 ============================
-
-$archs = if ($Arch -eq 'Both') { @('x86', 'x64') } else { @($Arch) }
+$buildDir    = Join-Path $RepoRoot 'build_qt6_x64'
+$deployDir   = Resolve-DeployDir
+$srcExe      = Join-Path $buildDir "$lowerConfig\QSanguosha.exe"
+$forceQmake  = $Qmake -or (-not (Test-Path $buildDir))
 
 # build id —— 每次构建前按当前 git HEAD 刷新 build_id.h。符号包文件名与 exe
 # 内嵌的 id 都源自这一个值,保证崩溃符号化永远对得上。
 $BuildId = Get-CurrentBuildId
 Write-BuildIdHeader -BuildId $BuildId
 
-$builtExe = @{}
-foreach ($a in $archs) { $builtExe[$a] = Invoke-BuildArch $a }
+Write-Host ""
+Write-Host "========== Qt6 / x64 / $Config ==========" -ForegroundColor Cyan
+Write-Host "Qt:     $($cfg.QtBin)"
+Write-Host "构建:   $buildDir"
+if ($Deploy) { Write-Host "部署:   $deployDir" }
+
+if (-not (Test-Path $buildDir)) { New-Item -ItemType Directory -Path $buildDir | Out-Null }
+$env:Path = "$($cfg.QtBin);$($cfg.QtMingwBin);$basePath"
+
+# ---- 构建 ----
+Push-Location $buildDir
+try {
+    if ($forceQmake -or -not (Test-Path (Join-Path $buildDir $makefile))) {
+        Write-Host "-- qmake --" -ForegroundColor Yellow
+        & qmake (Join-Path $RepoRoot 'QSanguosha.pro') -spec win32-g++ "CONFIG+=$lowerConfig"
+        if ($LASTEXITCODE -ne 0) { throw "qmake 失败" }
+    }
+    if ($Clean) {
+        $pch = Join-Path $buildDir "$lowerConfig\pch.h.gch"
+        if (Test-Path $pch) { Remove-Item -Recurse -Force $pch; Write-Host "已清 PCH" -ForegroundColor Yellow }
+    }
+    Write-Host "-- make -j$env:NUMBER_OF_PROCESSORS -f $makefile --" -ForegroundColor Yellow
+    # -s 静默模式:只在出 warning/error 时回显,正常编译命令(几百行 g++ -c ...)不再刷屏。
+    & mingw32-make -s "-j$env:NUMBER_OF_PROCESSORS" -f $makefile
+    if ($LASTEXITCODE -ne 0) { throw "make 失败(退出码 $LASTEXITCODE)" }
+} finally {
+    Pop-Location
+}
+if (-not (Test-Path $srcExe)) { throw "构建产物缺失:$srcExe" }
+$info = Get-Item $srcExe
+Write-Host ("构建完成:{0:N0} 字节  {1}" -f $info.Length, $info.LastWriteTime) -ForegroundColor Green
+
+# ---- 剥符号(Release 默认行为,与是否部署无关)----
+# -NoStrip 保留 -g1 调试信息于 exe 内,供采样剖析器(Very Sleepy 等)按函数名归类。
+if ($Config -eq 'Release' -and -not $NoStrip) {
+    Invoke-StripSymbols -BuildDir $buildDir -Exe $srcExe -MingwBin $cfg.QtMingwBin -BuildId $BuildId
+}
+
+# ---- 部署 ----
+if ($Deploy) {
+    if (-not (Test-Path -LiteralPath $cfg.ResourceDir)) {
+        throw "资源目录不存在:$($cfg.ResourceDir)(编辑 $ConfigPath 或 build.ps1 -Reconfigure)"
+    }
+    Stop-DeployProcesses -DeployDir $deployDir
+    Initialize-DeployDir -ResourceDir $cfg.ResourceDir -DeployDir $deployDir
+    Sync-RepoScriptDirs -RepoRoot $RepoRoot -DeployDir $deployDir
+    Sync-RepoTranslation -RepoRoot $RepoRoot -DeployDir $deployDir
+
+    Write-Host "提示:image/audio/font 等资源以目录 junction 接入。要换成自己改的资源," -ForegroundColor DarkYellow
+    Write-Host "      删掉对应 junction 再拷自己的进去即可(部署目录已存在的资源目录不会被覆盖)。" -ForegroundColor DarkYellow
+    Write-Host "      删 junction 务必用 'cmd /c rmdir <路径>',勿用 Remove-Item -Recurse —— 后者会" -ForegroundColor DarkYellow
+    Write-Host "      顺着链接删掉共享源目录的内容,连累所有 worktree。" -ForegroundColor DarkYellow
+
+    $dstExe = Join-Path $deployDir 'QSanguosha.exe'
+    if (Test-Path $dstExe) {
+        try {
+            Copy-Item $srcExe $dstExe -Force -ErrorAction Stop
+        } catch {
+            # 旧 exe 被占用(如 gdb 仍持句柄):改名让路再拷。
+            $stale = Join-Path $deployDir "QSanguosha.exe.busy.$(Get-Random)"
+            Rename-Item $dstExe $stale -Force
+            Write-Host "旧 exe 被占用,已改名为 $(Split-Path $stale -Leaf)" -ForegroundColor Yellow
+            Copy-Item $srcExe $dstExe -Force
+        }
+    } else {
+        Copy-Item $srcExe $dstExe -Force
+    }
+    Write-Host "已部署 -> $dstExe" -ForegroundColor Green
+
+    Deploy-QtRuntime -ResourceDir $cfg.ResourceDir -DeployDir $deployDir -QtBin $cfg.QtBin
+
+    # Release:构建并部署崩溃报告器,并把符号 zip 随发行包放进 dmp\ ——
+    # 它供开发者事后符号化,也供玩家在开发者本地符号丢失时回传(crash 包不带符号)。
+    if ($Config -eq 'Release') {
+        Build-CrashReporter -DeployDir $deployDir
+
+        $symZip = Join-Path $buildDir "symbols\QSanguosha-$BuildId.debug.zip"
+        if (Test-Path $symZip) {
+            # dmp\ 只保留当前这一版的符号包 —— 部署目录代表当前能跑的游戏,
+            # 历史版本的符号包堆在这里没意义,先清旧的再拷。
+            $dmpDir = Join-Path $deployDir 'dmp'
+            Get-ChildItem -LiteralPath $dmpDir -Filter 'QSanguosha-*.debug.zip' -ErrorAction SilentlyContinue |
+                ForEach-Object { Remove-Item $_.FullName -Force }
+            Copy-Item $symZip $dmpDir -Force
+            Write-Host "已部署 -> dmp\$(Split-Path $symZip -Leaf)" -ForegroundColor Green
+        } else {
+            Write-Host "警告:符号 zip 不存在,未随发行包部署:$symZip" -ForegroundColor Yellow
+        }
+    }
+}
 
 # ---- 启动(-Run / -Gdb)----
 if ($Run -or $Gdb) {
-    $runArch   = if ($archs -contains 'x64') { 'x64' } else { $archs[0] }
-    $deployDir = Resolve-DeployDir $runArch
     if (-not (Test-Path -LiteralPath $deployDir)) {
         throw "部署目录不存在:$deployDir —— 先跑一次 build.ps1 -Deploy。"
-    }
-    $mingwBin = if ($runArch -eq 'x64') {
-        Join-Path $QtRoot 'Tools\mingw730_64\bin'
-    } else {
-        Join-Path $QtRoot 'Tools\mingw730_32\bin'
     }
 
     if ($Deploy) {
@@ -602,16 +613,42 @@ if ($Run -or $Gdb) {
         $runExe = Join-Path $deployDir 'QSanguosha.exe'
     } else {
         # 原地跑:exe 取自构建目录,工作目录设为部署目录以加载资源/插件。
-        $runExe = $builtExe[$runArch]
+        $runExe = $srcExe
         $env:QML2_IMPORT_PATH = $deployDir
         $env:QT_PLUGIN_PATH   = $deployDir
         Write-Host "== 原地运行(未部署)exe=$runExe ==" -ForegroundColor Cyan
     }
 
+    # -Tail:游戏起来后,在新 PowerShell 窗口实时跟最新的 record/debug-*.log。
+    # 埋点用 sgs.dbg / QSG_DBG。详见 .claude/skills/qsanguosha-debug-log。
+    if ($Tail) {
+        $logDir = Join-Path $deployDir 'record'
+        New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+        # 用 launch 时间戳过滤,只跟游戏起来后新建的 debug 日志。
+        $launchTimeIso = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss.fff')
+        $tailCmd = @"
+`$logDir = '$logDir'
+`$cutoff = [datetime]::Parse('$launchTimeIso')
+Write-Host ('等待 debug-*.log (创建时间 > ' + `$cutoff.ToString('HH:mm:ss.fff') + ')...') -ForegroundColor Cyan
+Write-Host '(无超时,等到出现为止;关闭窗口即停止跟踪)' -ForegroundColor DarkGray
+`$logFile = `$null
+while (-not `$logFile) {
+    Start-Sleep -Milliseconds 300
+    `$logFile = Get-ChildItem -Path `$logDir -Filter 'debug-*.log' -ErrorAction SilentlyContinue |
+        Where-Object { `$_.LastWriteTime -gt `$cutoff } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+}
+Write-Host ('跟踪:' + `$logFile.FullName) -ForegroundColor Green
+Get-Content -LiteralPath `$logFile.FullName -Wait -Tail 0
+"@
+        $tailWindow = Start-Process powershell -ArgumentList '-NoExit','-NoProfile','-Command',$tailCmd -PassThru
+        Write-Host "== 已在新窗口启动 tail (PID $($tailWindow.Id)) ==" -ForegroundColor Cyan
+    }
+
     Push-Location $deployDir
     try {
         if ($Gdb) {
-            & (Join-Path $mingwBin 'gdb.exe') $runExe
+            & (Join-Path $cfg.QtMingwBin 'gdb.exe') $runExe
         } else {
             & $runExe
         }

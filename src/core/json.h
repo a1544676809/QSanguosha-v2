@@ -40,11 +40,11 @@ public:
 
     inline bool isArray() const
     {
-        return value.canConvert<JsonArray>();
+        return value.userType() == QMetaType::QVariantList;
     }
     inline bool isObject() const
     {
-        return value.canConvert<JsonObject>();
+        return value.userType() == QMetaType::QVariantMap;
     }
     inline bool isValid() const
     {
@@ -78,8 +78,11 @@ namespace JsonUtils {
 
     inline bool isNumber(const QVariant &var)
     {
-        //three number types defined by JsonCPP
-        return var.userType() == QMetaType::Double || var.userType() == QMetaType::Int || var.userType() == QMetaType::UInt;
+        //JSON 数字类型。Qt6 起 QJsonValue 区分整数,整型经 toVariant() 会变成
+        //LongLong/ULongLong(Qt5 一律是 Double),不补上这两种会把整数误判成非数字
+        return var.userType() == QMetaType::Double || var.userType() == QMetaType::Int
+            || var.userType() == QMetaType::UInt || var.userType() == QMetaType::LongLong
+            || var.userType() == QMetaType::ULongLong;
     }
 
     inline bool isString(const QVariant &var)
@@ -90,6 +93,15 @@ namespace JsonUtils {
     inline bool isBool(const QVariant &var)
     {
         return var.userType() == QMetaType::Bool;
+    }
+
+    // 严格判数组。Qt6 起 QVariant(QString).canConvert<QVariantList>() 返回 true
+    // (字符串被视作 QChar 序列),会把 "abc.ogg" 这种本意是文件名的串误判成数组,
+    // value<JsonArray>() 切成单字符列表 → 后续按文件名查找全失败。要"这真的是个
+    // JSON 数组吗",用这个,不要用 canConvert<JsonArray>。
+    inline bool isArray(const QVariant &var)
+    {
+        return var.userType() == QMetaType::QVariantList;
     }
 
     bool isStringArray(const QVariant &var, unsigned from, unsigned to);

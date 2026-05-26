@@ -2,8 +2,25 @@
 
 package.path = package.path .. ";./lua/lib/?.lua"
 
+-- Lua 5.4 兼容 shim:5.2 的 math.random 对浮点参数会隐式 floor,5.3+ 要求整数。
+-- modded AI 代码里大量 `math.random(0.3, 0.5)` 这种写法(其实从来就是 bug,5.2
+-- 等于 random(0,0)=0),为了不改 7000+ 行 AI,恢复 5.2 隐式 floor 行为。
+do
+	local _random = math.random
+	function math.random(a, b)
+		if b then
+			return _random(math.floor(a), math.floor(b))
+		elseif a then
+			return _random(math.floor(a))
+		else
+			return _random()
+		end
+	end
+end
+
 dofile "lua/utilities.lua"
 dofile "lua/sgs_ex.lua"
+dofile "lua/lib/dbg.lua"  -- sgs.dbg 调试埋点;详见 .claude/skills/qsanguosha-debug-log
 
 local package_names = {}
 for _, script in ipairs(sgs.GetFileNames("extensions")) do

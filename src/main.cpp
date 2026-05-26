@@ -8,6 +8,7 @@
 #include "server.h"
 //#include "serverplayer.h"
 #include "engine.h"
+#include "package.h"
 #include "crashhandler.h"
 #include "serverlog.h"
 #include "selftest.h"
@@ -30,9 +31,8 @@ int main(int argc, char *argv[])
         return 0; // 正常情况下不会执行到这里
     }
 
-    // 4K/高分辨率屏幕适配
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-    QGuiApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    // Qt6 默认开启高 DPI 缩放与高 DPI pixmap,AA_EnableHighDpiScaling /
+    // AA_UseHighDpiPixmaps 已废弃,无需再 setAttribute。
 
     if (argc > 1 && strcmp(argv[1], "-server") == 0)
         new QCoreApplication(argc, argv);
@@ -55,14 +55,36 @@ int main(int argc, char *argv[])
         int seed = (argc > 4) ? QString(argv[4]).toInt() : 0;
         if (seed != 0) {
             BenchmarkSeed = seed;
-            qSetGlobalQHashSeed(0);
+            QHashSeed::setDeterministicGlobalSeed();
             // 让嵌入式 Lua 固定字符串哈希种子(makeseed 读此环境变量),
             // 否则 pairs() 遍历顺序逐进程变化,AI 决策无法复现。须在 Engine
             // 构造前置好(引擎构造期即建 Lua 状态)。
             qputenv("QSAN_LUA_DETSEED", "1");
+            // qsanRng() 单例首次构造用系统熵。若不在 Engine 构造前立即
+            // qsrand 到 BenchmarkSeed,Engine 构造与 modded extension 初始化期
+            // 大量 qrand 调用会消耗系统熵序列,污染 Engine 内部状态(注册序
+            // 等),让 getRandomGenerals 等后续 RNG 也跨进程发散 —— 实测两次
+            // 同 seed 跑选将就已经不同。这里必须 seed 一次。
+            qsrand(uint(seed));
         }
         Sanguosha = new Engine;
         Config.init();
+        // -allpackages:压测/兼容性排查用,临时启用全部非 Scenario / 非 SpecialPlay
+        // 包,不写回 QSettings(不污染用户配置)。
+        if (qApp->arguments().contains("-allpackages")) {
+            Config.EnabledPackages.clear();
+            Config.BanPackages.clear();
+            foreach (const Package *pkg, Sanguosha->getPackages()) {
+                const QString name = pkg->objectName();
+                if (pkg->inherits("Scenario") || packageGroupOf(name) == PackageGroup::SpecialPlay)
+                    Config.BanPackages << name;
+                else
+                    Config.EnabledPackages << name;
+            }
+            printf("[selftest] -allpackages: %lld 包启用, %lld 包仍禁(Scenario/SpecialPlay)\n",
+                (long long)Config.EnabledPackages.count(),
+                (long long)Config.BanPackages.count());
+        }
         return runSelfTest(games, mode);
     } else if (argc > 1 && strcmp(argv[1], "-dialogcheck") == 0) {
         // QDialog 是 QWidget,构造前必须有 QApplication(不能用 QCoreApplication)
@@ -93,8 +115,10 @@ int main(int argc, char *argv[])
     qsrand(qsanRandomSeed());
 
     QTranslator qt_translator, translator;
-    qt_translator.load("qt_zh_CN.qm");
-    translator.load("sanguosha.qm");
+    // 翻译文件缺失不致命:Qt 内置文案与 hard-coded 中文都能正常显示,只是
+    // 缺少本地化覆盖。这里显式 (void) 让 nodiscard 警告闭嘴,语义不变。
+    (void)qt_translator.load("qt_zh_CN.qm");
+    (void)translator.load("sanguosha.qm");
 
     qApp->installTranslator(&qt_translator);
     qApp->installTranslator(&translator);
@@ -108,6 +132,7 @@ int main(int argc, char *argv[])
     CrashHandler::setVersion(Sanguosha->getVersionNumber().toUtf8().constData());
 
     Config.init();
+    applyColorScheme(Config.ColorScheme);
     qApp->setFont(Config.AppFont);
     BanPair::loadBanPairs();
 

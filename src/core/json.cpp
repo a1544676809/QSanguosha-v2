@@ -43,7 +43,8 @@ JsonDocument::JsonDocument(const JsonObject &object)
 JsonDocument JsonDocument::fromFilePath(const QString &path, bool allowComment)
 {
     QFile file(path);
-    file.open(QFile::ReadOnly);
+    if (!file.open(QFile::ReadOnly))
+        return JsonDocument();
     return fromJson(file.readAll(), allowComment);
 }
 
@@ -119,7 +120,7 @@ bool JsonUtils::tryParse(const QVariant &arg, bool &result)
 
 bool JsonUtils::tryParse(const QVariant &var, QStringList &list)
 {
-    if (var.canConvert<JsonArray>()){
+	if (JsonUtils::isArray(var)){
 		foreach (const QVariant &var, var.value<JsonArray>())
 			list << var.toString();
 		return true;
@@ -129,7 +130,7 @@ bool JsonUtils::tryParse(const QVariant &var, QStringList &list)
 
 bool JsonUtils::tryParse(const QVariant &var, QList<int> &list)
 {
-    if (var.canConvert<JsonArray>()){
+	if (JsonUtils::isArray(var)){
 		foreach (const QVariant &var, var.value<JsonArray>())
 			list << var.toInt();
 		return true;

@@ -4770,7 +4770,6 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
 			connect(pma,SIGNAL(finished()),this,SLOT(removeLightBox()));
 		}
 	}
-#ifndef Q_OS_WINRT
     else if(word.startsWith("skill=")){  // 重新启用技能特效，使用同步方式
         const QString hero = word.mid(6);
         const QString skill = args.value(1,QString());
@@ -4908,7 +4907,6 @@ void RoomScene::doLightboxAnimation(const QString&,const QStringList&args)
         if(!success)
             embeddedLoader->deleteLater();
     }
-#endif
 	else {
 		QFont font = Config.BigFont;
 		if(pixelSize > 0) font.setPixelSize(pixelSize);

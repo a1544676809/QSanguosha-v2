@@ -2843,7 +2843,11 @@ public:
             int num = 0;
             ServerPlayer * from = NULL;
 
-            QStringList tips = data.value<DyingStruct>().damage->tips;
+            // damage 可能为 nullptr —— 被【酒】/【毒】/直接 loseHp 致死时,
+            // DyingStruct 不携带 DamageStruct。无伤害来源即无 mtjuyuan tip 可读,直接退出。
+            const DamageStruct *dmg = data.value<DyingStruct>().damage;
+            if (!dmg) return false;
+            QStringList tips = dmg->tips;
             foreach (QString tip, tips) {
                 if (tip.startsWith("mtjuyuanNum_")) {
                     int n = tip.split("_").last().toInt();

@@ -1,21 +1,16 @@
 # -------------------------------------------------
 # Project created by QtCreator 2010-06-13T04:26:52
-# Updated for Qt 5.14 compatibility
+# Qt 6.11+ MinGW x64 only (Qt5 与 32 位支持已下线)
 # -------------------------------------------------
 TARGET = QSanguosha
 
-# Qt 5.14 compatible modules
 QT += widgets quickwidgets sql network core gui qml quick
-
-#QT += multimedia multimediawidgets
-
-# Add required Qt 5.14 modules (保留用于技能特效)
 QT += qmlmodels
 
-# Android-specific modules
-android {
-	QT += androidextras
-}
+# QRegExp / QTextCodec / QLinkedList 用 core5compat 兼容模块
+QT += core5compat
+
+# Android:Qt6 把 QtAndroidExtras 合并进 QtCore(QJniObject 等),无需再 QT += androidextras。
 
 TEMPLATE = app
 CONFIG += audio
@@ -35,7 +30,6 @@ CONFIG += precompile_header
 PRECOMPILED_HEADER = src/pch.h
 DEFINES += USING_PCH
 
-# Qt 5.14 compatibility defines
 DEFINES += QT_DEPRECATED_WARNINGS
 DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x050400
 
@@ -191,16 +185,10 @@ macx{
 
 LIBS += -L.
 win32-msvc*{
-	DEFINES += _CRT_SECURE_NO_WARNINGS
-	contains(QMAKE_HOST.arch, x86_64) {
-		DEFINES += WIN64
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/x64"
-	} else {
-		DEFINES += WIN32
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/x86"
-	}
+	DEFINES += _CRT_SECURE_NO_WARNINGS WIN64
+	LIBS += -L"$$_PRO_FILE_PWD_/lib/win/x64"
 	CONFIG(debug, debug|release) {
-		!winrt:INCLUDEPATH += include/vld
+		INCLUDEPATH += include/vld
 	} else {
 		QMAKE_LFLAGS_RELEASE = $$QMAKE_LFLAGS_RELEASE_WITH_DEBUGINFO
 	}
@@ -223,6 +211,11 @@ win32-g++{
 		QMAKE_LFLAGS_RELEASE -= -Wl,-s
 	}
 
+	# Qt6.11 的 QtCore5Compat/qlinkedlist.h 在 -O2 下触发 -Wfree-nonheap-object
+	# (它对内部 shared_null 静态实例做 delete 时被 GCC 14+ 误判),改不了上游,
+	# 关掉这条警告。其他警告不受影响。
+	QMAKE_CXXFLAGS_WARN_ON += -Wno-free-nonheap-object
+
 	# crash handler:模块本身始终编入(Debug 走空实现),
 	# 仅 Release 启用真实逻辑并链接 dbghelp
 	SOURCES += src/util/crashhandler.cpp
@@ -232,22 +225,7 @@ win32-g++{
 		LIBS += -ldbghelp -lgdi32
 	}
 
-	contains(QT_ARCH, x86_64) {
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW64"
-	} else {
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW"
-	}
-}
-winrt{
-	DEFINES += _CRT_SECURE_NO_WARNINGS
-	DEFINES += WINRT
-	winphone {
-		DEFINES += WINPHONE
-		contains($$QMAKESPEC, arm): LIBS += -L"$$_PRO_FILE_PWD_/lib/winphone/arm"
-		else : LIBS += -L"$$_PRO_FILE_PWD_/lib/winphone/x86"
-	} else {
-		LIBS += -L"$$_PRO_FILE_PWD_/lib/winrt/x64"
-	}
+	LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW64"
 }
 macx{
 	DEFINES += MAC

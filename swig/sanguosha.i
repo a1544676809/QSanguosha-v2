@@ -1293,7 +1293,7 @@ public:
 	const CardLimitSkill*isCardLimited(const Player*player, const Card*card, Card::HandlingMethod method, bool isHandcard = false) const;
 	int correctDistance(const Player*from, const Player*to) const;
 	int correctMaxCards(const Player*target, bool fixed = false) const;
-	int correctCardTarget(const TargetModSkill::ModType type, const Player*from, const Card*card, const Player*to = nullptr) const;
+	int correctCardTarget(TargetModSkill::ModType type, const Player*from, const Card*card, const Player*to = nullptr) const;
 	bool correctSkillValidity(const Player*player, const Skill*skill) const;
 
 	Room*currentRoom();
@@ -1719,7 +1719,7 @@ public:
 		// WARN 级别。
 		qInfo("%s", msg);
 	}
-	void throwEvent(const TriggerEvent event) {
+	void throwEvent(TriggerEvent event) {
 		Q_UNUSED($self);
 		throw event;
 	}

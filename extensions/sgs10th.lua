@@ -1515,13 +1515,13 @@ ny_10th_taji = sgs.CreateTriggerSkill{
             local all = {"use", "response", "discard", "other"}
             local now = {}
 
-            if (bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE) then
+            if ((move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE) then
                 table.removeOne(all, "use")
                 table.insert(now, "use")
-            elseif (bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_RESPONSE) then
+            elseif ((move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_RESPONSE) then
                 table.removeOne(all, "response")
                 table.insert(now, "response")
-            elseif (bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_DISCARD) then
+            elseif ((move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_DISCARD) then
                 table.removeOne(all, "discard")
                 table.insert(now, "discard")
             else
@@ -3243,7 +3243,7 @@ ny_tenth_huishu = sgs.CreateTriggerSkill{
             if player:getMark("&ny_tenth_huishu_target-Clear") == 0 then return false end
             local move = data:toMoveOneTime()
             if (move.from_places:contains(sgs.Player_PlaceHand) or move.from_places:contains(sgs.Player_PlaceEquip))
-            and (bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_DISCARD)
+            and ((move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_DISCARD)
 			and move.from:objectName() == player:objectName() then
                 room:addPlayerMark(player, "&ny_tenth_huishu_now-Clear", move.card_ids:length())
                 if player:getMark("&ny_tenth_huishu_now-Clear") >= player:getMark("&ny_tenth_huishu_target-Clear") then
@@ -3859,7 +3859,7 @@ ny_tenth_fuxue = sgs.CreateTriggerSkill{
         if event == sgs.CardsMoveOneTime then
             local move = data:toMoveOneTime()
             if move.to_place ~= sgs.Player_DiscardPile then return false end
-            if (bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE) then return false end
+            if ((move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE) then return false end
             local old_cards = player:getTag("ny_tenth_fuxue_cards"):toIntList()
             if not old_cards then
                 old_cards = move.card_ids
@@ -4181,7 +4181,7 @@ ny_tenth_shanjia = sgs.CreateTriggerSkill{
             if move.from and move.from:objectName() == player:objectName()
             and (move.from_places:contains(sgs.Player_PlaceHand) or move.from_places:contains(sgs.Player_PlaceEquip))
             then else return false end
-            if (bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE) then return false end
+            if ((move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE) then return false end
             local n = player:getMark("&ny_tenth_shanjia")
             for _,id in sgs.qlist(move.card_ids) do
                 if sgs.Sanguosha:getCard(id):isKindOf("EquipCard") then
@@ -4727,8 +4727,8 @@ ny_10th_jijiao_record = sgs.CreateTriggerSkill{
         local ids = player:getTag("ny_10th_jijiao_cards"):toIntList()
         if not ids then ids = sgs.IntList() end
 
-        if (bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE) then
-        elseif (bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_DISCARD) then
+        if ((move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE) then
+        elseif ((move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_DISCARD) then
         else return false end
 
         for _,id in sgs.qlist(move.card_ids) do
@@ -13923,7 +13923,7 @@ ny_10th_sanshi = sgs.CreateTriggerSkill{
         if event == sgs.CardsMoveOneTime then
             local move = data:toMoveOneTime()
             if move.to_place ~= sgs.Player_DiscardPile or move.reason.m_playerId==player:objectName()
-            and (bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE) then return false end
+            and ((move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE) then return false end
 			local sishis = player:getTag("ny_10th_sishiNums"):toIntList()
             for _,id in sgs.qlist(move.card_ids) do
                 if sishis:contains(id) then

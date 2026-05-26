@@ -1804,9 +1804,9 @@ shixinrumo_global = sgs.CreateTriggerSkill{
 	     	local move = data:toMoveOneTime()
 			if move.from_places:contains(sgs.Player_PlaceHand)
 			and move.from:objectName()==player:objectName() and move.reason.m_skillName~="link_card" then
-				if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
+				if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
 				or move.reason.m_reason==sgs.CardMoveReason_S_REASON_RESPONSE
-				or bit32.band(move.reason.m_reason, sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE then
+				or (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON) == sgs.CardMoveReason_S_REASON_USE then
 					local lids = {}
 					for _,id in sgs.qlist(move.card_ids)do
 						if sgs.Sanguosha:getCard(id):hasFlag("link_card")
