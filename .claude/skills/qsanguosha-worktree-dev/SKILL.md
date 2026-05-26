@@ -122,7 +122,19 @@ cd .claude\worktrees\<名>     # 从主仓库根进 worktree
 
 ## 4. 用完清理
 
-worktree 用完(功能合并/废弃)后要清三样,否则部署目录一直堆:
+worktree 用完(功能合并/废弃)后要清三样,否则部署目录一直堆。
+
+> **⚠ 在主 worktree 的会话里执行,别在被清的 worktree 自己里跑。** Windows 不允许
+> 删除「正被某进程当作 cwd 的目录」,而 Claude Code 会话的 cwd 是启动时钉死的 ——
+> 在被清 worktree 内的会话里跑 `git worktree remove`,会因 Permission denied 失败、
+> 留下空骨架目录(git 元数据已注销、磁盘还在)。要么开主 worktree 的新会话清,
+> 要么人工 cd 出去再清(普通 shell 可以,Claude Code 会话不行)。
+
+> **⚠ 别用 `Remove-Item $deploy -Recurse -Force`。** 部署目录里 image/audio/font/diy
+> 这些是 **junction(目录符号链接)** 指向共享资源源目录;PowerShell `-Recurse` 会
+> 顺着 junction 删**源目录**的真实内容,把所有 worktree 的资源都连累。必须先用
+> `cmd /c rmdir` 把每个 junction 拆掉(只删链接),再 `Remove-Item` 剩下的非链接内容。
+> (DLL 是 hardlink,与 junction 不同,删 hardlink 不会影响源 —— 容易跟 junction 混淆。)
 
 ```powershell
 # 在主仓库根执行;<DeployDir> 是 build-config.ini 配的部署目录。
@@ -134,12 +146,21 @@ $deploy = "$($cfg['DeployDir'])__<名>"
 # 先确保该 worktree 的游戏没在跑
 Get-Process QSanguosha -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -like "$deploy\*" } | Stop-Process -Force
-git worktree remove .claude\worktrees\<名>          # 删 worktree(有改动加 --force)
-git branch -d <分支>                                 # 删分支(没合并的用 -D)
-Remove-Item $deploy -Recurse -Force                  # 删独立部署目录
-```
 
-部署目录里的资源是 junction、DLL 是 hardlink,删它**不会**动到资源目录的真实文件,放心删。
+# 删 worktree(git 元数据 + 工作树文件;有未提交改动加 --force)
+git worktree remove .claude\worktrees\<名>
+git branch -d <分支>      # 删分支(没合并到当前 HEAD 的用 -D)
+
+# 删部署目录(junction-safe):先拆顶层 junction,再 Remove 剩余
+if(Test-Path $deploy){
+    Get-ChildItem $deploy -Force | Where-Object {
+        $_.Attributes -band [IO.FileAttributes]::ReparsePoint
+    } | ForEach-Object {
+        cmd /c rmdir """$($_.FullName)""" 2>&1 | Out-Null  # 只删 junction 链接,不动源
+    }
+    Remove-Item $deploy -Recurse -Force                      # 此时已无 junction,安全
+}
+```
 
 ## 边角:新增 Qt 模块后游戏起不来
 
@@ -148,21 +169,22 @@ Remove-Item $deploy -Recurse -Force                  # 删独立部署目录
 `windeployqt` 补全新 DLL —— 资源目录多出新 DLL 后,下次任意 worktree 跑
 `build.ps1 -Deploy` 时,部署目录初始化的「缺啥补啥」会自动把新 DLL 链接进去。
 
-## 边角:Qt 插件 ABI 不匹配(modded 资源目录的祖传坑)
+## 边角:Qt 插件 ABI 不匹配 / Qt5 残留(modded 资源目录的祖传坑)
 
-**症状**:首次在一台新机器/新克隆上,跑 `build.ps1 -Deploy -Run` 后游戏出弹窗
-`This application failed to start because no Qt platform plugin could be initialized`,
-或者主菜单背景图(JPG)/工具栏图标(SVG)不显示。
+**适用场景**:新机器初始化时;或拿到一份从历史 modded build 复制来的 `ResourceDir`,
+里头还有 Qt5 时代的 DLL/插件,跟当前的 Qt6 exe 不兼容。
 
-**根因**:`build-config.ini` 里 `ResourceDir` 指的部署目录通常是从 modded build
-拷来的,里头 `platforms\` `imageformats\` `iconengines\` 等子目录的 Qt 插件 DLL
-是**modded build 自带的版本** —— 跟 `QtRoot` 指的官方 Qt 安装是同版本号、不同
-build key。modded 自家 exe 配套自家插件能跑;一旦 `build.ps1` 用 `QtRoot` 的 Qt
-编出来的 exe 覆盖 modded exe,Qt5Core(官方 Qt 的)+ 插件(modded 的)→ ABI 不
-匹配,平台插件起不来、JPG 解不开、SVG 图标缺。
+**症状**:跑 `build.ps1 -Deploy -Run` 后游戏出弹窗 `This application failed to start
+because no Qt platform plugin could be initialized`,或主菜单背景图(JPG)/工具栏图标
+(SVG)不显示,或某些插件目录里的 DLL 加载失败(看 `dmp/` 崩溃报告)。
 
-**修法**(一次性,做完整机受益):从仓库根的 `build-config.ini` 读 `QtRoot` /
-`ResourceDir`,把官方 Qt plugins 里的三类插件覆盖到部署目录:
+**根因**:modded build 自带的 plugins 是 Qt5.14.2 的(`Qt5Core.dll` 等也在 `ResourceDir`
+根),配套自家 exe 能跑;一旦 `build.ps1` 用 `QtRoot`(本机 Qt6 安装)编出来的
+Qt6 exe 覆盖 modded exe,Qt6 exe 加载到 Qt5 插件 → ABI 不匹配。还有些子系统
+(bearer / sceneparsers / geometryloaders / renderplugins / gamepads)Qt6 已经移除,
+对应 Qt5 插件目录留在 deploy 里也没用,纯垃圾。
+
+**一次性全量清理 + 替换**(做完整机受益,所有 worktree 通过 junction 自动跟着修好):
 
 ```powershell
 # 解析 build-config.ini(在仓库根)
@@ -170,37 +192,46 @@ $cfg = @{}; Get-Content build-config.ini | ForEach-Object {
     if($_ -match '^\s*(\w+)\s*=\s*(.+?)\s*$'){ $cfg[$matches[1]] = $matches[2] }
 }
 $main = $cfg['ResourceDir']
-# 自动找到 Qt plugins 目录(QtRoot 下结构通常是 <ver>\<mingw>\plugins)
-$pluginsCandidates = Get-ChildItem "$($cfg['QtRoot'])\*\*\plugins" -Directory -EA 0
-$src = $pluginsCandidates[0].FullName
+# 自动找到 Qt6 plugins 目录(QtRoot 下结构通常是 <ver>\<mingw>\plugins)
+$src = (Get-ChildItem "$($cfg['QtRoot'])\*\*\plugins" -Directory -EA 0 | Select-Object -First 1).FullName
 
-foreach($d in 'platforms','imageformats','iconengines'){
-    if(-not (Test-Path "$main\$d.bak")){ Copy-Item "$main\$d" "$main\$d.bak" -Recurse }
-    Copy-Item "$src\$d\*.dll" "$main\$d\" -Force
+# 1) 删根目录的 Qt5*.dll(Qt5 时代核心 + 周边,Qt6 exe 不加载)
+Get-ChildItem $main -Filter 'Qt5*.dll' -File -Force -EA 0 | Remove-Item -Force
+
+# 2) 删 Qt6 已废弃的子系统目录(这些目录通常不是 junction,但保险起见 ReparsePoint 判断)
+foreach($sub in 'bearer','gamepads','geometryloaders','renderplugins','sceneparsers'){
+    $p = Join-Path $main $sub
+    if(-not (Test-Path $p)){ continue }
+    if(((Get-Item $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){
+        cmd /c rmdir """$p""" 2>&1 | Out-Null   # junction 走 cmd 拆链接
+    } else { Remove-Item $p -Recurse -Force }
+}
+
+# 3) 删杂物
+Remove-Item "$main\platforms\qwindows.dll.bak" -Force -EA 0
+Remove-Item "$main\styles\QSanguosha.exe" -Force -EA 0  # modded 误打包的 stray exe
+
+# 4) 把当前 Qt6 plugins 覆盖到 deploy(替换 Qt5 残留;styles/sqldrivers 也别忘)
+foreach($d in 'platforms','imageformats','iconengines','styles','sqldrivers'){
+    $srcDir = Join-Path $src $d
+    $dstDir = Join-Path $main $d
+    if(-not (Test-Path $srcDir) -or -not (Test-Path $dstDir)){ continue }
+    Get-ChildItem $dstDir -Filter '*.dll' -File -Force -EA 0 | Remove-Item -Force
+    Copy-Item "$srcDir\*.dll" "$dstDir\" -Force
 }
 ```
 
-**对所有 worktree 部署的影响**:这三个目录本来就是 worktree 部署目录 junction
-共享主 deploy 的,所以**所有 worktree 自动跟着修好**,不需要逐个补。
-
-**验证插件都对齐了**(MD5 对比 deploy vs 官方 Qt):
+**验证**:残留 Qt5* 文件应为空,关键插件 FileVersion 应是 Qt6:
 
 ```powershell
-# 沿用上一段解析出来的 $main / $src
-foreach($d in 'bearer','iconengines','sqldrivers','styles','platforms','imageformats','sceneparsers','geometryloaders','renderplugins','gamepads'){
-    $diff = 0
-    foreach($f in Get-ChildItem "$main\$d" -File -Filter *.dll -EA 0){
-        $qf = "$src\$d\$($f.Name)"
-        if(Test-Path $qf){
-            if((Get-FileHash $f.FullName -Algorithm MD5).Hash -ne (Get-FileHash $qf -Algorithm MD5).Hash){ $diff++ }
-        }
-    }
-    "{0,-20} {1} 个不匹配" -f $d, $diff
+"== 残留 Qt5* =="
+Get-ChildItem $main -Recurse -Force -EA 0 | Where-Object { $_.Name -match '(?i)qt5' } | Select-Object -ExpandProperty FullName
+"== 关键插件版本 =="
+foreach($p in "$main\platforms\qwindows.dll","$main\styles\qmodernwindowsstyle.dll","$main\sqldrivers\qsqlite.dll"){
+    if(Test-Path $p){ "{0,-50} {1}" -f (Split-Path $p -Leaf),(Get-Item $p).VersionInfo.FileVersion }
 }
 ```
 
-正常情况下应全 `0 个不匹配`。如果某个目录还有 `>0`,继续把 `$src\<目录>\*.dll` 覆
-盖到 `$main\<目录>\` 即可。
-
-> 切换 Qt 版本时(比如未来 Qt6 升级落地)这个坑会重新出现:新 Qt 的插件 build key
-> 又跟当前主 deploy 的不同,需要再做一次同款全量替换。
+> 未来再换 Qt 版本(Qt6 → Qt7 之类)这个坑会重新出现:新 Qt 的插件 build key 又跟
+> 当前主 deploy 的不同,需要再做一次同款全量替换(主要是把上面脚本里的 plugins 替换
+> 那段重跑一遍;清 Qt5 残留只做一次即可,后续无新增)。
