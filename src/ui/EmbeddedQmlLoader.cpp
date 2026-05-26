@@ -15,8 +15,6 @@ EmbeddedQmlLoader::EmbeddedQmlLoader(QObject *parent)
     , m_autoCloseTimer(new QTimer(this))
     , m_enableClickThrough(false)
 {
-    // 移除创建日志
-
     // 设置自动关闭定时器
     m_autoCloseTimer->setSingleShot(true);
     connect(m_autoCloseTimer, &QTimer::timeout, this, &EmbeddedQmlLoader::close);
@@ -89,6 +87,9 @@ bool EmbeddedQmlLoader::loadQmlOverlay(QWidget *parentWindow,
     QQmlContext *context = m_qmlWidget->rootContext();
     FileHandler *fileHandler = new FileHandler(m_qmlWidget);
     context->setContextProperty("fileHandler", fileHandler);
+    // qmlLoader 必须在 setSource 前设,否则 QML 加载阶段(含 Loader 子 QML 的
+    // Component.onCompleted)调不到 C++ 端 slot。
+    context->setContextProperty("qmlLoader", this);
     
     // 设置自定义上下文变量
     for (auto it = contextVars.begin(); it != contextVars.end(); ++it) {
@@ -180,9 +181,6 @@ void EmbeddedQmlLoader::connectQmlSignals()
 
     // 连接QML中的完成信号
     connect(rootItem, SIGNAL(animationCompleted()), this, SLOT(onAnimationCompleted()));
-
-    // 暴露控制对象到QML
-    m_qmlWidget->rootContext()->setContextProperty("qmlLoader", this);
 }
 
 void EmbeddedQmlLoader::onAnimationCompleted()

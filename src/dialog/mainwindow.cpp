@@ -181,21 +181,19 @@ MainWindow::MainWindow(QWidget *parent)
 	addAction(ui->actionShow_Hide_Menu);
 	addAction(ui->actionFullscreen);
 
-	// QQuickWidget 预热:觉醒/技能特效用 EmbeddedQmlLoader 加载 QML overlay,
-	// 内部就是 QQuickWidget。Qt6 下首次在某个 QWidget 上挂子 QQuickWidget 时,
-	// 该 QWidget 会被升级到「能容纳非顶层 native 子窗口」的容器,HWND 重建,
-	// 视觉上闪一下(像最小化又还原 / 短暂黑屏)。
-	//
-	// 实际特效 overlay 的父是 RoomScene 的 view(QGraphicsView),所以预热必须
-	// **挂在 view 上**,挂在 MainWindow 上不能让 view 完成升级(实测 view 的
-	// winId 在觉醒首次触发时仍会变,造成游戏画面闪一下)。
-	{
-		QQuickWidget *warmup = new QQuickWidget(view);
-		warmup->setAttribute(Qt::WA_DontShowOnScreen);
-		warmup->resize(1, 1);
-		warmup->winId();
-		warmup->deleteLater();
-	}
+	// Qt6 下首次给某 QWidget 挂 QQuickWidget 子时,父被升级为「容纳非顶层
+	// native 子窗口」的容器形态,HWND 重建 —— 整屏闪一下像最小化又还原。
+	// 各挂一个 1x1 常驻 QQuickWidget 保住容器形态。细节见
+	// docs/specs/2026-05-27-qt6-flash-and-qml-fixes.md。
+	auto makeAnchor = [](QWidget *parent, const QString &name) {
+		QQuickWidget *anchor = new QQuickWidget(parent);
+		anchor->setObjectName(name);
+		anchor->resize(1, 1);
+		anchor->lower();
+		anchor->show();
+	};
+	makeAnchor(view, "qquickwidget-anchor-view");        // 防觉醒/特效闪
+	makeAnchor(this, "qquickwidget-anchor-mainwindow");  // 防进对局闪
 
 	connect(ui->actionRestart_Game, SIGNAL(triggered()), this, SLOT(startConnection()));
 	connect(ui->actionReturn_to_Main_Menu, SIGNAL(triggered()), this, SLOT(gotoStartScene()));
