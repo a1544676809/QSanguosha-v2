@@ -460,6 +460,12 @@ function Deploy-QtRuntime {
         $src = Join-Path $ResourceDir $d
         if (Test-Path -LiteralPath $src) {
             $dst = Join-Path $DeployDir $d
+            # ResourceDir == DeployDir 时(主部署目录的典型配置),$src 与 $dst 同路径 ——
+            # 文件本来就在原位,跳过即可;若不跳,下面会删了再拷自己,源文件丢失。
+            if ([System.IO.Path]::GetFullPath($src) -ieq [System.IO.Path]::GetFullPath($dst)) {
+                $copied++
+                continue
+            }
             # 部署目录可能残留旧版本 hardlink 到 ResourceDir 同一 inode —— 直接 Copy -Force
             # 会写穿 hardlink 锁住源文件(若被别处进程持有)。先 unlink 再写普通文件。
             if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
