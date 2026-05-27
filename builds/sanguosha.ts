@@ -817,9 +817,17 @@
         <translation>请出一张卡牌用于拼点</translation>
     </message>
     <message>
+        <source>Please play a card for pindian (skill: %1)</source>
+        <translation>请出一张卡牌用于拼点(技能:%1)</translation>
+    </message>
+    <message>
         <location filename="../src/client/client.cpp" line="1700"/>
         <source>%1 ask for you to play a card to pindian</source>
         <translation>%1 要求你出一张卡牌用于拼点</translation>
+    </message>
+    <message>
+        <source>%1 ask for you to play a card to pindian (skill: %2)</source>
+        <translation>%1 发动“%2”要求你出一张卡牌拼点</translation>
     </message>
     <message>
         <location filename="../src/client/client.cpp" line="1725"/>
