@@ -58,8 +58,9 @@ return {
 	["~guidao"] = "选择一张黑色牌→点击确定",
 	["huangtian"] = "黄天",
         [":huangtian"] = "主公技，出牌阶段限一次，其他群雄角色的出牌阶段，该角色可以交给你一张【闪】或【闪电】。",
-	["huangtian_attach"] = "黄天送牌",
-	
+	["huangtian_attach"] = "黄天",
+        [":huangtian_attach"] = "出牌阶段限一次，你可以交给主公一张【闪】或【闪电】。",
+
 	["designer:tenyear_zhangjiao"] = "官方",
 	["cv:tenyear_zhangjiao"] = "官方",
 	["tenyear_zhangjiao"] = "张角[十周年]",

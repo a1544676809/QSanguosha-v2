@@ -38,8 +38,9 @@ return {
 	["jintairanrecover"] = "泰然回血",
 	["jinruilve"] = "睿略",
 	[":jinruilve"] = "主公技，<font color=\"green\"><b>其他晋势力角色的出牌阶段限一次，</b></font>该角色可以交给你一张【杀】或伤害类锦囊牌。",
-	["jinruilve_give"] = "睿略给牌",
-	
+	["jinruilve_give"] = "睿略",
+	[":jinruilve_give"] = "<font color=\"green\"><b>出牌阶段限一次，</b></font>你可以交给主公一张【杀】或伤害类锦囊牌。",
+
 	["jin_yanghuiyu"] = "羊徽瑜",
 	["#jin_yanghuiyu"] = "景献皇后",
 	["illustrator:jin_yanghuiyu"] = "",

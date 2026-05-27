@@ -72,8 +72,9 @@ return {
 	["illustrator:second_ol_zhangjiao"] = "青骑士",
 	["olhuangtian"] = "黄天",
 	[":olhuangtian"] = "主公技，其他群势力角色的出牌阶段限一次，该角色可以交给你一张【闪】或黑桃手牌。",
-	["olhuangtian_attach"] = "黄天送牌",
-	
+	["olhuangtian_attach"] = "黄天",
+	[":olhuangtian_attach"] = "出牌阶段限一次，你可以交给主公一张【闪】或黑桃手牌。",
+
 	["ol_yuji"] = "界于吉[OL]",
 	["&ol_yuji"] = "界于吉",
 	["illustrator:ol_yuji"] = "波子",
@@ -225,7 +226,8 @@ return {
 	[":olhunzi"] = "觉醒技，准备阶段，若你的体力值为1，你减1点体力上限，获得技能“英姿”和“英魂”，然后本回合结束阶段，你选择一项：1.摸两张牌；2.回复1点体力。",
 	["olzhiba"] = "制霸",
 	[":olzhiba"] = "主公技，<font color=\"green\"><b>其他吴势力角色的出牌阶段限一次，</b></font>该角色可以与你拼点（你可拒绝此拼点）；<font color=\"green\"><b>你的出牌阶段限一次，</b></font>你可与其他吴势力角色拼点。若其没赢，你可以获得拼点的两张牌。",
-	["olzhiba_pindian"] = "制霸拼点",
+	["olzhiba_pindian"] = "制霸",
+	[":olzhiba_pindian"] = "<font color=\"green\"><b>出牌阶段限一次，</b></font>你可以与主公拼点（主公可拒绝此拼点）。若你没赢，主公可以获得拼点的两张牌。",
 	["olzhiba_pindian:accept"] = "接受",
 	["olzhiba_pindian:reject"] = "拒绝",
 	["olzhiba_pindian_obtain"] = "制霸获得牌",
