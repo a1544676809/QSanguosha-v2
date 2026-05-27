@@ -183,29 +183,25 @@ SentbackEffect::~SentbackEffect()
 
 QRectF SentbackEffect::boundingRectFor(const QRectF &sourceRect) const
 {
-    qreal scale = 0.05;
-    QRectF rect(sourceRect);
-    rect.adjust(-sourceRect.width() * scale,
-        -sourceRect.height() * scale,
-        sourceRect.width() * scale,
-        sourceRect.height() * scale);
-    return rect;
+    // 不向外扩:原来的 5% 外扩会让灰雾溢出 photo 上沿、盖到名字带。
+    return sourceRect;
 }
 
 void SentbackEffect::draw(QPainter *painter)
 {
+    // 用 DeviceCoordinates 直取设备像素 source,避开 LogicalCoordinates 在
+    // HiDPI 下先逻辑栅格、drawPixmap 再上采样的模糊。代价:offset 与 pixmap
+    // 都在设备坐标,需临时把 painter 的 transform 清成 identity 才能贴对。
     QPoint offset;
-    QPixmap pixmap = sourcePixmap(Qt::LogicalCoordinates, &offset);
+    QPixmap pixmap = sourcePixmap(Qt::DeviceCoordinates, &offset);
 
     if (!grayed) {
         grayed = new QImage(pixmap.size(), QImage::Format_ARGB32);
-        // pixmap.size() 是物理像素;高分屏下灰化层须同步 devicePixelRatio,
-        // 否则 drawImage 会把它按逻辑尺寸放大 dpr 倍,糊出大片灰色残影。
         grayed->setDevicePixelRatio(pixmap.devicePixelRatio());
 
         QImage image = pixmap.toImage();
         int width = image.width();
-        int height=image.height();
+        int height = image.height();
         int gray;
 
         QRgb col;
@@ -219,11 +215,12 @@ void SentbackEffect::draw(QPainter *painter)
         }
     }
 
+    painter->save();
+    painter->setWorldTransform(QTransform());
     painter->drawPixmap(offset, pixmap);
     painter->setOpacity((40 - qAbs(index - 40)) / 80.0);
     painter->drawImage(offset, *grayed);
-
-    return;
+    painter->restore();
 }
 
 FadeEffect::FadeEffect(bool stay, QObject *parent)
