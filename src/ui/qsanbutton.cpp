@@ -357,7 +357,17 @@ void QSanInvokeSkillButton::_repaint()
         if (_m_enumWidth != S_WIDTH_WIDE) skillName = skillName.left(4);
         QRect textArea = (ButtonState)i == S_STATE_DOWN ? G_DASHBOARD_LAYOUT.m_skillTextAreaDown[_m_enumWidth] :
             G_DASHBOARD_LAYOUT.m_skillTextArea[_m_enumWidth];
-        painter.drawPixmap(textArea.topLeft(), font.paintTextToQPixmap(textArea.size(), Qt::AlignCenter, skillName));
+        // 字数超过 textArea 容纳上限时把字宽压一下,避免「制霸拼点」这种 4 字附属
+        // 主公技在 MED 宽按钮(textArea 44px)里把末字「点」剪掉。其他 ≤3 字的
+        // 按钮自然宽度未超 textArea,不会走这条分支,视觉不变。
+        IQSanComponentSkin::QSanShadowTextFont fitFont = font;
+        const int nChars = skillName.length();
+        if (nChars > 0) {
+            const int natural = (fitFont.m_fontSize.width() + fitFont.m_spacing) * nChars - fitFont.m_spacing;
+            if (natural > textArea.width())
+                fitFont.m_fontSize.setWidth(qMax(1, (textArea.width() - fitFont.m_spacing * (nChars - 1)) / nChars));
+        }
+        painter.drawPixmap(textArea.topLeft(), fitFont.paintTextToQPixmap(textArea.size(), Qt::AlignCenter, skillName));
         _m_bgPixmap[i] = big;
     }
     setSize(_m_bgPixmap[0].size() / s);
@@ -368,6 +378,9 @@ void QSanInvokeSkillButton::paint(QPainter *painter, const QStyleOptionGraphicsI
     FpsCounters::paintQSanInvokeSkillButton.fetch_add(1, std::memory_order_relaxed);
     FpsCounters::paintTotalInstrumented.fetch_add(1, std::memory_order_relaxed);
     FpsPaintTimer _fpst(FpsCounters::nsQSanInvokeSkillButton);
+    // 父类 QSanButton::paint 这里开了 SmoothPixmapTransform,本类重写漏了 ——
+    // 视口非整数倍缩放(fitInView)时,位图按默认最近邻采样,缩放后边缘锯齿/发沙。
+    painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
     painter->drawPixmap(0, 0, _m_bgPixmap[(int)_m_state]);
     if (_m_skillType == S_SKILL_ATTACHEDLORD) {
         int nline = _m_skill->objectName().indexOf("-");
@@ -417,8 +430,16 @@ void QSanInvokeSkillButton::paint(QPainter *painter, const QStyleOptionGraphicsI
         QPixmap pixmap = G_ROOM_SKIN.getPixmapFromFileName(path);
         if (pixmap.isNull())
             return;
-        int h = pixmap.height() - _m_bgPixmap[(int)_m_state].height();
-        painter->drawPixmap(0, -h, pixmap.width(), pixmap.height(), pixmap);
+        // 主公立绘叠在按钮上方:必须按「逻辑尺寸」算高度差和绘制尺寸。
+        // - pixmap 若来自 @2x 素材,size() 是物理像素、dpr=2,逻辑尺寸 = size()/dpr。
+        // - _m_bgPixmap 在 _repaint 里以 supersample 倍率重建(dpr=s),同理。
+        // 旧实现直接用 pixmap.width()/height() 当逻辑像素 → 立绘按物理像素铺,@2x 下
+        // 整体被放成 2× 大小,把上方进度条/名字带都顶了。
+        const QSize portrait = pixmap.size() / pixmap.devicePixelRatio();
+        const QSize bgLogical = _m_bgPixmap[(int)_m_state].size()
+            / _m_bgPixmap[(int)_m_state].devicePixelRatio();
+        const int h = portrait.height() - bgLogical.height();
+        painter->drawPixmap(0, -h, portrait.width(), portrait.height(), pixmap);
     }
 }
 
