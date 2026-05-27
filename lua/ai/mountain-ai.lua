@@ -745,9 +745,10 @@ sgs.ai_skill_choice.zhiba_pindian = function(self,choices)
 	end
 end
 
-sgs.ai_skill_choice.zhiba_pindian_obtain = function(self,choices)
-	if self.player:isKongcheng() and self:needKongcheng() then return "reject" end
-	return "obtainPindianCards"
+-- 服务端从 askForChoice 切到 askForSkillInvoke,hook 也跟着切。
+sgs.ai_skill_invoke.zhiba_pindian_obtain = function(self, data)
+	if self.player:isKongcheng() and self:needKongcheng() then return false end
+	return true
 end
 
 function sgs.ai_skill_pindian.zhiba_pindian(minusecard,self,requestor,maxcard)
