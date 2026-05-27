@@ -442,10 +442,30 @@ function Deploy-QtRuntime {
     Write-Host "-- windeployqt6 --" -ForegroundColor Yellow
     # windeployqt 在 Qt6.11 会试图找 dxcompiler.dll/dxil.dll(D3D12 编译器),
     # Qt 安装常不带 —— 跟我们无关(没用 D3D12),过滤掉这条无害的 stderr 警告。
-    & $windeploy --release --compiler-runtime --no-translations (Join-Path $DeployDir 'QSanguosha.exe') 2>&1 |
-        Where-Object { $_ -notmatch 'dxcompiler\.dll' -and $_ -notmatch 'dxil\.dll' } |
-        Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "windeployqt6 失败" }
+    # 注意:Windows PowerShell 5.1 对原生命令 stderr 处理很激进, `& ... 2>&1` /
+    # `2>$file` / 赋值给变量都救不回来 —— ErrorRecord 在解析阶段就被渲染到 host
+    # 上(还会带上脚本调用栈),Where-Object 这一层根本拦不住。靠 Start-Process
+    # 起真子进程 + -RedirectStandardError 把 stderr 强行落到文件,才能彻底解耦。
+    $outTmp = [IO.Path]::GetTempFileName()
+    $errTmp = [IO.Path]::GetTempFileName()
+    try {
+        $proc = Start-Process -FilePath $windeploy -ArgumentList @(
+            '--release', '--compiler-runtime', '--no-translations',
+            (Join-Path $DeployDir 'QSanguosha.exe')
+        ) -NoNewWindow -Wait -PassThru -RedirectStandardOutput $outTmp -RedirectStandardError $errTmp
+        $exit = $proc.ExitCode
+        Get-Content $outTmp | ForEach-Object {
+            if ($_.Trim()) { Write-Host $_ }
+        }
+        Get-Content $errTmp | ForEach-Object {
+            if (-not $_.Trim()) { return }
+            if ($_ -match 'dxcompiler\.dll' -or $_ -match 'dxil\.dll') { return }
+            Write-Host $_ -ForegroundColor Yellow
+        }
+    } finally {
+        Remove-Item $outTmp, $errTmp -ErrorAction SilentlyContinue
+    }
+    if ($exit -ne 0) { throw "windeployqt6 失败 (exit $exit)" }
 
     # FMOD / freetype 及其传递依赖 —— 与 Qt 版本无关,直接取 ResourceDir 里的。
     # 放在 windeployqt 之后拷,GCC 运行时以 ResourceDir 的版本为准(向后兼容)。
