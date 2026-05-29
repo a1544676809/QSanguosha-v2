@@ -1,6 +1,9 @@
 #include <cstring>
 
 #include <QHash>
+#include <QToolTip>
+#include <QHelpEvent>
+#include <QWidget>
 
 #include "mainwindow.h"
 #include "settings.h"
@@ -16,6 +19,48 @@
 #ifdef ANDROID
 #include "android_assets.h"
 #endif
+
+namespace {
+
+// 把对话框 / 窗口里 QWidget 的 tooltip 显示时长顶到 60 秒。默认 Qt 按文本长度
+// 估算时长(约 10 秒起),选将界面、武将一览里悬停看长技能描述时常常没读完就
+// 自己消失了 —— 这本是 Qt5 时代做过的优化,但当时只覆盖了游戏主场景(走
+// RoomScene::helpEvent),对话框这类普通 QWidget 一直是 Qt 默认时长。
+//
+// 装在 qApp 上拦截 QEvent::ToolTip:命中带 tooltip 文本的 widget 时,改用
+// QToolTip::showText 的 msecDisplayTime 参数把上限顶到 60 秒,并把 widget 自身
+// 矩形作为 rect 传入 —— 鼠标移出该 widget 即收起。实际效果是「悬停期间提示一直
+// 在,移开立即消失」,60 秒只是兜底上限,正常读技能根本碰不到。
+//
+// 游戏主场景(QGraphicsView)的图形项 tooltip 不受影响:那里 ToolTip 事件落在
+// viewport 上,而 viewport 自身 toolTip() 为空,本过滤器放行,交由 QGraphicsView
+// 转发给 RoomScene::helpEvent 处理(它已自行延长到 60 秒)。两条路互不干扰。
+//
+// 重写虚函数 eventFilter 不涉及信号槽,无需 Q_OBJECT / moc,内联即可。
+class ToolTipDurationFilter : public QObject
+{
+public:
+    using QObject::QObject;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (event->type() == QEvent::ToolTip) {
+            if (QWidget *w = qobject_cast<QWidget *>(watched)) {
+                const QString tip = w->toolTip();
+                if (!tip.isEmpty()) {
+                    QHelpEvent *help = static_cast<QHelpEvent *>(event);
+                    QToolTip::showText(help->globalPos(), tip, w, w->rect(), 60 * 1000);
+                    event->setAccepted(true);
+                    return true;
+                }
+            }
+        }
+        return QObject::eventFilter(watched, event);
+    }
+};
+
+} // namespace
 
 int main(int argc, char *argv[])
 {
@@ -162,6 +207,11 @@ int main(int argc, char *argv[])
         QTextStream stream(&file);
         qApp->setStyleSheet(stream.readAll());
     }
+
+    // 全局延长 QWidget tooltip 显示时长(选将/武将一览等对话框里悬停看长技能
+    // 描述不再读到一半就消失;详见 ToolTipDurationFilter 注释)。挂在 qApp 上、
+    // 父对象设为 qApp,随应用生命周期存活与回收。
+    qApp->installEventFilter(new ToolTipDurationFilter(qApp));
 
     MainWindow *main_window = new MainWindow;
     Sanguosha->setParent(main_window);
