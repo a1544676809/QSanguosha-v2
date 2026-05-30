@@ -1361,6 +1361,29 @@ int Room::askForCardChosen(ServerPlayer*player, ServerPlayer*who, const QString&
 			}
 		}
 	}
+	// 盲抽:当 player 从对其不可见的 who 手牌中选牌时,究竟拿走哪张由引擎在合法手牌里
+	// 等概率随机决定 —— 落子位置不再对应身份。这样源头上就没有可泄露的信息:改客户端
+	// 无法透视来精准抽桃/无懈,服务端 AI 也无法"开图"针对性抽走关键牌。
+	// 仅对"对 player 不可见的手牌"这一支随机:装备/判定区是明牌、明置(mingzhi)的手牌
+	// 也是明牌(可见性口径同 playercarddialog.cpp),who==player 选自己、以及 handcard_visible
+	// (含洞察 canSeeHandcard 置真)情形一律原样放行。随机走引擎种子化的 qShuffle,与牌堆
+	// 洗牌同源,固定种子下逐局仍可 bit-exact 复现。
+	if (!handcard_visible && who != player && card_id != -1 && who->handCards().contains(card_id)) {
+		bool xichang = who->hasSkill("xichang");
+		if (!(Sanguosha->getCard(card_id)->hasTip("mingzhi") && !xichang)) {
+			QList<int> pool;
+			foreach (int id, who->handCards()) {
+				if (disabled_ids.contains(id)) continue;
+				if (Sanguosha->getCard(id)->hasTip("mingzhi") && !xichang) continue; // 明置手牌是明牌,不进随机池
+				if (method == Card::MethodDiscard && !player->canDiscard(who, id)) continue;
+				pool << id;
+			}
+			if (!pool.isEmpty()) {
+				qShuffle(pool);
+				card_id = pool.first();
+			}
+		}
+	}
 	//Q_ASSERT(card_id!=Card::S_UNKNOWN_CARD_ID);
 	QVariant madeData = QString("cardChosen:%1:%2:%3:%4").arg(reason).arg(card_id).arg(who->objectName()).arg(handcard_visible?"visible":"");
 	thread->trigger(ChoiceMade, this, player, madeData);
