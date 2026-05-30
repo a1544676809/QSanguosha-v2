@@ -8,6 +8,7 @@
 //#include "clientplayer.h"
 #include "serverinfostruct.h"
 #include "timed-progressbar.h"
+#include <QTimer>
 
 using namespace QSanProtocol;
 
@@ -225,7 +226,14 @@ void ChooseGeneralDialog::freeChoose()
         if (name.isEmpty() || general->objectName().contains(name) || Sanguosha->translate(general->objectName()).contains(name)) {
 			QDialog *dialog = new FreeChooseDialog(name, this);
 
-			connect(dialog, SIGNAL(accepted()), this, SLOT(accept()));
+			// Qt6 下两个 modal 同帧 close 会让 MainWindow 在重新 expose 前空窗一帧,
+			// 视觉上整屏闪一下。让外层 ChooseGeneralDialog 的 accept 延一帧,
+			// 给 FreeChooseDialog 关闭后的 expose 留时间。
+			// 注意 singleShot(0) 不够 —— Qt 把它当"下一个事件循环迭代",仍在
+			// 同一渲染帧内。用 16ms(约 60fps 一帧)保证真跨过渲染帧。
+			connect(dialog, &QDialog::accepted, this, [this]() {
+				QTimer::singleShot(16, this, &QDialog::accept);
+			});
 			connect(dialog, SIGNAL(general_chosen(QString)), ClientInstance, SLOT(onPlayerChooseGeneral(QString)));
 
 			m_freeChooseDialog = dialog;

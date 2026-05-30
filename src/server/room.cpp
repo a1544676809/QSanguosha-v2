@@ -6057,7 +6057,7 @@ const Card*Room::askForPindian(ServerPlayer*player, ServerPlayer*from, const QSt
 		card = ai->askForPindian(from, reason);
 		if (Config.AIDelay>timer.elapsed())
 			thread->delay(Config.AIDelay-timer.elapsed());
-	}else if (doRequest(player, S_COMMAND_PINDIAN, JsonArray() << from->objectName() << player->objectName(), true)){
+	}else if (doRequest(player, S_COMMAND_PINDIAN, JsonArray() << from->objectName() << player->objectName() << reason, true)){
 		JsonArray clientReply = player->getClientReply().value<JsonArray>();
 		if (clientReply.size()>0) card = Card::Parse(clientReply[0].toString());
 	}else{
@@ -6099,13 +6099,13 @@ QList<const Card*> Room::askForPindianRace(ServerPlayer*from, ServerPlayer*to, c
 	QList<ServerPlayer*> players;
 	if (!from_card){
 		JsonArray arr;
-		arr << from->objectName() << to->objectName();
+		arr << from->objectName() << to->objectName() << reason;
 		from->m_commandArgs = arr;
 		players << from;
 	}
 	if (!to_card){
 		JsonArray arr;
-		arr << from->objectName() << to->objectName();
+		arr << from->objectName() << to->objectName() << reason;
 		to->m_commandArgs = arr;
 		players << to;
 	}

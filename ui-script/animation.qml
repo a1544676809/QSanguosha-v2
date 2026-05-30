@@ -1,4 +1,5 @@
-﻿import QtQuick 2.4
+﻿import QtQuick
+import QtQml
 //import QtQuick.Controls 1.3
 //import QtGraphicalEffects 1.0
 

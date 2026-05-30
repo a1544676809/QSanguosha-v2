@@ -201,6 +201,13 @@ void Dashboard::_createRight()
     _m_handCardNumLayer = new QGraphicsPixmapItem(this);
     _m_handCardNumLayer->setFlag(ItemHasNoContents);
     _m_handCardNumLayer->setZValue(15);
+
+    // 名字层提为 Dashboard 直属高 z 子项,不进 _m_rightFrame 子树,
+    // SentbackEffect 灰雾不会盖住名字与身份;_updateFrames 把它贴到
+    // _m_rightFrame 同位置,子项继续用原相对坐标。
+    _m_nameplateLayer = new QGraphicsPixmapItem(this);
+    _m_nameplateLayer->setFlag(ItemHasNoContents);
+    _m_nameplateLayer->setZValue(16);
 }
 
 void Dashboard::_updateFrames()
@@ -238,6 +245,7 @@ void Dashboard::_updateFrames()
     // 再叠一个常量偏移贴合 modded 底图上的手牌数槽。
     // _m_groupMain 恒在 (0,0),故 _m_rightFrame 的 pos 在 Dashboard 坐标系下同值。
     _m_handCardNumLayer->setPos(_m_rightFrame->pos() + QPointF(4, 2));
+    _m_nameplateLayer->setPos(_m_rightFrame->pos());
 
     QPainterPath kingdomColorMaskPath;
     QRectF kingdomColorMaskRect;

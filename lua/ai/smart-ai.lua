@@ -1335,6 +1335,11 @@ function SmartAI:objectiveLevel(to)
 		sgs.UnknownRebel = rn<sgs.playerRoles.rebel
 		if sgs.playerRoles.renegade<1 then
 			if sgs.ai_role[to:objectName()]=="loyalist" then return -2 end
+			-- 内死后,忠/主之间不主动攻击。ai_role 残留为 neutral/renegade 的目标
+			-- 一律按友军处理 —— 内已不存在,这两类标签都已过期。
+			-- 主公已在分支顶部 `if to:getRole()=="lord" then return -2 end` 拦截。
+			-- 卖血友军受伤换收益由打牌层 ai_skill/cardNeed 评估,objectiveLevel 不主动建议攻击。
+			if sgs.ai_role[to:objectName()]~="rebel" then return -2 end
 			if sgs.playerRoles.rebel>0 and sgs.turncount>1 then
 				if not sgs.UnknownRebel then
 					rn = players[#players]:getRole()=="lord" and players[#players-1]:getHp() or players[#players]:getHp()

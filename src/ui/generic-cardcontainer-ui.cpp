@@ -822,29 +822,27 @@ namespace {
                                     << QStringLiteral("微软雅黑"));
         f.setPixelSize(qMax(8, pixelSize));
         f.setBold(true);
-        f.setLetterSpacing(QFont::AbsoluteSpacing, -1.0);   // 字间距收紧
-        // 小字号 + 强 hint 在 1.5x dpr 下会把字形对齐到整像素,边缘棱角化(看起来"锐利");
-        // PreferAntialias + NoHinting 让字形保留亚像素位置,边缘平滑得多。
         f.setStyleStrategy(QFont::PreferAntialias);
         f.setHintingPreference(QFont::PreferNoHinting);
-        f.setStretch(86);                                   // 字形收窄,不显拉宽
         return f;
     }
 
-    // 装备名按可用宽度自适应:名称偏长(如「青龙偃月刀」「雌雄双股剑」5 字)时
-    // 先逐步收紧字间距,仍放不下再略收字形宽度,确保不溢出到点数区。短名不动。
+    // 装备名按可用宽度自适应:只有名称真的放不下时才逐步收紧字间距、再收字形宽度。
+    // 短名(绝大多数装备)保持原始字宽,不再被全局拍扁。
     QFont equipNameFontFit(int pixelSize, const QString &text, qreal maxWidth)
     {
         QFont f = equipRowFont(pixelSize);
         if (maxWidth <= 0.0 || text.isEmpty())
             return f;
-        qreal spacing = -1.0;
-        while (QFontMetricsF(f).horizontalAdvance(text) > maxWidth && spacing > -4.0) {
+        if (QFontMetricsF(f).horizontalAdvance(text) <= maxWidth)
+            return f;
+        qreal spacing = 0.0;
+        while (QFontMetricsF(f).horizontalAdvance(text) > maxWidth && spacing > -3.0) {
             spacing -= 0.5;
             f.setLetterSpacing(QFont::AbsoluteSpacing, spacing);
         }
-        int stretch = 86;
-        while (QFontMetricsF(f).horizontalAdvance(text) > maxWidth && stretch > 62) {
+        int stretch = 100;
+        while (QFontMetricsF(f).horizontalAdvance(text) > maxWidth && stretch > 70) {
             stretch -= 2;
             f.setStretch(stretch);
         }

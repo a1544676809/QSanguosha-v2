@@ -1750,10 +1750,18 @@ void Client::askForPindian(const QVariant &ask_str)
 	JsonArray ask = ask_str.value<JsonArray>();
 	if (!JsonUtils::isStringArray(ask, 0, 1)) return;
 	QString from = ask[0].toString();
+	// 服务端补传 reason(技能 objectName);老协议没这个字段,缺省时显示纯拼点提示。
+	QString reason = (ask.size() >= 3 && JsonUtils::isString(ask[2])) ? ask[2].toString() : QString();
+	QString skillName = reason.isEmpty() ? QString() : Sanguosha->translate(reason);
 	if (from == Self->objectName())
-		prompt_doc->setHtml(tr("Please play a card for pindian"));
+		prompt_doc->setHtml(skillName.isEmpty()
+			? tr("Please play a card for pindian")
+			: tr("Please play a card for pindian (skill: %1)").arg(skillName));
 	else {
-		prompt_doc->setHtml(tr("%1 ask for you to play a card to pindian").arg(getPlayerName(from)));
+		prompt_doc->setHtml(skillName.isEmpty()
+			? tr("%1 ask for you to play a card to pindian").arg(getPlayerName(from))
+			: tr("%1 ask for you to play a card to pindian (skill: %2)")
+				.arg(getPlayerName(from)).arg(skillName));
 	}
 	_m_roomState.setCurrentCardUsePattern(".");
 	setStatus(AskForShowOrPindian);

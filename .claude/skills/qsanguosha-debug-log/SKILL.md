@@ -85,6 +85,23 @@ QSG_DBG("phase-flow", "EventPhaseStart fired for %s", qPrintable(player->objectN
 C++ 改动需要重新编(`-Deploy` 默认 build),纯 Lua 埋点只需要 deploy(脚本会
 自动同步 lua 目录)。
 
+**`-Run` 是同步的!**:`build.ps1 -Run` 会**阻塞等到游戏窗口关闭**才返回。也就是说
+"Bash 命令完成"等价于"用户已经关掉游戏" —— **不是**"游戏刚起来,可以让用户去测了"。
+如果用前台 Bash 跑 `build.ps1 -Deploy -Run -Tail`,在它返回之前你看不到任何东西、
+也不能跟用户对话。
+
+推荐姿势:用 `run_in_background: true` 把它丢后台。这样:
+- 编完 + 游戏窗口出现后,**仍然**收不到通知(因为命令本身没退);用户测完关游戏才
+  收到 task-notification。
+- 但你可以在等待期间继续跟用户对话、读其它文件、提前看部署目录的 record/ 等。
+- 收到 task-notification = 游戏已退出 = 现在可以读 `record/debug-*.log`。
+
+**不要**:
+- 用 `sleep 60` 之类等"游戏起来" —— 没意义,`-Run` 是同步的,sleep 完游戏可能
+  还在跑;且短 sleep 已经被 harness 拦截。
+- 把"Bash 命令返回"当成"游戏起来了"对用户说"游戏起来了,请测试" —— 实际上那时
+  游戏已经被用户关掉了。
+
 ### 3. 看日志 —— **必须等用户指令**
 
 游戏起来后 **不要主动 Read 日志文件**。用户在新窗口里实时看,他自己掌握节奏:

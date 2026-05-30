@@ -190,7 +190,11 @@ protected:
     }
     inline virtual QGraphicsItem *_getRoleComboBoxParent()
     {
-        return _m_rightFrame;
+        return _m_nameplateLayer;
+    }
+    inline virtual QGraphicsItem *_getAvatarNameParent()
+    {
+        return _m_nameplateLayer;
     }
     inline virtual QGraphicsItem *_getPileParent()
     {
@@ -234,6 +238,9 @@ protected:
     QGraphicsPixmapItem *_m_leftFrame, *_m_middleFrame, *_m_rightFrame;
     // 手牌数徽标专用层:Dashboard 直属子项、z 高于手牌,使手牌再多也盖不住徽标
     QGraphicsPixmapItem *_m_handCardNumLayer;
+    // 名字铭牌 + 身份印章专用层:Dashboard 直属高 z 子项,不在 _m_rightFrame
+    // 子树里,故 SentbackEffect 灰雾(挂在 _m_rightFrame 上)不会盖住名字与身份。
+    QGraphicsPixmapItem *_m_nameplateLayer;
     // we can not draw bg directly _m_rightFrame because then it will always be
     // under avatar (since it's avatar's parent).
     //QGraphicsPixmapItem *_m_rightFrameBg;

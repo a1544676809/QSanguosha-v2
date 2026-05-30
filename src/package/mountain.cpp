@@ -522,7 +522,10 @@ void ZhibaCard::onUse(Room *room, CardUseStruct &card_use) const
 					dummy->addSubcard(from_card_id);
 				if (room->getCardPlace(to_card_id) == Player::DiscardPile && from_card_id != to_card_id)
 					dummy->addSubcard(to_card_id);
-				if (dummy->subcardsLength()>0 && room->askForChoice(pindian->to, "zhiba_pindian_obtain", "obtainPindianCards+reject") != "reject")
+				// askForSkillInvoke + "ask:<from>" prompt 走 dashboard 的确定/取消按钮,
+				// 不再弹窗打断节奏;%src 由 setPromptList 替成对方名字。
+				QString prompt = QString("ask:%1").arg(card_use.from->objectName());
+				if (dummy->subcardsLength()>0 && room->askForSkillInvoke(pindian->to, "zhiba_pindian_obtain", prompt))
 					pindian->to->obtainCard(dummy);
 				delete dummy;
 			}
