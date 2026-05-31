@@ -430,6 +430,20 @@ void Client::getCards(const QVariant &arg)
 		}
 	}
 	updatePileNum();
+	// 摸牌联动「不询问无懈」常驻按钮:Self 摸到手牌时复位粘滞 + 刷新按钮(常驻显示 / 复位按下态)。
+	// 回合开始的摸牌阶段也走这里,故「到自己回合自动恢复询问」一并被覆盖。
+	if (Config.SkipInvalidAsk) {
+		bool selfGotHand = false;
+		foreach (const CardsMoveStruct &m, moves)
+			if (m.to == Self && m.to_place == Player::PlaceHand && !m.card_ids.isEmpty()) { selfGotHand = true; break; }
+		if (selfGotHand) {
+			if (m_noNullificationThisTime) {
+				m_noNullificationThisTime = false;
+				m_noNullificationTrickName = ".";
+			}
+			emit nullification_asked(false);
+		}
+	}
 	emit move_cards_got(args[0].toInt(), moves);
 }
 
@@ -982,11 +996,11 @@ void Client::askForNullification(const QVariant &arg)
 			return;
 		}
 	}
-	if (m_noNullificationThisTime && m_noNullificationTrickName == trick_name) {
-		//if (trick_card->isKindOf("AOE") || trick_card->isKindOf("GlobalEffect")) {
-			onPlayerResponseCard(nullptr);
-			return;
-		//}
+	// 跨锦囊粘滞:开「跳过无效询问」后,一旦设了「不询问无懈」,任何无懈询问都直接放弃,不再比对锦囊名
+	// (摸牌 / 到自己回合会自动复位,见 getCards)。关则维持原「仅对同名锦囊粘滞」行为。
+	if (m_noNullificationThisTime && (Config.SkipInvalidAsk || m_noNullificationTrickName == trick_name)) {
+		onPlayerResponseCard(nullptr);
+		return;
 	}
 
 	if (source) {
@@ -1555,6 +1569,13 @@ void Client::askForSinglePeach(const QVariant &arg)
 	if (args.size() != 2/* || !JsonUtils::isString(args[0]) || !JsonUtils::isNumber(args[1])*/) return;
 	ClientPlayer*dying = getPlayer(args[0].toString());
 	int peaches = args[1].toInt();
+	// 跳过无效询问:手里没桃、(自救时)没酒、也没有能变出桃/酒的技能,问了也是白问 —— 直接放弃,不弹窗。
+	// canSavePeach 与服务端 askForSinglePeach 接受桃用同一道闸(含 Global_PreventPeach,已由 setMark 同步到本地),
+	// 故此处判 false 一定救不了,跳过安全。
+	if (Config.SkipInvalidAsk && Self != nullptr && !Self->canSavePeach(dying)) {
+		onPlayerResponseCard(nullptr);
+		return;
+	}
 	// @todo: anti-cheating of askForSinglePeach is not done yet!!!
 	QString pattern = "peach";
 	if (dying == Self) {

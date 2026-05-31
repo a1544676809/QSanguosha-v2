@@ -1721,8 +1721,11 @@ const Card*Room::askForSinglePeach(ServerPlayer*player, ServerPlayer*dying)
 		QElapsedTimer timer;
 		timer.start();
 		card = ai->askForSinglePeach(dying);
-		if (Config.AIDelay>timer.elapsed())
-			thread->delay(Config.AIDelay-timer.elapsed());
+		// 求桃问一圈很慢:开启「跳过无效询问」后,AI 求桃统一走「单机阵亡后 AI 延迟」(AIDelayAD)这个短值,
+		// 既保留「真的问过 AI」的观感,又不像普通 AIDelay 那样拖慢连环死人的结算。关则维持原 AIDelay。
+		int peachDelay = Config.SkipInvalidAsk ? Config.AIDelayAD : Config.AIDelay;
+		if (peachDelay>timer.elapsed())
+			thread->delay(peachDelay-timer.elapsed());
 	}else{
 		JsonArray arg;
 		arg << dying->objectName() << 1-dying->getHp();

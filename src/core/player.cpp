@@ -1401,6 +1401,61 @@ bool Player::isCardLimited(const Card *card, Card::HandlingMethod method, bool i
     return Sanguosha->isCardLimited(this, card, method, isHandcard)!=nullptr;
 }
 
+// 该玩家此刻能否对濒死者 dying 出桃/酒救援(含可代替桃的技能)。判定 oracle 与 askForSinglePeach
+// 验收时一致(isCardLimited 即那道闸,已含完杀等禁桃 Global_PreventPeach),故只在"问了也救不了"
+// 时才返回 false —— 绝不误杀本可生效的救援。下沉到 Player 基类,使客户端 Self 与服务端 AI 共用一份判定。
+bool Player::canSavePeach(const Player *dying) const
+{
+	bool self = (this == dying);
+	// 真实牌:手牌 + 手牌堆
+	foreach (const Card *card, getHandcards()) {
+		if (card->isKindOf("Peach") && !isCardLimited(card, Card::MethodUse)) return true;
+		if (self && card->isKindOf("Analeptic") && !isCardLimited(card, Card::MethodUse)) return true;
+	}
+	foreach (int id, getHandPile()) {
+		const Card *card = Sanguosha->getCard(id);
+		if (card->isKindOf("Peach") && !isCardLimited(card, Card::MethodUse)) return true;
+		if (self && card->isKindOf("Analeptic") && !isCardLimited(card, Card::MethodUse)) return true;
+	}
+	// 技能代替(视作桃;自救时也可视作酒)。沿用 hasNullification 的遍历方式;救援技能(如急救)
+	// 自身的 isEnabledAtResponse 已把完杀禁桃等条件算进去,无需在此重复。
+	foreach (const Skill *skill, getVisibleSkillList(true)) {
+		const ViewAsSkill *vsskill = nullptr;
+		if (skill->inherits("ViewAsSkill"))
+			vsskill = qobject_cast<const ViewAsSkill *>(skill);
+		else if (skill->inherits("TriggerSkill"))
+			vsskill = qobject_cast<const TriggerSkill *>(skill)->getViewAsSkill();
+		if (!vsskill || !hasSkill(skill->objectName())) continue;
+		if (vsskill->isEnabledAtResponse(this, "peach")) return true;
+		if (self && vsskill->isEnabledAtResponse(this, "analeptic")) return true;
+	}
+	return false;
+}
+
+// 该玩家此刻是否具备无懈能力:手牌/手牌堆里有无懈,或带可把牌当无懈用的技能。下沉基类供客户端
+// 判断「是否常驻显示不询问无懈按钮」(SWIG 早已把本方法声明在 Player 上,此处定义与之对齐)。
+bool Player::hasNullification() const
+{
+	foreach (const Card *card, getHandcards()) {
+		if (card->objectName() == "nullification")
+			return true;
+	}
+	foreach (int id, getHandPile()) {
+		if (Sanguosha->getCard(id)->objectName() == "nullification")
+			return true;
+	}
+	foreach (const Skill *skill, getVisibleSkillList(true)) {
+		if (skill->inherits("ViewAsSkill")) {
+			const ViewAsSkill *vsskill = qobject_cast<const ViewAsSkill *>(skill);
+			if(hasSkill(skill->objectName())&&vsskill->isEnabledAtResponse(this,"nullification")) return true;
+		} else if (skill->inherits("TriggerSkill")) {
+			const ViewAsSkill *vsskill = qobject_cast<const TriggerSkill *>(skill)->getViewAsSkill();
+			if(vsskill&&hasSkill(skill->objectName())&&vsskill->isEnabledAtResponse(this,"nullification")) return true;
+		}
+	}
+	return false;
+}
+
 void Player::addQinggangTag(const Card *card)
 {
     QStringList qinggang = tag["Qinggang"].toStringList();

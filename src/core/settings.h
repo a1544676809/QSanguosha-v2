@@ -55,6 +55,7 @@ public:
     bool AlterAIDelayAD;
     int AIDelayAD;
     bool SurrenderAtDeath;
+    bool SkipInvalidAsk;
     bool EnableLuckCard;
     ushort ServerPort;
     bool DisableLua;

@@ -1072,8 +1072,17 @@ void Dashboard::cancelNullification()
 void Dashboard::controlNullificationButton(bool show)
 {
     if (ClientInstance->getReplayer()) return;
-    m_btnNoNullification->setState(QSanButton::S_STATE_UP);
-    m_btnNoNullification->setVisible(show);
+    // 常驻:开「跳过无效询问」+ Self 自带无懈能力(无懈牌 / 可当无懈用的技能)→ 按钮一直显示,
+    // 且按下态跟随「是否已设不询问」、跨锦囊不复位;否则维持「被问时才显示、每次复位为未按下」的旧行为。
+    bool persistent = Config.SkipInvalidAsk && m_player && m_player->hasNullification();
+    if (persistent) {
+        m_btnNoNullification->setState(ClientInstance->m_noNullificationThisTime
+                                       ? QSanButton::S_STATE_DOWN : QSanButton::S_STATE_UP);
+        m_btnNoNullification->setVisible(true);
+    } else {
+        m_btnNoNullification->setState(QSanButton::S_STATE_UP);
+        m_btnNoNullification->setVisible(show);
+    }
 }
 
 void Dashboard::setShefuState()
