@@ -145,6 +145,7 @@ public slots:
     void updateDrankState();
     virtual void updateDuanchang();
     void updatePile(const QString &pile_name);
+    void updateHuashen();
     void updateMark(const QString &mark_name, int mark_num);
     void updateRole(const QString &role);
     void updateMarks();

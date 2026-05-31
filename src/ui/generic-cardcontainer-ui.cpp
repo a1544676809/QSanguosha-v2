@@ -12,6 +12,7 @@
 #include "generaloverview.h"
 #include "heroskincontainer.h"
 #include "phase-banner.h"
+#include "skilldialogs.h"   // HuashenDialog —— 点化身按钮弹 F12 那个武将一览
 #include <QPainter>
 #include <QImage>
 
@@ -433,6 +434,54 @@ void PlayerCardContainer::updatePile(const QString &pile_name)
     }
 }
 
+void PlayerCardContainer::updateHuashen()
+{
+    // 化身武将名存在 Huashens property(服务端广播给所有客户端),但化身对其他玩家
+    // 隐藏 —— 只在自己的容器渲染下拉菜单,与 F12/HuashenDialog 行为一致。
+    static const QString key = "huashen-list";
+
+    QStringList huashens;
+    if (m_player != nullptr && m_player == Self) {
+        QString prop = m_player->property("Huashens").toString();
+        if (!prop.isEmpty())
+            huashens = prop.split("+");
+    }
+
+    if (huashens.isEmpty()) {
+        if (_m_privatePiles.contains(key)) {
+            _m_privatePiles[key]->widget()->deleteLater();
+            _m_privatePiles[key]->setWidget(nullptr);
+            delete _m_privatePiles[key];
+            _m_privatePiles.remove(key);
+        }
+    } else {
+        // 复用私人牌堆(不屈)那套按钮外观与定位;点击直接弹 F12 那个化身武将一览(HuashenDialog),
+        // 比下拉菜单能看到头像/技能,信息更全。连接只在新建按钮时挂一次,避免复用时重复弹窗。
+        QPushButton *button;
+        if (_m_privatePiles.contains(key)) {
+            button = (QPushButton *)_m_privatePiles[key]->widget();
+        } else {
+            button = new QPushButton;
+            button->setObjectName(key);
+            button->setProperty("private_pile", "true");
+            button->setStyleSheet("background-color:black");
+            _m_privatePiles[key] = new QGraphicsProxyWidget(_getPileParent());
+            _m_privatePiles[key]->setObjectName(key);
+            _m_privatePiles[key]->setWidget(button);
+            connect(button, &QPushButton::clicked, this, []() {
+                if (Self->property("Huashens").toString().isEmpty()) return;
+                static HuashenDialog *dialog = new HuashenDialog;
+                dialog->popup();
+            });
+        }
+        button->setText(QString("%1(%2)").arg(Sanguosha->translate("huashen")).arg(huashens.length()));
+    }
+
+    QList<QGraphicsProxyWidget *> widgets = _m_privatePiles.values();
+    for (int i = 0; i < widgets.length(); i++)
+        widgets[i]->setPos(_m_layout->m_privatePileStartPos + i * _m_layout->m_privatePileStep);
+}
+
 void PlayerCardContainer::updateMark(const QString &mark_name, int mark_num)
 {
     /*ClientPlayer *player = (ClientPlayer *)sender();
@@ -702,6 +751,7 @@ void PlayerCardContainer::repaintAll(bool all)
 		_m_privatePiles.clear();
 		foreach (QString pn, m_player->getPileNames())
 			updatePile(pn);
+		updateHuashen();
 		_allZAdjusted = false;
 	}
 
@@ -725,6 +775,7 @@ void PlayerCardContainer::setPlayer(ClientPlayer *player)
         connect(player, SIGNAL(duanchang_invoked()), this, SLOT(updateDuanchang()));
         connect(player, SIGNAL(pile_changed(QString)), this, SLOT(updatePile(QString)));
         connect(player, SIGNAL(Mark_changed(QString, int)), this, SLOT(updateMark(QString, int)));
+        connect(player, SIGNAL(huashens_changed()), this, SLOT(updateHuashen()));
         connect(player, SIGNAL(role_changed(QString)), _m_roleComboBox, SLOT(fix(QString)));
         connect(player, SIGNAL(hp_changed()), this, SLOT(updateHp()));
 

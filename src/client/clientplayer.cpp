@@ -284,6 +284,8 @@ void ClientPlayer::setMark(const QString &mark, int value)
 		mark_doc->setHtml(text);
 		if (mark == "@duanchang")
 			emit duanchang_invoked();
+		else if (mark == "@huashen")
+			emit huashens_changed();
 	} else if (mark.startsWith("&"))
 		emit Mark_changed(mark, value);
 }
