@@ -1327,7 +1327,11 @@ QStringList Engine::getRoleList(const QString &mode) const
 {
     QStringList role_list;
     QString roles = getRoles(mode);
-    for (int i = 0; roles[i] != '\0'; i++) {
+    // 用 i < size() 收边,别靠 roles[i] != '\0' 探尾 —— Qt6 Debug 下
+    // QString::operator[](size) 会 Q_ASSERT 越界(headless/trainer Debug 构建
+    // 开局分身份即 fail-fast);Release 把 assert 编掉、读到内部 '\0' 才侥幸不崩。
+    // 两种写法产出的 role_list 完全一致,纯属把越界探尾改成安全收边。
+    for (int i = 0; i < roles.size(); i++) {
         switch (roles[i].toLatin1()) {
         case 'Z': role_list << "lord"; break;
         case 'C': role_list << "loyalist"; break;
