@@ -241,6 +241,7 @@ public slots:
     void handleGameEvent(const QVariant &arg);
 
     bool isAIDebugScene() const;   // LuaAI 调试门控:开作弊 + 除自己外全 robot
+    void showDebugFloatingDelta(const QString &who, int field, int delta);  // 身份倾向变化飘字
 
     void doOkButton();
     void doCancelButton();
@@ -283,6 +284,11 @@ private:
     QList<Photo *> photos;
     QMap<QString, Photo *> name2photo;
     Dashboard *dashboard;
+
+    // LuaAI 调试器:每名玩家最新身份倾向标签文本 + 最近变动日志 + 飘字堆叠计数
+    QMap<QString, QString> m_debugRoleText;
+    QStringList m_recentDeltaLog;
+    QMap<QString, int> m_floatingDeltaCount;
     TablePile *m_tablePile;
     QMainWindow *main_window;
     QSanButton *ok_button, *cancel_button, *discard_button;

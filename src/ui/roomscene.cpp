@@ -1,5 +1,6 @@
 #include "roomscene.h"
 //#include "settings.h"
+#include "floatingtextitem.h"
 #include "carditem.h"
 #include "engine.h"
 #include "cardoverview.h"
@@ -539,6 +540,28 @@ void RoomScene::handleGameEvent(const QVariant&args)
 		player->setDebugKnownHand(ids);
 		Photo*photo = name2photo.value(arg[1].toString(), nullptr);
 		if(photo) photo->updateDebugHand();
+		break;
+	}
+	case S_GAME_EVENT_DEBUG_AI_VALUE: {
+		QString who = arg[1].toString();
+		QString guess = arg[2].toString();
+		int loyalist = arg[3].toInt();
+		int renegade = arg[4].toInt();
+		int deltaField = arg[5].toInt();
+		int deltaValue = arg[6].toInt();
+		if(Self && who==Self->objectName()){
+			dashboard->setDebugRoleValue(guess, loyalist, renegade);
+		} else {
+			Photo*photo = name2photo.value(who, nullptr);
+			if(photo) photo->setDebugRoleValue(guess, loyalist, renegade);
+		}
+		m_debugRoleText[who] = QString("猜:%1 忠%2/内%3").arg(guess).arg(loyalist).arg(renegade);
+		if(deltaField!=0 && deltaValue!=0){
+			m_recentDeltaLog << QString("%1 %2%3%4").arg(who)
+				.arg(deltaField==1?"忠":"内").arg(deltaValue>0?"+":"").arg(deltaValue);
+			while(m_recentDeltaLog.size()>6) m_recentDeltaLog.removeFirst();
+			showDebugFloatingDelta(who, deltaField, deltaValue);
+		}
 		break;
 	}
 	case S_GAME_EVENT_PLAY_EFFECT: {
@@ -4026,6 +4049,28 @@ void RoomScene::toggleAIBreak(bool on)
 		return;
 	}
 	ClientInstance->requestDebugAI(S_DEBUG_AI_SET_BREAK, on);
+}
+
+void RoomScene::showDebugFloatingDelta(const QString &who, int field, int delta)
+{
+	QGraphicsObject *anchor = getAnimationObject(who);
+	if (!anchor) return;
+	QString label = QString("%1 %2%3").arg(field == 1 ? "忠" : "内")
+		.arg(delta > 0 ? "+" : "").arg(delta);
+	QColor color = delta < 0 ? QColor(255, 90, 90) : QColor(120, 230, 120);
+
+	FloatingTextItem *item = new FloatingTextItem(label, color);
+	addItem(item);
+	QPointF p = anchor->sceneBoundingRect().topRight();
+	// 短时间多次变动:按该锚点已有飘字数下移,避免重叠
+	int stack = m_floatingDeltaCount.value(who, 0);
+	item->setPos(p.x() + 4, p.y() + stack * 22);
+	m_floatingDeltaCount[who] = stack + 1;
+	connect(item, &QObject::destroyed, this, [this, who]() {
+		int n = m_floatingDeltaCount.value(who, 1) - 1;
+		m_floatingDeltaCount[who] = qMax(0, n);
+	});
+	item->doAnimation();
 }
 
 void RoomScene::viewGenerals(const QString&reason,const QStringList&names)

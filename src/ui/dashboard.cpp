@@ -316,6 +316,20 @@ void Dashboard::setTrust(bool trust)
     trusting_text->setVisible(trust);
 }
 
+void Dashboard::setDebugRoleValue(const QString &guess, int loyalist, int renegade)
+{
+    if (!_m_debugRoleItem) {
+        _m_debugRoleItem = new QGraphicsSimpleTextItem(_m_groupMain);
+        QFont f; f.setPixelSize(14); f.setBold(true);
+        _m_debugRoleItem->setFont(f);
+        _m_debugRoleItem->setBrush(Qt::cyan);
+        _m_debugRoleItem->setZValue(20001);
+        _m_debugRoleItem->setPos(_dlayout->m_avatarArea.left() + 2, _dlayout->m_avatarArea.top() + 2);
+    }
+    _m_debugRoleItem->setText(QString("猜:%1 忠%2/内%3").arg(guess).arg(loyalist).arg(renegade));
+    _m_debugRoleItem->setVisible(true);
+}
+
 void Dashboard::killPlayer()
 {
     trusting_item->hide();
