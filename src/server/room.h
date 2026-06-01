@@ -448,6 +448,18 @@ public:
     void speakCommand(ServerPlayer*player, const QVariant&arg);
     void trustCommand(ServerPlayer*player, const QVariant&arg);
     void pauseCommand(ServerPlayer*player, const QVariant&arg);
+
+    // LuaAI 调试器
+    bool isAIDebugScene() const;                                  // 门控:开作弊 + 除房主外全 robot
+    void debugAICommand(ServerPlayer*player, const QVariant&arg); // 客户端控制命令回调
+    void pushDebugAIHands();                                      // 把所有 AI 暗手牌推给房主(透视)
+    void notifyDebugAIValue(const char*who, const char*guess,
+                            int loyalist, int renegade,
+                            int deltaField, int deltaValue);       // 供 SWIG/Lua 调:推送数值+增量
+    void aiBreakpoint(ServerPlayer*actor, int decisionType,
+                      const char*actionDesc,
+                      const QList<ServerPlayer*>&involved);        // 断点:推送+阻塞等待房主
+
     void processResponse(ServerPlayer*player, const QSanProtocol::Packet*arg);
     void addRobotCommand(ServerPlayer*player, const QVariant&arg);
     void broadcastInvoke(const QSanProtocol::AbstractPacket*packet, ServerPlayer*except = nullptr);
@@ -683,6 +695,13 @@ private:
 
     QWaitCondition m_waitCond;
     mutable QMutex m_mutex;
+
+    // LuaAI 调试器状态
+    bool m_aiDebugOn = false;     // 透视 + 数值推送开关
+    bool m_aiBreakOn = false;     // 断点单步开关
+    QWaitCondition m_aiStepCond;  // 断点阻塞专用(独立于 m_waitCond,因单机 canPause 为假)
+    int m_aiStepSignal = 0;       // 0=无;1=步进;2=跑完此 AI 回合
+    QString m_aiRunTurnOwner;     // "跑完此 AI 回合"时记录的回合拥有者 objectName,非空=跳过断点直到换人
 
     volatile bool playerPropertySet;
     //QMutex mutexPlayerProperty;

@@ -97,6 +97,7 @@ void Room::initCallbacks()
 	m_callbacks[S_COMMAND_SPEAK] = &Room::speakCommand;
 	m_callbacks[S_COMMAND_TRUST] = &Room::trustCommand;
 	m_callbacks[S_COMMAND_PAUSE] = &Room::pauseCommand;
+	m_callbacks[S_COMMAND_DEBUG_AI] = &Room::debugAICommand;
 
 	//Client request
 	m_callbacks[S_COMMAND_NETWORK_DELAY_TEST] = &Room::networkDelayTestCommand;
@@ -2078,6 +2079,18 @@ bool Room::canPause(ServerPlayer*player) const
 	return false;
 }
 
+bool Room::isAIDebugScene() const
+{
+	if (!Config.EnableCheat) return false;
+	ServerPlayer *owner = getOwner();
+	if (!owner) return false;
+	foreach (ServerPlayer *p, m_alivePlayers) {
+		if (p != owner && p->getState() != "robot")
+			return false;
+	}
+	return true;
+}
+
 void Room::tryPause()
 {
 	//tag["callback"] = true;
@@ -2621,6 +2634,46 @@ void Room::pauseCommand(ServerPlayer*player, const QVariant&arg)
 		}
 	}
 }
+
+void Room::debugAICommand(ServerPlayer*player, const QVariant&arg)
+{
+	if (!isAIDebugScene() || player != getOwner()) return;
+	JsonArray a = arg.value<JsonArray>();
+	if (a.isEmpty()) return;
+	int sub = a[0].toInt();
+	switch (sub) {
+	case S_DEBUG_AI_SET_DEBUG:
+		m_aiDebugOn = a.size() > 1 && a[1].toBool();
+		if (m_aiDebugOn) pushDebugAIHands();   // 开启即推一次当前手牌
+		break;
+	case S_DEBUG_AI_SET_BREAK:
+		m_aiBreakOn = a.size() > 1 && a[1].toBool();
+		if (!m_aiBreakOn) {                    // 关断点 = 放行所有等待
+			QMutexLocker locker(&m_mutex);
+			m_aiStepSignal = 1;
+			m_aiRunTurnOwner.clear();
+			m_aiStepCond.wakeAll();
+		}
+		break;
+	case S_DEBUG_AI_STEP: {
+		QMutexLocker locker(&m_mutex);
+		m_aiStepSignal = 1;
+		m_aiStepCond.wakeAll();
+		break;
+	}
+	case S_DEBUG_AI_RUN_TURN: {
+		QMutexLocker locker(&m_mutex);
+		m_aiStepSignal = 2;
+		m_aiStepCond.wakeAll();
+		break;
+	}
+	}
+}
+
+// 以下三者由后续 Phase 填充真实实现,先占位避免链接错误
+void Room::pushDebugAIHands() {}
+void Room::notifyDebugAIValue(const char *, const char *, int, int, int, int) {}
+void Room::aiBreakpoint(ServerPlayer *, int, const char *, const QList<ServerPlayer *> &) {}
 
 void Room::processRequestCheat(ServerPlayer*player, const QVariant&arg)
 {
