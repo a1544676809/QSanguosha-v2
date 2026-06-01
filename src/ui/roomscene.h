@@ -230,6 +230,8 @@ public slots:
     void makeKilling();
     void makeReviving();
     void doScript();
+    void toggleDebugLuaAI(bool on);
+    void toggleAIBreak(bool on);
     void viewGenerals(const QString &reason, const QStringList &names);
 
     // Hero skin container methods
@@ -237,6 +239,8 @@ public slots:
     HeroSkinContainer *findHeroSkinContainer(const QString &generalName) const;
 
     void handleGameEvent(const QVariant &arg);
+
+    bool isAIDebugScene() const;   // LuaAI 调试门控:开作弊 + 除自己外全 robot
 
     void doOkButton();
     void doCancelButton();

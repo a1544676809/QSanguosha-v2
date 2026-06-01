@@ -458,6 +458,8 @@ void MainWindow::enterRoom()
 		connect(ui->actionRevive_wand, SIGNAL(triggered()), room_scene, SLOT(makeReviving()));
 		connect(ui->actionExecute_script_at_server_side, SIGNAL(triggered()), room_scene, SLOT(doScript()));
 		connect(ui->actionState_editor, SIGNAL(triggered()), room_scene, SLOT(changeState()));
+		connect(ui->actionDebug_LuaAI, SIGNAL(toggled(bool)), room_scene, SLOT(toggleDebugLuaAI(bool)));
+		connect(ui->actionAI_Breakpoint, SIGNAL(toggled(bool)), room_scene, SLOT(toggleAIBreak(bool)));
 	} else {
 		ui->menuCheat->setEnabled(false);
 		ui->actionDeath_note->disconnect();
@@ -466,6 +468,8 @@ void MainWindow::enterRoom()
 		ui->actionSend_lowlevel_command->disconnect();
 		ui->actionExecute_script_at_server_side->disconnect();
 		ui->actionState_editor->disconnect();
+		ui->actionDebug_LuaAI->disconnect();
+		ui->actionAI_Breakpoint->disconnect();
 	}
 
 	connect(room_scene, SIGNAL(restart()), this, SLOT(startConnection()));

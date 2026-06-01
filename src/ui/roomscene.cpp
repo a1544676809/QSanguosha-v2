@@ -3980,6 +3980,36 @@ void RoomScene::doScript()
 	dialog->exec();
 }
 
+bool RoomScene::isAIDebugScene() const
+{
+	if (!ServerInfo.EnableCheat || !Self) return false;
+	foreach (const ClientPlayer *p, ClientInstance->getPlayers()) {
+		if (p != Self && p->getState() != "robot")
+			return false;
+	}
+	return true;
+}
+
+void RoomScene::toggleDebugLuaAI(bool on)
+{
+	if (on && !isAIDebugScene()) {
+		QMessageBox::warning(main_window, tr("Warning"),
+			tr("LuaAI debugger is only available in single-player practice vs AI."));
+		return;
+	}
+	ClientInstance->requestDebugAI(S_DEBUG_AI_SET_DEBUG, on);
+}
+
+void RoomScene::toggleAIBreak(bool on)
+{
+	if (on && !isAIDebugScene()) {
+		QMessageBox::warning(main_window, tr("Warning"),
+			tr("LuaAI debugger is only available in single-player practice vs AI."));
+		return;
+	}
+	ClientInstance->requestDebugAI(S_DEBUG_AI_SET_BREAK, on);
+}
+
 void RoomScene::viewGenerals(const QString&reason,const QStringList&names)
 {
 	QDialog*dialog = new ChooseGeneralDialog(names,main_window,true,Sanguosha->translate(reason));

@@ -542,6 +542,14 @@ void Client::requestCheatRevive(const QString &name)
 	requestServer(S_COMMAND_CHEAT, cheatReq);
 }
 
+void Client::requestDebugAI(int subcmd, const QVariant &arg)
+{
+	JsonArray req;
+	req << subcmd;
+	if (arg.isValid()) req << arg;
+	requestServer(S_COMMAND_DEBUG_AI, req);
+}
+
 void Client::requestCheatDamage(const QString &source, const QString &target, DamageStruct::Nature nature, int points)
 {
 	JsonArray cheatReq, cheatArg;
