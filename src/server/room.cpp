@@ -2670,8 +2670,23 @@ void Room::debugAICommand(ServerPlayer*player, const QVariant&arg)
 	}
 }
 
-// 以下三者由后续 Phase 填充真实实现,先占位避免链接错误
-void Room::pushDebugAIHands() {}
+void Room::pushDebugAIHands()
+{
+	if (!m_aiDebugOn || !isAIDebugScene()) return;
+	ServerPlayer *owner = getOwner();
+	if (!owner) return;
+	foreach (ServerPlayer *p, m_alivePlayers) {
+		if (p == owner) continue;
+		JsonArray ids;
+		foreach (const Card *c, p->getHandcards())
+			ids << c->getEffectiveId();
+		JsonArray json;
+		json << (int)S_GAME_EVENT_DEBUG_AI_HAND << p->objectName() << QVariant::fromValue(ids);
+		doNotify(owner, S_COMMAND_LOG_EVENT, json);
+	}
+}
+
+// 以下两者由后续 Phase 填充真实实现,先占位避免链接错误
 void Room::notifyDebugAIValue(const char *, const char *, int, int, int, int) {}
 void Room::aiBreakpoint(ServerPlayer *, int, const char *, const QList<ServerPlayer *> &) {}
 
@@ -5143,6 +5158,7 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct>&moves, bool 
 		}
 		doNotify(player, isLostPhase ? S_COMMAND_LOSE_CARD : S_COMMAND_GET_CARD, arg);
 	}
+	if (m_aiDebugOn) pushDebugAIHands();   // 调试透视:手牌变动后刷新房主可见的 AI 手牌
 	return true;
 }
 
