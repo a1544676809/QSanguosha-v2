@@ -37,10 +37,15 @@ public:
     //bool isLastHandCard(const Card *card, bool contain = false) const;
     void setMark(const QString &mark, int value);
 
+    // LuaAI 调试透视:服务端下发的真实手牌 id(仅调试场景房主可见)
+    void setDebugKnownHand(const QList<int> &ids) { debug_known_hand = ids; }
+    QList<int> getDebugKnownHand() const { return debug_known_hand; }
+
 private:
     int handcard_num;
     QList<const Card *> known_cards;
     QList<int> hand_ids;
+    QList<int> debug_known_hand;
     QTextDocument *mark_doc;
 
 signals:

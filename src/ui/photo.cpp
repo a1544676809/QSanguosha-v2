@@ -13,6 +13,8 @@
 #include "pixmapanimation.h"
 #include "heroskincontainer.h"
 
+#include <QGraphicsSimpleTextItem>
+
 using namespace QSanProtocol;
 
 // skins that remain to be extracted:
@@ -162,6 +164,41 @@ void Photo::showSkillName(const QString &skill_name)
 void Photo::hideSkillName()
 {
     _m_skillNameItem->hide();
+}
+
+void Photo::updateDebugHand()
+{
+    if (!_m_debugHandItem) {
+        _m_debugHandItem = new QGraphicsSimpleTextItem(_m_groupMain);
+        QFont f; f.setPixelSize(12); f.setBold(true);
+        _m_debugHandItem->setFont(f);
+        _m_debugHandItem->setBrush(Qt::yellow);
+        _m_debugHandItem->setZValue(20000);
+        _m_debugHandItem->setPos(4, G_PHOTO_LAYOUT.m_normalHeight - 18);
+    }
+    QStringList parts;
+    if (m_player) {
+        foreach (int id, m_player->getDebugKnownHand()) {
+            const Card *c = Sanguosha->getEngineCard(id);
+            if (c) parts << c->getSuitString().left(1) + c->getNumberString();
+        }
+    }
+    _m_debugHandItem->setText(parts.join(" "));
+    _m_debugHandItem->setVisible(!parts.isEmpty());
+}
+
+void Photo::setDebugRoleValue(const QString &guess, int loyalist, int renegade)
+{
+    if (!_m_debugRoleItem) {
+        _m_debugRoleItem = new QGraphicsSimpleTextItem(_m_groupMain);
+        QFont f; f.setPixelSize(13); f.setBold(true);
+        _m_debugRoleItem->setFont(f);
+        _m_debugRoleItem->setBrush(Qt::cyan);
+        _m_debugRoleItem->setZValue(20001);
+        _m_debugRoleItem->setPos(4, 2);
+    }
+    _m_debugRoleItem->setText(QString("猜:%1 忠%2/内%3").arg(guess).arg(loyalist).arg(renegade));
+    _m_debugRoleItem->setVisible(true);
 }
 
 void Photo::hideEmotion()

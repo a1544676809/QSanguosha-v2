@@ -530,6 +530,17 @@ void RoomScene::handleGameEvent(const QVariant&args)
 		container->startHuaShen(huashenGeneral,huashenSkill);
 		break;
 	}
+	case S_GAME_EVENT_DEBUG_AI_HAND: {
+		ClientPlayer*player = ClientInstance->getPlayer(arg[1].toString());
+		if(!player) break;
+		JsonArray idsArr = arg[2].value<JsonArray>();
+		QList<int> ids;
+		foreach(const QVariant&v, idsArr) ids << v.toInt();
+		player->setDebugKnownHand(ids);
+		Photo*photo = name2photo.value(arg[1].toString(), nullptr);
+		if(photo) photo->updateDebugHand();
+		break;
+	}
 	case S_GAME_EVENT_PLAY_EFFECT: {
 		int type = arg[3].toInt();
 		if(type==0) break;
@@ -3998,6 +4009,13 @@ void RoomScene::toggleDebugLuaAI(bool on)
 		return;
 	}
 	ClientInstance->requestDebugAI(S_DEBUG_AI_SET_DEBUG, on);
+	if (!on) {   // 关闭透视:清掉已显示的 AI 手牌
+		foreach (Photo *photo, photos) {
+			const ClientPlayer *p = photo->getPlayer();
+			if (p) const_cast<ClientPlayer *>(p)->setDebugKnownHand(QList<int>());
+			photo->updateDebugHand();
+		}
+	}
 }
 
 void RoomScene::toggleAIBreak(bool on)

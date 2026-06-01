@@ -31,6 +31,10 @@ public:
     void tremble();
     void showSkillName(const QString &skill_name);
 
+    // LuaAI 调试器
+    void updateDebugHand();                                                  // 透视手牌花色点数
+    void setDebugRoleValue(const QString &guess, int loyalist, int renegade); // 常驻身份倾向标签
+
     enum FrameType
     {
         S_FRAME_PLAYING,
@@ -109,6 +113,10 @@ protected:
     QGraphicsPixmapItem *_m_focusFrame;
     QGraphicsPixmapItem *_m_onlineStatusItem;
     QGraphicsRectItem *_m_duanchangMask;
+
+    // LuaAI 调试器渲染项
+    QGraphicsSimpleTextItem *_m_debugHandItem = nullptr;  // 透视手牌花色点数文字
+    QGraphicsSimpleTextItem *_m_debugRoleItem = nullptr;  // 常驻身份倾向标签
 };
 
 #endif
