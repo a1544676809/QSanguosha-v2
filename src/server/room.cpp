@@ -2686,8 +2686,20 @@ void Room::pushDebugAIHands()
 	}
 }
 
-// 以下两者由后续 Phase 填充真实实现,先占位避免链接错误
-void Room::notifyDebugAIValue(const char *, const char *, int, int, int, int) {}
+void Room::notifyDebugAIValue(const char *who, const char *guess,
+                              int loyalist, int renegade,
+                              int deltaField, int deltaValue)
+{
+	if (!m_aiDebugOn || !isAIDebugScene()) return;
+	ServerPlayer *owner = getOwner();
+	if (!owner) return;
+	JsonArray json;
+	json << (int)S_GAME_EVENT_DEBUG_AI_VALUE << QString(who) << QString(guess)
+	     << loyalist << renegade << deltaField << deltaValue;
+	doNotify(owner, S_COMMAND_LOG_EVENT, json);
+}
+
+// 以下一者由后续 Phase 填充真实实现,先占位避免链接错误
 void Room::aiBreakpoint(ServerPlayer *, int, const char *, const QList<ServerPlayer *> &) {}
 
 void Room::processRequestCheat(ServerPlayer*player, const QVariant&arg)

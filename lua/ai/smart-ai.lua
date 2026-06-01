@@ -989,6 +989,13 @@ function outputRoleValues(p,level)
 	" 内值:"..sgs.roleValue[p:objectName()].renegade..
 	" "..sgs.Sanguosha:translate(sgs.gameProcess())..
 	","..string.format("%3.3f",sgs.gameProcess(true)))
+	-- LuaAI 调试器:推一份当前快照给房主(deltaField=0 不触发飘字)。C++ 侧 gated,关时早退。
+	if global_room and sgs.roleValue[p:objectName()] then
+		global_room:notifyDebugAIValue(p:objectName(),
+			sgs.Sanguosha:translate(sgs.ai_role[p:objectName()] or "neutral"),
+			math.floor(sgs.roleValue[p:objectName()].loyalist or 0),
+			math.floor(sgs.roleValue[p:objectName()].renegade or 0), 0, 0)
+	end
 end
 
 function sgs.updateIntention(from,to,level)
@@ -1000,6 +1007,10 @@ function sgs.updateIntention(from,to,level)
 	level = level+to:getMark("Intention"..from:objectName())
 	to:setMark("Intention"..from:objectName(),0)
 	level = level*math.random(0.3,0.5)
+	-- LuaAI 调试器:记下变更前的忠/内值,函数末尾算真实增量推飘字
+	local _dbgName = from:objectName()
+	local _dbgL0 = sgs.roleValue[_dbgName] and sgs.roleValue[_dbgName].loyalist or 0
+	local _dbgR0 = sgs.roleValue[_dbgName] and sgs.roleValue[_dbgName].renegade or 0
 	if from:getRole()=="lord" then
 		if level>0 and sgs.ai_role[to:objectName()]~="rebel" and math.random()<0.2
 		and AIChat(to) and sgs.roleValue[to:objectName()].loyalist>-level/2 then
@@ -1096,6 +1107,19 @@ function sgs.updateIntention(from,to,level)
 			sgs.ais[p:objectName()]:updatePlayers(i<1)
 		end
 		outputRoleValues(from,level)
+		-- LuaAI 调试器:算本次忠/内真实增量,非零则推飘字(优先忠值)
+		if global_room and sgs.roleValue[_dbgName] then
+			local _dl = math.floor((sgs.roleValue[_dbgName].loyalist or 0) - _dbgL0)
+			local _dr = math.floor((sgs.roleValue[_dbgName].renegade or 0) - _dbgR0)
+			if _dl~=0 or _dr~=0 then
+				local _fld, _dv = 1, _dl
+				if _dl==0 then _fld, _dv = 2, _dr end
+				global_room:notifyDebugAIValue(_dbgName,
+					sgs.Sanguosha:translate(sgs.ai_role[_dbgName] or "neutral"),
+					math.floor(sgs.roleValue[_dbgName].loyalist or 0),
+					math.floor(sgs.roleValue[_dbgName].renegade or 0), _fld, _dv)
+			end
+		end
 	end
 end
 
