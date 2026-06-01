@@ -460,6 +460,7 @@ void MainWindow::enterRoom()
 		connect(ui->actionState_editor, SIGNAL(triggered()), room_scene, SLOT(changeState()));
 		connect(ui->actionDebug_LuaAI, SIGNAL(toggled(bool)), room_scene, SLOT(toggleDebugLuaAI(bool)));
 		connect(ui->actionAI_Breakpoint, SIGNAL(toggled(bool)), room_scene, SLOT(toggleAIBreak(bool)));
+		room_scene->setAIBreakAction(ui->actionAI_Breakpoint);
 	} else {
 		ui->menuCheat->setEnabled(false);
 		ui->actionDeath_note->disconnect();

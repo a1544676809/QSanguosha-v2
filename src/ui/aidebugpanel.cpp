@@ -19,9 +19,9 @@ AIDebugPanel::AIDebugPanel(QWidget *parent) : QWidget(parent)
 	v->addWidget(m_info);
 
 	QHBoxLayout *h = new QHBoxLayout;
-	m_stepBtn = new QPushButton(tr("Step"), this);
-	m_runTurnBtn = new QPushButton(tr("Run this turn"), this);
-	m_disableBtn = new QPushButton(tr("Disable breakpoint"), this);
+	m_stepBtn = new QPushButton(tr("步进"), this);
+	m_runTurnBtn = new QPushButton(tr("跑完此回合"), this);
+	m_disableBtn = new QPushButton(tr("关闭断点"), this);
 	h->addWidget(m_stepBtn);
 	h->addWidget(m_runTurnBtn);
 	h->addWidget(m_disableBtn);

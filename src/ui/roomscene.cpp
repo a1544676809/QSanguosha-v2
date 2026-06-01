@@ -586,8 +586,11 @@ void RoomScene::handleGameEvent(const QVariant&args)
 			connect(m_aiDebugPanel, &AIDebugPanel::runTurn, this, [](){
 				ClientInstance->requestDebugAI(S_DEBUG_AI_RUN_TURN);
 			});
-			connect(m_aiDebugPanel, &AIDebugPanel::disableBreak, this, [](){
-				ClientInstance->requestDebugAI(S_DEBUG_AI_SET_BREAK, false);
+			connect(m_aiDebugPanel, &AIDebugPanel::disableBreak, this, [this](){
+				// 优先走菜单项取消勾选(顺带触发 toggleAIBreak 发关闭命令,保持勾选状态同步);
+				// 菜单项不可达时直接发命令兜底。
+				if(m_breakAction) m_breakAction->setChecked(false);
+				else ClientInstance->requestDebugAI(S_DEBUG_AI_SET_BREAK, false);
 			});
 		}
 		m_aiDebugPanel->showBreak(lines.join("\n"));

@@ -25,6 +25,7 @@ struct RoomLayout;
 class Photo;
 class Dashboard;
 class AIDebugPanel;
+class QAction;
 class GenericCardContainer;
 class TablePile;
 class PlayerCardContainer;
@@ -243,6 +244,7 @@ public slots:
 
     bool isAIDebugScene() const;   // LuaAI 调试门控:开作弊 + 除自己外全 robot
     void showDebugFloatingDelta(const QString &who, int field, int delta);  // 身份倾向变化飘字
+    void setAIBreakAction(QAction *act) { m_breakAction = act; }  // 供面板「关闭断点」回写菜单勾选
 
     void doOkButton();
     void doCancelButton();
@@ -291,6 +293,7 @@ private:
     QStringList m_recentDeltaLog;
     QMap<QString, int> m_floatingDeltaCount;
     AIDebugPanel *m_aiDebugPanel = nullptr;   // 断点信息面板(懒创建)
+    QAction *m_breakAction = nullptr;         // 「AI 断点单步」菜单项,用于面板关闭时同步取消勾选
     TablePile *m_tablePile;
     QMainWindow *main_window;
     QSanButton *ok_button, *cancel_button, *discard_button;

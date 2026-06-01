@@ -418,7 +418,7 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>Debug LuaAI</string>
+    <string>调试 LuaAI(透视+数值)</string>
    </property>
   </action>
   <action name="actionAI_Breakpoint">
@@ -426,7 +426,7 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>AI Breakpoint Step</string>
+    <string>AI 断点单步</string>
    </property>
   </action>
   <action name="actionAcknowledgement_2">
