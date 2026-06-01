@@ -24,6 +24,7 @@ class BubbleChatBox;
 struct RoomLayout;
 class Photo;
 class Dashboard;
+class AIDebugPanel;
 class GenericCardContainer;
 class TablePile;
 class PlayerCardContainer;
@@ -289,6 +290,7 @@ private:
     QMap<QString, QString> m_debugRoleText;
     QStringList m_recentDeltaLog;
     QMap<QString, int> m_floatingDeltaCount;
+    AIDebugPanel *m_aiDebugPanel = nullptr;   // 断点信息面板(懒创建)
     TablePile *m_tablePile;
     QMainWindow *main_window;
     QSanButton *ok_button, *cancel_button, *discard_button;

@@ -1,6 +1,7 @@
 #include "roomscene.h"
 //#include "settings.h"
 #include "floatingtextitem.h"
+#include "aidebugpanel.h"
 #include "carditem.h"
 #include "engine.h"
 #include "cardoverview.h"
@@ -562,6 +563,38 @@ void RoomScene::handleGameEvent(const QVariant&args)
 			while(m_recentDeltaLog.size()>6) m_recentDeltaLog.removeFirst();
 			showDebugFloatingDelta(who, deltaField, deltaValue);
 		}
+		break;
+	}
+	case S_GAME_EVENT_DEBUG_AI_BREAK: {
+		QString actor = arg[1].toString();
+		QString actionDesc = arg[3].toString();
+		JsonArray names = arg[4].value<JsonArray>();
+		QStringList lines;
+		lines << QString("【%1】即将:%2").arg(actor).arg(actionDesc);
+		lines << QString("%1  %2").arg(actor).arg(m_debugRoleText.value(actor));
+		foreach(const QVariant&v, names){
+			QString n = v.toString();
+			lines << QString("%1  %2").arg(n).arg(m_debugRoleText.value(n));
+		}
+		if(!m_recentDeltaLog.isEmpty())
+			lines << QString("最近变动:") + m_recentDeltaLog.join("; ");
+		if(!m_aiDebugPanel){
+			m_aiDebugPanel = new AIDebugPanel(main_window);
+			connect(m_aiDebugPanel, &AIDebugPanel::step, this, [](){
+				ClientInstance->requestDebugAI(S_DEBUG_AI_STEP);
+			});
+			connect(m_aiDebugPanel, &AIDebugPanel::runTurn, this, [](){
+				ClientInstance->requestDebugAI(S_DEBUG_AI_RUN_TURN);
+			});
+			connect(m_aiDebugPanel, &AIDebugPanel::disableBreak, this, [](){
+				ClientInstance->requestDebugAI(S_DEBUG_AI_SET_BREAK, false);
+			});
+		}
+		m_aiDebugPanel->showBreak(lines.join("\n"));
+		break;
+	}
+	case S_GAME_EVENT_DEBUG_AI_RESUME: {
+		if(m_aiDebugPanel) m_aiDebugPanel->hidePanel();
 		break;
 	}
 	case S_GAME_EVENT_PLAY_EFFECT: {
