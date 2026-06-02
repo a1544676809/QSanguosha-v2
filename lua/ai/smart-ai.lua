@@ -1542,36 +1542,58 @@ function evaluateAlivePlayersRole()
 	sgs.explicit_renegade = false
 	local rebel,loyalist,renegade = 0,0,0
 	local aps = sgs.QList2Table(global_room:getAlivePlayers())
-	table.sort(aps,cmp)
+	table.sort(aps,cmp)   -- 忠值从高到低
+	local decided = {}
+	-- 第一遍(忠值从高到低):明置身份 / 退化局面 / 忠臣 / 内奸 —— 这几类本就从忠值高端判,保持原样。
+	-- 普通反贼与中立留到后面,避免反贼位被「忠值最不负」的人贪心抢占(见 -125 误判 bug)。
 	for _,p in ipairs(aps)do
+		local on = p:objectName()
 		if p:hasShownRole() then
-			sgs.ai_role[p:objectName()] = p:getRole()
-			if p:getRole()=="lord" then sgs.ai_role[p:objectName()] = "loyalist" end
+			sgs.ai_role[on] = p:getRole()
+			if p:getRole()=="lord" then sgs.ai_role[on] = "loyalist" end
+			decided[on] = true
 		elseif sgs.playerRoles.rebel+sgs.playerRoles.loyalist<1 then
 			sgs.explicit_renegade = true
-			sgs.ai_role[p:objectName()] = "renegade"
+			sgs.ai_role[on] = "renegade"
+			decided[on] = true
 		elseif sgs.playerRoles.renegade+sgs.playerRoles.loyalist<1 then
-			sgs.ai_role[p:objectName()] = "rebel"
+			sgs.ai_role[on] = "rebel"
 			rebel = rebel+1
-		elseif sgs.roleValue[p:objectName()].loyalist>5
+			decided[on] = true
+		elseif sgs.roleValue[on].loyalist>5
 		and sgs.playerRoles.loyalist>loyalist then
-			sgs.ai_role[p:objectName()] = "loyalist"
+			sgs.ai_role[on] = "loyalist"
 			loyalist = loyalist+1
+			decided[on] = true
 		elseif sgs.playerRoles.renegade>renegade
-		and sgs.roleValue[p:objectName()].loyalist>-15
-		and sgs.roleValue[p:objectName()].renegade>10 then
-			sgs.explicit_renegade = sgs.roleValue[p:objectName()].renegade>(sgs.playerRoles.rebel<1 and 30 or 50)
-			sgs.ai_role[p:objectName()] = "renegade"
+		and sgs.roleValue[on].loyalist>-15
+		and sgs.roleValue[on].renegade>10 then
+			sgs.explicit_renegade = sgs.roleValue[on].renegade>(sgs.playerRoles.rebel<1 and 30 or 50)
+			sgs.ai_role[on] = "renegade"
 			renegade = renegade+1
-		elseif sgs.roleValue[p:objectName()].loyalist<-10
+			decided[on] = true
+		end
+	end
+	-- 第二遍(忠值从低到高,最负优先):未定且忠值<-10 的填反贼,直到配额满。
+	-- 修复:反贼位优先给「最该是反贼」的最负忠值者,不再被忠值最不负者抢占。
+	for _,p in ipairs(sgs.reverse(aps))do
+		local on = p:objectName()
+		if not decided[on]
+		and sgs.roleValue[on].loyalist<-10
 		and sgs.playerRoles.rebel>rebel then
-			sgs.ai_role[p:objectName()] = "rebel"
+			sgs.ai_role[on] = "rebel"
 			rebel = rebel+1
-		else
-			sgs.ai_role[p:objectName()] = "neutral"
-			if sgs.playerRoles.renegade>renegade and sgs.roleValue[p:objectName()].renegade>10 then
-				sgs.explicit_renegade = sgs.roleValue[p:objectName()].renegade>40
-				sgs.ai_role[p:objectName()] = "renegade"
+			decided[on] = true
+		end
+	end
+	-- 第三遍(忠值从高到低):剩余未定 -> 中立(内值够且内奸位空则补判内奸)。
+	for _,p in ipairs(aps)do
+		local on = p:objectName()
+		if not decided[on] then
+			sgs.ai_role[on] = "neutral"
+			if sgs.playerRoles.renegade>renegade and sgs.roleValue[on].renegade>10 then
+				sgs.explicit_renegade = sgs.roleValue[on].renegade>40
+				sgs.ai_role[on] = "renegade"
 				renegade = renegade+1
 			end
 		end
