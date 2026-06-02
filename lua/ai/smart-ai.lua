@@ -1007,7 +1007,9 @@ function sgs.updateIntention(from,to,level)
 	if from==to or type(from)~=type(to) then return end
 	level = level+to:getMark("Intention"..from:objectName())
 	to:setMark("Intention"..from:objectName(),0)
-	level = level*math.random(0.3,0.5)
+	-- 0.3~0.5 的随机衰减系数:原写法 math.random(0.3,0.5) 被 Lua5.4 兼容垫片 floor 成
+	-- random(0,0)=0,导致所有敌意值增量恒被乘 0、整套身份判断长期失灵(见 sanguosha.lua 垫片注释)。
+	level = level*(0.3+math.random()*0.2)
 	-- LuaAI 调试器:记下变更前的忠/内值,函数末尾算真实增量推飘字
 	local _dbgName = from:objectName()
 	local _dbgL0 = sgs.roleValue[_dbgName] and sgs.roleValue[_dbgName].loyalist or 0
