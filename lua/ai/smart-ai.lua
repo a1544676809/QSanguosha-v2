@@ -211,6 +211,7 @@ function SmartAI:initialize(player)
 		sgs.defense = {}
 		sgs.drawData = {}
 		sgs.turncount = 0
+		sgs.cardEffect = nil
 		sgs.throwData = {}
 		sgs.damageData = {}
 		sgs.convertData = {}
