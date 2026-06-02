@@ -55,6 +55,7 @@ public:
     void requestCheatRevive(const QString &name);
     void requestCheatRunScript(const QString &script);
     void requestCheatchangestate(const QString &target, int type, int points);
+    void requestDebugAI(int subcmd, const QVariant &arg = QVariant());
 
     // other client requests
     void requestSurrender();

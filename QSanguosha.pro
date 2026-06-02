@@ -66,6 +66,8 @@ SOURCES += \
 	src/ui/dashboard.cpp \
 	src/ui/collapsible-section.cpp \
 	src/ui/indicatoritem.cpp \
+	src/ui/floatingtextitem.cpp \
+	src/ui/aidebugpanel.cpp \
 	src/ui/magatamas-item.cpp \
 	src/ui/photo.cpp \
 	src/ui/pixmapanimation.cpp \
@@ -126,6 +128,8 @@ HEADERS += \
 	src/ui/dashboard.h \
 	src/ui/collapsible-section.h \
 	src/ui/indicatoritem.h \
+	src/ui/floatingtextitem.h \
+	src/ui/aidebugpanel.h \
 	src/ui/magatamas-item.h \
 	src/ui/photo.h \
 	src/ui/pixmapanimation.h \

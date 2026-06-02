@@ -13,6 +13,20 @@
 #include "pixmapanimation.h"
 #include "heroskincontainer.h"
 
+#include <QGraphicsSimpleTextItem>
+#include <QGraphicsTextItem>
+
+// LuaAI 调试器:身份倾向标签的 HTML —— 负数染红,正数/零保持青色。
+static QString debugRoleHtml(const QString &guess, int loyalist, int renegade)
+{
+	auto col = [](int v){ return v < 0 ? QStringLiteral("#ff5555") : QStringLiteral("#66ddff"); };
+	return QString("<span style='color:#66ddff'>猜:%1 忠</span>"
+	               "<span style='color:%2'>%3</span>"
+	               "<span style='color:#66ddff'>/内</span>"
+	               "<span style='color:%4'>%5</span>")
+	        .arg(guess).arg(col(loyalist)).arg(loyalist).arg(col(renegade)).arg(renegade);
+}
+
 using namespace QSanProtocol;
 
 // skins that remain to be extracted:
@@ -162,6 +176,53 @@ void Photo::showSkillName(const QString &skill_name)
 void Photo::hideSkillName()
 {
     _m_skillNameItem->hide();
+}
+
+void Photo::updateDebugHand()
+{
+    if (!_m_debugHandItem) {
+        _m_debugHandItem = new QGraphicsSimpleTextItem(_m_groupMain);
+        QFont f; f.setPixelSize(12); f.setBold(true);
+        _m_debugHandItem->setFont(f);
+        _m_debugHandItem->setBrush(Qt::yellow);
+        _m_debugHandItem->setZValue(20000);
+        _m_debugHandItem->setPos(4, G_PHOTO_LAYOUT.m_normalHeight - 18);
+    }
+    QStringList parts;
+    if (m_player) {
+        foreach (int id, m_player->getDebugKnownHand()) {
+            const Card *c = Sanguosha->getEngineCard(id);
+            if (!c) continue;
+            QString suit;
+            switch (c->getSuit()) {
+            case Card::Spade:   suit = QStringLiteral("♠"); break; // ♠
+            case Card::Heart:   suit = QStringLiteral("♥"); break; // ♥
+            case Card::Club:    suit = QStringLiteral("♣"); break; // ♣
+            case Card::Diamond: suit = QStringLiteral("♦"); break; // ♦
+            default: break;
+            }
+            parts << suit + c->getNumberString() + Sanguosha->translate(c->objectName());
+        }
+    }
+    _m_debugHandItem->setText(parts.join(" "));
+    _m_debugHandItem->setVisible(!parts.isEmpty());
+}
+
+void Photo::setDebugRoleValue(const QString &guess, int loyalist, int renegade)
+{
+    if (!_m_debugRoleItem) {
+        _m_debugRoleItem = new QGraphicsTextItem(_m_groupMain);
+        QFont f; f.setPixelSize(13); f.setBold(true);
+        _m_debugRoleItem->setFont(f);
+        _m_debugRoleItem->setZValue(20001);
+        _m_debugRoleItem->setPos(20, 18);
+    }
+    // 主公身份全场公开,忠值/内值对它没有意义,只显示「主公」。
+    if (m_player && m_player->getRole() == "lord")
+        _m_debugRoleItem->setHtml(QStringLiteral("<span style='color:#ffcc33'>主公</span>"));
+    else
+        _m_debugRoleItem->setHtml(debugRoleHtml(guess, loyalist, renegade));
+    _m_debugRoleItem->setVisible(true);
 }
 
 void Photo::hideEmotion()

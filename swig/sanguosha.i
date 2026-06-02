@@ -1723,6 +1723,14 @@ public:
 		Q_UNUSED($self);
 		throw event;
 	}
+	// LuaAI 调试器:把身份倾向值/猜测身份推给房主(C++ 侧 gated,关时早退)
+	void notifyDebugAIValue(const char *who, const char *guess,
+	                        int loyalist, int renegade,
+	                        int deltaField, int deltaValue) {
+		$self->notifyDebugAIValue(who, guess, loyalist, renegade, deltaField, deltaValue);
+	}
+	void pushDebugAIHands() { $self->pushDebugAIHands(); }
+	bool isAIDebugOn() { return $self->isAIDebugOn(); }
 };
 
 %{
