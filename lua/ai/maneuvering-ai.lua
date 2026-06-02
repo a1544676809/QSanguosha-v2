@@ -321,6 +321,18 @@ function SmartAI:isGoodChainTarget(who,nature_card,source,damagecount)
 	local card = type(nature_card)=="userdata" and nature_card
 	damagecount = self:ajustDamage(source,who,damagecount,card,nature_card)
 	if damagecount<1 then return end
+	-- 残局保命(见 2026-06-03 残局保护):主公此刻死亡=我输、且主公正被铁索连环连着时,
+	-- 对链上任一角色(who 在链上,或 who 就是主公本人)造成火/雷属性伤害都会沿链扩散
+	-- 到主公;若这份链火/链雷足以打死主公,直接不点这条链 —— 硬闸,不像下面的 killlord
+	-- 那样「手里有桃就赌自己能救回」(残局那张桃常被别人抢用、或没真落到主公头上,
+	-- 一局忠臣的火攻顺铁索把 1 血主公烧死就是这么来的)。
+	if sgs.wouldLoseIfLordDies(self) then
+		local lord = getLord(self.player)
+		if lord and lord:isAlive() and lord:isChained() and not hasBuquEffect(lord)
+		and (who:isChained() or who:objectName()==lord:objectName())
+		and self:ajustDamage(source,lord,damagecount,card,self.nature)>=lord:getHp()
+		then return false end
+	end
 	local kills,good,bad,killlord,the_enemy = 0,0,0,nil,nil
 	function getChainedPlayerValue(target)
 		local newvalue = -damagecount

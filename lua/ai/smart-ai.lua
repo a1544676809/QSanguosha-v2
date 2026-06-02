@@ -3412,6 +3412,13 @@ function SmartAI:askForSinglePeach(dying)
 	local lord = getLord(self.player)
 	local process = sgs.gameProcess()
 	local cp = self.room:getCurrent()
+	-- 主公此刻不能死(内奸残局/忠臣):濒死者是主公且我有桃 -> 强制救,
+	-- 覆盖"内奸不把主公算友军"导致走救敌人分支不救的缝。
+	if dying:objectName()~=self.player:objectName() and lord
+	and dying:objectName()==lord:objectName() and sgs.wouldLoseIfLordDies(self) then
+		local s = usePeachTo()
+		if s then return s end
+	end
 	if lord==self.player and self:isWeak() and self:getEnemyNumBySeat(cp,self.player,self.player)>0
 	or self.role=="renegade" and dying~=lord and (cp==self.player or process=="neutral" or sgs.playerRoles.loyalist>=sgs.playerRoles.rebel)
 	or hasBuquEffect(dying) then return "." end
@@ -4566,6 +4573,23 @@ function isLord(player)
 	return getLord(player)==player
 end
 
+-- 主公此刻死亡是否等于「我输」—— 用于:不打可能误杀主公的牌(闪电/AOE)+ 濒死拼命救主。
+-- 忠臣/主公永远 true;反贼盼主公死 false;内奸:主公死=反贼胜=我输,除非此刻只剩主公+我(那样主死=我赢)。
+function sgs.wouldLoseIfLordDies(self)
+	local lord = getLord(self.player)
+	if not lord or not lord:isAlive() then return false end
+	if self.role=="rebel" then return false end
+	if self.role=="lord" or self.role=="loyalist" then return true end
+	if self.role=="renegade" then
+		local others = 0
+		for _,p in sgs.qlist(global_room:getAlivePlayers())do
+			if p:objectName()~=lord:objectName() and p:objectName()~=self.player:objectName() then others = others+1 end
+		end
+		return others>0
+	end
+	return false
+end
+
 function SmartAI:getAoeValue(card,from)
 	local lord,good = getLord(self.player),0
 	from = from or self.player
@@ -4622,6 +4646,11 @@ function SmartAI:getAoeValue(card,from)
 						then good = good+200 end
 					end
 				end
+				-- 主公此刻不能死(内奸残局/忠臣):AOE 若会把主公打死,无论敌我分类都重罚,
+				-- 盖过上面对"敌方主公"的击杀加成 —— 堵住内奸不把主公算友军时仍轰死主公的缝。
+				if lord==p and sgs.wouldLoseIfLordDies(self)
+				and p:getHp()<=1 and not canHelpLord() and not hasBuquEffect(p)
+				then good = good-3000 end
 			end
 			if self:cantbeHurt(p,from) then
 				if p:hasSkill("wuhun") and not self:isWeak(p) and from:getMark("&nightmare+#"..p:objectName())<1 then
