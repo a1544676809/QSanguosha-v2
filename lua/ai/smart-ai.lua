@@ -106,7 +106,29 @@ do
 	
 	sgs.masochism_skill = "guixin|yiji|fankui|jieming|xuehen|neoganglie|ganglie|vsganglie|enyuan|"..
 						"fangzhu|nosenyuan|langgu|quanji|zhiyu|renjie|tanlan|tongxin|huashen|duodao|chengxiang|benyu"
-	
+
+	-- 爆发武将技能分档表(技能 -> 威胁权重),仅供主公开局先手压制判断使用(见 sgs.getLordThreat)。
+	-- 同档共用一个常量;调实战手感时改常量值、或把某技能挪到别的档即可。填错的技能名只贡献 0 权重,无副作用。
+	do
+		local BURST_T1 = 1.0   -- 一档:咆哮、奇袭
+		local BURST_T2 = 1.5   -- 二档(稍高):黄月英(集智)、双雄 这类补牌多->出杀次数多
+		local BURST_T3 = 2.0   -- 三档(最高):铁骑、猎弓、无双、苦肉 这类锁定/无视防御/换血连杀
+		sgs.aggressive_skill = {
+			-- 一档 咆哮系 / 奇袭                          (张飞:无限出杀;奇袭:点杀)
+			paoxiao = BURST_T1, tenyearpaoxiao = BURST_T1, olpaoxiao = BURST_T1,
+			qixi = BURST_T1,                        -- 奇袭(甘宁:黑牌当拆,高节奏破防)
+			-- 二档 补牌 -> 连续出杀
+			jizhi = BURST_T2, nosjizhi = BURST_T2,  -- 黄月英 集智
+			shuangxiong = BURST_T2,                 -- 双雄
+			-- 三档 锁定 / 无视防御 / 换血连杀
+			tieji = BURST_T3,                       -- 铁骑
+			liegong = BURST_T3,                     -- 猎弓/烈弓
+			wushuang = BURST_T3,                    -- 无双
+			kurou = BURST_T3, tenyearkurou = BURST_T3,  -- 苦肉(黄盖)
+		}
+	end
+
+
 	sgs.wizard_skill = "nosguicai|guicai|guidao|olguidao|jilve|tiandu|luoying|noszhenlie|huanshi|jinshenpin"
 	
 	sgs.wizard_harm_skill = "nosguicai|guicai|guidao|olguidao|jilve|jinshenpin|midao|zhenyi"
@@ -405,6 +427,79 @@ function sgs.getDefense(player,start)--状态值
 		defense = defense+(player:aliveCount()-(player:getSeat()-drawData:getSeat())%player:aliveCount())/4
 	end
 	return defense
+end
+
+-- 主公开局先手压制的威胁打分:座位次序(越靠前/下家方向越优先)+ 与主公物理距离(越近越优先)
+-- + 对方爆发能力(分档,见 sgs.aggressive_skill)。三个权重可调。仅用于主公敌我未明时挑「该先压谁」。
+local W_SEAT  = 1.2   -- 座位权重(明显高于全局 getDefense 的 /4)
+local W_NEAR  = 0.8   -- 距离权重
+local W_BURST = 1.0   -- 爆发权重
+function sgs.getLordThreat(self, target)
+	local lord = self.player
+	local n    = lord:aliveCount()
+	if n<2 then return 0 end
+	local step = (target:getSeat()-lord:getSeat())%n   -- 1=下家(最快行动) … n-1=上家(末位)
+	if step==0 then return 0 end
+	local seat = (n-step)/(n-1)                          -- 下家≈1,末位≈~0
+	local dist = math.max(target:distanceTo(lord),1)
+	local near = 1/dist
+	local burst = 0
+	for sk,w in pairs(sgs.aggressive_skill)do
+		if target:hasSkill(sk) and w>burst then burst = w end
+	end
+	burst = burst*(1+target:getHandcardNum()*0.15)       -- 手牌越多越能连发
+	local power = target:getHp()+target:getHandcardNum()*0.5
+	return power*(1+W_SEAT*seat+W_NEAR*near+W_BURST*burst)
+end
+
+-- 「明确威胁」闸门:够得着主公的爆发将,或攥着一手牌的下家。只有满足的中立才值得主公开局先手压制。
+function sgs.isClearThreatToLord(self, target)
+	local lord = self.player
+	local n = lord:aliveCount()
+	-- (a) 爆发将且下回合够得着主公
+	for sk in pairs(sgs.aggressive_skill)do
+		if target:hasSkill(sk) and target:inMyAttackRange(lord) then return true end
+	end
+	-- (b) 下家(最快行动)且手牌数 >= 主公手牌上限
+	if n>=2 and (target:getSeat()-lord:getSeat())%n==1
+	and target:getHandcardNum()>=lord:getMaxCards() then return true end
+	return false
+end
+
+-- ===== 主公对局中「保留实力」(见 docs/specs/2026-06-03-lord-midgame-conservation-design.md)=====
+sgs.lord_few_rebel = 1   -- 明反贼 <= 此数 视为人少,转防内(反贼+疑似内奸都打);可调
+
+-- 主公保留实力:是否应跳过对该目标的主动攻击(杀 / 单体攻击锦囊)。
+-- 场上有明反贼(ai_role=="rebel")时只打白名单,免得拿实力去赌身份不明的人(误伤忠/内)。
+function sgs.lordSkipAttackTarget(self,target)
+	if not isLord(self.player) then return false end
+	local rebels = 0
+	for _,p in sgs.qlist(self.room:getAlivePlayers())do
+		if p~=self.player and sgs.ai_role[p:objectName()]=="rebel" then rebels = rebels+1 end
+	end
+	if rebels==0 then return false end          -- 无明反贼:不接管(开局保守另有逻辑)
+	local role = sgs.ai_role[target:objectName()]
+	if rebels<=sgs.lord_few_rebel then           -- 人少:反贼 + 疑似内奸 都打(防内)
+		return role~="rebel" and role~="renegade"
+	end
+	return role~="rebel"                          -- 人多:只打反贼
+end
+
+-- 主公保留实力:武器/-1马 是否留手(true=留手不装)。装上后能够到某个明反贼才装。
+function sgs.lordHoldOffEquip(self,card)
+	if not isLord(self.player) then return false end
+	local isWeapon   = card:isKindOf("Weapon")
+	local isOffHorse = card:isKindOf("OffensiveHorse")
+	if not (isWeapon or isOffHorse) then return false end   -- 防具/+1马/宝物 不归此管
+	local reach = isWeapon and (sgs.weapon_range[card:getClassName()] or self.player:getAttackRange())
+	                       or  self.player:getAttackRange()+1   -- -1马 ≈ 攻击距离+1
+	for _,p in sgs.qlist(self.room:getAlivePlayers())do
+		if p~=self.player and sgs.ai_role[p:objectName()]=="rebel"
+		and self.player:distanceTo(p)<=reach then
+			return false   -- 装上去够得到明反贼 -> 不留手,装
+		end
+	end
+	return true            -- 够不到任何明反贼 -> 留手
 end
 
 function SmartAI:assignKeep(start)
@@ -1502,8 +1597,20 @@ function SmartAI:updatePlayers(update)
 		end
 		if #self.enemies<#neutrality
 		and #self.toUse<3 and self:getOverflow()>0 then
-			table.sort(neutrality,sgs.ai_compare_funcs.chaofeng)
-			table.insert(self.enemies,neutrality[#neutrality])
+			if isLord(self.player) and #self.enemies==0 then
+				-- 主公敌我未明:默认保守(不打随机中立),仅对「明确威胁」先手压制,挑威胁最高的那个
+				local pick,best = nil,-1
+				for _,p in ipairs(neutrality)do
+					if sgs.isClearThreatToLord(self,p) then
+						local s = sgs.getLordThreat(self,p)
+						if s>best then best,pick = s,p end
+					end
+				end
+				if pick then table.insert(self.enemies,pick) end   -- 无明确威胁 -> 不注入 -> 保留实力
+			else
+				table.sort(neutrality,sgs.ai_compare_funcs.chaofeng)
+				table.insert(self.enemies,neutrality[#neutrality])
+			end
 		end
 	end
 end
@@ -6291,6 +6398,7 @@ function SmartAI:useEquipCard(card,use)
 	if self.player:getHandcardNum()<=1 and ea>-5 and self:needKongcheng()
 	or ea>-5 and #self.enemies>1 and self:loseEquipEffect()
 	then use.card = card return end
+	if sgs.lordHoldOffEquip(self,card) then return end   -- 主公保留实力:武器/-1马 留手,除非装上够得到明反贼
 	local same = self:getSameEquip(card)
 	if same and self:hasSkills("guzheng",self.friends) and self:evaluateArmor(same)>-5
 	or self:useCardByClassName(card,use) then return end

@@ -465,7 +465,8 @@ function SmartAI:useCardSlash(card,use)
 	local forbidden = {}
 	self:sort(self.enemies,"defenseSlash")
 	for _,enemy in ipairs(self.enemies)do
-		if self:isGoodTarget(enemy,self.enemies,use.card or card) then
+		if sgs.lordSkipAttackTarget(self,enemy) then        -- 主公保留实力:有明反贼时跳过非白名单目标
+		elseif self:isGoodTarget(enemy,self.enemies,use.card or card) then
 			if self:objectiveLevel(enemy)<=3
 			or self:hasQiuyuanEffect(self.player,enemy)
 			then table.insert(forbidden,enemy)
@@ -1600,6 +1601,7 @@ function SmartAI:useCardDuel(duel,use)
 	for _,enemy in ipairs(self.enemies)do
 		bcv[enemy:objectName()] = 0
 		if isCurrent(use,enemy) then continue end
+		if sgs.lordSkipAttackTarget(self,enemy) then continue end   -- 主公保留实力:只对白名单决斗
 		local n2 = getCardsNum("Slash",enemy,self.player)
 		if self.player:hasFlag("duelTo_"..enemy:objectName())
 		and CanToCard(duel,self.player,enemy) and self:ajustDamage(self.player,enemy,1,duel)~=0 then
@@ -1628,6 +1630,7 @@ function SmartAI:useCardDuel(duel,use)
 	table.sort(self.enemies,compare_func)
 	for _,enemy in ipairs(self.enemies)do
 		if isCurrent(use,enemy) or use.to:contains(enemy) then continue end
+		if sgs.lordSkipAttackTarget(self,enemy) then continue end   -- 主公保留实力:只对白名单决斗
 		if CanToCard(duel,self.player,enemy) and self:objectiveLevel(enemy)>3
 		and self:isGoodTarget(enemy,self.enemies,duel) and self:ajustDamage(self.player,enemy,1,duel)~=0 then
 			local n2 = getCardsNum("Slash",enemy,self.player)
@@ -2093,6 +2096,7 @@ function SmartAI:useCardCollateral(card,use)
 				if enemy:canSlash(enemy2)
 				and enemy:inMyAttackRange(enemy2)
 				and self:objectiveLevel(enemy2)>2
+				and not sgs.lordSkipAttackTarget(self,enemy2)   -- 主公保留实力:借刀受害者须是白名单
 				then final_enemy = enemy2 end
 			end
 			for _,enemy2 in ipairs(toList)do
@@ -2100,6 +2104,7 @@ function SmartAI:useCardCollateral(card,use)
 				local ol = self:objectiveLevel(enemy2)
 				if enemy:inMyAttackRange(enemy2)
 				and enemy:canSlash(enemy2) and ol<=3 and ol>=0
+				and not sgs.lordSkipAttackTarget(self,enemy2)   -- 主公保留实力:借刀受害者须是白名单
 				then final_enemy = enemy2 end
 			end
 			for _,friend in ipairs(sgs.reverse(toList))do
