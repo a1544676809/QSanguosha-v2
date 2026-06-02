@@ -22,7 +22,7 @@ void FloatingTextItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
 	f.setBold(true);
 	painter->setFont(f);
 	painter->setPen(m_color);
-	painter->drawText(boundingRect(), Qt::AlignLeft | Qt::AlignBottom, m_text);
+	painter->drawText(boundingRect(), Qt::AlignHCenter | Qt::AlignBottom, m_text);
 }
 
 void FloatingTextItem::doAnimation()

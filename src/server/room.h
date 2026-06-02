@@ -451,6 +451,7 @@ public:
 
     // LuaAI 调试器
     bool isAIDebugScene() const;                                  // 门控:开作弊 + 除房主外全 robot
+    bool isAIDebugOn() const { return m_aiDebugOn; }              // 供 Lua 探:关时整段快照早退,不拖累 selfplay
     void debugAICommand(ServerPlayer*player, const QVariant&arg); // 客户端控制命令回调
     void pushDebugAIHands();                                      // 把所有 AI 暗手牌推给房主(透视)
     void notifyDebugAIValue(const char*who, const char*guess,
@@ -459,6 +460,7 @@ public:
     void aiBreakpoint(ServerPlayer*actor, int decisionType,
                       const char*actionDesc,
                       const QList<ServerPlayer*>&involved);        // 断点:推送+阻塞等待房主
+    QString dumpAIPerspective(const QString&actorName);           // 回调 Lua:导出行动 AI 眼里各人敌友+防御值
 
     void processResponse(ServerPlayer*player, const QSanProtocol::Packet*arg);
     void addRobotCommand(ServerPlayer*player, const QVariant&arg);

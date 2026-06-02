@@ -1730,6 +1730,7 @@ public:
 		$self->notifyDebugAIValue(who, guess, loyalist, renegade, deltaField, deltaValue);
 	}
 	void pushDebugAIHands() { $self->pushDebugAIHands(); }
+	bool isAIDebugOn() { return $self->isAIDebugOn(); }
 };
 
 %{

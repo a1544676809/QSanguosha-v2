@@ -461,6 +461,7 @@ void MainWindow::enterRoom()
 		connect(ui->actionDebug_LuaAI, SIGNAL(toggled(bool)), room_scene, SLOT(toggleDebugLuaAI(bool)));
 		connect(ui->actionAI_Breakpoint, SIGNAL(toggled(bool)), room_scene, SLOT(toggleAIBreak(bool)));
 		room_scene->setAIBreakAction(ui->actionAI_Breakpoint);
+		room_scene->setAIDebugAction(ui->actionDebug_LuaAI);   // 开局继承上一局透视/数值勾选
 	} else {
 		ui->menuCheat->setEnabled(false);
 		ui->actionDeath_note->disconnect();

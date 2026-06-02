@@ -244,7 +244,10 @@ public slots:
 
     bool isAIDebugScene() const;   // LuaAI 调试门控:开作弊 + 除自己外全 robot
     void showDebugFloatingDelta(const QString &who, int field, int delta);  // 身份倾向变化飘字
+    QString debugFriendlyName(const QString &objectName) const;  // objectName(sgs3) → 武将名#座号
+    void ensureAIDebugPanel();  // 懒创建断点面板并接好三按钮信号
     void setAIBreakAction(QAction *act) { m_breakAction = act; }  // 供面板「关闭断点」回写菜单勾选
+    void setAIDebugAction(QAction *act) { m_debugAction = act; }  // 供开局继承上一局透视/数值勾选
 
     void doOkButton();
     void doCancelButton();
@@ -294,6 +297,8 @@ private:
     QMap<QString, int> m_floatingDeltaCount;
     AIDebugPanel *m_aiDebugPanel = nullptr;   // 断点信息面板(懒创建)
     QAction *m_breakAction = nullptr;         // 「AI 断点单步」菜单项,用于面板关闭时同步取消勾选
+    QAction *m_debugAction = nullptr;         // 「调试 LuaAI(透视+数值)」菜单项,用于开局继承上一局勾选
+    bool m_aiBreakPaused = false;             // 断点功能开着、但已「暂停断点」(AI 自由跑,随时可恢复)
     TablePile *m_tablePile;
     QMainWindow *main_window;
     QSanButton *ok_button, *cancel_button, *discard_button;

@@ -116,7 +116,7 @@ protected:
 
     // LuaAI 调试器渲染项
     QGraphicsSimpleTextItem *_m_debugHandItem = nullptr;  // 透视手牌花色点数文字
-    QGraphicsSimpleTextItem *_m_debugRoleItem = nullptr;  // 常驻身份倾向标签
+    QGraphicsTextItem *_m_debugRoleItem = nullptr;        // 常驻身份倾向标签(HTML,负值染红)
 };
 
 #endif

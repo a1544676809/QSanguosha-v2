@@ -255,7 +255,7 @@ protected:
     QGraphicsPathItem *trusting_item;
     QGraphicsSimpleTextItem *trusting_text;
 
-    QGraphicsSimpleTextItem *_m_debugRoleItem = nullptr;  // LuaAI 调试器:自己头像的身份倾向标签
+    QGraphicsTextItem *_m_debugRoleItem = nullptr;  // LuaAI 调试器:自己头像的身份倾向标签(HTML,负值染红)
 
     QSanInvokeSkillDock* _m_skillDock;
     const QSanRoomSkin::DashboardLayout *_dlayout;

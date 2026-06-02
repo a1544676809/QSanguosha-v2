@@ -2669,10 +2669,18 @@ void Room::debugAICommand(ServerPlayer*player, const QVariant&arg)
 	if (a.isEmpty()) return;
 	int sub = a[0].toInt();
 	switch (sub) {
-	case S_DEBUG_AI_SET_DEBUG:
+	case S_DEBUG_AI_SET_DEBUG: {
+		bool was = m_aiDebugOn;
 		m_aiDebugOn = a.size() > 1 && a[1].toBool();
 		if (m_aiDebugOn) pushDebugAIHands();   // 开启即推一次当前手牌
+		if (m_aiDebugOn && !was) {             // 仅在「关→开」时广播一次作弊提示
+			QString text = QString::fromUtf8("⚠ 房主开启了 AI 透视作弊 —— 他现在能看到所有 AI 的底牌!");
+			JsonArray body;
+			body << player->objectName() << text.toUtf8().toBase64();
+			doBroadcastNotify(S_COMMAND_SPEAK, body);
+		}
 		break;
+	}
 	case S_DEBUG_AI_SET_BREAK:
 		m_aiBreakOn = a.size() > 1 && a[1].toBool();
 		if (!m_aiBreakOn) {                    // 关断点 = 放行所有等待
@@ -2726,6 +2734,20 @@ void Room::notifyDebugAIValue(const char *who, const char *guess,
 	doNotify(owner, S_COMMAND_LOG_EVENT, json);
 }
 
+QString Room::dumpAIPerspective(const QString &actorName)
+{
+	if (!m_lua) return QString();
+	int top = lua_gettop(m_lua);
+	lua_getglobal(m_lua, "debugDumpPerspective");
+	if (!lua_isfunction(m_lua, -1)) { lua_settop(m_lua, top); return QString(); }
+	lua_pushstring(m_lua, actorName.toUtf8().constData());
+	QString result;
+	if (lua_pcall(m_lua, 1, 1, 0) == 0 && lua_isstring(m_lua, -1))
+		result = QString::fromUtf8(lua_tostring(m_lua, -1));
+	lua_settop(m_lua, top);   // 无论成败,恢复栈
+	return result;
+}
+
 void Room::aiBreakpoint(ServerPlayer *actor, int decisionType,
                         const char *actionDesc, const QList<ServerPlayer *> &involved)
 {
@@ -2744,12 +2766,13 @@ void Room::aiBreakpoint(ServerPlayer *actor, int decisionType,
 		m_aiRunTurnOwner.clear();            // 换人了,恢复逐步停
 	}
 
-	// 组装并推送断点信息(动作 + 涉及玩家名,数值由客户端用已缓存的全局值显示)
+	// 组装并推送断点信息(动作 + 涉及玩家名 + 行动 AI 视角的敌友/防御值快照)
+	QString perspective = dumpAIPerspective(actor->objectName());
 	JsonArray names;
 	foreach (ServerPlayer *p, involved) names << p->objectName();
 	JsonArray json;
 	json << (int)S_GAME_EVENT_DEBUG_AI_BREAK << actor->objectName()
-	     << decisionType << QString(actionDesc) << QVariant::fromValue(names);
+	     << decisionType << QString(actionDesc) << QVariant::fromValue(names) << perspective;
 	doNotify(owner, S_COMMAND_LOG_EVENT, json);
 
 	// 阻塞等待房主指令

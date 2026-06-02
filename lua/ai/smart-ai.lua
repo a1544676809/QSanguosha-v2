@@ -990,13 +990,43 @@ function outputRoleValues(p,level)
 	" 内值:"..sgs.roleValue[p:objectName()].renegade..
 	" "..sgs.Sanguosha:translate(sgs.gameProcess())..
 	","..string.format("%3.3f",sgs.gameProcess(true)))
-	-- LuaAI 调试器:推一份当前快照给房主(deltaField=0 不触发飘字)。C++ 侧 gated,关时早退。
-	if global_room and sgs.roleValue[p:objectName()] then
-		global_room:notifyDebugAIValue(p:objectName(),
-			sgs.Sanguosha:translate(sgs.ai_role[p:objectName()] or "neutral"),
-			math.floor(sgs.roleValue[p:objectName()].loyalist or 0),
-			math.floor(sgs.roleValue[p:objectName()].renegade or 0), 0, 0)
+	-- LuaAI 调试器:推全场每个存活玩家的当前快照给房主(deltaField=0 不触发飘字)。
+	-- 不只推行动者 p ——否则没主动行动过的玩家、主公视角下的标签会一直停在初始 0。
+	-- isAIDebugOn() 关闭时整段早退,不给 selfplay 添 SWIG 开销。
+	if global_room and global_room:isAIDebugOn() then
+		for _,ap in sgs.qlist(global_room:getAlivePlayers()) do
+			local rv = sgs.roleValue[ap:objectName()]
+			if rv then
+				global_room:notifyDebugAIValue(ap:objectName(),
+					sgs.Sanguosha:translate(sgs.ai_role[ap:objectName()] or "neutral"),
+					math.floor(rv.loyalist or 0),
+					math.floor(rv.renegade or 0), 0, 0)
+			end
+		end
 	end
+end
+
+-- LuaAI 调试器:断点命中时导出「行动 AI 眼里每个存活玩家的敌友判定 + 防御值」。
+-- 用 AI 已算好的 isFriend/isEnemy(纯查表、无副作用),不调 objectiveLevel ——
+-- 后者会 removeMark("ai_revenge_*"/"roleRobot"),调一次就改变了 AI 后续行为。
+-- 防御值 getDefense = 综合存活力评分(体力+手牌+防具+保命技+座次等),首回合主公挑靶子主要看它。
+function debugDumpPerspective(actorName)
+	local ai = sgs.ais[actorName]
+	if not ai or not global_room then return "" end
+	local rows = {}
+	for _,p in sgs.qlist(global_room:getAlivePlayers())do
+		if p:objectName()~=actorName then
+			local rel = ai:isFriend(p) and "友" or (ai:isEnemy(p) and "敌" or "中")
+			local nm = sgs.Sanguosha:translate(p:getGeneralName())
+			if nm==nil or nm=="" then nm = p:objectName() end
+			local def = sgs.getDefense(p)
+			rows[#rows+1] = {def=def, text=string.format("%s[%s]防%.1f", nm, rel, def)}
+		end
+	end
+	table.sort(rows,function(a,b) return a.def>b.def end)   -- 防御值从高到低
+	local parts = {}
+	for _,r in ipairs(rows)do parts[#parts+1] = r.text end
+	return table.concat(parts," | ")
 end
 
 function sgs.updateIntention(from,to,level)
@@ -1111,7 +1141,7 @@ function sgs.updateIntention(from,to,level)
 		end
 		outputRoleValues(from,level)
 		-- LuaAI 调试器:算本次忠/内真实增量,非零则推飘字(优先忠值)
-		if global_room and sgs.roleValue[_dbgName] then
+		if global_room and global_room:isAIDebugOn() and sgs.roleValue[_dbgName] then
 			local _dl = math.floor((sgs.roleValue[_dbgName].loyalist or 0) - _dbgL0)
 			local _dr = math.floor((sgs.roleValue[_dbgName].renegade or 0) - _dbgR0)
 			if _dl~=0 or _dr~=0 then
