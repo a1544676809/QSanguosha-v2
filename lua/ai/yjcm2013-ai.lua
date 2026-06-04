@@ -366,45 +366,23 @@ sgs.ai_skill_use_func.XiansiSlashCard = function(card,use,self)
 	if not liufeng or liufeng:getPile("counter"):length()<=1 or not self.player:canSlash(liufeng) then return "." end
 	local slash = dummyCard()
 
-	if self:slashIsAvailable() and not self:slashIsEffective(slash,liufeng,self.player) and self:isFriend(liufeng) then
+	-- 友方刘封逆攒多了(敌人能拿去打他):用对刘封无效的杀帮忙清掉两张逆,不伤刘封,优先级压到最低
+	if self:isFriend(liufeng) and self:slashIsAvailable() and not self:slashIsEffective(slash,liufeng,self.player) then
 		sgs.ai_use_priority.XiansiSlashCard = 0.1
 		use.card = card
 		use.to:append(liufeng)
-	else
-		sgs.ai_use_priority.XiansiSlashCard = 2.6
-		local dummy_use = dummy()
-		self:useCardSlash(slash,dummy_use)
-		if dummy_use.card then
-			if (dummy_use.card:isKindOf("GodSalvation") or dummy_use.card:isKindOf("Analeptic") or dummy_use.card:isKindOf("Weapon"))
-				and self:getCardsNum("Slash")>0 then
-				use.card = dummy_use.card
-				use.to:append(liufeng)
-			else
-				if dummy_use.card:isKindOf("Slash") and dummy_use.to:length()>0 then
-					local lf
-					for _,p in sgs.qlist(dummy_use.to)do
-						if p:objectName()==liufeng:objectName() then
-							lf = true
-							break
-						end
-					end
-					if lf then
-						use.card = card
-						use.to:append(liufeng)
-					end
-				end
-			end
-		end
+		return
 	end
-	if not use.card then
-		sgs.ai_use_priority.XiansiSlashCard = 2.0
-		if self:slashIsAvailable() and self:isEnemy(liufeng)
-		and not self:slashProhibit(slash,liufeng) 
-		and self:slashIsEffective(slash,liufeng) 
+
+	-- 敌方刘封:只要值得杀且能杀,就优先用逆消耗(白嫖的杀,又削刘封资源),把手牌杀省下来。
+	-- 优先级抬到普通杀之上 → 同样要杀刘封时,先掏逆而不是掏手牌里的杀。
+	if self:slashIsAvailable() and self:isEnemy(liufeng)
+		and not self:slashProhibit(slash,liufeng)
+		and self:slashIsEffective(slash,liufeng)
 		and self:isGoodTarget(liufeng,self.enemies,slash) then
-			use.card = card
-			use.to:append(liufeng)
-		end
+		sgs.ai_use_priority.XiansiSlashCard = sgs.ai_use_priority.Slash + 0.5
+		use.card = card
+		use.to:append(liufeng)
 	end
 end
 
