@@ -6771,7 +6771,7 @@ class TenyearXiansiAttach : public TriggerSkill
 public:
 	TenyearXiansiAttach() : TriggerSkill("#tenyearxiansi-attach")
 	{
-		events << GameStart << EventAcquireSkill << Debut;
+		events << GameStart << EventAcquireSkill << EventLoseSkill << Debut;
 	}
 
 	bool triggerable(const ServerPlayer *target) const
@@ -6779,13 +6779,18 @@ public:
 		return target != nullptr;
 	}
 
-	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
+	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const
 	{
 		if ((triggerEvent == GameStart && TriggerSkill::triggerable(player))
 			|| triggerEvent == EventAcquireSkill) {
 			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
 				if (!p->hasSkill("tenyearxiansi_slash", true))
 					room->attachSkillToPlayer(p, "tenyearxiansi_slash");
+			}
+		} else if (triggerEvent == EventLoseSkill && data.toString() == "tenyearxiansi") {
+			foreach (ServerPlayer *p, room->getOtherPlayers(player)) {
+				if (p->hasSkill("tenyearxiansi_slash", true))
+					room->detachSkillFromPlayer(p, "tenyearxiansi_slash", true);
 			}
 		} else if (triggerEvent == Debut) {
 			foreach (ServerPlayer *liufeng, room->findPlayersBySkillName("tenyearxiansi")) {
