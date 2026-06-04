@@ -1124,6 +1124,10 @@ function debugDumpPerspective(actorName)
 	return table.concat(parts," | ")
 end
 
+-- 打「中立」目标产身份信号的绝对地板:被打者忠值需 ≥ 此值才算「够像忠臣、打他才可疑」,
+-- 挡住开局信息稀薄(全场忠值都很低)时的过度解读/早判。
+local NEUTRAL_SIGNAL_FLOOR = 20
+
 function sgs.updateIntention(from,to,level)
 	if sgs.ai_doNotUpdateIntenion then
 		sgs.ai_doNotUpdateIntenion = false
@@ -1165,6 +1169,23 @@ function sgs.updateIntention(from,to,level)
 		end
 	else
 		if sgs.ai_role[to:objectName()]=="neutral" then
+			-- 打中立目标也产身份信号:被打者忠值过地板、且在全场存活者里排名靠前时,
+			-- 按其忠值百分位排名给攻击者记内值 —— 否则全员中立时,真内奸专挑高忠者打也永不现形。
+			if level>0 and sgs.playerRoles.renegade>0 and sgs.ai_role[from:objectName()]~="rebel"
+			and (sgs.roleValue[to:objectName()].loyalist or 0)>=NEUTRAL_SIGNAL_FLOOR then
+				local tl = sgs.roleValue[to:objectName()].loyalist or 0
+				local n,below = 0,0
+				for _,p in sgs.qlist(global_room:getAlivePlayers())do
+					if p:getRole()~="lord" and p:objectName()~=to:objectName() then
+						n = n+1
+						if (sgs.roleValue[p:objectName()] and sgs.roleValue[p:objectName()].loyalist or 0)<tl then below = below+1 end
+					end
+				end
+				local scale = n<1 and 1 or below/n
+				if scale>0 then
+					sgs.roleValue[from:objectName()].renegade = sgs.roleValue[from:objectName()].renegade + level*scale
+				end
+			end
 			if level>0 and AIChat(to) then
 				if sgs.ai_role[to:objectName()]==sgs.ai_role[from:objectName()] then
 					if math.random()<0.3 then
