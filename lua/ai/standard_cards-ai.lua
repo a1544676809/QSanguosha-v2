@@ -1562,15 +1562,15 @@ sgs.ai_use_priority.GodSalvation = 4.1
 sgs.ai_keep_value.GodSalvation = 3.32
 sgs.dynamic_value.benefit.GodSalvation = true
 
+-- 桃园结义是无差别群奶:对每个实际会回血(受伤)的人各记一笔友善,含敌人 ——
+-- 而不是只给第一个受伤者记 -10、且受伤者跨阵营时整笔跳过。这样「为哪边放的桃园」
+-- 如实反映到忠/内值:奶活主公/忠臣显忠,顺手奶到的反贼也照记(信号由 NN/判定自洽)。
+-- 桃园每人恒回 1 点,-66 即现成的「-66×回血量」口径(与单张桃 HpRecover 路径一致)。
 sgs.ai_card_intention.GodSalvation = function(self,card,from,tos)
-	local can,first
 	for _,to in sgs.list(tos)do
-		if to:isWounded() and not first then first = to can = true
-		elseif first and to:isWounded() and not self:isFriend(first,to)
-		then can = false break end
-	end
-	if can then
-		sgs.updateIntention(from,first,-10)
+		if to:isWounded() then
+			sgs.updateIntention(from,to,-66)
+		end
 	end
 end
 
