@@ -43,6 +43,9 @@ function SmartAI:isGoodTarget(to,targets,card)
 		return self:compareRoleEvaluation(to,"rebel","loyalist")=="rebel"
 	end
 	local apn = self:getAllPeachNum(to)
+	-- 我若把主公打死就输(内奸残局还有别人活着 / 忠臣):绝不补主公的最后一刀。
+	-- 等清掉其他人、和主公 1v1 时 wouldLoseIfLordDies 会变 false,届时内奸自然可亲手收官。
+	if to:isLord() and apn+to:getHp()<=damageNum and sgs.wouldLoseIfLordDies(self) then return end
 	-- 主公不补忠臣/内奸/未知的最后一刀:身份会误判,主公杀错忠臣惩罚极重(弃光手牌装备)。
 	-- 对会被这一击打死(算上其可得的桃仍会死)的非反贼目标不当好目标:
 	--  忠臣/未知 → 绝不补刀;内奸 → 仅当场上已无忠臣存活(残局须主公亲手收官)才允许;反贼照常。

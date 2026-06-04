@@ -4821,6 +4821,13 @@ function SmartAI:getAoeValue(card,from)
 	self.aoeTos = self.room:getOtherPlayers(from)
 	for _,p in sgs.qlist(self.aoeTos)do
 		if self:hasTrickEffective(card,p,from) then
+			-- 我自己投的 AOE 会把主公打到死、而主公一死我就输(内奸残局还有别人活着/忠臣):
+			-- 绝不投,且不赌队友手里的桃兜底 —— canHelpLord 是乐观估计,残局常落空(实战见
+			-- 内奸用奇策南蛮把 1 血主公烧死,结算时全员求桃却没人有桃)。不挂 canHelpLord,
+			-- 与下面友/敌两道各自被 canHelpLord 短路的软守卫互补。
+			if lord==p and from==self.player and p:getHp()<=1
+			and not hasBuquEffect(p) and sgs.wouldLoseIfLordDies(self)
+			then good = good-3000 end
 			if self:isFriend(p) then
 				isEffective_F = isEffective_F+1
 				good = good+self:getAoeValueTo(card,p,from)
