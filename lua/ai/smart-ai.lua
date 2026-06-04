@@ -1678,6 +1678,9 @@ function evaluateAlivePlayersRole()
 	end
 	sgs.explicit_renegade = false
 	local rebel,loyalist,renegade = 0,0,0
+	-- 抗噪余量:只打反贼的人忠/内值锁步相等(分不清忠内),只有打过忠/主的人某一边才会
+	-- 真反超。要求反超至少 30(约两次明确攻击好人的量级)才扣身份帽子,否则留中立。
+	local AMBIGUITY_MARGIN = 30
 	local aps = sgs.QList2Table(global_room:getAlivePlayers())
 	table.sort(aps,cmp)   -- 忠值从高到低
 	local decided = {}
@@ -1698,12 +1701,14 @@ function evaluateAlivePlayersRole()
 			rebel = rebel+1
 			decided[on] = true
 		elseif sgs.roleValue[on].loyalist>5
+		and sgs.roleValue[on].loyalist>sgs.roleValue[on].renegade+AMBIGUITY_MARGIN
 		and sgs.playerRoles.loyalist>loyalist then
 			sgs.ai_role[on] = "loyalist"
 			loyalist = loyalist+1
 			decided[on] = true
 		elseif sgs.playerRoles.renegade>renegade
 		and sgs.roleValue[on].loyalist>-15
+		and sgs.roleValue[on].renegade>sgs.roleValue[on].loyalist+AMBIGUITY_MARGIN
 		and sgs.roleValue[on].renegade>10 then
 			sgs.explicit_renegade = sgs.roleValue[on].renegade>(sgs.playerRoles.rebel<1 and 30 or 50)
 			sgs.ai_role[on] = "renegade"
@@ -1728,7 +1733,7 @@ function evaluateAlivePlayersRole()
 		local on = p:objectName()
 		if not decided[on] then
 			sgs.ai_role[on] = "neutral"
-			if sgs.playerRoles.renegade>renegade and sgs.roleValue[on].renegade>10 then
+			if sgs.playerRoles.renegade>renegade and sgs.roleValue[on].renegade>sgs.roleValue[on].loyalist+AMBIGUITY_MARGIN and sgs.roleValue[on].renegade>10 then
 				sgs.explicit_renegade = sgs.roleValue[on].renegade>40
 				sgs.ai_role[on] = "renegade"
 				renegade = renegade+1
