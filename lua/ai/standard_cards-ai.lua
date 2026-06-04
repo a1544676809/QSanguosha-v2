@@ -43,6 +43,14 @@ function SmartAI:isGoodTarget(to,targets,card)
 		return self:compareRoleEvaluation(to,"rebel","loyalist")=="rebel"
 	end
 	local apn = self:getAllPeachNum(to)
+	-- 主公不补忠臣/内奸/未知的最后一刀:身份会误判,主公杀错忠臣惩罚极重(弃光手牌装备)。
+	-- 对会被这一击打死(算上其可得的桃仍会死)的非反贼目标不当好目标:
+	--  忠臣/未知 → 绝不补刀;内奸 → 仅当场上已无忠臣存活(残局须主公亲手收官)才允许;反贼照常。
+	if self.player:isLord() and apn+to:getHp()<=damageNum then
+		local r = sgs.ai_role[to:objectName()]
+		if r=="loyalist" or r=="neutral" then return end
+		if r=="renegade" and sgs.playerRoles.loyalist>0 then return end
+	end
 	if apn+to:getHp()>damageNum then
 		if to:hasSkill("jieming") and self:getJiemingChaofeng(to)>-4 then return end
 		if to:hasSkill("yiji") and not self:findFriendsByType(sgs.Friend_Draw,to) then return end
