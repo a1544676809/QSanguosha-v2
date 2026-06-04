@@ -38,6 +38,12 @@ Room::Room(QObject*parent, const QString&mode)
 	_m_Id = s_global_room_id++;
 	_m_lastMovementId = 0;
 
+	// 投降速率限制状态:必须显式初始化。首次投降无视计时器直接放行(见成员注释),
+	// 计时器要先 start() 否则 elapsed() 是未定义巨负数。漏初始化时 _m_isFirstSurrenderRequest
+	// 读到未定义的 false + 计时器未启 → 首次投降即被速率守卫拦死、客户端已 NotActive → 卡死。
+	_m_isFirstSurrenderRequest = true;
+	_m_timeSinceLastSurrenderRequest.start();
+
 	initCallbacks();
 
 	if (_m_Id<1&&!DoLuaScript(m_lua, "lua/ai/smart-ai.lua")){
