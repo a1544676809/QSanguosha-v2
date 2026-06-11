@@ -364,12 +364,31 @@ function SmartAI:isGoodChainTarget(who,nature_card,source,damagecount)
 		return newvalue
 	end
 	local f_num,e_num = 0,0
+	-- 身份未明者顺铁索被属性伤害波及时的「潜在友军损失」:isGoodChainTarget 原本只统计
+	-- 已知友/敌,未明身份者(isFriend/isEnemy 皆 false)在账上是 0 代价 —— 主公中期身份
+	-- 未明时,顺链烧死一个未明者(大概率是忠臣)等于免费击杀,代价其实很大。这里给未明者
+	-- 记一份潜在损失计入「我方」侧:主公或主公阵营视角权重高(未明者多为忠臣),其他视角低。
+	local unk_cost = 0
+	local chain_lord = getLord(self.player)
+	local lord_side = (isLord(source) or (chain_lord and self:isFriend(chain_lord))) and true or false
+	local friendWeight = lord_side and 2 or 1.5
+	local function chainUnknownCost(p)
+		if self:isFriend(p) or self:isEnemy(p) then return 0 end
+		-- 未明者会被烧死时,视同「准友军死亡」记重代价:主公阵营视角未明者多为忠臣,不能为杀
+		-- 1 个确定敌人去赌烧死一个可能的忠臣 —— 用与友军同档的 friendWeight 加权,再乘身份
+		-- 概率折扣(主公阵营 0.8、其他 0.5)。只掉血不死的从轻(base 不叠 -4)。
+		local base = -damagecount
+		if self:ajustDamage(source,p,damagecount,card,self.nature)>=p:getHp() then base = base-4 end
+		return base*friendWeight*(lord_side and 0.8 or 0.5)
+	end
 	if self:isFriend(who) then
 		f_num = f_num+1
 		good = getChainedPlayerValue(who)
 	elseif self:isEnemy(who) then
 		e_num = e_num+1
 		bad = getChainedPlayerValue(who)
+	else
+		unk_cost = unk_cost+chainUnknownCost(who)
 	end
 	if self.nature=="N" then return bad~=0 and good>bad end
 	for _,p in sgs.list(self.room:getOtherPlayers(who))do
@@ -383,6 +402,8 @@ function SmartAI:isGoodChainTarget(who,nature_card,source,damagecount)
 					e_num = e_num+1
 					bad = bad+getChainedPlayerValue(p)
 					if p:isKongcheng() and p:getHp()<2 then the_enemy = p end
+				else
+					unk_cost = unk_cost+chainUnknownCost(p)
 				end
 				if killlord then
 					killlord = getLord(self.player)
@@ -407,7 +428,7 @@ function SmartAI:isGoodChainTarget(who,nature_card,source,damagecount)
 			if not(c:isKindOf("NatureSlash") or self:slashProhibit(c,the_enemy,source)) then return end
 		end
 	end
-	return e_num>0 and e_num>=f_num and good>bad
+	return e_num>0 and e_num>=f_num and (good*friendWeight + unk_cost) > bad
 end
 
 sgs.ai_use_revises.yinbing = function(self,card,use)
