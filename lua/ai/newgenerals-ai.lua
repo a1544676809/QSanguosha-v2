@@ -2754,7 +2754,11 @@ sgs.ai_use_value.liangyuanCard = 3.4
 sgs.ai_use_priority.liangyuanCard = 3.2
 
 sgs.ai_guhuo_card.liangyuan = function(self,toname,class_name)
-	if self.player:getMark(toname.."liangyuan_lun")<1 and self:getCardsNum(class_name)<1 then
+	-- 必须先确认 liangyuan 真能从牌堆产出该牌(canLyUse 非空):否则只凭 lun 标记<1 就
+	-- 空头声称能出桃,而 on_validate 因 ercao 牌堆为空产不出 → 濒死求桃时引擎反复问、AI
+	-- 反复空头承诺 → 无限循环(seed=15 卡死根因)。与出牌阶段 ai_skill_use_func 的检查对齐。
+	if self.player:getMark(toname.."liangyuan_lun")<1 and self:getCardsNum(class_name)<1
+	and canLyUse(self.player,toname) then
 		sgs.ai_skill_choice.liangyuan = toname
 		return "#liangyuanCard:.:"..toname
 	end
