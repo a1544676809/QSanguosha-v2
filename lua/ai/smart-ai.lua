@@ -3887,9 +3887,14 @@ end
 function SmartAI:getFinalRetrial(owner,reason)
 	local maxenemyseat,wizardf,players = 0,nil,{}
 	owner = owner or self.room:getCurrent()
-	table.insert(players,owner)
-	local na = owner:getNextAlive()
-	while na:objectName()~=owner:objectName()do
+	-- 锚点必须在存活环里:当前出牌人可能在自己回合内死亡(仍是 getCurrent,如田丰被属性
+	-- 伤害打到 -1 血),而 getNextAlive 跳过死人,用死的 owner 当锚点会永远走不回来 →
+	-- while 死循环 + table.insert 无限追加撑爆内存(08p seed=21 残局卡死根因)。owner 已死
+	-- 时改用其下一个存活者当锚点;owner 存活时 anchor==owner,行为与原先完全一致。
+	local anchor = owner:isDead() and owner:getNextAlive() or owner
+	table.insert(players,anchor)
+	local na = anchor:getNextAlive()
+	while na:objectName()~=anchor:objectName()do
 		table.insert(players,na)
 		na = na:getNextAlive()
 	end
