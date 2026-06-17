@@ -16,6 +16,19 @@
 #include "sprite.h"
 #include "heroskincontainer.h"
 
+#include <QGraphicsTextItem>
+
+// LuaAI 调试器:身份倾向标签的 HTML —— 负数染红,正数/零保持青色。
+static QString debugRoleHtml(const QString &guess, int loyalist, int renegade)
+{
+    auto col = [](int v){ return v < 0 ? QStringLiteral("#ff5555") : QStringLiteral("#66ddff"); };
+    return QString("<span style='color:#66ddff'>猜:%1 忠</span>"
+                   "<span style='color:%2'>%3</span>"
+                   "<span style='color:#66ddff'>/内</span>"
+                   "<span style='color:%4'>%5</span>")
+            .arg(guess).arg(col(loyalist)).arg(loyalist).arg(col(renegade)).arg(renegade);
+}
+
 using namespace QSanProtocol;
 
 Dashboard::Dashboard(QGraphicsPixmapItem *widget)
@@ -314,6 +327,23 @@ void Dashboard::setTrust(bool trust)
 {
     trusting_item->setVisible(trust);
     trusting_text->setVisible(trust);
+}
+
+void Dashboard::setDebugRoleValue(const QString &guess, int loyalist, int renegade)
+{
+    if (!_m_debugRoleItem) {
+        _m_debugRoleItem = new QGraphicsTextItem(_m_groupMain);
+        QFont f; f.setPixelSize(14); f.setBold(true);
+        _m_debugRoleItem->setFont(f);
+        _m_debugRoleItem->setZValue(20001);
+        _m_debugRoleItem->setPos(_dlayout->m_avatarArea.left() + 2, _dlayout->m_avatarArea.top() + 2);
+    }
+    // 主公身份全场公开,忠值/内值对它没有意义,只显示「主公」。
+    if (m_player && m_player->getRole() == "lord")
+        _m_debugRoleItem->setHtml(QStringLiteral("<span style='color:#ffcc33'>主公</span>"));
+    else
+        _m_debugRoleItem->setHtml(debugRoleHtml(guess, loyalist, renegade));
+    _m_debugRoleItem->setVisible(true);
 }
 
 void Dashboard::killPlayer()
@@ -1072,8 +1102,17 @@ void Dashboard::cancelNullification()
 void Dashboard::controlNullificationButton(bool show)
 {
     if (ClientInstance->getReplayer()) return;
-    m_btnNoNullification->setState(QSanButton::S_STATE_UP);
-    m_btnNoNullification->setVisible(show);
+    // 常驻:开「跳过无效询问」+ Self 自带无懈能力(无懈牌 / 可当无懈用的技能)→ 按钮一直显示,
+    // 且按下态跟随「是否已设不询问」、跨锦囊不复位;否则维持「被问时才显示、每次复位为未按下」的旧行为。
+    bool persistent = Config.SkipInvalidAsk && m_player && m_player->hasNullification();
+    if (persistent) {
+        m_btnNoNullification->setState(ClientInstance->m_noNullificationThisTime
+                                       ? QSanButton::S_STATE_DOWN : QSanButton::S_STATE_UP);
+        m_btnNoNullification->setVisible(true);
+    } else {
+        m_btnNoNullification->setState(QSanButton::S_STATE_UP);
+        m_btnNoNullification->setVisible(show);
+    }
 }
 
 void Dashboard::setShefuState()

@@ -56,6 +56,8 @@ public:
     void highlightEquip(QString skillName, bool hightlight);
 
     void setTrust(bool trust);
+    // LuaAI 调试器:自己头像旁常驻身份倾向标签(Self 是 Dashboard,不是 Photo)
+    void setDebugRoleValue(const QString &guess, int loyalist, int renegade);
     virtual void killPlayer();
     virtual void revivePlayer();
     void selectCard(const QString &pattern, bool forward = true, bool multiple = false);
@@ -252,6 +254,8 @@ protected:
 
     QGraphicsPathItem *trusting_item;
     QGraphicsSimpleTextItem *trusting_text;
+
+    QGraphicsTextItem *_m_debugRoleItem = nullptr;  // LuaAI 调试器:自己头像的身份倾向标签(HTML,负值染红)
 
     QSanInvokeSkillDock* _m_skillDock;
     const QSanRoomSkin::DashboardLayout *_dlayout;

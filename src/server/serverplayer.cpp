@@ -513,30 +513,6 @@ QList<int> ServerPlayer::getHandPile() const
 	return handpile;
 }
 
-bool ServerPlayer::hasNullification() const
-{
-	foreach (const Card *card, getHandcards()) {
-		if (card->objectName() == "nullification")
-			return true;
-	}
-	foreach (int id, getHandPile()) {
-		if (Sanguosha->getCard(id)->objectName() == "nullification")
-			return true;
-	}
-	foreach (const Skill *skill, getVisibleSkillList(true)) {
-		if (skill->inherits("ViewAsSkill")) {
-			const ViewAsSkill *vsskill = qobject_cast<const ViewAsSkill *>(skill);
-			if(hasSkill(skill->objectName())&&vsskill->isEnabledAtResponse(this,"nullification")) return true;
-			//if (vsskill->isEnabledAtNullification(this)) return true;
-		} else if (skill->inherits("TriggerSkill")) {
-			const ViewAsSkill *vsskill = qobject_cast<const TriggerSkill *>(skill)->getViewAsSkill();
-			if(vsskill&&hasSkill(skill->objectName())&&vsskill->isEnabledAtResponse(this,"nullification")) return true;
-			//if (vsskill && vsskill->isEnabledAtNullification(this)) return true;
-		}
-	}
-	return false;
-}
-
 bool ServerPlayer::pindian(ServerPlayer *target, const QString &reason, const Card *from_card)
 {
 	PindianStruct *pindian_struct = PinDian(target, reason, from_card);

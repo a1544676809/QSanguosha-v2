@@ -120,6 +120,9 @@
     <addaction name="actionRevive_wand"/>
     <addaction name="actionState_editor"/>
     <addaction name="actionExecute_script_at_server_side"/>
+    <addaction name="separator"/>
+    <addaction name="actionDebug_LuaAI"/>
+    <addaction name="actionAI_Breakpoint"/>
    </widget>
    <widget class="QMenu" name="menuDIY">
     <property name="title">
@@ -408,6 +411,22 @@
    </property>
    <property name="text">
     <string>Never nullify my trick</string>
+   </property>
+  </action>
+  <action name="actionDebug_LuaAI">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>调试 LuaAI(透视+数值)</string>
+   </property>
+  </action>
+  <action name="actionAI_Breakpoint">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>AI 断点单步</string>
    </property>
   </action>
   <action name="actionAcknowledgement_2">

@@ -97,6 +97,7 @@ void Room::initCallbacks()
 	m_callbacks[S_COMMAND_SPEAK] = &Room::speakCommand;
 	m_callbacks[S_COMMAND_TRUST] = &Room::trustCommand;
 	m_callbacks[S_COMMAND_PAUSE] = &Room::pauseCommand;
+	m_callbacks[S_COMMAND_DEBUG_AI] = &Room::debugAICommand;
 
 	//Client request
 	m_callbacks[S_COMMAND_NETWORK_DELAY_TEST] = &Room::networkDelayTestCommand;
@@ -1064,6 +1065,10 @@ bool Room::askForSkillInvoke(ServerPlayer*player, const QString&skill_name, cons
 		QElapsedTimer timer;
 		timer.start();
 		invoked = ai->askForSkillInvoke(skillName, data);
+		if (m_aiBreakOn)
+			aiBreakpoint(player, S_COMMAND_INVOKE_SKILL,
+				QString("发动技能:%1 %2").arg(Sanguosha->translate(skillName)).arg(invoked?"是":"否").toUtf8().constData(),
+				QList<ServerPlayer *>());
 		if (Config.AIDelay>timer.elapsed())
 			thread->delay(Config.AIDelay-timer.elapsed());
 	} else {
@@ -1283,6 +1288,10 @@ const Card*Room::_askForNullification(const Card*trick, ServerPlayer*from, Serve
 				use.card = ai->askForNullification(TrickEffect.card, TrickEffect.from, TrickEffect.to, positive);
 				if (use.card){
 					use.from = player;
+					if (m_aiBreakOn)
+						aiBreakpoint(player, S_COMMAND_NULLIFICATION,
+							QString::fromUtf8("无懈:出").toUtf8().constData(),
+							TrickEffect.to ? (QList<ServerPlayer *>() << TrickEffect.to) : QList<ServerPlayer *>());
 					if (Config.AIDelay>timer.elapsed())
 						thread->delay(Config.AIDelay-timer.elapsed());
 					break;
@@ -1334,6 +1343,10 @@ int Room::askForCardChosen(ServerPlayer*player, ServerPlayer*who, const QString&
 		timer.start();
 		player->tag["cardChosenForAI"] = ListI2V(disabled_ids);
 		card_id = ai->askForCardChosen(who, flags, reason, method);
+		if (m_aiBreakOn)
+			aiBreakpoint(player, S_COMMAND_CHOOSE_CARD,
+				QString("选取 %1 的牌").arg(who?who->objectName():"?").toUtf8().constData(),
+				who ? (QList<ServerPlayer *>() << who) : QList<ServerPlayer *>());
 		if (Config.AIDelay>timer.elapsed())
 			thread->delay(Config.AIDelay-timer.elapsed());
 	} else {
@@ -1358,6 +1371,29 @@ int Room::askForCardChosen(ServerPlayer*player, ServerPlayer*who, const QString&
 			if (method!=Card::MethodDiscard||player->canDiscard(who,c->getId())){
 				card_id = c->getId();
 				break;
+			}
+		}
+	}
+	// 盲抽:当 player 从对其不可见的 who 手牌中选牌时,究竟拿走哪张由引擎在合法手牌里
+	// 等概率随机决定 —— 落子位置不再对应身份。这样源头上就没有可泄露的信息:改客户端
+	// 无法透视来精准抽桃/无懈,服务端 AI 也无法"开图"针对性抽走关键牌。
+	// 仅对"对 player 不可见的手牌"这一支随机:装备/判定区是明牌、明置(mingzhi)的手牌
+	// 也是明牌(可见性口径同 playercarddialog.cpp),who==player 选自己、以及 handcard_visible
+	// (含洞察 canSeeHandcard 置真)情形一律原样放行。随机走引擎种子化的 qShuffle,与牌堆
+	// 洗牌同源,固定种子下逐局仍可 bit-exact 复现。
+	if (!handcard_visible && who != player && card_id != -1 && who->handCards().contains(card_id)) {
+		bool xichang = who->hasSkill("xichang");
+		if (!(Sanguosha->getCard(card_id)->hasTip("mingzhi") && !xichang)) {
+			QList<int> pool;
+			foreach (int id, who->handCards()) {
+				if (disabled_ids.contains(id)) continue;
+				if (Sanguosha->getCard(id)->hasTip("mingzhi") && !xichang) continue; // 明置手牌是明牌,不进随机池
+				if (method == Card::MethodDiscard && !player->canDiscard(who, id)) continue;
+				pool << id;
+			}
+			if (!pool.isEmpty()) {
+				qShuffle(pool);
+				card_id = pool.first();
 			}
 		}
 	}
@@ -1414,6 +1450,10 @@ const Card*Room::askForCard(ServerPlayer*player, const QString&pattern, const QS
 				QElapsedTimer timer;
 				timer.start();
 				resp.m_card = ai->askForCard(_pattern, prompt, data, method);
+				if (m_aiBreakOn)
+					aiBreakpoint(player, S_COMMAND_RESPONSE_CARD,
+						QString("打出/弃置:%1").arg(resp.m_card?Sanguosha->translate(resp.m_card->objectName()):"放弃").toUtf8().constData(),
+						QList<ServerPlayer *>());
 				if (Config.AIDelay>timer.elapsed())
 					thread->delay(Config.AIDelay-timer.elapsed());
 			} else {
@@ -1562,6 +1602,13 @@ CardUseStruct Room::askForUseCardStruct(ServerPlayer*player, const QString&patte
 				QElapsedTimer timer;
 				timer.start();
 				card_use.parse(ai->askForUseCard(pattern, prompt, method), this);
+				if (m_aiBreakOn) {
+					QList<ServerPlayer *> involved;
+					foreach (ServerPlayer *t, card_use.to) involved << t;
+					aiBreakpoint(player, S_COMMAND_RESPONSE_CARD,
+						QString("使用:%1").arg(card_use.card?Sanguosha->translate(card_use.card->objectName()):"放弃").toUtf8().constData(),
+						involved);
+				}
 				if (Config.AIDelay>timer.elapsed())
 					thread->delay(Config.AIDelay-timer.elapsed());
 			} else {
@@ -1698,8 +1745,15 @@ const Card*Room::askForSinglePeach(ServerPlayer*player, ServerPlayer*dying)
 		QElapsedTimer timer;
 		timer.start();
 		card = ai->askForSinglePeach(dying);
-		if (Config.AIDelay>timer.elapsed())
-			thread->delay(Config.AIDelay-timer.elapsed());
+		if (m_aiBreakOn)
+			aiBreakpoint(player, S_COMMAND_ASK_PEACH,
+				QString("求桃响应:%1").arg(card?"出桃":"放弃").toUtf8().constData(),
+				dying ? (QList<ServerPlayer *>() << dying) : QList<ServerPlayer *>());
+		// 求桃问一圈很慢:开启「跳过无效询问」后,AI 求桃统一走「单机阵亡后 AI 延迟」(AIDelayAD)这个短值,
+		// 既保留「真的问过 AI」的观感,又不像普通 AIDelay 那样拖慢连环死人的结算。关则维持原 AIDelay。
+		int peachDelay = Config.SkipInvalidAsk ? Config.AIDelayAD : Config.AIDelay;
+		if (peachDelay>timer.elapsed())
+			thread->delay(peachDelay-timer.elapsed());
 	}else{
 		JsonArray arg;
 		arg << dying->objectName() << 1-dying->getHp();
@@ -2050,6 +2104,18 @@ bool Room::canPause(ServerPlayer*player) const
 		}
 	}
 	return false;
+}
+
+bool Room::isAIDebugScene() const
+{
+	if (!Config.EnableCheat) return false;
+	ServerPlayer *owner = getOwner();
+	if (!owner) return false;
+	foreach (ServerPlayer *p, m_alivePlayers) {
+		if (p != owner && p->getState() != "robot")
+			return false;
+	}
+	return true;
 }
 
 void Room::tryPause()
@@ -2594,6 +2660,134 @@ void Room::pauseCommand(ServerPlayer*player, const QVariant&arg)
 			if (!game_paused) m_waitCond.wakeAll();
 		}
 	}
+}
+
+void Room::debugAICommand(ServerPlayer*player, const QVariant&arg)
+{
+	if (!isAIDebugScene() || player != getOwner()) return;
+	JsonArray a = arg.value<JsonArray>();
+	if (a.isEmpty()) return;
+	int sub = a[0].toInt();
+	switch (sub) {
+	case S_DEBUG_AI_SET_DEBUG: {
+		bool was = m_aiDebugOn;
+		m_aiDebugOn = a.size() > 1 && a[1].toBool();
+		if (m_aiDebugOn) pushDebugAIHands();   // 开启即推一次当前手牌
+		if (m_aiDebugOn && !was) {             // 仅在「关→开」时广播一次作弊提示
+			QString text = QString::fromUtf8("⚠ 房主开启了 AI 透视作弊 —— 他现在能看到所有 AI 的底牌!");
+			JsonArray body;
+			body << player->objectName() << text.toUtf8().toBase64();
+			doBroadcastNotify(S_COMMAND_SPEAK, body);
+		}
+		break;
+	}
+	case S_DEBUG_AI_SET_BREAK:
+		m_aiBreakOn = a.size() > 1 && a[1].toBool();
+		if (!m_aiBreakOn) {                    // 关断点 = 放行所有等待
+			QMutexLocker locker(&m_mutex);
+			m_aiStepSignal = 1;
+			m_aiRunTurnOwner.clear();
+			m_aiStepCond.wakeAll();
+		}
+		break;
+	case S_DEBUG_AI_STEP: {
+		QMutexLocker locker(&m_mutex);
+		m_aiStepSignal = 1;
+		m_aiStepCond.wakeAll();
+		break;
+	}
+	case S_DEBUG_AI_RUN_TURN: {
+		QMutexLocker locker(&m_mutex);
+		m_aiStepSignal = 2;
+		m_aiStepCond.wakeAll();
+		break;
+	}
+	}
+}
+
+void Room::pushDebugAIHands()
+{
+	if (!m_aiDebugOn || !isAIDebugScene()) return;
+	ServerPlayer *owner = getOwner();
+	if (!owner) return;
+	foreach (ServerPlayer *p, m_alivePlayers) {
+		if (p == owner) continue;
+		JsonArray ids;
+		foreach (const Card *c, p->getHandcards())
+			ids << c->getEffectiveId();
+		JsonArray json;
+		json << (int)S_GAME_EVENT_DEBUG_AI_HAND << p->objectName() << QVariant::fromValue(ids);
+		doNotify(owner, S_COMMAND_LOG_EVENT, json);
+	}
+}
+
+void Room::notifyDebugAIValue(const char *who, const char *guess,
+                              int loyalist, int renegade,
+                              int deltaField, int deltaValue)
+{
+	if (!m_aiDebugOn || !isAIDebugScene()) return;
+	ServerPlayer *owner = getOwner();
+	if (!owner) return;
+	JsonArray json;
+	json << (int)S_GAME_EVENT_DEBUG_AI_VALUE << QString(who) << QString(guess)
+	     << loyalist << renegade << deltaField << deltaValue;
+	doNotify(owner, S_COMMAND_LOG_EVENT, json);
+}
+
+QString Room::dumpAIPerspective(const QString &actorName)
+{
+	if (!m_lua) return QString();
+	int top = lua_gettop(m_lua);
+	lua_getglobal(m_lua, "debugDumpPerspective");
+	if (!lua_isfunction(m_lua, -1)) { lua_settop(m_lua, top); return QString(); }
+	lua_pushstring(m_lua, actorName.toUtf8().constData());
+	QString result;
+	if (lua_pcall(m_lua, 1, 1, 0) == 0 && lua_isstring(m_lua, -1))
+		result = QString::fromUtf8(lua_tostring(m_lua, -1));
+	lua_settop(m_lua, top);   // 无论成败,恢复栈
+	return result;
+}
+
+void Room::aiBreakpoint(ServerPlayer *actor, int decisionType,
+                        const char *actionDesc, const QList<ServerPlayer *> &involved)
+{
+	if (!m_aiBreakOn || !isAIDebugScene()) return;
+	if (!actor || !actor->getAI()) return;   // 仅对 AI 决策断点
+
+	ServerPlayer *owner = getOwner();
+	if (!owner) return;
+
+	QMutexLocker locker(&m_mutex);
+
+	// "跑完此 AI 回合":记录的回合拥有者仍在行动则跳过断点
+	if (!m_aiRunTurnOwner.isEmpty()) {
+		if (getCurrent() && getCurrent()->objectName() == m_aiRunTurnOwner)
+			return;                          // 同一回合,继续跑
+		m_aiRunTurnOwner.clear();            // 换人了,恢复逐步停
+	}
+
+	// 组装并推送断点信息(动作 + 涉及玩家名 + 行动 AI 视角的敌友/防御值快照)
+	QString perspective = dumpAIPerspective(actor->objectName());
+	JsonArray names;
+	foreach (ServerPlayer *p, involved) names << p->objectName();
+	JsonArray json;
+	json << (int)S_GAME_EVENT_DEBUG_AI_BREAK << actor->objectName()
+	     << decisionType << QString(actionDesc) << QVariant::fromValue(names) << perspective;
+	doNotify(owner, S_COMMAND_LOG_EVENT, json);
+
+	// 阻塞等待房主指令
+	m_aiStepSignal = 0;
+	while (m_aiStepSignal == 0)
+		m_aiStepCond.wait(locker.mutex());
+
+	if (m_aiStepSignal == 2)                 // 跑完此 AI 回合
+		m_aiRunTurnOwner = getCurrent() ? getCurrent()->objectName() : QString();
+	m_aiStepSignal = 0;
+
+	// 通知客户端收起面板
+	JsonArray resume;
+	resume << (int)S_GAME_EVENT_DEBUG_AI_RESUME;
+	doNotify(owner, S_COMMAND_LOG_EVENT, resume);
 }
 
 void Room::processRequestCheat(ServerPlayer*player, const QVariant&arg)
@@ -5064,6 +5258,7 @@ bool Room::notifyMoveCards(bool isLostPhase, QList<CardsMoveStruct>&moves, bool 
 		}
 		doNotify(player, isLostPhase ? S_COMMAND_LOSE_CARD : S_COMMAND_GET_CARD, arg);
 	}
+	if (m_aiDebugOn) pushDebugAIHands();   // 调试透视:手牌变动后刷新房主可见的 AI 手牌
 	return true;
 }
 
@@ -5485,6 +5680,19 @@ void Room::activate(ServerPlayer*player, CardUseStruct&card_use)
 		QElapsedTimer timer;
 		timer.start();
 		ai->activate(card_use);
+		if (m_aiBreakOn) {   // 调试断点:出牌阶段决策(主公砍谁就停在这)
+			QString desc;
+			QList<ServerPlayer *> involved;
+			if (card_use.card) {
+				desc = QString("出牌:%1").arg(Sanguosha->translate(card_use.card->objectName()));
+				foreach (ServerPlayer *t, card_use.to) involved << t;
+				if (!card_use.to.isEmpty())
+					desc += " → " + card_use.to.first()->objectName();
+			} else {
+				desc = QString::fromUtf8("结束出牌阶段");
+			}
+			aiBreakpoint(player, S_COMMAND_PLAY_CARD, desc.toUtf8().constData(), involved);
+		}
 		if (Config.AIDelay>timer.elapsed())
 			thread->delay(Config.AIDelay-timer.elapsed());/*
 		else if(Config.OperationTimeout*1000-timer.elapsed()<0)
@@ -6149,6 +6357,10 @@ ServerPlayer*Room::askForPlayerChosen(ServerPlayer*player, const QList<ServerPla
 			QElapsedTimer timer;
 			timer.start();
 			choice = ai->askForPlayerChosen(targets, log.arg);
+			if (m_aiBreakOn)
+				aiBreakpoint(player, S_COMMAND_CHOOSE_PLAYER,
+					QString("选择目标:%1").arg(choice?choice->objectName():"无").toUtf8().constData(),
+					choice ? (QList<ServerPlayer *>() << choice) : QList<ServerPlayer *>());
 			if (Config.AIDelay>timer.elapsed())
 				thread->delay(Config.AIDelay-timer.elapsed());
 		} else {

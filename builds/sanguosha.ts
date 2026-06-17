@@ -4444,6 +4444,11 @@ P = 你自己, R = 你所在的房间</translation>
         <translation>单机游戏阵亡后可立即认输</translation>
     </message>
     <message>
+        <location filename="../src/dialog/serverdialogs.cpp" line="478"/>
+        <source>Skip futile dying-rescue (peach) requests</source>
+        <translation>跳过无效的濒死求桃询问</translation>
+    </message>
+    <message>
         <location filename="../src/server/server.cpp" line="404"/>
         <source>Enable the luck card</source>
         <translation>分发起始手牌时加入手气卡</translation>

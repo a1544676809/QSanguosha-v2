@@ -211,6 +211,7 @@ function SmartAI:initialize(player)
 		sgs.defense = {}
 		sgs.drawData = {}
 		sgs.turncount = 0
+		sgs.cardEffect = nil
 		sgs.throwData = {}
 		sgs.damageData = {}
 		sgs.convertData = {}
@@ -989,6 +990,43 @@ function outputRoleValues(p,level)
 	" 内值:"..sgs.roleValue[p:objectName()].renegade..
 	" "..sgs.Sanguosha:translate(sgs.gameProcess())..
 	","..string.format("%3.3f",sgs.gameProcess(true)))
+	-- LuaAI 调试器:推全场每个存活玩家的当前快照给房主(deltaField=0 不触发飘字)。
+	-- 不只推行动者 p ——否则没主动行动过的玩家、主公视角下的标签会一直停在初始 0。
+	-- isAIDebugOn() 关闭时整段早退,不给 selfplay 添 SWIG 开销。
+	if global_room and global_room:isAIDebugOn() then
+		for _,ap in sgs.qlist(global_room:getAlivePlayers()) do
+			local rv = sgs.roleValue[ap:objectName()]
+			if rv then
+				global_room:notifyDebugAIValue(ap:objectName(),
+					sgs.Sanguosha:translate(sgs.ai_role[ap:objectName()] or "neutral"),
+					math.floor(rv.loyalist or 0),
+					math.floor(rv.renegade or 0), 0, 0)
+			end
+		end
+	end
+end
+
+-- LuaAI 调试器:断点命中时导出「行动 AI 眼里每个存活玩家的敌友判定 + 防御值」。
+-- 用 AI 已算好的 isFriend/isEnemy(纯查表、无副作用),不调 objectiveLevel ——
+-- 后者会 removeMark("ai_revenge_*"/"roleRobot"),调一次就改变了 AI 后续行为。
+-- 防御值 getDefense = 综合存活力评分(体力+手牌+防具+保命技+座次等),首回合主公挑靶子主要看它。
+function debugDumpPerspective(actorName)
+	local ai = sgs.ais[actorName]
+	if not ai or not global_room then return "" end
+	local rows = {}
+	for _,p in sgs.qlist(global_room:getAlivePlayers())do
+		if p:objectName()~=actorName then
+			local rel = ai:isFriend(p) and "友" or (ai:isEnemy(p) and "敌" or "中")
+			local nm = sgs.Sanguosha:translate(p:getGeneralName())
+			if nm==nil or nm=="" then nm = p:objectName() end
+			local def = sgs.getDefense(p)
+			rows[#rows+1] = {def=def, text=string.format("%s[%s]防%.1f", nm, rel, def)}
+		end
+	end
+	table.sort(rows,function(a,b) return a.def>b.def end)   -- 防御值从高到低
+	local parts = {}
+	for _,r in ipairs(rows)do parts[#parts+1] = r.text end
+	return table.concat(parts," | ")
 end
 
 function sgs.updateIntention(from,to,level)
@@ -999,7 +1037,13 @@ function sgs.updateIntention(from,to,level)
 	if from==to or type(from)~=type(to) then return end
 	level = level+to:getMark("Intention"..from:objectName())
 	to:setMark("Intention"..from:objectName(),0)
-	level = level*math.random(0.3,0.5)
+	-- 0.3~0.5 的随机衰减系数:原写法 math.random(0.3,0.5) 被 Lua5.4 兼容垫片 floor 成
+	-- random(0,0)=0,导致所有敌意值增量恒被乘 0、整套身份判断长期失灵(见 sanguosha.lua 垫片注释)。
+	level = level*(0.3+math.random()*0.2)
+	-- LuaAI 调试器:记下变更前的忠/内值,函数末尾算真实增量推飘字
+	local _dbgName = from:objectName()
+	local _dbgL0 = sgs.roleValue[_dbgName] and sgs.roleValue[_dbgName].loyalist or 0
+	local _dbgR0 = sgs.roleValue[_dbgName] and sgs.roleValue[_dbgName].renegade or 0
 	if from:getRole()=="lord" then
 		if level>0 and sgs.ai_role[to:objectName()]~="rebel" and math.random()<0.2
 		and AIChat(to) and sgs.roleValue[to:objectName()].loyalist>-level/2 then
@@ -1096,6 +1140,19 @@ function sgs.updateIntention(from,to,level)
 			sgs.ais[p:objectName()]:updatePlayers(i<1)
 		end
 		outputRoleValues(from,level)
+		-- LuaAI 调试器:算本次忠/内真实增量,非零则推飘字(优先忠值)
+		if global_room and global_room:isAIDebugOn() and sgs.roleValue[_dbgName] then
+			local _dl = math.floor((sgs.roleValue[_dbgName].loyalist or 0) - _dbgL0)
+			local _dr = math.floor((sgs.roleValue[_dbgName].renegade or 0) - _dbgR0)
+			if _dl~=0 or _dr~=0 then
+				local _fld, _dv = 1, _dl
+				if _dl==0 then _fld, _dv = 2, _dr end
+				global_room:notifyDebugAIValue(_dbgName,
+					sgs.Sanguosha:translate(sgs.ai_role[_dbgName] or "neutral"),
+					math.floor(sgs.roleValue[_dbgName].loyalist or 0),
+					math.floor(sgs.roleValue[_dbgName].renegade or 0), _fld, _dv)
+			end
+		end
 	end
 end
 
@@ -1515,36 +1572,58 @@ function evaluateAlivePlayersRole()
 	sgs.explicit_renegade = false
 	local rebel,loyalist,renegade = 0,0,0
 	local aps = sgs.QList2Table(global_room:getAlivePlayers())
-	table.sort(aps,cmp)
+	table.sort(aps,cmp)   -- 忠值从高到低
+	local decided = {}
+	-- 第一遍(忠值从高到低):明置身份 / 退化局面 / 忠臣 / 内奸 —— 这几类本就从忠值高端判,保持原样。
+	-- 普通反贼与中立留到后面,避免反贼位被「忠值最不负」的人贪心抢占(见 -125 误判 bug)。
 	for _,p in ipairs(aps)do
+		local on = p:objectName()
 		if p:hasShownRole() then
-			sgs.ai_role[p:objectName()] = p:getRole()
-			if p:getRole()=="lord" then sgs.ai_role[p:objectName()] = "loyalist" end
+			sgs.ai_role[on] = p:getRole()
+			if p:getRole()=="lord" then sgs.ai_role[on] = "loyalist" end
+			decided[on] = true
 		elseif sgs.playerRoles.rebel+sgs.playerRoles.loyalist<1 then
 			sgs.explicit_renegade = true
-			sgs.ai_role[p:objectName()] = "renegade"
+			sgs.ai_role[on] = "renegade"
+			decided[on] = true
 		elseif sgs.playerRoles.renegade+sgs.playerRoles.loyalist<1 then
-			sgs.ai_role[p:objectName()] = "rebel"
+			sgs.ai_role[on] = "rebel"
 			rebel = rebel+1
-		elseif sgs.roleValue[p:objectName()].loyalist>5
+			decided[on] = true
+		elseif sgs.roleValue[on].loyalist>5
 		and sgs.playerRoles.loyalist>loyalist then
-			sgs.ai_role[p:objectName()] = "loyalist"
+			sgs.ai_role[on] = "loyalist"
 			loyalist = loyalist+1
+			decided[on] = true
 		elseif sgs.playerRoles.renegade>renegade
-		and sgs.roleValue[p:objectName()].loyalist>-15
-		and sgs.roleValue[p:objectName()].renegade>10 then
-			sgs.explicit_renegade = sgs.roleValue[p:objectName()].renegade>(sgs.playerRoles.rebel<1 and 30 or 50)
-			sgs.ai_role[p:objectName()] = "renegade"
+		and sgs.roleValue[on].loyalist>-15
+		and sgs.roleValue[on].renegade>10 then
+			sgs.explicit_renegade = sgs.roleValue[on].renegade>(sgs.playerRoles.rebel<1 and 30 or 50)
+			sgs.ai_role[on] = "renegade"
 			renegade = renegade+1
-		elseif sgs.roleValue[p:objectName()].loyalist<-10
+			decided[on] = true
+		end
+	end
+	-- 第二遍(忠值从低到高,最负优先):未定且忠值<-10 的填反贼,直到配额满。
+	-- 修复:反贼位优先给「最该是反贼」的最负忠值者,不再被忠值最不负者抢占。
+	for _,p in ipairs(sgs.reverse(aps))do
+		local on = p:objectName()
+		if not decided[on]
+		and sgs.roleValue[on].loyalist<-10
 		and sgs.playerRoles.rebel>rebel then
-			sgs.ai_role[p:objectName()] = "rebel"
+			sgs.ai_role[on] = "rebel"
 			rebel = rebel+1
-		else
-			sgs.ai_role[p:objectName()] = "neutral"
-			if sgs.playerRoles.renegade>renegade and sgs.roleValue[p:objectName()].renegade>10 then
-				sgs.explicit_renegade = sgs.roleValue[p:objectName()].renegade>40
-				sgs.ai_role[p:objectName()] = "renegade"
+			decided[on] = true
+		end
+	end
+	-- 第三遍(忠值从高到低):剩余未定 -> 中立(内值够且内奸位空则补判内奸)。
+	for _,p in ipairs(aps)do
+		local on = p:objectName()
+		if not decided[on] then
+			sgs.ai_role[on] = "neutral"
+			if sgs.playerRoles.renegade>renegade and sgs.roleValue[on].renegade>10 then
+				sgs.explicit_renegade = sgs.roleValue[on].renegade>40
+				sgs.ai_role[on] = "renegade"
 				renegade = renegade+1
 			end
 		end
@@ -3363,6 +3442,13 @@ function SmartAI:askForSinglePeach(dying)
 	local lord = getLord(self.player)
 	local process = sgs.gameProcess()
 	local cp = self.room:getCurrent()
+	-- 主公此刻不能死(内奸残局/忠臣):濒死者是主公且我有桃 -> 强制救,
+	-- 覆盖"内奸不把主公算友军"导致走救敌人分支不救的缝。
+	if dying:objectName()~=self.player:objectName() and lord
+	and dying:objectName()==lord:objectName() and sgs.wouldLoseIfLordDies(self) then
+		local s = usePeachTo()
+		if s then return s end
+	end
 	if lord==self.player and self:isWeak() and self:getEnemyNumBySeat(cp,self.player,self.player)>0
 	or self.role=="renegade" and dying~=lord and (cp==self.player or process=="neutral" or sgs.playerRoles.loyalist>=sgs.playerRoles.rebel)
 	or hasBuquEffect(dying) then return "." end
@@ -4517,6 +4603,23 @@ function isLord(player)
 	return getLord(player)==player
 end
 
+-- 主公此刻死亡是否等于「我输」—— 用于:不打可能误杀主公的牌(闪电/AOE)+ 濒死拼命救主。
+-- 忠臣/主公永远 true;反贼盼主公死 false;内奸:主公死=反贼胜=我输,除非此刻只剩主公+我(那样主死=我赢)。
+function sgs.wouldLoseIfLordDies(self)
+	local lord = getLord(self.player)
+	if not lord or not lord:isAlive() then return false end
+	if self.role=="rebel" then return false end
+	if self.role=="lord" or self.role=="loyalist" then return true end
+	if self.role=="renegade" then
+		local others = 0
+		for _,p in sgs.qlist(global_room:getAlivePlayers())do
+			if p:objectName()~=lord:objectName() and p:objectName()~=self.player:objectName() then others = others+1 end
+		end
+		return others>0
+	end
+	return false
+end
+
 function SmartAI:getAoeValue(card,from)
 	local lord,good = getLord(self.player),0
 	from = from or self.player
@@ -4573,6 +4676,11 @@ function SmartAI:getAoeValue(card,from)
 						then good = good+200 end
 					end
 				end
+				-- 主公此刻不能死(内奸残局/忠臣):AOE 若会把主公打死,无论敌我分类都重罚,
+				-- 盖过上面对"敌方主公"的击杀加成 —— 堵住内奸不把主公算友军时仍轰死主公的缝。
+				if lord==p and sgs.wouldLoseIfLordDies(self)
+				and p:getHp()<=1 and not canHelpLord() and not hasBuquEffect(p)
+				then good = good-3000 end
 			end
 			if self:cantbeHurt(p,from) then
 				if p:hasSkill("wuhun") and not self:isWeak(p) and from:getMark("&nightmare+#"..p:objectName())<1 then

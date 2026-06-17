@@ -2382,6 +2382,10 @@ sgs.dynamic_value.control_usecard.Indulgence = true
 
 function SmartAI:willUseLightning(card)
 	if self.player:isProhibited(self.player,card) then return end
+	-- 主公此刻不能死(内奸残局/忠臣):闪电会绕场飘到主公头上、3 点雷伤可能劈死主公 ->
+	-- 主公血 <= 3 时绝不打闪电,免得不可控地把主公送走(自己输)。
+	local lord = getLord(self.player)
+	if sgs.wouldLoseIfLordDies(self) and lord:getHp()<=3 then return end
 	local function hasDangerousFriend()
 		local hashy = false
 		for _,p in sgs.list(self.enemies)do

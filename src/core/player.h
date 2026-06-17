@@ -244,6 +244,8 @@ public:
     virtual bool isPindianProhibited(const Player *to) const;
     bool canSlashWithoutCrossbow(const Card *slash = nullptr) const;
     virtual bool isLastHandCard(const Card *card, bool contain = false) const;
+    bool canSavePeach(const Player *dying) const;
+    bool hasNullification() const;
 
     bool hasEquipArea(int i) const;
     bool hasEquipArea() const;

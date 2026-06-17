@@ -172,7 +172,8 @@ namespace QSanProtocol {
         S_COMMAND_OPERATION_TIMEOUT,
         S_COMMAND_WEAPON_RANGE,
         S_COMMAND_PLAY_AUDIO,
-        S_COMMAND_ADD_EQUIP_AREA
+        S_COMMAND_ADD_EQUIP_AREA,
+        S_COMMAND_DEBUG_AI            // 客户端→服务端:LuaAI 调试器控制(开关/步进/跑完回合)
     };
 
     enum GameEventType
@@ -196,7 +197,19 @@ namespace QSanProtocol {
         S_GAME_EVENT_REVEAL_PINDIAN,
         S_GAME_EVENT_CHANGE_BGM,
 		S_GAME_EVENT_AVATAR_ICON,
-		S_GAME_EVENT_SORT_HAND
+		S_GAME_EVENT_SORT_HAND,
+		S_GAME_EVENT_DEBUG_AI_VALUE,  // 服务端→房主:某玩家全局忠值/内值/猜测身份 + 本次增量
+		S_GAME_EVENT_DEBUG_AI_HAND,   // 服务端→房主:某 AI 的暗手牌真实 id 列表(透视)
+		S_GAME_EVENT_DEBUG_AI_BREAK,  // 服务端→房主:断点命中,即将做什么 + 涉及玩家 + 最近变动
+		S_GAME_EVENT_DEBUG_AI_RESUME  // 服务端→房主:断点放行,客户端收起面板
+    };
+
+    enum DebugAISubCommand
+    {
+        S_DEBUG_AI_SET_DEBUG,   // arg=bool:开/关透视+数值
+        S_DEBUG_AI_SET_BREAK,   // arg=bool:开/关断点单步
+        S_DEBUG_AI_STEP,        // 步进一步
+        S_DEBUG_AI_RUN_TURN     // 跑完当前 AI 回合
     };
 
     enum AnimateType

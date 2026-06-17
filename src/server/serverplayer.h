@@ -56,7 +56,6 @@ public:
     //virtual QList<const Card *> getHandcards() const;
     QList<const Card *> getCards(const QString &flags) const;
     DummyCard *wholeHandCards() const;
-    bool hasNullification() const;
     bool pindian(ServerPlayer *target, const QString &reason, const Card *from_card = nullptr);
     int pindianInt(ServerPlayer *target, const QString &reason, const Card *from_card = nullptr);
     PindianStruct *PinDian(ServerPlayer *target, const QString &reason, const Card *from_card = nullptr);

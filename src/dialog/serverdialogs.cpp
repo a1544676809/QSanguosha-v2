@@ -475,6 +475,10 @@ QWidget *ServerDialog::createMiscTab()
 	surrender_at_death_checkbox = new QCheckBox(tr("Surrender at the time of Death"));
 	surrender_at_death_checkbox->setChecked(Config.SurrenderAtDeath);
 
+	skip_invalid_ask_checkbox = new QCheckBox(tr("Skip futile dying-rescue (peach) requests"));
+	skip_invalid_ask_checkbox->setChecked(Config.SkipInvalidAsk);
+	skip_invalid_ask_checkbox->setToolTip(QString("濒死求桃时,自动跳过手里没有桃/酒、也没有可代替的救援技能(含完杀等禁桃)的玩家,不再询问;AI 也不再因此空等。"));
+
 	luck_card_label = new QLabel(tr("Enable the luck card"));
 	//luck_card_label->setToolTip(tr("-1 means no limit"));
 	luck_card_spinbox = new QSpinBox;
@@ -539,6 +543,7 @@ QWidget *ServerDialog::createMiscTab()
 	tablayout->addLayout(HLay(luck_card_label, luck_card_spinbox));
 	tablayout->addWidget(minimize_dialog_checkbox);
 	tablayout->addWidget(surrender_at_death_checkbox);
+	tablayout->addWidget(skip_invalid_ask_checkbox);
 	tablayout->addWidget(ai_groupbox);
 	tablayout->addStretch();
 
@@ -1384,6 +1389,7 @@ int ServerDialog::config()
 	Config.AddGodGeneral = add_god_general->isChecked();
 	Config.GeneralVersionDedup = general_version_dedup->isChecked();
 	Config.SurrenderAtDeath = surrender_at_death_checkbox->isChecked();
+	Config.SkipInvalidAsk = skip_invalid_ask_checkbox->isChecked();
 
 	// game mode
 	if (mode_group->checkedButton()) {
@@ -1435,6 +1441,7 @@ int ServerDialog::config()
 	Config.setValue("AlterAIDelayAD", ai_delay_altered_checkbox->isChecked());
 	Config.setValue("AIDelayAD", Config.AIDelayAD);
 	Config.setValue("SurrenderAtDeath", Config.SurrenderAtDeath);
+	Config.setValue("SkipInvalidAsk", Config.SkipInvalidAsk);
 	Config.setValue("LuckCardTimes", luck_card_spinbox->value());
 	Config.setValue("ServerPort", Config.ServerPort);
 	Config.setValue("Address", Config.Address);

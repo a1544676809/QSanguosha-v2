@@ -878,6 +878,8 @@ bool GameRule::trigger(TriggerEvent triggerEvent,Room *room,ServerPlayer *player
     }
     case AskForPeaches: {
         DyingStruct dying = data.value<DyingStruct>();
+        // 求桃逐个问一圈很慢。真人救不了由客户端 askForSinglePeach 即时自动放弃(不弹窗);
+        // 救不了的 AI 走下面的 askForSinglePeach、只是 AI 延迟变短(见 room.cpp),不再在此硬跳。
         while (dying.who->hasFlag("Global_Dying")) {
             //room->getThread()->trigger(PreventPeach,room,player,data);
 			const Card *peach = room->askForSinglePeach(player,dying.who);

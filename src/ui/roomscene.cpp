@@ -1,5 +1,7 @@
 #include "roomscene.h"
 //#include "settings.h"
+#include "floatingtextitem.h"
+#include "aidebugpanel.h"
 #include "carditem.h"
 #include "engine.h"
 #include "cardoverview.h"
@@ -528,6 +530,88 @@ void RoomScene::handleGameEvent(const QVariant&args)
 		QString huashenSkill = arg[3].toString();
 		PlayerCardContainer*container = (PlayerCardContainer*)_getGenericCardContainer(Player::PlaceHand,player);
 		container->startHuaShen(huashenGeneral,huashenSkill);
+		break;
+	}
+	case S_GAME_EVENT_DEBUG_AI_HAND: {
+		ClientPlayer*player = ClientInstance->getPlayer(arg[1].toString());
+		if(!player) break;
+		JsonArray idsArr = arg[2].value<JsonArray>();
+		QList<int> ids;
+		foreach(const QVariant&v, idsArr) ids << v.toInt();
+		player->setDebugKnownHand(ids);
+		Photo*photo = name2photo.value(arg[1].toString(), nullptr);
+		if(photo) photo->updateDebugHand();
+		break;
+	}
+	case S_GAME_EVENT_DEBUG_AI_VALUE: {
+		QString who = arg[1].toString();
+		QString guess = arg[2].toString();
+		int loyalist = arg[3].toInt();
+		int renegade = arg[4].toInt();
+		int deltaField = arg[5].toInt();
+		int deltaValue = arg[6].toInt();
+		if(Self && who==Self->objectName()){
+			dashboard->setDebugRoleValue(guess, loyalist, renegade);
+		} else {
+			Photo*photo = name2photo.value(who, nullptr);
+			if(photo) photo->setDebugRoleValue(guess, loyalist, renegade);
+		}
+		ClientPlayer*whoPlayer = ClientInstance ? ClientInstance->getPlayer(who) : nullptr;
+		if(whoPlayer && whoPlayer->getRole()=="lord")
+			m_debugRoleText[who] = QStringLiteral("主公");
+		else
+			m_debugRoleText[who] = QString("猜:%1 忠%2/内%3").arg(guess).arg(loyalist).arg(renegade);
+		if(deltaField!=0 && deltaValue!=0){
+			m_recentDeltaLog << QString("%1 %2%3%4").arg(debugFriendlyName(who))
+				.arg(deltaField==1?"忠":"内").arg(deltaValue>0?"+":"").arg(deltaValue);
+			while(m_recentDeltaLog.size()>6) m_recentDeltaLog.removeFirst();
+			showDebugFloatingDelta(who, deltaField, deltaValue);
+		}
+		break;
+	}
+	case S_GAME_EVENT_DEBUG_AI_BREAK: {
+		QString actor = arg[1].toString();
+		QString actionDesc = arg[3].toString();
+		JsonArray names = arg[4].value<JsonArray>();
+		// actionDesc 里可能嵌了目标的 objectName(如「出牌:杀 → sgs3」),替换成友好名。
+		// 长名先替换,避免 sgs1 命中 sgs10 的前缀。
+		QStringList onames;
+		foreach(const ClientPlayer *pp, ClientInstance->getPlayers()) onames << pp->objectName();
+		std::sort(onames.begin(), onames.end(), [](const QString &a, const QString &b){ return a.length() > b.length(); });
+		foreach(const QString &on, onames) actionDesc.replace(on, debugFriendlyName(on));
+		QStringList lines;
+		lines << QString("【%1】即将:%2").arg(debugFriendlyName(actor)).arg(actionDesc);
+		lines << QString("%1  %2").arg(debugFriendlyName(actor)).arg(m_debugRoleText.value(actor));
+		foreach(const QVariant&v, names){
+			QString n = v.toString();
+			lines << QString("%1  %2").arg(debugFriendlyName(n)).arg(m_debugRoleText.value(n));
+		}
+		// 行动 AI 眼里全场的敌友判定 + 防御值(首回合纯启发式决策看这个)
+		QString persp = arg.size()>5 ? arg[5].toString() : QString();
+		if(!persp.isEmpty()){
+			foreach(const QString &on, onames) persp.replace(on, debugFriendlyName(on));
+			lines << QString("视角:") + persp;
+		}
+		if(!m_recentDeltaLog.isEmpty())
+			lines << QString("最近变动:") + m_recentDeltaLog.join("; ");
+		m_aiBreakPaused = false;   // 命中断点说明正在单步,清掉暂停态
+		ensureAIDebugPanel();
+		m_aiDebugPanel->showBreak(lines.join("\n"));
+		break;
+	}
+	case S_GAME_EVENT_DEBUG_AI_RESUME: {
+		// 服务端放行等待后发来 RESUME。按当前状态决定面板:
+		//  · 已彻底关闭(菜单取消勾选)→ 保持收起,别再弹回来;
+		//  · 已暂停 → 显「已暂停」;
+		//  · 否则 → 「运行中」常驻(禁用步进按钮),保留上次决策信息不抢眼。
+		if(m_aiDebugPanel){
+			if(!(m_breakAction && m_breakAction->isChecked()))
+				m_aiDebugPanel->hidePanel();
+			else if(m_aiBreakPaused)
+				m_aiDebugPanel->setPaused();
+			else
+				m_aiDebugPanel->setRunning();
+		}
 		break;
 	}
 	case S_GAME_EVENT_PLAY_EFFECT: {
@@ -3980,6 +4064,121 @@ void RoomScene::doScript()
 	dialog->exec();
 }
 
+bool RoomScene::isAIDebugScene() const
+{
+	if (!ServerInfo.EnableCheat || !Self) return false;
+	foreach (const ClientPlayer *p, ClientInstance->getPlayers()) {
+		if (p != Self && p->getState() != "robot")
+			return false;
+	}
+	return true;
+}
+
+void RoomScene::toggleDebugLuaAI(bool on)
+{
+	if (on && !isAIDebugScene()) {
+		QMessageBox::warning(main_window, tr("Warning"),
+			tr("LuaAI debugger is only available in single-player practice vs AI."));
+		return;
+	}
+	ClientInstance->requestDebugAI(S_DEBUG_AI_SET_DEBUG, on);
+	if (!on) {   // 关闭透视:清掉已显示的 AI 手牌
+		foreach (Photo *photo, photos) {
+			const ClientPlayer *p = photo->getPlayer();
+			if (p) const_cast<ClientPlayer *>(p)->setDebugKnownHand(QList<int>());
+			photo->updateDebugHand();
+		}
+	}
+}
+
+void RoomScene::ensureAIDebugPanel()
+{
+	if (m_aiDebugPanel) return;
+	m_aiDebugPanel = new AIDebugPanel(main_window);
+	connect(m_aiDebugPanel, &AIDebugPanel::step, this, [](){
+		ClientInstance->requestDebugAI(S_DEBUG_AI_STEP);
+	});
+	connect(m_aiDebugPanel, &AIDebugPanel::runTurn, this, [](){
+		ClientInstance->requestDebugAI(S_DEBUG_AI_RUN_TURN);
+	});
+	connect(m_aiDebugPanel, &AIDebugPanel::pauseResume, this, [this](){
+		if(!m_aiBreakPaused){           // 运行中/断点处 → 暂停:停止命中 + 放行当前等待,面板与勾选都保留
+			m_aiBreakPaused = true;
+			ClientInstance->requestDebugAI(S_DEBUG_AI_SET_BREAK, false);
+			if(m_aiDebugPanel) m_aiDebugPanel->setPaused();
+		} else {                        // 已暂停 → 恢复:重新开始单步
+			m_aiBreakPaused = false;
+			ClientInstance->requestDebugAI(S_DEBUG_AI_SET_BREAK, true);
+			if(m_aiDebugPanel) m_aiDebugPanel->setRunning();
+		}
+	});
+	connect(m_aiDebugPanel, &AIDebugPanel::fullyClose, this, [this](){
+		// 右上角关闭 = 彻底关闭:取消菜单勾选(触发 toggleAIBreak(false) 发关闭命令 + 收面板)。
+		// 菜单项不可达时直接发命令兜底。
+		if(m_breakAction) m_breakAction->setChecked(false);
+		else ClientInstance->requestDebugAI(S_DEBUG_AI_SET_BREAK, false);
+	});
+}
+
+void RoomScene::toggleAIBreak(bool on)
+{
+	if (on && !isAIDebugScene()) {
+		QMessageBox::warning(main_window, tr("Warning"),
+			tr("LuaAI debugger is only available in single-player practice vs AI."));
+		return;
+	}
+	ClientInstance->requestDebugAI(S_DEBUG_AI_SET_BREAK, on);
+	m_aiBreakPaused = false;        // 主开关切换时清掉暂停态
+	if (on) {                       // 面板常驻:开启即显示(运行中),不必等第一个断点
+		ensureAIDebugPanel();
+		m_aiDebugPanel->setRunning();
+	} else if (m_aiDebugPanel) {    // 彻底关闭:收起面板
+		m_aiDebugPanel->hidePanel();
+	}
+}
+
+QString RoomScene::debugFriendlyName(const QString &objectName) const
+{
+	const ClientPlayer *p = ClientInstance->getPlayer(objectName);
+	if (!p) return objectName;
+	QString g = p->getGeneralName();
+	bool hidden = g.isEmpty() || g == "anjiang";   // 暗将/未亮将
+	if (hidden) {                                   // 武将名不可见,用 screenName + 座号 区分
+		QString s = p->screenName();
+		if (s.isEmpty()) s = tr("暗将");
+		return QString("%1#%2").arg(s).arg(p->getSeat());
+	}
+	QString name = Sanguosha->translate(g);         // 明置武将:只显示武将名,不带座号
+	return name.isEmpty() ? objectName : name;
+}
+
+void RoomScene::showDebugFloatingDelta(const QString &who, int field, int delta)
+{
+	// 主公身份全场公开,忠值/内值无意义,飘字一并隐藏。
+	ClientPlayer *whoPlayer = ClientInstance ? ClientInstance->getPlayer(who) : nullptr;
+	if (whoPlayer && whoPlayer->getRole() == "lord") return;
+
+	QGraphicsObject *anchor = getAnimationObject(who);
+	if (!anchor) return;
+	QString label = QString("%1 %2%3").arg(field == 1 ? "忠" : "内")
+		.arg(delta > 0 ? "+" : "").arg(delta);
+	QColor color = delta < 0 ? QColor(255, 90, 90) : QColor(120, 230, 120);
+
+	FloatingTextItem *item = new FloatingTextItem(label, color);
+	addItem(item);
+	// 起点:武将头像中间靠上(水平居中,垂直取头像上部),飘字框宽 90 故水平偏移半宽。
+	QRectF rect = anchor->sceneBoundingRect();
+	// 短时间多次变动:按该锚点已有飘字数下移,避免重叠
+	int stack = m_floatingDeltaCount.value(who, 0);
+	item->setPos(rect.center().x() - 45, rect.top() + rect.height() * 0.3 + stack * 22);
+	m_floatingDeltaCount[who] = stack + 1;
+	connect(item, &QObject::destroyed, this, [this, who]() {
+		int n = m_floatingDeltaCount.value(who, 1) - 1;
+		m_floatingDeltaCount[who] = qMax(0, n);
+	});
+	item->doAnimation();
+}
+
 void RoomScene::viewGenerals(const QString&reason,const QStringList&names)
 {
 	QDialog*dialog = new ChooseGeneralDialog(names,main_window,true,Sanguosha->translate(reason));
@@ -4520,6 +4719,20 @@ void RoomScene::onGameStart()
 	trust_button->setEnabled(true);
 
 	game_started = true;
+
+	// LuaAI 调试器:作弊菜单两个开关属于 MainWindow、跨局常驻(勾选状态保留),但每局都是
+	// 全新的服务端 Room(debug/断点皆为关),而 toggled 不会因"勾选没变"而重新触发 ——
+	// 勾亮着、功能却是死的。这里在新一局开局、玩家就位(isAIDebugScene 可判定)后,
+	// 按上一局保留的勾选把调试状态重新下发,实现"继承上一局状态"。
+	if(isAIDebugScene()){
+		if(m_debugAction && m_debugAction->isChecked())
+			ClientInstance->requestDebugAI(S_DEBUG_AI_SET_DEBUG, true);
+		if(m_breakAction && m_breakAction->isChecked()){
+			ClientInstance->requestDebugAI(S_DEBUG_AI_SET_BREAK, true);
+			ensureAIDebugPanel();
+			m_aiDebugPanel->setRunning();
+		}
+	}
 
 	// for tablebg change
 	if(Config.EnableAutoBackgroundChange&&Self){
