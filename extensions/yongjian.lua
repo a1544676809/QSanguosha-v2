@@ -2428,7 +2428,7 @@ ZhongdanOnTrigger = sgs.CreateTriggerSkill{
 			end
 		elseif event==sgs.CardsMoveOneTime then
 			local move = data:toMoveOneTime()
-			if bit32.band(move.reason.m_reason,sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
+			if (move.reason.m_reason & sgs.CardMoveReason_S_MASK_BASIC_REASON)==sgs.CardMoveReason_S_REASON_DISCARD
 			and move.from and move.from:objectName()==player:objectName() then
 				local n = 0
 				for _,id in sgs.qlist(move.card_ids)do
