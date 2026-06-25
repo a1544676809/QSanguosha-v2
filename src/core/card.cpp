@@ -421,7 +421,7 @@ QString Card::getDescription() const
 		}
 		if (Config.value("AutoSuitReplacement").toBool()) {
 			for (int i = 0; i < 4; i++) {
-				QString suit = Card::Suit2String((Card::Suit)i);
+				QString suit = Suit2String((Card::Suit)i);
 				schar = Sanguosha->translate(suit + "_char");
 				QString red_char = schar;
 				if (i > 1){

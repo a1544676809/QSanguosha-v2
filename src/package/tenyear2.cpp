@@ -7408,7 +7408,7 @@ public:
 				room->sendCompulsoryTriggerLog(p,this);
 				room->setPlayerMark(p,"liunian2-Keep",1);
 				room->recover(p,RecoverStruct("liunian",p));
-				room->addMaxCards(p,10);
+				room->addMaxCards(p,10,false);
 				room->addPlayerMark(p,"&liunian2");
 			}
 		}
@@ -22457,24 +22457,30 @@ public:
 	bool trigger(TriggerEvent event,Room*room,ServerPlayer*player,QVariant&data) const
 	{
 		if(event==GameStart&&player->hasSkill(objectName())){
-			ServerPlayer*to = room->askForPlayerChosen(player,room->getOtherPlayers(player),objectName(),"",false,true);
-			if(to)room->setPlayerMark(to,"&fudao+#"+player->objectName(),1);
+			ServerPlayer*to = room->askForPlayerChosen(player,room->getOtherPlayers(player),objectName()+"$-1","",false,true);
+			if(to) room->setPlayerMark(to,"&fudao+#"+player->objectName(),1);
 		} else if(event==TargetSpecified){
 			CardUseStruct use = data.value<CardUseStruct>();
 			if(use.card->getTypeId()<1)return false;
 			foreach(ServerPlayer*p,use.to){
 				if(p->hasSkill(objectName())){
+					bool has = true;
 					if(use.from->getMark("&fudao+#"+p->objectName())>0&&use.from->getMark(p->objectName()+"fudao-Clear")<1){
 						room->addPlayerMark(use.from,p->objectName()+"fudao-Clear");
+						room->sendCompulsoryTriggerLog(p,this);
 						use.from->drawCards(2,objectName());
 						p->drawCards(2,objectName());
+						has = false;
 					}
-					if(use.card->isBlack()&&use.from->getMark("&fdjuelie+#"+p->objectName())>0)
+					if(use.card->isBlack()&&use.from->getMark("&fdjuelie+#"+p->objectName())>0){
+						if(has) room->sendCompulsoryTriggerLog(p,this);
 						room->setPlayerCardLimitation(use.from,"use","..",true);
+					}
 				}
 				if(p->getMark("&fudao+#"+use.from->objectName())>0&&use.from->hasSkill(objectName())
 					&&p->getMark(use.from->objectName()+"fudao-Clear")<1){
 					room->addPlayerMark(p,use.from->objectName()+"fudao-Clear");
+					room->sendCompulsoryTriggerLog(use.from,this);
 					p->drawCards(2,objectName());
 					use.from->drawCards(2,objectName());
 				}
@@ -22492,8 +22498,7 @@ public:
 		} else if(event==ConfirmDamage){
 			DamageStruct damage = data.value<DamageStruct>();
 			if(damage.from&&damage.to->getMark("&fdjuelie+#"+damage.from->objectName())>0){
-				damage.damage++;
-				data.setValue(damage);
+				player->damageRevises(data,1);
 			}
 		}
 		return false;
@@ -32220,6 +32225,108 @@ public:
 	}
 };
 
+ThSpShefuCard::ThSpShefuCard()
+{
+	will_throw = false;
+	target_fixed = true;
+	handling_method = Card::MethodNone;
+}
+
+void ThSpShefuCard::use(Room*room, ServerPlayer*source, QList<ServerPlayer*> &) const
+{
+	room->addPlayerMark(source, "thspshefu_guhuo_remove_"+user_string);
+	source->setMark("thspshefuCn_"+user_string,getEffectiveId());
+
+	source->addToPile("ambush", this, false);
+
+	LogMessage log;
+	log.type = "$ShefuRecord";
+	log.from = source;
+	log.card_str = QString::number(getEffectiveId());
+	log.arg = user_string;
+	room->sendLog(log, source);
+}
+
+class ThSpShefuViewAsSkill : public OneCardViewAsSkill
+{
+public:
+	ThSpShefuViewAsSkill() : OneCardViewAsSkill("thspshefu")
+	{
+		filter_pattern = ".|.|.|.";
+		response_pattern = "@@thspshefu";
+	}
+
+	const Card*viewAs(const Card*originalCard) const
+	{
+		const Card*c = Self->tag.value("thspshefu").value<const Card*>();
+		if (c){
+			ThSpShefuCard*card = new ThSpShefuCard;
+			card->setUserString(c->objectName());
+			card->addSubcard(originalCard);
+			return card;
+		}
+		return nullptr;
+	}
+};
+
+class ThSpShefu : public TriggerSkill
+{
+public:
+	ThSpShefu() : TriggerSkill("thspshefu")
+	{
+		setDialogInfo("guhuo", "!lrds");
+		events << CardUsed << EventPhaseStart;
+		view_as_skill = new ThSpShefuViewAsSkill;
+	}
+
+	bool triggerable(const ServerPlayer*target) const
+	{
+		return target && target->isAlive();
+	}
+
+	bool trigger(TriggerEvent triggerEvent, Room*room, ServerPlayer*player, QVariant &data) const
+	{
+		if (triggerEvent == CardUsed){
+			CardUseStruct use = data.value<CardUseStruct>();
+			if (!use.m_isHandcard||use.card->getTypeId()<1) return false;
+			QString card_name = use.card->objectName();
+			if (card_name.contains("slash")) card_name = "slash";
+			foreach(ServerPlayer*p, room->getOtherPlayers(player)){
+				if (ThSpShefuTriggerable(p)&&p->getMark("thspshefu_guhuo_remove_" + card_name)>0){
+					room->setTag("ThSpShefuData", data);
+					if (!p->askForSkillInvoke("thspshefu", "0:" + card_name))
+						continue;
+
+					room->broadcastSkillInvoke("thspshefu", 2, p);
+					room->removePlayerMark(p, "thspshefu_guhuo_remove_"+card_name);
+
+					int id = p->getMark("thspshefuCn_" + card_name);
+					room->throwCard(id, objectName(), nullptr);
+
+					use.to.clear();
+					data = QVariant::fromValue(use);
+					if(player->hasFlag("CurrentPlayer"))
+						room->setPlayerMark(player,"&qlfangzhu-SelfClear",1);
+				}
+			}
+		}else if(player->getPhase() == Player::Finish && !player->isNude() && player->hasSkill(objectName())){
+			room->askForUseCard(player, "@@thspshefu", "thspshefu0", -1, Card::MethodNone);
+		}
+		return false;
+	}
+
+	int getEffectIndex(const ServerPlayer*, const Card*) const
+	{
+		return 1;
+	}
+
+private:
+	bool ThSpShefuTriggerable(ServerPlayer*chengyu) const
+	{
+		return !chengyu->hasFlag("CurrentPlayer")
+			&& chengyu->hasSkill("thspshefu") && !chengyu->getPile("ambush").isEmpty();
+	}
+};
 
 
 
@@ -32242,6 +32349,10 @@ public:
 TenyearHcPackage::TenyearHcPackage()
 	: Package("tenyear_hc")
 {
+	General*th_chengyu = new General(this,"th_chengyu","wei",3);
+	th_chengyu->addSkill(new ThSpShefu);
+	th_chengyu->addSkill("benyu");
+	addMetaObject<ThSpShefuCard>();
 
 {//黄巾之乱
 	General*sp_hansui = new General(this,"sp_hansui","qun",4);

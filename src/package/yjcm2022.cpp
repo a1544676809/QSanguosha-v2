@@ -717,16 +717,15 @@ public:
     bool trigger(TriggerEvent, Room *room, ServerPlayer *player, QVariant &) const
     {
         room->sendCompulsoryTriggerLog(player,this);
-		Card*dc = Sanguosha->cloneCard("slash");
+		QList<int>ids;
 		foreach (int id, room->getDrawPile()) {
 			if(!Sanguosha->getCard(id)->isKindOf("Slash")){
-				dc->addSubcard(id);
-				if(dc->subcardsLength()>4)
+				ids << id;
+				if(ids.length()>4)
 					break;
 			}
 		}
-		player->addToPile("dw_ci",dc);
-		dc->deleteLater();
+		player->addToPile("dw_ci",ids);
         return false;
     }
 };
@@ -738,12 +737,12 @@ public:
     {
     }
 
-    int getFixed(const Player *from, const Player *to) const
+    int getCorrect(const Player *from, const Player *to) const
     {
         int n = 0;
 		if (from->getPile("dw_ci").length()>0&&from->hasSkill("duwang"))
             n++;
-		if (to->getPile("dw_ci").length()>0&&to->hasSkill("duwang"))
+		if (to&&to->getPile("dw_ci").length()>0&&to->hasSkill("duwang"))
             n++;
         return n;
     }

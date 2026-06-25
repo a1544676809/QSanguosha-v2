@@ -16241,7 +16241,7 @@ public:
 
 	bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &) const
 	{
-		if(player->getMark("mobileyuanmoUse")>1||!player->hasTurn()) return false;
+		if(player->getMark("mobileyuanmoUse-Clear")>1||!player->hasTurn()) return false;
 		if (triggerEvent==Damaged||player->getPhase()==Player::Start) {
 			QList<ServerPlayer *>tps;
 			foreach (ServerPlayer *p, room->getAlivePlayers()){
@@ -16261,7 +16261,7 @@ public:
 			if(tp){
 				player->peiyin(this);
 				QList<int>ids;
-				player->addMark("mobileyuanmoUse");
+				player->addMark("mobileyuanmoUse-Clear");
 				foreach (const Card *c, tp->getCards("ej")){
 					bool has = false;
 					foreach (ServerPlayer *q, room->getOtherPlayers(tp)){

@@ -54,7 +54,7 @@ bool GuhuoDialog::isButtonEnabled(const QString &button_name) const
 		if (Self->getMark(m)>0&&m.contains(str))
 			return false;
 	}
-	if (play_only||Sanguosha->getCurrentCardUseReason()==CardUseStruct::CARD_USE_REASON_PLAY){
+	if (play_only){
 		if(!map[button_name]->isAvailable(Self))
 			return false;
 	}else if (Self->isLocked(map[button_name]))
@@ -585,26 +585,19 @@ void JuguanDialog::popup()
 	}
 
 	QString cards2 = cards;
+	if(cards=="?") cards2 = Self->property("juguan_names").toString();
 	cards2.remove("!");
 	cards2.remove("$");
 	foreach(QString name, cards2.split(",")){
 		if(name=="all_slashs"){
 			foreach(QString name, Sanguosha->getSlashNames()){
 				Card*card = Sanguosha->cloneCard(name);
-				if (card) {
-					card->setParent(this);
-					card->setSkillName(objectName());
-					button_layout->addWidget(createButton(card));
-				}
+				if (card) button_layout->addWidget(createButton(card));
 			}
 			continue;
 		}
 		Card*card = Sanguosha->cloneCard(name);
-		if (card) {
-			card->setParent(this);
-			card->setSkillName(objectName());
-			button_layout->addWidget(createButton(card));
-		}
+		if (card) button_layout->addWidget(createButton(card));
 	}
 
 	bool has_enabled_button = false;
@@ -613,11 +606,10 @@ void JuguanDialog::popup()
 		if (enabled) has_enabled_button = true;
 		button->setEnabled(enabled);
 	}
-	if (!has_enabled_button){
+	if (has_enabled_button)
+		exec();
+	else
 		emit onButtonClick();
-		return;
-	}
-	exec();
 }
 
 void JuguanDialog::selectCard(QAbstractButton*button)
@@ -627,8 +619,10 @@ void JuguanDialog::selectCard(QAbstractButton*button)
 	accept();
 }
 
-QAbstractButton*JuguanDialog::createButton(const Card*card)
+QAbstractButton*JuguanDialog::createButton(Card*card)
 {
+	card->setParent(this);
+	card->setSkillName(objectName());
 	QCommandLinkButton*button = new QCommandLinkButton(Sanguosha->translate(card->objectName()));
 	button->setObjectName(card->objectName());
 	button->setToolTip(card->getDescription());
@@ -689,30 +683,22 @@ void WeidiDialog::popup()
         delete button;
     }
 
-    QList<const ViewAsSkill *> vs_skills = getWeidiLordViewAsSkills(Self);
     int count = 0;
-    QString name;
-    foreach (const ViewAsSkill *skill, vs_skills) {
+    foreach (const ViewAsSkill *skill, getWeidiLordViewAsSkills(Self)) {
         QAbstractButton *button = createSkillButton(skill->objectName());
         button->setEnabled(skill->isAvailable(Self, Sanguosha->currentRoomState()->getCurrentCardUseReason(),
             Sanguosha->currentRoomState()->getCurrentCardUsePattern()));
         if (button->isEnabled()) {
             count++;
-            name = skill->objectName();
+			Self->tag[objectName()] = skill->objectName();
         }
         button_layout->addWidget(button);
     }
 
-    if (count == 0) {
+    if (count <= 1) {
         emit onButtonClick();
-        return;
-    } else if (count == 1) {
-        Self->tag[objectName()] = name;
-        emit onButtonClick();
-        return;
-    }
-
-    exec();
+    }else
+		exec();
 }
 
 void WeidiDialog::selectSkill(QAbstractButton *button)
@@ -787,7 +773,7 @@ void PingjianDialog::popup()
 		ava_generals.removeOne(general);
 		generals << general;
 	}
-	if(generals.isEmpty())return;
+	if(generals.isEmpty()) return;
 	foreach(QString general,generals){
 		bool has_general_button = false;
 		foreach(const Skill*skill,Sanguosha->getGeneral(general)->getVisibleSkillList()){

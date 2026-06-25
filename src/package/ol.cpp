@@ -10804,8 +10804,7 @@ public:
 			if (death.who != target || target != room->getCurrent())
 				return false;
 		}
-		QList<ServerPlayer*> players = room->getAllPlayers();
-		foreach(ServerPlayer*player, players){
+		foreach(ServerPlayer*player, room->getAllPlayers()){
 			QStringList jilei_list = player->tag["jilei"].toStringList();
 			if (!jilei_list.isEmpty()){
 				LogMessage log;

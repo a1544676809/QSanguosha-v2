@@ -171,7 +171,7 @@ private:
     explicit JuguanDialog(const QString &object, const QString &card_names);
 
     virtual bool isButtonEnabled(const QString &button_name) const;
-    QAbstractButton *createButton(const Card *card);
+    QAbstractButton *createButton(Card *card);
     QHash<QString, const Card *> map;
     QButtonGroup *group;
     QVBoxLayout *button_layout;

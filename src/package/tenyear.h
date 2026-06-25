@@ -1963,6 +1963,14 @@ public:
     void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &targets) const;
 };
 
+class ThSpShefuCard : public SkillCard
+{
+    Q_OBJECT
+
+public:
+    Q_INVOKABLE ThSpShefuCard();
+    void use(Room *room, ServerPlayer *source, QList<ServerPlayer *> &) const;
+};
 
 
 
