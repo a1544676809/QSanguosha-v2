@@ -786,5 +786,10 @@ void RoomThread::delay(long secs)
 	if (secs<0) secs = Config.AIDelay;
 	if (Config.AIDelay>0&&room->property("to_test").isNull())
 		msleep(secs);
+	// 单机投降的高频消费点:AI 每步之间都会路过这里。msleep 之后状态稳定,若期间真人
+	// 按了投降(含 idle 看 AI 互砍时),就地结束 —— 内部 gameOver 抛 GameFinished,由
+	// run() 的 catch(TriggerEvent) 接住。非单机/无投降信号时只是一次 bool 判断,零开销,
+	// selfplay(无 m_surrenderRequestReceived)完全不受影响。
+	room->trySinglePlayerSurrender();
 }
 

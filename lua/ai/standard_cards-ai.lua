@@ -43,6 +43,17 @@ function SmartAI:isGoodTarget(to,targets,card)
 		return self:compareRoleEvaluation(to,"rebel","loyalist")=="rebel"
 	end
 	local apn = self:getAllPeachNum(to)
+	-- 我若把主公打死就输(内奸残局还有别人活着 / 忠臣):绝不补主公的最后一刀。
+	-- 等清掉其他人、和主公 1v1 时 wouldLoseIfLordDies 会变 false,届时内奸自然可亲手收官。
+	if to:isLord() and apn+to:getHp()<=damageNum and sgs.wouldLoseIfLordDies(self) then return end
+	-- 主公不补忠臣/内奸/未知的最后一刀:身份会误判,主公杀错忠臣惩罚极重(弃光手牌装备)。
+	-- 对会被这一击打死(算上其可得的桃仍会死)的非反贼目标不当好目标:
+	--  忠臣/未知 → 绝不补刀;内奸 → 仅当场上已无忠臣存活(残局须主公亲手收官)才允许;反贼照常。
+	if self.player:isLord() and apn+to:getHp()<=damageNum then
+		local r = sgs.ai_role[to:objectName()]
+		if r=="loyalist" or r=="neutral" then return end
+		if r=="renegade" and sgs.playerRoles.loyalist>0 then return end
+	end
 	if apn+to:getHp()>damageNum then
 		if to:hasSkill("jieming") and self:getJiemingChaofeng(to)>-4 then return end
 		if to:hasSkill("yiji") and not self:findFriendsByType(sgs.Friend_Draw,to) then return end
@@ -465,7 +476,8 @@ function SmartAI:useCardSlash(card,use)
 	local forbidden = {}
 	self:sort(self.enemies,"defenseSlash")
 	for _,enemy in ipairs(self.enemies)do
-		if self:isGoodTarget(enemy,self.enemies,use.card or card) then
+		if sgs.lordSkipAttackTarget(self,enemy) then        -- 主公保留实力:有明反贼时跳过非白名单目标
+		elseif self:isGoodTarget(enemy,self.enemies,use.card or card) then
 			if self:objectiveLevel(enemy)<=3
 			or self:hasQiuyuanEffect(self.player,enemy)
 			then table.insert(forbidden,enemy)
@@ -1561,15 +1573,15 @@ sgs.ai_use_priority.GodSalvation = 4.1
 sgs.ai_keep_value.GodSalvation = 3.32
 sgs.dynamic_value.benefit.GodSalvation = true
 
+-- 桃园结义是无差别群奶:对每个实际会回血(受伤)的人各记一笔友善,含敌人 ——
+-- 而不是只给第一个受伤者记 -10、且受伤者跨阵营时整笔跳过。这样「为哪边放的桃园」
+-- 如实反映到忠/内值:奶活主公/忠臣显忠,顺手奶到的反贼也照记(信号由 NN/判定自洽)。
+-- 桃园每人恒回 1 点,-66 即现成的「-66×回血量」口径(与单张桃 HpRecover 路径一致)。
 sgs.ai_card_intention.GodSalvation = function(self,card,from,tos)
-	local can,first
 	for _,to in sgs.list(tos)do
-		if to:isWounded() and not first then first = to can = true
-		elseif first and to:isWounded() and not self:isFriend(first,to)
-		then can = false break end
-	end
-	if can then
-		sgs.updateIntention(from,first,-10)
+		if to:isWounded() then
+			sgs.updateIntention(from,to,-66)
+		end
 	end
 end
 
@@ -1600,6 +1612,7 @@ function SmartAI:useCardDuel(duel,use)
 	for _,enemy in ipairs(self.enemies)do
 		bcv[enemy:objectName()] = 0
 		if isCurrent(use,enemy) then continue end
+		if sgs.lordSkipAttackTarget(self,enemy) then continue end   -- 主公保留实力:只对白名单决斗
 		local n2 = getCardsNum("Slash",enemy,self.player)
 		if self.player:hasFlag("duelTo_"..enemy:objectName())
 		and CanToCard(duel,self.player,enemy) and self:ajustDamage(self.player,enemy,1,duel)~=0 then
@@ -1628,6 +1641,7 @@ function SmartAI:useCardDuel(duel,use)
 	table.sort(self.enemies,compare_func)
 	for _,enemy in ipairs(self.enemies)do
 		if isCurrent(use,enemy) or use.to:contains(enemy) then continue end
+		if sgs.lordSkipAttackTarget(self,enemy) then continue end   -- 主公保留实力:只对白名单决斗
 		if CanToCard(duel,self.player,enemy) and self:objectiveLevel(enemy)>3
 		and self:isGoodTarget(enemy,self.enemies,duel) and self:ajustDamage(self.player,enemy,1,duel)~=0 then
 			local n2 = getCardsNum("Slash",enemy,self.player)
@@ -2093,6 +2107,7 @@ function SmartAI:useCardCollateral(card,use)
 				if enemy:canSlash(enemy2)
 				and enemy:inMyAttackRange(enemy2)
 				and self:objectiveLevel(enemy2)>2
+				and not sgs.lordSkipAttackTarget(self,enemy2)   -- 主公保留实力:借刀受害者须是白名单
 				then final_enemy = enemy2 end
 			end
 			for _,enemy2 in ipairs(toList)do
@@ -2100,6 +2115,7 @@ function SmartAI:useCardCollateral(card,use)
 				local ol = self:objectiveLevel(enemy2)
 				if enemy:inMyAttackRange(enemy2)
 				and enemy:canSlash(enemy2) and ol<=3 and ol>=0
+				and not sgs.lordSkipAttackTarget(self,enemy2)   -- 主公保留实力:借刀受害者须是白名单
 				then final_enemy = enemy2 end
 			end
 			for _,friend in ipairs(sgs.reverse(toList))do

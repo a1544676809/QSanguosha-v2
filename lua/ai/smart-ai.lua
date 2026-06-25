@@ -106,7 +106,29 @@ do
 	
 	sgs.masochism_skill = "guixin|yiji|fankui|jieming|xuehen|neoganglie|ganglie|vsganglie|enyuan|"..
 						"fangzhu|nosenyuan|langgu|quanji|zhiyu|renjie|tanlan|tongxin|huashen|duodao|chengxiang|benyu"
-	
+
+	-- 爆发武将技能分档表(技能 -> 威胁权重),仅供主公开局先手压制判断使用(见 sgs.getLordThreat)。
+	-- 同档共用一个常量;调实战手感时改常量值、或把某技能挪到别的档即可。填错的技能名只贡献 0 权重,无副作用。
+	do
+		local BURST_T1 = 1.0   -- 一档:咆哮、奇袭
+		local BURST_T2 = 1.5   -- 二档(稍高):黄月英(集智)、双雄 这类补牌多->出杀次数多
+		local BURST_T3 = 2.0   -- 三档(最高):铁骑、猎弓、无双、苦肉 这类锁定/无视防御/换血连杀
+		sgs.aggressive_skill = {
+			-- 一档 咆哮系 / 奇袭                          (张飞:无限出杀;奇袭:点杀)
+			paoxiao = BURST_T1, tenyearpaoxiao = BURST_T1, olpaoxiao = BURST_T1,
+			qixi = BURST_T1,                        -- 奇袭(甘宁:黑牌当拆,高节奏破防)
+			-- 二档 补牌 -> 连续出杀
+			jizhi = BURST_T2, nosjizhi = BURST_T2,  -- 黄月英 集智
+			shuangxiong = BURST_T2,                 -- 双雄
+			-- 三档 锁定 / 无视防御 / 换血连杀
+			tieji = BURST_T3,                       -- 铁骑
+			liegong = BURST_T3,                     -- 猎弓/烈弓
+			wushuang = BURST_T3,                    -- 无双
+			kurou = BURST_T3, tenyearkurou = BURST_T3,  -- 苦肉(黄盖)
+		}
+	end
+
+
 	sgs.wizard_skill = "nosguicai|guicai|guidao|olguidao|jilve|tiandu|luoying|noszhenlie|huanshi|jinshenpin"
 	
 	sgs.wizard_harm_skill = "nosguicai|guicai|guidao|olguidao|jilve|jinshenpin|midao|zhenyi"
@@ -406,6 +428,79 @@ function sgs.getDefense(player,start)--状态值
 		defense = defense+(player:aliveCount()-(player:getSeat()-drawData:getSeat())%player:aliveCount())/4
 	end
 	return defense
+end
+
+-- 主公开局先手压制的威胁打分:座位次序(越靠前/下家方向越优先)+ 与主公物理距离(越近越优先)
+-- + 对方爆发能力(分档,见 sgs.aggressive_skill)。三个权重可调。仅用于主公敌我未明时挑「该先压谁」。
+local W_SEAT  = 1.2   -- 座位权重(明显高于全局 getDefense 的 /4)
+local W_NEAR  = 0.8   -- 距离权重
+local W_BURST = 1.0   -- 爆发权重
+function sgs.getLordThreat(self, target)
+	local lord = self.player
+	local n    = lord:aliveCount()
+	if n<2 then return 0 end
+	local step = (target:getSeat()-lord:getSeat())%n   -- 1=下家(最快行动) … n-1=上家(末位)
+	if step==0 then return 0 end
+	local seat = (n-step)/(n-1)                          -- 下家≈1,末位≈~0
+	local dist = math.max(target:distanceTo(lord),1)
+	local near = 1/dist
+	local burst = 0
+	for sk,w in pairs(sgs.aggressive_skill)do
+		if target:hasSkill(sk) and w>burst then burst = w end
+	end
+	burst = burst*(1+target:getHandcardNum()*0.15)       -- 手牌越多越能连发
+	local power = target:getHp()+target:getHandcardNum()*0.5
+	return power*(1+W_SEAT*seat+W_NEAR*near+W_BURST*burst)
+end
+
+-- 「明确威胁」闸门:够得着主公的爆发将,或攥着一手牌的下家。只有满足的中立才值得主公开局先手压制。
+function sgs.isClearThreatToLord(self, target)
+	local lord = self.player
+	local n = lord:aliveCount()
+	-- (a) 爆发将且下回合够得着主公
+	for sk in pairs(sgs.aggressive_skill)do
+		if target:hasSkill(sk) and target:inMyAttackRange(lord) then return true end
+	end
+	-- (b) 下家(最快行动)且手牌数 >= 主公手牌上限
+	if n>=2 and (target:getSeat()-lord:getSeat())%n==1
+	and target:getHandcardNum()>=lord:getMaxCards() then return true end
+	return false
+end
+
+-- ===== 主公对局中「保留实力」(见 docs/specs/2026-06-03-lord-midgame-conservation-design.md)=====
+sgs.lord_few_rebel = 1   -- 明反贼 <= 此数 视为人少,转防内(反贼+疑似内奸都打);可调
+
+-- 主公保留实力:是否应跳过对该目标的主动攻击(杀 / 单体攻击锦囊)。
+-- 场上有明反贼(ai_role=="rebel")时只打白名单,免得拿实力去赌身份不明的人(误伤忠/内)。
+function sgs.lordSkipAttackTarget(self,target)
+	if not isLord(self.player) then return false end
+	local rebels = 0
+	for _,p in sgs.qlist(self.room:getAlivePlayers())do
+		if p~=self.player and sgs.ai_role[p:objectName()]=="rebel" then rebels = rebels+1 end
+	end
+	if rebels==0 then return false end          -- 无明反贼:不接管(开局保守另有逻辑)
+	local role = sgs.ai_role[target:objectName()]
+	if rebels<=sgs.lord_few_rebel then           -- 人少:反贼 + 疑似内奸 都打(防内)
+		return role~="rebel" and role~="renegade"
+	end
+	return role~="rebel"                          -- 人多:只打反贼
+end
+
+-- 主公保留实力:武器/-1马 是否留手(true=留手不装)。装上后能够到某个明反贼才装。
+function sgs.lordHoldOffEquip(self,card)
+	if not isLord(self.player) then return false end
+	local isWeapon   = card:isKindOf("Weapon")
+	local isOffHorse = card:isKindOf("OffensiveHorse")
+	if not (isWeapon or isOffHorse) then return false end   -- 防具/+1马/宝物 不归此管
+	local reach = isWeapon and (sgs.weapon_range[card:getClassName()] or self.player:getAttackRange())
+	                       or  self.player:getAttackRange()+1   -- -1马 ≈ 攻击距离+1
+	for _,p in sgs.qlist(self.room:getAlivePlayers())do
+		if p~=self.player and sgs.ai_role[p:objectName()]=="rebel"
+		and self.player:distanceTo(p)<=reach then
+			return false   -- 装上去够得到明反贼 -> 不留手,装
+		end
+	end
+	return true            -- 够不到任何明反贼 -> 留手
 end
 
 function SmartAI:assignKeep(start)
@@ -1029,6 +1124,10 @@ function debugDumpPerspective(actorName)
 	return table.concat(parts," | ")
 end
 
+-- 打「中立」目标产身份信号的绝对地板:被打者忠值需 ≥ 此值才算「够像忠臣、打他才可疑」,
+-- 挡住开局信息稀薄(全场忠值都很低)时的过度解读/早判。
+local NEUTRAL_SIGNAL_FLOOR = 20
+
 function sgs.updateIntention(from,to,level)
 	if sgs.ai_doNotUpdateIntenion then
 		sgs.ai_doNotUpdateIntenion = false
@@ -1070,6 +1169,23 @@ function sgs.updateIntention(from,to,level)
 		end
 	else
 		if sgs.ai_role[to:objectName()]=="neutral" then
+			-- 打中立目标也产身份信号:被打者忠值过地板、且在全场存活者里排名靠前时,
+			-- 按其忠值百分位排名给攻击者记内值 —— 否则全员中立时,真内奸专挑高忠者打也永不现形。
+			if level>0 and sgs.playerRoles.renegade>0 and sgs.ai_role[from:objectName()]~="rebel"
+			and (sgs.roleValue[to:objectName()].loyalist or 0)>=NEUTRAL_SIGNAL_FLOOR then
+				local tl = sgs.roleValue[to:objectName()].loyalist or 0
+				local n,below = 0,0
+				for _,p in sgs.qlist(global_room:getAlivePlayers())do
+					if p:getRole()~="lord" and p:objectName()~=to:objectName() then
+						n = n+1
+						if (sgs.roleValue[p:objectName()] and sgs.roleValue[p:objectName()].loyalist or 0)<tl then below = below+1 end
+					end
+				end
+				local scale = n<1 and 1 or below/n
+				if scale>0 then
+					sgs.roleValue[from:objectName()].renegade = sgs.roleValue[from:objectName()].renegade + level*scale
+				end
+			end
 			if level>0 and AIChat(to) then
 				if sgs.ai_role[to:objectName()]==sgs.ai_role[from:objectName()] then
 					if math.random()<0.3 then
@@ -1559,8 +1675,20 @@ function SmartAI:updatePlayers(update)
 		end
 		if #self.enemies<#neutrality
 		and #self.toUse<3 and self:getOverflow()>0 then
-			table.sort(neutrality,sgs.ai_compare_funcs.chaofeng)
-			table.insert(self.enemies,neutrality[#neutrality])
+			if isLord(self.player) and #self.enemies==0 then
+				-- 主公敌我未明:默认保守(不打随机中立),仅对「明确威胁」先手压制,挑威胁最高的那个
+				local pick,best = nil,-1
+				for _,p in ipairs(neutrality)do
+					if sgs.isClearThreatToLord(self,p) then
+						local s = sgs.getLordThreat(self,p)
+						if s>best then best,pick = s,p end
+					end
+				end
+				if pick then table.insert(self.enemies,pick) end   -- 无明确威胁 -> 不注入 -> 保留实力
+			else
+				table.sort(neutrality,sgs.ai_compare_funcs.chaofeng)
+				table.insert(self.enemies,neutrality[#neutrality])
+			end
 		end
 	end
 end
@@ -1571,11 +1699,16 @@ function evaluateAlivePlayersRole()
 	end
 	sgs.explicit_renegade = false
 	local rebel,loyalist,renegade = 0,0,0
+	-- 抗噪余量:只打反贼的人忠/内值锁步相等(分不清忠内),只有打过忠/主的人某一边才会
+	-- 真反超。要求反超至少 30(约两次明确攻击好人的量级)才扣身份帽子,否则留中立。
+	local AMBIGUITY_MARGIN = 30
 	local aps = sgs.QList2Table(global_room:getAlivePlayers())
-	table.sort(aps,cmp)   -- 忠值从高到低
+	table.sort(aps,cmp)   -- 忠值从高到低(反贼段/兜底段按其反序取最负)
 	local decided = {}
-	-- 第一遍(忠值从高到低):明置身份 / 退化局面 / 忠臣 / 内奸 —— 这几类本就从忠值高端判,保持原样。
-	-- 普通反贼与中立留到后面,避免反贼位被「忠值最不负」的人贪心抢占(见 -125 误判 bug)。
+	local function lean(on) return sgs.roleValue[on].loyalist - sgs.roleValue[on].renegade end   -- 正=偏忠,负=偏内
+	-- 第一遍(忠值从高到低):只定「明置身份 / 退化局面」这种与忠/内倾向无关的。
+	-- 忠臣/内奸/反贼座位改到后面按「身份倾向强度」分配,避免座位被忠值排前者贪心抢占
+	-- (见 -125 反贼误判 与 廖化/关兴张苞 内奸误判 两类同源 bug)。
 	for _,p in ipairs(aps)do
 		local on = p:objectName()
 		if p:hasShownRole() then
@@ -1590,13 +1723,32 @@ function evaluateAlivePlayersRole()
 			sgs.ai_role[on] = "rebel"
 			rebel = rebel+1
 			decided[on] = true
-		elseif sgs.roleValue[on].loyalist>5
-		and sgs.playerRoles.loyalist>loyalist then
+		end
+	end
+	-- 忠臣座位(lean 从大到小,最偏忠者优先):忠值真反超内值 ≥M 才给,直到名额满。
+	local byLoyal = {}
+	for _,p in ipairs(aps)do if not decided[p:objectName()] then table.insert(byLoyal,p) end end
+	table.sort(byLoyal,function(a,b) return lean(a:objectName())>lean(b:objectName()) end)
+	for _,p in ipairs(byLoyal)do
+		local on = p:objectName()
+		if not decided[on] and sgs.playerRoles.loyalist>loyalist
+		and sgs.roleValue[on].loyalist>5
+		and sgs.roleValue[on].loyalist>sgs.roleValue[on].renegade+AMBIGUITY_MARGIN then
 			sgs.ai_role[on] = "loyalist"
 			loyalist = loyalist+1
 			decided[on] = true
-		elseif sgs.playerRoles.renegade>renegade
+		end
+	end
+	-- 内奸座位(lean 从小到大,最偏内者优先):内值真反超忠值 ≥M、内>10、忠值不太负(>-15,
+	-- 把反贼挡在外)才给,直到名额满。改自旧「忠值降序贪心」—— 真内常忠值不高,不能被忠值排前者抢占。
+	local byRene = {}
+	for _,p in ipairs(aps)do if not decided[p:objectName()] then table.insert(byRene,p) end end
+	table.sort(byRene,function(a,b) return lean(a:objectName())<lean(b:objectName()) end)
+	for _,p in ipairs(byRene)do
+		local on = p:objectName()
+		if not decided[on] and sgs.playerRoles.renegade>renegade
 		and sgs.roleValue[on].loyalist>-15
+		and sgs.roleValue[on].renegade>sgs.roleValue[on].loyalist+AMBIGUITY_MARGIN
 		and sgs.roleValue[on].renegade>10 then
 			sgs.explicit_renegade = sgs.roleValue[on].renegade>(sgs.playerRoles.rebel<1 and 30 or 50)
 			sgs.ai_role[on] = "renegade"
@@ -1604,8 +1756,8 @@ function evaluateAlivePlayersRole()
 			decided[on] = true
 		end
 	end
-	-- 第二遍(忠值从低到高,最负优先):未定且忠值<-10 的填反贼,直到配额满。
-	-- 修复:反贼位优先给「最该是反贼」的最负忠值者,不再被忠值最不负者抢占。
+	-- 反贼座位(忠值从低到高,最负优先):未定且忠值<-10 的填反贼,直到配额满。
+	-- 反贼位优先给「最该是反贼」的最负忠值者,不被忠值最不负者抢占。
 	for _,p in ipairs(sgs.reverse(aps))do
 		local on = p:objectName()
 		if not decided[on]
@@ -1616,17 +1768,30 @@ function evaluateAlivePlayersRole()
 			decided[on] = true
 		end
 	end
-	-- 第三遍(忠值从高到低):剩余未定 -> 中立(内值够且内奸位空则补判内奸)。
-	for _,p in ipairs(aps)do
-		local on = p:objectName()
-		if not decided[on] then
-			sgs.ai_role[on] = "neutral"
-			if sgs.playerRoles.renegade>renegade and sgs.roleValue[on].renegade>10 then
-				sgs.explicit_renegade = sgs.roleValue[on].renegade>40
-				sgs.ai_role[on] = "renegade"
-				renegade = renegade+1
+	-- 消元兜底:若剩余「未定」者只剩一种身份有空位(其它身份名额已判完/已死光),直接判该身份。
+	-- 死亡公开真实身份、存活各身份数公开可推,据此消元比单看忠/内值更硬 —— 覆盖 M=30 因数值
+	-- 接近留中立、但场面已能唯一确定的情形(死忠内残局尤甚)。
+	local undecided = {}
+	for _,p in ipairs(aps)do if not decided[p:objectName()] then table.insert(undecided,p) end end
+	if #undecided>0 then
+		local kinds,only = 0,nil
+		if sgs.playerRoles.loyalist-loyalist>0 then kinds = kinds+1 only = "loyalist" end
+		if sgs.playerRoles.rebel-rebel>0 then kinds = kinds+1 only = "rebel" end
+		if sgs.playerRoles.renegade-renegade>0 then kinds = kinds+1 only = "renegade" end
+		if kinds==1 then
+			for _,p in ipairs(undecided)do
+				sgs.ai_role[p:objectName()] = only
+				decided[p:objectName()] = true
+				if only=="rebel" then rebel = rebel+1
+				elseif only=="renegade" then renegade = renegade+1
+				else loyalist = loyalist+1 end
 			end
 		end
+	end
+	-- 仍未定 -> 中立。
+	for _,p in ipairs(aps)do
+		local on = p:objectName()
+		if not decided[on] then sgs.ai_role[on] = "neutral" end
 	end
 	if rebel<sgs.playerRoles.rebel then
 		for _,p in ipairs(sgs.reverse(aps))do
@@ -3722,9 +3887,14 @@ end
 function SmartAI:getFinalRetrial(owner,reason)
 	local maxenemyseat,wizardf,players = 0,nil,{}
 	owner = owner or self.room:getCurrent()
-	table.insert(players,owner)
-	local na = owner:getNextAlive()
-	while na:objectName()~=owner:objectName()do
+	-- 锚点必须在存活环里:当前出牌人可能在自己回合内死亡(仍是 getCurrent,如田丰被属性
+	-- 伤害打到 -1 血),而 getNextAlive 跳过死人,用死的 owner 当锚点会永远走不回来 →
+	-- while 死循环 + table.insert 无限追加撑爆内存(08p seed=21 残局卡死根因)。owner 已死
+	-- 时改用其下一个存活者当锚点;owner 存活时 anchor==owner,行为与原先完全一致。
+	local anchor = owner:isDead() and owner:getNextAlive() or owner
+	table.insert(players,anchor)
+	local na = anchor:getNextAlive()
+	while na:objectName()~=anchor:objectName()do
 		table.insert(players,na)
 		na = na:getNextAlive()
 	end
@@ -4656,6 +4826,13 @@ function SmartAI:getAoeValue(card,from)
 	self.aoeTos = self.room:getOtherPlayers(from)
 	for _,p in sgs.qlist(self.aoeTos)do
 		if self:hasTrickEffective(card,p,from) then
+			-- 我自己投的 AOE 会把主公打到死、而主公一死我就输(内奸残局还有别人活着/忠臣):
+			-- 绝不投,且不赌队友手里的桃兜底 —— canHelpLord 是乐观估计,残局常落空(实战见
+			-- 内奸用奇策南蛮把 1 血主公烧死,结算时全员求桃却没人有桃)。不挂 canHelpLord,
+			-- 与下面友/敌两道各自被 canHelpLord 短路的软守卫互补。
+			if lord==p and from==self.player and p:getHp()<=1
+			and not hasBuquEffect(p) and sgs.wouldLoseIfLordDies(self)
+			then good = good-3000 end
 			if self:isFriend(p) then
 				isEffective_F = isEffective_F+1
 				good = good+self:getAoeValueTo(card,p,from)
@@ -6399,6 +6576,7 @@ function SmartAI:useEquipCard(card,use)
 	if self.player:getHandcardNum()<=1 and ea>-5 and self:needKongcheng()
 	or ea>-5 and #self.enemies>1 and self:loseEquipEffect()
 	then use.card = card return end
+	if sgs.lordHoldOffEquip(self,card) then return end   -- 主公保留实力:武器/-1马 留手,除非装上够得到明反贼
 	local same = self:getSameEquip(card)
 	if same and self:hasSkills("guzheng",self.friends) and self:evaluateArmor(same)>-5
 	or self:useCardByClassName(card,use) then return end

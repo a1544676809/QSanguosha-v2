@@ -5238,7 +5238,14 @@ void RoomScene::showServerInformation()
 
 void RoomScene::surrender()
 {
-	if(Self->getPhase()!=Player::Play){
+	// 单机(对 AI):除自己外全是 robot,放开「只能在自己出牌阶段投降」的限制 ——
+	// 任意时刻都能发起,被 AI 求闪/求桃打断时也能投,服务端会就地直接结束。
+	// 联机(有真人)维持原样:只能在自己出牌阶段发起表决。
+	bool singlePlayer = true;
+	foreach(const ClientPlayer *p, ClientInstance->getPlayers()){
+		if(p!=Self && p->getState()!="robot"){ singlePlayer=false; break; }
+	}
+	if(!singlePlayer && Self->getPhase()!=Player::Play){
 		QMessageBox::warning(main_window,tr("Warning"),tr("You can only initiate a surrender poll at your play phase!"));
 		return;
 	}

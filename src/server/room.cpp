@@ -38,6 +38,12 @@ Room::Room(QObject*parent, const QString&mode)
 	_m_Id = s_global_room_id++;
 	_m_lastMovementId = 0;
 
+	// 投降速率限制状态:必须显式初始化。首次投降无视计时器直接放行(见成员注释),
+	// 计时器要先 start() 否则 elapsed() 是未定义巨负数。漏初始化时 _m_isFirstSurrenderRequest
+	// 读到未定义的 false + 计时器未启 → 首次投降即被速率守卫拦死、客户端已 NotActive → 卡死。
+	_m_isFirstSurrenderRequest = true;
+	_m_timeSinceLastSurrenderRequest.start();
+
 	initCallbacks();
 
 	if (_m_Id<1&&!DoLuaScript(m_lua, "lua/ai/smart-ai.lua")){
@@ -826,7 +832,17 @@ bool Room::doRequest(ServerPlayer*player, QSanProtocol::CommandType command, con
 	player->invoke(&packet);
 	player->releaseLock(ServerPlayer::SEMA_MUTEX);
 
-	return !wait || getResult(player, timeOut);
+	bool result = !wait || getResult(player, timeOut);
+	// 单机(对 AI)放宽:投降不再锁死在出牌阶段。任何「服务端正在等我做响应」的
+	// doRequest(求闪/求桃/无懈等)被投降信号 releaseLock 打断后,就地直接结束 ——
+	// 单机无人表决,makeSurrender 必定 gameOver 抛 GameFinished,从这里解栈安全。
+	//   · 出牌阶段(S_COMMAND_PLAY_CARD)在此跳过,继续走原有的出牌-投降路径,行为不变。
+	//   · 联机一律不放宽(isSinglePlayerMode 为假),原表决机制原样保留。
+	//   · 防递归:makeSurrender 内广播表决的目标已排除发起人且 wait=false,不会自触发。
+	if (wait && command != QSanProtocol::S_COMMAND_PLAY_CARD
+		&& m_surrenderRequestReceived && isSinglePlayerMode())
+		makeSurrender(player);
+	return result;
 }
 
 bool Room::doBroadcastRequest(QList<ServerPlayer*> players, QSanProtocol::CommandType command)
@@ -2118,6 +2134,30 @@ bool Room::isAIDebugScene() const
 	return true;
 }
 
+bool Room::isSinglePlayerMode() const
+{
+	ServerPlayer *owner = getOwner();
+	if (!owner) return false;
+	// 用 m_players(含已阵亡者)而非 m_alivePlayers:真人玩家死后若只看存活者会
+	// 误判成单机。只要全场有任何一个非房主的真人(不论死活),就是联机。
+	foreach (ServerPlayer *p, m_players) {
+		if (p != owner && p->getState() != "robot")
+			return false;
+	}
+	return true;
+}
+
+void Room::trySinglePlayerSurrender()
+{
+	if (!m_surrenderRequestReceived || !isSinglePlayerMode())
+		return;
+	ServerPlayer *owner = getOwner();
+	if (!owner) return;
+	// 单机无人表决,makeSurrender 必走 gameOver 抛 GameFinished,从 RoomThread::delay
+	// 的调用栈解开,RoomThread::run 接住后正常结束本局 —— 不碰 Room 析构的生命周期雷区。
+	makeSurrender(owner);
+}
+
 void Room::tryPause()
 {
 	//tag["callback"] = true;
@@ -2876,7 +2916,11 @@ void Room::processRequestSurrender(ServerPlayer*player, const QVariant&)
 {
 	//@todo: Strictly speaking, the client must be in the PLAY phase
 	//@todo: return false for 3v3 and 1v1!!!
-	if (!player->m_isWaitingReply)
+	// 单机(对 AI)放宽:即使此刻服务端没在等我响应(idle,看 AI 互砍),也受理投降 ——
+	// 只记下 m_surrenderRequestReceived,交由 RoomThread::delay 的检查点就地结束。
+	// 联机仍要求「服务端正在等我回复」才受理(原表决机制不变)。
+	bool single = isSinglePlayerMode();
+	if (!single && !player->m_isWaitingReply)
 		return;
 	if (!_m_isFirstSurrenderRequest
 		&&_m_timeSinceLastSurrenderRequest.elapsed() <= Config.S_SURRENDER_REQUEST_MIN_INTERVAL)
@@ -2885,7 +2929,9 @@ void Room::processRequestSurrender(ServerPlayer*player, const QVariant&)
 	_m_isFirstSurrenderRequest = false;
 	_m_timeSinceLastSurrenderRequest.restart();
 	m_surrenderRequestReceived = true;
-	player->releaseLock(ServerPlayer::SEMA_COMMAND_INTERACTIVE);
+	// 只有「真有人在等这把锁」时才唤醒;idle 时没人 acquire,乱 release 会污染下次 getResult。
+	if (player->m_isWaitingReply)
+		player->releaseLock(ServerPlayer::SEMA_COMMAND_INTERACTIVE);
 	return;
 }
 

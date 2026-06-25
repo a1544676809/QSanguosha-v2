@@ -364,12 +364,36 @@ function SmartAI:isGoodChainTarget(who,nature_card,source,damagecount)
 		return newvalue
 	end
 	local f_num,e_num = 0,0
+	-- 身份未明者顺铁索被属性伤害波及时的「潜在友军损失」:isGoodChainTarget 原本只统计
+	-- 已知友/敌,未明身份者(isFriend/isEnemy 皆 false)在账上是 0 代价 —— 主公中期身份
+	-- 未明时,顺链烧死一个未明者(大概率是忠臣)等于免费击杀,代价其实很大。这里给未明者
+	-- 记一份潜在损失计入「我方」侧:主公或主公阵营视角权重高(未明者多为忠臣),其他视角低。
+	local unk_cost = 0
+	local chain_lord = getLord(self.player)
+	-- 「我」是否站主公方,决定未明者多大概率是忠臣 —— 这是 self(做决策的 AI)的属性,不是
+	-- source(伤害来源)的:用 isLord(self.player) 判我是不是主公,别用 isLord(source)(那问的是
+	-- 「攻击者是不是主公」,当评估别人/主公发起的链伤时会把反贼也误判成主公方)。
+	local lord_side = (isLord(self.player) or (chain_lord and self:isFriend(chain_lord))) and true or false
+	local friendWeight = lord_side and 2 or 1.5
+	local function chainUnknownCost(p)
+		if self:isFriend(p) or self:isEnemy(p) then return 0 end
+		-- 未明者会被烧死时,视同「准友军死亡」记重代价:主公阵营视角未明者多为忠臣,不能为杀
+		-- 1 个确定敌人去赌烧死一个可能的忠臣 —— 用与友军同档的 friendWeight 加权,再乘身份
+		-- 概率折扣(主公阵营 0.8、其他 0.5)。只掉血不死的从轻(base 不叠 -4)。
+		-- 致死判定与下面已知友/敌的 getChainedPlayerValue 保持同一口径:直接拿 who 已调整过的
+		-- damagecount 比 HP(damagecount 在上面已过一次 ajustDamage,这里不能再过一次重复叠加)。
+		local base = -damagecount
+		if damagecount>=p:getHp() then base = base-4 end
+		return base*friendWeight*(lord_side and 0.8 or 0.5)
+	end
 	if self:isFriend(who) then
 		f_num = f_num+1
 		good = getChainedPlayerValue(who)
 	elseif self:isEnemy(who) then
 		e_num = e_num+1
 		bad = getChainedPlayerValue(who)
+	else
+		unk_cost = unk_cost+chainUnknownCost(who)
 	end
 	if self.nature=="N" then return bad~=0 and good>bad end
 	for _,p in sgs.list(self.room:getOtherPlayers(who))do
@@ -383,6 +407,8 @@ function SmartAI:isGoodChainTarget(who,nature_card,source,damagecount)
 					e_num = e_num+1
 					bad = bad+getChainedPlayerValue(p)
 					if p:isKongcheng() and p:getHp()<2 then the_enemy = p end
+				else
+					unk_cost = unk_cost+chainUnknownCost(p)
 				end
 				if killlord then
 					killlord = getLord(self.player)
@@ -407,7 +433,11 @@ function SmartAI:isGoodChainTarget(who,nature_card,source,damagecount)
 			if not(c:isKindOf("NatureSlash") or self:slashProhibit(c,the_enemy,source)) then return end
 		end
 	end
-	return e_num>0 and e_num>=f_num and good>bad
+	-- friendWeight 只放大「友军损失」(good<0),不放大友军收益:good>0 表示链伤反而利好友军
+	-- (卖血/剐肉队友),此时再乘权重会把收益也夸大,反而更想开火(连刚烈反伤都敢点),与「提高
+	-- 对友军顾忌」的初衷相反。故仅对负的 good 加权。
+	local weighted_good = good<0 and good*friendWeight or good
+	return e_num>0 and e_num>=f_num and (weighted_good + unk_cost) > bad
 end
 
 sgs.ai_use_revises.yinbing = function(self,card,use)

@@ -449,6 +449,14 @@ public:
     void trustCommand(ServerPlayer*player, const QVariant&arg);
     void pauseCommand(ServerPlayer*player, const QVariant&arg);
 
+    // 单机(对 AI)模式:除房主外全是 robot。用于「单机随时投降」放宽,逻辑同
+    // isAIDebugScene 但不要求开作弊。
+    bool isSinglePlayerMode() const;
+
+    // 单机投降的就地消费点:若已收到投降信号且确为单机,直接 makeSurrender(房主) 结束。
+    // 由 RoomThread::delay 在 AI 每步之间调用,让 idle(看 AI 互砍)时的投降也能尽快生效。
+    void trySinglePlayerSurrender();
+
     // LuaAI 调试器
     bool isAIDebugScene() const;                                  // 门控:开作弊 + 除房主外全 robot
     bool isAIDebugOn() const { return m_aiDebugOn; }              // 供 Lua 探:关时整段快照早退,不拖累 selfplay
