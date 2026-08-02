@@ -14,6 +14,12 @@ public:
     void reinitializeConfigFile();
 #endif
 
+#if defined(ANDROID) || defined(QSAN_IOS)
+private:
+    static QString getAndroidConfigPath();
+    static QString getIOSConfigPath();
+#endif
+
     const QRectF Rect;
     QFont BigFont;
     QFont SmallFont;

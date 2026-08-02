@@ -6,6 +6,7 @@
 #include "crashhandler.h"
 
 #include <QTime>
+#include <QStandardPaths>
 
 Settings Config;
 
@@ -69,12 +70,26 @@ Settings::Settings()
     : QSettings("config.ini", QSettings::IniFormat),
 #elif defined(ANDROID)
     : QSettings(getAndroidConfigPath(), QSettings::IniFormat),
+#elif defined(QSAN_IOS)
+    // iOS 不用 QSettings 默认的 CFPreferences 后端:文件级全局对象 Settings Config
+    // 在 dyld 静态初始化期就构造,此时 QMacSettingsPrivate 调 CFPreferences 同步
+    // 在 LiveContainer 等环境下会 CFEqual(NULL) 闪退(main() 都进不去)。改用
+    // IniFormat + 本地文件,与 Android 一致 —— 全局构造只打开一个 ini,安全。
+    : QSettings(getIOSConfigPath(), QSettings::IniFormat),
 #else
     : QSettings("QSanguosha.org", "QSanguosha"),
 #endif
     Rect(-ViewWidth / 2, -ViewHeight / 2, ViewWidth, ViewHeight)
 {
 }
+
+#if defined(ANDROID) || defined(QSAN_IOS)
+QString Settings::getIOSConfigPath()
+{
+    // 可写数据目录下的 config.ini(LiveContainer 沙盒数据目录可写)。
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/config.ini";
+}
+#endif
 
 #ifdef ANDROID
 QString Settings::getAndroidConfigPath()
