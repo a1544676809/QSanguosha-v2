@@ -30,6 +30,11 @@ jobs:
           version: ${{ github.event.inputs.qt_version || '6.8.3' }}
           target: 'ios'
           host: 'mac'
+          modules: 'qt5compat'
+
+      - name: Install swig (Lua wrapper generator)
+        run: |
+          brew install swig
 
       - name: Configure (qmake, device arm64)
         run: |
