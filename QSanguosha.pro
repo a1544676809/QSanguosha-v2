@@ -260,8 +260,8 @@ linux{
 		ANDROID_TARGET_SDK_VERSION = 34
 		ANDROID_MIN_SDK_VERSION = 28
 
-		#CONFIG -= audio  # Disable FMOD audio for now
-        # 根据架构添加FMOD库
+		#CONFIG -= audio  # Disable audio for now
+        # 根据架构添加音频库路径(历史遗留,miniaudio 无需外部 .so,保留以防其它架构库)
         contains(ANDROID_TARGET_ARCH, arm64-v8a) {
             LIBS += -L"$$_PRO_FILE_PWD_/lib/android/arm64-v8a"
         } else: contains(ANDROID_TARGET_ARCH, armeabi-v7a) {
@@ -271,10 +271,6 @@ linux{
         } else: contains(ANDROID_TARGET_ARCH, x86) {
             LIBS += -L"$$_PRO_FILE_PWD_/lib/android/x86"
         }
-		# 添加FMOD初始化代码
-		ANDROID_EXTRA_LIBS += \
-			$$_PRO_FILE_PWD_/lib/android/$${ANDROID_TARGET_ARCH}/libfmod.so \
-			$$_PRO_FILE_PWD_/lib/android/$${ANDROID_TARGET_ARCH}/libfmodL.so
 
 		# Android permissions and package info
 		ANDROID_PACKAGE_SOURCE_DIR = $$_PRO_FILE_PWD_/resource/android
@@ -318,16 +314,8 @@ linux{
 
 CONFIG(audio){
     DEFINES += AUDIO_SUPPORT
-    INCLUDEPATH += include/fmod
-
-    android {# 添加Android平台的FMOD支持
-        CONFIG(debug, debug|release): LIBS += -lfmodL
-        else: LIBS += -lfmod
-    } else {
-        CONFIG(debug, debug|release): LIBS += -lfmodexL
-        else:LIBS += -lfmodex
-	}
-
+    # 全平台统一用 miniaudio(单头文件实现,见 src/core/audio.cpp 顶部 MINIAUDIO_IMPLEMENTATION)
+    INCLUDEPATH += include/miniaudio
     SOURCES += src/core/audio.cpp
 }
 
@@ -344,7 +332,6 @@ android {# Android-specific optimizations and settings
 	QMAKE_CXXFLAGS += -Os  # Optimize for size
 	QMAKE_CXXFLAGS += -ffunction-sections -fdata-sections
 	QMAKE_LFLAGS += -Wl,--gc-sections
-    ANDROID_EXTRA_CPPFLAGS += -DFMOD_ENABLED
 
 	# Android-specific defines
 	DEFINES += MOBILE_DEVICE

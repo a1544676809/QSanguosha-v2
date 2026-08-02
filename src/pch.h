@@ -59,10 +59,6 @@ inline int qrand() { return int(qsanRng().bounded(uint(RAND_MAX) + 1u)); }
 // qsrand(BenchmarkSeed) 都被悬空,同种子并行跑因 global() 自发系统熵走出 8 倍方差。
 inline void qsrand(uint s) { qsanRng().seed(s); }
 
-#ifdef AUDIO_SUPPORT
-#include <fmod.hpp>
-#endif
-
 #endif
 
 #endif // PCH_H
