@@ -18,6 +18,7 @@ public:
 private:
     static QString getAndroidConfigPath();
     static QString getIOSConfigPath();
+public:
 #endif
 
     const QRectF Rect;
