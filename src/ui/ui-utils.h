@@ -8,7 +8,7 @@ namespace QSanUiUtils {
     void makeGray(QPixmap &pixmap);
     void shadowCleanUp(void *data);
 
-#ifndef ANDROID
+#if !defined(ANDROID) && !defined(QSAN_IOS)
     namespace QSanFreeTypeFont {
         int *loadFont(const QString &fontPath);
         QString resolveFont(const QString &fontName);

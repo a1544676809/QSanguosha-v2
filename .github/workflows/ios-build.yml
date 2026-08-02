@@ -43,10 +43,25 @@ jobs:
           qmake ../QSanguosha.pro -spec macx-ios-clang \
             CONFIG+=release QMAKE_APPLE_DEVICE_ARCHS=arm64
 
-      - name: Build
+      - name: Inspect generated Xcode settings
         run: |
           cd build_ios
-          make -j$(sysctl -n hw.ncpu)
+          xcodebuild -project QSanguosha.xcodeproj -scheme QSanguosha \
+            -showBuildSettings 2>/dev/null | grep -E "SDKROOT|SUPPORTED_PLATFORMS|PLATFORM_NAME|ARCHS =|CODE_SIGNING_ALLOWED" || true
+
+      - name: Build (device arm64, no signing)
+        run: |
+          cd build_ios
+          xcodebuild build \
+            -project QSanguosha.xcodeproj \
+            -scheme QSanguosha \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath DerivedData \
+            ENABLE_ONLY_ACTIVE_RESOURCES=NO
 
       - name: Package unsigned .ipa (Payload/)
         run: |

@@ -35,6 +35,7 @@ public:
     {
     public:
         int *m_fontFace;
+        QString m_androidFontFamily;
         QSize m_fontSize;
         int m_spacing;
         int m_weight;

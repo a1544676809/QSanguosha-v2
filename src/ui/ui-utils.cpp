@@ -1,6 +1,6 @@
 #include "ui-utils.h"
 
-#ifndef ANDROID
+#if !defined(ANDROID) && !defined(QSAN_IOS)
 #include FT_FREETYPE_H
 #include FT_BITMAP_H
 #include FT_OUTLINE_H
@@ -68,7 +68,7 @@ void QSanUiUtils::makeGray(QPixmap &pixmap)
     pixmap = QPixmap::fromImage(img);
 }
 
-#ifndef ANDROID
+#if !defined(ANDROID) && !defined(QSAN_IOS)
 
 static FT_Library  _ftlib;
 static bool _ftLibInitialized = false;

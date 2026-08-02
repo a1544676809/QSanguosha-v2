@@ -12,7 +12,7 @@
 // 主 exe 不定义该宏,以下分支行为与历史一致。
 
 #ifndef QSAN_TRAINER_BUILD
-#ifndef ANDROID
+#if !defined(ANDROID) && !defined(QSAN_IOS)
 #include <ft2build.h>
 #endif
 #endif

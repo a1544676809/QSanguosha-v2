@@ -236,7 +236,10 @@ macx{
 	LIBS += -L"$$_PRO_FILE_PWD_/lib/mac/lib"
 }
 ios{
-	DEFINES += IOS
+	# 不要定义 IOS:Qt 的 qoperatingsystemversion.h 里有同名枚举成员(IOS),
+	# 宏展开会让 Qt 头解析失败。LUA_USE_IOS 让 lua 的 loslib.c 不再调用
+	# iOS 上不存在的 system()。
+	DEFINES += QSAN_IOS LUA_USE_IOS
 	CONFIG(iphonesimulator){
 		LIBS += -L"$$_PRO_FILE_PWD_/lib/ios/simulator/lib"
 	} else {
@@ -347,7 +350,7 @@ android {# Android-specific optimizations and settings
 
 	# Enable Android logging
 	DEFINES += ANDROID_LOGGING
-} else {# FreeType library - only for desktop platforms
+} else:!ios {# FreeType library - only for desktop platforms
 	CONFIG(debug, debug|release): LIBS += -lfreetype_D
 	else:LIBS += -lfreetype
 
