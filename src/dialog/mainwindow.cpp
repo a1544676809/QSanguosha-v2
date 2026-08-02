@@ -28,6 +28,7 @@
 #include <QScreen>
 #include <QElapsedTimer>
 #include <QTimer>
+#include <QProcess>
 #include <QQuickWidget>
 
 class FitView : public QGraphicsView
