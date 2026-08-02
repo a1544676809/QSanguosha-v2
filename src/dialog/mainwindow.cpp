@@ -560,7 +560,11 @@ void MainWindow::enableDialogButtons()
 
 void MainWindow::startGameInAnotherInstance()
 {
+#if !defined(QSAN_IOS)
+	// QProcess 在 iOS/tvOS/watchOS 上不支持(Qt 编译时 QT_CONFIG(process)=0,
+	// qprocess.h 里类不声明,链接也无符号);iOS 上也不存在多开进程的场景。
 	QProcess::startDetached(QApplication::applicationFilePath(), QStringList());
+#endif
 }
 
 void MainWindow::on_actionGeneral_Overview_triggered()
