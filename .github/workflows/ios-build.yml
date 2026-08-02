@@ -1,0 +1,65 @@
+name: iOS unsigned build
+
+# 在没有 macOS 真机的前提下,用 GitHub Actions 的免费 macOS runner 交叉构建
+# iOS 版 QSanguosha。不签名(当前阶段),产出 Payload/ 结构的 .ipa 供
+# LiveContainer 等无签名容器加载;将来要上真机/商店再加签名步骤即可。
+#
+# 注意:二进制资源(image/audio/font 等)不入 git,本工作流构建出的 .app 不含
+# 这些资源 —— 资源需另行放置(见 .app 内的 Resources 或 Info.plist 配置)。
+
+on:
+  workflow_dispatch:
+    inputs:
+      qt_version:
+        description: 'Qt 版本(Qt for iOS)'
+        required: false
+        default: '6.8.3'
+  push:
+    branches: [ ios ]
+
+jobs:
+  build-ios:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Qt for iOS
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ github.event.inputs.qt_version || '6.8.3' }}
+          target: 'ios'
+          host: 'mac'
+
+      - name: Configure (qmake, device arm64)
+        run: |
+          mkdir -p build_ios
+          cd build_ios
+          qmake ../QSanguosha.pro -spec macx-ios-clang \
+            CONFIG+=release QMAKE_APPLE_DEVICE_ARCHS=arm64
+
+      - name: Build
+        run: |
+          cd build_ios
+          make -j$(sysctl -n hw.ncpu)
+
+      - name: Package unsigned .ipa (Payload/)
+        run: |
+          APP=$(find . -path '*build_ios*' -name 'QSanguosha.app' -type d | head -1)
+          if [ -z "$APP" ]; then
+            echo "::error::QSanguosha.app not found after build"
+            exit 1
+          fi
+          echo "packaging: $APP"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r -y QSanguosha-unsigned.ipa Payload
+          ls -lh QSanguosha-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QSanguosha-iOS-unsigned
+          path: QSanguosha-unsigned.ipa
+          if-no-files-found: error
