@@ -236,11 +236,10 @@ void Settings::init()
 #endif
     lua_State *lua = Sanguosha->getLuaState();
     if (!qApp->arguments().contains("-server") && !qApp->arguments().contains("-selftest")) {
-#ifndef ANDROID
-        // 桌面端:加载 font/simli.ttf(隶书)作为武将名、按钮等的艺术字体。
-        // 注意不能无条件在 Android 上做同样的事 —— simli.ttf 是 Android 上唯一
-        // 注册的应用字体,Qt 渲染中文字符时会把所有界面文字 fallback 到它,导致
-        // 系统字体设置完全失效(按钮、输入框、标题栏全变隶书)。
+        // 加载 font/simli.ttf(隶书)作为武将名、按钮等的艺术字体。
+        // Android 上也注册 —— 但 AppFont/UIFont 必须用含中文字形的系统字体
+        // (Noto Sans CJK),否则 Qt 渲染中文时 fallback 到唯一注册的 simli,
+        // 导致所有界面文字变隶书(见下方 AppFont 分支)。
         QString font_path = value("DefaultFontPath", "font/simli.ttf").toString();
         int font_id = QFontDatabase::addApplicationFont(font_path);
         if (font_id != -1) {
@@ -250,14 +249,6 @@ void Settings::init()
             TinyFont.setFamily(font_family);
         } else
             qWarning("%s", qPrintable(tr("Font file %1 could not be loaded!").arg(font_path)));
-#else
-        // Android:不注册 simli.ttf,BigFont/SmallFont/TinyFont 直接用系统默认字体
-        // (Noto Sans CJK 等),让中文字符正常 fallback 到系统字体而非隶书。
-        const QString sysFontFamily = QGuiApplication::font().family();
-        BigFont.setFamily(sysFontFamily);
-        SmallFont.setFamily(sysFontFamily);
-        TinyFont.setFamily(sysFontFamily);
-#endif
 
 		BigFont.setPixelSize(GetConfigFromLuaState(lua, "big_font").toInt());
         SmallFont.setPixelSize(GetConfigFromLuaState(lua, "small_font").toInt());
@@ -267,12 +258,21 @@ void Settings::init()
 
         AppFont = value("AppFont", QGuiApplication::font()).value<QFont>();
 #ifdef ANDROID
-        // Android:UI 默认字体直接用系统默认字体(而非强制微软雅黑 —— Android
-        // 上没有该字体,硬设只会让 Qt 回退到不稳定的替补,且不受系统字体设置
-        // 控制)。玩家改系统字体,游戏界面字体随之变化。
-        AppFont.setFamily(QGuiApplication::font().family());
+        // Android:UI 默认字体必须选「含中文字形」的系统字体。系统默认
+        // (Roboto) 不含 CJK,Qt 渲染中文会 fallback 到唯一注册的应用字体
+        // simli.ttf(隶书),导致所有界面文字变隶书。Noto Sans CJK 是 Android
+        // 内置的中文字体,自带字形,设给 AppFont/UIFont 后中文不再 fallback。
+        QString ui_family = QGuiApplication::font().family();
+        foreach (const QString &f, QFontDatabase::families()) {
+            if (f.contains("Noto Sans CJK") || f.contains("Noto Serif CJK")
+                    || f.contains("Droid Sans Fallback")) {
+                ui_family = f;
+                break;
+            }
+        }
+        AppFont.setFamily(ui_family);
         UIFont = value("UIFont", QGuiApplication::font()).value<QFont>();
-        UIFont.setFamily(QGuiApplication::font().family());
+        UIFont.setFamily(ui_family);
         if (UIFont.pointSizeF() > 0)
             UIFont.setPointSizeF(UIFont.pointSizeF() - 2);
         else if (UIFont.pixelSize() > 0)
