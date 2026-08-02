@@ -96,6 +96,11 @@ SOURCES += \
 
 android {# Android-specific sources
 	SOURCES += src/core/android_assets.cpp
+
+	# crash handler:非 Windows 下为空实现(crashhandler.cpp 内 Q_OS_WIN 守卫),
+	# 但 serverlog/recorder/settings/mainwindow 等均引用其符号,必须编入。
+	SOURCES += src/util/crashhandler.cpp
+	HEADERS += src/util/crashhandler.h
 }
 
 HEADERS += \
@@ -250,10 +255,10 @@ linux{
 		# ANDROID_LIBPATH = $$_PRO_FILE_PWD_/lib/android/$$ANDROID_ARCHITECTURE/lib
 		# LIBS += -L"$$ANDROID_LIBPATH"
 
-		# Android specific settings - compatible with Qt 5.14.2
-		ANDROID_COMPILE_SDK_VERSION = 28
-		ANDROID_TARGET_SDK_VERSION = 28
-		ANDROID_MIN_SDK_VERSION = 21
+		# Android specific settings - compatible with Qt 6.x
+		ANDROID_COMPILE_SDK_VERSION = 34
+		ANDROID_TARGET_SDK_VERSION = 34
+		ANDROID_MIN_SDK_VERSION = 28
 
 		#CONFIG -= audio  # Disable FMOD audio for now
         # 根据架构添加FMOD库
@@ -273,33 +278,24 @@ linux{
 
 		# Android permissions and package info
 		ANDROID_PACKAGE_SOURCE_DIR = $$_PRO_FILE_PWD_/resource/android
-		assets.files = $$PWD/Bin/newsgs/sanguosha.qm \
-					$$PWD/Bin/newsgs/config.ini \
-					$$PWD/Bin/newsgs/qt_zh_CN.qm \
-					$$PWD/Bin/newsgs/audio \
-					$$PWD/Bin/newsgs/diy \
-					$$PWD/Bin/newsgs/dmp \
-					$$PWD/Bin/newsgs/doc \
-					$$PWD/Bin/newsgs/etc \
-					$$PWD/Bin/newsgs/extensions \
-					$$PWD/Bin/newsgs/font \
-					$$PWD/Bin/newsgs/iconengines \
-					$$PWD/Bin/newsgs/image \
-					$$PWD/Bin/newsgs/imageformats \
-					$$PWD/Bin/newsgs/lang \
-					$$PWD/Bin/newsgs/listserver \
-					$$PWD/Bin/newsgs/lua \
-					$$PWD/Bin/newsgs/platforminputcontexts \
-					$$PWD/Bin/newsgs/platforms \
-					$$PWD/Bin/newsgs/qmltooling \
-					$$PWD/Bin/newsgs/qss \
-					$$PWD/Bin/newsgs/QtQuick.2 \
-					$$PWD/Bin/newsgs/scenarios \
-					$$PWD/Bin/newsgs/skins \
-					#$$PWD/Bin/newsgs/sqldrivers \
-					$$PWD/Bin/newsgs/translations \
-					$$PWD/Bin/newsgs/virtualkeyboard \
-					$$PWD/Bin/newsgs/ui-script
+		assets.files = $$PWD/run-x64/config.ini \
+					$$PWD/run-x64/sanguosha.qm \
+					$$PWD/run-x64/qt_zh_CN.qm \
+					$$PWD/run-x64/audio \
+					$$PWD/run-x64/diy \
+					$$PWD/run-x64/dmp \
+					$$PWD/run-x64/doc \
+					$$PWD/run-x64/etc \
+					$$PWD/run-x64/extensions \
+					$$PWD/run-x64/font \
+					$$PWD/run-x64/image \
+					$$PWD/run-x64/lang \
+					$$PWD/run-x64/listserver \
+					$$PWD/run-x64/lua \
+					$$PWD/run-x64/qss \
+					$$PWD/run-x64/scenarios \
+					$$PWD/run-x64/skins \
+					$$PWD/run-x64/ui-script
 		assets.path = /assets
 		INSTALLS += assets
 

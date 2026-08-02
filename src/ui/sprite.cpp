@@ -122,9 +122,20 @@ void EmphasizeEffect::draw(QPainter *painter)
 
     // 源图含 boundingRectFor 留出的 10% 透明留白,绕中心等比放大即可:
     // 8% 的放大量远小于 20% 留白,不会被裁切。
-    const QRectF whole(offset, pixmap.size());
-    QRectF dst(0, 0, whole.width() * factor, whole.height() * factor);
-    dst.moveCenter(whole.center());
+    // sourcePixmap(Qt::DeviceCoordinates) 的 offset —— 实测在 QGraphicsItem 的
+    // effect 渲染里返回的是「牌在视口内的逻辑坐标」(不含 OS dpr,尽管文档声称
+    // DeviceCoordinates 是设备坐标)。pixmap 的 size() 则是物理像素、devicePixelRatio()
+    // 是它的像素密度标记。
+    // 清掉世界变换后 painter 走逻辑坐标,因此:
+    //   - 定位:offset 本身就是逻辑坐标,直接用,不能再除 painter 的 dpr —— 否则
+    //     高分屏下 dst 被画到 1/dpr 处,牌在原位消失、错位处冒出一张放大牌;
+    //   - 定尺寸:pixmap 逻辑尺寸 = size() / pixmap.devicePixelRatio()。
+    const qreal pixDpr = qMax(qreal(1.0), pixmap.devicePixelRatio());
+    const qreal logW = pixmap.width() / pixDpr;
+    const qreal logH = pixmap.height() / pixDpr;
+    QRectF dst(0, 0, logW * factor, logH * factor);
+    dst.moveCenter(QPointF(offset.x() + logW / 2.0,
+                           offset.y() + logH / 2.0));
 
     const QTransform restore = painter->worldTransform();
     painter->setWorldTransform(QTransform());
@@ -217,9 +228,14 @@ void SentbackEffect::draw(QPainter *painter)
 
     painter->save();
     painter->setWorldTransform(QTransform());
-    painter->drawPixmap(offset, pixmap);
+    // 与 EmphasizeEffect 同理:offset 实测为逻辑坐标,直接定位;尺寸按 pixmap
+    // 逻辑尺寸(size()/dpr)画 —— 否则高分屏下灰化层会偏移/放大 dpr 倍。
+    const qreal pixDpr = qMax(qreal(1.0), pixmap.devicePixelRatio());
+    const QPointF logicalOffset(offset.x(), offset.y());
+    const QSizeF logicalSize(pixmap.width() / pixDpr, pixmap.height() / pixDpr);
+    painter->drawPixmap(QRectF(logicalOffset, logicalSize), pixmap, QRectF(pixmap.rect()));
     painter->setOpacity((40 - qAbs(index - 40)) / 80.0);
-    painter->drawImage(offset, *grayed);
+    painter->drawImage(QRectF(logicalOffset, logicalSize), *grayed);
     painter->restore();
 }
 

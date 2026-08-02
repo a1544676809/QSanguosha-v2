@@ -24,6 +24,11 @@ QTextEdit{
     color: palette(text);
 }
 
+QTextEdit#log_box, QTextEdit#chat_box{
+    background-color: rgba(43, 45, 31, 120);
+    color: white;
+}
+
 QLabel#guhuo_text {
     background-color: rgba(43, 45, 31, 220);
     border-radius: 5px;

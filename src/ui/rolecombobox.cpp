@@ -126,9 +126,20 @@ void RoleComboBoxItem::setRole(const QString &role)
     RoleSealStyle style;
     if (roleSealStyle(m_role, m_number, style)) {
         m_sealBg = buildSealBackground(style, m_size);
-        _m_width = m_size.width();
-        _m_height = m_size.height();
-        prepareGeometryChange();
+        if (m_sealBg.isNull()) {
+            // 印章遮罩 mask@2x.png 不在资源里时 buildSealBackground 返回空:
+            // 此时不能按印章分支定尺寸,否则 _m_mainPixmap 仍是构造期的 unknown
+            // 图,身份揭晓后按钮依旧显示 unknown(无法显示身份、点它也没有变化)。
+            // 回退到原图路径,身份至少能正常显示。
+            if (m_number != 0 && role != "unknown")
+                load(QString("image/system/roles/%1-%2.png").arg(m_role).arg(m_number), m_size, false);
+            else
+                load(QString("image/system/roles/%1.png").arg(m_role), m_size, false);
+        } else {
+            _m_width = m_size.width();
+            _m_height = m_size.height();
+            prepareGeometryChange();
+        }
     } else {
         m_sealBg = QPixmap();
         if (m_number != 0 && role != "unknown")

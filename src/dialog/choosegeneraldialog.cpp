@@ -9,6 +9,8 @@
 #include "serverinfostruct.h"
 #include "timed-progressbar.h"
 #include <QTimer>
+#include <QScreen>
+#include <QGuiApplication>
 
 using namespace QSanProtocol;
 
@@ -276,9 +278,25 @@ FreeChooseDialog::FreeChooseDialog(const QString &name, QWidget *parent, ButtonG
 		scrollArea->setBackgroundRole(QPalette::Light);
 		scrollArea->setFrameShape(QFrame::NoFrame);
 		scrollArea->setWidget(tab);
-		scrollArea->setMinimumSize(1500, 564);
 		scrollArea->setWidgetResizable(true);
 		scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);//隐藏水平滚动条
+		// 自适应屏幕:窗口不超过当前屏幕可用区域,宽高都按屏幕检测。
+		// 之前固定 5 列 + 固定最小高度 564,在 Android 竖屏下按钮会挤出
+		// 屏幕、确定/取消点不到 —— 这里改成宽高都随屏幕可用区域自适应。
+		QScreen *screen = QGuiApplication::screenAt(QCursor::pos());
+		if (!screen)
+			screen = QGuiApplication::primaryScreen();
+		const QRect avail = screen ? screen->availableGeometry() : QRect(0, 0, 1280, 800);
+		const int maxW = qMax(400, avail.width() - 40);
+		const int maxH = qMax(300, avail.height() - 40);
+#ifdef ANDROID
+		// Android 竖屏:窄屏让出更多宽度给内容,高度留给确定/取消按钮。
+		scrollArea->setMinimumSize(qMin(1500, maxW), qMin(564, maxH * 3 / 4));
+#else
+		scrollArea->setMinimumSize(qMin(1500, maxW), qMin(564, maxH));
+#endif
+		// 保证按钮文字不被裁切,按钮区高度不够时给滚动区域足够高度。
+		scrollArea->setMaximumHeight(qMax(300, maxH - 80));
 
 		tab_widget->addTab(scrollArea, QIcon(G_ROOM_SKIN.getPixmap(QSanRoomSkin::S_SKIN_KEY_KINGDOM_ICON, kingdom)),
 						Sanguosha->translate(kingdom));
@@ -300,6 +318,17 @@ FreeChooseDialog::FreeChooseDialog(const QString &name, QWidget *parent, ButtonG
     layout->addLayout(button_layout);
 
     setLayout(layout);
+
+    // 约束整个对话框不超出屏幕可用区域:Android 竖屏上窗口若超出屏幕,
+    // 确定/取消会被挤到屏幕外点不到。这里把窗口尺寸限制在可用区域内。
+    QScreen *screen = QGuiApplication::screenAt(QCursor::pos());
+    if (!screen)
+        screen = QGuiApplication::primaryScreen();
+    const QRect avail = screen ? screen->availableGeometry() : QRect(0, 0, 1280, 800);
+    adjustSize();
+    const int maxDlgW = qMax(320, avail.width() - 24);
+    const int maxDlgH = qMax(240, avail.height() - 24);
+    resize(qMin(width(), maxDlgW), qMin(height(), maxDlgH));
 
     if (type == Exclusive)
         group->buttons().first()->click();
@@ -353,7 +382,24 @@ QWidget *FreeChooseDialog::createTab(const QList<const General *> &generals)
     layout->setOriginCorner(Qt::TopLeftCorner);
     static QIcon lord_icon("image/system/roles/lord.png");
 
-    const int columns = 5;
+    // 自适应列数:先按固定列估算每个按钮的宽度,再根据当前可用宽度反推列数。
+    // Android 竖屏(逻辑宽度通常 360~430px)下若固定 5 列,按钮会被挤到屏幕外,
+    // 导致靠外的按钮(甚至确定/取消)无法点击 —— 这里按屏幕实际宽高动态排布。
+    const int maxColumns = 8;
+    // 每个按钮的近似宽度:横排用文本按钮(Exclusive)较窄,勾选框较宽。
+    const int estimatedButtonWidth = 96;
+    QScreen *screen = QGuiApplication::screenAt(QCursor::pos());
+    if (!screen)
+        screen = QGuiApplication::primaryScreen();
+    const QRect avail = screen ? screen->availableGeometry() : QRect(0, 0, 1280, 800);
+#ifdef ANDROID
+    // Android 上竖屏:可排列数按宽度收紧,避免按钮被裁掉/点不到。
+    const int availW = qMax(200, avail.width() - 40);
+    int columns = qMax(2, qMin(maxColumns, availW / estimatedButtonWidth));
+#else
+    const int availW = qMax(400, avail.width() - 40);
+    int columns = qMax(2, qMin(maxColumns, availW / estimatedButtonWidth));
+#endif
 
     for (int i = 0; i < generals.length(); i++) {
         QString text = QString("%1[%2]").arg(generals[i]->getBriefName()).arg(Sanguosha->translate(generals[i]->getPackage()));
