@@ -266,10 +266,6 @@ linux{
         } else: contains(ANDROID_TARGET_ARCH, x86) {
             LIBS += -L"$$_PRO_FILE_PWD_/lib/android/x86"
         }
-		# 添加FMOD初始化代码
-		ANDROID_EXTRA_LIBS += \
-			$$_PRO_FILE_PWD_/lib/android/$${ANDROID_TARGET_ARCH}/libfmod.so \
-			$$_PRO_FILE_PWD_/lib/android/$${ANDROID_TARGET_ARCH}/libfmodL.so
 
 		# Android permissions and package info
 		ANDROID_PACKAGE_SOURCE_DIR = $$_PRO_FILE_PWD_/resource/android
@@ -322,16 +318,9 @@ linux{
 
 CONFIG(audio){
     DEFINES += AUDIO_SUPPORT
-    INCLUDEPATH += include/fmod
-
-    android {# 添加Android平台的FMOD支持
-        CONFIG(debug, debug|release): LIBS += -lfmodL
-        else: LIBS += -lfmod
-    } else {
-        CONFIG(debug, debug|release): LIBS += -lfmodexL
-        else:LIBS += -lfmodex
-	}
-
+    # 全平台统一用 miniaudio(单头文件实现,见 src/core/audio.cpp 顶部 MINIAUDIO_IMPLEMENTATION),
+    # 替换专有 FMOD。Windows 走 WASAPI/WinMM,Android 走 AAudio/OpenSL ES。
+    INCLUDEPATH += include/miniaudio
     SOURCES += src/core/audio.cpp
 }
 
@@ -348,7 +337,6 @@ android {# Android-specific optimizations and settings
 	QMAKE_CXXFLAGS += -Os  # Optimize for size
 	QMAKE_CXXFLAGS += -ffunction-sections -fdata-sections
 	QMAKE_LFLAGS += -Wl,--gc-sections
-    ANDROID_EXTRA_CPPFLAGS += -DFMOD_ENABLED
 
 	# Android-specific defines
 	DEFINES += MOBILE_DEVICE

@@ -1,136 +1,220 @@
-#include "audio.h"
+﻿#include "audio.h"
 #include "settings.h"
 
-class Sound;
+// 全平台统一音频方案改用 miniaudio(单头文件,public domain/MIT,开源)。
+// Windows 走 WASAPI/WinMM,Android 走 AAudio/OpenSL ES,内置 ogg/flac/wav 解码,
+// 不再依赖专有的 FMOD。
+#if defined(_WIN32)
+// windows.h(Qt 头在 Windows 上间接引入)会预定义 PLAYBACK_LEFT/RIGHT/MONO,
+// 与 stb_vorbis 实现内部同名宏冲突,先清除。
+#undef PLAYBACK_LEFT
+#undef PLAYBACK_RIGHT
+#undef PLAYBACK_MONO
+#endif
+// miniaudio 的 vorbis 后端只用 float API,无需 stb 整数转换(其 PLAYBACK_*
+// 宏在部分平台/编译器下会与已有宏冲突,直接跳过该段)。
+#define STB_VORBIS_NO_INTEGER_CONVERSION
+#define STB_VORBIS_IMPLEMENTATION
+#include "stb_vorbis.c"
+#define MINIAUDIO_IMPLEMENTATION
+#include "miniaudio.h"
 
-static FMOD_SOUND *BGM;
-static FMOD_SYSTEM *System;
-static FMOD_CHANNEL *BGMChannel;
-static QCache<QString, Sound> SoundCache;
+#ifdef ANDROID
+#include "android_assets.h"
+#endif
 
-class Sound
+#include <QDebug>
+#include <QHash>
+#include <QList>
+#include <QTimer>
+#include <QObject>
+
+namespace {
+
+ma_engine *g_engine = nullptr;
+// 正在播放的一次性音效:文件名 -> 实例列表(同一文件可并发)。
+QHash<QString, QList<ma_sound *>> g_effects;
+ma_sound *g_bgm = nullptr;
+QString g_bgmPlaying;
+QTimer *g_updateTimer = nullptr;
+
+// Android 上音频资源已由 AndroidAssets 复制到可写数据目录(也是工作目录),
+// miniaudio 是原生库、不走 Qt 虚拟文件系统,必须拼绝对路径给它。
+QString resolveAudioPath(const QString &filename)
 {
-public:
-    Sound(const QString &filename)
-	: sound(nullptr), channel(nullptr)
-    {
-        FMOD_System_CreateSound(System, filename.toLatin1(), FMOD_DEFAULT, nullptr, &sound);
-    }
+#ifdef ANDROID
+    return AndroidAssets::getWritableDataPath() + "/" + filename;
+#else
+    return filename;
+#endif
+}
 
-    ~Sound()
-    {
-        if (sound) FMOD_Sound_Release(sound);
-    }
-
-    void play()
-    {
-        if (sound) {
-            if (FMOD_System_PlaySound(System, FMOD_CHANNEL_FREE, sound, false, &channel) == FMOD_OK) {
-                FMOD_Channel_SetVolume(channel, Config.EffectVolume);
-                FMOD_System_Update(System);
+// 回收已停止、且非循环的一次性音效,避免泄漏与重复统计。
+void recycleFinishedEffects()
+{
+    if (!g_engine)
+        return;
+    for (auto it = g_effects.begin(); it != g_effects.end();) {
+        QList<ma_sound *> &list = it.value();
+        for (int i = 0; i < list.size();) {
+            ma_sound *s = list[i];
+            if (!ma_sound_is_playing(s)) {
+                ma_sound_uninit(s);
+                delete s;
+                list.removeAt(i);
+            } else {
+                ++i;
             }
         }
+        if (list.isEmpty())
+            it = g_effects.erase(it);
+        else
+            ++it;
     }
+}
 
-    bool isPlaying() const
-    {
-        if (channel == nullptr) return false;
-
-        FMOD_BOOL is_playing = false;
-        FMOD_Channel_IsPlaying(channel, &is_playing);
-        return is_playing;
-    }
-
-private:
-    FMOD_SOUND *sound;
-    FMOD_CHANNEL *channel;
-};
+} // namespace
 
 void Audio::init()
 {
-    if (FMOD_System_Create(&System) != FMOD_OK) return;
+    if (g_engine)
+        return;
 
-    FMOD_System_Init(System, 100, 0, nullptr);
+    ma_engine_config cfg = ma_engine_config_init();
+    // Android 上不限后端,让 miniaudio 自动在 AAudio / OpenSL ES 里挑可用的。
+    g_engine = new ma_engine;
+    ma_result res = ma_engine_init(&cfg, g_engine);
+    if (res != MA_SUCCESS) {
+        qDebug("Audio::init: ma_engine_init failed: %s (0x%x)",
+               ma_result_description(res), (unsigned)res);
+        delete g_engine;
+        g_engine = nullptr;
+        return;
+    }
+
+    // 轻量定时器回收已停止的一次性音效(混音由设备回调驱动,无需手动 update)。
+    if (!g_updateTimer) {
+        g_updateTimer = new QTimer;
+        QObject::connect(g_updateTimer, &QTimer::timeout, [] {
+            if (g_engine)
+                recycleFinishedEffects();
+        });
+        g_updateTimer->start(50);
+    }
 }
 
 void Audio::quit()
 {
-    if (System) {
-        SoundCache.clear();
-        FMOD_System_Release(System);
-
-        System = nullptr;
+    if (g_updateTimer) {
+        g_updateTimer->stop();
+        delete g_updateTimer;
+        g_updateTimer = nullptr;
+    }
+    stop();
+    if (g_engine) {
+        ma_engine_uninit(g_engine);
+        delete g_engine;
+        g_engine = nullptr;
     }
 }
 
 void Audio::play(const QString &filename, bool superpose)
 {
-    Sound *sound = SoundCache[filename];
-	if(sound){
-		if (!superpose && sound->isPlaying())
-			return;
-	}else{
-        sound = new Sound(filename);
-        SoundCache.insert(filename, sound);
-	}
+    if (!g_engine)
+        return;
 
-    sound->play();
+    recycleFinishedEffects();
+
+    if (!superpose) {
+        auto it = g_effects.constFind(filename);
+        if (it != g_effects.constEnd())
+            for (const ma_sound *s : *it)
+                if (ma_sound_is_playing(s))
+                    return; // 不叠加:同一音效已在播则忽略
+    }
+
+    ma_sound *s = new ma_sound;
+    ma_result r = ma_sound_init_from_file(
+        g_engine, resolveAudioPath(filename).toUtf8().constData(),
+        MA_SOUND_FLAG_ASYNC | MA_SOUND_FLAG_NO_SPATIALIZATION | MA_SOUND_FLAG_NO_PITCH,
+        nullptr, nullptr, s);
+    if (r != MA_SUCCESS) {
+        qDebug("Audio: init sound %s failed: %s", qPrintable(resolveAudioPath(filename)),
+               ma_result_description(r));
+        delete s;
+        return;
+    }
+    ma_sound_set_volume(s, Config.EffectVolume);
+    ma_sound_start(s);
+    g_effects[filename].append(s);
 }
 
 void Audio::stop()
 {
-    if (System == nullptr) return;
-
-    int n;
-    FMOD_System_GetChannelsPlaying(System, &n);
-
-    QList<FMOD_CHANNEL *> channels;
-    for (int i = 0; i < n; i++) {
-        FMOD_CHANNEL *channel;
-        if (FMOD_System_GetChannel(System, i, &channel) == FMOD_OK)
-			channels << channel;
+    if (!g_engine)
+        return;
+    if (g_bgm) {
+        ma_sound_stop(g_bgm);
+        ma_sound_uninit(g_bgm);
+        delete g_bgm;
+        g_bgm = nullptr;
+        g_bgmPlaying.clear();
     }
-
-    foreach (FMOD_CHANNEL *channel, channels)
-        FMOD_Channel_Stop(channel);
-
-    stopBGM();
-
-    FMOD_System_Update(System);
+    for (auto it = g_effects.begin(); it != g_effects.end(); ++it)
+        for (ma_sound *s : it.value()) {
+            ma_sound_stop(s);
+            ma_sound_uninit(s);
+            delete s;
+        }
+    g_effects.clear();
 }
-
-QString bgmPlaying;
 
 void Audio::playBGM(const QString &filename)
 {
-    if (bgmPlaying == filename || System == nullptr) return;
-    if (FMOD_System_CreateStream(System, filename.toLocal8Bit(), FMOD_LOOP_NORMAL, nullptr, &BGM) == FMOD_OK) {
-		bgmPlaying = filename;
-        FMOD_Sound_SetLoopCount(BGM, -1);
-        FMOD_System_PlaySound(System, FMOD_CHANNEL_FREE, BGM, false, &BGMChannel);
-
-        FMOD_System_Update(System);
+    if (!g_engine || g_bgmPlaying == resolveAudioPath(filename))
+        return;
+    if (g_bgm) {
+        ma_sound_stop(g_bgm);
+        ma_sound_uninit(g_bgm);
+        delete g_bgm;
+        g_bgm = nullptr;
     }
+    ma_sound *s = new ma_sound;
+    ma_result r = ma_sound_init_from_file(
+        g_engine, resolveAudioPath(filename).toUtf8().constData(),
+        MA_SOUND_FLAG_ASYNC | MA_SOUND_FLAG_NO_SPATIALIZATION | MA_SOUND_FLAG_NO_PITCH,
+        nullptr, nullptr, s);
+    if (r != MA_SUCCESS) {
+        qDebug("Audio: init BGM %s failed: %s", qPrintable(resolveAudioPath(filename)),
+               ma_result_description(r));
+        delete s;
+        return;
+    }
+    ma_sound_set_looping(s, true);
+    ma_sound_set_volume(s, Config.FrontBGMVolume);
+    ma_sound_start(s);
+    g_bgm = s;
+    g_bgmPlaying = resolveAudioPath(filename);
 }
 
 void Audio::setBGMVolume(float volume)
 {
-    if (BGMChannel) FMOD_Channel_SetVolume(BGMChannel, volume);
+    if (g_bgm)
+        ma_sound_set_volume(g_bgm, volume);
 }
 
 void Audio::stopBGM()
 {
-	bgmPlaying = "";
-    if (BGMChannel) FMOD_Channel_Stop(BGMChannel);
+    if (g_bgm) {
+        ma_sound_stop(g_bgm);
+        ma_sound_uninit(g_bgm);
+        delete g_bgm;
+        g_bgm = nullptr;
+    }
+    g_bgmPlaying.clear();
 }
 
 QString Audio::getVersion()
 {
-    if (System == nullptr) return "";
-    unsigned int version = 0;
-    FMOD_System_GetVersion(System, &version);// convert it to QString
-    return QString("%1.%2.%3").arg((version & 0xFFFF0000) >> 16, 0, 16)
-        .arg((version & 0xFF00) >> 8, 2, 16, QChar('0'))
-        .arg((version & 0xFF), 2, 16, QChar('0'));
+    return QStringLiteral("miniaudio %1").arg(ma_version_string());
 }
-
