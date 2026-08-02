@@ -220,10 +220,8 @@ win32-g++{
 	# 关掉这条警告。其他警告不受影响。
 	QMAKE_CXXFLAGS_WARN_ON += -Wno-free-nonheap-object
 
-	# crash handler:模块本身始终编入(Debug 走空实现),
-	# 仅 Release 启用真实逻辑并链接 dbghelp
-	SOURCES += src/util/crashhandler.cpp
-	HEADERS += src/util/crashhandler.h
+	# crash handler:仅 Release 启用真实逻辑并链接 dbghelp。
+	# 模块本身(含非 Windows 的空实现)放公共区全平台编译,见下方 CONFIG(audio) 之后。
 	CONFIG(release, debug|release) {
 		DEFINES += QSG_CRASH_HANDLER
 		LIBS += -ldbghelp -lgdi32
@@ -245,6 +243,10 @@ ios{
 	} else {
 		LIBS += -L"$$_PRO_FILE_PWD_/lib/ios/device/lib"
 	}
+	# miniaudio(iOS 后端)通过 AVAudioSession 管音频会话,需链 AVFoundation。
+	LIBS += -framework AVFoundation
+	# audio_ios.mm 是 Objective-C++,miniaudio 的 iOS 实现用 ARC 的 __bridge 转换。
+	QMAKE_OBJECTIVE_CFLAGS += -fobjc-arc
 }
 linux{
 	android{
@@ -327,6 +329,12 @@ CONFIG(audio){
     ios: OBJECTIVE_SOURCES += src/core/audio_ios.mm
     else: SOURCES += src/core/audio.cpp
 }
+
+# crash handler 全平台编译:非 Windows 走空实现(见 crashhandler.cpp 里
+# #if defined(QSG_CRASH_HANDLER) && defined(Q_OS_WIN) 守卫),Windows Release
+# 才在 win32-g++ 块里定义 QSG_CRASH_HANDLER 启用真实逻辑。
+SOURCES += src/util/crashhandler.cpp
+HEADERS += src/util/crashhandler.h
 
 # Lua 源(CONFIG(lua) 块)与 SWIG wrapper 生成已移入 engine.pri,主 exe 与 trainer 共享。
 
