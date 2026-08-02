@@ -1,6 +1,6 @@
 #include "rolecombobox.h"
+#include "skin-bank.h"
 #include "fpscounter.h"
-//#include "photo.h"
 #include "engine.h"
 #include "serverinfostruct.h"
 
@@ -188,9 +188,17 @@ void RoleComboBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
 
     // 身份名:两字竖向堆叠,隶书 + 加粗,字间距压到最小,整体居中(定位见下方注释)。
     QFont font = painter->font();
-    font.setFamilies(QStringList() << QStringLiteral("隶书")
-                                   << QStringLiteral("华文隶书")
-                                   << QStringLiteral("LiSu"));
+    QStringList roleFonts = QStringList() << QStringLiteral("隶书")
+                                          << QStringLiteral("华文隶书")
+                                          << QStringLiteral("LiSu")
+                                          << QStringLiteral("SimLi");
+#ifdef ANDROID
+    QString roleFamily = androidResolveFontFamily(roleFonts);
+    if (!roleFamily.isEmpty())
+        font.setFamily(roleFamily);
+    else
+#endif
+        font.setFamilies(roleFonts);
     font.setBold(true);
     font.setPixelSize(qMax(1, qRound(_m_height * 0.62) + 2));   // 按名义高度算字号,再 +2px
     painter->setFont(font);

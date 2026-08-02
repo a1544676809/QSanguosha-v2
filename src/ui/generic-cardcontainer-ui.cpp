@@ -867,10 +867,17 @@ namespace {
     QFont equipRowFont(int pixelSize)
     {
         QFont f;
-        f.setFamilies(QStringList() << QStringLiteral("隶书")
-                                    << QStringLiteral("LiSu")
-                                    << QStringLiteral("STLiti")
-                                    << QStringLiteral("微软雅黑"));
+        QStringList eqFonts = QStringList() << QStringLiteral("隶书")
+                                            << QStringLiteral("LiSu")
+                                            << QStringLiteral("STLiti")
+                                            << QStringLiteral("微软雅黑");
+#ifdef ANDROID
+        QString eqFamily = androidResolveFontFamily(eqFonts);
+        if (!eqFamily.isEmpty())
+            f.setFamily(eqFamily);
+        else
+#endif
+            f.setFamilies(eqFonts);
         f.setPixelSize(qMax(8, pixelSize));
         f.setBold(true);
         f.setStyleStrategy(QFont::PreferAntialias);

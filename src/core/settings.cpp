@@ -94,8 +94,10 @@ const QList<WidgetThemeInfo> &widgetThemes()
           QString::fromUtf8("qss/blue-light.qss"), QString(), false },
         { QString::fromUtf8("night"), QString::fromUtf8("暗夜"), false, true,
           QString(), QString::fromUtf8("qss/night-dark.qss"), false },
+#ifndef ANDROID
         { QString::fromUtf8("win11"), QString::fromUtf8("Windows"), true, true,
           QString(), QString(), true },
+#endif
     };
     return themes;
 }

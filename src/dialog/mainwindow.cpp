@@ -29,6 +29,7 @@
 #include <QElapsedTimer>
 #include <QTimer>
 #include <QQuickWidget>
+#include <functional>
 
 class FitView : public QGraphicsView
 {
@@ -228,11 +229,12 @@ MainWindow::MainWindow(QWidget *parent)
 
 #ifdef ANDROID
 	// Android:顶栏(菜单栏)折叠成一个小菜单按钮。触屏设备上 QMenuBar 很占
-	// 空间且难点,这里隐藏菜单栏,改为右上角一个小按钮,点开弹出全部菜单。
+	// 空间且难点,这里隐藏菜单栏,改为左上角一个小按钮,点开弹出全部菜单。
+	// 放在左上角而非右上角:游戏对局里右上角是身份显示区,会互相遮挡。
 	menuBar()->setVisible(false);
 	android_menu_button = new HamburgerButton(this);
-	android_menu_button->setFixedSize(44, 44);
-	android_menu_button->setGeometry(width() - 52, 8, 44, 44);
+	android_menu_button->setFixedSize(36, 36);
+	android_menu_button->setGeometry(8, 8, 36, 36);
 	android_menu_button->raise();
 	android_menu_button->setStyleSheet(
 	    "QPushButton { background: transparent; border: none; }");
@@ -240,8 +242,20 @@ MainWindow::MainWindow(QWidget *parent)
 	menu->addMenu(ui->menuGame);
 	menu->addMenu(ui->menuView);
 	menu->addMenu(ui->menuOptions);
+	menu->addMenu(ui->menuCheat);
 	menu->addMenu(ui->menuHelp);
 	android_menu_button->setMenu(menu);
+	// Android 上 QMenu 的禁用项文字与可用项同为白色,触屏无从区分。
+	// 递归给本菜单树的所有 QMenu 追加 disabled 变灰规则(widget 级 QSS
+	// 追加到全局样式,不影响主题里 QMenu 的背景/选中高亮)。
+	std::function<void(QMenu *)> styleMenuItems = [&styleMenuItems](QMenu *m) {
+		m->setStyleSheet(
+			"QMenu::item:disabled { color: #777777; }"
+			"QMenu::item:selected:disabled { color: #777777; }");
+		foreach (QAction *a, m->actions())
+			if (a->menu()) styleMenuItems(a->menu());
+	};
+	styleMenuItems(menu);
 #endif
 
 	systray = nullptr;
@@ -293,7 +307,7 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 	reportWindowState(this);
 #ifdef ANDROID
 	if (android_menu_button)
-		android_menu_button->setGeometry(width() - 52, 8, 44, 44);
+		android_menu_button->setGeometry(8, 8, 36, 36);
 #endif
 	if (fps_overlay) fps_overlay->reposition();
 }

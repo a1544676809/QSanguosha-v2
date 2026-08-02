@@ -11,6 +11,12 @@
 
 #include <QPixmap>
 
+// Android 上把皮肤/代码里指定的字体名解析成可用 family:
+// 先精确/包含匹配已注册字体,再按别名映射加载打包 font/*.ttf,最后在 font/
+// 目录做大小写不敏感的文件名匹配(如 "SimLi"→simli.ttf,内部 family 实为 LiSu)。
+// 找不到返回空,调用方应回退默认字体。非 Android 平台恒返回空。
+QString androidResolveFontFamily(const QStringList &preferredNames);
+
 // 把(可能带 devicePixelRatio 的)pixmap 缩放到指定「逻辑尺寸」。
 // @2x 高清素材 dpr=2、物理像素是逻辑尺寸的 2 倍;直接 .scaled(逻辑尺寸) 因为
 // QPixmap::scaled 会保留 dpr,结果逻辑尺寸又减半 —— 素材被画成一半大。
@@ -35,6 +41,7 @@ public:
     {
     public:
         int *m_fontFace;
+        QString m_androidFontFamily;
         QSize m_fontSize;
         int m_spacing;
         int m_weight;
