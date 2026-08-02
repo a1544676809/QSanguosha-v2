@@ -324,7 +324,8 @@ CONFIG(audio){
     # 全平台统一用 miniaudio(单头文件实现,见 src/core/audio.cpp 顶部 MINIAUDIO_IMPLEMENTATION),
     # 替换专有 FMOD。Windows 走 WASAPI/WinMM,Android 走 AAudio/OpenSL ES。
     INCLUDEPATH += include/miniaudio
-    SOURCES += src/core/audio.cpp
+    ios: OBJECTIVE_SOURCES += src/core/audio_ios.mm
+    else: SOURCES += src/core/audio.cpp
 }
 
 # Lua 源(CONFIG(lua) 块)与 SWIG wrapper 生成已移入 engine.pri,主 exe 与 trainer 共享。
