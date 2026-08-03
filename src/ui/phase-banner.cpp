@@ -27,10 +27,10 @@ void paintPhaseBanner(QPainter *painter, const QRectF &rect, int phase)
         QColor(112, 112, 112),  // Finish     结束阶段
     };
     static const QString phaseText[7] = {
-        QCoreApplication::translate("PhaseBanner", "Turn start"), QCoreApplication::translate("PhaseBanner", "Prepare"),
-        QCoreApplication::translate("PhaseBanner", "Judge"), QCoreApplication::translate("PhaseBanner", "Draw"),
-        QCoreApplication::translate("PhaseBanner", "Play"), QCoreApplication::translate("PhaseBanner", "Discard"),
-        QCoreApplication::translate("PhaseBanner", "Finish"),
+        QCoreApplication::translate("PhaseBanner", "Round Start"), QCoreApplication::translate("PhaseBanner", "Ready Phase"),
+        QCoreApplication::translate("PhaseBanner", "Judgment Phase"), QCoreApplication::translate("PhaseBanner", "Draw Phase"),
+        QCoreApplication::translate("PhaseBanner", "Play Phase"), QCoreApplication::translate("PhaseBanner", "Discard Phase"),
+        QCoreApplication::translate("PhaseBanner", "Finish Phase"),
     };
     // 共用形状遮罩:mask.png 的 alpha(7 个阶段横幅形状一致,只用 alpha 通道)。
     // 函数内静态,首次调用时(运行期,QApplication 已存在)加载一次。
@@ -68,10 +68,21 @@ void paintPhaseBanner(QPainter *painter, const QRectF &rect, int phase)
     font.setPixelSize(qMax(1, qRound(rect.height() * 0.95)));
     font.setBold(true);
     painter->setFont(font);
+    // 字号先按高度定,再按文字宽度收紧:阶段名是词组(如 "Judgment Phase")
+    // 时比中文长很多,若只用高度定字号会溢出横幅。用 QFontMetrics 算出
+    // 文字宽度,超宽就把字号缩到能放进区域(留 6px 左右边距)。
     painter->setPen(Qt::white);
+    const QString text = phaseText[phase];
+    QFontMetricsF fm(font);
+    const qreal availW = qMax<qreal>(1.0, rect.width() - 8.0);
+    const qreal textW = fm.horizontalAdvance(text);
+    if (textW > availW) {
+        font.setPixelSize(qMax(1, qRound(font.pixelSize() * availW / textW)));
+        painter->setFont(font);
+    }
     // 略上移:隶书在 AlignCenter 下视觉偏低,上抬一点更贴横幅彩带
     painter->drawText(rect.translated(0, -rect.height() * 0.05),
-                      Qt::AlignCenter, phaseText[phase]);
+                      Qt::AlignCenter, text);
 
     painter->restore();
 }
