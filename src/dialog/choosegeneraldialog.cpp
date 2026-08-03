@@ -310,9 +310,11 @@ FreeChooseDialog::FreeChooseDialog(const QString &name, QWidget *parent, ButtonG
     }
 
     QPushButton *ok_button = new QPushButton(tr("OK"));
+    ok_button->setMinimumHeight(40);
     connect(ok_button, SIGNAL(clicked()), this, SLOT(chooseGeneral()));
 
     QPushButton *cancel_button = new QPushButton(tr("Cancel"));
+    cancel_button->setMinimumHeight(40);
     connect(cancel_button, SIGNAL(clicked()), this, SLOT(reject()));
 
     QHBoxLayout *button_layout = new QHBoxLayout;
