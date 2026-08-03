@@ -63,9 +63,10 @@ protected:
     }
 };
 
-// 把顶层窗口的位置钳制到可见区域内,避免窗口被拖出屏/超出 app 范围。
+// 让顶层弹窗大小自适应可见区域:窗口若比屏幕(或移动端 app 当前大小)还大,
+// 自动收缩到能放下的尺寸。只调大小、不限制位置 —— 用户仍可自由拖动窗口。
 // 平台策略:桌面(Windows/macOS/Linux)按屏幕可用区域(screen availableGeometry);
-// 移动端(Android/iOS)按 app 当前大小(主窗口几何区域)。监听 Move / Resize / Show。
+// 移动端(Android/iOS)按 app 当前大小(主窗口几何区域)。监听 Show / Resize。
 class WindowBoundsFilter : public QObject
 {
 public:
@@ -75,7 +76,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override
     {
         const QEvent::Type type = event->type();
-        if (type == QEvent::Move || type == QEvent::Resize || type == QEvent::Show) {
+        if (type == QEvent::Resize || type == QEvent::Show) {
             QWidget *w = qobject_cast<QWidget *>(watched);
             if (w && w->isWindow() && !w->isMaximized() && !w->isFullScreen()) {
                 clampWindowToScreen(w);
@@ -92,8 +93,7 @@ private:
             return;
         QRect avail;
 #if defined(ANDROID) || defined(QSAN_IOS)
-        // 移动端:窗口裁切按 app 当前大小(主窗口几何区域),而非整个屏幕。
-        // 桌面那套「屏幕可用区域」在手机上不适用(全屏 app、无多窗口概念)。
+        // 移动端:按 app 当前大小(主窗口几何区域),而非整个屏幕。
         QWidget *root = QApplication::activeWindow();
         if (!root) {
             const auto toplevels = QApplication::topLevelWidgets();
@@ -115,27 +115,16 @@ private:
             return;
 #endif
 
+        // 只收缩尺寸,不动位置 —— 允许用户把窗口拖到任意位置(包括屏幕外)。
         QRect clamped = geo;
-        // 窗口若比可用区域还大,先缩小到可用区域(保留标题栏可见)。
         if (clamped.width() > avail.width())
             clamped.setWidth(avail.width());
         if (clamped.height() > avail.height())
             clamped.setHeight(avail.height());
 
-        // 左上角至少落在可用区域内;允许窗口超出右侧/下侧一点点,
-        // 但至少要露出一部分标题栏,避免完全移出屏幕。
-        if (clamped.left() < avail.left())
-            clamped.moveLeft(avail.left());
-        if (clamped.top() < avail.top())
-            clamped.moveTop(avail.top());
-        if (clamped.left() + clamped.width() > avail.right() + 1)
-            clamped.moveLeft(avail.right() + 1 - clamped.width());
-        if (clamped.top() + clamped.height() > avail.bottom() + 1)
-            clamped.moveTop(avail.bottom() + 1 - clamped.height());
-
-        if (clamped != geo) {
-            w->setGeometry(clamped);
-            // setGeometry 会触发新 Move 事件,配合上面的判断可收敛。
+        if (clamped.size() != geo.size()) {
+            w->resize(clamped.size());
+            // resize 会触发新 Resize 事件,配合上面的判断可收敛。
         }
     }
 };
