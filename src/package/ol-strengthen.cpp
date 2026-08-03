@@ -2590,10 +2590,14 @@ public:
 
 	void onSkillDetached(Room *room, ServerPlayer *player) const
 	{
-		if (player->getKingdom() != player->getGeneral()->getKingdom() && player->getGeneral()->getKingdom() != "god")
-			room->setPlayerProperty(player, "kingdom", player->getGeneral()->getKingdom());
-		if (player->getGender() != player->getGeneral()->getGender())
-			player->setGender(player->getGeneral()->getGender());
+		const General *gen = player->getGeneral();
+		// 化身被移除时主将可能尚未就位,getGeneral() 为空时跳过势力/性别恢复。
+		if (gen) {
+			if (player->getKingdom() != gen->getKingdom() && gen->getKingdom() != "god")
+				room->setPlayerProperty(player, "kingdom", gen->getKingdom());
+			if (player->getGender() != gen->getGender())
+				player->setGender(gen->getGender());
+		}
 		QString huashen_skill = player->tag["OLHuashenSkill"].toString();
 		if (player->hasSkill(huashen_skill,true))
 			room->detachSkillFromPlayer(player, huashen_skill);
