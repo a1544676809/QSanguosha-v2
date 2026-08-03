@@ -4,6 +4,16 @@
 // 全平台统一音频方案改用 miniaudio(单头文件,public domain/MIT,开源)。
 // Windows 走 WASAPI/WinMM,Android 走 AAudio/OpenSL ES,内置 ogg/flac/wav 解码,
 // 不再依赖专有的 FMOD。
+#if defined(_WIN32)
+// windows.h(Qt 头在 Windows 上间接引入)会预定义 PLAYBACK_LEFT/RIGHT/MONO,
+// 与 stb_vorbis 实现内部同名宏冲突,先清除。
+#undef PLAYBACK_LEFT
+#undef PLAYBACK_RIGHT
+#undef PLAYBACK_MONO
+#endif
+// miniaudio 的 vorbis 后端只用 float API,无需 stb 整数转换(其 PLAYBACK_*
+// 宏在部分平台/编译器下会与已有宏冲突,直接跳过该段)。
+#define STB_VORBIS_NO_INTEGER_CONVERSION
 #define STB_VORBIS_IMPLEMENTATION
 #include "stb_vorbis.c"
 #define MINIAUDIO_IMPLEMENTATION

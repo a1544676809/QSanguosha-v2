@@ -27,6 +27,7 @@ private slots:
     void on_browseBgButton_clicked();
     void saveConfig();
     void updateThemeControls();
+    void onLanguageChanged(int index);
 
 signals:
     void bg_changed();
