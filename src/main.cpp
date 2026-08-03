@@ -8,6 +8,13 @@
 #include <QGuiApplication>
 #include <QApplication>
 #include <QDir>
+#include <QDialog>
+#include <QPushButton>
+#include <QHBoxLayout>
+#include <QSet>
+#include <QDialogButtonBox>
+#include <QTimer>
+#include <QHash>
 
 #include "mainwindow.h"
 #include "settings.h"
@@ -125,6 +132,91 @@ private:
         }
     }
 };
+
+#if defined(ANDROID) || defined(QSAN_IOS)
+// 移动端对话框关闭入口:iOS/Android 没有 PC 标题栏的 X 关闭按钮,而无
+// OK/Cancel 的对话框(武将一览、卡牌一览等)在 Windows 上靠标题栏 X 关闭,
+// 移动端一旦打开就关不上。这里在 Show 时给「没有任何关闭途径」的 QDialog
+// 自动在右上角注入一个 ✕ 关闭按钮(点击 reject)。已有关闭按钮的跳过。
+class MobileDialogCloseFilter : public QObject
+{
+public:
+    using QObject::QObject;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (event->type() == QEvent::Show) {
+            QDialog *dlg = qobject_cast<QDialog *>(watched);
+            if (dlg && !m_handled.contains(dlg)) {
+                m_handled.insert(dlg);
+                if (!hasCloseWay(dlg)) {
+                    QPushButton *btn = addCloseButton(dlg);
+                    m_closeButtons.insert(dlg, btn);
+                    // 等布局/尺寸稳定后再定位(Show 时 sizeHint 可能未定)。
+                    QTimer::singleShot(0, dlg, [this, dlg]() {
+                        if (QPushButton *b = m_closeButtons.value(dlg))
+                            positionCloseButton(dlg, b);
+                    });
+                }
+            }
+        } else if (event->type() == QEvent::Resize) {
+            QDialog *dlg = qobject_cast<QDialog *>(watched);
+            if (dlg) {
+                if (QPushButton *b = m_closeButtons.value(dlg))
+                    positionCloseButton(dlg, b);
+            }
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    QSet<QWidget *> m_handled;
+    QHash<QWidget *, QPushButton *> m_closeButtons;
+
+    // 判断对话框是否已有关闭途径:存在 OK/Cancel/Close 文本按钮,或已有
+    // 标题栏关闭按钮(Qt::WindowCloseButtonHint),或非顶层(模态嵌入)。
+    bool hasCloseWay(QDialog *dlg)
+    {
+        if (!dlg->isWindow())
+            return true;
+        if (dlg->windowFlags() & Qt::WindowCloseButtonHint)
+            return true;
+        return findCloseButton(dlg) != nullptr;
+    }
+
+    QAbstractButton *findCloseButton(QWidget *root)
+    {
+        const QList<QPushButton *> btns = root->findChildren<QPushButton *>();
+        for (QPushButton *b : btns) {
+            const QString t = b->text().trimmed();
+            if (t.isEmpty())
+                continue;
+            if (t == tr("OK") || t == tr("Cancel") || t == tr("Close") || t == tr("Done")
+                || t == tr("确定") || t == tr("取消") || t == tr("关闭"))
+                return b;
+        }
+        return nullptr;
+    }
+
+    QPushButton *addCloseButton(QDialog *dlg)
+    {
+        // 右上角固定 ✕ 按钮,点击关闭(reject)。
+        QPushButton *closeBtn = new QPushButton(QStringLiteral("✕"), dlg);
+        closeBtn->setObjectName(QStringLiteral("mobileCloseButton"));
+        closeBtn->setFixedSize(40, 40);
+        closeBtn->setCursor(Qt::PointingHandCursor);
+        connect(closeBtn, &QPushButton::clicked, dlg, &QDialog::reject);
+        closeBtn->show();
+        return closeBtn;
+    }
+
+    void positionCloseButton(QDialog *dlg, QPushButton *btn)
+    {
+        btn->move(dlg->width() - btn->width() - 4, 4);
+    }
+};
+#endif
 
 } // namespace
 
@@ -297,6 +389,11 @@ int main(int argc, char *argv[])
     // 全局把顶层窗口钳制在屏幕内(小屏设备/高分屏上窗口常被拖出屏幕外,
     // 见 WindowBoundsFilter 注释)。三平台统一逻辑。
     qApp->installEventFilter(new WindowBoundsFilter(qApp));
+
+#if defined(ANDROID) || defined(QSAN_IOS)
+    // 移动端对话框缺标题栏 X 关闭按钮,给无 OK/Cancel 的对话框注入 ✕ 关闭按钮。
+    qApp->installEventFilter(new MobileDialogCloseFilter(qApp));
+#endif
 
     MainWindow *main_window = new MainWindow;
     Sanguosha->setParent(main_window);
