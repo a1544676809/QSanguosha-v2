@@ -94,16 +94,12 @@ private:
             return;
         QRect avail;
 #if defined(ANDROID) || defined(QSAN_IOS)
-        // 移动端:按 app 当前大小(主窗口几何区域),而非整个屏幕。
-        QWidget *root = QApplication::activeWindow();
-        if (!root) {
-            const auto toplevels = QApplication::topLevelWidgets();
-            root = toplevels.value(0);
-        }
-        if (root)
-            avail = root->geometry();
-        if (!avail.isValid() || avail.isEmpty())
-            avail = QGuiApplication::primaryScreen()->availableGeometry();
+        // 移动端:不做窗口尺寸收缩 —— Qt 在 iOS/Android 上对话框(含 exec())
+        // 本身是全屏覆盖,尺寸由平台管理;这里若再按"主窗口/屏幕"去 resize,
+        // 会把对话框压缩/移位,导致内容或 OK/Cancel 按钮被挤出屏幕(自由选将
+        // 一度"打开后关不上"即源于此)。移动端也没有 PC 的多窗口/焦点切换
+        // 语义,不做 clamp,点空白处窗口也不会被盖。
+        return;
 #else
         // 桌面:窗口所在屏幕的可用区域(排除任务栏/刘海等)。
         QScreen *screen = w->screen();
