@@ -9,6 +9,9 @@
 #include "serverinfostruct.h"
 #include "timed-progressbar.h"
 #include <QTimer>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QCursor>
 
 using namespace QSanProtocol;
 
@@ -276,7 +279,16 @@ FreeChooseDialog::FreeChooseDialog(const QString &name, QWidget *parent, ButtonG
 		scrollArea->setBackgroundRole(QPalette::Light);
 		scrollArea->setFrameShape(QFrame::NoFrame);
 		scrollArea->setWidget(tab);
-		scrollArea->setMinimumSize(1500, 564);
+		// 最小宽度自适应当前屏幕可用宽度(留 40px 边距):之前硬编码 1500px,
+		// 桌面/移动端窄屏时窗口必然超出屏幕。宽屏仍保持原尺寸。
+		{
+			QScreen *screen = QGuiApplication::screenAt(QCursor::pos());
+			if (!screen)
+				screen = QGuiApplication::primaryScreen();
+			const QRect avail = screen ? screen->availableGeometry() : QRect(0, 0, 1280, 800);
+			const int maxW = qMax(400, avail.width() - 40);
+			scrollArea->setMinimumSize(qMin(1500, maxW), 564);
+		}
 		scrollArea->setWidgetResizable(true);
 		scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);//隐藏水平滚动条
 

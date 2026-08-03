@@ -3,6 +3,9 @@
 #include "skin-bank.h"
 #include "settings.h"
 #include "engine.h"
+#include <QScreen>
+#include <QGuiApplication>
+#include <QCursor>
 
 static QLayout *HLay(QWidget *left, QWidget *right, QWidget *mid = nullptr,
     QWidget *rear = nullptr, bool is_vertically = false)
@@ -1585,7 +1588,15 @@ GeneralAssignDialog::GeneralAssignDialog(QWidget *parent, bool can_ban)
 		scrollArea->setBackgroundRole(QPalette::Light);
 		scrollArea->setFrameShape(QFrame::NoFrame);
 		scrollArea->setWidget(tab);
-		scrollArea->setMinimumSize(1500, 564);
+		// 最小宽度自适应当前屏幕可用宽度(留 40px 边距),见 FreeChooseDialog 同款修复。
+		{
+			QScreen *screen = QGuiApplication::screenAt(QCursor::pos());
+			if (!screen)
+				screen = QGuiApplication::primaryScreen();
+			const QRect avail = screen ? screen->availableGeometry() : QRect(0, 0, 1280, 800);
+			const int maxW = qMax(400, avail.width() - 40);
+			scrollArea->setMinimumSize(qMin(1500, maxW), 564);
+		}
 		scrollArea->setWidgetResizable(true);
 		scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);//隐藏水平滚动条
 
