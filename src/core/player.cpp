@@ -942,7 +942,7 @@ int Player::getMaxCards() const
 {
     int origin = Sanguosha->correctMaxCards(this, true);
     if (origin < 0) origin = qMax(hp, 0);
-    if (general2&&Config.MaxHpScheme==3){
+    if (general2&&general&&Config.MaxHpScheme==3){
         if (getMark("AwakenLostMaxHp")<1&&(general->getMaxHp()+general2->getMaxHp())%2!=0)
             origin++;
     }
