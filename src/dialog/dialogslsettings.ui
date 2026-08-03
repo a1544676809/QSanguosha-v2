@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>高级设置</string>
+   <string>Advanced settings</string>
   </property>
   <property name="modal">
    <bool>true</bool>
@@ -20,7 +20,7 @@
    <item>
     <widget class="QLabel" name="label">
      <property name="text">
-      <string>服务器列表下载地址：</string>
+      <string>Server list download URL:</string>
      </property>
     </widget>
    </item>
@@ -30,7 +30,7 @@
    <item>
     <widget class="QLabel" name="label_2">
      <property name="text">
-      <string>服务器列表注册地址：</string>
+      <string>Server list registration URL:</string>
      </property>
     </widget>
    </item>
@@ -40,14 +40,14 @@
    <item>
     <widget class="QCheckBox" name="checkBoxAutoGetInfo">
      <property name="text">
-      <string>自动获取服务器简略信息</string>
+      <string>Fetch server info automatically</string>
      </property>
     </widget>
    </item>
    <item>
     <widget class="QCheckBox" name="checkBoxShort">
      <property name="text">
-      <string>简化显示扩展包</string>
+      <string>Simplify extension package display</string>
      </property>
     </widget>
    </item>
@@ -82,7 +82,7 @@
          </sizepolicy>
         </property>
         <property name="text">
-         <string>确定</string>
+         <string>OK</string>
         </property>
         <property name="default">
          <bool>true</bool>
@@ -98,7 +98,7 @@
          </sizepolicy>
         </property>
         <property name="text">
-         <string>默认</string>
+         <string>Default</string>
         </property>
        </widget>
       </item>
@@ -111,7 +111,7 @@
          </sizepolicy>
         </property>
         <property name="text">
-         <string>取消</string>
+         <string>Cancel</string>
         </property>
        </widget>
       </item>

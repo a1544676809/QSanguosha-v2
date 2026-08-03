@@ -22,11 +22,14 @@
 static QString debugRoleHtml(const QString &guess, int loyalist, int renegade)
 {
     auto col = [](int v){ return v < 0 ? QStringLiteral("#ff5555") : QStringLiteral("#66ddff"); };
-    return QString("<span style='color:#66ddff'>猜:%1 忠</span>"
-                   "<span style='color:%2'>%3</span>"
-                   "<span style='color:#66ddff'>/内</span>"
-                   "<span style='color:%4'>%5</span>")
-            .arg(guess).arg(col(loyalist)).arg(loyalist).arg(col(renegade)).arg(renegade);
+    return QString("<span style='color:#66ddff'>%1:%2 %3</span>"
+                   "<span style='color:%4'>%5</span>"
+                   "<span style='color:#66ddff'>/%6</span>"
+                   "<span style='color:%7'>%8</span>")
+            .arg(QCoreApplication::translate("Dashboard", "Guess"), guess, QCoreApplication::translate("Dashboard", "Loyal"))
+            .arg(col(loyalist)).arg(loyalist)
+            .arg(QCoreApplication::translate("Dashboard", "Rebel"))
+            .arg(col(renegade)).arg(renegade);
 }
 
 using namespace QSanProtocol;
@@ -639,15 +642,15 @@ void Dashboard::highlightEquip(QString skillName, bool highlight)
 
 void Dashboard::_createExtraButtons()
 {
-    m_btnReverseSelection = new QSanTextButton(tr("反选"), QSanTextButton::DarkPlate, this);
-    m_btnSortHandcard = new QSanTextButton(tr("整理手牌"), QSanTextButton::DarkPlate, this);
+    m_btnReverseSelection = new QSanTextButton(tr("Reverse select"), QSanTextButton::DarkPlate, this);
+    m_btnSortHandcard = new QSanTextButton(tr("Sort handcards"), QSanTextButton::DarkPlate, this);
     // 局部用 QSanTextButton* 持有以调用子类方法;成员仍是基类指针。
-    QSanTextButton *btnNoNulli = new QSanTextButton(tr("询问无懈可击"), QSanTextButton::DarkPlateRed, this);
+    QSanTextButton *btnNoNulli = new QSanTextButton(tr("Ask for Nullification"), QSanTextButton::DarkPlateRed, this);
     btnNoNulli->setStyle(QSanButton::S_STYLE_TOGGLE);
-    btnNoNulli->setToggledLabel(tr("不询问无懈可击"));
+    btnNoNulli->setToggledLabel(tr("Don't ask for Nullification"));
     m_btnNoNullification = btnNoNulli;
-    m_btnShefu = new QSanTextButton(tr("设伏"), QSanTextButton::DarkPlate, this);
-    m_btnRenPile = new QSanTextButton(tr("忍堆"), QSanTextButton::DarkPlate, this);
+    m_btnShefu = new QSanTextButton(tr("Shefu"), QSanTextButton::DarkPlate, this);
+    m_btnRenPile = new QSanTextButton(tr("Renpile"), QSanTextButton::DarkPlate, this);
     // @todo: auto hide.
     qreal pos = G_DASHBOARD_LAYOUT.m_leftWidth, height=-m_btnReverseSelection->boundingRect().height();
     m_btnReverseSelection->setPos(pos, height);

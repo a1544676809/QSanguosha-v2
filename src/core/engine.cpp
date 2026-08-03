@@ -310,8 +310,8 @@ Engine::Engine(bool isManualMode)
     modes["04_boss"] = tr("4 players(Boss)");
     modes["04_2v2"] = tr("4 players (Happy)");
     modes["05p"] = tr("5 players");
-	modes["05_ol"] = "5 人局 [诸侯伐董]";
-	modes["06_ol"] = "6 人局 [神武在世]";
+	modes["05_ol"] = tr("5 players (ZhuHou FaDong)");
+	modes["06_ol"] = tr("6 players (ShenWu ZaiShi)");
     modes["06p"] = tr("6 players");
     modes["06pd"] = tr("6 players (2 renegades)");
     modes["06_3v3"] = tr("6 players (3v3)");

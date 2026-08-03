@@ -357,7 +357,7 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	addItem(prompt_box_widget);
 	prompt_box_widget->setDocument(ClientInstance->getPromptDoc());*/
 
-	prompt_box = new Window("提示",QSize(520,100));
+	prompt_box = new Window(tr("Prompt"),QSize(520,100));
 	prompt_box->setFlag(QGraphicsItem::ItemIsMovable);
 	prompt_box->setOpacity(0);
 	prompt_box->shift();
@@ -915,10 +915,10 @@ QGraphicsPixmapItem*RoomScene::createDashboardButtons()
 	connect(cancel_button,SIGNAL(clicked()),this,SLOT(doCancelButton()));
 	connect(discard_button,SIGNAL(clicked()),this,SLOT(doDiscardButton()));
 
-	QSanTextButton *trust_text_button = new QSanTextButton(tr("托管"), QSanTextButton::RoundOrange, widget);
+	QSanTextButton *trust_text_button = new QSanTextButton(tr("Trust"), QSanTextButton::RoundOrange, widget);
 	trust_text_button->setStyle(QSanButton::S_STYLE_TOGGLE);
 	// 托管激活后橙球转为按下态,文字换成「取消托管」(2×2 排布的四个小字)。
-	trust_text_button->setToggledLabel(QStringLiteral("取消\n托管"));
+	trust_text_button->setToggledLabel(tr("Cancel\nTrust"));
 	trust_button = trust_text_button;
 	trust_button->setRect(G_DASHBOARD_LAYOUT.m_trustButtonArea.translated(1, 1));
 	connect(trust_button,SIGNAL(clicked()),this,SLOT(trust()));
@@ -2411,7 +2411,7 @@ bool RoomScene::_processCardsMove(CardsMoveStruct&move,bool isLost)
 				}
 				ren_widget->setVisible(Rens.length()>0);
 				QPushButton*button = (QPushButton*)ren_widget->widget();
-				button->setText(QString("仁（%1）").arg(Rens.length()));
+				button->setText(tr("Ren (%1)").arg(Rens.length()));
 				button->setToolTip(Rens.join("<br/>"));
 				log_box->appendLog("$removeRenPile","",QStringList(),ListI2S(ids).join("+"),QString::number(ids.length()),"ren_pile");
 			}
@@ -2438,7 +2438,7 @@ bool RoomScene::_processCardsMove(CardsMoveStruct&move,bool isLost)
 			}
 			ren_widget->setVisible(true);
 			QPushButton*button = (QPushButton*)ren_widget->widget();
-			button->setText(QString("仁（%1）").arg(Rens.length()));
+			button->setText(tr("Ren (%1)").arg(Rens.length()));
 			button->setToolTip(Rens.join("<br/>"));
 			log_box->appendLog("$addRenPile",move.reason.m_playerId,QStringList(),ListI2S(move.card_ids).join("+"),QString::number(move.card_ids.length()),"ren_pile");
 		}
@@ -4162,7 +4162,7 @@ QString RoomScene::debugFriendlyName(const QString &objectName) const
 	bool hidden = g.isEmpty() || g == "anjiang";   // 暗将/未亮将
 	if (hidden) {                                   // 武将名不可见,用 screenName + 座号 区分
 		QString s = p->screenName();
-		if (s.isEmpty()) s = tr("暗将");
+		if (s.isEmpty()) s = tr("Hidden general");
 		return QString("%1#%2").arg(s).arg(p->getSeat());
 	}
 	QString name = Sanguosha->translate(g);         // 明置武将:只显示武将名,不带座号

@@ -27,7 +27,7 @@ MainWindowServerList::MainWindowServerList(QWidget *parent) :
 
     ui->tableWidgetServerList->setSelectionBehavior(QAbstractItemView::SelectRows);
     QStringList sl;
-    sl << tr("地址") << tr("延时") << tr("版本") << tr("模式") << tr("服务器名") << tr("特殊") << tr("当前人数") << tr("扩展包");
+    sl << tr("Address") << tr("Delay") << tr("Version") << tr("Mode") << tr("Server name") << tr("Special") << tr("Players") << tr("Extensions");
     ui->tableWidgetServerList->setHorizontalHeaderLabels(sl);
 
     serverList=new CServerList(this);
@@ -35,8 +35,8 @@ MainWindowServerList::MainWindowServerList(QWidget *parent) :
     QAction *actionChoose,*actionGetInfo;
     actionChoose=new QAction(&rcMenu);
     actionGetInfo=new QAction(&rcMenu);
-	actionGetInfo->setText(tr("获取简略信息"));
-	actionChoose->setText(tr("选定"));
+	actionGetInfo->setText(tr("Get brief info"));
+	actionChoose->setText(tr("Select"));
     rcMenu.addAction(actionGetInfo);
     rcMenu.addAction(actionChoose);
     connect(ui->tableWidgetServerList,SIGNAL(customContextMenuRequested(QPoint)),this,SLOT(handleCustomMenu(QPoint)));
@@ -247,12 +247,12 @@ aa:
             sendRequest();
             return;
         }
-        msl->showMessage(tr("列表服务器返回的数据与本程序不兼容，如果您使用的是最新的版本，那么可能是服务器出现了故障。"));
+        msl->showMessage(tr("The data returned by the list server is incompatible with this program. If you are using the latest version, the server may be malfunctioning."));
         stop=true;
     }
     else
     {
-        msl->showMessage(tr("服务器列表载入成功"));
+        msl->showMessage(tr("Server list loaded successfully"));
         i=ba.size()-2;
         j=msl->ui->tableWidgetServerList->rowCount();
         if(i>=200)
@@ -325,10 +325,10 @@ void CServerList::requestList()
     }
     if(stop)
     {
-		msl->showMessage(tr("无法获得更多服务器。"));
+		msl->showMessage(tr("Cannot fetch more servers."));
         return;
     }
-    msl->showMessage(tr("正在加载中……"));
+    msl->showMessage(tr("Loading..."));
     if(firstload)
     {
         tryTimes=3;
@@ -380,7 +380,7 @@ void CServerList::refresh()
 {
     if(lastTime.secsTo(QDateTime::currentDateTime())<5)
     {
-		msl->showMessage(tr("离上次获取列表的时间不足5秒钟，请稍后再刷新。"));
+		msl->showMessage(tr("Less than 5 seconds since the last fetch; please refresh later."));
     }
     else
     {
@@ -415,7 +415,7 @@ CSLSocketHandle::~CSLSocketHandle()
         ti=msl->ui->tableWidgetServerList->item(i,1);
         if(ti->text()!="")
         {
-			ti->setText(tr("无法连接"));
+			ti->setText(tr("Cannot connect"));
             ti->setForeground(QColor(255,0,0));
         }
     }
@@ -434,7 +434,7 @@ void CSLSocketHandle::getInfo()
     int i=item->row();
     QTableWidgetItem *ti;
     ti=msl->ui->tableWidgetServerList->item(i,1);
-	ti->setText(tr("连接中"));
+	ti->setText(tr("Connecting"));
     ti->setForeground(QColor(0,0,0));
     socket->connectToHost(hostaddress,port);
     timer.start(10000);
@@ -526,7 +526,7 @@ aa:
         ti=tw->item(i,4);
         if(isOfficial) {
             ti->setForeground(QColor(255,153,0));
-            s.prepend("【官方服务器】 ");
+            s.prepend(tr("[Official Server] "));
         }
         else
             ti->setForeground(QColor(0,0,0));
@@ -536,17 +536,17 @@ aa:
         ti->setText(s);
         s.clear();
         if(bal[5].contains('C'))
-			s.append(tr("作弊 "));
+			s.append(tr("Cheat "));
         if(bal[5].contains('S'))
-			s.append(tr("双将 "));
+			s.append(tr("Double general "));
         if(bal[5].contains('T'))
-			s.append(tr("同将 "));
+			s.append(tr("Same general "));
         if(bal[5].contains('B'))
-			s.append(tr("暗将 "));
+			s.append(tr("Hidden general "));
         if(bal[5].contains('H'))
-			s.append(tr("国战 "));
+			s.append(tr("Hegemony "));
         if(bal[5].contains('M'))
-			s.append(tr("禁聊 "));
+			s.append(tr("No chat "));
         if(bal[5].contains('A'))
             s.append(tr("AI "));
         ti=tw->item(i,5);
@@ -656,7 +656,7 @@ void CSLSocketHandle::infoError()
     QTableWidgetItem *ti;
     QTableWidget* tw=msl->ui->tableWidgetServerList;
     ti=tw->item(i,2);
-	ti->setText(tr("未知版本"));
+	ti->setText(tr("Unknown version"));
     ti->setForeground(QColor(255,0,0));
     socket->deleteLater();
     socket=nullptr;

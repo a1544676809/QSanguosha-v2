@@ -399,10 +399,10 @@
   </action>
   <action name="actionReport_Hang">
    <property name="text">
-    <string>上报卡死/无响应</string>
+    <string>Report Hang/No Response</string>
    </property>
    <property name="toolTip">
-    <string>游戏卡住、界面还能点时,点这里生成诊断包发给开发者</string>
+    <string>If the game freezes while the UI still responds, click here to generate a diagnostic package to send to the developer</string>
    </property>
   </action>
   <action name="actionNever_nullify_my_trick">
@@ -418,7 +418,7 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>调试 LuaAI(透视+数值)</string>
+    <string>Debug LuaAI (Reveal + Values)</string>
    </property>
   </action>
   <action name="actionAI_Breakpoint">
@@ -495,7 +495,7 @@
   </action>
   <action name="action1">
    <property name="text">
-    <string>选择技能发动</string>
+    <string>Choose skill</string>
    </property>
    <property name="shortcut">
     <string>F2</string>
@@ -503,7 +503,7 @@
   </action>
   <action name="action2">
    <property name="text">
-    <string>手牌默认排序</string>
+    <string>Sort handcards</string>
    </property>
    <property name="shortcut">
     <string>F3</string>
@@ -511,7 +511,7 @@
   </action>
   <action name="action3">
    <property name="text">
-    <string>反选手牌</string>
+    <string>Reverse handcards</string>
    </property>
    <property name="shortcut">
     <string>F4</string>
@@ -519,7 +519,7 @@
   </action>
   <action name="action4">
    <property name="text">
-    <string>刷新场景</string>
+    <string>Refresh scene</string>
    </property>
    <property name="shortcut">
     <string>F5</string>
@@ -527,7 +527,7 @@
   </action>
   <action name="action5">
    <property name="text">
-    <string>添加电脑</string>
+    <string>Add computer</string>
    </property>
    <property name="shortcut">
     <string>F7</string>
@@ -535,7 +535,7 @@
   </action>
   <action name="action6">
    <property name="text">
-    <string>查看化身</string>
+    <string>View avatars</string>
    </property>
    <property name="shortcut">
     <string>F12</string>
@@ -543,10 +543,10 @@
   </action>
   <action name="action7">
    <property name="text">
-    <string>牌名首字母选择</string>
+    <string>Select by pinyin</string>
    </property>
    <property name="toolTip">
-    <string notr="true">在牌局中可以通过字母键按牌名首字母选择可用牌</string>
+    <string notr="true">在牌局中可以通过字母键按Select by pinyin可用牌</string>
    </property>
   </action>
   <action name="action8">
@@ -631,7 +631,7 @@
   </action>
   <action name="actionKey_Left">
    <property name="text">
-    <string>往左选牌</string>
+    <string>Select left</string>
    </property>
    <property name="shortcut">
     <string>Left</string>
@@ -639,7 +639,7 @@
   </action>
   <action name="actionKey_Right">
    <property name="text">
-    <string>往右选牌</string>
+    <string>Select right</string>
    </property>
    <property name="shortcut">
     <string>Right</string>
@@ -647,7 +647,7 @@
   </action>
   <action name="actionKey_Return">
    <property name="text">
-    <string>确定操作</string>
+    <string>Confirm</string>
    </property>
    <property name="shortcut">
     <string>Return</string>
@@ -655,7 +655,7 @@
   </action>
   <action name="actionKey_Escape">
    <property name="text">
-    <string>取消操作</string>
+    <string>Cancel</string>
    </property>
    <property name="shortcut">
     <string>Esc</string>
@@ -663,7 +663,7 @@
   </action>
   <action name="actionKey_Space">
    <property name="text">
-    <string>结束操作</string>
+    <string>End operation</string>
    </property>
    <property name="shortcut">
     <string>Space</string>
@@ -681,7 +681,7 @@
   </action>
   <action name="actionKey_D">
    <property name="text">
-    <string>显示距离</string>
+    <string>Show distance</string>
    </property>
    <property name="shortcut">
     <string>F9</string>
@@ -689,7 +689,7 @@
   </action>
   <action name="actionKey_Z">
    <property name="text">
-    <string>折叠技能按钮</string>
+    <string>Collapse skill buttons</string>
    </property>
    <property name="shortcut">
     <string>F10</string>
@@ -697,7 +697,7 @@
   </action>
   <action name="actionTrust">
    <property name="text">
-    <string>托管</string>
+    <string>Trust</string>
    </property>
    <property name="shortcut">
     <string>F1</string>

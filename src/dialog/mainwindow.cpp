@@ -404,7 +404,7 @@ void MainWindow::checkVersion(const QString &server_version, const QString &serv
 	}
 
 	if (Sanguosha->getCardCount() != card_num) {
-		QMessageBox::warning(this, tr("Warning"), "你与服务器的卡牌数或将包数不同，无法加入游戏！");
+		QMessageBox::warning(this, tr("Warning"), tr("Your card count or enabled package count differs from the server's; cannot join the game!"));
 		return;
 	}
 
