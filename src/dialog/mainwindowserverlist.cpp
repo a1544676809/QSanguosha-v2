@@ -594,57 +594,55 @@ QString CSLSocketHandle::shortPackageName(const QString &n)
 {
     QString s;
     if(n=="标准版")
-        s="标";
+        s=tr("Std");
     else if(n=="风包")
-        s="风";
+        s=tr("Wind");
     else if(n=="火包")
-        s="火";
+        s=tr("Fire");
     else if(n=="林包")
-        s="林";
+        s=tr("Forest");
     else if(n=="山包")
-        s="山";
+        s=tr("Mountain");
     else if(n=="一将成名")
-        s="将1";
+        s=tr("YJC1");
     else if(n=="一将成名2012")
-        s="将2";
+        s=tr("YJC2");
     else if(n=="一将成名2013")
-        s="将3";
+        s=tr("YJC3");
     else if(n=="一将成名2014")
-        s="将4";
+        s=tr("YJC4");
     else if(n=="铜雀台")
-        s="铜";
+        s=tr("TQT");
     else if(n=="OL专属")
         s="OL";
     else if(n=="台湾一将成名")
-        s="台";
+        s=tr("TWYJC");
     else if(n=="桌游志贴纸")
-        s="桌";
+        s=tr("ZYZ");
     else if(n=="国战身份局")
-        s="国";
+        s=tr("Hegemony");
     else if(n=="国战-阵包")
-        s="阵";
-    else if(n=="一将成名")
-        s="将1";
+        s=tr("Zhen");
     else if(n=="台版SP")
-        s="台SP";
+        s=tr("TWSP");
     else if(n=="翼包")
-        s="翼";
+        s=tr("Wing");
     else if(n=="国战-势包")
-        s="势";
+        s=tr("Shi");
     else if(n=="国战SP")
-        s="国SP";
+        s=tr("HGSP");
     else if(n=="界限突破-SP")
-        s="界";
+        s=tr("JX");
     else if(n=="怀旧-标准")
-        s="旧标";
+        s=tr("Old Std");
     else if(n=="怀旧-风")
-        s="旧风";
+        s=tr("Old Wind");
     else if(n=="怀旧-一将")
-        s="旧将";
+        s=tr("Old YJC");
     else if(n=="怀旧-一将2")
-        s="旧将2";
+        s=tr("Old YJC2");
     else if(n=="怀旧-一将3")
-        s="旧将3";
+        s=tr("Old YJC3");
     else
         s=n;
     return s;
