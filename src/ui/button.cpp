@@ -39,7 +39,17 @@ void Button::init()
 
     title.fill(QColor(0, 0, 0, 0));
     QPainter pt(&title);
-    pt.setFont(font);
+    // 文字宽度自适应:英文标签(词组)比中文长,超宽时把字号缩到能放进按钮。
+    QFont f = font;
+    QFontMetricsF fm(f);
+    const qreal availW = qMax<qreal>(1.0, boundingRect().width() - 10.0);
+    const qreal textW = fm.horizontalAdvance(label);
+    if (textW > availW) {
+        const qreal h = f.pixelSize() > 0 ? f.pixelSize() : f.pointSizeF();
+        f.setPixelSize(qMax(1, qRound(h * availW / textW)));
+        fm = QFontMetricsF(f);
+    }
+    pt.setFont(f);
     pt.setPen(Config.TextEditColor);
     pt.setRenderHint(QPainter::TextAntialiasing);
     pt.drawText(boundingRect(), Qt::AlignCenter, label);
@@ -116,7 +126,17 @@ void Button::setFont(const QFont &font)
     this->font = font;
     title.fill(QColor(0, 0, 0, 0));
     QPainter pt(&title);
-    pt.setFont(font);
+    // 文字宽度自适应:英文标签(词组)比中文长,超宽时把字号缩到能放进按钮。
+    QFont f = font;
+    QFontMetricsF fm(f);
+    const qreal availW = qMax<qreal>(1.0, boundingRect().width() - 10.0);
+    const qreal textW = fm.horizontalAdvance(label);
+    if (textW > availW) {
+        const qreal h = f.pixelSize() > 0 ? f.pixelSize() : f.pointSizeF();
+        f.setPixelSize(qMax(1, qRound(h * availW / textW)));
+        fm = QFontMetricsF(f);
+    }
+    pt.setFont(f);
     pt.setPen(Config.TextEditColor);
     pt.setRenderHint(QPainter::TextAntialiasing);
     pt.drawText(boundingRect(), Qt::AlignCenter, label);
