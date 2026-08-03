@@ -253,17 +253,17 @@
 <context>
     <name>BroadcastBox</name>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="881"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="886"/>
         <source>Broadcast</source>
         <translation>广播</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="884"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="889"/>
         <source>Please input the message to broadcast</source>
         <translation>请输入要广播的信息</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="891"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="896"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
@@ -504,17 +504,17 @@
 <context>
     <name>CardAssignDialog</name>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1673"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1684"/>
         <source>Custom Card Chosen</source>
         <translation>自定义卡牌</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1679"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1690"/>
         <source>Get card</source>
         <translation>获取卡牌</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1680"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1691"/>
         <source>Back</source>
         <translation>返回</translation>
     </message>
@@ -826,37 +826,37 @@
 <context>
     <name>ChooseGeneralDialog</name>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="46"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="47"/>
         <source>Choose general</source>
         <translation>选择武将</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="174"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="175"/>
         <source>Your role is %1</source>
         <translation>你的身份是 %1</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="176"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="177"/>
         <source>The lord has chosen %1. Your seat is %2. %3</source>
         <translation>主公选择了 %1，你处于 %2号位，%3</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="181"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="182"/>
         <source>Your seat is %1. %2</source>
         <translation>你处于 %1号位，%2</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="205"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="206"/>
         <source>Free choose ...</source>
         <translation>自由选将 ...</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="254"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="255"/>
         <source>Warning</source>
         <translation type="unfinished">警告</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="254"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="255"/>
         <source>No generals are found</source>
         <translation type="unfinished">未找到符合要求的武将</translation>
     </message>
@@ -1202,45 +1202,50 @@
         <translation type="vanished">环境</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="195"/>
+        <location filename="../src/dialog/configdialog.ui" line="235"/>
         <source>Setup background</source>
         <translation>设置背景图片</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="227"/>
-        <location filename="../src/dialog/configdialog.ui" line="375"/>
+        <location filename="../src/dialog/configdialog.ui" line="267"/>
+        <location filename="../src/dialog/configdialog.ui" line="415"/>
         <source>Browse ...</source>
         <translation>浏览 ...</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="234"/>
-        <location filename="../src/dialog/configdialog.ui" line="382"/>
+        <location filename="../src/dialog/configdialog.ui" line="274"/>
+        <location filename="../src/dialog/configdialog.ui" line="422"/>
         <source>Reset</source>
         <translation>重置</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="343"/>
+        <location filename="../src/dialog/configdialog.ui" line="383"/>
         <source>Setup background music</source>
         <translation>设置游戏背景音乐</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="427"/>
+        <location filename="../src/dialog/configdialog.ui" line="467"/>
         <source>BGM    Volume</source>
         <translation>游戏背景音乐</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="393"/>
+        <location filename="../src/dialog/configdialog.ui" line="433"/>
         <source>Enable effects</source>
         <translation>武将技能及卡牌音效</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="331"/>
-        <location filename="../src/dialog/configdialog.ui" line="337"/>
+        <location filename="../src/dialog/configdialog.ui" line="82"/>
+        <source>Long-press delay for details (ms)</source>
+        <translation>长按查看详情(毫秒)</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/configdialog.ui" line="371"/>
+        <location filename="../src/dialog/configdialog.ui" line="377"/>
         <source>Audio</source>
         <translation>音频</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="403"/>
+        <location filename="../src/dialog/configdialog.ui" line="443"/>
         <source>Enable last word</source>
         <translation>阵亡音效</translation>
     </message>
@@ -1249,57 +1254,57 @@
         <translation type="vanished">启用背景音乐</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="450"/>
+        <location filename="../src/dialog/configdialog.ui" line="490"/>
         <source>Effect Volume</source>
         <translation>游戏音效音量</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="189"/>
+        <location filename="../src/dialog/configdialog.ui" line="229"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="473"/>
+        <location filename="../src/dialog/configdialog.ui" line="513"/>
         <source>Front  Volume</source>
         <translation>主页背景音乐</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="157"/>
+        <location filename="../src/dialog/configdialog.ui" line="197"/>
         <source>No indicator</source>
         <translation>不显示指示线</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="164"/>
+        <location filename="../src/dialog/configdialog.ui" line="204"/>
         <source>No equip anim</source>
         <translation>不显示装备动画</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="150"/>
+        <location filename="../src/dialog/configdialog.ui" line="190"/>
         <source>Use full skin</source>
         <translation>武将全幅界面</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="253"/>
+        <location filename="../src/dialog/configdialog.ui" line="293"/>
         <source>Font setup</source>
         <translation>字体设置</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="276"/>
+        <location filename="../src/dialog/configdialog.ui" line="316"/>
         <source>Set application font</source>
         <translation>设置应用程序字体</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="259"/>
+        <location filename="../src/dialog/configdialog.ui" line="299"/>
         <source>Application font</source>
         <translation>应用程序字体</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="300"/>
+        <location filename="../src/dialog/configdialog.ui" line="340"/>
         <source>Font ...</source>
         <translation>字体 ...</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="283"/>
+        <location filename="../src/dialog/configdialog.ui" line="323"/>
         <source>Text edit font</source>
         <translation>文本框字体</translation>
     </message>
@@ -1315,7 +1320,7 @@
     </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="44"/>
-        <location filename="../src/dialog/configdialog.cpp" line="411"/>
+        <location filename="../src/dialog/configdialog.cpp" line="416"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
@@ -1330,198 +1335,198 @@
         <translation>English</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="82"/>
+        <location filename="../src/dialog/configdialog.ui" line="122"/>
         <source>Interface缩放</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="126"/>
+        <location filename="../src/dialog/configdialog.ui" line="166"/>
         <source>1.50x</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="307"/>
+        <location filename="../src/dialog/configdialog.ui" line="347"/>
         <source>Color ...</source>
         <translation>颜色 ...</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="515"/>
+        <location filename="../src/dialog/configdialog.ui" line="555"/>
         <source>Game</source>
         <translation>游戏</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="521"/>
+        <location filename="../src/dialog/configdialog.ui" line="561"/>
         <source>Never nullify my single target trick</source>
         <translation>自己使用单目标锦囊时不请求自己用【无懈可击】</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="528"/>
+        <location filename="../src/dialog/configdialog.ui" line="568"/>
         <source>Enable auto target</source>
         <translation>自动选择唯一目标</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="535"/>
+        <location filename="../src/dialog/configdialog.ui" line="575"/>
         <source>Enable intellectual selection</source>
         <translation>智能选牌</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="542"/>
+        <location filename="../src/dialog/configdialog.ui" line="582"/>
         <source>Enable double-click</source>
         <translation>双击牌或头像使用牌</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="563"/>
+        <location filename="../src/dialog/configdialog.ui" line="603"/>
         <source>Show FPS in top-right: real-time (0.5s) / 5s average / historical average</source>
         <translation>右上角显示 FPS:实时(0.5s) / 5s 平均 / 历史平均</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="566"/>
+        <location filename="../src/dialog/configdialog.ui" line="606"/>
         <source>Display FPS 浮窗(右上角)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="607"/>
+        <location filename="../src/dialog/configdialog.ui" line="647"/>
         <source>Replay</source>
         <translation type="unfinished">战局录像</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="613"/>
+        <location filename="../src/dialog/configdialog.ui" line="653"/>
         <source>Replay将会Auto save到recorder目录下</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="616"/>
+        <location filename="../src/dialog/configdialog.ui" line="656"/>
         <source>Auto save</source>
         <translation>自动保存</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="623"/>
+        <location filename="../src/dialog/configdialog.ui" line="663"/>
         <source>Save online replays only</source>
         <translation>仅保存联机录像</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="647"/>
-        <location filename="../src/dialog/configdialog.ui" line="704"/>
+        <location filename="../src/dialog/configdialog.ui" line="687"/>
+        <location filename="../src/dialog/configdialog.ui" line="744"/>
         <source>Theme</source>
         <translation>主题</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="653"/>
+        <location filename="../src/dialog/configdialog.ui" line="693"/>
         <source>Color scheme</source>
         <translation>颜色模式</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="659"/>
+        <location filename="../src/dialog/configdialog.ui" line="699"/>
         <source>Follow system</source>
         <translation>跟随系统</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="666"/>
+        <location filename="../src/dialog/configdialog.ui" line="706"/>
         <source>Light</source>
         <translation>亮色</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="673"/>
+        <location filename="../src/dialog/configdialog.ui" line="713"/>
         <source>Dark</source>
         <translation>暗色</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="696"/>
+        <location filename="../src/dialog/configdialog.ui" line="736"/>
         <source>Theme选择</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="736"/>
+        <location filename="../src/dialog/configdialog.ui" line="776"/>
         <source>Choose a theme and preview below. Follow system is always available; unsupported color schemes are auto-disabled and restored after switching.</source>
         <translation>选择主题后可在下方预览外观。「跟随系统」始终可用;不支持的颜色模式会自动禁用,切换主题后恢复。</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="749"/>
+        <location filename="../src/dialog/configdialog.ui" line="789"/>
         <source>Preview</source>
         <translation>预览</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="760"/>
+        <location filename="../src/dialog/configdialog.ui" line="800"/>
         <source>Button</source>
         <translation>按钮</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="767"/>
+        <location filename="../src/dialog/configdialog.ui" line="807"/>
         <source>Text box</source>
         <translation>文本框</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="782"/>
+        <location filename="../src/dialog/configdialog.ui" line="822"/>
         <source>Check box</source>
         <translation>复选框</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="789"/>
+        <location filename="../src/dialog/configdialog.ui" line="829"/>
         <source>Radio button</source>
         <translation>单选钮</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="808"/>
+        <location filename="../src/dialog/configdialog.ui" line="848"/>
         <source>Multi-line text preview</source>
         <translation>多行文本预览</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="243"/>
+        <location filename="../src/dialog/configdialog.ui" line="283"/>
         <source>Enable auto background change according to Lord</source>
         <translation>自动切换主公“疆土”背景</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="556"/>
+        <location filename="../src/dialog/configdialog.ui" line="596"/>
         <source>The card description shows the English name</source>
         <translation>卡牌描述显示英文名</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="575"/>
+        <location filename="../src/dialog/configdialog.ui" line="615"/>
         <source>Bubble Chat Box Keep Time</source>
         <translation>泡泡聊天框闪现时间</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.ui" line="549"/>
+        <location filename="../src/dialog/configdialog.ui" line="589"/>
         <source>Enable super-drag</source>
         <translation>拖拽使用牌</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.cpp" line="48"/>
+        <location filename="../src/dialog/configdialog.cpp" line="51"/>
         <source>Dropdown</source>
         <translation>下拉框</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.cpp" line="89"/>
+        <location filename="../src/dialog/configdialog.cpp" line="92"/>
         <source>Audio file path: audio/system/BGM/front-bgm.ogg can be replaced with your favorite audio</source>
         <translation>音频文件地址：audio/system/BGM/front-bgm.ogg 可替换为自己喜欢的音频</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.cpp" line="97"/>
+        <location filename="../src/dialog/configdialog.cpp" line="100"/>
         <source> millisecond</source>
         <translation> 毫秒</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.cpp" line="137"/>
+        <location filename="../src/dialog/configdialog.cpp" line="140"/>
         <source>Select a background image</source>
         <translation>请选择一张背景图片</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.cpp" line="139"/>
+        <location filename="../src/dialog/configdialog.cpp" line="142"/>
         <source>Images (*.png *.bmp *.jpg)</source>
         <translation>图片 (*.png *.bmp *.jpg)</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.cpp" line="279"/>
+        <location filename="../src/dialog/configdialog.cpp" line="284"/>
         <source>Select a background music</source>
         <translation>请选择背景音乐文件</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.cpp" line="281"/>
+        <location filename="../src/dialog/configdialog.cpp" line="286"/>
         <source>Audio files (*.wav *.mp3 *.ogg)</source>
         <translation>音频 (*.wav *.mp3 *.ogg)</translation>
     </message>
     <message>
-        <location filename="../src/dialog/configdialog.cpp" line="411"/>
+        <location filename="../src/dialog/configdialog.cpp" line="416"/>
         <source>Language change will take effect after restart.</source>
         <translation>语言更改将在重启后生效。</translation>
     </message>
@@ -1598,342 +1603,342 @@
 <context>
     <name>CustomAssignDialog</name>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="30"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="33"/>
         <source>Custom mini scene</source>
         <translation>自定义小型场景</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="42"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="45"/>
         <source>%1 persons</source>
         <translation>%1 人</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="45"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="49"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="62"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="48"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="52"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="65"/>
         <source>Unknown</source>
         <oldsource>unknown</oldsource>
         <translation>未分配</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="63"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="186"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="194"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="202"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="66"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="189"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="197"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="205"/>
         <source>Lord</source>
         <translation>主公</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="64"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="67"/>
         <source>Loyalist</source>
         <translation>忠臣</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="65"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="187"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="195"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="203"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="68"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="190"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="198"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="206"/>
         <source>Renegade</source>
         <translation>内奸</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="66"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="188"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="196"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="204"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="69"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="191"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="199"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="207"/>
         <source>Rebel</source>
         <translation>反贼</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="77"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="80"/>
         <source>Start Info</source>
         <translation>开局信息</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="79"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="82"/>
         <source>Start Draw</source>
         <translation>开局摸牌数</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="80"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="83"/>
         <source>marks</source>
         <translation>标记</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="81"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="84"/>
         <source>pieces</source>
         <translation>个</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="84"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="87"/>
         <source>None</source>
         <translation>无</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="98"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="101"/>
         <source>%1 mark</source>
         <translation>%1标记</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="126"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="129"/>
         <source>General</source>
         <translation>主将</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="135"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="138"/>
         <source>General2</source>
         <translation>副将</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="141"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="144"/>
         <source>EquipAssign</source>
         <translation>分配装备</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="142"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="145"/>
         <source>HandcardAssign</source>
         <translation>分配手牌</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="143"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="146"/>
         <source>JudgeAssign</source>
         <translation>分配判定牌</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="144"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="147"/>
         <source>PileCardAssign</source>
         <translation>分配摸牌堆</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="146"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="149"/>
         <source>RandomRoles</source>
         <translation>所有角色随机位置</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="147"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="150"/>
         <source>RestInDiscardPile</source>
         <translation>非预设摸牌均置于弃牌堆</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="149"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="152"/>
         <source>Max Hp</source>
         <translation>体力上限</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="156"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="159"/>
         <source>Hp</source>
         <translation>体力值</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="163"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="166"/>
         <source>General Self Select</source>
         <translation>主将自选</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="164"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="167"/>
         <source>General2 Self Select</source>
         <translation>副将自选</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="166"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="169"/>
         <source>Player Turned</source>
         <translation>武将翻面</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="167"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="170"/>
         <source>Player Chained</source>
         <translation>武将横置</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="169"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="172"/>
         <source>Customize Nationality</source>
         <translation>自定义国籍</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="179"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="182"/>
         <source>Set Extra Skills</source>
         <translation>设置额外技能</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="190"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="193"/>
         <source>After this turn </source>
         <translation>此回合结束后</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="182"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="191"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="199"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="185"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="194"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="202"/>
         <source>win</source>
         <translation>赢</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="181"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="184"/>
         <source>When pile ends</source>
         <translation>牌堆用完后</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="184"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="187"/>
         <source>Ended by pile ends</source>
         <translation>自定义摸牌堆用完失败</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="193"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="196"/>
         <source>After this turn you lose</source>
         <translation>此回合结束后失败</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="198"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="201"/>
         <source>Before next turn </source>
         <translation>下回合开始前</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="201"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="204"/>
         <source>Before next turn begin player lose</source>
         <translation>下回合开始前失败</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="206"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="209"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="207"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="210"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="208"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="211"/>
         <source>load</source>
         <translation>装载</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="209"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="212"/>
         <source>save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="210"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="213"/>
         <source>Default load</source>
         <translation>载入最近一次的自定义信息</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="257"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="260"/>
         <source>Move Up</source>
         <translation>上移</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="258"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="261"/>
         <source>Move Down</source>
         <translation>下移</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="259"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="262"/>
         <source>Move Player List</source>
         <translation>移动角色列表</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="260"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="263"/>
         <source>Move Pile List</source>
         <translation>移动摸牌堆列表</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="278"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="281"/>
         <source>Equips</source>
         <translation>装备区</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="279"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="282"/>
         <source>Handcards</source>
         <translation>手牌区</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="280"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="283"/>
         <source>Judges</source>
         <translation>判定区</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="281"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="284"/>
         <source>DrawPile</source>
         <translation>摸牌堆</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="287"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="290"/>
         <source>Remove Equip</source>
         <translation>移除此装备</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="288"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="291"/>
         <source>Remove Handcard</source>
         <translation>移除此手牌</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="289"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="292"/>
         <source>Remove Judge</source>
         <translation>移除此判定牌</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="290"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="293"/>
         <source>Remove Pilecard</source>
         <translation>移除此摸牌</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1163"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1166"/>
         <source>Open mini scenario settings</source>
         <translation>打开小型场景设置</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1382"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1385"/>
         <source>There is not a starter</source>
         <translation>没有设定开局者</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1545"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1548"/>
         <source>Save mini scenario settings</source>
         <translation>小型场景保存设置</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1165"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1547"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1168"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1550"/>
         <source>Pure text replay file (*.txt)</source>
         <translation>场景信息文档(*.txt)</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="78"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="81"/>
         <source>Set as Starter</source>
         <translation>设为开局者</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1214"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1382"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1409"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1417"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1458"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1469"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1217"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1385"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1412"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1420"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1461"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1472"/>
         <source>Warning</source>
         <translation>警告</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1214"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1217"/>
         <source>Data is unreadable</source>
         <translation>数据不可读</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1409"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1412"/>
         <source>Two many lords in the game</source>
         <translation>主公设置过多</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1417"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1420"/>
         <source>No different camps in the game</source>
         <translation>没有相对立的阵营</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1458"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1461"/>
         <source>%1&apos;s general cannot be empty</source>
         <translation>%1 的主将不能为空</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1469"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1472"/>
         <source>%1&apos;s role cannot be unknown</source>
         <translation>%1 的身份不能为未知</translation>
     </message>
@@ -2415,17 +2420,17 @@
 <context>
     <name>FreeChooseDialog</name>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="260"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="261"/>
         <source>Free choose generals</source>
         <translation>自由选择武将</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="312"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="313"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="315"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="317"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -2441,22 +2446,22 @@
 <context>
     <name>GeneralAssignDialog</name>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1565"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1568"/>
         <source>Mini choose generals</source>
         <translation>小型场景选将</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1596"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1607"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1599"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1610"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1604"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1615"/>
         <source>Clear General</source>
         <translation>清除副将</translation>
     </message>
@@ -2838,8 +2843,8 @@
     <name>MainWindow</name>
     <message>
         <location filename="../src/dialog/mainwindow.ui" line="14"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="168"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="356"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="169"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="357"/>
         <source>Sanguosha</source>
         <translation>太阳神三国杀</translation>
     </message>
@@ -3341,13 +3346,13 @@
     </message>
     <message>
         <location filename="../src/dialog/mainwindow.ui" line="377"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="1121"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1126"/>
         <source>About fmod</source>
         <translation>关于 fmod</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindow.ui" line="382"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="1143"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1148"/>
         <source>About Lua</source>
         <translation>关于 Lua</translation>
     </message>
@@ -3364,7 +3369,7 @@
     </message>
     <message>
         <location filename="../src/dialog/mainwindow.ui" line="397"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="1162"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1167"/>
         <source>About GPLv3</source>
         <translation>关于 GPLv3</translation>
     </message>
@@ -3430,7 +3435,7 @@
     </message>
     <message>
         <location filename="../src/dialog/mainwindow.ui" line="284"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="861"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="866"/>
         <source>Role assign table</source>
         <translation>身份分配表</translation>
     </message>
@@ -3440,331 +3445,331 @@
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="357"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="358"/>
         <source>Are you sure to exit?</source>
         <translation>确定要退出?</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="375"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="402"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="407"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="431"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="911"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="376"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="403"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="408"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="432"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="916"/>
         <source>Warning</source>
         <translation>警告</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="375"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="376"/>
         <source>Can not start server!</source>
         <translation>不能启动服务器!&lt;br/&gt;可能原因：有已运行的服务器，&lt;br/&gt;建议查看任务管理器结束其运行</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="402"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="403"/>
         <source>Client MOD name is not same as the server!</source>
         <translation>客户端的 MOD 名称与服务器的不同!</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="422"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="423"/>
         <source>Server version is %1, client version is %2 &lt;br/&gt;</source>
         <translation>服务器的版本是 %1，客户端的版本是 %2 &lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="424"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="425"/>
         <source>Your client version is older than the server&apos;s, please update it &lt;br/&gt;</source>
         <translation>你的客户端的版本低于服务器的版本，请更新 &lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="426"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="427"/>
         <source>The server version is older than your client version, please ask the server to update&lt;br/&gt;</source>
         <translation>服务器的版本低于你的客户端版本，请要求服务器去更新 &lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="430"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="431"/>
         <source>Download link : &lt;a href=&apos;%1&apos;&gt;%1&lt;/a&gt; &lt;br/&gt;</source>
         <translation>下载链接: &lt;a href=&apos;%1&apos;&gt;%1&lt;/a&gt; &lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="452"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="944"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="987"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="453"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="949"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="992"/>
         <source>Pure text replay file (*.txt);; Image replay file (*.png)</source>
         <translation>纯文本录像 (*.txt);;图像录像 (*.png)</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="469"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="470"/>
         <source>Network error</source>
         <translation>网络错误</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="677"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="682"/>
         <source>&quot;A Short Song&quot; by Cao Cao</source>
         <translation>曹操《短歌行》</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="697"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="702"/>
         <source>Compilation time: %1 %2 &lt;br/&gt;</source>
         <translation>编译时间: %1 %2 &lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="703"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="708"/>
         <source>About QSanguosha</source>
         <translation>关于 QSanguosha</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="708"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="865"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="924"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="1125"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="1147"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="1166"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="713"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="870"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="929"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1130"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1152"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1171"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="844"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="849"/>
         <source> (no renegade)</source>
         <translation> (无内奸)</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="848"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="853"/>
         <source> (single renegade)</source>
         <translation> (单内奸)</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="976"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="978"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="981"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="983"/>
         <source>Replay file convert</source>
         <translation>录像文件格式转换</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="978"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="983"/>
         <source>Conversion failed!</source>
         <translation>转换失败！</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="976"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="981"/>
         <source>Conversion done!</source>
         <translation>转换完成！</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="407"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="408"/>
         <source>Your card count or enabled package count differs from the server&apos;s; cannot join the game!</source>
         <translation>你与服务器的卡牌数或将包数不同，无法加入游戏！</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="985"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="990"/>
         <source>Load replay record</source>
         <translation>载入录像</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="992"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="997"/>
         <source>Record Analysis</source>
         <translation>录像数据分析</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1004"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1009"/>
         <source>ScreenName</source>
         <translation>玩家</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1004"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1009"/>
         <source>General</source>
         <translation>武将</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1004"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1009"/>
         <source>Role</source>
         <translation>身份</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1004"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1009"/>
         <source>Living</source>
         <translation>存活</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1004"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1009"/>
         <source>WinOrLose</source>
         <translation>胜负</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1004"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1009"/>
         <source>TurnCount</source>
         <translation>回合</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1005"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1010"/>
         <source>Recover</source>
         <translation>回血</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1005"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1010"/>
         <source>Damage</source>
         <translation>伤害</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1005"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1010"/>
         <source>Kill</source>
         <translation>击杀</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1005"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1010"/>
         <source>Designation</source>
         <translation>称号</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1005"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1010"/>
         <source>Damaged</source>
         <translation>受伤</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1032"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1037"/>
         <source>Alive</source>
         <translation>存活</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1032"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1037"/>
         <source>Dead</source>
         <translation>阵亡</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1038"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1043"/>
         <source>Win</source>
         <translation>胜</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1038"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1043"/>
         <source>Lose</source>
         <translation>负</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1070"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1075"/>
         <source>Packages:</source>
         <translation>武将包：</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1077"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1082"/>
         <source>GameMode:</source>
         <translation>游戏模式：</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1080"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1085"/>
         <source>ServerOptions:</source>
         <translation>服务器选项：</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1087"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1092"/>
         <source>Chat Information:</source>
         <translation>聊天信息：</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1111"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1116"/>
         <source>FMOD is a proprietary audio library made by Firelight Technologies</source>
         <translation>FMOD 是由 Firelight Technologies 出品的专有音频库。</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1115"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="1138"/>
-        <location filename="../src/dialog/mainwindow.cpp" line="1160"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1120"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1143"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1165"/>
         <source>Official site: &lt;a href=&apos;%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;</source>
         <translation>官方网站: &lt;a href=&apos;%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1134"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1139"/>
         <source>Lua is a powerful, fast, lightweight, embeddable scripting language.</source>
         <translation>Lua 是一种强大的，快速的，轻量级，可嵌入的脚本语言。</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1140"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1145"/>
         <source>Current version %1 &lt;br/&gt;</source>
         <translation>当前版本 %1&lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1156"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1161"/>
         <source>The GNU General Public License is the most widely used free software license, which guarantees end users the freedoms to use, study, share, and modify the software.</source>
         <translation>GNU 通用公共许可协议（简称GNU GPL或GPL），是一个广泛被使用的自由软件许可证条款，它确保了广大用户自由地使用、学习、共享或修改软件。</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="911"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="916"/>
         <source>Server is not started yet!</source>
         <translation>服务器尚未启动!</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="942"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="947"/>
         <source>Please select a replay file</source>
         <translation>请选择一个录像文件</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="692"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="697"/>
         <source>Current version: %1 %2 (%3)&lt;br/&gt;</source>
         <translation>当前版本: %1 %2 (%3)&lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="672"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="677"/>
         <source>Disciples dressed in blue, my heart worries for you. You are the cause, of this song without pause &lt;br/&gt;&quot;A Short Song&quot; by Cao Cao</source>
         <translation>青青子衿&#x3000;悠悠我心&#x3000;但为君故&#x3000;沉吟至今</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="680"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="685"/>
         <source>This is the open source clone of the popular &lt;b&gt;Sanguosha&lt;/b&gt; game,totally written in C++ Qt GUI framework &lt;br/&gt;My Email: &lt;a href=&apos;mailto:%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;My QQ: 365840793 &lt;br/&gt;My Weibo: http://weibo.com/moligaloo &lt;br/&gt;</source>
         <translation>这是游卡&lt;b&gt;三国杀&lt;/b&gt;的开源克隆，使用 C++ Qt GUI 框架 &lt;br/&gt;我的 Email: &lt;a href=&apos;mailto:%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;我的 QQ: 365840793 &lt;br/&gt;我的微博: http://weibo.com/moligaloo&lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="678"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="683"/>
         <source>QSanguosha to gamerule</source>
         <translation>QSanguosha遵循着免费和开源的原则，在相关的百度贴吧和QQ群均可直接下载游玩，禁止将QSanguosha用于谋利或其他商业用途。</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="699"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="704"/>
         <source>Forum: &lt;a href=&apos;%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;</source>
         <translation>论坛: &lt;a href=&apos;%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="1118"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="1123"/>
         <source>Current versionn %1 &lt;br/&gt;</source>
         <translation>当前版本 %1&lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="798"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="803"/>
         <source>Show main window</source>
         <translation>显示主窗口</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="701"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="706"/>
         <source>Source code: &lt;a href=&apos;%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;</source>
         <translation>源代码: &lt;a href=&apos;%1&apos; style = &quot;color:#0072c1; &quot;&gt;%1&lt;/a&gt; &lt;br/&gt;</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="822"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="827"/>
         <source>Count</source>
         <translation>人数</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="822"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="827"/>
         <source>Lord</source>
         <translation>主公</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="822"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="827"/>
         <source>Loyalist</source>
         <translation>忠臣</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="822"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="827"/>
         <source>Rebel</source>
         <translation>反贼</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="822"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="827"/>
         <source>Renegade</source>
         <translation>内奸</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="840"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="845"/>
         <source> (double renegade)</source>
         <translation> (双内奸)</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="811"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="816"/>
         <source>Game is minimized</source>
         <translation>游戏已经最小化到系统托盘</translation>
     </message>
@@ -3774,7 +3779,7 @@
         <translation>查看手牌上限</translation>
     </message>
     <message>
-        <location filename="../src/dialog/mainwindow.cpp" line="450"/>
+        <location filename="../src/dialog/mainwindow.cpp" line="451"/>
         <source>Select a reply file</source>
         <translation>请选择录像文件</translation>
     </message>
@@ -3896,6 +3901,44 @@
     </message>
 </context>
 <context>
+    <name>MobileUiFilter</name>
+    <message>
+        <location filename="../src/main.cpp" line="370"/>
+        <source>OK</source>
+        <translation type="unfinished">确定</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="370"/>
+        <source>Cancel</source>
+        <translation type="unfinished">取消</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="370"/>
+        <location filename="../src/main.cpp" line="381"/>
+        <source>Close</source><translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="370"/>
+        <source>Done</source>
+        <translation type="unfinished">完成</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="371"/>
+        <source>确定</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="371"/>
+        <source>取消</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="371"/>
+        <source>关闭</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>NativeClientSocket</name>
     <message>
         <location filename="../src/util/nativesocket.cpp" line="151"/>
@@ -3969,27 +4012,33 @@
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="30"/>
-        <source>Ready Phase</source><translation>准备阶段</translation>
+        <source>Ready Phase</source>
+        <translation>准备阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="31"/>
-        <source>Judgment Phase</source><translation>判定阶段</translation>
+        <source>Judgment Phase</source>
+        <translation>判定阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="31"/>
-        <source>Draw Phase</source><translation>摸牌阶段</translation>
+        <source>Draw Phase</source>
+        <translation>摸牌阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="32"/>
-        <source>Play Phase</source><translation>出牌阶段</translation>
+        <source>Play Phase</source>
+        <translation>出牌阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="32"/>
-        <source>Discard Phase</source><translation>弃牌阶段</translation>
+        <source>Discard Phase</source>
+        <translation>弃牌阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="33"/>
-        <source>Finish Phase</source><translation>结束阶段</translation>
+        <source>Finish Phase</source>
+        <translation>结束阶段</translation>
     </message>
 </context>
 <context>
@@ -5745,17 +5794,17 @@ P = 你自己, R = 你所在的房间</translation>
         <translation type="vanished">警告</translation>
     </message>
     <message>
-        <location filename="../src/core/settings.cpp" line="253"/>
+        <location filename="../src/core/settings.cpp" line="268"/>
         <source>Font file %1 could not be loaded!</source>
         <translation>不能载入字体文件 %1 !</translation>
     </message>
     <message>
-        <location filename="../src/core/settings.cpp" line="395"/>
+        <location filename="../src/core/settings.cpp" line="410"/>
         <source>Sanguosha-fans</source>
         <translation>三国杀fans</translation>
     </message>
     <message>
-        <location filename="../src/core/settings.cpp" line="396"/>
+        <location filename="../src/core/settings.cpp" line="411"/>
         <source>%1&apos;s server</source>
         <translation>%1的服务器</translation>
     </message>
@@ -5763,53 +5812,53 @@ P = 你自己, R = 你所在的房间</translation>
 <context>
     <name>SkillAssignDialog</name>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1768"/>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1845"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1779"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1856"/>
         <source>Skill Chosen</source>
         <translation>技能选择</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1773"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1784"/>
         <source>Input the Skill Name</source>
         <translation>请输入内部技能名，如rende</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1774"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1785"/>
         <source>Internal skill name is a phonetic form, the rest of the special circumstances, please see the translation of documents in the lang directory.</source>
         <translation>内部技能名一般是拼音形式，其余特殊情况请查看lang目录下的翻译文件。</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1781"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1792"/>
         <source>Add Skill</source>
         <translation>添加</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1784"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1795"/>
         <source>Select Skill from Generals</source>
         <translation>从武将中选择技能</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1785"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1796"/>
         <source>Delete Current Skill</source>
         <translation>移除此技能</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1787"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1798"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1788"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1799"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1873"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1884"/>
         <source>Warning</source>
         <translation>警告</translation>
     </message>
     <message>
-        <location filename="../src/dialog/customassigndialog.cpp" line="1873"/>
+        <location filename="../src/dialog/customassigndialog.cpp" line="1884"/>
         <source>There is no skill that internal name is %1</source>
         <translation>没有内部名为 %1 的技能</translation>
     </message>
