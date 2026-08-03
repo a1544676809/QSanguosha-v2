@@ -107,6 +107,10 @@ public:
     // 主题:0=跟随系统,1=亮色,2=暗色。值即 Qt::ColorScheme 枚举值。
     int ColorScheme;
 
+    // UI 语言:"zh_CN" 加载中文本地化;"en" 用英文源文本。
+    // 只影响走 tr() 的控件文字;技能/卡牌名等数据层不受影响。
+    QString Language;
+
     // 通用控件主题 id(见 widgetThemes()),空串 = 默认主题(不启用控件主题)。
     // 每个主题有自己的外观与支持的颜色模式;切换/预览由 applyWidgetTheme 完成。
     QString WidgetTheme;

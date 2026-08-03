@@ -427,6 +427,7 @@ void Settings::init()
     LogFilesToKeep = value("LogFilesToKeep", 10).toInt();
     EnableFPSDisplay = value("EnableFPSDisplay", false).toBool();
     ColorScheme = value("ColorScheme", 0).toInt();
+    Language = value("Language", "zh_CN").toString();
     // 旧版 WidgetTheme 曾以 0/1/2/3 整数保存,已改为主题 id 字符串;旧值查不到主题,
     // widgetThemeById 会退回默认主题,安全。
     WidgetTheme = value("WidgetTheme").toString();
