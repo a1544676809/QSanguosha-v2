@@ -441,6 +441,7 @@ void Settings::init()
 
     LogFilesToKeep = value("LogFilesToKeep", 10).toInt();
     EnableFPSDisplay = value("EnableFPSDisplay", false).toBool();
+    LongPressDelay = value("LongPressDelay", 500).toInt();
     ColorScheme = value("ColorScheme", 0).toInt();
     Language = value("Language", "zh_CN").toString();
     // 旧版 WidgetTheme 曾以 0/1/2/3 整数保存,已改为主题 id 字符串;旧值查不到主题,
