@@ -140,8 +140,11 @@ function load_translation(file)
 	sgs.LoadTranslationTable(t)
 end
 local lang = sgs.GetConfig("Language", "zh_CN")
+-- 语言数据(武将/卡牌/技能名等)始终用 zh_CN:即使 UI 切到 en(.qm 控制控件文字),
+-- 也没有 lang/en 数据目录,空表会导致武将池被过滤为空(选将崩溃)。UI 语言与
+-- 数据语言解耦:数据固定中文,界面文字由 Qt 翻译决定。
 for _, dir in ipairs({"", "Audio", "Package"}) do
-	local lang_dir = "lang/" .. lang .. "/" .. dir
+	local lang_dir = "lang/zh_CN/" .. dir
 	for _, file in ipairs(sgs.GetFileNames(lang_dir)) do
 		load_translation(("%s/%s"):format(lang_dir, file))
 	end

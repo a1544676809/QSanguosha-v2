@@ -56,8 +56,10 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
             lord_name = general_name;
             if (Sanguosha->getGeneral(lord_name)->hasHideSkill())
                 lord_name = "yinni_hide";
-        }else
-			generals << Sanguosha->getGeneral(general_name);
+        }else {
+            const General *g = Sanguosha->getGeneral(general_name);
+            if (g) generals << g;
+        }
     }
 
     QSize icon_size;
@@ -147,6 +149,11 @@ ChooseGeneralDialog::ChooseGeneralDialog(const QStringList &general_names, QWidg
     for (int i = 0; i < buttons.size(); i++) {
         if (buttons.at(i)->isEnabled())
             _generals << generals.at(i)->objectName();
+    }
+    // 武将池为空(理论不应发生,防御):直接关闭,避免 .first() 崩溃。
+    if (generals.isEmpty()) {
+        QTimer::singleShot(0, this, SLOT(reject()));
+        return;
     }
     QString default_name = generals.first()->objectName();
     if (!_generals.isEmpty())
