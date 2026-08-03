@@ -831,32 +831,32 @@
         <translation>选择武将</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="167"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="174"/>
         <source>Your role is %1</source>
         <translation>你的身份是 %1</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="169"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="176"/>
         <source>The lord has chosen %1. Your seat is %2. %3</source>
         <translation>主公选择了 %1，你处于 %2号位，%3</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="174"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="181"/>
         <source>Your seat is %1. %2</source>
         <translation>你处于 %1号位，%2</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="198"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="205"/>
         <source>Free choose ...</source>
         <translation>自由选将 ...</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="247"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="254"/>
         <source>Warning</source>
         <translation type="unfinished">警告</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="247"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="254"/>
         <source>No generals are found</source>
         <translation type="unfinished">未找到符合要求的武将</translation>
     </message>
@@ -2253,11 +2253,13 @@
     <name>EmbeddedQmlLoader</name>
     <message>
         <location filename="../src/ui/EmbeddedQmlLoader.cpp" line="41"/>
-        <source>Parent window is null</source><translation>父窗口为空</translation>
+        <source>Parent window is null</source>
+        <translation>父窗口为空</translation>
     </message>
     <message>
         <location filename="../src/ui/EmbeddedQmlLoader.cpp" line="60"/>
-        <source>QML file not found: %1</source><translation>QML文件不存在: %1</translation>
+        <source>QML file not found: %1</source>
+        <translation>QML文件不存在: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/EmbeddedQmlLoader.cpp" line="158"/>
@@ -2413,17 +2415,17 @@
 <context>
     <name>FreeChooseDialog</name>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="253"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="260"/>
         <source>Free choose generals</source>
         <translation>自由选择武将</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="305"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="312"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
     <message>
-        <location filename="../src/dialog/choosegeneraldialog.cpp" line="308"/>
+        <location filename="../src/dialog/choosegeneraldialog.cpp" line="315"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -3933,39 +3935,61 @@
 <context>
     <name>PhaseBanner</name>
     <message>
-        <location filename="../src/ui/phase-banner.cpp" line="30"/>
         <source>Turn start</source>
-        <translation>回合开始</translation>
+        <translation type="vanished">回合开始</translation>
+    </message>
+    <message>
+        <source>Prepare</source>
+        <translation type="vanished">准备阶段</translation>
+    </message>
+    <message>
+        <source>Judge</source>
+        <translation type="vanished">判定阶段</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation type="vanished">摸牌阶段</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation type="vanished">出牌阶段</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation type="vanished">弃牌阶段</translation>
+    </message>
+    <message>
+        <source>Finish</source>
+        <translation type="vanished">结束阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="30"/>
-        <source>Prepare</source>
-        <translation>准备阶段</translation>
+        <source>Round Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/phase-banner.cpp" line="30"/>
+        <source>Ready Phase</source><translation>准备阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="31"/>
-        <source>Judge</source>
-        <translation>判定阶段</translation>
+        <source>Judgment Phase</source><translation>判定阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="31"/>
-        <source>Draw</source>
-        <translation>摸牌阶段</translation>
+        <source>Draw Phase</source><translation>摸牌阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="32"/>
-        <source>Play</source>
-        <translation>出牌阶段</translation>
+        <source>Play Phase</source><translation>出牌阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="32"/>
-        <source>Discard</source>
-        <translation>弃牌阶段</translation>
+        <source>Discard Phase</source><translation>弃牌阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="33"/>
-        <source>Finish</source>
-        <translation>结束阶段</translation>
+        <source>Finish Phase</source><translation>结束阶段</translation>
     </message>
 </context>
 <context>
