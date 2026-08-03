@@ -30,6 +30,7 @@
 #include <QTimer>
 #include <QProcess>
 #include <QQuickWidget>
+#include <functional>
 
 class FitView : public QGraphicsView
 {
@@ -132,6 +133,34 @@ private:
 	QTimer m_resizeThrottle;
 };
 
+#ifdef ANDROID
+void HamburgerButton::paintEvent(QPaintEvent *)
+{
+	QPainter painter(this);
+	painter.setRenderHint(QPainter::Antialiasing);
+	// 画三条横线。颜色用深灰而非 windowText():Android 亮色主题下
+	// windowText 是白色,画在浅色背景上看不见(之前用 ☰ 字符也是同样
+	// 问题,显示成几乎不可见的占位符)。
+	QColor color(0x33, 0x33, 0x33);
+	if (!isEnabled())
+		color.setAlpha(128);
+	painter.setPen(Qt::NoPen);
+	painter.setBrush(color);
+	const int w = width();
+	const int h = height();
+	const int bar_w = w * 0.55;
+	const int bar_h = 3;
+	const int spacing = 7;
+	const int total = bar_h * 3 + spacing * 2;
+	int x = (w - bar_w) / 2;
+	int y = (h - total) / 2;
+	for (int i = 0; i < 3; ++i) {
+		painter.drawRoundedRect(x, y, bar_w, bar_h, 1, 1);
+		y += bar_h + spacing;
+	}
+}
+#endif
+
 MainWindow::MainWindow(QWidget *parent)
 	: QMainWindow(parent), ui(new Ui::MainWindow), server(nullptr)
 {
@@ -199,6 +228,37 @@ MainWindow::MainWindow(QWidget *parent)
 	connect(ui->actionRestart_Game, SIGNAL(triggered()), this, SLOT(startConnection()));
 	connect(ui->actionReturn_to_Main_Menu, SIGNAL(triggered()), this, SLOT(gotoStartScene()));
 
+#ifdef ANDROID
+	// Android:顶栏(菜单栏)折叠成一个小菜单按钮。触屏设备上 QMenuBar 很占
+	// 空间且难点,这里隐藏菜单栏,改为左上角一个小按钮,点开弹出全部菜单。
+	// 放在左上角而非右上角:游戏对局里右上角是身份显示区,会互相遮挡。
+	menuBar()->setVisible(false);
+	android_menu_button = new HamburgerButton(this);
+	android_menu_button->setFixedSize(36, 36);
+	android_menu_button->setGeometry(8, 8, 36, 36);
+	android_menu_button->raise();
+	android_menu_button->setStyleSheet(
+	    "QPushButton { background: transparent; border: none; }");
+	QMenu *menu = new QMenu(android_menu_button);
+	menu->addMenu(ui->menuGame);
+	menu->addMenu(ui->menuView);
+	menu->addMenu(ui->menuOptions);
+	menu->addMenu(ui->menuCheat);
+	menu->addMenu(ui->menuHelp);
+	android_menu_button->setMenu(menu);
+	// Android 上 QMenu 的禁用项文字与可用项同为白色,触屏无从区分。
+	// 递归给本菜单树的所有 QMenu 追加 disabled 变灰规则(widget 级 QSS
+	// 追加到全局样式,不影响主题里 QMenu 的背景/选中高亮)。
+	std::function<void(QMenu *)> styleMenuItems = [&styleMenuItems](QMenu *m) {
+		m->setStyleSheet(
+			"QMenu::item:disabled { color: #777777; }"
+			"QMenu::item:selected:disabled { color: #777777; }");
+		foreach (QAction *a, m->actions())
+			if (a->menu()) styleMenuItems(a->menu());
+	};
+	styleMenuItems(menu);
+#endif
+
 	systray = nullptr;
 }
 
@@ -246,6 +306,10 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
 	QMainWindow::resizeEvent(event);
 	reportWindowState(this);
+#ifdef ANDROID
+	if (android_menu_button)
+		android_menu_button->setGeometry(8, 8, 36, 36);
+#endif
 	if (fps_overlay) fps_overlay->reposition();
 }
 

@@ -579,7 +579,12 @@ void CardScene::setFrame(const QString &kingdom, bool is_lord)
 		title->setColor(QColor(252, 219, 85));
 	}
 
-	frame->setPixmap(QPixmap(path));
+	// 各势力卡框图统一缩放到场景尺寸;若素材误用 2x 图(如 diy/wei.png 为 732x1028,
+	// 其他势力为 366x514),直接 setPixmap 会让该势力卡框放大两倍
+	QPixmap pm(path);
+	pm = pm.scaled(QSize(sceneRect().width(), sceneRect().height()),
+				   Qt::KeepAspectRatio, Qt::SmoothTransformation);
+	frame->setPixmap(pm);
 
 	foreach (QGraphicsPixmapItem *item, magatamas) {
 		item->setPixmap(QPixmap(QString("diy/%1-magatama.png").arg(is_lord ? "god" : kingdom)));

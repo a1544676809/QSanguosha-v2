@@ -1,0 +1,31 @@
+/* ===== 通用控件主题「尺寸修正」=====
+   本文件在任意配色主题下追加加载,用显式 padding / min-width 复现 Fusion
+   原生 sizeHint,保证启用控件主题后按钮/输入框/下拉框等的大小与系统默认
+   完全一致(否则 QStyleSheetStyle 会以 0 内边距计算,控件明显变小)。
+   注意:必须与配色主题拼接后一起应用,且放在配色之后。
+   QSpinBox/QDoubleSpinBox 不在此列:它们由配色主题排除、走 Fusion 原生,
+   palette 自动适配亮暗,尺寸天然与默认一致。 */
+
+QPushButton {
+    padding: 3px 6px;
+    min-width: 66px;
+}
+
+QLineEdit {
+    padding: 2px 0;
+}
+
+QComboBox {
+    padding: 2px 3px;
+}
+QComboBox::drop-down {
+    width: 20px;
+}
+
+QCheckBox, QRadioButton {
+    padding: 2px 3px;
+}
+
+QMenu::item {
+    padding: 3px 18px;
+}

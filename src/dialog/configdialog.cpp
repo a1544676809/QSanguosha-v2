@@ -6,6 +6,11 @@
 #include "engine.h"
 #include "serverinfostruct.h"
 
+#include <QFile>
+#include <QTextStream>
+#include <QGuiApplication>
+#include <QStyle>
+#include <QStyleFactory>
 #include <QMessageBox>
 
 ConfigDialog::ConfigDialog(QWidget *parent)
@@ -22,12 +27,32 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     if (!bg_path.startsWith(":"))
         ui->bgPathLineEdit->setText(bg_path);
 
-    // 主题:0/1/2 直对 Qt::ColorScheme {Unknown(跟随系统), Light, Dark}
+    // 颜色模式:0/1/2 直对 Qt::ColorScheme {Unknown(跟随系统), Light, Dark}
     switch (qBound(0, Config.ColorScheme, 2)) {
     case 1: ui->themeLightRadio->setChecked(true); break;
     case 2: ui->themeDarkRadio->setChecked(true); break;
     default: ui->themeSystemRadio->setChecked(true); break;
     }
+
+    // 主题下拉:填充主题表(首个为默认),选中当前配置的主题。
+    const QList<WidgetThemeInfo> &themes = widgetThemes();
+    for (int i = 0; i < themes.size(); i++)
+        ui->themeComboBox->addItem(themes[i].displayName, themes[i].id);
+    {
+        const WidgetThemeInfo *cur = widgetThemeById(Config.WidgetTheme);
+        int idx = ui->themeComboBox->findData(cur->id);
+        if (idx < 0)
+            idx = 0;
+        ui->themeComboBox->setCurrentIndex(idx);
+    }
+    ui->previewComboBox->addItem(QString::fromUtf8("下拉框"));
+
+    // 主题或颜色模式变化时刷新颜色模式可用性与预览。
+    connect(ui->themeComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(updateThemeControls()));
+    connect(ui->themeSystemRadio, SIGNAL(toggled(bool)), this, SLOT(updateThemeControls()));
+    connect(ui->themeLightRadio, SIGNAL(toggled(bool)), this, SLOT(updateThemeControls()));
+    connect(ui->themeDarkRadio, SIGNAL(toggled(bool)), this, SLOT(updateThemeControls()));
+    updateThemeControls();
 
     ui->bgMusicPathLineEdit->setText(Config.value("BackgroundMusic", "audio/system/background.ogg").toString());
 
@@ -99,13 +124,6 @@ void ConfigDialog::showFont(QLineEdit *lineedit, const QFont &font)
 {
     lineedit->setFont(font);
     lineedit->setText(QString("%1 %2").arg(font.family()).arg(font.pointSize()));
-}
-
-void ConfigDialog::onLanguageChanged(int index)
-{
-    // 翻译在启动时一次性加载,切换后需重启生效。
-    Q_UNUSED(index)
-    QMessageBox::information(this, tr("Language"), tr("Language change will take effect after restart."));
 }
 
 ConfigDialog::~ConfigDialog()
@@ -197,9 +215,14 @@ void ConfigDialog::saveConfig()
 
     int newScheme = ui->themeLightRadio->isChecked() ? 1
                   : ui->themeDarkRadio->isChecked()  ? 2 : 0;
-    if (newScheme != Config.ColorScheme) {
+    QString newWidgetTheme = ui->themeComboBox->currentData().toString();
+    // 颜色模式或主题任一变化都走 applyColorScheme:它统一负责切换全局 style
+    // (原生 windows11 <-> Fusion)、调 palette、并按 Config.WidgetTheme 重建样式表。
+    if (newScheme != Config.ColorScheme || newWidgetTheme != Config.WidgetTheme) {
         Config.ColorScheme = newScheme;
+        Config.WidgetTheme = newWidgetTheme;
         Config.setValue("ColorScheme", newScheme);
+        Config.setValue("WidgetTheme", newWidgetTheme);
         applyColorScheme(newScheme);
     }
 
@@ -323,5 +346,68 @@ void ConfigDialog::on_setTextEditColorButton_clicked()
         palette.setColor(QPalette::Base, aver >= 208 ? Qt::black : Qt::white);
         ui->textEditFontLineEdit->setPalette(palette);
     }
+}
+
+// 主题页联动:主题切换时按支持范围启用/禁用颜色模式单选钮(跟随系统始终可用),
+// 并刷新预览区。预览样式与实际应用逻辑(applyWidgetTheme)保持一致。
+void ConfigDialog::updateThemeControls()
+{
+    const WidgetThemeInfo *info = widgetThemeById(ui->themeComboBox->currentData().toString());
+
+    ui->themeSystemRadio->setEnabled(true);
+    ui->themeLightRadio->setEnabled(info && info->supportLight);
+    ui->themeDarkRadio->setEnabled(info && info->supportDark);
+
+    // 当前选中的颜色模式被禁用(当前主题不支持)时,自动切回「跟随系统」。
+    if (ui->themeLightRadio->isChecked() && !ui->themeLightRadio->isEnabled())
+        ui->themeSystemRadio->setChecked(true);
+    else if (ui->themeDarkRadio->isChecked() && !ui->themeDarkRadio->isEnabled())
+        ui->themeSystemRadio->setChecked(true);
+
+    // 预览用的颜色模式:按 UI 当前选择解析;跟随系统时按系统实际亮暗。
+    int scheme = ui->themeLightRadio->isChecked() ? 1
+               : ui->themeDarkRadio->isChecked()  ? 2 : 0;
+    if (scheme == 0) {
+        Qt::ColorScheme cs = QGuiApplication::styleHints()->colorScheme();
+        if (cs == Qt::ColorScheme::Dark)
+            scheme = 2;
+        else if (cs == Qt::ColorScheme::Light)
+            scheme = 1;
+        else
+            scheme = (Config.ColorScheme == 2) ? 2 : 1;
+    }
+
+    // Windows 原生主题:预览直接用系统 windows11 风格,只挂基础样式表,所见即所得。
+    if (info && info->native) {
+        ui->themePreview->setStyleSheet(Config.BaseStyleSheet);
+        ui->themePreview->setStyle(QStyleFactory::create("windows11"));
+        return;
+    }
+    // 非原生主题:预览恢复继承全局 style。
+    ui->themePreview->setStyle(Q_NULLPTR);
+
+    const QString &file = (scheme == 2) ? info->darkQss : info->lightQss;
+    QString ss = Config.BaseStyleSheet;
+    if (!file.isEmpty()) {
+        // 与 applyWidgetTheme 一致:配色 + 尺寸修正,保证预览所见即所得。
+        const QStringList files = QStringList() << file << QString::fromUtf8("qss/widgets-size.qss");
+        for (int i = 0; i < files.size(); i++) {
+            QFile f(files[i]);
+            if (f.open(QIODevice::ReadOnly)) {
+                QTextStream stream(&f);
+                if (!ss.isEmpty())
+                    ss += "\n";
+                ss += stream.readAll();
+            }
+        }
+    }
+    ui->themePreview->setStyleSheet(ss);
+}
+
+void ConfigDialog::onLanguageChanged(int index)
+{
+    // 翻译在启动时一次性加载,切换后需重启生效。
+    Q_UNUSED(index)
+    QMessageBox::information(this, tr("Language"), tr("Language change will take effect after restart."));
 }
 

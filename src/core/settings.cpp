@@ -7,42 +7,170 @@
 
 #include <QTime>
 #include <QStandardPaths>
+#include <QFile>
+#include <QTextStream>
+#include <QGuiApplication>
 
 Settings Config;
+
+// 当前实际生效的全局 style 名,与上次应用的颜色模式。
+// 用显式状态跟踪而不是 qApp->style()->objectName():Fusion 被 QStyleSheetStyle
+// 包裹后 objectName 是空串,拿它判断"是否已是目标风格"会永远不匹配,造成递归。
+static QString s_activeWidgetStyle;
+static int s_activeColorScheme = -1;
+
+// 应用启动时的系统默认 palette(Windows 11 原生亮色 Window≈#f3f3f3)。
+// 切主题时用它恢复系统观感,不能改用 style()->standardPalette():
+// QWindows11Style 的 standardPalette 继承 QWindowsStyle 经典灰(#d4d0c8),
+// Fusion 的是 #efefef —— 都用系统默认 palette 才能保证亮色下背景是白/浅灰。
+static QPalette s_defaultPalette;
+
+void initWidgetPalette()
+{
+    s_defaultPalette = QGuiApplication::palette();
+}
 
 void applyColorScheme(int scheme)
 {
     int s = qBound(0, scheme, 2);
     QGuiApplication::styleHints()->setColorScheme(static_cast<Qt::ColorScheme>(s));
-    // 每次都新建 Fusion 实例,确保 standardPalette() 用的是当前 colorScheme 下的色:
-    // 直接用旧 style 调 standardPalette 在切色阶时会拿到上一轮缓存。
-    QStyle *fusion = QStyleFactory::create("Fusion");
-    qApp->setStyle(fusion);
-    QPalette pal = fusion->standardPalette();
-    if (s == 2) {
-        const QColor softText(0xcf, 0xcf, 0xcf);
-        const QColor softDisabled(0x80, 0x80, 0x80);
-        pal.setColor(QPalette::WindowText, softText);
-        pal.setColor(QPalette::Text, softText);
-        pal.setColor(QPalette::ButtonText, softText);
-        pal.setColor(QPalette::ToolTipText, softText);
-        pal.setColor(QPalette::Disabled, QPalette::WindowText, softDisabled);
-        pal.setColor(QPalette::Disabled, QPalette::Text, softDisabled);
-        pal.setColor(QPalette::Disabled, QPalette::ButtonText, softDisabled);
-        // Qt6 在 Windows 上把系统强调色(常为蓝)写进 Accent;Fusion 的 indicator 在
-        // Dark 下会拿 Accent 作为 unchecked 背景 —— 看起来跟选中一样。压回暗灰即可。
-        pal.setColor(QPalette::Accent, QColor(0x35, 0x35, 0x35));
+
+    const bool native = widgetThemeIsNative(Config.WidgetTheme);
+    const QString want = native ? QString::fromUtf8("windows11") : QString::fromUtf8("Fusion");
+    // 需要切换风格,或 Fusion 的色阶变了(standardPalette 用旧实例会拿到上一轮缓存)
+    // 时重建 style;否则保持现状,避免每次 setStyle 触发全局 repolish 造成卡顿。
+    if (s_activeWidgetStyle != want || (!native && s_activeColorScheme != s)) {
+        QStyle *sty = QStyleFactory::create(want);
+        if (sty) {
+            qApp->setStyle(sty);
+            s_activeWidgetStyle = want;
+        }
     }
-    // 不论哪条分支都 setPalette,否则暗→亮切回时旧覆盖留着、palette 不更新。
-    qApp->setPalette(pal);
+    s_activeColorScheme = s;
+
+    if (!native) {
+        // 非原生主题:以系统默认 palette 为底(Window 保持原生浅灰白观感),
+        // 暗色时柔化文本。不能用 qApp->style()->standardPalette():QSS 激活时
+        // style 被 QStyleSheetStyle 包裹,委托到 base(Fusion) 的 #efefef 灰。
+        QPalette pal = s_defaultPalette;
+        if (s == 2) {
+            const QColor softText(0xcf, 0xcf, 0xcf);
+            const QColor softDisabled(0x80, 0x80, 0x80);
+            pal.setColor(QPalette::WindowText, softText);
+            pal.setColor(QPalette::Text, softText);
+            pal.setColor(QPalette::ButtonText, softText);
+            pal.setColor(QPalette::ToolTipText, softText);
+            pal.setColor(QPalette::Disabled, QPalette::WindowText, softDisabled);
+            pal.setColor(QPalette::Disabled, QPalette::Text, softDisabled);
+            pal.setColor(QPalette::Disabled, QPalette::ButtonText, softDisabled);
+            // Qt6 在 Windows 上把系统强调色(常为蓝)写进 Accent;Fusion 的 indicator 在
+            // Dark 下会拿 Accent 作为 unchecked 背景 —— 看起来跟选中一样。压回暗灰即可。
+            pal.setColor(QPalette::Accent, QColor(0x35, 0x35, 0x35));
+        }
+        qApp->setPalette(pal);
+    } else {
+        // Windows 原生主题:恢复系统默认 palette(setStyle 不会重置被污染过的
+        // palette,必须显式恢复)。不能用 style()->standardPalette():QWindows11Style
+        // 的 standardPalette 继承 QWindowsStyle 经典灰(#d4d0c8),切过去菜单栏/
+        // 窗口背景会变成 Windows 2000 那种灰。
+        qApp->setPalette(s_defaultPalette);
+    }
     // sanguosha.qss 里 palette(base)/palette(window) 等是 setStyleSheet 那刻一次性解析的,
     // 之后改 palette 不会让 stylesheet 重算 —— 不重设一次的话 tab 内容/分组框/按钮等
     // 走 stylesheet 上色的子 widget 看起来"主题没变",得重启才生效。
-    QString ss = qApp->styleSheet();
-    if (!ss.isEmpty()) {
-        qApp->setStyleSheet(QString());
-        qApp->setStyleSheet(ss);
+    // 顺带按 Config.WidgetTheme 重建(基础样式 + 通用控件主题),保持拼接一致。
+    applyWidgetTheme();
+}
+
+// 主题表:首个为默认主题。默认主题不启用通用控件主题(维持原外观);
+// 其它主题声明支持的颜色模式与对应 qss 文件,配置对话框据此启用/禁用单选钮。
+// native=true 的主题不加载 QSS 配色,改用系统原生控件(windows11 风格)绘制。
+const QList<WidgetThemeInfo> &widgetThemes()
+{
+    static const QList<WidgetThemeInfo> themes = {
+        { QString(), QString::fromUtf8("默认"), true, true, QString(), QString(), false },
+        { QString::fromUtf8("gold"), QString::fromUtf8("暖金"), true, true,
+          QString::fromUtf8("qss/widgets-light.qss"), QString::fromUtf8("qss/widgets-dark.qss"), false },
+        { QString::fromUtf8("blue"), QString::fromUtf8("海蓝"), true, false,
+          QString::fromUtf8("qss/blue-light.qss"), QString(), false },
+        { QString::fromUtf8("night"), QString::fromUtf8("暗夜"), false, true,
+          QString(), QString::fromUtf8("qss/night-dark.qss"), false },
+#ifndef ANDROID
+        { QString::fromUtf8("win11"), QString::fromUtf8("Windows"), true, true,
+          QString(), QString(), true },
+#endif
+    };
+    return themes;
+}
+
+const WidgetThemeInfo *widgetThemeById(const QString &id)
+{
+    const QList<WidgetThemeInfo> &themes = widgetThemes();
+    for (int i = 0; i < themes.size(); i++)
+        if (themes[i].id == id)
+            return &themes[i];
+    return &themes.first();
+}
+
+bool widgetThemeIsNative(const QString &id)
+{
+    const WidgetThemeInfo *info = widgetThemeById(id);
+    return info && info->native;
+}
+
+void applyWidgetTheme()
+{
+    // 当前颜色模式:跟随系统时按系统实际亮暗,系统未明确时退回 ColorScheme 的选择。
+    int scheme = qBound(0, Config.ColorScheme, 2);
+    if (scheme == 0) {
+        Qt::ColorScheme cs = QGuiApplication::styleHints()->colorScheme();
+        if (cs == Qt::ColorScheme::Dark)
+            scheme = 2;
+        else if (cs == Qt::ColorScheme::Light)
+            scheme = 1;
+        else
+            scheme = (Config.ColorScheme == 2) ? 2 : 1;
     }
+
+    // 原生主题不加载主题 qss(lightQss/darkQss 为空),样式表只留基础 sanguosha.qss。
+    const WidgetThemeInfo *info = widgetThemeById(Config.WidgetTheme);
+    QString widgets_file;
+    if (info && !info->native) {
+        if (scheme == 2)
+            widgets_file = info->darkQss;
+        else
+            widgets_file = info->lightQss;
+        // 主题不支持当前颜色模式时,退回它支持的另一个模式(配置对话框已禁止
+        // 这种组合,这里只是兜底,避免切系统亮暗时留出空白样式)。
+        if (widgets_file.isEmpty())
+            widgets_file = (scheme == 2) ? info->lightQss : info->darkQss;
+    }
+
+    QString ss = Config.BaseStyleSheet;
+    if (!widgets_file.isEmpty()) {
+        // 配色 + 尺寸修正拼接:前者只改配色,后者用显式 padding/min-width 复现
+        // Fusion 原生 sizeHint,保证启用主题后控件大小与系统默认完全一致。
+        const QStringList files = QStringList() << widgets_file << QString::fromUtf8("qss/widgets-size.qss");
+        for (int i = 0; i < files.size(); i++) {
+            QFile file(files[i]);
+            if (file.open(QIODevice::ReadOnly)) {
+                QTextStream stream(&file);
+                if (!ss.isEmpty())
+                    ss += "\n";
+                ss += stream.readAll();
+            }
+        }
+    }
+    // QWindows11Style 的菜单栏比其它主题(Fusion)高且绘制风格不同,原生主题
+    // 用 QSS 复刻 Fusion 菜单栏(背景/条目悬停 + 固定 21px 高度),与其它主题
+    // 完全一致;其余控件仍保持 windows11 原生外观。
+    if (info && info->native) {
+        ss += QString::fromUtf8(
+            "\nQMenuBar { background-color: palette(window); min-height: 21px; max-height: 21px; }"
+            "\nQMenuBar::item { background: transparent; padding: 0 6px; }"
+            "\nQMenuBar::item:selected { background: palette(highlight); color: palette(highlighted-text); }");
+    }
+    qApp->setStyleSheet(ss);
 }
 
 int BenchmarkSeed = 0;
@@ -125,6 +253,10 @@ void Settings::init()
 #endif
     lua_State *lua = Sanguosha->getLuaState();
     if (!qApp->arguments().contains("-server") && !qApp->arguments().contains("-selftest")) {
+        // 加载 font/simli.ttf(隶书)作为武将名、按钮等的艺术字体。
+        // Android 上也注册 —— 但 AppFont/UIFont 必须用含中文字形的系统字体
+        // (Noto Sans CJK),否则 Qt 渲染中文时 fallback 到唯一注册的 simli,
+        // 导致所有界面文字变隶书(见下方 AppFont 分支)。
         QString font_path = value("DefaultFontPath", "font/simli.ttf").toString();
         int font_id = QFontDatabase::addApplicationFont(font_path);
         if (font_id != -1) {
@@ -142,6 +274,27 @@ void Settings::init()
         SmallFont.setWeight(QFont::Bold);
 
         AppFont = value("AppFont", QGuiApplication::font()).value<QFont>();
+#ifdef ANDROID
+        // Android:UI 默认字体必须选「含中文字形」的系统字体。系统默认
+        // (Roboto) 不含 CJK,Qt 渲染中文会 fallback 到唯一注册的应用字体
+        // simli.ttf(隶书),导致所有界面文字变隶书。Noto Sans CJK 是 Android
+        // 内置的中文字体,自带字形,设给 AppFont/UIFont 后中文不再 fallback。
+        QString ui_family = QGuiApplication::font().family();
+        foreach (const QString &f, QFontDatabase::families()) {
+            if (f.contains("Noto Sans CJK") || f.contains("Noto Serif CJK")
+                    || f.contains("Droid Sans Fallback")) {
+                ui_family = f;
+                break;
+            }
+        }
+        AppFont.setFamily(ui_family);
+        UIFont = value("UIFont", QGuiApplication::font()).value<QFont>();
+        UIFont.setFamily(ui_family);
+        if (UIFont.pointSizeF() > 0)
+            UIFont.setPointSizeF(UIFont.pointSizeF() - 2);
+        else if (UIFont.pixelSize() > 0)
+            UIFont.setPixelSize(qMax(1, UIFont.pixelSize() - 3));
+#else
         // 应用全局默认字体用微软雅黑:摸牌堆信息、计时器、玩家标记、对话框、菜单栏等
         // 凡是没单独指定字体的控件/图元都统一成微软雅黑。显式指定字体的(武将名隶书、
         // 提示框楷体、日志框 UIFont 等)不受影响。
@@ -154,6 +307,7 @@ void Settings::init()
             UIFont.setPointSizeF(UIFont.pointSizeF() - 2);
         else if (UIFont.pixelSize() > 0)
             UIFont.setPixelSize(qMax(1, UIFont.pixelSize() - 3));
+#endif
         TextEditColor = QColor(value("TextEditColor", "white").toString());
     }
 
@@ -289,6 +443,9 @@ void Settings::init()
     EnableFPSDisplay = value("EnableFPSDisplay", false).toBool();
     ColorScheme = value("ColorScheme", 0).toInt();
     Language = value("Language", "zh_CN").toString();
+    // 旧版 WidgetTheme 曾以 0/1/2/3 整数保存,已改为主题 id 字符串;旧值查不到主题,
+    // widgetThemeById 会退回默认主题,安全。
+    WidgetTheme = value("WidgetTheme").toString();
 
 
     //hulao_ban = GetConfigFromLuaState(lua, "hulao_ban").toStringList();

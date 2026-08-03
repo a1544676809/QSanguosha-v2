@@ -1,4 +1,5 @@
 #include "phase-banner.h"
+#include "skin-bank.h"
 #include "fpscounter.h"
 #include <QColor>
 #include <QFont>
@@ -53,8 +54,17 @@ void paintPhaseBanner(QPainter *painter, const QRectF &rect, int phase)
     // --- 字:隶书阶段名,居中,白字 ---
     painter->setCompositionMode(QPainter::CompositionMode_SourceOver);
     QFont font;
-    font.setFamilies(QStringList() << QStringLiteral("隶书")
-                                   << QStringLiteral("华文隶书"));
+    QStringList phaseFonts = QStringList() << QStringLiteral("隶书")
+                                           << QStringLiteral("华文隶书")
+                                           << QStringLiteral("LiSu")
+                                           << QStringLiteral("SimLi");
+#ifdef ANDROID
+    QString phaseFamily = androidResolveFontFamily(phaseFonts);
+    if (!phaseFamily.isEmpty())
+        font.setFamily(phaseFamily);
+    else
+#endif
+        font.setFamilies(phaseFonts);
     font.setPixelSize(qMax(1, qRound(rect.height() * 0.95)));
     font.setBold(true);
     painter->setFont(font);

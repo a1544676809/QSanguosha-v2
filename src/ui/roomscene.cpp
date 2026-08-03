@@ -292,7 +292,13 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	chat_box_widget->setObjectName("chat_box_widget");
 	chat_box_widget->setZValue(7);
 	chat_box->setReadOnly(true);
+#ifdef ANDROID
+	// Android:与 log_box 一致,显式铺深色背景,避免 QSS rgba 背景渲染失败露白底。
+	chat_box->setStyleSheet(QString("QTextEdit { background-color: rgba(43, 45, 31, 180);"
+	                                " border: none; color: %1;}").arg(Config.TextEditColor.name()));
+#else
 	chat_box->setStyleSheet(QString("QTextEdit { color: %1;}").arg(Config.TextEditColor.name()));
+#endif
 	connect(ClientInstance,SIGNAL(line_spoken(QString)),chat_box,SLOT(append(QString)));
 	connect(ClientInstance,SIGNAL(player_speak(const QString&,const QString&)),this,SLOT(showBubbleChatBox(const QString&,const QString&)));
 
@@ -374,7 +380,18 @@ RoomScene::RoomScene(QMainWindow*main_window)
 	QFont qf = Config.SmallFont;
 	qf.setPixelSize(21);
 	qf.setStyleStrategy(QFont::PreferAntialias);
+#ifdef ANDROID
+	{
+		QString kaiFamily = androidResolveFontFamily(QStringList() << QStringLiteral("KaiTi")
+															       << QStringLiteral("楷体"));
+		if (!kaiFamily.isEmpty())
+			qf.setFamily(kaiFamily);
+		else
+			qf.setFamily("KaiTi");
+	}
+#else
 	qf.setFamily("KaiTi");
+#endif
 	qf.setBold(true);
 	prompt_box_widget->setFont(qf);
 
