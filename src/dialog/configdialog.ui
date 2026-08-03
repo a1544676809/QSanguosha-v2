@@ -78,9 +78,9 @@
             <layout class="QHBoxLayout" name="longPressLayout">
              <item>
               <widget class="QLabel" name="longPressLabel">
-               <property name="text">
-                <string>长按查看详情(毫秒)</string>
-               </property>
+                <property name="text">
+                 <string>Long-press delay for details (ms)</string>
+                </property>
               </widget>
              </item>
              <item>
