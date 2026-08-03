@@ -45,7 +45,7 @@ ConfigDialog::ConfigDialog(QWidget *parent)
             idx = 0;
         ui->themeComboBox->setCurrentIndex(idx);
     }
-    ui->previewComboBox->addItem(QString::fromUtf8("下拉框"));
+    ui->previewComboBox->addItem(tr("Dropdown"));
 
     // 主题或颜色模式变化时刷新颜色模式可用性与预览。
     connect(ui->themeComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(updateThemeControls()));
@@ -86,7 +86,7 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->bgmVolumeSlider->setValue(Config.BGMVolume*100);
     ui->effectVolumeSlider->setValue(Config.EffectVolume*100);
     ui->frontVolumeSlider->setValue(Config.FrontBGMVolume*100);
-	ui->frontVolumeSlider->setToolTip("音频文件地址：audio/system/BGM/front-bgm.ogg 可替换为自己喜欢的音频");
+	ui->frontVolumeSlider->setToolTip(tr("Audio file path: audio/system/BGM/front-bgm.ogg can be replaced with your favorite audio"));
 
     // tab 2
     ui->neverNullifyMyTrickCheckBox->setChecked(Config.NeverNullifyMyTrick);

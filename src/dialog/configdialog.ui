@@ -27,13 +27,13 @@
      </property>
      <widget class="QWidget" name="envTab">
       <attribute name="title">
-       <string>显示</string>
+       <string>Display</string>
       </attribute>
       <layout class="QVBoxLayout" name="envLayout">
        <item>
         <widget class="QGroupBox" name="bgGroupBox">
          <property name="title">
-          <string>界面</string>
+          <string>Interface</string>
          </property>
           <layout class="QVBoxLayout" name="bgLayout">
            <item>
@@ -41,7 +41,7 @@
              <item>
               <widget class="QLabel" name="languageLabel">
                <property name="text">
-                <string>语言</string>
+                <string>Language</string>
                </property>
               </widget>
              </item>
@@ -49,7 +49,7 @@
               <widget class="QComboBox" name="languageComboBox">
                <item>
                 <property name="text">
-                 <string>中文</string>
+                 <string>Chinese</string>
                 </property>
                </item>
                <item>
@@ -79,7 +79,7 @@
             <item>
              <widget class="QLabel" name="uiScaleLabel">
               <property name="text">
-               <string>界面缩放</string>
+               <string>Interface缩放</string>
               </property>
              </widget>
             </item>
@@ -186,7 +186,7 @@
        <item>
         <widget class="QGroupBox" name="bgImageGroupBox">
          <property name="title">
-          <string>背景</string>
+          <string>Background</string>
          </property>
          <layout class="QVBoxLayout" name="bgImageLayout">
           <item>
@@ -560,10 +560,10 @@
        <item>
         <widget class="QCheckBox" name="fpsDisplayCheckBox">
          <property name="toolTip">
-          <string>右上角显示 FPS:实时(0.5s) / 5s 平均 / 历史平均</string>
+          <string>Show FPS in top-right: real-time (0.5s) / 5s average / historical average</string>
          </property>
          <property name="text">
-          <string>显示 FPS 浮窗(右上角)</string>
+          <string>Display FPS 浮窗(右上角)</string>
          </property>
         </widget>
        </item>
@@ -604,23 +604,23 @@
        <item>
         <widget class="QGroupBox" name="groupBoxRecorder">
          <property name="title">
-          <string>录像</string>
+          <string>Replay</string>
          </property>
          <layout class="QHBoxLayout" name="recorderLayout">
           <item>
            <widget class="QCheckBox" name="checkBoxRecorderAutoSave">
             <property name="toolTip">
-             <string>录像将会自动保存到recorder目录下</string>
+             <string>Replay将会Auto save到recorder目录下</string>
             </property>
             <property name="text">
-             <string>自动保存</string>
+             <string>Auto save</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QCheckBox" name="checkBoxRecorderNetworkOnly">
             <property name="text">
-             <string>仅保存联机录像</string>
+             <string>Save online replays only</string>
             </property>
            </widget>
           </item>
@@ -644,33 +644,33 @@
      </widget>
      <widget class="QWidget" name="themeTab">
       <attribute name="title">
-       <string>主题</string>
+       <string>Theme</string>
       </attribute>
       <layout class="QVBoxLayout" name="themeTabLayout">
        <item>
         <widget class="QGroupBox" name="colorModeGroupBox">
          <property name="title">
-          <string>颜色模式</string>
+          <string>Color scheme</string>
          </property>
          <layout class="QHBoxLayout" name="colorModeLayout">
           <item>
            <widget class="QRadioButton" name="themeSystemRadio">
             <property name="text">
-             <string>跟随系统</string>
+             <string>Follow system</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QRadioButton" name="themeLightRadio">
             <property name="text">
-             <string>亮色</string>
+             <string>Light</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QRadioButton" name="themeDarkRadio">
             <property name="text">
-             <string>暗色</string>
+             <string>Dark</string>
             </property>
            </widget>
           </item>
@@ -693,7 +693,7 @@
        <item>
         <widget class="QGroupBox" name="themeSelectGroupBox">
          <property name="title">
-          <string>主题选择</string>
+          <string>Theme选择</string>
          </property>
          <layout class="QVBoxLayout" name="themeSelectLayout">
           <item>
@@ -701,7 +701,7 @@
             <item>
              <widget class="QLabel" name="themePickLabel">
               <property name="text">
-               <string>主题</string>
+               <string>Theme</string>
               </property>
              </widget>
             </item>
@@ -733,7 +733,7 @@
           <item>
            <widget class="QLabel" name="themeHintLabel">
             <property name="text">
-             <string>选择主题后可在下方预览外观。「跟随系统」始终可用;不支持的颜色模式会自动禁用,切换主题后恢复。</string>
+             <string>Choose a theme and preview below. Follow system is always available; unsupported color schemes are auto-disabled and restored after switching.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -746,7 +746,7 @@
        <item>
         <widget class="QGroupBox" name="themePreviewGroupBox">
          <property name="title">
-          <string>预览</string>
+          <string>Preview</string>
          </property>
          <layout class="QVBoxLayout" name="themePreviewGroupLayout">
           <item>
@@ -757,14 +757,14 @@
                <item>
                 <widget class="QPushButton" name="previewButton">
                  <property name="text">
-                  <string>按钮</string>
+                  <string>Button</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QLineEdit" name="previewLineEdit">
                  <property name="text">
-                  <string>文本框</string>
+                  <string>Text box</string>
                  </property>
                 </widget>
                </item>
@@ -779,14 +779,14 @@
                <item>
                 <widget class="QCheckBox" name="previewCheckBox">
                  <property name="text">
-                  <string>复选框</string>
+                  <string>Check box</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QRadioButton" name="previewRadioButton">
                  <property name="text">
-                  <string>单选钮</string>
+                  <string>Radio button</string>
                  </property>
                 </widget>
                </item>
@@ -805,7 +805,7 @@
                 <number>90</number>
                </property>
                <property name="html">
-                <string>多行文本预览</string>
+                <string>Multi-line text preview</string>
                </property>
               </widget>
              </item>

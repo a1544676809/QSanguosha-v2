@@ -148,18 +148,18 @@ QWidget *ServerDialog::createPackageTab()
 			if (general->isTotallyHidden()) continue;
 			QString trn = general->getBriefName();
 			if (cardNames.contains(trn)) continue;
-			if (cardNames.isEmpty()) cardNames.append("<b>武将</b>：");
-			else cardNames.append("，");
+			if (cardNames.isEmpty()) cardNames.append(tr("<b>Generals</b>: "));
+			else cardNames.append(tr(", "));
 			cardNames.append(trn);
 		}
 		if (cardNames.length() > 0) cardNames += "<br/><br/>";
 		foreach (const Card *card, package->findChildren<const Card *>()) {
 			QString trn = Sanguosha->translate(card->objectName());
 			if (cardNames.contains(trn)) continue;
-			if (cardNames.contains("<b>卡牌</b>："))
-				cardNames.append("，");
+			if (cardNames.contains(tr("<b>Cards</b>: ")))
+				cardNames.append(tr(", "));
 			else
-				cardNames.append("<b>卡牌</b>：");
+				cardNames.append(tr("<b>Cards</b>: "));
 			cardNames.append(trn);
 		}
 		checkbox->setToolTip(cardNames);
@@ -220,14 +220,14 @@ QWidget *ServerDialog::createPackageTab()
 	scroll->setMinimumWidth(sectionsContainer->sizeHint().width() + 24);
 #endif
 
-	add_god_general = new QCheckBox("加入神将");
+	add_god_general = new QCheckBox(tr("Enable God generals"));
 	add_god_general->setChecked(Config.AddGodGeneral);
-	add_god_general->setToolTip("不启用此项则游戏中不会加入神势力武将");
+	add_god_general->setToolTip(tr("If disabled, no God (shen) generals will be added into the game"));
 
-	general_version_dedup = new QCheckBox("同名武将只保留高版本");
+	general_version_dedup = new QCheckBox(tr("Keep only the highest version of same-named generals"));
 	general_version_dedup->setChecked(Config.GeneralVersionDedup);
-	general_version_dedup->setToolTip("勾选后,同一角色的多个版本只保留版本最高的一个"
-		"(十周年>新版>手杀>OL>怀旧>基础);不勾则随机保留一个。");
+	general_version_dedup->setToolTip(tr("When enabled, only the highest version of each general is kept "
+		"(10th anniversary > new > mobile > OL > nostalgia > basic); otherwise one is kept at random."));
 
 	QHBoxLayout *optionRow = new QHBoxLayout;
 	optionRow->addWidget(disable_lua_checkbox);
@@ -392,11 +392,11 @@ QWidget *ServerDialog::createAdvancedTab()
 	port_edit->setText(QString::number(Config.ServerPort));
 	port_edit->setValidator(new QIntValidator(1000, 65535, port_edit));
 
-	checkBoxUpnp = new QCheckBox("启用UPNP端口映射");
+	checkBoxUpnp = new QCheckBox(tr("Enable UPnP port mapping"));
 	checkBoxUpnp->setChecked(Config.value("serverconfig/upnp",true).toBool());
 
-	checkBoxAddToListServer = new QCheckBox("加入列表服务器");
-	checkBoxAddToListServer->setToolTip("让其他人能够通过“查找服务器”功能找到本服务器，只有能被外网访问的服务器才会加入列表中。");
+	checkBoxAddToListServer = new QCheckBox(tr("Add to list server"));
+	checkBoxAddToListServer->setToolTip(tr("Let other players find this server via the \'find server\' feature; only servers reachable from the internet are listed."));
 	checkBoxAddToListServer->setChecked(Config.value("serverconfig/addtolistserver",false).toBool());
 
 	layout->addWidget(forbid_same_ip_checkbox);
@@ -477,14 +477,14 @@ QWidget *ServerDialog::createMiscTab()
 
 	skip_invalid_ask_checkbox = new QCheckBox(tr("Skip futile dying-rescue (peach) requests"));
 	skip_invalid_ask_checkbox->setChecked(Config.SkipInvalidAsk);
-	skip_invalid_ask_checkbox->setToolTip(QString("濒死求桃时,自动跳过手里没有桃/酒、也没有可代替的救援技能(含完杀等禁桃)的玩家,不再询问;AI 也不再因此空等。"));
+	skip_invalid_ask_checkbox->setToolTip(tr("When a player is dying, automatically skip those with no Peach/Wine or rescue skill (including jinx skills like Wansha); AI no longer waits idly."));
 
 	luck_card_label = new QLabel(tr("Enable the luck card"));
 	//luck_card_label->setToolTip(tr("-1 means no limit"));
 	luck_card_spinbox = new QSpinBox;
 	luck_card_spinbox->setRange(-1, 10);
 	luck_card_spinbox->setValue(Config.value("LuckCardTimes", -1).toInt());
-	luck_card_spinbox->setSuffix(QString(" 次"));
+	luck_card_spinbox->setSuffix(tr(" times"));
 
 	QVBoxLayout *layout = new QVBoxLayout;
 
@@ -502,9 +502,9 @@ QWidget *ServerDialog::createMiscTab()
 	ai_chat_checkbox->setEnabled(ai_enable_checkbox->isChecked());
 	connect(ai_enable_checkbox, SIGNAL(toggled(bool)), ai_chat_checkbox, SLOT(setEnabled(bool)));
 
-	ai_humanized_checkbox = new QCheckBox("人性化AI");
+	ai_humanized_checkbox = new QCheckBox(tr("Humanized AI"));
 	ai_humanized_checkbox->setChecked(Config.value("AIHumanized", true).toBool());
-	ai_humanized_checkbox->setToolTip(QString("AI开启聊天并出现小概率决策错误，在AI被询问操作时会加入延迟"));
+	ai_humanized_checkbox->setToolTip(QString(tr("AI chats and makes occasional mistakes, with added delay when AI is asked to act")));
 	ai_humanized_checkbox->setEnabled(ai_enable_checkbox->isChecked());
 	connect(ai_enable_checkbox, SIGNAL(toggled(bool)), ai_humanized_checkbox, SLOT(setEnabled(bool)));
 
@@ -941,7 +941,7 @@ QGroupBox *ServerDialog::createGameModeBox()
 			connect(button, SIGNAL(toggled(bool)), box, SLOT(setEnabled(bool)));
 			item_list << button << box;
 		} else if (itor.key() == "04_boss") {
-			boss_mode_button = new QPushButton("自定义驱鬼逐邪");//tr("Custom Boss Mode")
+			boss_mode_button = new QPushButton(tr("Custom Boss Mode"));//tr("Custom Boss Mode")
 			boss_mode_button->setChecked(itor.key() == Config.GameMode);
 			connect(boss_mode_button, SIGNAL(clicked()), this, SLOT(doBossModeCustomAssign()));
 			item_list << HLay(button, boss_mode_button);/*
@@ -1237,7 +1237,7 @@ void ServerDialog::select3v3Generals()
 BossModeCustomAssignDialog::BossModeCustomAssignDialog(QWidget *parent)
 	: QDialog(parent)
 {
-	setWindowTitle("自定义驱鬼逐邪");//tr("Custom boss mode")
+	setWindowTitle(tr("Custom Boss Mode"));//tr("Custom boss mode")
 
 	// Difficulty group box
 	QGroupBox *box = new QGroupBox(tr("Difficulty options"));
@@ -1281,8 +1281,8 @@ BossModeCustomAssignDialog::BossModeCustomAssignDialog(QWidget *parent)
 	box->setLayout(boxvlayout);
 
 	// Other settings
-	yanluo_checkBox = new QCheckBox("十殿阎罗模式");
-	yanluo_checkBox->setToolTip("将四关中出现的Boss改为十殿阎罗，且不受“削弱Boss”影响");
+	yanluo_checkBox = new QCheckBox(tr("Shidian Yanluo Mode"));
+	yanluo_checkBox->setToolTip(tr("Replace the Bosses in the four stages with the Ten Kings of Yanluo; they are not affected by \'weaken Boss\'"));
 	yanluo_checkBox->setChecked(Config.value("BossYanluo").toBool());
 
 	experience_checkBox = new QCheckBox(tr("Boss Mode Experience Mode"));
