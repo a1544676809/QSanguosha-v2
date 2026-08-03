@@ -233,6 +233,23 @@ int main(int argc, char *argv[])
     // initialize random seed for later use
     qsrand(qsanRandomSeed());
 
+    // 语言:zh_CN 加载中文本地化;en 用源文本(不加载 .qm)。
+    // 只影响走 tr() 的控件文字,技能/卡牌名等数据层不受影响。
+    // 必须在 new Engine 之前安装:Engine 构造会用 tr() 填 modes 等全局表,
+    // 若翻译器未就位,这些文本会被固化成英文源文本,之后即使切回中文也不会刷新
+    // (启动服务器界面选几 v 几的地方就是 modes 表,曾因此卡在英文)。
+    // Settings Config 全局对象已打开 config.ini,这里直接读 Language 即可。
+    if (Config.value("Language", "zh_CN").toString() != "en") {
+        QTranslator *qt_translator = new QTranslator(qApp);
+        QTranslator *translator = new QTranslator(qApp);
+        // 翻译文件缺失不致命:Qt 内置文案与 hard-coded 中文都能正常显示,只是
+        // 缺少本地化覆盖。
+        (void)qt_translator->load("qt_zh_CN.qm");
+        (void)translator->load("sanguosha.qm");
+        qApp->installTranslator(qt_translator);
+        qApp->installTranslator(translator);
+    }
+
     Sanguosha = new Engine;
 
 	qApp->setApplicationVersion(Sanguosha->getVersionNumber()); // 设置当前版本号
@@ -245,19 +262,6 @@ int main(int argc, char *argv[])
     applyColorScheme(Config.ColorScheme);
     qApp->setFont(Config.AppFont);
     BanPair::loadBanPairs();
-
-    // 语言:zh_CN 加载中文本地化;en 用源文本(不加载 .qm)。
-    // 只影响走 tr() 的控件文字,技能/卡牌名等数据层不受影响。
-    if (Config.Language != "en") {
-        QTranslator *qt_translator = new QTranslator(qApp);
-        QTranslator *translator = new QTranslator(qApp);
-        // 翻译文件缺失不致命:Qt 内置文案与 hard-coded 中文都能正常显示,只是
-        // 缺少本地化覆盖。
-        (void)qt_translator->load("qt_zh_CN.qm");
-        (void)translator->load("sanguosha.qm");
-        qApp->installTranslator(qt_translator);
-        qApp->installTranslator(translator);
-    }
 
     // Config.init 完成后 buildGameConfigSummary() 可用,在此处启用服务端日志:
     // banner 段需要 Engine 版本号 + Settings 配置摘要,二者都已就绪。
