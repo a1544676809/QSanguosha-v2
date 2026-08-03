@@ -32,13 +32,13 @@ namespace {
             // 3v3:底层身份 lord/loyalist 同属主公方(暖红),renegade/rebel 同属
             // 野心方(蓝紫);显示文字按 主帅(lord/renegade)/ 前锋(loyalist/rebel)。
             if (role == "lord")
-                out = { QStringLiteral("主帅"), redTop, redBottom, redInk };
+                out = { QCoreApplication::translate("RoleComboBox", "Commander"), redTop, redBottom, redInk };
             else if (role == "loyalist")
-                out = { QStringLiteral("前锋"), redTop, redBottom, redInk };
+                out = { QCoreApplication::translate("RoleComboBox", "Vanguard"), redTop, redBottom, redInk };
             else if (role == "renegade")
-                out = { QStringLiteral("主帅"), purTop, purBottom, purInk };
+                out = { QCoreApplication::translate("RoleComboBox", "Commander"), purTop, purBottom, purInk };
             else if (role == "rebel")
-                out = { QStringLiteral("前锋"), purTop, purBottom, purInk };
+                out = { QCoreApplication::translate("RoleComboBox", "Vanguard"), purTop, purBottom, purInk };
             else
                 return false;
             return true;
@@ -48,13 +48,13 @@ namespace {
             return false;   // 国战(number==5)等仍走原图
 
         if (role == "lord")
-            out = { QStringLiteral("主公"), redTop, redBottom, redInk };
+            out = { QCoreApplication::translate("RoleComboBox", "Lord"), redTop, redBottom, redInk };
         else if (role == "loyalist")
-            out = { QStringLiteral("忠臣"), QColor(244, 232, 213), QColor(228, 209, 182), QColor(183, 92, 12) };
+            out = { QCoreApplication::translate("RoleComboBox", "Loyalist"), QColor(244, 232, 213), QColor(228, 209, 182), QColor(183, 92, 12) };
         else if (role == "rebel")
-            out = { QStringLiteral("反贼"), QColor(228, 242, 220), QColor(203, 228, 193), QColor(24, 126, 4) };
+            out = { QCoreApplication::translate("RoleComboBox", "Rebel"), QColor(228, 242, 220), QColor(203, 228, 193), QColor(24, 126, 4) };
         else if (role == "renegade")
-            out = { QStringLiteral("内奸"), purTop, purBottom, purInk };
+            out = { QCoreApplication::translate("RoleComboBox", "Renegade"), purTop, purBottom, purInk };
         else
             return false;
         return true;

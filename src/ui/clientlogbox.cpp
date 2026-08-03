@@ -110,7 +110,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
             if (card->isKindOf("DelayedTrick"))
                 log = tr("%from %5 [%1] %6 %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason).arg(tr("use skill")).arg("");
             else*/
-                log = QString("%from 的 %2 因“%1”效果视为 %3 %4").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
+                log = tr("%from's %2 counts as %3 %4 due to \"%1\"").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
                 //log = tr("Due to the effect of [%1], %from %4 %2 as %3").arg(skill_name).arg(subcard_str).arg(card_name).arg(reason);
         } else
             log = tr("%from %2 %1").arg(card_name).arg(reason);
@@ -134,7 +134,7 @@ void ClientLogBox::appendLog(const QString &type, const QString &from_general, c
     if (log.contains("%to")) {
         QStringList to_list;
         foreach(QString t, tos){
-            if(t==from_general) to_list << "自己";
+            if(t==from_general) to_list << tr("self");
 			else to_list << ClientInstance->getPlayerName(t);
 		}
 		log.replace("%to", bold(to_list.join(", "), Qt::red));

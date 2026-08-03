@@ -322,11 +322,13 @@
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="597"/>
-        <source>Std</source><translation>标</translation>
+        <source>Std</source>
+        <translation>标</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="599"/>
-        <source>Wind</source><translation>风</translation>
+        <source>Wind</source>
+        <translation>风</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="601"/>
@@ -335,87 +337,108 @@
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="603"/>
-        <source>Forest</source><translation>林</translation>
+        <source>Forest</source>
+        <translation>林</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="605"/>
-        <source>Mountain</source><translation>山</translation>
+        <source>Mountain</source>
+        <translation>山</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="607"/>
-        <source>YJC1</source><translation>将1</translation>
+        <source>YJC1</source>
+        <translation>将1</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="609"/>
-        <source>YJC2</source><translation>将2</translation>
+        <source>YJC2</source>
+        <translation>将2</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="611"/>
-        <source>YJC3</source><translation>将3</translation>
+        <source>YJC3</source>
+        <translation>将3</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="613"/>
-        <source>YJC4</source><translation>将4</translation>
+        <source>YJC4</source>
+        <translation>将4</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="615"/>
-        <source>TQT</source><translation>铜</translation>
+        <source>TQT</source>
+        <translation>铜</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="619"/>
-        <source>TWYJC</source><translation>台</translation>
+        <source>TWYJC</source>
+        <translation>台</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="621"/>
-        <source>ZYZ</source><translation>桌</translation>
+        <source>ZYZ</source>
+        <translation>桌</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="623"/>
-        <source>Hegemony</source><translation>国</translation>
+        <source>Hegemony</source>
+        <translation>国</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="625"/>
-        <source>Zhen</source><translation>阵</translation>
+        <source>Zhen</source>
+        <translation>阵</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="627"/>
-        <source>TWSP</source><translation>台SP</translation>
+        <source>TWSP</source>
+        <translation>台SP</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="629"/>
-        <source>Wing</source><translation>翼</translation>
+        <source>Wing</source>
+        <translation>翼</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="631"/>
-        <source>Shi</source><translation>势</translation>
+        <source>Shi</source>
+        <translation>势</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="633"/>
-        <source>HGSP</source><translation>国SP</translation>
+        <source>HGSP</source>
+        <translation>国SP</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="635"/>
-        <source>JX</source><translation>界</translation>
+        <source>JX</source>
+        <translation>界</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="637"/>
-        <source>Old Std</source><translation>旧标</translation>
+        <source>Old Std</source>
+        <translation>旧标</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="639"/>
-        <source>Old Wind</source><translation>旧风</translation>
+        <source>Old Wind</source>
+        <translation>旧风</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="641"/>
-        <source>Old YJC</source><translation>旧将</translation>
+        <source>Old YJC</source>
+        <translation>旧将</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="643"/>
-        <source>Old YJC2</source><translation>旧将2</translation>
+        <source>Old YJC2</source>
+        <translation>旧将2</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="645"/>
-        <source>Old YJC3</source><translation>旧将3</translation>
+        <source>Old YJC3</source>
+        <translation>旧将3</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="657"/>
@@ -427,8 +450,7 @@
     <name>CServerList</name>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="250"/>
-        <source>The data returned by the list server is incompatible with this program. If you are using the latest version, the server may be malfunctioning.</source>
-        <translation type="unfinished"></translation>
+        <source>The data returned by the list server is incompatible with this program. If you are using the latest version, the server may be malfunctioning.</source><translation>列表服务器返回的数据与本程序不兼容，如果您使用的是最新的版本，那么可能是服务器出现了故障。</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="255"/>
@@ -447,8 +469,7 @@
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="383"/>
-        <source>Less than 5 seconds since the last fetch; please refresh later.</source>
-        <translation type="unfinished"></translation>
+        <source>Less than 5 seconds since the last fetch; please refresh later.</source><translation>离上次获取列表的时间不足5秒钟，请稍后再刷新。</translation>
     </message>
 </context>
 <context>
@@ -1120,6 +1141,10 @@
         <translation>%from %5“%1”%6将 %2 当做 %3 %4</translation>
     </message>
     <message>
+        <location filename="../src/ui/clientlogbox.cpp" line="113"/>
+        <source>%from&apos;s %2 counts as %3 %4 due to &quot;%1&quot;</source><translation>%from 的 %2 因“%1”效果视为 %3 %4</translation>
+    </message>
+    <message>
         <source>Due to the effect of [%1], %from %4 %2 as %3</source>
         <translation type="vanished">因“%1”效果，%from 的 %2 视为 %3 %4</translation>
     </message>
@@ -1134,9 +1159,32 @@
         <translation>，目标为 %to</translation>
     </message>
     <message>
+        <location filename="../src/ui/clientlogbox.cpp" line="137"/>
+        <source>self</source>
+        <translation>自己</translation>
+    </message>
+    <message>
         <location filename="../src/ui/clientlogbox.cpp" line="174"/>
         <source>Log string is not well formatted: %1</source>
         <translation>游戏日志没有格式化好: %1</translation>
+    </message>
+</context>
+<context>
+    <name>CollapsibleSection</name>
+    <message>
+        <location filename="../src/ui/collapsible-section.cpp" line="25"/>
+        <source>Select all</source>
+        <translation>全选</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/collapsible-section.cpp" line="26"/>
+        <source>Select none</source>
+        <translation>全不选</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/collapsible-section.cpp" line="27"/>
+        <source>Invert selection</source>
+        <translation>反选</translation>
     </message>
 </context>
 <context>
@@ -1278,11 +1326,7 @@
         <source>English</source>
         <translation>English</translation>
     </message>
-    <message>
-        <location filename="../src/dialog/configdialog.ui" line="82"/>
-        <source>Interface缩放</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location filename="../src/dialog/configdialog.ui" line="126"/>
         <source>1.50x</source>
@@ -1323,21 +1367,13 @@
         <source>Show FPS in top-right: real-time (0.5s) / 5s average / historical average</source>
         <translation>右上角显示 FPS:实时(0.5s) / 5s 平均 / 历史平均</translation>
     </message>
-    <message>
-        <location filename="../src/dialog/configdialog.ui" line="566"/>
-        <source>Display FPS 浮窗(右上角)</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location filename="../src/dialog/configdialog.ui" line="607"/>
         <source>Replay</source>
         <translation type="unfinished">战局录像</translation>
     </message>
-    <message>
-        <location filename="../src/dialog/configdialog.ui" line="613"/>
-        <source>Replay将会Auto save到recorder目录下</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location filename="../src/dialog/configdialog.ui" line="616"/>
         <source>Auto save</source>
@@ -1374,11 +1410,7 @@
         <source>Dark</source>
         <translation>暗色</translation>
     </message>
-    <message>
-        <location filename="../src/dialog/configdialog.ui" line="696"/>
-        <source>Theme选择</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location filename="../src/dialog/configdialog.ui" line="736"/>
         <source>Choose a theme and preview below. Follow system is always available; unsupported color schemes are auto-disabled and restored after switching.</source>
@@ -2968,11 +3000,7 @@
         <source>Debug LuaAI (Reveal + Values)</source>
         <translation>调试 LuaAI(透视+数值)</translation>
     </message>
-    <message>
-        <location filename="../src/dialog/mainwindow.ui" line="429"/>
-        <source>AI 断点单步</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location filename="../src/dialog/mainwindow.ui" line="482"/>
         <source>State editor</source>
@@ -3857,6 +3885,55 @@
     </message>
 </context>
 <context>
+    <name>PhaseBanner</name>
+    <message>
+        <location filename="../src/ui/phase-banner.cpp" line="30"/>
+        <source>Turn start</source><translation>回合开始</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/phase-banner.cpp" line="30"/>
+        <source>Prepare</source><translation>准备阶段</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/phase-banner.cpp" line="31"/>
+        <source>Judge</source><translation>判定阶段</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/phase-banner.cpp" line="31"/>
+        <source>Draw</source><translation>摸牌阶段</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/phase-banner.cpp" line="32"/>
+        <source>Play</source><translation>出牌阶段</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/phase-banner.cpp" line="32"/>
+        <source>Discard</source><translation>弃牌阶段</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/phase-banner.cpp" line="33"/>
+        <source>Finish</source><translation>结束阶段</translation>
+    </message>
+</context>
+<context>
+    <name>Photo</name>
+    <message>
+        <location filename="../src/ui/photo.cpp" line="27"/>
+        <source>Guess</source>
+        <translation type="unfinished">猜</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/photo.cpp" line="27"/>
+        <source>Loyal</source>
+        <translation type="unfinished">忠</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/photo.cpp" line="29"/>
+        <source>Rebel</source>
+        <translation type="unfinished">反贼</translation>
+    </message>
+</context>
+<context>
     <name>Player</name>
     <message>
         <location filename="../src/core/player.cpp" line="1316"/>
@@ -4213,6 +4290,40 @@
         <location filename="../src/dialog/roleassigndialog.cpp" line="127"/>
         <source>The roles that you assigned do not comform with the current game mode</source>
         <translation>你所分配的身份不符合当前游戏的身份设置</translation>
+    </message>
+</context>
+<context>
+    <name>RoleComboBox</name>
+    <message>
+        <location filename="../src/ui/rolecombobox.cpp" line="35"/>
+        <location filename="../src/ui/rolecombobox.cpp" line="39"/>
+        <source>Commander</source><translation>主帅</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/rolecombobox.cpp" line="37"/>
+        <location filename="../src/ui/rolecombobox.cpp" line="41"/>
+        <source>Vanguard</source>
+        <translation type="unfinished">破敌先锋</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/rolecombobox.cpp" line="51"/>
+        <source>Lord</source>
+        <translation type="unfinished">主公</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/rolecombobox.cpp" line="53"/>
+        <source>Loyalist</source>
+        <translation type="unfinished">忠臣</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/rolecombobox.cpp" line="55"/>
+        <source>Rebel</source>
+        <translation type="unfinished">反贼</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/rolecombobox.cpp" line="57"/>
+        <source>Renegade</source>
+        <translation type="unfinished">内奸</translation>
     </message>
 </context>
 <context>
@@ -5009,8 +5120,7 @@ P = 你自己, R = 你所在的房间</translation>
     </message>
     <message>
         <location filename="../src/dialog/serverdialogs.cpp" line="399"/>
-        <source>Let other players find this server via the &apos;find server&apos; feature; only servers reachable from the internet are listed.</source>
-        <translation type="unfinished"></translation>
+        <source>Let other players find this server via the &apos;find server&apos; feature; only servers reachable from the internet are listed.</source><translation>让其他人能够通过“查找服务器”功能找到本服务器，只有能被外网访问的服务器才会加入列表中。</translation>
     </message>
     <message>
         <location filename="../src/dialog/serverdialogs.cpp" line="500"/>
@@ -5277,8 +5387,7 @@ P = 你自己, R = 你所在的房间</translation>
     </message>
     <message>
         <location filename="../src/dialog/serverdialogs.cpp" line="229"/>
-        <source>When enabled, only the highest version of each general is kept (10th anniversary &gt; new &gt; mobile &gt; OL &gt; nostalgia &gt; basic); otherwise one is kept at random.</source>
-        <translation type="unfinished"></translation>
+        <source>When enabled, only the highest version of each general is kept (10th anniversary &gt; new &gt; mobile &gt; OL &gt; nostalgia &gt; basic); otherwise one is kept at random.</source><translation>勾选后,同一角色的多个版本只保留版本最高的一个(十周年>新版>手杀>OL>怀旧>基础);不勾则随机保留一个。</translation>
     </message>
     <message>
         <location filename="../src/dialog/serverdialogs.cpp" line="493"/>

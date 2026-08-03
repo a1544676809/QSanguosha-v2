@@ -20,11 +20,14 @@
 static QString debugRoleHtml(const QString &guess, int loyalist, int renegade)
 {
 	auto col = [](int v){ return v < 0 ? QStringLiteral("#ff5555") : QStringLiteral("#66ddff"); };
-	return QString("<span style='color:#66ddff'>猜:%1 忠</span>"
-	               "<span style='color:%2'>%3</span>"
-	               "<span style='color:#66ddff'>/内</span>"
-	               "<span style='color:%4'>%5</span>")
-	        .arg(guess).arg(col(loyalist)).arg(loyalist).arg(col(renegade)).arg(renegade);
+	return QString("<span style='color:#66ddff'>%1:%2 %3</span>"
+	               "<span style='color:%4'>%5</span>"
+	               "<span style='color:#66ddff'>/%6</span>"
+	               "<span style='color:%7'>%8</span>")
+	        .arg(QCoreApplication::translate("Photo", "Guess"), guess, QCoreApplication::translate("Photo", "Loyal"))
+	        .arg(col(loyalist)).arg(loyalist)
+	        .arg(QCoreApplication::translate("Photo", "Rebel"))
+	        .arg(col(renegade)).arg(renegade);
 }
 
 using namespace QSanProtocol;

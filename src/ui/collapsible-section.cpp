@@ -22,9 +22,9 @@ CollapsibleSection::CollapsibleSection(const QString &title, QWidget *parent)
     m_header->setArrowType(Qt::DownArrow);
     m_header->setAutoRaise(true);
 
-    QPushButton *selectAllButton = new QPushButton(QString::fromUtf8("全选"));
-    QPushButton *deselectAllButton = new QPushButton(QString::fromUtf8("全不选"));
-    QPushButton *reverseButton = new QPushButton(QString::fromUtf8("反选"));
+    QPushButton *selectAllButton = new QPushButton(tr("Select all"));
+    QPushButton *deselectAllButton = new QPushButton(tr("Select none"));
+    QPushButton *reverseButton = new QPushButton(tr("Invert selection"));
     // 三个操作按钮固定宽度,贴标题栏右侧;标题在左,中间留白。
     selectAllButton->setFixedWidth(96);
     deselectAllButton->setFixedWidth(96);

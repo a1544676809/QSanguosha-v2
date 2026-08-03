@@ -27,10 +27,10 @@ void paintPhaseBanner(QPainter *painter, const QRectF &rect, int phase)
         QColor(112, 112, 112),  // Finish     结束阶段
     };
     static const QString phaseText[7] = {
-        QStringLiteral("回合开始"), QStringLiteral("准备阶段"),
-        QStringLiteral("判定阶段"), QStringLiteral("摸牌阶段"),
-        QStringLiteral("出牌阶段"), QStringLiteral("弃牌阶段"),
-        QStringLiteral("结束阶段"),
+        QCoreApplication::translate("PhaseBanner", "Turn start"), QCoreApplication::translate("PhaseBanner", "Prepare"),
+        QCoreApplication::translate("PhaseBanner", "Judge"), QCoreApplication::translate("PhaseBanner", "Draw"),
+        QCoreApplication::translate("PhaseBanner", "Play"), QCoreApplication::translate("PhaseBanner", "Discard"),
+        QCoreApplication::translate("PhaseBanner", "Finish"),
     };
     // 共用形状遮罩:mask.png 的 alpha(7 个阶段横幅形状一致,只用 alpha 通道)。
     // 函数内静态,首次调用时(运行期,QApplication 已存在)加载一次。
