@@ -45,9 +45,17 @@ jobs:
 
       - name: Generate translation (.qm)
         run: |
-          which lrelease || true
-          lrelease builds/sanguosha.ts -qm sanguosha.qm
-          ls -la sanguosha.qm 2>/dev/null || echo "warning: sanguosha.qm not generated"
+          QTBIN=$(dirname $(which qmake))
+          LRELEASE="$QTBIN/lrelease"
+          if [ -x "$LRELEASE" ]; then
+            "$LRELEASE" builds/sanguosha.ts -qm sanguosha.qm
+          elif command -v lrelease >/dev/null 2>&1; then
+            lrelease builds/sanguosha.ts -qm sanguosha.qm
+          else
+            echo "::error::lrelease not found in Qt bin ($QTBIN)"
+            exit 1
+          fi
+          ls -la sanguosha.qm 2>/dev/null || { echo "::error::sanguosha.qm not generated"; exit 1; }
 
       - name: Inspect generated Xcode settings
         run: |
@@ -78,10 +86,10 @@ jobs:
           fi
           echo "packaging: $APP"
           # 语言翻译打进 .app 根目录:游戏从 applicationDirPath() 按相对路径读 .qm。
-          # sanguosha.qm 由 qmake 的 lrelease 生成在仓库根;qt_zh_CN.qm 取自 Qt 安装目录。
+          # sanguosha.qm 由上面的 lrelease 生成在仓库根;qt_zh_CN.qm 取自 Qt 安装目录。
           cp -f "$GITHUB_WORKSPACE/sanguosha.qm" "$APP/sanguosha.qm" 2>/dev/null || echo "warning: sanguosha.qm not found"
-          QTDIR_PATH=$(dirname $(dirname $(which qmake)))
-          QT_TRANS="$QTDIR_PATH/translations/qt_zh_CN.qm"
+          QTBIN=$(dirname $(which qmake))
+          QT_TRANS="$QTBIN/../translations/qt_zh_CN.qm"
           if [ -f "$QT_TRANS" ]; then
             cp -f "$QT_TRANS" "$APP/qt_zh_CN.qm"
           else
