@@ -15,6 +15,22 @@
 #include <QDialogButtonBox>
 #include <QTimer>
 #include <QHash>
+#include <QLabel>
+#include <QMouseEvent>
+#include <QAbstractButton>
+#include <QLineEdit>
+#include <QComboBox>
+#include <QSlider>
+#include <QSpinBox>
+#include <QTextEdit>
+#include <QPlainTextEdit>
+#include <QListView>
+#include <QTableView>
+#include <QTreeView>
+#include <QScrollBar>
+#include <QGraphicsView>
+#include <QGraphicsScene>
+#include <QGraphicsItem>
 
 #include "mainwindow.h"
 #include "settings.h"
@@ -101,12 +117,17 @@ private:
             return;
         QRect avail;
 #if defined(ANDROID) || defined(QSAN_IOS)
-        // 移动端:不做窗口尺寸收缩 —— Qt 在 iOS/Android 上对话框(含 exec())
-        // 本身是全屏覆盖,尺寸由平台管理;这里若再按"主窗口/屏幕"去 resize,
-        // 会把对话框压缩/移位,导致内容或 OK/Cancel 按钮被挤出屏幕(自由选将
-        // 一度"打开后关不上"即源于此)。移动端也没有 PC 的多窗口/焦点切换
-        // 语义,不做 clamp,点空白处窗口也不会被盖。
-        return;
+        // 移动端:按屏幕可用区域收缩(修复启动服务器/武将一览/卡牌一览等窗口超屏)。
+        // 注意不能用 activeWindow():对话框弹出/失焦时 activeWindow 会随之变化,
+        // 导致点空白处对话框被当成"缩小到自身"或"盖到主窗口后面"。始终用
+        // primaryScreen 的可用区域,稳定不随焦点变 —— 移动端没有 PC 的
+        // 多窗口/焦点切换语义,窗口统一按屏幕大小约束。
+        QScreen *screen = QGuiApplication::primaryScreen();
+        if (!screen)
+            return;
+        avail = screen->availableGeometry();
+        if (!avail.isValid())
+            return;
 #else
         // 桌面:窗口所在屏幕的可用区域(排除任务栏/刘海等)。
         QScreen *screen = w->screen();
@@ -134,11 +155,14 @@ private:
 };
 
 #if defined(ANDROID) || defined(QSAN_IOS)
-// 移动端对话框关闭入口:iOS/Android 没有 PC 标题栏的 X 关闭按钮,而无
-// OK/Cancel 的对话框(武将一览、卡牌一览等)在 Windows 上靠标题栏 X 关闭,
-// 移动端一旦打开就关不上。这里在 Show 时给「没有任何关闭途径」的 QDialog
-// 自动在右上角注入一个 ✕ 关闭按钮(点击 reject)。已有关闭按钮的跳过。
-class MobileDialogCloseFilter : public QObject
+// 移动端交互统一处理(QDialog 级):
+// 1) 关闭按钮:iOS/Android 无 PC 标题栏 X,给「没有 OK/Cancel/Close 按钮」的
+//    对话框(武将一览、卡牌一览等)在底部加一个明确的「关闭」按钮(点击 reject)。
+// 2) 拖动窗口:按住对话框空白处(非按钮/输入框/可交互控件)拖动,窗口跟随移动。
+// 3) 长按详情:PC 靠鼠标悬停看 tooltip,移动端无 hover —— 长按带 tooltip 的
+//    widget 超过阈值毫秒后,弹出一个详情浮窗显示其 tooltip;再点任意空白处隐藏。
+// 4) 长按时长可在配置里调(Config.LongPressDelay,毫秒,默认 500)。
+class MobileUiFilter : public QObject
 {
 public:
     using QObject::QObject;
@@ -146,36 +170,187 @@ public:
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override
     {
-        if (event->type() == QEvent::Show) {
-            QDialog *dlg = qobject_cast<QDialog *>(watched);
-            if (dlg && !m_handled.contains(dlg)) {
-                m_handled.insert(dlg);
-                if (!hasCloseWay(dlg)) {
-                    QPushButton *btn = addCloseButton(dlg);
-                    m_closeButtons.insert(dlg, btn);
-                    // 等布局/尺寸稳定后再定位(Show 时 sizeHint 可能未定)。
-                    QTimer::singleShot(0, dlg, [this, dlg]() {
-                        if (QPushButton *b = m_closeButtons.value(dlg))
-                            positionCloseButton(dlg, b);
-                    });
+        const QEvent::Type type = event->type();
+        QWidget *w = qobject_cast<QWidget *>(watched);
+
+        // --- QGraphicsView viewport:场景图形项长按(武将牌/技能按钮 tooltip)---
+        if (w) {
+            QGraphicsView *view = qobject_cast<QGraphicsView *>(w->parentWidget());
+            if (view && view->viewport() == w) {
+                if (type == QEvent::MouseButtonPress) {
+                    QMouseEvent *me = static_cast<QMouseEvent *>(event);
+                    const QString tip = sceneItemTipAt(view, me->position().toPoint());
+                    if (!tip.isEmpty())
+                        startLongPress(w, tip);
+                } else if (type == QEvent::MouseButtonRelease) {
+                    stopLongPress(w);
                 }
             }
-        } else if (event->type() == QEvent::Resize) {
-            QDialog *dlg = qobject_cast<QDialog *>(watched);
+        }
+
+        // --- QDialog(或其子控件):关闭按钮 / 拖动 / 控件长按 ---
+        if (w) {
+            QWidget *top = w->window();
+            QDialog *dlg = qobject_cast<QDialog *>(top);
             if (dlg) {
-                if (QPushButton *b = m_closeButtons.value(dlg))
-                    positionCloseButton(dlg, b);
+                if (type == QEvent::Show && w == dlg) {
+                    if (!m_handled.contains(dlg)) {
+                        m_handled.insert(dlg);
+                        if (!hasCloseWay(dlg))
+                            addCloseButton(dlg);
+                    }
+                } else if (type == QEvent::Resize && w == dlg) {
+                    if (QPushButton *b = m_closeButtons.value(dlg))
+                        positionCloseButton(dlg, b);
+                } else if (type == QEvent::MouseButtonPress) {
+                    if (!isInteractive(w))
+                        startDrag(dlg, static_cast<QMouseEvent *>(event));
+                    startLongPress(w, w->toolTip());
+                } else if (type == QEvent::MouseButtonRelease) {
+                    stopDrag();
+                    stopLongPress(w);
+                } else if (type == QEvent::MouseMove) {
+                    doDrag(dlg, static_cast<QMouseEvent *>(event));
+                }
             }
         }
+
+        // 点任意非详情浮窗区域隐藏长按详情。
+        if (type == QEvent::MouseButtonPress && m_detailWidget && w != m_detailWidget)
+            hideDetail();
         return QObject::eventFilter(watched, event);
+    }
+
+private:
+    // 取 QGraphicsView 视口坐标下最上层带 tooltip 的图形项文本。
+    QString sceneItemTipAt(QGraphicsView *view, const QPoint &vpPos)
+    {
+        if (!view->scene())
+            return QString();
+        const QPointF scenePos = view->mapToScene(vpPos);
+        const QList<QGraphicsItem *> items = view->scene()->items(scenePos);
+        for (QGraphicsItem *item : items) {
+            const QString tip = item->toolTip();
+            if (!tip.isEmpty())
+                return tip;
+        }
+        return QString();
     }
 
 private:
     QSet<QWidget *> m_handled;
     QHash<QWidget *, QPushButton *> m_closeButtons;
 
-    // 判断对话框是否已有关闭途径:存在 OK/Cancel/Close 文本按钮,或已有
-    // 标题栏关闭按钮(Qt::WindowCloseButtonHint),或非顶层(模态嵌入)。
+    // --- 拖动 ---
+    QWidget *m_dragTarget = nullptr;
+    QPoint m_dragOffset;
+
+    void startDrag(QWidget *w, QMouseEvent *e)
+    {
+        if (m_dragTarget)
+            return;
+        m_dragTarget = w;
+        m_dragOffset = e->globalPosition().toPoint() - w->frameGeometry().topLeft();
+    }
+
+    void doDrag(QWidget *w, QMouseEvent *e)
+    {
+        if (m_dragTarget != w)
+            return;
+        if (m_detailWidget)
+            return; // 长按详情已显示,不再拖动。
+        w->move(e->globalPosition().toPoint() - m_dragOffset);
+    }
+
+    void stopDrag() { m_dragTarget = nullptr; }
+
+    // --- 长按详情 ---
+    QWidget *m_pressWidget = nullptr;
+    QString m_pressTooltip;
+    QTimer *m_longPressTimer = nullptr;
+    QLabel *m_detailWidget = nullptr;
+    QWidget *m_detailAnchor = nullptr;
+
+    void startLongPress(QWidget *w, const QString &tip)
+    {
+        // 仅在带 tooltip 的控件上启用长按。
+        if (tip.isEmpty())
+            return;
+        if (!m_longPressTimer) {
+            m_longPressTimer = new QTimer(this);
+            m_longPressTimer->setSingleShot(true);
+            connect(m_longPressTimer, &QTimer::timeout, this, [this]() {
+                if (m_pressWidget)
+                    showDetail(m_pressWidget, m_pressTooltip);
+            });
+        }
+        m_pressWidget = w;
+        m_pressTooltip = tip;
+        m_longPressTimer->start(qMax(200, Config.LongPressDelay));
+    }
+
+    void stopLongPress(QWidget *w)
+    {
+        if (m_pressWidget != w)
+            return;
+        if (m_longPressTimer)
+            m_longPressTimer->stop();
+        m_pressWidget = nullptr;
+    }
+
+    void showDetail(QWidget *anchor, const QString &text)
+    {
+        hideDetail();
+        if (text.isEmpty())
+            return;
+        m_detailWidget = new QLabel;
+        m_detailWidget->setObjectName(QStringLiteral("mobileDetail"));
+        m_detailWidget->setText(text);
+        m_detailWidget->setWordWrap(true);
+        m_detailWidget->setMaximumWidth(360);
+        m_detailWidget->setStyleSheet(QStringLiteral(
+            "background:#2b2b2b; color:#eee; border:1px solid #555;"
+            "border-radius:6px; padding:8px; font-size:14px;"));
+        m_detailWidget->setWindowFlags(Qt::ToolTip);
+        m_detailWidget->show();
+        m_detailAnchor = anchor;
+        // 定位在锚点下方,超出屏幕则上移。
+        const QPoint gp = anchor->mapToGlobal(QPoint(0, anchor->height() + 4));
+        m_detailWidget->adjustSize();
+        QRect avail = QGuiApplication::primaryScreen()->availableGeometry();
+        int x = qMin(gp.x(), avail.right() - m_detailWidget->width() - 4);
+        int y = gp.y();
+        if (y + m_detailWidget->height() > avail.bottom() - 4)
+            y = qMax(avail.top() + 4, gp.y() - m_detailWidget->height() - anchor->height() - 8);
+        m_detailWidget->move(x, y);
+    }
+
+    void hideDetail()
+    {
+        if (m_detailWidget) {
+            m_detailWidget->deleteLater();
+            m_detailWidget = nullptr;
+        }
+        m_detailAnchor = nullptr;
+    }
+
+    // 是否为可交互控件(按钮/输入框/滑条等),这些区域不用于拖动窗口。
+    bool isInteractive(QObject *w)
+    {
+        return qobject_cast<QAbstractButton *>(w)
+               || qobject_cast<QLineEdit *>(w)
+               || qobject_cast<QComboBox *>(w)
+               || qobject_cast<QSlider *>(w)
+               || qobject_cast<QSpinBox *>(w)
+               || qobject_cast<QTextEdit *>(w)
+               || qobject_cast<QPlainTextEdit *>(w)
+               || qobject_cast<QListView *>(w)
+               || qobject_cast<QTableView *>(w)
+               || qobject_cast<QTreeView *>(w)
+               || qobject_cast<QScrollBar *>(w);
+    }
+
+    // 判断对话框是否已有关闭途径:存在 OK/Cancel/Close 文本按钮,或已有标题栏关闭。
     bool hasCloseWay(QDialog *dlg)
     {
         if (!dlg->isWindow())
@@ -199,21 +374,38 @@ private:
         return nullptr;
     }
 
-    QPushButton *addCloseButton(QDialog *dlg)
+    // 在对话框底部加「关闭」按钮。用一个小布局垫底:若对话框已有垂直布局,
+    // 把按钮 append 进去;否则用绝对定位放底部居中。
+    void addCloseButton(QDialog *dlg)
     {
-        // 右上角固定 ✕ 按钮,点击关闭(reject)。
-        QPushButton *closeBtn = new QPushButton(QStringLiteral("✕"), dlg);
-        closeBtn->setObjectName(QStringLiteral("mobileCloseButton"));
-        closeBtn->setFixedSize(40, 40);
-        closeBtn->setCursor(Qt::PointingHandCursor);
-        connect(closeBtn, &QPushButton::clicked, dlg, &QDialog::reject);
-        closeBtn->show();
-        return closeBtn;
+        QPushButton *btn = new QPushButton(tr("Close"), dlg);
+        btn->setObjectName(QStringLiteral("mobileCloseButton"));
+        btn->setMinimumHeight(44);
+        btn->setCursor(Qt::PointingHandCursor);
+        connect(btn, &QPushButton::clicked, dlg, &QDialog::reject);
+        m_closeButtons.insert(dlg, btn);
+        btn->show();
+        QTimer::singleShot(0, dlg, [this, dlg]() {
+            if (QPushButton *b = m_closeButtons.value(dlg))
+                positionCloseButton(dlg, b);
+        });
     }
 
     void positionCloseButton(QDialog *dlg, QPushButton *btn)
     {
-        btn->move(dlg->width() - btn->width() - 4, 4);
+        // 优先塞进对话框最外层垂直布局;没有则绝对定位到右下角。
+        QLayout *lay = dlg->layout();
+        QVBoxLayout *vlay = qobject_cast<QVBoxLayout *>(lay);
+        if (vlay) {
+            if (vlay->indexOf(btn) == -1) {
+                vlay->addWidget(btn);
+                btn->setMaximumWidth(240);
+                vlay->setAlignment(btn, Qt::AlignHCenter);
+            }
+        } else {
+            btn->move(dlg->width() - btn->width() - 16, dlg->height() - btn->height() - 16);
+        }
+        btn->raise();
     }
 };
 #endif
@@ -392,7 +584,7 @@ int main(int argc, char *argv[])
 
 #if defined(ANDROID) || defined(QSAN_IOS)
     // 移动端对话框缺标题栏 X 关闭按钮,给无 OK/Cancel 的对话框注入 ✕ 关闭按钮。
-    qApp->installEventFilter(new MobileDialogCloseFilter(qApp));
+    qApp->installEventFilter(new MobileUiFilter(qApp));
 #endif
 
     MainWindow *main_window = new MainWindow;

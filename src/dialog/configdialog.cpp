@@ -22,6 +22,9 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     ui->languageComboBox->setCurrentIndex(Config.Language == "en" ? 1 : 0);
     connect(ui->languageComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(onLanguageChanged(int)));
 
+    // 移动端长按查看详情延迟(毫秒)。
+    ui->longPressSpinBox->setValue(qBound(200, Config.LongPressDelay, 2000));
+
     // tab 1
     QString bg_path = Config.value("BackgroundImage").toString();
     if (!bg_path.startsWith(":"))
@@ -212,6 +215,8 @@ void ConfigDialog::saveConfig()
     Config.setValue("NoIndicator", ui->noIndicatorCheckBox->isChecked());
     Config.setValue("NoEquipAnim", ui->noEquipAnimCheckBox->isChecked());
     Config.setValue("UIScale", ui->uiScaleSlider->value() / 20.0);
+    Config.LongPressDelay = ui->longPressSpinBox->value();
+    Config.setValue("LongPressDelay", Config.LongPressDelay);
 
     int newScheme = ui->themeLightRadio->isChecked() ? 1
                   : ui->themeDarkRadio->isChecked()  ? 2 : 0;

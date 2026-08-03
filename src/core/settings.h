@@ -104,6 +104,10 @@ public:
     // 是否在主视图右上角显示 FPS 浮窗(配置-游戏开关,默认关)。
     bool EnableFPSDisplay;
 
+    // 移动端长按查看详情的阈值(毫秒,默认 500)。PC 靠鼠标悬停,移动端无
+    // hover,长按带 tooltip 的控件超过该时长即弹出详情浮窗。
+    int LongPressDelay;
+
     // 主题:0=跟随系统,1=亮色,2=暗色。值即 Qt::ColorScheme 枚举值。
     int ColorScheme;
 
