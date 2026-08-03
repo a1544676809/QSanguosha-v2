@@ -61,6 +61,29 @@ protected:
     }
 };
 
+// 全平台:单例对话框(武将一览/卡牌一览/剧情一览等)重复打开时提到最前。
+// 这些窗口用 static/getInstance 单例 + show(),Qt 对已可见窗口再 show() 不
+// 一定置前,这里在 Show 时检测,若已可见则 raise + activateWindow。
+class DialogRaiseFilter : public QObject
+{
+public:
+    using QObject::QObject;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (event->type() == QEvent::Show) {
+            if (QDialog *dlg = qobject_cast<QDialog *>(watched)) {
+                if (dlg->isVisible()) {
+                    dlg->raise();
+                    dlg->activateWindow();
+                }
+            }
+        }
+        return QObject::eventFilter(watched, event);
+    }
+};
+
 } // namespace
 
 int main(int argc, char *argv[])
@@ -227,6 +250,9 @@ int main(int argc, char *argv[])
     // 描述不再读到一半就消失;详见 ToolTipDurationFilter 注释)。挂在 qApp 上、
     // 父对象设为 qApp,随应用生命周期存活与回收。
     qApp->installEventFilter(new ToolTipDurationFilter(qApp));
+
+    // 全平台:单例对话框重复打开时提到最前。
+    qApp->installEventFilter(new DialogRaiseFilter(qApp));
 
     MainWindow *main_window = new MainWindow;
     Sanguosha->setParent(main_window);
