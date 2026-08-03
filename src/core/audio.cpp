@@ -49,6 +49,19 @@ QString resolveAudioPath(const QString &filename)
 #endif
 }
 
+// 用 miniaudio 从文件初始化一个声音。Windows 上必须走宽字符 API:
+// ma_sound_init_from_file() 内部用 fopen() 打开,中文/UTF-8 路径在 Windows
+// 的 fopen 下打不开(取决于进程代码页),导致 BGM/音效静默失败。宽字符版
+// ma_sound_init_from_file_w() 用 _wfopen 正确处理任意 Unicode 路径。
+ma_result initSoundFromFile(ma_engine *engine, const QString &path, ma_uint32 flags, ma_sound *out)
+{
+#if defined(_WIN32)
+    return ma_sound_init_from_file_w(engine, path.toStdWString().c_str(), flags, nullptr, nullptr, out);
+#else
+    return ma_sound_init_from_file(engine, path.toUtf8().constData(), flags, nullptr, nullptr, out);
+#endif
+}
+
 // 回收已停止、且非循环的一次性音效,避免泄漏与重复统计。
 void recycleFinishedEffects()
 {
@@ -134,10 +147,9 @@ void Audio::play(const QString &filename, bool superpose)
     }
 
     ma_sound *s = new ma_sound;
-    ma_result r = ma_sound_init_from_file(
-        g_engine, resolveAudioPath(filename).toUtf8().constData(),
-        MA_SOUND_FLAG_ASYNC | MA_SOUND_FLAG_NO_SPATIALIZATION | MA_SOUND_FLAG_NO_PITCH,
-        nullptr, nullptr, s);
+    ma_result r = initSoundFromFile(
+        g_engine, resolveAudioPath(filename),
+        MA_SOUND_FLAG_ASYNC | MA_SOUND_FLAG_NO_SPATIALIZATION | MA_SOUND_FLAG_NO_PITCH, s);
     if (r != MA_SUCCESS) {
         qDebug("Audio: init sound %s failed: %s", qPrintable(resolveAudioPath(filename)),
                ma_result_description(r));
@@ -180,10 +192,9 @@ void Audio::playBGM(const QString &filename)
         g_bgm = nullptr;
     }
     ma_sound *s = new ma_sound;
-    ma_result r = ma_sound_init_from_file(
-        g_engine, resolveAudioPath(filename).toUtf8().constData(),
-        MA_SOUND_FLAG_ASYNC | MA_SOUND_FLAG_NO_SPATIALIZATION | MA_SOUND_FLAG_NO_PITCH,
-        nullptr, nullptr, s);
+    ma_result r = initSoundFromFile(
+        g_engine, resolveAudioPath(filename),
+        MA_SOUND_FLAG_ASYNC | MA_SOUND_FLAG_NO_SPATIALIZATION | MA_SOUND_FLAG_NO_PITCH, s);
     if (r != MA_SUCCESS) {
         qDebug("Audio: init BGM %s failed: %s", qPrintable(resolveAudioPath(filename)),
                ma_result_description(r));
