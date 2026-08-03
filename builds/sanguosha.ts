@@ -450,7 +450,8 @@
     <name>CServerList</name>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="250"/>
-        <source>The data returned by the list server is incompatible with this program. If you are using the latest version, the server may be malfunctioning.</source><translation>列表服务器返回的数据与本程序不兼容，如果您使用的是最新的版本，那么可能是服务器出现了故障。</translation>
+        <source>The data returned by the list server is incompatible with this program. If you are using the latest version, the server may be malfunctioning.</source>
+        <translation>列表服务器返回的数据与本程序不兼容，如果您使用的是最新的版本，那么可能是服务器出现了故障。</translation>
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="255"/>
@@ -469,7 +470,8 @@
     </message>
     <message>
         <location filename="../src/dialog/mainwindowserverlist.cpp" line="383"/>
-        <source>Less than 5 seconds since the last fetch; please refresh later.</source><translation>离上次获取列表的时间不足5秒钟，请稍后再刷新。</translation>
+        <source>Less than 5 seconds since the last fetch; please refresh later.</source>
+        <translation>离上次获取列表的时间不足5秒钟，请稍后再刷新。</translation>
     </message>
 </context>
 <context>
@@ -1142,7 +1144,8 @@
     </message>
     <message>
         <location filename="../src/ui/clientlogbox.cpp" line="113"/>
-        <source>%from&apos;s %2 counts as %3 %4 due to &quot;%1&quot;</source><translation>%from 的 %2 因“%1”效果视为 %3 %4</translation>
+        <source>%from&apos;s %2 counts as %3 %4 due to &quot;%1&quot;</source>
+        <translation>%from 的 %2 因“%1”效果视为 %3 %4</translation>
     </message>
     <message>
         <source>Due to the effect of [%1], %from %4 %2 as %3</source>
@@ -1326,7 +1329,11 @@
         <source>English</source>
         <translation>English</translation>
     </message>
-    
+    <message>
+        <location filename="../src/dialog/configdialog.ui" line="82"/>
+        <source>Interface缩放</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="126"/>
         <source>1.50x</source>
@@ -1367,13 +1374,21 @@
         <source>Show FPS in top-right: real-time (0.5s) / 5s average / historical average</source>
         <translation>右上角显示 FPS:实时(0.5s) / 5s 平均 / 历史平均</translation>
     </message>
-    
+    <message>
+        <location filename="../src/dialog/configdialog.ui" line="566"/>
+        <source>Display FPS 浮窗(右上角)</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="607"/>
         <source>Replay</source>
         <translation type="unfinished">战局录像</translation>
     </message>
-    
+    <message>
+        <location filename="../src/dialog/configdialog.ui" line="613"/>
+        <source>Replay将会Auto save到recorder目录下</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="616"/>
         <source>Auto save</source>
@@ -1410,7 +1425,11 @@
         <source>Dark</source>
         <translation>暗色</translation>
     </message>
-    
+    <message>
+        <location filename="../src/dialog/configdialog.ui" line="696"/>
+        <source>Theme选择</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <location filename="../src/dialog/configdialog.ui" line="736"/>
         <source>Choose a theme and preview below. Follow system is always available; unsupported color schemes are auto-disabled and restored after switching.</source>
@@ -2231,6 +2250,29 @@
     </message>
 </context>
 <context>
+    <name>EmbeddedQmlLoader</name>
+    <message>
+        <location filename="../src/ui/EmbeddedQmlLoader.cpp" line="41"/>
+        <source>Parent window is null</source><translation>父窗口为空</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/EmbeddedQmlLoader.cpp" line="60"/>
+        <source>QML file not found: %1</source><translation>QML文件不存在: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/EmbeddedQmlLoader.cpp" line="158"/>
+        <source>QML loading error:
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/EmbeddedQmlLoader.cpp" line="161"/>
+        <source>Line %1: %2
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Engine</name>
     <message>
         <location filename="../src/core/engine.cpp" line="303"/>
@@ -3000,7 +3042,11 @@
         <source>Debug LuaAI (Reveal + Values)</source>
         <translation>调试 LuaAI(透视+数值)</translation>
     </message>
-    
+    <message>
+        <location filename="../src/dialog/mainwindow.ui" line="429"/>
+        <source>AI 断点单步</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <location filename="../src/dialog/mainwindow.ui" line="482"/>
         <source>State editor</source>
@@ -3888,31 +3934,38 @@
     <name>PhaseBanner</name>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="30"/>
-        <source>Turn start</source><translation>回合开始</translation>
+        <source>Turn start</source>
+        <translation>回合开始</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="30"/>
-        <source>Prepare</source><translation>准备阶段</translation>
+        <source>Prepare</source>
+        <translation>准备阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="31"/>
-        <source>Judge</source><translation>判定阶段</translation>
+        <source>Judge</source>
+        <translation>判定阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="31"/>
-        <source>Draw</source><translation>摸牌阶段</translation>
+        <source>Draw</source>
+        <translation>摸牌阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="32"/>
-        <source>Play</source><translation>出牌阶段</translation>
+        <source>Play</source>
+        <translation>出牌阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="32"/>
-        <source>Discard</source><translation>弃牌阶段</translation>
+        <source>Discard</source>
+        <translation>弃牌阶段</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="33"/>
-        <source>Finish</source><translation>结束阶段</translation>
+        <source>Finish</source>
+        <translation>结束阶段</translation>
     </message>
 </context>
 <context>
@@ -4297,7 +4350,8 @@
     <message>
         <location filename="../src/ui/rolecombobox.cpp" line="35"/>
         <location filename="../src/ui/rolecombobox.cpp" line="39"/>
-        <source>Commander</source><translation>主帅</translation>
+        <source>Commander</source>
+        <translation>主帅</translation>
     </message>
     <message>
         <location filename="../src/ui/rolecombobox.cpp" line="37"/>
@@ -5120,7 +5174,8 @@ P = 你自己, R = 你所在的房间</translation>
     </message>
     <message>
         <location filename="../src/dialog/serverdialogs.cpp" line="399"/>
-        <source>Let other players find this server via the &apos;find server&apos; feature; only servers reachable from the internet are listed.</source><translation>让其他人能够通过“查找服务器”功能找到本服务器，只有能被外网访问的服务器才会加入列表中。</translation>
+        <source>Let other players find this server via the &apos;find server&apos; feature; only servers reachable from the internet are listed.</source>
+        <translation>让其他人能够通过“查找服务器”功能找到本服务器，只有能被外网访问的服务器才会加入列表中。</translation>
     </message>
     <message>
         <location filename="../src/dialog/serverdialogs.cpp" line="500"/>
@@ -5387,7 +5442,8 @@ P = 你自己, R = 你所在的房间</translation>
     </message>
     <message>
         <location filename="../src/dialog/serverdialogs.cpp" line="229"/>
-        <source>When enabled, only the highest version of each general is kept (10th anniversary &gt; new &gt; mobile &gt; OL &gt; nostalgia &gt; basic); otherwise one is kept at random.</source><translation>勾选后,同一角色的多个版本只保留版本最高的一个(十周年>新版>手杀>OL>怀旧>基础);不勾则随机保留一个。</translation>
+        <source>When enabled, only the highest version of each general is kept (10th anniversary &gt; new &gt; mobile &gt; OL &gt; nostalgia &gt; basic); otherwise one is kept at random.</source>
+        <translation>勾选后,同一角色的多个版本只保留版本最高的一个(十周年&gt;新版&gt;手杀&gt;OL&gt;怀旧&gt;基础);不勾则随机保留一个。</translation>
     </message>
     <message>
         <location filename="../src/dialog/serverdialogs.cpp" line="493"/>

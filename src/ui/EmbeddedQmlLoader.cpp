@@ -38,7 +38,7 @@ bool EmbeddedQmlLoader::loadQmlOverlay(QWidget *parentWindow,
     // 移除开始加载日志
     
     if (!parentWindow) {
-        m_lastError = "父窗口为空";
+        m_lastError = tr("Parent window is null");
         return false;
     }
     
@@ -57,7 +57,7 @@ bool EmbeddedQmlLoader::loadQmlOverlay(QWidget *parentWindow,
     }*/
     
     if (!QFile::exists(fullPath)) {
-        m_lastError = QString("QML文件不存在: %1").arg(qmlFile);
+        m_lastError = tr("QML file not found: %1").arg(qmlFile);
         return false;
     }
     
@@ -155,10 +155,10 @@ void EmbeddedQmlLoader::onQmlStatusChanged(QQuickWidget::Status status)
 			break;
 		}
     case QQuickWidget::Error:{
-            QString errorMsg = "QML加载错误:\n";
+            QString errorMsg = tr("QML loading error:\n");
             const auto errors = m_qmlWidget->errors();
             for (const auto &error : errors) {
-                errorMsg += QString("第%1行: %2\n").arg(error.line()).arg(error.description());
+                errorMsg += tr("Line %1: %2\n").arg(error.line()).arg(error.description());
             }
             m_lastError = errorMsg;
 			QMessageBox::warning(nullptr, "", errorMsg);
