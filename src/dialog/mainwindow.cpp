@@ -132,7 +132,7 @@ private:
 	QTimer m_resizeThrottle;
 };
 
-#ifdef ANDROID
+#if defined(ANDROID) || defined(QSAN_IOS)
 void HamburgerButton::paintEvent(QPaintEvent *)
 {
 	QPainter painter(this);
@@ -227,24 +227,33 @@ MainWindow::MainWindow(QWidget *parent)
 	connect(ui->actionRestart_Game, SIGNAL(triggered()), this, SLOT(startConnection()));
 	connect(ui->actionReturn_to_Main_Menu, SIGNAL(triggered()), this, SLOT(gotoStartScene()));
 
-#ifdef ANDROID
-	// Android:顶栏(菜单栏)折叠成一个小菜单按钮。触屏设备上 QMenuBar 很占
-	// 空间且难点,这里隐藏菜单栏,改为左上角一个小按钮,点开弹出全部菜单。
-	// 放在左上角而非右上角:游戏对局里右上角是身份显示区,会互相遮挡。
-	menuBar()->setVisible(false);
-	android_menu_button = new HamburgerButton(this);
-	android_menu_button->setFixedSize(36, 36);
-	android_menu_button->setGeometry(8, 8, 36, 36);
-	android_menu_button->raise();
-	android_menu_button->setStyleSheet(
+#if defined(ANDROID) || defined(QSAN_IOS)
+	// 移动端:左上角一个小按钮,负责菜单入口。
+	// - Android:菜单栏显示不出(QMenuBar 在触屏上占空间且难用),按钮替代
+	//   整个菜单栏,点开弹出全部菜单。
+	// - iOS:菜单栏正常显示,按钮默认隐藏;仅当用户通过「视图→显示/隐藏菜单」
+	//   把菜单栏藏掉后,按钮出现,点它把菜单栏叫回来(否则菜单栏没了就再也
+	//   找不到入口)。放在左上角而非右上角:对局里右上角是身份显示区。
+	mobile_menu_button = new HamburgerButton(this);
+	mobile_menu_button->setFixedSize(36, 36);
+	mobile_menu_button->setGeometry(8, 8, 36, 36);
+	mobile_menu_button->raise();
+	mobile_menu_button->setStyleSheet(
 	    "QPushButton { background: transparent; border: none; }");
-	QMenu *menu = new QMenu(android_menu_button);
+	mobile_menu_button->setVisible(false);
+	// 移动端无系统托盘(QSystemTrayIcon 在 iOS/Android 上无效),「最小化到
+	// 系统托盘」会隐藏主窗口且找不回来,直接从视图菜单移除。
+	ui->menuView->removeAction(ui->actionMinimize_to_system_tray);
+#ifdef ANDROID
+	// Android:按钮替代菜单栏,点开弹出完整菜单。
+	menuBar()->setVisible(false);
+	QMenu *menu = new QMenu(mobile_menu_button);
 	menu->addMenu(ui->menuGame);
 	menu->addMenu(ui->menuView);
 	menu->addMenu(ui->menuOptions);
 	menu->addMenu(ui->menuCheat);
 	menu->addMenu(ui->menuHelp);
-	android_menu_button->setMenu(menu);
+	mobile_menu_button->setMenu(menu);
 	// Android 上 QMenu 的禁用项文字与可用项同为白色,触屏无从区分。
 	// 递归给本菜单树的所有 QMenu 追加 disabled 变灰规则(widget 级 QSS
 	// 追加到全局样式,不影响主题里 QMenu 的背景/选中高亮)。
@@ -256,6 +265,14 @@ MainWindow::MainWindow(QWidget *parent)
 			if (a->menu()) styleMenuItems(a->menu());
 	};
 	styleMenuItems(menu);
+#endif
+#ifdef QSAN_IOS
+	// iOS:点按钮把被隐藏的菜单栏叫回来,然后隐藏自身。
+	connect(mobile_menu_button, &QPushButton::clicked, this, [this]() {
+		menuBar()->setVisible(true);
+		mobile_menu_button->setVisible(false);
+	});
+#endif
 #endif
 
 	systray = nullptr;
@@ -787,6 +804,14 @@ void MainWindow::on_actionShow_Hide_Menu_triggered()
 {
 	QMenuBar *menu_bar = menuBar();
 	menu_bar->setVisible(!menu_bar->isVisible());
+#if defined(ANDROID) || defined(QSAN_IOS)
+	// 移动端:菜单栏被藏掉时,显示左上角按钮(点它把菜单栏叫回来);
+	// 菜单栏可见时按钮隐藏。Android 上按钮始终可见(替代菜单栏),保持现状。
+#ifdef QSAN_IOS
+	if (mobile_menu_button)
+		mobile_menu_button->setVisible(!menu_bar->isVisible());
+#endif
+#endif
 }
 
 void MainWindow::on_actionMinimize_to_system_tray_triggered()

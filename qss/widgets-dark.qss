@@ -120,6 +120,16 @@ QMessageBox {
     background: #2b2b2b;
 }
 
+/* QDialog 顶层背景:iOS/Android 上 QDialog 默认背景不跟随深色主题(桌面 Fusion
+   会随系统,移动端不会),导致白底白字/黑底黑字看不清。显式给出背景与文字色。 */
+QDialog, QDialog QWidget {
+    background: #2b2b2b;
+    color: #dcdcdc;
+}
+QDialog QLabel {
+    color: #dcdcdc;
+}
+
 QListView, QListWidget, QTreeView, QTableView {
     background: #242424;
     color: #dcdcdc;

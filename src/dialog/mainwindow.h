@@ -3,10 +3,10 @@
 
 #include "src/pch.h"
 
-#ifdef ANDROID
+#if defined(ANDROID) || defined(QSAN_IOS)
 #include <QPushButton>
-// Android 顶栏折叠按钮。不用文本字符 ☰(U+2630):Android 系统字体里没有这个
-// glyph,渲染出来是"框内 X"的占位符;这里用 QPainter 直接画三条横线。
+// 移动端顶栏折叠按钮(Android/iOS)。不用文本字符 ☰(U+2630):Android 系统字体里
+// 没有这个 glyph,渲染出来是"框内 X"的占位符;这里用 QPainter 直接画三条横线。
 class HamburgerButton : public QPushButton
 {
     Q_OBJECT
@@ -84,9 +84,10 @@ private:
     QSystemTrayIcon *systray;
     Server *server;
     FpsOverlay *fps_overlay;
-#ifdef ANDROID
-    // Android 顶栏折叠按钮(右上角 ☰,点击弹出完整菜单)。
-    class HamburgerButton *android_menu_button;
+#if defined(ANDROID) || defined(QSAN_IOS)
+    // 移动端顶栏折叠按钮。Android:菜单栏显示不出,按钮替代整个菜单栏;
+    // iOS:菜单栏正常,按钮仅用于菜单栏被隐藏时把它叫回来。
+    class HamburgerButton *mobile_menu_button;
 #endif
 
     void restoreFromConfig();
