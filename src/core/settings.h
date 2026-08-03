@@ -111,6 +111,10 @@ public:
     // 主题:0=跟随系统,1=亮色,2=暗色。值即 Qt::ColorScheme 枚举值。
     int ColorScheme;
 
+    // UI 语言:"zh_CN" 加载中文本地化;"en" 用英文源文本。
+    // 只影响走 tr() 的控件文字;技能/卡牌名等数据层不受影响。
+    QString Language;
+
     // 服务端日志保留份数(logs/server-*.log),超出则删最老的几份。
     // 0 或负值表示不轮转、无限保留。
     int LogFilesToKeep;

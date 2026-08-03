@@ -6,10 +6,16 @@
 #include "engine.h"
 #include "serverinfostruct.h"
 
+#include <QMessageBox>
+
 ConfigDialog::ConfigDialog(QWidget *parent)
     : QDialog(parent), ui(new Ui::ConfigDialog)
 {
     ui->setupUi(this);
+
+    // 语言下拉框:0=中文,1=English。改语言后重启生效(翻译在启动时加载)。
+    ui->languageComboBox->setCurrentIndex(Config.Language == "en" ? 1 : 0);
+    connect(ui->languageComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(onLanguageChanged(int)));
 
     // tab 1
     QString bg_path = Config.value("BackgroundImage").toString();
@@ -95,6 +101,13 @@ void ConfigDialog::showFont(QLineEdit *lineedit, const QFont &font)
     lineedit->setText(QString("%1 %2").arg(font.family()).arg(font.pointSize()));
 }
 
+void ConfigDialog::onLanguageChanged(int index)
+{
+    // 翻译在启动时一次性加载,切换后需重启生效。
+    Q_UNUSED(index)
+    QMessageBox::information(this, tr("Language"), tr("Language change will take effect after restart."));
+}
+
 ConfigDialog::~ConfigDialog()
 {
     delete ui;
@@ -133,6 +146,19 @@ void ConfigDialog::on_resetBgButton_clicked()
 
 void ConfigDialog::saveConfig()
 {
+    // 语言:0=中文,1=English。改动即时生效 —— 弹出提示告知需重启。
+    if (ui->languageComboBox->currentIndex() == 0) {
+        if (Config.Language != "zh_CN") {
+            Config.Language = "zh_CN";
+            Config.setValue("Language", "zh_CN");
+        }
+    } else {
+        if (Config.Language != "en") {
+            Config.Language = "en";
+            Config.setValue("Language", "en");
+        }
+    }
+
     float volume = ui->bgmVolumeSlider->value() / 100.0;
     Config.BGMVolume = volume;
     Config.setValue("BGMVolume", volume);

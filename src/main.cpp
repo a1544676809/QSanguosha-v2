@@ -4,6 +4,9 @@
 #include <QToolTip>
 #include <QHelpEvent>
 #include <QWidget>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QApplication>
 
 #include "mainwindow.h"
 #include "settings.h"
@@ -57,6 +60,83 @@ protected:
             }
         }
         return QObject::eventFilter(watched, event);
+    }
+};
+
+// 把顶层窗口的位置钳制到可见区域内,避免窗口被拖出屏/超出 app 范围。
+// 平台策略:桌面(Windows/macOS/Linux)按屏幕可用区域(screen availableGeometry);
+// 移动端(Android/iOS)按 app 当前大小(主窗口几何区域)。监听 Move / Resize / Show。
+class WindowBoundsFilter : public QObject
+{
+public:
+    using QObject::QObject;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        const QEvent::Type type = event->type();
+        if (type == QEvent::Move || type == QEvent::Resize || type == QEvent::Show) {
+            QWidget *w = qobject_cast<QWidget *>(watched);
+            if (w && w->isWindow() && !w->isMaximized() && !w->isFullScreen()) {
+                clampWindowToScreen(w);
+            }
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    void clampWindowToScreen(QWidget *w)
+    {
+        const QRect geo = w->geometry();
+        if (geo.isEmpty())
+            return;
+        QRect avail;
+#if defined(ANDROID) || defined(QSAN_IOS)
+        // 移动端:窗口裁切按 app 当前大小(主窗口几何区域),而非整个屏幕。
+        // 桌面那套「屏幕可用区域」在手机上不适用(全屏 app、无多窗口概念)。
+        QWidget *root = QApplication::activeWindow();
+        if (!root) {
+            const auto toplevels = QApplication::topLevelWidgets();
+            root = toplevels.value(0);
+        }
+        if (root)
+            avail = root->geometry();
+        if (!avail.isValid() || avail.isEmpty())
+            avail = QGuiApplication::primaryScreen()->availableGeometry();
+#else
+        // 桌面:窗口所在屏幕的可用区域(排除任务栏/刘海等)。
+        QScreen *screen = w->screen();
+        if (!screen)
+            screen = QGuiApplication::screenAt(geo.center());
+        if (!screen)
+            return;
+        avail = screen->availableGeometry();
+        if (!avail.isValid())
+            return;
+#endif
+
+        QRect clamped = geo;
+        // 窗口若比可用区域还大,先缩小到可用区域(保留标题栏可见)。
+        if (clamped.width() > avail.width())
+            clamped.setWidth(avail.width());
+        if (clamped.height() > avail.height())
+            clamped.setHeight(avail.height());
+
+        // 左上角至少落在可用区域内;允许窗口超出右侧/下侧一点点,
+        // 但至少要露出一部分标题栏,避免完全移出屏幕。
+        if (clamped.left() < avail.left())
+            clamped.moveLeft(avail.left());
+        if (clamped.top() < avail.top())
+            clamped.moveTop(avail.top());
+        if (clamped.left() + clamped.width() > avail.right() + 1)
+            clamped.moveLeft(avail.right() + 1 - clamped.width());
+        if (clamped.top() + clamped.height() > avail.bottom() + 1)
+            clamped.moveTop(avail.bottom() + 1 - clamped.height());
+
+        if (clamped != geo) {
+            w->setGeometry(clamped);
+            // setGeometry 会触发新 Move 事件,配合上面的判断可收敛。
+        }
     }
 };
 
@@ -159,15 +239,6 @@ int main(int argc, char *argv[])
     // initialize random seed for later use
     qsrand(qsanRandomSeed());
 
-    QTranslator qt_translator, translator;
-    // 翻译文件缺失不致命:Qt 内置文案与 hard-coded 中文都能正常显示,只是
-    // 缺少本地化覆盖。这里显式 (void) 让 nodiscard 警告闭嘴,语义不变。
-    (void)qt_translator.load("qt_zh_CN.qm");
-    (void)translator.load("sanguosha.qm");
-
-    qApp->installTranslator(&qt_translator);
-    qApp->installTranslator(&translator);
-
     Sanguosha = new Engine;
 
 	qApp->setApplicationVersion(Sanguosha->getVersionNumber()); // 设置当前版本号
@@ -180,6 +251,19 @@ int main(int argc, char *argv[])
     applyColorScheme(Config.ColorScheme);
     qApp->setFont(Config.AppFont);
     BanPair::loadBanPairs();
+
+    // 语言:zh_CN 加载中文本地化;en 用源文本(不加载 .qm)。
+    // 只影响走 tr() 的控件文字,技能/卡牌名等数据层不受影响。
+    if (Config.Language != "en") {
+        QTranslator *qt_translator = new QTranslator(qApp);
+        QTranslator *translator = new QTranslator(qApp);
+        // 翻译文件缺失不致命:Qt 内置文案与 hard-coded 中文都能正常显示,只是
+        // 缺少本地化覆盖。
+        (void)qt_translator->load("qt_zh_CN.qm");
+        (void)translator->load("sanguosha.qm");
+        qApp->installTranslator(qt_translator);
+        qApp->installTranslator(translator);
+    }
 
     // Config.init 完成后 buildGameConfigSummary() 可用,在此处启用服务端日志:
     // banner 段需要 Engine 版本号 + Settings 配置摘要,二者都已就绪。
@@ -212,6 +296,10 @@ int main(int argc, char *argv[])
     // 描述不再读到一半就消失;详见 ToolTipDurationFilter 注释)。挂在 qApp 上、
     // 父对象设为 qApp,随应用生命周期存活与回收。
     qApp->installEventFilter(new ToolTipDurationFilter(qApp));
+
+    // 全局把顶层窗口钳制在屏幕内(小屏设备/高分屏上窗口常被拖出屏幕外,
+    // 见 WindowBoundsFilter 注释)。三平台统一逻辑。
+    qApp->installEventFilter(new WindowBoundsFilter(qApp));
 
     MainWindow *main_window = new MainWindow;
     Sanguosha->setParent(main_window);

@@ -288,6 +288,7 @@ void Settings::init()
     LogFilesToKeep = value("LogFilesToKeep", 10).toInt();
     EnableFPSDisplay = value("EnableFPSDisplay", false).toBool();
     ColorScheme = value("ColorScheme", 0).toInt();
+    Language = value("Language", "zh_CN").toString();
 
 
     //hulao_ban = GetConfigFromLuaState(lua, "hulao_ban").toStringList();

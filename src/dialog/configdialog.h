@@ -25,6 +25,7 @@ private slots:
     void on_browseBgMusicButton_clicked();
     void on_resetBgButton_clicked();
     void on_browseBgButton_clicked();
+    void onLanguageChanged(int index);
     void saveConfig();
 
 signals:
