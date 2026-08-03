@@ -5547,11 +5547,16 @@ void Room::changePlayerGeneral(ServerPlayer*player, const QString&new_general)
 	}
 	setPlayerProperty(player, "general", new_general);
 	gen = player->getGeneral();
-	player->setGender(gen->getGender());
-	setPlayerProperty(player,"kingdom",gen->getKingdom());
-	foreach(const Skill*skill, gen->getSkillList()){
-		if (player->hasSkill(skill->objectName(),true)) continue;
-		player->addSkill(skill->objectName());
+	// 换将时 new_general 可能为空(如 anjiang / 特殊换将),此时 getGeneral()
+	// 返回空 —— 直接调 getGender()/getKingdom() 会空指针崩溃(custom_scenario
+	// 对局中触发)。判空跳过性别/势力设置。
+	if (gen) {
+		player->setGender(gen->getGender());
+		setPlayerProperty(player,"kingdom",gen->getKingdom());
+		foreach(const Skill*skill, gen->getSkillList()){
+			if (player->hasSkill(skill->objectName(),true)) continue;
+			player->addSkill(skill->objectName());
+		}
 	}
 	filterCards(player, player->getCards("he"), false);
 }
