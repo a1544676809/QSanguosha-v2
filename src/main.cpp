@@ -194,6 +194,20 @@ protected:
             QDialog *dlg = qobject_cast<QDialog *>(top);
             if (dlg) {
                 if (type == QEvent::Show && w == dlg) {
+                    // 重复打开已存在的窗口(单例对话框如武将/卡牌/剧情一览)
+                    // 时提到最前:Qt 对已可见窗口再 show() 不一定置前,显式 raise。
+                    if (dlg->isVisible())
+                        dlg->raise();
+                    // 移动端:若对话框固定尺寸超屏(武将/卡牌/剧情一览等 ui 写死
+                    // 桌面尺寸),铺满屏幕,避免内容/关闭按钮被挤出屏幕。
+                    QScreen *sc = QGuiApplication::primaryScreen();
+                    if (sc) {
+                        const QRect avail = sc->availableGeometry();
+                        if (dlg->width() > avail.width() || dlg->height() > avail.height()) {
+                            dlg->resize(avail.size());
+                            dlg->move(avail.topLeft());
+                        }
+                    }
                     if (!m_handled.contains(dlg)) {
                         m_handled.insert(dlg);
                         if (!hasCloseWay(dlg))
@@ -393,22 +407,39 @@ private:
 
     void positionCloseButton(QDialog *dlg, QPushButton *btn)
     {
-        // 优先塞进对话框最外层垂直布局;没有则绝对定位到右下角。
-        QLayout *lay = dlg->layout();
-        QVBoxLayout *vlay = qobject_cast<QVBoxLayout *>(lay);
-        if (vlay) {
-            if (vlay->indexOf(btn) == -1) {
-                vlay->addWidget(btn);
-                btn->setMaximumWidth(240);
-                vlay->setAlignment(btn, Qt::AlignHCenter);
-            }
-        } else {
-            btn->move(dlg->width() - btn->width() - 16, dlg->height() - btn->height() - 16);
-        }
+        // 绝对定位到对话框右上角,不参与内容布局 —— 布局里的内容(表格/滚动
+        // 区)可能占满窗口,把底部按钮挤出可视区(武将/卡牌/剧情一览都这样)。
+        // 右上角固定可见,随 Resize 更新。
+        btn->adjustSize();
+        btn->setFixedSize(qMax(64, btn->width() + 24), qMax(36, btn->height() + 8));
+        btn->move(dlg->width() - btn->width() - 8, 8);
         btn->raise();
     }
 };
 #endif
+
+// 全平台:单例对话框(武将一览/卡牌一览/剧情一览等)重复打开时提到最前。
+// 这些窗口用 static/getInstance 单例 + show(),Qt 对已可见窗口再 show() 不
+// 一定置前,这里在 Show 时检测,若已可见则 raise + activateWindow。
+class DialogRaiseFilter : public QObject
+{
+public:
+    using QObject::QObject;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (event->type() == QEvent::Show) {
+            if (QDialog *dlg = qobject_cast<QDialog *>(watched)) {
+                if (dlg->isVisible()) {
+                    dlg->raise();
+                    dlg->activateWindow();
+                }
+            }
+        }
+        return QObject::eventFilter(watched, event);
+    }
+};
 
 } // namespace
 
@@ -582,8 +613,11 @@ int main(int argc, char *argv[])
     // 见 WindowBoundsFilter 注释)。三平台统一逻辑。
     qApp->installEventFilter(new WindowBoundsFilter(qApp));
 
+    // 全平台:单例对话框重复打开时提到最前。
+    qApp->installEventFilter(new DialogRaiseFilter(qApp));
+
 #if defined(ANDROID) || defined(QSAN_IOS)
-    // 移动端对话框缺标题栏 X 关闭按钮,给无 OK/Cancel 的对话框注入 ✕ 关闭按钮。
+    // 移动端:给无 OK/Cancel 的对话框注入关闭按钮 + 拖动 + 长按详情。
     qApp->installEventFilter(new MobileUiFilter(qApp));
 #endif
 

@@ -120,6 +120,15 @@ QMessageBox {
     background: #fafafa;
 }
 
+/* QDialog 顶层背景:iOS/Android 上 QDialog 默认背景不跟随主题,显式给出。 */
+QDialog, QDialog QWidget {
+    background: #fafafa;
+    color: #2e2e2e;
+}
+QDialog QLabel {
+    color: #2e2e2e;
+}
+
 QListView, QListWidget, QTreeView, QTableView {
     background: #ffffff;
     color: #2e2e2e;
