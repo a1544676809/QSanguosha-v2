@@ -18,6 +18,14 @@ ClientLogBox::ClientLogBox(QWidget *parent)
         f.setPixelSize(qMax(1, f.pixelSize() - 2));
     setFont(f);
 
+#ifdef ANDROID
+    // Android 上 QGraphicsProxyWidget 里的 QTextEdit 全局 QSS 背景
+    // (QTextEdit#log_box 的 rgba 半透明)渲染不可靠,会退回 palette(base)
+    // 白底。这里用局部样式表显式铺深色背景,与 PC 端深绿半透明观感一致。
+    setStyleSheet(QString("QTextEdit { background-color: rgba(43, 45, 31, 180);"
+                          " border: none; color: %1; }").arg(Config.TextEditColor.name()));
+#endif
+
     QScrollBar *bar = verticalScrollBar();
     QFile file("qss/scroll.qss");
     if (file.open(QIODevice::ReadOnly)) {

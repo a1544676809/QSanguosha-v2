@@ -108,3 +108,12 @@ scripts/crash-stackwalk/crash-stackwalk.exe
 
 # 可视化伴侣(brainstorming visual companion)草图缓存
 .superpowers/
+
+# Android 构建产物与部署资源(体积大,不入库)
+build_android_*/
+run-x64/
+android-build/
+*.apk
+# Android 发布/部署包
+QSanguosha-Release-*.zip
+*.apk

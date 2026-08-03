@@ -4,6 +4,7 @@
 #include <QToolTip>
 #include <QHelpEvent>
 #include <QWidget>
+#include <QDir>
 
 #include "mainwindow.h"
 #include "settings.h"
@@ -66,6 +67,7 @@ int main(int argc, char *argv[])
 {
 #ifdef ANDROID
 	AndroidAssets::copyAssetsToWritableLocation();
+	QDir::setCurrent(AndroidAssets::getWritableDataPath());
 #endif
     CrashHandler::install();
 
@@ -140,6 +142,9 @@ int main(int argc, char *argv[])
     } else
         new QApplication(argc, argv);
 
+    // 快照系统默认 palette,切主题恢复原生观感用(须在首次 applyColorScheme 前)。
+    initWidgetPalette();
+
     QCoreApplication::addLibraryPath(QCoreApplication::applicationDirPath() + "/plugins");
 
 #ifdef Q_OS_MAC
@@ -202,11 +207,14 @@ int main(int argc, char *argv[])
         return ret;
     }
 
+    // 加载基础样式表并缓存,再按 Config.WidgetTheme 拼接通用控件主题。
+    // 这样切 ColorScheme / WidgetTheme 时(applyColorScheme 内部)能重建完整样式表。
     QFile file("qss/sanguosha.qss");
     if (file.open(QIODevice::ReadOnly)) {
         QTextStream stream(&file);
-        qApp->setStyleSheet(stream.readAll());
+        Config.BaseStyleSheet = stream.readAll();
     }
+    applyWidgetTheme();
 
     // 全局延长 QWidget tooltip 显示时长(选将/武将一览等对话框里悬停看长技能
     // 描述不再读到一半就消失;详见 ToolTipDurationFilter 注释)。挂在 qApp 上、

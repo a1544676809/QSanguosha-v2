@@ -1,4 +1,5 @@
 #include "qsan-frame.h"
+#include "skin-bank.h"
 #include "fpscounter.h"
 
 #include <QPainter>
@@ -21,8 +22,15 @@ namespace {
     {
         QFont f;
         // 项目 UI 文字统一微软雅黑(见 commit ec83b092)。
-        f.setFamilies(QStringList() << QStringLiteral("微软雅黑")
-                                    << QStringLiteral("Microsoft YaHei"));
+        QStringList frameFonts = QStringList() << QStringLiteral("微软雅黑")
+                                               << QStringLiteral("Microsoft YaHei");
+#ifdef ANDROID
+        QString frameFamily = androidResolveFontFamily(frameFonts);
+        if (!frameFamily.isEmpty())
+            f.setFamily(frameFamily);
+        else
+#endif
+            f.setFamilies(frameFonts);
         f.setPixelSize(pixelSize);
         f.setBold(bold);
         return f;

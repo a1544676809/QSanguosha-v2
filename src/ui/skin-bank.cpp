@@ -8,7 +8,9 @@
 #include "settings.h"
 //#include "general.h"
 #include <QGuiApplication>
+#include <QFontDatabase>
 #include <QScreen>
+#include <QDir>
 
 using namespace JsonUtils;
 
@@ -107,6 +109,59 @@ IQSanComponentSkin::QSanSimpleTextFont::QSanSimpleTextFont()
 	// 会强制清零它们的内部状态(GCC -Wclass-memaccess 警告 UB)。
 }
 
+QString androidResolveFontFamily(const QStringList &preferredNames)
+{
+#ifdef ANDROID
+	// 1) 已注册字体:精确 → 包含匹配
+	foreach (const QString &name, preferredNames) {
+		foreach (const QString &f, QFontDatabase::families())
+			if (QString::compare(f, name, Qt::CaseInsensitive) == 0)
+				return f;
+	}
+	foreach (const QString &name, preferredNames) {
+		foreach (const QString &f, QFontDatabase::families())
+			if (f.contains(name, Qt::CaseInsensitive))
+				return f;
+	}
+	// 2) 别名 → 打包 ttf。字体内部 family 名可能与文件名/皮肤名不一致
+	//    (simli.ttf 内部 family 是 LiSu 而非 SimLi/隶书),按别名映射加载
+	//    即可拿到可用 family。addApplicationFont 重复加载同一文件返回同一 id。
+	static const QHash<QString, QString> aliasMap = {
+		{ "SimLi", "simli.ttf" }, { "LiSu", "simli.ttf" },
+		{ "隶书", "simli.ttf" },  { "华文隶书", "simli.ttf" },
+		{ "KaiTi", "simkai.ttf" }, { "楷体", "simkai.ttf" },
+		{ "SimSun", "simsun.ttf" }, { "宋体", "simsun.ttf" },
+	};
+	foreach (const QString &name, preferredNames) {
+		auto it = aliasMap.constFind(name);
+		if (it == aliasMap.constEnd())
+			continue;
+		int id = QFontDatabase::addApplicationFont(QString("font/%1").arg(it.value()));
+		if (id != -1) {
+			QStringList fams = QFontDatabase::applicationFontFamilies(id);
+			if (!fams.isEmpty())
+				return fams.first();
+		}
+	}
+	// 3) 兜底:font/ 目录里与名字大小写不敏感匹配的 ttf(如 "SimLi"→simli.ttf)
+	QDir dir("font");
+	foreach (const QString &name, preferredNames) {
+		foreach (const QString &file, dir.entryList(QStringList() << "*.ttf", QDir::Files, QDir::Name)) {
+			QString base = file.left(file.length() - 4);
+			if (QString::compare(base, name, Qt::CaseInsensitive) != 0)
+				continue;
+			int id = QFontDatabase::addApplicationFont(dir.filePath(file));
+			if (id != -1) {
+				QStringList fams = QFontDatabase::applicationFontFamilies(id);
+				if (!fams.isEmpty())
+					return fams.first();
+			}
+		}
+	}
+#endif
+	return QString();
+}
+
 bool IQSanComponentSkin::QSanSimpleTextFont::tryParse(const QVariant &args)
 {
 	JsonArray arg = args.value<JsonArray>();
@@ -129,6 +184,27 @@ bool IQSanComponentSkin::QSanSimpleTextFont::tryParse(const QVariant &args)
 		_m_fontBank[fontPath] = nullptr;
 #endif
 	}
+#ifdef ANDROID
+	// Android 上不用 freetype,改由 Qt 渲染文字,但必须保留皮肤指定的
+	// family 名(simli 隶书、msyh 雅黑等),否则武将名/技能名全部退回
+	// 默认系统字体。统一走 androidResolveFontFamily:精确/包含匹配已注册
+	// 字体 → 别名映射加载打包 ttf(如 SimLi→simli.ttf,内部 family 是 LiSu)
+	// → font/ 目录大小写不敏感文件名匹配。
+	m_androidFontFamily = androidResolveFontFamily(QStringList() << fontPath);
+	// 皮肤字体在 Android 上不可用时,退回含中文字形的系统字体,避免 Qt
+	// fallback 到唯一注册的 simli(隶书)让 UI 文字全变隶书。
+	if (m_androidFontFamily.isEmpty()) {
+		QString ui_family = QGuiApplication::font().family();
+		foreach (const QString &f, QFontDatabase::families()) {
+			if (f.contains("Noto Sans CJK") || f.contains("Noto Serif CJK")
+					|| f.contains("Droid Sans Fallback")) {
+				ui_family = f;
+				break;
+			}
+		}
+		m_androidFontFamily = ui_family;
+	}
+#endif
 	if (JsonUtils::isNumber(arg[1])) {
 		int size = arg[1].toInt();
 		m_fontSize.setWidth(size);
@@ -187,39 +263,117 @@ void IQSanComponentSkin::QSanSimpleTextFont::paintText(QPainter *painter, QRect 
 	// Android: Use Qt's built-in text rendering with vertical text support
 	painter->setPen(m_color);
 	QFont font;
+	if (!m_androidFontFamily.isEmpty())
+		font.setFamily(m_androidFontFamily);
 	font.setPixelSize(m_fontSize.height());
 	painter->setFont(font);
 
 	if (m_vertical && text.length() > 1) {
-		// Vertical text: draw each character separately
+		// Vertical text. 复刻 freetype 版 paintQString(ui-utils.cpp) 的垂直布局:
+		// 1) AlignJustify:逐字均分填满整块高度(上下两端对齐);
+		// 2) hAlign/vAlign 缺省默认居中(Qt drawText 缺省是 AlignTop/AlignLeft)。
 		QFontMetrics fm(font);
+		const int len = text.length();
 		int charHeight = fm.height();
-		int totalHeight = charHeight * text.length();
-
-		// Calculate starting position based on alignment
-		int startY = pos.y();
-		if (align & Qt::AlignVCenter) {
-			startY = pos.y() + (pos.height() - totalHeight) / 2;
-		} else if (align & Qt::AlignBottom) {
-			startY = pos.y() + pos.height() - totalHeight;
-		}
+		if (charHeight <= 0)
+			charHeight = m_fontSize.height();
 
 		int startX = pos.x();
-		if (align & Qt::AlignHCenter) {
-			startX = pos.x() + (pos.width() - fm.horizontalAdvance(text.at(0))) / 2;
-		} else if (align & Qt::AlignRight) {
-			startX = pos.x() + pos.width() - fm.horizontalAdvance(text.at(0));
-		}
+		Qt::Alignment hAlign = align & Qt::AlignHorizontal_Mask;
+		int charW = fm.horizontalAdvance(text.at(0));
+		// 复刻 freetype 版竖排:整列按 hAlign 定位、字形居中于字号格宽
+		// m_fontSize.width() 内(fontSize.width() - bitmap.width)/2,而不是用
+		// 实际字宽 charW 直接定位 —— Android 回退字体/非正方字号时两者不等,
+		// 直接按 charW 定位会让整列偏离。
+		// 注意:Qt6 的 AlignHorizontal_Mask 含 AlignJustify,AlignLeft|AlignJustify
+		// 掩码后 hAlign 非单一对齐位,必须用位与(&)判断,不能 == 相等比较。
+		int stepW = m_fontSize.width();
+		if (stepW <= 0) stepW = charW;
+		if (hAlign & Qt::AlignRight)
+			startX = pos.x() + pos.width() - stepW - m_spacing;
+		else if (hAlign & Qt::AlignHCenter)
+			startX = pos.x() + (pos.width() - stepW) / 2;
+		else
+			startX = pos.x() + m_spacing;
+		startX += (stepW - charW) / 2;
+		if (startX < pos.x()) startX = pos.x();
+
+		int totalHeight = charHeight * len;
+		if (align & Qt::AlignJustify)
+			totalHeight = pos.height();
+		int startY = pos.y();
+		Qt::Alignment vAlign = align & Qt::AlignVertical_Mask;
+		if (vAlign == Qt::AlignTop)
+			startY = pos.y() + m_spacing;
+		else if (vAlign == Qt::AlignBottom)
+			startY = pos.y() + pos.height() - totalHeight - m_spacing;
+		else
+			startY = pos.y() + (pos.height() - totalHeight) / 2;
+		if (startY < pos.y()) startY = pos.y();
 
 		// Draw each character vertically
-		for (int i = 0; i < text.length(); i++) {
+		for (int i = 0; i < len; i++) {
 			QChar ch = text.at(i);
-			int charY = startY + i * charHeight;
+			int charY;
+			if (align & Qt::AlignJustify) {
+				int ystep = pos.height() / len;
+				if (ystep <= 0) return;
+				charY = startY + i * ystep + (ystep - charHeight) / 2;
+			} else {
+				charY = startY + i * charHeight;
+			}
 			painter->drawText(startX, charY + fm.ascent(), QString(ch));
 		}
 	} else {
-		// Horizontal text: use normal rendering
-		painter->drawText(pos, align, text);
+		// Horizontal text. 复刻 freetype 版 paintQString(ui-utils.cpp) 的布局:
+		// 1) 两端对齐(AlignJustify):逐字均分填满整块宽度(Qt drawText 不支持);
+		// 2) 垂直定位以 fontSize.height() 为文本块高、baseline 落在块底,
+		//    hAlign/vAlign 缺省时默认垂直居中 —— Qt drawText 缺省是 AlignTop
+		//    且按 line box 定位,直接用它渲染名字会整体偏上。
+		QFontMetrics fm(font);
+		const int len = text.length();
+		if (len == 0) return;
+
+		int blockH = m_fontSize.height();
+		if (blockH > pos.height())
+			blockH = pos.height();
+		if (blockH <= 0) return;
+
+		int ystart = pos.y();
+		Qt::Alignment vAlign = align & Qt::AlignVertical_Mask;
+		if (vAlign == Qt::AlignBottom)
+			ystart = pos.y() + pos.height() - m_spacing - blockH;
+		else if (vAlign == Qt::AlignVCenter)
+			ystart = pos.y() + (pos.height() - blockH) / 2;
+		else if (vAlign == Qt::AlignTop)
+			ystart = pos.y() + m_spacing;
+		else
+			ystart = pos.y() + (pos.height() - blockH) / 2;
+		if (ystart < pos.y()) ystart = pos.y();
+		const int baseline = ystart + blockH;
+
+		if (align & Qt::AlignJustify) {
+			// 逐字均分:字符 i 中心落在 (i+0.5)*xstep,首末字对齐区域两端
+			int xstep = pos.width() / len;
+			if (xstep <= 0) return;
+			for (int i = 0; i < len; i++) {
+				QString ch = text.at(i);
+				int cw = fm.horizontalAdvance(ch);
+				int cx = pos.x() + i * xstep + (xstep - cw) / 2;
+				painter->drawText(cx, baseline, ch);
+			}
+		} else {
+			Qt::Alignment hAlign = align & Qt::AlignHorizontal_Mask;
+			int totalW = fm.horizontalAdvance(text);
+			int xstart = pos.x();
+			if (hAlign & Qt::AlignRight)
+				xstart = pos.x() + pos.width() - totalW - m_spacing;
+			else if (hAlign & Qt::AlignHCenter)
+				xstart = pos.x() + (pos.width() - totalW) / 2;
+			else
+				xstart = pos.x() + m_spacing;
+			painter->drawText(xstart, baseline, text);
+		}
 	}
 #endif
 }

@@ -74,8 +74,15 @@ void GuhuoBox::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         const QRectF band(slot.left(), slot.center().y() - 32, slot.width(), 64);
         painter->fillRect(band, QColor(0, 0, 0, 175));
         QFont f;
-        f.setFamilies(QStringList() << QStringLiteral("微软雅黑")
-                                    << QStringLiteral("Microsoft YaHei"));
+        QStringList guhuoFonts = QStringList() << QStringLiteral("微软雅黑")
+                                               << QStringLiteral("Microsoft YaHei");
+#ifdef ANDROID
+        QString guhuoFamily = androidResolveFontFamily(guhuoFonts);
+        if (!guhuoFamily.isEmpty())
+            f.setFamily(guhuoFamily);
+        else
+#endif
+            f.setFamilies(guhuoFonts);
         f.setPixelSize(14);
         f.setBold(true);
         painter->setFont(f);

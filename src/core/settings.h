@@ -1,6 +1,9 @@
 #ifndef _SETTINGS_H
 #define _SETTINGS_H
 
+#include <QString>
+#include <QList>
+
 //#include "protocol.h"
 
 class Settings : public QSettings
@@ -104,6 +107,13 @@ public:
     // 主题:0=跟随系统,1=亮色,2=暗色。值即 Qt::ColorScheme 枚举值。
     int ColorScheme;
 
+    // 通用控件主题 id(见 widgetThemes()),空串 = 默认主题(不启用控件主题)。
+    // 每个主题有自己的外观与支持的颜色模式;切换/预览由 applyWidgetTheme 完成。
+    QString WidgetTheme;
+
+    // 基础样式表(qss/sanguosha.qss)内容缓存,重建全局样式表时与控件主题拼接。
+    QString BaseStyleSheet;
+
     // 服务端日志保留份数(logs/server-*.log),超出则删最老的几份。
     // 0 或负值表示不轮转、无限保留。
     int LogFilesToKeep;
@@ -123,12 +133,42 @@ private:
 
 extern Settings Config;
 
+// 通用控件主题信息。每个主题声明支持的颜色模式与对应 qss 文件,
+// 配置对话框据此决定颜色模式单选钮的可用性并生成预览。
+struct WidgetThemeInfo {
+    QString id;           // 配置中存储的标识(空串 = 默认主题)
+    QString displayName;  // 下拉菜单显示名
+    bool supportLight;    // 支持亮色模式(ColorScheme=1)
+    bool supportDark;     // 支持暗色模式(ColorScheme=2)
+    QString lightQss;     // 亮色主题 qss 路径(空 = 不支持)
+    QString darkQss;      // 暗色主题 qss 路径(空 = 不支持)
+    bool native;          // 是否调用系统原生控件(windows11 风格),不加载 QSS 配色
+};
+
+// 所有可用主题(首个为默认主题),配置对话框的下拉与启用逻辑据此生成。
+const QList<WidgetThemeInfo> &widgetThemes();
+
+// 按 id 查主题,找不到返回默认主题。
+const WidgetThemeInfo *widgetThemeById(const QString &id);
+
+// 当前 WidgetTheme 是否调用系统原生控件(windows11 风格)。
+bool widgetThemeIsNative(const QString &id);
+
+// 在 QApplication 创建后、首次 applyColorScheme 前调用,快照系统默认 palette。
+// 切换主题时用它恢复原生观感(Windows 11 下 Window≈#f3f3f3),避免残留
+// QWindowsStyle 经典灰(#d4d0c8)或 Fusion 灰(#efefef)。
+void initWidgetPalette();
+
 // 切换/初始化应用主题:
 //   1) 调 styleHints->setColorScheme(scheme)
 //   2) 重设 Fusion style 触发全局 unpolish/polish,所有 widget 用新方案重画
 //   3) 暗色下把文字色从纯白柔化到中灰,避免高对比刺眼;其它方案不动 palette
 // scheme: 0=跟随系统,1=亮色,2=暗色 (同 Qt::ColorScheme 枚举值)
 void applyColorScheme(int scheme);
+
+// 按 Config.WidgetTheme 重建全局样式表:基础样式(sanguosha.qss) + 可选的
+// 通用控件主题(qss/widgets-{light,dark}.qss)。跟随系统时按当前系统亮暗决定。
+void applyWidgetTheme();
 
 // 把当前 Config 状态格式化成 UTF-8 配置摘要,供 CrashHandler::setGameConfig
 // 暂存。包含游戏模式、双将/暗将/国战/同将开关、AI 延迟、操作不限时、

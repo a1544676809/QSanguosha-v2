@@ -1,0 +1,131 @@
+/* ===== 通用控件主题「海蓝」(浅色) =====
+   只改配色/边框/圆角,不设 padding / min-height / margin 等尺寸属性,
+   保证切换主题后控件大小与系统默认完全一致。不碰游戏场景专用控件。
+   强调色:海蓝。仅支持浅色模式。 */
+
+QPushButton {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #fdfdfd, stop:1 #ebf1f7);
+    color: #2e3a48;
+    border: 1px solid #b9c8d8;
+    border-radius: 4px;
+}
+QPushButton:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #eaf2fb, stop:1 #cfe0f5);
+    border-color: #4a90d9;
+    color: #1f4e8a;
+}
+QPushButton:pressed {
+    background: #c4d9f2;
+    border-color: #3679c4;
+}
+QPushButton:disabled {
+    background: #f3f3f3;
+    color: #b0b0b0;
+    border-color: #dddddd;
+}
+
+QLineEdit, QComboBox {
+    background: #ffffff;
+    color: #2e2e2e;
+    border: 1px solid #b0c0d0;
+    border-radius: 3px;
+    selection-background-color: #4a90d9;
+    selection-color: #ffffff;
+}
+QLineEdit:focus, QComboBox:focus {
+    border-color: #4a90d9;
+}
+QLineEdit:disabled, QComboBox:disabled {
+    background: #f3f3f3;
+    color: #a5a5a5;
+}
+
+QComboBox::drop-down {
+    border-left: 1px solid #b0c0d0;
+}
+QComboBox::down-arrow {
+    image: none;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #6b7a8a;
+    margin-right: 7px;
+}
+QComboBox QAbstractItemView {
+    background: #ffffff;
+    color: #2e2e2e;
+    border: 1px solid #b0c0d0;
+    selection-background-color: #cfe0f5;
+    selection-color: #1f4e8a;
+    outline: 0;
+}
+
+QCheckBox, QRadioButton {
+    spacing: 5px;
+    color: #2e3a48;
+}
+QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked {
+    border: 1px solid #a5b4c4;
+    background: #ffffff;
+}
+QCheckBox::indicator:checked, QRadioButton::indicator:checked {
+    border: 1px solid #4a90d9;
+    background: #4a90d9;
+}
+QCheckBox::indicator:checked {
+    border-radius: 3px;
+}
+QCheckBox::indicator:unchecked {
+    border-radius: 3px;
+}
+QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {
+    border-color: #d0d0d0;
+    background: #f3f3f3;
+}
+QRadioButton::indicator {
+    border-radius: 8px;
+}
+QRadioButton::indicator:checked {
+    border: 4px solid #4a90d9;
+    background: #ffffff;
+}
+
+QToolTip {
+    background: #eef4fb;
+    color: #1f3a5c;
+    border: 1px solid #4a90d9;
+    border-radius: 3px;
+}
+
+QMenu {
+    background: #ffffff;
+    color: #2e3a48;
+    border: 1px solid #b9c8d8;
+}
+QMenu::item {
+    background: transparent;
+}
+QMenu::item:selected {
+    background: #cfe0f5;
+    color: #1f4e8a;
+}
+QMenu::separator {
+    height: 1px;
+    background: #e0e0e0;
+    margin: 3px 6px;
+}
+
+QMessageBox {
+    background: #fafafa;
+}
+
+QListView, QListWidget, QTreeView, QTableView {
+    background: #ffffff;
+    color: #2e2e2e;
+    border: 1px solid #b9c8d8;
+    alternate-background-color: #f5f8fb;
+    selection-background-color: #cfe0f5;
+    selection-color: #1f4e8a;
+    outline: 0;
+}

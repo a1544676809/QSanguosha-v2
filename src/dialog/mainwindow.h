@@ -3,6 +3,22 @@
 
 #include "src/pch.h"
 
+#ifdef ANDROID
+#include <QPushButton>
+// Android 顶栏折叠按钮。不用文本字符 ☰(U+2630):Android 系统字体里没有这个
+// glyph,渲染出来是"框内 X"的占位符;这里用 QPainter 直接画三条横线。
+class HamburgerButton : public QPushButton
+{
+    Q_OBJECT
+public:
+    explicit HamburgerButton(QWidget *parent = 0)
+        : QPushButton(parent) {}
+
+protected:
+    void paintEvent(QPaintEvent *) Q_DECL_OVERRIDE;
+};
+#endif
+
 namespace Ui {
     class MainWindow;
 }
@@ -68,6 +84,10 @@ private:
     QSystemTrayIcon *systray;
     Server *server;
     FpsOverlay *fps_overlay;
+#ifdef ANDROID
+    // Android 顶栏折叠按钮(右上角 ☰,点击弹出完整菜单)。
+    class HamburgerButton *android_menu_button;
+#endif
 
     void restoreFromConfig();
     void toggleFpsOverlay(bool on);

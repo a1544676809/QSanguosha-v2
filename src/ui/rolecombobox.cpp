@@ -1,6 +1,6 @@
 #include "rolecombobox.h"
+#include "skin-bank.h"
 #include "fpscounter.h"
-//#include "photo.h"
 #include "engine.h"
 #include "serverinfostruct.h"
 
@@ -126,9 +126,20 @@ void RoleComboBoxItem::setRole(const QString &role)
     RoleSealStyle style;
     if (roleSealStyle(m_role, m_number, style)) {
         m_sealBg = buildSealBackground(style, m_size);
-        _m_width = m_size.width();
-        _m_height = m_size.height();
-        prepareGeometryChange();
+        if (m_sealBg.isNull()) {
+            // 印章遮罩 mask@2x.png 不在资源里时 buildSealBackground 返回空:
+            // 此时不能按印章分支定尺寸,否则 _m_mainPixmap 仍是构造期的 unknown
+            // 图,身份揭晓后按钮依旧显示 unknown(无法显示身份、点它也没有变化)。
+            // 回退到原图路径,身份至少能正常显示。
+            if (m_number != 0 && role != "unknown")
+                load(QString("image/system/roles/%1-%2.png").arg(m_role).arg(m_number), m_size, false);
+            else
+                load(QString("image/system/roles/%1.png").arg(m_role), m_size, false);
+        } else {
+            _m_width = m_size.width();
+            _m_height = m_size.height();
+            prepareGeometryChange();
+        }
     } else {
         m_sealBg = QPixmap();
         if (m_number != 0 && role != "unknown")
@@ -177,9 +188,17 @@ void RoleComboBoxItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
 
     // 身份名:两字竖向堆叠,隶书 + 加粗,字间距压到最小,整体居中(定位见下方注释)。
     QFont font = painter->font();
-    font.setFamilies(QStringList() << QStringLiteral("隶书")
-                                   << QStringLiteral("华文隶书")
-                                   << QStringLiteral("LiSu"));
+    QStringList roleFonts = QStringList() << QStringLiteral("隶书")
+                                          << QStringLiteral("华文隶书")
+                                          << QStringLiteral("LiSu")
+                                          << QStringLiteral("SimLi");
+#ifdef ANDROID
+    QString roleFamily = androidResolveFontFamily(roleFonts);
+    if (!roleFamily.isEmpty())
+        font.setFamily(roleFamily);
+    else
+#endif
+        font.setFamilies(roleFonts);
     font.setBold(true);
     font.setPixelSize(qMax(1, qRound(_m_height * 0.62) + 2));   // 按名义高度算字号,再 +2px
     painter->setFont(font);
