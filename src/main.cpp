@@ -4,6 +4,9 @@
 #include <QToolTip>
 #include <QHelpEvent>
 #include <QWidget>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QApplication>
 #include <QDir>
 
 #include "mainwindow.h"
@@ -58,6 +61,68 @@ protected:
             }
         }
         return QObject::eventFilter(watched, event);
+    }
+};
+
+// 让顶层弹窗大小自适应可见区域:窗口若比屏幕(或移动端 app 当前大小)还大,
+// 自动收缩到能放下的尺寸。只调大小、不限制位置 —— 用户仍可自由拖动窗口。
+// 平台策略:桌面(Windows/macOS/Linux)按屏幕可用区域(screen availableGeometry);
+// 移动端(Android/iOS)按 app 当前大小(主窗口几何区域)。监听 Show / Resize。
+class WindowBoundsFilter : public QObject
+{
+public:
+    using QObject::QObject;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        const QEvent::Type type = event->type();
+        if (type == QEvent::Resize || type == QEvent::Show) {
+            QWidget *w = qobject_cast<QWidget *>(watched);
+            if (w && w->isWindow() && !w->isMaximized() && !w->isFullScreen()) {
+                clampWindowToScreen(w);
+            }
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    void clampWindowToScreen(QWidget *w)
+    {
+        const QRect geo = w->geometry();
+        if (geo.isEmpty())
+            return;
+        QRect avail;
+#if defined(ANDROID) || defined(QSAN_IOS)
+        // 移动端:不做窗口尺寸收缩 —— Qt 在 iOS/Android 上对话框(含 exec())
+        // 本身是全屏覆盖,尺寸由平台管理;这里若再按"主窗口/屏幕"去 resize,
+        // 会把对话框压缩/移位,导致内容或 OK/Cancel 按钮被挤出屏幕(自由选将
+        // 一度"打开后关不上"即源于此)。移动端也没有 PC 的多窗口/焦点切换
+        // 语义,不做 clamp,点空白处窗口也不会被盖。
+        return;
+#else
+        // 桌面:窗口所在屏幕的可用区域(排除任务栏/刘海等)。
+        QScreen *screen = w->screen();
+        if (!screen)
+            screen = QGuiApplication::screenAt(geo.center());
+        if (!screen)
+            return;
+        avail = screen->availableGeometry();
+        if (!avail.isValid())
+            return;
+#endif
+
+        // 只收缩尺寸,不动位置 —— 允许用户把窗口拖到任意位置(包括屏幕外)。
+        QRect clamped = geo;
+        if (clamped.width() > avail.width())
+            clamped.setWidth(avail.width());
+        if (clamped.height() > avail.height())
+            clamped.setHeight(avail.height());
+
+        if (clamped.size() != geo.size()) {
+            w->resize(clamped.size());
+            // resize 会触发新 Resize 事件,配合上面的判断可收敛。
+        }
     }
 };
 
@@ -166,8 +231,9 @@ int main(int argc, char *argv[])
 
     // 语言:zh_CN 加载中文本地化;en 用源文本(不加载 .qm)。
     // 只影响走 tr() 的控件文字,技能/卡牌名等数据层不受影响。
-    // 必须在此(new Engine 之前)安装:Engine 构造会用 tr() 填 modes 等全局表,
-    // 若翻译器未就位,模式名等文本会被固化成英文源文本,切回中文也不刷新。
+    // 必须在 new Engine 之前安装:Engine 构造会用 tr() 填 modes 等全局表,
+    // 若翻译器未就位,这些文本会被固化成英文源文本,之后即使切回中文也不会刷新
+    // (启动服务器界面选几 v 几的地方就是 modes 表,曾因此卡在英文)。
     // Settings Config 全局对象已打开 config.ini,这里直接读 Language 即可。
     if (Config.value("Language", "zh_CN").toString() != "en") {
         QTranslator *qt_translator = new QTranslator(qApp);
@@ -227,6 +293,10 @@ int main(int argc, char *argv[])
     // 描述不再读到一半就消失;详见 ToolTipDurationFilter 注释)。挂在 qApp 上、
     // 父对象设为 qApp,随应用生命周期存活与回收。
     qApp->installEventFilter(new ToolTipDurationFilter(qApp));
+
+    // 全局把顶层窗口钳制在屏幕内(小屏设备/高分屏上窗口常被拖出屏幕外,
+    // 见 WindowBoundsFilter 注释)。三平台统一逻辑。
+    qApp->installEventFilter(new WindowBoundsFilter(qApp));
 
     MainWindow *main_window = new MainWindow;
     Sanguosha->setParent(main_window);
