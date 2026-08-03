@@ -997,7 +997,8 @@ ServerPlayer *ServerPlayer::getNextAlive(int n) const
 
 int ServerPlayer::getGeneralMaxHp() const
 {
-	int max_hp = getGeneral()->getMaxHp();
+	const General *g = getGeneral();
+	int max_hp = g ? g->getMaxHp() : 0;
 
 	if (getGeneral2()){
 		int plan = Config.MaxHpScheme;
