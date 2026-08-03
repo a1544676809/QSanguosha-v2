@@ -77,7 +77,7 @@ void FpsOverlay::refresh()
 
     const double rtFps = c->realtimeFps();
     setText(QString(
-            "FPS  实时 %1  | 5s %2  | 历史 %3\n"
+            "FPS  live %1  | 5s %2  | avg %3\n"
             "ALL view paint: %4 ms/s   (paint/frame: %5 ms)\n"
             "%6\n%7\n%8\n%9\n%10\n%11\n%12\n"
             "TOTAL instrumented paints/s: %13")
