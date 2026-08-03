@@ -3965,7 +3965,7 @@
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="30"/>
         <source>Round Start</source>
-        <translation type="unfinished"></translation>
+        <translation>回合开始</translation>
     </message>
     <message>
         <location filename="../src/ui/phase-banner.cpp" line="30"/>
