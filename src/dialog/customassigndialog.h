@@ -42,6 +42,7 @@ public:
 protected:
     virtual void accept();
     virtual void reject();
+    void showEvent(QShowEvent *event);
 
 private:
     QListWidget *list, *equip_list, *hand_list, *judge_list, *pile_list;
@@ -66,6 +67,10 @@ private:
     QCheckBox *move_list_check, *move_pile_check;
     QCheckBox *choose_nationality;
     QComboBox *nationalities;
+    QLabel *max_hp_scheme_label, *scheme0_subtraction_label;
+    QComboBox *max_hp_scheme_box;
+    QSpinBox *scheme0_subtraction_spinbox;
+    QCheckBox *prevent_awaken_below3_checkbox;
 
     QMap<QString, QString> role_mapping, general_mapping, general2_mapping;
     QMap<int, QString> player_mapping;
@@ -119,6 +124,7 @@ private slots:
     void setMoveButtonAvaliable(bool toggled);
     void setNationality(int);
     void setNationalityEnable(bool toggled);
+    void setMaxHpSchemeBox();
 
     void removeEquipCard();
     void removeHandCard();

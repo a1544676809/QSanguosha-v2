@@ -146,6 +146,25 @@ CustomAssignDialog::CustomAssignDialog(QWidget *parent)
     random_roles_box = new QCheckBox(tr("RandomRoles"));
     rest_in_DP_box = new QCheckBox(tr("RestInDiscardPile"));
 
+    max_hp_scheme_label = new QLabel(tr("Max HP scheme"));
+    max_hp_scheme_box = new QComboBox;
+    max_hp_scheme_box->addItem(tr("Default"), -1);
+    max_hp_scheme_box->addItem(tr("Sum - X"), 0);
+    max_hp_scheme_box->addItem(tr("Minimum"), 1);
+    max_hp_scheme_box->addItem(tr("Maximum"), 2);
+    max_hp_scheme_box->addItem(tr("Average"), 3);
+
+    scheme0_subtraction_label = new QLabel(tr("Subtraction for scheme 0"));
+    scheme0_subtraction_spinbox = new QSpinBox;
+    scheme0_subtraction_spinbox->setRange(-5, 12);
+    scheme0_subtraction_spinbox->setValue(3);
+    scheme0_subtraction_spinbox->setVisible(false);
+
+    prevent_awaken_below3_checkbox = new QCheckBox(tr("Prevent maxhp being less than 3 for awaken skills"));
+    prevent_awaken_below3_checkbox->setVisible(false);
+
+    connect(max_hp_scheme_box, SIGNAL(currentIndexChanged(int)), this, SLOT(setMaxHpSchemeBox()));
+
     max_hp_prompt = new QCheckBox(tr("Max Hp"));
     max_hp_prompt->setChecked(false);
     max_hp_spin = new QSpinBox();
@@ -232,6 +251,9 @@ CustomAssignDialog::CustomAssignDialog(QWidget *parent)
     vlayout2->addLayout(HLay(single_turn_text, single_turn_text2, single_turn_box));
     vlayout2->addWidget(before_next);
     vlayout2->addLayout(HLay(before_next_text, before_next_text2, before_next_box));
+    vlayout2->addLayout(HLay(max_hp_scheme_label, max_hp_scheme_box));
+    vlayout2->addLayout(HLay(scheme0_subtraction_label, scheme0_subtraction_spinbox));
+    vlayout2->addWidget(prevent_awaken_below3_checkbox);
     vlayout2->addStretch();
     vlayout2->addWidget(defaultLoadButton);
     vlayout2->addLayout(HLay(loadButton, saveButton));
@@ -586,6 +608,20 @@ void CustomAssignDialog::updateNumber(int num)
         for (int i = list->count(); i < count; i++)
             list->addItem(item_map[i]);
     }
+}
+
+void CustomAssignDialog::showEvent(QShowEvent *event)
+{
+    setMaxHpSchemeBox();
+    QDialog::showEvent(event);
+}
+
+void CustomAssignDialog::setMaxHpSchemeBox()
+{
+    int index = max_hp_scheme_box->currentIndex();
+    scheme0_subtraction_label->setVisible(index == 1);
+    scheme0_subtraction_spinbox->setVisible(index == 1);
+    prevent_awaken_below3_checkbox->setVisible(index > 1);
 }
 
 void CustomAssignDialog::setNationalityEnable(bool toggled)
@@ -1371,6 +1407,19 @@ void CustomAssignDialog::load()
 
     random_roles_box->setChecked(options.contains(MiniSceneRule::S_EXTRA_OPTION_RANDOM_ROLES));
     rest_in_DP_box->setChecked(options.contains(MiniSceneRule::S_EXTRA_OPTION_REST_IN_DISCARD_PILE));
+    int maxhp_scheme = -1;
+    foreach (QString option, options) {
+        QString key = option.section(":", 0, 0);
+        if (key == MiniSceneRule::S_EXTRA_OPTION_MAXHP_SCHEME)
+            maxhp_scheme = option.section(":", 1, 1).toInt();
+        else if (key == MiniSceneRule::S_EXTRA_OPTION_MAXHP_SCHEME_SUBTRACTION)
+            scheme0_subtraction_spinbox->setValue(option.section(":", 1, 1).toInt());
+        else if (key == MiniSceneRule::S_EXTRA_OPTION_PREVENT_AWAKEN_BELOW_3)
+            prevent_awaken_below3_checkbox->setChecked(option.section(":", 1, 1) == "true");
+    }
+    if (maxhp_scheme < -1 || maxhp_scheme > 3) maxhp_scheme = -1;
+    max_hp_scheme_box->setCurrentIndex(maxhp_scheme + 1);
+    setMaxHpSchemeBox();
 
     updatePileInfo();
     file.close();
@@ -1421,6 +1470,7 @@ bool CustomAssignDialog::save(QString path)
     QString line;
 
     set_options << random_roles_box->isChecked() << rest_in_DP_box->isChecked();
+    set_options << (max_hp_scheme_box->currentIndex() != 0);
     foreach (bool option, set_options) {
         if (option) {
             line.append("extraOptions:");
@@ -1434,6 +1484,22 @@ bool CustomAssignDialog::save(QString path)
     if (rest_in_DP_box->isChecked()) {
         line.append(MiniSceneRule::S_EXTRA_OPTION_REST_IN_DISCARD_PILE);
         line.append(" ");
+    }
+    int maxhp_scheme_index = max_hp_scheme_box->currentIndex();
+    if (maxhp_scheme_index != 0) {
+        line.append(QString("%1:%2")
+            .arg(MiniSceneRule::S_EXTRA_OPTION_MAXHP_SCHEME)
+            .arg(QString::number(maxhp_scheme_index - 1)));
+        line.append(" ");
+        if (maxhp_scheme_index == 1) {
+            line.append(QString("%1:%2")
+                .arg(MiniSceneRule::S_EXTRA_OPTION_MAXHP_SCHEME_SUBTRACTION)
+                .arg(QString::number(scheme0_subtraction_spinbox->value())));
+            line.append(" ");
+        } else if (prevent_awaken_below3_checkbox->isChecked()) {
+            line.append(QString("%1:true").arg(MiniSceneRule::S_EXTRA_OPTION_PREVENT_AWAKEN_BELOW_3));
+            line.append(" ");
+        }
     }
     line.remove(line.length() - 1, 1);
     line.append("\n");
