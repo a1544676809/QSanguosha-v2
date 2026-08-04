@@ -1,10 +1,12 @@
 %{
-
+ 
 #include "settings.h"
-
+#include <QStandardPaths>
+ 
 %}
-
+ 
 %native(GetFileNames) int GetFileNames(lua_State *lua);
+%native(GetAppDataPath) int GetAppDataPath(lua_State *lua);
 %native(Print) int Print(lua_State *lua);
 %native(AddTranslationEntry) int AddTranslationEntry(lua_State *lua);
 %native(GetConfig) int GetConfig(lua_State *lua);
@@ -28,6 +30,21 @@ static int GetFileNames(lua_State *lua)
 		lua_rawseti(lua, -2, i + 1);
 	}
 
+	return 1;
+}
+
+static int GetAppDataPath(lua_State *lua)
+{
+	// 移动端返回可写数据目录(AppDataLocation);桌面端无需求返回 nil。
+	// 用于 iOS 额外加载用户可访问的扩展目录(AppDataLocation/extensions)。
+	QString path;
+#if defined(ANDROID) || defined(QSAN_IOS)
+	path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+#endif
+	if (path.isEmpty())
+		lua_pushnil(lua);
+	else
+		lua_pushstring(lua, path.toUtf8().constData());
 	return 1;
 }
 

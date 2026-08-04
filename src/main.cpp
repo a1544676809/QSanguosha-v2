@@ -12,6 +12,7 @@
 #include <QPushButton>
 #include <QHBoxLayout>
 #include <QSet>
+#include <QStandardPaths>
 #include <QDialogButtonBox>
 #include <QTimer>
 #include <QHash>
@@ -457,6 +458,11 @@ int main(int argc, char *argv[])
 #ifdef ANDROID
 	AndroidAssets::copyAssetsToWritableLocation();
 	QDir::setCurrent(AndroidAssets::getWritableDataPath());
+#endif
+#ifdef QSAN_IOS
+	// 用户可访问的可写扩展目录:部署后直接把武将 lua 放进该目录即生效(.app 只读)
+	QDir iosext(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/extensions");
+	if (!iosext.exists()) iosext.mkpath(".");
 #endif
     CrashHandler::install();
 
