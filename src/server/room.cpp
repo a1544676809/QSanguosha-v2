@@ -7148,6 +7148,7 @@ CardsMoveStruct Room::askForYijiStruct(ServerPlayer*guojia, QList<int>&cards, co
 		}
 	}
 	if (move.card_ids.isEmpty()) return move;
+	if (move.to == nullptr) return move;
 	reason.m_targetId = move.to->objectName();
 	foreach(int id, move.card_ids)
 		cards.removeOne(id);

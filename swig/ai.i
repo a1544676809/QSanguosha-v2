@@ -58,6 +58,8 @@ public:
 	virtual bool useCard(const Card *card);
 };
 
+%nodefaultdtor LuaAI;
+
 class LuaAI: public TrustAI {
 public:
 	LuaAI(ServerPlayer *player);
