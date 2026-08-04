@@ -4141,8 +4141,13 @@ bool Room::changeMaxHpForAwakenSkill(ServerPlayer*player, int magnitude, const Q
 	int n = player->getMark("@waked");
 	addPlayerMark(player, "@waked");
 	if (magnitude < 0){
-		if (Config.Enable2ndGeneral&&player->getGeneral2()
-			&&Config.MaxHpScheme > 0&&Config.PreventAwakenBelow3&&player->getMaxHp() <= 3){
+		bool prevent = Config.Enable2ndGeneral&&Config.MaxHpScheme > 0&&Config.PreventAwakenBelow3;
+		if (getScenario()) {
+			MiniSceneRule *mini_rule = qobject_cast<MiniSceneRule *>(getScenario()->getRule());
+			if (mini_rule && mini_rule->maxHpScheme() > -1)
+				prevent = mini_rule->maxHpScheme() > 0&&mini_rule->preventAwakenBelow3();
+		}
+		if (player->getGeneral2()&&prevent&&player->getMaxHp() <= 3){
 			setPlayerMark(player, "AwakenLostMaxHp", 1);
 		} else
 			loseMaxHp(player, -magnitude, reason);
