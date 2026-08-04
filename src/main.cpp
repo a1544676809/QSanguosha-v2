@@ -23,6 +23,7 @@
 #include <QSlider>
 #include <QSpinBox>
 #include <QTextEdit>
+#include <QTextBrowser>
 #include <QPlainTextEdit>
 #include <QListView>
 #include <QTableView>
@@ -282,7 +283,7 @@ private:
     QWidget *m_pressWidget = nullptr;
     QString m_pressTooltip;
     QTimer *m_longPressTimer = nullptr;
-    QLabel *m_detailWidget = nullptr;
+    QTextBrowser *m_detailWidget = nullptr;
     QWidget *m_detailAnchor = nullptr;
 
     void startLongPress(QWidget *w, const QString &tip)
@@ -317,25 +318,33 @@ private:
         hideDetail();
         if (text.isEmpty())
             return;
-        m_detailWidget = new QLabel;
+        QRect avail = QGuiApplication::primaryScreen()->availableGeometry();
+        const int maxW = 360;
+        m_detailWidget = new QTextBrowser;
         m_detailWidget->setObjectName(QStringLiteral("mobileDetail"));
-        m_detailWidget->setText(text);
-        m_detailWidget->setWordWrap(true);
-        m_detailWidget->setMaximumWidth(360);
+        if (text.startsWith('<'))
+            m_detailWidget->setHtml(text);
+        else
+            m_detailWidget->setPlainText(text);
+        m_detailWidget->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+        m_detailWidget->setMaximumWidth(maxW);
         m_detailWidget->setStyleSheet(QStringLiteral(
             "background:#2b2b2b; color:#eee; border:1px solid #555;"
             "border-radius:6px; padding:8px; font-size:14px;"));
         m_detailWidget->setWindowFlags(Qt::ToolTip);
         m_detailWidget->show();
         m_detailAnchor = anchor;
+        // 高度按文本内容自适应,但不超过屏幕可用区 85%,超出部分滚动查看。
+        const int contentH = m_detailWidget->document()->size().height();
+        const int maxH = qMax(100, avail.height() * 85 / 100);
+        const int h = qMin(contentH + 30, maxH);
+        m_detailWidget->resize(qMin(maxW, avail.width() - 8), h);
         // 定位在锚点下方,超出屏幕则上移。
         const QPoint gp = anchor->mapToGlobal(QPoint(0, anchor->height() + 4));
-        m_detailWidget->adjustSize();
-        QRect avail = QGuiApplication::primaryScreen()->availableGeometry();
         int x = qMin(gp.x(), avail.right() - m_detailWidget->width() - 4);
         int y = gp.y();
-        if (y + m_detailWidget->height() > avail.bottom() - 4)
-            y = qMax(avail.top() + 4, gp.y() - m_detailWidget->height() - anchor->height() - 8);
+        if (y + h > avail.bottom() - 4)
+            y = qMax(avail.top() + 4, gp.y() - h - anchor->height() - 8);
         m_detailWidget->move(x, y);
     }
 
