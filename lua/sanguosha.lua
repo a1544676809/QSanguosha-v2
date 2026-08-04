@@ -23,29 +23,51 @@ dofile "lua/sgs_ex.lua"
 dofile "lua/lib/dbg.lua"  -- sgs.dbg 调试埋点;详见 .claude/skills/qsanguosha-debug-log
 
 local package_names = {}
+
+local function register_lua_package(loaded)
+	if sgs.GetConfig("DisableLua", false) then return end
+	if type(loaded) == "table" then -- need to consider the compatibility of 'module'
+		if loaded.hidden==true then return end
+		if #loaded > 0 then
+			for _, extension in ipairs(loaded) do
+				if extension:inherits("Package") then
+					table.insert(package_names, extension:objectName())
+					sgs.Sanguosha:addPackage(extension)
+				end
+			end
+		else
+			table.insert(package_names, loaded.extension:objectName())
+			sgs.Sanguosha:addPackage(loaded.extension)
+		end
+	elseif type(loaded) == "userdata" and loaded:inherits("Package") then
+		table.insert(package_names, loaded:objectName())
+		sgs.Sanguosha:addPackage(loaded)
+	end
+end
+
+-- 记录内置扩展文件名,可写目录里同名文件跳过,避免重复定义
+local loaded_scripts = {}
+
 for _, script in ipairs(sgs.GetFileNames("extensions")) do
 	if script:match(".+%.lua$") then
-		local loaded = require("extensions."..script:sub(script:find("%w+")))
-		if sgs.GetConfig("DisableLua", false) then continue end
-		if type(loaded) == "table" then -- need to consider the compatibility of 'module'
-			if loaded.hidden==true then continue end
-			if #loaded > 0 then
-				for _, extension in ipairs(loaded) do
-					if extension:inherits("Package") then
-						table.insert(package_names, extension:objectName())
-						sgs.Sanguosha:addPackage(extension)
-					end
-				end
-			else
-				table.insert(package_names, loaded.extension:objectName())
-				sgs.Sanguosha:addPackage(loaded.extension)
-			end
-		elseif type(loaded) == "userdata" and loaded:inherits("Package") then
-			table.insert(package_names, loaded:objectName())
-			sgs.Sanguosha:addPackage(loaded)
+		loaded_scripts[script] = true
+		register_lua_package(require("extensions."..script:sub(script:find("%w+"))))
+	end
+end
+
+-- 移动端额外加载用户可访问目录(AppDataLocation/extensions)下的自定义扩展:
+-- iOS 打包后 .app 只读,用户把武将 lua 放进该可写目录即可生效,无需重新打包。
+local appdata = sgs.GetAppDataPath()
+if appdata and appdata ~= "" then
+	local ext_dir = appdata .. "/extensions"
+	for _, script in ipairs(sgs.GetFileNames(ext_dir)) do
+		if script:match(".+%.lua$") and not loaded_scripts[script] then
+			local ok, loaded = pcall(dofile, ext_dir .. "/" .. script)
+			if ok then register_lua_package(loaded) end
 		end
 	end
 end
+
 sgs.SetConfig("LuaPackages", table.concat(package_names, "+"))
 
 local skillList = sgs.SkillList()
