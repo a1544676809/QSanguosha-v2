@@ -1942,6 +1942,39 @@
         <source>%1&apos;s role cannot be unknown</source>
         <translation>%1 的身份不能为未知</translation>
     </message>
+
+    <message>
+        <source>Max HP scheme</source>
+        <translation>体力上限分配方案</translation>
+    </message>
+    <message>
+        <source>Sum - X</source>
+        <translation>和减X</translation>
+    </message>
+    <message>
+        <source>Minimum</source>
+        <translation>较小值</translation>
+    </message>
+    <message>
+        <source>Maximum</source>
+        <translation>较大值</translation>
+    </message>
+    <message>
+        <source>Average</source>
+        <translation>平均值</translation>
+    </message>
+    <message>
+        <source>Subtraction for scheme 0</source>
+        <translation>体力上限求和后减去</translation>
+    </message>
+    <message>
+        <source>Prevent maxhp being less than 3 for awaken skills</source>
+        <translation>3体力上限触发觉醒技时不扣减上限</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>默认</translation>
+    </message>
 </context>
 <context>
     <name>DamageMakerDialog</name>

@@ -7,11 +7,17 @@
 const char *MiniScene::S_KEY_MINISCENE = "_mini_%1";
 const char *MiniSceneRule::S_EXTRA_OPTION_RANDOM_ROLES = "randomRoles";
 const char *MiniSceneRule::S_EXTRA_OPTION_REST_IN_DISCARD_PILE = "restInDiscardPile";
+const char *MiniSceneRule::S_EXTRA_OPTION_MAXHP_SCHEME = "maxHpScheme";
+const char *MiniSceneRule::S_EXTRA_OPTION_MAXHP_SCHEME_SUBTRACTION = "maxHpSchemeSubtraction";
+const char *MiniSceneRule::S_EXTRA_OPTION_PREVENT_AWAKEN_BELOW_3 = "preventAwakenBelow3";
 const QString MiniSceneRule::_S_DEFAULT_HERO = "sujiang";
 
 MiniSceneRule::MiniSceneRule(Scenario *scenario)
     : ScenarioRule(scenario)
 {
+    m_MaxHpScheme = -1;
+    m_MaxHpSchemeSubtraction = 3;
+    m_PreventAwakenBelow3 = false;
     events << GameReady << EventPhaseStart << FetchDrawPileCard;
 }
 
@@ -169,7 +175,23 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
             //room->setPlayerProperty(sp, "kingdom", sp->getGeneral()->getKingdom());
 
             QString str = this->players.at(i)["maxhp"];
-            if (str == "") str = QString::number(sp->getGeneralMaxHp());
+            if (str == "") {
+                if (m_MaxHpScheme > -1 && sp->getGeneral() && sp->getGeneral2()) {
+                    const General *gen = sp->getGeneral();
+                    const General *gen2 = sp->getGeneral2();
+                    int gen_maxhp = gen->getMaxHp();
+                    int gen2_maxhp = gen2->getMaxHp();
+                    int max_hp;
+                    switch (m_MaxHpScheme) {
+                    case 3: max_hp = (gen_maxhp + gen2_maxhp) / 2; break;
+                    case 2: max_hp = qMax(gen_maxhp, gen2_maxhp); break;
+                    case 1: max_hp = qMin(gen_maxhp, gen2_maxhp); break;
+                    default: max_hp = gen_maxhp + gen2_maxhp - m_MaxHpSchemeSubtraction; break;
+                    }
+                    str = QString::number(qMax(max_hp, 1));
+                } else
+                    str = QString::number(sp->getGeneralMaxHp());
+            }
             sp->setMaxHp(str.toInt());
             room->broadcastProperty(sp, "maxhp");
 
@@ -185,7 +207,19 @@ bool MiniSceneRule::trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer 
                 str = str2;
             else {
                 int max_hp = sp->getMaxHp();
-                int start_hp = sp->getGeneralStartHp();
+                int start_hp;
+                if (m_MaxHpScheme > -1 && sp->getGeneral() && sp->getGeneral2()) {
+                    int gen_start_hp = sp->getGeneral()->getStartHp();
+                    int gen2_start_hp = sp->getGeneral2()->getStartHp();
+                    switch (m_MaxHpScheme) {
+                    case 3: start_hp = (gen_start_hp + gen2_start_hp) / 2; break;
+                    case 2: start_hp = qMax(gen_start_hp, gen2_start_hp); break;
+                    case 1: start_hp = qMin(gen_start_hp, gen2_start_hp); break;
+                    default: start_hp = gen_start_hp + gen2_start_hp - m_MaxHpSchemeSubtraction; break;
+                    }
+                    start_hp = qMax(start_hp, 1);
+                } else
+                    start_hp = sp->getGeneralStartHp();
                 if (start_hp > max_hp) start_hp = max_hp;
                 str = QString::number(start_hp);
             }
@@ -336,6 +370,15 @@ void MiniSceneRule::loadSetting(QString path)
             } else
                 addNPC(aline);
         }
+        m_MaxHpScheme = -1;
+        m_MaxHpSchemeSubtraction = 3;
+        m_PreventAwakenBelow3 = false;
+        if (ex_options.contains(S_EXTRA_OPTION_MAXHP_SCHEME))
+            m_MaxHpScheme = ex_options.value(S_EXTRA_OPTION_MAXHP_SCHEME).toInt();
+        if (ex_options.contains(S_EXTRA_OPTION_MAXHP_SCHEME_SUBTRACTION))
+            m_MaxHpSchemeSubtraction = ex_options.value(S_EXTRA_OPTION_MAXHP_SCHEME_SUBTRACTION).toInt();
+        if (ex_options.contains(S_EXTRA_OPTION_PREVENT_AWAKEN_BELOW_3))
+            m_PreventAwakenBelow3 = (ex_options.value(S_EXTRA_OPTION_PREVENT_AWAKEN_BELOW_3).toString() == "true");
         file.close();
     }
 }

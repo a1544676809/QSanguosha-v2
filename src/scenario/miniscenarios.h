@@ -11,10 +11,15 @@ class MiniSceneRule : public ScenarioRule
 public:
     static const char *S_EXTRA_OPTION_RANDOM_ROLES;
     static const char *S_EXTRA_OPTION_REST_IN_DISCARD_PILE;
+    static const char *S_EXTRA_OPTION_MAXHP_SCHEME;
+    static const char *S_EXTRA_OPTION_MAXHP_SCHEME_SUBTRACTION;
+    static const char *S_EXTRA_OPTION_PREVENT_AWAKEN_BELOW_3;
 
     MiniSceneRule(Scenario *scenario);
     void assign(QStringList &generals, QStringList &roles) const;
     QStringList existedGenerals() const;
+    int maxHpScheme() const { return m_MaxHpScheme; }
+    bool preventAwakenBelow3() const { return m_PreventAwakenBelow3; }
 
     bool trigger(TriggerEvent triggerEvent, Room *room, ServerPlayer *player, QVariant &data) const;
 
@@ -29,6 +34,9 @@ protected:
     QMap<QString, QVariant> ex_options;
     static const QString _S_DEFAULT_HERO;
     QList<int> m_fixedDrawCards;
+    int m_MaxHpScheme;
+    int m_MaxHpSchemeSubtraction;
+    bool m_PreventAwakenBelow3;
 };
 
 class MiniScene : public Scenario

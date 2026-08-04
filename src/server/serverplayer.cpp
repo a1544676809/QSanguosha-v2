@@ -1023,7 +1023,10 @@ int ServerPlayer::getGeneralMaxHp() const
 
 int ServerPlayer::getGeneralStartHp() const
 {
-	int start_hp = getGeneral()->getStartHp();
+	// 主将可能为空(选将/换将失败、复活等场景),判空避免空指针崩溃
+	const General *g = getGeneral();
+	int start_hp = g ? g->getStartHp() : 0;
+	if (!g && !getGeneral2()) return start_hp;
 
 	if (getGeneral2()){
 		int plan = Config.MaxHpScheme;
@@ -1049,7 +1052,8 @@ int ServerPlayer::getGeneralStartHp() const
 
 int ServerPlayer::getGeneralStartHujia() const
 {
-	int start_hujia = getGeneral()->getStartHujia();
+	const General *g = getGeneral();
+	int start_hujia = g ? g->getStartHujia() : 0;
 	if (getGeneral2())
 		start_hujia += getGeneral2()->getStartHujia();
 	return start_hujia;
