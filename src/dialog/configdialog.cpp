@@ -5,6 +5,7 @@
 #include "mainwindow.h"
 #include "engine.h"
 #include "serverinfostruct.h"
+#include "addon-manager.h"
 
 #include <QFile>
 #include <QTextStream>
@@ -12,6 +13,57 @@
 #include <QStyle>
 #include <QStyleFactory>
 #include <QMessageBox>
+#include <QDesktopServices>
+#include <QGroupBox>
+#include <QPushButton>
+#include <QUrl>
+#include <QVBoxLayout>
+
+namespace {
+
+// 卡片高度上限(px):内容放得下就压到上限内,文字太多放不开才放宽。
+const int kAddonCardCapHeight = 150;
+
+// 把已安装的 addon 逐条追加进 addonListLayout(addon 页内容)。
+// 调用前提:addonEmptyLabel 已从布局移除。
+void fillAddonList(QVBoxLayout *list)
+{
+    const QList<AddonInfo> addons = AddonManager::instance()->addons();
+    if (addons.isEmpty())
+        return;
+
+    foreach (const AddonInfo &info, addons) {
+        QGroupBox *box = new QGroupBox;
+        QString title = info.name;
+        if (!info.version.isEmpty())
+            title += QString("    v%1").arg(info.version);
+        if (info.valid)
+            box->setTitle(title);
+        else
+            box->setTitle(title + "   " + QObject::tr("(failed to load)"));
+
+        QVBoxLayout *bl = new QVBoxLayout(box);
+        QLabel *id_label = new QLabel(QObject::tr("id: %1").arg(info.id), box);
+        bl->addWidget(id_label);
+        QLabel *author_label = nullptr;
+        if (info.valid && !info.author.isEmpty()) {
+            author_label = new QLabel(QObject::tr("author: %1").arg(info.author), box);
+            bl->addWidget(author_label);
+        }
+        QLabel *desc = nullptr;
+        if (!info.description.isEmpty()) {
+            desc = new QLabel(info.description, box);
+            desc->setWordWrap(true);
+            bl->addWidget(desc);
+        }
+
+        // 高度收敛:默认限制在 kAddonCardCapHeight 内,内容(如长描述)放不开才放宽。
+        box->setMaximumHeight(qMax(kAddonCardCapHeight, box->sizeHint().height()));
+        list->addWidget(box);
+    }
+}
+
+} // namespace
 
 ConfigDialog::ConfigDialog(QWidget *parent)
     : QDialog(parent), ui(new Ui::ConfigDialog)
@@ -121,6 +173,19 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     int aver = (color.red() + color.green() + color.blue()) / 3;
     palette.setColor(QPalette::Base, aver >= 208 ? Qt::black : Qt::white);
     ui->textEditFontLineEdit->setPalette(palette);
+
+    // tab "Addons":空态标签只在无 addon 时显示;有 addon 则移除它、逐条填入。
+    // Open folder 打开 addons 目录,便于放置/移除压缩包。
+    const bool hasAddons = !AddonManager::instance()->addons().isEmpty();
+    ui->addonEmptyLabel->setVisible(!hasAddons);
+    if (hasAddons) {
+        ui->addonListLayout->removeWidget(ui->addonEmptyLabel);
+        ui->addonEmptyLabel->deleteLater();
+        fillAddonList(ui->addonListLayout);
+    }
+    connect(ui->addonOpenFolderButton, &QPushButton::clicked, this, [] {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(AddonManager::instance()->addonsDir()));
+    });
 }
 
 void ConfigDialog::showFont(QLineEdit *lineedit, const QFont &font)

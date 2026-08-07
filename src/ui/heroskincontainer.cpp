@@ -4,6 +4,7 @@
 #include "settings.h"
 #include "generic-cardcontainer-ui.h"
 #include "engine.h"
+#include "vfs.h"
 
 #include <QPainter>
 #include <QCursor>
@@ -167,21 +168,25 @@ void HeroSkinContainer::createSkinItem(int skinIndex, QGraphicsItem *parent, boo
         actualGeneralName = general->getImage();
     }
     
-    // 构建皮肤图片路径
+    // 构建皮肤图片路径(统一资源层 VFS,addon 资源包优先)
     QString generalIconPath;
     if (skinIndex == 0) {
         // 默认皮肤 - 尝试 jpg 和 png，使用实际武将名
-        generalIconPath = QString("image/fullskin/generals/full/%1.jpg").arg(actualGeneralName);
+        generalIconPath = VFS::resolveOrSelf(
+            QString("image/fullskin/generals/full/%1.jpg").arg(actualGeneralName));
         if (!QFile::exists(generalIconPath)) {
-            generalIconPath = QString("image/fullskin/generals/full/%1.png").arg(actualGeneralName);
+            generalIconPath = VFS::resolveOrSelf(
+                QString("image/fullskin/generals/full/%1.png").arg(actualGeneralName));
         }
     } else {
         // 其他皮肤 - 尝试 png 和 jpg，使用实际武将名
-        generalIconPath = QString("image/heroskin/fullskin/generals/full/%1_%2.png")
-            .arg(actualGeneralName).arg(skinIndex);
+        generalIconPath = VFS::resolveOrSelf(
+            QString("image/heroskin/fullskin/generals/full/%1_%2.png")
+                .arg(actualGeneralName).arg(skinIndex));
         if (!QFile::exists(generalIconPath)) {
-            generalIconPath = QString("image/heroskin/fullskin/generals/full/%1_%2.jpg")
-                .arg(actualGeneralName).arg(skinIndex);
+            generalIconPath = VFS::resolveOrSelf(
+                QString("image/heroskin/fullskin/generals/full/%1_%2.jpg")
+                    .arg(actualGeneralName).arg(skinIndex));
         }
     }
     

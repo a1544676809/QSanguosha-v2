@@ -6068,4 +6068,42 @@ P = 你自己, R = 你所在的房间</translation>
         <translation>刷新</translation>
     </message>
 </context>
+<context>
+    <name>ConfigDialog</name>
+    <message>
+        <location filename="../src/dialog/configdialog.ui"/>
+        <source>Addons</source>
+        <translation>扩展资源包</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/configdialog.ui"/>
+        <source>No addons installed.</source>
+        <translation>尚未安装任何扩展资源包。</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/configdialog.ui"/>
+        <source>Open folder</source>
+        <translation>打开目录</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/configdialog.ui"/>
+        <source>Put a packed .zip / .addon into the addons folder, then restart to apply it. Remove the archive to uninstall.</source>
+        <translation>把打包好的 .zip / .addon 放进 addons 目录,重启游戏后生效;删除压缩包即可卸载。</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/configdialog.cpp"/>
+        <source>id: %1</source>
+        <translation>标识: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/configdialog.cpp"/>
+        <source>author: %1</source>
+        <translation>作者: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/dialog/configdialog.cpp"/>
+        <source>(failed to load)</source>
+        <translation>(加载失败)</translation>
+    </message>
+</context>
 </TS>

@@ -23,6 +23,12 @@ dofile "lua/sgs_ex.lua"
 dofile "lua/lib/dbg.lua"  -- sgs.dbg 调试埋点;详见 .claude/skills/qsanguosha-debug-log
 
 local package_names = {}
+-- addon(资源包)扩展:把各 addon 解压根优先注入 package.path(高优先在前),
+-- 与 VFS::resolve 的查找顺序一致(名字靠后的 addon 优先,内置兜底)。
+-- GetFileNames("extensions") 经 VFS 枚举,已包含 addon 的扩展文件。
+for _, root in ipairs(sgs.GetAddonRoots()) do
+	package.path = root .. "/?.lua;" .. package.path
+end
 
 local function register_lua_package(loaded)
 	if sgs.GetConfig("DisableLua", false) then return end

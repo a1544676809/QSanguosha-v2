@@ -7,6 +7,8 @@ ENGINE_SOURCES = \
 	src/client/client.cpp \
 	src/client/clientplayer.cpp \
 	src/client/serverinfostruct.cpp \
+	src/core/addon-manager.cpp \
+	src/core/vfs.cpp \
 	src/core/banpair.cpp \
 	src/core/card.cpp \
 	src/core/engine.cpp \
@@ -130,6 +132,8 @@ ENGINE_HEADERS = \
 	src/core/wrapped-card.h \
 	src/core/filehandler.h \
 	src/core/defines.h \
+	src/core/addon-manager.h \
+	src/core/vfs.h \
 	src/package/exppattern.h \
 	src/package/maneuvering.h \
 	src/package/package.h \
