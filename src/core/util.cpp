@@ -1,6 +1,7 @@
 #include "util.h"
 #include "lua.hpp"
 #include "card.h"
+#include "vfs.h"
 
 extern "C" {
     int luaopen_sgs(lua_State *);
@@ -68,13 +69,15 @@ lua_State *CreateLuaState()
 
 bool DoLuaScript(lua_State *L, const char *script)
 {
-    if (luaL_dofile(L, script)!=0) {
-        QString error_msg = lua_tostring(L, -1);
+	// 统一资源层(VFS):addon 可覆盖任何 lua 脚本
+	const QByteArray path = VFS::resolveOrSelf(QString::fromUtf8(script)).toUtf8();
+	if (luaL_dofile(L, path.constData())!=0) {
+		QString error_msg = lua_tostring(L, -1);
 		lua_pop(L, 1);
-        qCritical("%s", qPrintable(error_msg));
-        return false;
-    }
-    return true;
+		qCritical("%s", qPrintable(error_msg));
+		return false;
+	}
+	return true;
 }
 
 void SeedLuaRandom(lua_State *L, int seed)

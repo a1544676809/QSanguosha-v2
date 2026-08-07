@@ -1,6 +1,8 @@
 %{
 
 #include "settings.h"
+#include "addon-manager.h"
+#include "vfs.h"
 
 %}
 
@@ -12,14 +14,17 @@
 %native(GetCurrentAIDelay) int GetCurrentAIDelay(lua_State *lua);
 %native(GetProperty) int GetProperty(lua_State *lua);
 %native(Alert) int Alert(lua_State *lua);
+%native(GetAddonRoots) int GetAddonRoots(lua_State *lua);
+%native(GetAddonCount) int GetAddonCount(lua_State *lua);
+%native(GetAddonInfo) int GetAddonInfo(lua_State *lua);
 
 %{
 
 static int GetFileNames(lua_State *lua)
 {
 	const char *dirname = luaL_checkstring(lua, 1);
-	QDir dir(dirname);
-	QStringList filenames = dir.entryList(QDir::Files);
+	// 经 VFS 枚举:addon 资源根与内置目录合并
+	const QStringList filenames = VFS::instance()->fileNames(QString::fromUtf8(dirname));
 
 	lua_createtable(lua, filenames.length(), 0);
 
@@ -154,6 +159,61 @@ static int Alert(lua_State *lua)
 	qWarning("Lua warning: %s", msg);
 
 	return 0;
+}
+
+// addon 加载:返回各 addon 解压根的绝对路径,**高优先级在前**。
+// lua 侧按此顺序前置注入 package.path,保证 addon 覆盖内置的解析顺序
+// 与 VFS::resolve 的查找顺序一致(名字靠后的 addon 最优先)。
+static int GetAddonRoots(lua_State *lua)
+{
+	const QList<AddonInfo> addons = AddonManager::instance()->addons();
+	QStringList roots;
+	for (int i = addons.size() - 1; i >= 0; --i) {
+		if (addons.at(i).valid)
+			roots << addons.at(i).root;
+	}
+
+	lua_createtable(lua, roots.length(), 0);
+	for (int i = 0; i < roots.length(); i++) {
+		lua_pushstring(lua, roots.at(i).toUtf8().constData());
+		lua_rawseti(lua, -2, i + 1);
+	}
+
+	return 1;
+}
+
+// addon 管理 UI:返回 addon 数量
+static int GetAddonCount(lua_State *lua)
+{
+	lua_pushinteger(lua, AddonManager::instance()->addons().size());
+	return 1;
+}
+
+// addon 管理 UI:GetAddonInfo(idx) 返回 {id=, name=, version=, author=, description=, valid=}
+static int GetAddonInfo(lua_State *lua)
+{
+	const int idx = (int)luaL_checkinteger(lua, 1);
+	const QList<AddonInfo> addons = AddonManager::instance()->addons();
+	if (idx < 1 || idx > addons.size()) {
+		lua_pushnil(lua);
+		return 1;
+	}
+	const AddonInfo &info = addons.at(idx - 1);
+
+	lua_newtable(lua);
+	lua_pushstring(lua, info.id.toUtf8().constData());
+	lua_setfield(lua, -2, "id");
+	lua_pushstring(lua, info.name.toUtf8().constData());
+	lua_setfield(lua, -2, "name");
+	lua_pushstring(lua, info.version.toUtf8().constData());
+	lua_setfield(lua, -2, "version");
+	lua_pushstring(lua, info.author.toUtf8().constData());
+	lua_setfield(lua, -2, "author");
+	lua_pushstring(lua, info.description.toUtf8().constData());
+	lua_setfield(lua, -2, "description");
+	lua_pushboolean(lua, info.valid);
+	lua_setfield(lua, -2, "valid");
+	return 1;
 }
 
 %}

@@ -2,6 +2,7 @@
 #include "client.h"
 //#include "ai.h"
 #include "settings.h"
+#include "addon-manager.h"
 //#include "scenario.h"
 #include "lua.hpp"
 #include "banpair.h"
@@ -186,6 +187,10 @@ Engine::Engine(bool isManualMode)
 #endif // LOGNETWORK
 
     Sanguosha = this;
+
+    // addon 加载必须在 lua 扩展扫描(sanguosha.lua)之前完成,
+    // 这样 extensions 与图片资源查找都能看到 addon 层。
+    AddonManager::instance()->init();
 
     lua = CreateLuaState();
     if (!DoLuaScript(lua, "lua/config.lua")) exit(1);

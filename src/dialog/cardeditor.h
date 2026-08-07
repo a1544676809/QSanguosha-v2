@@ -157,6 +157,7 @@ private:
     QCheckBox *lord_checkbox;
     QSpinBox *ratio_spinbox;
     QMap<QFontDialog *, QPushButton *> dialog2button;
+    QComboBox *bold_ComboBox;
 
     QWidget *createLeft();
     QGroupBox *createTextItemBox(const QString &text,
@@ -182,6 +183,7 @@ private slots:
     void saveAvatar(const QRectF &rect);
     void addSkill();
     void editSkill();
+    void insertBoldTextFromCombo(int);
 };
 
 #endif // CARDEDITOR_H

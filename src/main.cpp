@@ -16,6 +16,7 @@
 #include "crashhandler.h"
 #include "serverlog.h"
 #include "selftest.h"
+#include "vfs.h"
 
 #ifdef ANDROID
 #include "android_assets.h"
@@ -239,7 +240,7 @@ int main(int argc, char *argv[])
 
     // 加载基础样式表并缓存,再按 Config.WidgetTheme 拼接通用控件主题。
     // 这样切 ColorScheme / WidgetTheme 时(applyColorScheme 内部)能重建完整样式表。
-    QFile file("qss/sanguosha.qss");
+    QFile file(VFS::resolveOrSelf("qss/sanguosha.qss"));
     if (file.open(QIODevice::ReadOnly)) {
         QTextStream stream(&file);
         Config.BaseStyleSheet = stream.readAll();

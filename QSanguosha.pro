@@ -230,10 +230,12 @@ win32-g++{
 	}
 
 	LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW64"
+	LIBS += -lz
 }
 macx{
 	DEFINES += MAC
 	LIBS += -L"$$_PRO_FILE_PWD_/lib/mac/lib"
+	LIBS += -lz
 }
 ios{
 	DEFINES += IOS
@@ -242,6 +244,7 @@ ios{
 	} else {
 		LIBS += -L"$$_PRO_FILE_PWD_/lib/ios/device/lib"
 	}
+	LIBS += -lz
 }
 linux{
 	android{
@@ -269,6 +272,7 @@ linux{
 
 		# Android permissions and package info
 		ANDROID_PACKAGE_SOURCE_DIR = $$_PRO_FILE_PWD_/resource/android
+		LIBS += -lz
 		assets.files = $$PWD/Bin/newsgs/sanguosha.qm \
 					$$PWD/Bin/newsgs/config.ini \
 					$$PWD/Bin/newsgs/qt_zh_CN.qm \
