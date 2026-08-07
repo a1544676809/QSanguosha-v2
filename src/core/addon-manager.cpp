@@ -1,5 +1,6 @@
 #include "addon-manager.h"
 #include "vfs.h"
+#include "base-resource.h"
 
 #include <QDir>
 #include <QFile>
@@ -59,6 +60,10 @@ void AddonManager::init()
     // VFS 初始化:清空根,加入内置根(cwd),随后 addon 根逐层 prepend。
     // 必须在任何 VFS 查询(GetFileNames/DoLuaScript/skin-bank)之前。
     VFS::instance()->init();
+
+    // 基础资源层:在 addon 扫描之前挂载,保证 addon 根(prepend)仍在其上。
+    // 桌面平台为空操作。
+    BaseResource::ensure();
 
     const QString root = addonsDir();
     QDir().mkpath(root);
@@ -208,7 +213,7 @@ static quint16 rd16(const uchar *p)
     return (quint16)(p[0] | (p[1] << 8));
 }
 
-bool AddonManager::extractZip(const QString &zipPath, const QString &destDir) const
+bool AddonManager::extractZip(const QString &zipPath, const QString &destDir)
 {
     QFile f(zipPath);
     if (!f.open(QIODevice::ReadOnly))
