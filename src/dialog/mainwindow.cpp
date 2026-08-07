@@ -322,10 +322,6 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
 	QMainWindow::resizeEvent(event);
 	reportWindowState(this);
-#ifdef ANDROID
-	if (android_menu_button)
-		android_menu_button->setGeometry(8, 8, 36, 36);
-#endif
 	if (fps_overlay) fps_overlay->reposition();
 }
 
