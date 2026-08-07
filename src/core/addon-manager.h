@@ -29,13 +29,15 @@ public:
 
     void init();                    // 扫描/解压/清理,并把 addon 根注册进 VFS
 
+    // 极简 ZIP 解压(STORE + DEFLATE),供 addon 与 base-resource 共用。
+    static bool extractZip(const QString &zipPath, const QString &destDir);
+
     QString addonsDir() const;              // addons 目录(绝对路径)
     QList<AddonInfo> addons() const;        // 所有 addon(字母序)
     const AddonInfo *find(const QString &id) const;
 
 private:
     AddonManager();
-    bool extractZip(const QString &zipPath, const QString &destDir) const;
     void parseMeta(AddonInfo &info) const;
     static QString platformAddonsRoot();
 
