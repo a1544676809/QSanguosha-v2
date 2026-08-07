@@ -1061,8 +1061,9 @@ QWidget *CardEditor::createSkillBox()
 	bold_ComboBox->addItem(tr("Wake skill"));
 	bold_ComboBox->addItem(tr("Colla skill"));
 	layout->addRow(tr("Insert bold text"), bold_ComboBox);
+	this->bold_ComboBox = bold_ComboBox;
 
-	connect(bold_ComboBox, SIGNAL(activated(QString)), skill_box, SLOT(insertBoldText(QString)));
+	connect(bold_ComboBox, SIGNAL(activated(int)), this, SLOT(insertBoldTextFromCombo(int)));
 
 	box->setLayout(layout);
 	return box;
@@ -1182,6 +1183,11 @@ void CardEditor::editSkill()
 		to_edit->text());
 	if (!text.isEmpty())
 		to_edit->setText(text);
+}
+
+void CardEditor::insertBoldTextFromCombo(int)
+{
+	card_scene->getSkillBox()->insertBoldText(bold_ComboBox->currentText());
 }
 
 void MainWindow::on_actionCard_editor_triggered()

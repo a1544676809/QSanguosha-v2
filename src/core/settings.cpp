@@ -4,6 +4,7 @@
 #include "engine.h"
 #include "package.h"
 #include "crashhandler.h"
+#include "vfs.h"
 
 #include <QTime>
 #include <QStandardPaths>
@@ -258,7 +259,7 @@ void Settings::init()
         // (Noto Sans CJK),否则 Qt 渲染中文时 fallback 到唯一注册的 simli,
         // 导致所有界面文字变隶书(见下方 AppFont 分支)。
         QString font_path = value("DefaultFontPath", "font/simli.ttf").toString();
-        int font_id = QFontDatabase::addApplicationFont(font_path);
+        int font_id = QFontDatabase::addApplicationFont(VFS::resolveOrSelf(font_path));
         if (font_id != -1) {
             QString font_family = QFontDatabase::applicationFontFamilies(font_id).first();
             BigFont.setFamily(font_family);

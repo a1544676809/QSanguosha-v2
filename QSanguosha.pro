@@ -228,10 +228,12 @@ win32-g++{
 	}
 
 	LIBS += -L"$$_PRO_FILE_PWD_/lib/win/MinGW64"
+	LIBS += -lz
 }
 macx{
 	DEFINES += MAC
 	LIBS += -L"$$_PRO_FILE_PWD_/lib/mac/lib"
+	LIBS += -lz
 }
 ios{
 	# 不要定义 IOS:Qt 的 qoperatingsystemversion.h 里有同名枚举成员(IOS),
@@ -247,6 +249,7 @@ ios{
 	LIBS += -framework AVFoundation
 	# audio_ios.mm 是 Objective-C++,miniaudio 的 iOS 实现用 ARC 的 __bridge 转换。
 	QMAKE_OBJECTIVE_CFLAGS += -fobjc-arc
+	LIBS += -lz
 }
 linux{
 	android{
@@ -274,6 +277,7 @@ linux{
 
 		# Android permissions and package info
 		ANDROID_PACKAGE_SOURCE_DIR = $$_PRO_FILE_PWD_/resource/android
+		LIBS += -lz
 		assets.files = $$PWD/Bin/newsgs/sanguosha.qm \
 					$$PWD/Bin/newsgs/config.ini \
 					$$PWD/Bin/newsgs/qt_zh_CN.qm \

@@ -6,6 +6,7 @@
 //#include "settings.h"
 #include "serverinfostruct.h"
 #include "settings.h"
+#include "vfs.h"
 //#include "general.h"
 #include <QGuiApplication>
 #include <QScreen>
@@ -136,7 +137,7 @@ QString androidResolveFontFamily(const QStringList &preferredNames)
 		auto it = aliasMap.constFind(name);
 		if (it == aliasMap.constEnd())
 			continue;
-		int id = QFontDatabase::addApplicationFont(QString("font/%1").arg(it.value()));
+		int id = QFontDatabase::addApplicationFont(VFS::resolveOrSelf(QString("font/%1").arg(it.value())));
 		if (id != -1) {
 			QStringList fams = QFontDatabase::applicationFontFamilies(id);
 			if (!fams.isEmpty())
@@ -144,13 +145,12 @@ QString androidResolveFontFamily(const QStringList &preferredNames)
 		}
 	}
 	// 3) 兜底:font/ 目录里与名字大小写不敏感匹配的 ttf(如 "SimLi"→simli.ttf)
-	QDir dir("font");
-	foreach (const QString &name, preferredNames) {
-		foreach (const QString &file, dir.entryList(QStringList() << "*.ttf", QDir::Files, QDir::Name)) {
-			QString base = file.left(file.length() - 4);
+	foreach (const QString &file, VFS::instance()->fileNames("font", QStringList() << "*.ttf")) {
+		QString base = file.left(file.length() - 4);
+		foreach (const QString &name, preferredNames) {
 			if (QString::compare(base, name, Qt::CaseInsensitive) != 0)
 				continue;
-			int id = QFontDatabase::addApplicationFont(dir.filePath(file));
+			int id = QFontDatabase::addApplicationFont(VFS::resolveOrSelf("font/" + file));
 			if (id != -1) {
 				QStringList fams = QFontDatabase::applicationFontFamilies(id);
 				if (!fams.isEmpty())
@@ -923,16 +923,19 @@ QPixmap IQSanComponentSkin::getPixmapFromFileName(const QString &fileName, bool 
 	if (cache && QPixmapCache::find(fileName, &pixmap))
 		return pixmap;
 
-	// @2x 高清素材:同目录下存在 <名>@2x.<扩展> 时优先加载它,并打上
-	// devicePixelRatio=2 —— 绘制接口与 QGraphicsPixmapItem 都会按一半的逻辑尺寸
-	// 渲染,占位、落点与 1x 素材完全一致,只是更清晰。没有 @2x 变体的素材原样
-	// 加载,因此高清化可以一张一张增量替换,未替换的部分不受影响。
-	QString actualFile = fileName;
+	// 统一资源层(VFS)优先解析:addon 资源包层优先,没有则回落内置目录。
+	QString actualFile = VFS::instance()->resolve(fileName);
+	if (actualFile.isEmpty())
+		actualFile = fileName;
 	qreal dpr = 1.0;
 	const int dot = fileName.lastIndexOf('.');
 	if (dot > 0) {
 		const QString hd = fileName.left(dot) + "@2x" + fileName.mid(dot);
-		if (QFile::exists(hd)) {
+		const QString hdResolved = VFS::instance()->resolve(hd);
+		if (!hdResolved.isEmpty()) {
+			actualFile = hdResolved;
+			dpr = 2.0;
+		} else if (QFile::exists(hd)) {
 			actualFile = hd;
 			dpr = 2.0;
 		}

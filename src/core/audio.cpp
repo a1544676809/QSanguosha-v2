@@ -1,5 +1,6 @@
 ﻿#include "audio.h"
 #include "settings.h"
+#include "vfs.h"
 
 // 全平台统一音频方案改用 miniaudio(单头文件,public domain/MIT,开源)。
 // Windows 走 WASAPI/WinMM,Android 走 AAudio/OpenSL ES,内置 ogg/flac/wav 解码,
@@ -40,12 +41,16 @@ QTimer *g_updateTimer = nullptr;
 
 // Android 上音频资源已由 AndroidAssets 复制到可写数据目录(也是工作目录),
 // miniaudio 是原生库、不走 Qt 虚拟文件系统,必须拼绝对路径给它。
+// 统一资源层(VFS):addon 可覆盖任意音频;Android 内置音频仍锚定可写目录。
 QString resolveAudioPath(const QString &filename)
 {
 #ifdef ANDROID
+    const QString resolved = VFS::instance()->resolve(filename);
+    if (!resolved.isEmpty())
+        return resolved;
     return AndroidAssets::getWritableDataPath() + "/" + filename;
 #else
-    return filename;
+    return VFS::resolveOrSelf(filename);
 #endif
 }
 
