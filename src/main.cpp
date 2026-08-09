@@ -8,6 +8,9 @@
 #include <QGuiApplication>
 #include <QApplication>
 #include <QDir>
+#include <QFile>
+#include <QTextStream>
+#include <QDateTime>
 #include <QDialog>
 #include <QPushButton>
 #include <QHBoxLayout>
@@ -454,8 +457,33 @@ protected:
 
 } // namespace
 
+#ifdef QSAN_IOS
+// 启动探针(LiveContainer 排障用):把每个启动阶段的日志追加写进可写数据目录的
+// startup.log,通过 iOS 文件共享即可查看。用来区分「二进制根本没加载成功」还是
+// 「加载后崩在了某个启动阶段」—— 若日志一行都没有,说明 QSanguosha 的 dylib
+// 压根没被 LiveContainer 载入(拒绝/签名/dyld 层问题);若停在某行,即崩在那之后。
+//
+// 注意:iOS 上 crash 时宿主 LiveContainer 会记 ips,但那只覆盖宿主自身;本文件才是
+// 我们自己的二进制的足迹。
+static void iosProbe(const char *stage)
+{
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (dir.isEmpty())
+        return;
+    QDir().mkpath(dir);
+    QFile f(dir + "/startup.log");
+    if (f.open(QIODevice::Append | QIODevice::WriteOnly)) {
+        QTextStream ts(&f);
+        ts << QDateTime::currentDateTime().toString("MM-dd HH:mm:ss.zzz") << "  " << stage << "\n";
+    }
+}
+#endif
+
 int main(int argc, char *argv[])
 {
+#ifdef QSAN_IOS
+    iosProbe("main-enter");
+#endif
 #ifdef ANDROID
 	AndroidAssets::copyAssetsToWritableLocation();
 	QDir::setCurrent(AndroidAssets::getWritableDataPath());
@@ -464,6 +492,14 @@ int main(int argc, char *argv[])
 	// 用户可访问的可写扩展目录:部署后直接把武将 lua 放进该目录即生效(.app 只读)
 	QDir iosext(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/extensions");
 	if (!iosext.exists()) iosext.mkpath(".");
+	// 探针:记录 AppDataLocation 实际解析路径 + base-resources.zip 是否存在,
+	// 确认「资源分离」这条新链路在真机/LiveContainer 下落地位置到底对不对。
+	{
+	    QString appdata = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+	    iosProbe(QString("qstandardpaths-appdata=" + appdata).toUtf8().constData());
+	    iosProbe(QString("base-zip-exists=" + QString::number(QFile::exists(appdata + "/base-resources.zip") ? 1 : 0)).toUtf8().constData());
+	}
+	iosProbe("before-crashhandler-install");
 #endif
     CrashHandler::install();
 
@@ -537,6 +573,9 @@ int main(int argc, char *argv[])
         return runDialogCheck();
     } else
         new QApplication(argc, argv);
+#ifdef QSAN_IOS
+    iosProbe("qapplication-created");
+#endif
 
     // 快照系统默认 palette,切主题恢复原生观感用(须在首次 applyColorScheme 前)。
     initWidgetPalette();
@@ -578,6 +617,9 @@ int main(int argc, char *argv[])
     }
 
     Sanguosha = new Engine;
+#ifdef QSAN_IOS
+    iosProbe("engine-constructed");
+#endif
 
 	qApp->setApplicationVersion(Sanguosha->getVersionNumber()); // 设置当前版本号
 	qApp->setApplicationName("QSanguosha");
@@ -640,6 +682,9 @@ int main(int argc, char *argv[])
     MainWindow *main_window = new MainWindow;
     Sanguosha->setParent(main_window);
     main_window->show();
+#ifdef QSAN_IOS
+    iosProbe("mainwindow-shown");
+#endif
 
 #ifdef AUDIO_SUPPORT
     Audio::init();
